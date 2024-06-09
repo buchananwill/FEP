@@ -28,29 +28,12 @@ public class ElectiveCarouselOptimisation {
                 .toList();
 
         Map<WorkProjectSeriesSchema, CarouselElement<WorkProjectSeriesSchema>> courseCarouselElementMap = getWorkProjectSeriesSchemaCarouselElementMap(carouselGroup);
-//        for (List<WorkProjectSeriesSchema> workProjectSeriesSchemas : courseElectiveList) {
-//            for (WorkProjectSeriesSchema course : workProjectSeriesSchemas) {
-//                if (course == null) {
-//                    System.out.println("Null again!");
-//                }
-//                if (uniqueValues.add(course)) {
-//                    if (courseCarouselElementMap.put(course, new CarouselElement<>(course)) != null) {
-//                        throw new IllegalStateException("Duplicate key");
-//                    }
-//                }
-//            }
-//        }
-
-
         List<LinkedHashSet<CarouselElement<WorkProjectSeriesSchema>>> carouselElementSetList = courseElectiveList.stream().map(courses -> courses.stream().map(courseCarouselElementMap::get).collect(Collectors.toCollection(LinkedHashSet::new))).toList();
-
         Set<CarouselElement<WorkProjectSeriesSchema>> carouselElements = new HashSet<>(courseCarouselElementMap.values());
         Map<CarouselElement<WorkProjectSeriesSchema>, Integer> carouselElementIntegerMap = getSplitPointMap(carouselElements);
 
-
         return new GraphAffinityCarouselMatrix<>(carouselElements, carouselGroup.getCarousels().size(), carouselElementSetList, carouselElementIntegerMap);
 
-//        return new GraphAffinityCarouselMatrix<>(carouselElements, numberOfCarousels, carouselElementSetList, carouselElementIntegerMap);
     }
 
     @NotNull
@@ -76,9 +59,8 @@ public class ElectiveCarouselOptimisation {
 
     }
 
-    public static void assignElectivesToCarousel(CarouselMatrix<WorkProjectSeriesSchema> matrix, List<CarouselOrder> carouselOrderList, List<Carousel> carousels) {
-//        CarouselGroup carouselGroup = new CarouselGroup(UUID.randomUUID());
-//        carouselGroup.setName("Year " + knowledgeLevel.getLevelOrdinal());
+    public static List<CarouselOption> assignElectivesToCarousel(CarouselMatrix<WorkProjectSeriesSchema> matrix, List<CarouselOrder> carouselOrderList, List<Carousel> carousels) {
+        List<CarouselOption> replacedOptions = new ArrayList<>();
         ArrayDeque<Carousel> carouselArrayDeque = new ArrayDeque<>(carousels);
         List<List<CarouselElement<WorkProjectSeriesSchema>>> fullGroupingsList = matrix.getFullGroupingsList();
         if (fullGroupingsList.size() != carouselArrayDeque.size()) throw new IllegalArgumentException(String.format("Carousel number and grouping number not matching: %s, %s", carouselArrayDeque, fullGroupingsList));
@@ -89,8 +71,12 @@ public class ElectiveCarouselOptimisation {
                 )
                 .forEach(list -> {
                     Carousel carousel = carouselArrayDeque.pollFirst();
-                    assert carousel != null;
-                    carousel.addAll(list);
+                    if (carousel != null) {
+                        List<CarouselOption> carouselOptions = carousel.getCarouselOptions();
+                        replacedOptions.addAll(carouselOptions);
+                        carouselOptions.clear();
+                        carousel.addAll(list);
+                    }
                 });
 
         Map<Set<WorkProjectSeriesSchema>, List<WorkProjectSeriesSchema>> carouselElementSequenceMap = matrix.getElementSequenceMap();
@@ -111,6 +97,8 @@ public class ElectiveCarouselOptimisation {
                 carouselOrderItem.setAssignedCarousel(carousel);
             }
         });
+        replacedOptions.forEach(co -> co.setCarousel(null));
+        return replacedOptions;
     }
 
     public static void initialiseAndPersistCarousels(Session session, Integer yearGroupCohortInt, int knowledgeLevelOrdinal, CarouselGroup carouselGroup) {
@@ -151,16 +139,6 @@ public class ElectiveCarouselOptimisation {
 
         persistEntityList(session, schemaList);
 
-
-
-        // Taken out because A-Levels are no longer choosing an extra subject to bump up the Option Block number.
-//        if (knowledgeLevel.getLevelOrdinal() > 11) {
-//            carouselOrders.forEach(serviceProductSeriesOrder -> {
-//                List<CarouselOrderItem> listOfActiveElectives = serviceProductSeriesOrder.getListOfActiveElectives();
-//                listOfActiveElectives.get(listOfActiveElectives.size()-1).setActive(false);
-//            });
-//        }
-
         persistEntityList(session, carousels);
 
         List<CarouselOrderItem> activeItems = carouselOrders.stream().map(CarouselOrder::getOrderItems)
@@ -172,29 +150,9 @@ public class ElectiveCarouselOptimisation {
 
         Map<WorkProjectSeriesSchema, List<CarouselOrderItem>> activeItemsGroupedBySchema = activeItems.stream().collect(Collectors.groupingBy(CarouselOrderItem::getWorkProjectSeriesSchema));
 
-        // TODO Turn this hack into a user-triggered choice. We need Art and DT to be on the same Carousel for the Judd schema to work.
-//        if (knowledgeLevel.getLevelOrdinal() >= 12) {
-//            Map<Carousel, List<CarouselOption>> carouselListMap = activeItemsGroupedByCarouselOption.keySet().stream().collect(Collectors.groupingBy(CarouselOption::getCarousel));
-//            Set<Map.Entry<Carousel, List<CarouselOption>>> carouselsWithArt = carouselListMap.entrySet().stream().filter(carouselListEntry -> carouselListEntry.getValue().stream().anyMatch(carouselOption -> carouselOption.getServiceProductCycleSchema().getKnowledgeDomain().getName().equals(AcademicConstants.ART))).collect(Collectors.toSet());
-//            if (carouselsWithArt.stream().noneMatch(entry -> entry.getValue().stream().anyMatch(carouselOption -> carouselOption.getServiceProductCycleSchema().getKnowledgeDomain().getName().equals(AcademicConstants.DESIGN_AND_T)))) {
-//                List<CarouselOption> sortedOptionsBySubscriberCount = activeItemsGroupedByCarouselOption.keySet().stream().sorted(Comparator.comparingInt(option -> activeItemsGroupedBySchema.get(option.getServiceProductCycleSchema()).size())).toList();
-//                CarouselOption carouselOption1 = sortedOptionsBySubscriberCount.get(0);
-//                CarouselOption carouselOption2 = sortedOptionsBySubscriberCount.get(1);
-//                Carousel carousel1 = carouselOption1.getCarousel();
-//                Carousel carousel2 = carouselOption2.getCarousel();
-//                carouselOption1.setCarousel(carousel2);
-//                carouselOption2.setCarousel(carousel1);
-//            }
-//        }
-
-
         CarouselManipulation carouselManipulation = new CarouselManipulation(new ArrayList<>(activeItemsGroupedByCarouselOption.keySet()), activeItems);
 
-//        if (knowledgeLevel.getLevelOrdinal() == 9) {
-//            carouselManipulation.splitCarousels(session, 2);
-//        } else {
             carouselManipulation.balanceCarousels();
-//        }
 
     }
 

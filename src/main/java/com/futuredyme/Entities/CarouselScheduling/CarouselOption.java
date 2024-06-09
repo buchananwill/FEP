@@ -53,6 +53,7 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
     public static final String CAROUSEL_OPTION_GRAPH = "CarouselOption.graph";
     public static final String CAROUSEL_OPTION_FIND_BY_CAROUSEL_ID_SET = "CarouselOption.findByCarouselIdSet";
     @Id
+    @GeneratedValue
     private Long id;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "carousel_id", nullable = false)
@@ -66,7 +67,7 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
     public CarouselOption(Carousel carousel, WorkProjectSeriesSchema workProjectSeriesSchema) {
         this.carousel = carousel;
         this.workProjectSeriesSchema = workProjectSeriesSchema;
-        this.id = (long) Objects.hash(carousel, workProjectSeriesSchema);
+//        this.id = (long) Objects.hash(carousel, workProjectSeriesSchema);
         carousel.getCarouselOptions().add(this);
         workProjectSeriesSchema.getCarouselOptions().add(this);
         carousel.computeDeliveryAllocation();
@@ -77,14 +78,20 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
 
     @Override
     public int hashCode() {
-        return Objects.hash(carousel, workProjectSeriesSchema);
+        return Objects.hash(carousel, workProjectSeriesSchema, id);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof CarouselOption that)) return false;
+        if (getId() != null && that.getId() != null) return getId().equals(that.getId());
         return Objects.equals(carousel, that.getCarousel()) && Objects.equals(workProjectSeriesSchema, that.getWorkProjectSeriesSchema());
+    }
+
+    @Override
+    public Long getId() {
+        return id;
     }
 
     public Carousel getCarousel() {
@@ -100,8 +107,8 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
     }
 
     @Override
-    public Long getId() {
-        return id;
+    public void setId(Long idValue) {
+        this.id = idValue;
     }
 
     public Set<CarouselOrderItem> getAssignedCarouselOrderItems() {
@@ -109,8 +116,7 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
     }
 
     public void copyToCarousel(Carousel copiedCarousel) {
-        CarouselOption copiedCarouselOption = new CarouselOption(copiedCarousel, this.getWorkProjectSeriesSchema());
-        copiedCarousel.getCarouselOptions().add(copiedCarouselOption);
+        new CarouselOption(copiedCarousel, this.getWorkProjectSeriesSchema());
     }
 
     @Override
@@ -122,13 +128,9 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
     public Carousel getEntityA() {
         return getCarousel();
     }
+
     @Override
     public WorkProjectSeriesSchema getEntityB() {
         return getWorkProjectSeriesSchema();
-    }
-
-    @Override
-    public void setId(Long idValue) {
-        this.id = idValue;
     }
 }

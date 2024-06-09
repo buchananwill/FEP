@@ -142,10 +142,8 @@ public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<
     }
 
     public void addAll(List<WorkProjectSeriesSchema> list) {
-        List<CarouselOption> carouselOptions1 = getIntersectionItems();
         for (WorkProjectSeriesSchema schema : list) {
-            CarouselOption carouselOption = new CarouselOption(this, schema);
-            carouselOptions1.add(carouselOption);
+            new CarouselOption(this, schema);
         }
     }
 

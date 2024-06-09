@@ -67,8 +67,8 @@ public class JuddTeachersGenerator {
                 persistEntityList(session, departmentInitContainer.getTeachers().stream().map(Person::getPersonNameJoins).flatMap(Collection::stream).map(PersonNameJoin::getPersonName).toList());
                 persistEntityList(session, departmentInitContainer.getTeachers());
                 persistEntityList(session, departmentInitContainer.getEmploymentRelationships());
-                persistEntityList(session, departmentInitContainer.getPartyRoles());
                 session.persist(departmentInitContainer.getDepartment());
+                persistEntityList(session, departmentInitContainer.getPartyRoles());
             });
             session.persist(juddFaculty);
             session.flush();

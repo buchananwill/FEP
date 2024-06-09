@@ -67,7 +67,7 @@ public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, Carousel
     /**
      * Hash-basis: treat as immutable
      * */
-    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "carousel_order_id")
     private CarouselOrder carouselOrder;
 
@@ -101,10 +101,6 @@ public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, Carousel
 
     protected void setCourse(WorkProjectSeriesSchema workProjectSeriesSchema) {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
-    }
-
-    protected void setCarouselOrder(CarouselOrder carouselOrder) {
-        this.carouselOrder = carouselOrder;
     }
 
     public void setActive(Boolean active) {
@@ -169,6 +165,10 @@ public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, Carousel
 
     public CarouselOrder getCarouselOrder() {
         return carouselOrder;
+    }
+
+    protected void setCarouselOrder(CarouselOrder carouselOrder) {
+        this.carouselOrder = carouselOrder;
     }
 
     public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {

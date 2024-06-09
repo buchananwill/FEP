@@ -3,7 +3,10 @@ package com.futuredyme.Dto.Generic.Tertiary;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.futuredyme.Dto.Generic.Types.UserRoleTypeDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Entities.Party.Person.Person;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
+import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
+import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
@@ -17,8 +20,7 @@ import java.time.LocalDateTime;
 @JsonIgnoreProperties(ignoreUnknown = true)
 @GenerateZodSchema
 public record UserRoleDto(
-        String name,
-        Long id,
+        Long id, String name,
         LocalDateTime startDate,
         LocalDateTime thruDate,
         String serviceCategoryName,
@@ -30,8 +32,7 @@ public record UserRoleDto(
 
     public UserRoleDto(UserRole userRole) {
         this(
-                userRole.getName(),
-                userRole.getId(),
+                userRole.getId(), userRole.getName(),
                 userRole.getStartDate(),
                 userRole.getThruDate(),
                 userRole.getServiceCategory().getName(),
@@ -46,6 +47,22 @@ public record UserRoleDto(
 
     public static UserRoleDto extract(UserRole userRole) {
         return new UserRoleDto(userRole);
+    }
+
+    public static UserRoleDto fromPersonTypeAndServiceCategory(Person person, UserRoleType userRoleType, ServiceCategory serviceCategory) {
+        return new UserRoleDto(
+                null,
+                userRoleType.getName(),
+                LocalDateTime.now(),
+                null,
+                serviceCategory.getName(),
+                serviceCategory.getId(),
+                person.getName(),
+                person.getId(),
+                person.getPartyType(),
+                person.getDateOfBirth(),
+                userRoleType.convertToDto()
+        );
     }
 
     @Override

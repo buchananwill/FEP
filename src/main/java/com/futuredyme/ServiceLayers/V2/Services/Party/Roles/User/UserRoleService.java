@@ -13,6 +13,7 @@ import com.futuredyme.ServiceLayers.Repositories.UserRoleRepository;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.ServiceCategoryService;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
@@ -57,12 +58,18 @@ public class UserRoleService extends AbstractBaseWithTypeService<UserRole, UserR
     protected BiFunction<UserRoleType, UserRoleDto, UserRole> getCreateEntityWithTypeAndDtoFunction() {
         return ((userRoleType, userRoleDto) -> {
             Party party = partyRepository.findById(userRoleDto.partyId()).orElseThrow();
-            ServiceCategory entityById = serviceCategoryService.getEntityById(userRoleDto.serviceCategoryId());
-            UserRole userRole = new UserRole(entityById, party);
-            userRole.setType(userRoleType);
-            return userRole;
+            ServiceCategory serviceCategory = serviceCategoryService.getEntityById(userRoleDto.serviceCategoryId());
+            return createUserRole(userRoleType, serviceCategory, party);
         });
     }
+
+    @NotNull
+    public static UserRole createUserRole(UserRoleType userRoleType, ServiceCategory serviceCategory, Party party) {
+        UserRole userRole = new UserRole(serviceCategory, party);
+        userRole.setType(userRoleType);
+        return userRole;
+    }
+
 
     @Override
     protected Function<UserRoleDto, UserRoleTypeDto> getTypeDtoFromDtoExtractor() {
@@ -76,4 +83,8 @@ public class UserRoleService extends AbstractBaseWithTypeService<UserRole, UserR
             return userRole;
         };
     }
+
+
+
+
 }

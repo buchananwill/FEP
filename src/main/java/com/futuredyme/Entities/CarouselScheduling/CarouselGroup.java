@@ -40,22 +40,14 @@ public class CarouselGroup implements
     @Column(name = "name", unique = true)
     private String name;
 
-    @OneToMany(mappedBy = "carouselGroup", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "carouselGroup", cascade = {CascadeType.REMOVE}, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<Carousel> carousels = new ArrayList<>();
 
     @OneToMany(mappedBy = "carouselGroup", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CarouselGroupOption> carouselGroupOptions = new ArrayList<>();
 
-    @OneToMany(mappedBy = "carouselGroup", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "carouselGroup", cascade = {CascadeType.REMOVE}, orphanRemoval = true)
     private List<CarouselOrder> carouselOrders = new ArrayList<>();
-
-    public List<CarouselOrder> getCarouselOrders() {
-        return carouselOrders;
-    }
-
-    public void setCarouselOrders(List<CarouselOrder> carouselOrders) {
-        this.carouselOrders = carouselOrders;
-    }
 
     public CarouselGroup(UUID uuid) {
         setId(uuid);
@@ -65,6 +57,14 @@ public class CarouselGroup implements
      * Hibernate
      * */
     protected CarouselGroup() {
+    }
+
+    public List<CarouselOrder> getCarouselOrders() {
+        return carouselOrders;
+    }
+
+    public void setCarouselOrders(List<CarouselOrder> carouselOrders) {
+        this.carouselOrders = carouselOrders;
     }
 
     public KnowledgeLevel getKnowledgeLevel() {
@@ -104,11 +104,6 @@ public class CarouselGroup implements
         this.id = id;
     }
 
-    public List<Carousel> getCarousels() {
-        return carousels;
-    }
-
-
     @Override
     public List<CarouselGroupOption> getIntersectionItems() {
         return getCarouselGroupOptions();
@@ -121,5 +116,16 @@ public class CarouselGroup implements
     @Override
     public CarouselGroupDto convertToDto() {
         return CarouselGroupDto.extract(this);
+    }
+
+    public List<CarouselOption> getCarouselOptions() {
+        return getCarousels().stream()
+                .map(Carousel::getCarouselOptions)
+                .flatMap(List::stream)
+                .toList();
+    }
+
+    public List<Carousel> getCarousels() {
+        return carousels;
     }
 }

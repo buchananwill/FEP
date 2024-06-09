@@ -59,7 +59,7 @@ public class CarouselOrder implements CollectionEntity<CarouselOrder, CarouselOr
     @JoinColumn(name = "carousel_group_id")
     private CarouselGroup carouselGroup;
 
-    @OneToMany(mappedBy = "carouselOrder", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "carouselOrder", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<CarouselOrderItem> carouselOrderItems = new ArrayList<>();
 
     @ManyToOne
@@ -78,6 +78,7 @@ public class CarouselOrder implements CollectionEntity<CarouselOrder, CarouselOr
     public CarouselOrder(@NotNull UserRole userRole) {
         setId(UUID.randomUUID());
         this.userRole = userRole;
+        this.userRole.getCarouselOrders().add(this);
     }
 
     public CarouselGroup getCarouselGroup() {
@@ -86,6 +87,8 @@ public class CarouselOrder implements CollectionEntity<CarouselOrder, CarouselOr
 
     public void setCarouselGroup(CarouselGroup carouselGroup) {
         this.carouselGroup = carouselGroup;
+        List<CarouselOrder> carouselOrders = this.carouselGroup.getCarouselOrders();
+        if (!carouselOrders.contains(this)) carouselOrders.add(this);
     }
 
     /**
