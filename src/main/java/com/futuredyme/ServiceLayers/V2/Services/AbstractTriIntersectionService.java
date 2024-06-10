@@ -82,7 +82,7 @@ public abstract class AbstractTriIntersectionService<
 
     @Transactional
     @Override
-    public List<W> updateEntitiesFromDtoList(List<W> ws) {
+    public List<W> updateEntitiesFromDtoListAndSave(List<W> ws) {
         Function<Map.Entry<Layer, List<W>>, List<CellEntity>> layerMapper = entry -> {
         Map<Boolean, List<W>> isExistingAlreadyMap = entry.getValue().stream().collect(Collectors.partitioningBy(w -> w.getId() < TRANSIENT_ID_OFFSET));
                 return getIntersectionHandler().patchAndCreateEntities(

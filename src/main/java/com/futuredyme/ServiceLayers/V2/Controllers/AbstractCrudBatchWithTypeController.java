@@ -49,7 +49,7 @@ public abstract class AbstractCrudBatchWithTypeController<
     @PutMapping
     public ResponseEntity<List<Dto>> putEntitiesFromDtoList(@RequestBody List<Dto> dtoList) {
         return AbstractCrudController.processResponseWithErrorHandling(
-                () -> ResponseEntity.ok(getBatchingService().updateEntitiesFromDtoList(dtoList)),
+                () -> ResponseEntity.ok(getBatchingService().updateEntitiesFromDtoListAndSave(dtoList)),
                 getExceptionResponseEntityFunction(getLogger())
 
         );
@@ -78,7 +78,7 @@ public abstract class AbstractCrudBatchWithTypeController<
     @PutMapping("/types/batch")
     public ResponseEntity<List<DtoForType>> updateTypesFromDtoList(@RequestBody List<DtoForType> typeDtoList) {
         return AbstractCrudController.processResponseWithErrorHandling(
-                () -> ResponseEntity.ok(getTypeBatchingService().updateEntitiesFromDtoList(typeDtoList)),
+                () -> ResponseEntity.ok(getTypeBatchingService().updateEntitiesFromDtoListAndSave(typeDtoList)),
                 getExceptionResponseEntityFunction(getLogger())
         );
     }

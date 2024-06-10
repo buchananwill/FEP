@@ -30,7 +30,7 @@ public abstract class AbstractCrudBatchController<Entity extends SelfSerializing
     @PutMapping
     public ResponseEntity<List<Dto>> putEntitiesFromDtoList(@RequestBody List<Dto> dtoList) {
         return AbstractCrudController.processResponseWithErrorHandling(
-        () -> ResponseEntity.ok(getBatchingService().updateEntitiesFromDtoList(dtoList)),
+        () -> ResponseEntity.ok(getBatchingService().updateEntitiesFromDtoListAndSave(dtoList)),
                 getExceptionResponseEntityFunction(getLogger())
         );
     }

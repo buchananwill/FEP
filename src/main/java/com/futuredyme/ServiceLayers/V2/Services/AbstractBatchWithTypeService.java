@@ -72,7 +72,7 @@ public abstract class AbstractBatchWithTypeService<
 
     @Transactional
     @Override
-    public List<Dto> updateEntitiesFromDtoList(List<Dto> dtos) {
+    public List<Dto> updateEntitiesFromDtoListAndSave(List<Dto> dtos) {
         List<Entity> entities = updateEntities(dtos);
         getAbstractBaseService().getRepository().saveAllAndFlush(entities);
         return entities.stream().map(Entity::convertToDto).toList();

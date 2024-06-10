@@ -14,7 +14,7 @@ public interface BatchWithTypeService<Entity extends SelfSerializing<Entity, Dto
     List<Dto> createAndSaveEntitiesFromDtoList(List<Dto> entityDto);
 
     @Transactional
-    List<Dto> updateEntitiesFromDtoList(List<Dto> dtos);
+    List<Dto> updateEntitiesFromDtoListAndSave(List<Dto> dtos);
 
     List<Dto> getDtosWithType(DtoForType dtoForType);
 }

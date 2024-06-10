@@ -47,7 +47,7 @@ public abstract class AbstractBatchService<Entity extends SelfSerializing<Entity
 
     @Transactional
     @Override
-    public List<Dto> updateEntitiesFromDtoList(List<Dto> dtos) {
+    public List<Dto> updateEntitiesFromDtoListAndSave(List<Dto> dtos) {
         JpaRepository<Entity, IdClass> repository = getAbstractBaseService().getRepository();
         List<Entity> updatedList = updateEntities(dtos);
         repository.flush();

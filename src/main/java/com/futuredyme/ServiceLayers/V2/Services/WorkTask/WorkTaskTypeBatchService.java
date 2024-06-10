@@ -101,7 +101,7 @@ public class WorkTaskTypeBatchService extends AbstractBatchService<
     }
 
     @Override
-    public List<WorkTaskTypeDto> updateEntitiesFromDtoList(List<WorkTaskTypeDto> workTaskTypeDtos) {
+    public List<WorkTaskTypeDto> updateEntitiesFromDtoListAndSave(List<WorkTaskTypeDto> workTaskTypeDtos) {
         return updateEntities(workTaskTypeDtos).stream().map(WorkTaskType::convertToDto).toList();
     }
 

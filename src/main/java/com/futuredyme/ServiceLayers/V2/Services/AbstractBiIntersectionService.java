@@ -99,7 +99,7 @@ public abstract class AbstractBiIntersectionService<
     }
 
     @Override
-    public List<W> updateEntitiesFromDtoList(List<W> ws) {
+    public List<W> updateEntitiesFromDtoListAndSave(List<W> ws) {
         Map<Boolean, List<W>> isExistingAlreadyMap = ws.stream().collect(Collectors.partitioningBy(w -> w.getId() < TRANSIENT_ID_OFFSET));
         List<W> patchedIntersectionEntityDtos = getIntersectionHandler().getPatchedIntersectionEntityDtos(
                 isExistingAlreadyMap,

@@ -80,7 +80,7 @@ public abstract class AbstractCollectionBatchService<
 
     @Transactional
     @Override
-    public List<DtoForCollection> updateEntitiesFromDtoList(List<DtoForCollection> dtos) {
+    public List<DtoForCollection> updateEntitiesFromDtoListAndSave(List<DtoForCollection> dtos) {
         return getCollectionHandler().putCollections(
                 dtos,
                 getPutEntityItselfFunction()
