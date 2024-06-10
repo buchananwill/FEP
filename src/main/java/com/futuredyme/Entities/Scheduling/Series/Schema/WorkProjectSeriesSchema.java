@@ -4,6 +4,7 @@ package com.futuredyme.Entities.Scheduling.Series.Schema;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
+import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
 import com.futuredyme.Entities.Interfaces.CollectionEntity;
@@ -99,8 +100,12 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     @Column(name = "user_to_provider_ratio")
     private float userToProviderRatio = 30;
 
-    @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<CarouselGroupOption> carouselGroupOptions = new ArrayList<>();
+    @OneToMany(mappedBy = "workProjectSeriesSchema", fetch = FetchType.LAZY)
+    private Collection<CarouselOption> carouselOptions;
+    @OneToMany(mappedBy = "workProjectSeriesSchema", fetch = FetchType.LAZY)
+    private Collection<Carousel> carousels;
 
     public WorkProjectSeriesSchema(UUID id, String name, String shortCode, WorkTaskType workTaskType, int workProjectBandwidth, float userToProviderRatio) {
         this.id = id;
@@ -257,7 +262,6 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
         return getDeliveryAllocations();
     }
 
-
     public void constructSchemaName() {
         String wttName = getWorkTaskType().getName();
 
@@ -274,9 +278,6 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
         return WorkProjectSeriesSchemaDto.extract(this);
     }
 
-    @OneToMany(mappedBy = "workProjectSeriesSchema")
-    private Collection<CarouselOption> carouselOptions;
-
     public Collection<CarouselOption> getCarouselOptions() {
         return carouselOptions;
     }
@@ -289,5 +290,13 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
         String wttName = getWorkTaskType().getName();
         int colonIndex = wttName.indexOf(":");
         return colonIndex > 0 ? wttName.substring(0, colonIndex) : wttName;
+    }
+
+    public Collection<Carousel> getCarousels() {
+        return carousels;
+    }
+
+    public void setCarousels(Collection<Carousel> carousels) {
+        this.carousels = carousels;
     }
 }

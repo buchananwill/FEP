@@ -55,13 +55,13 @@ public class KnowledgeLevel implements LongIdentifiable, SelfSerializing<Knowled
     @JoinColumn(name = "service_category_id")
     private ServiceCategory serviceCategory;
 
-    @OneToMany(mappedBy = "knowledgeLevel", orphanRemoval = true, cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "knowledgeLevel", orphanRemoval = true, cascade = CascadeType.REMOVE, fetch = FetchType.LAZY)
     private List<WorkTaskType> workTaskTypes = new ArrayList<>();
 
-    @OneToMany(mappedBy = "knowledgeLevel", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "knowledgeLevel", cascade = CascadeType.REMOVE, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<WorkSeriesSchemaBundle> workSeriesSchemaBundles = new ArrayList<>();
 
-    @OneToMany(mappedBy = "knowledgeLevel", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "knowledgeLevel", cascade = CascadeType.REMOVE, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<CarouselGroup> carouselGroups = new ArrayList<>();
 
     public List<CarouselGroup> getCarouselGroups() {

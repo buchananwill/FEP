@@ -40,7 +40,7 @@ public class CarouselGroup implements
     @Column(name = "name", unique = true)
     private String name;
 
-    @OneToMany(mappedBy = "carouselGroup", cascade = {CascadeType.REMOVE}, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "carouselGroup", cascade = {CascadeType.REMOVE, CascadeType.PERSIST}, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<Carousel> carousels = new ArrayList<>();
 
     @OneToMany(mappedBy = "carouselGroup", cascade = CascadeType.ALL, orphanRemoval = true)

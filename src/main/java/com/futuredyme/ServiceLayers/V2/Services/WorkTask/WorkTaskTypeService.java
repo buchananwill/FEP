@@ -24,10 +24,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -62,12 +59,11 @@ public class WorkTaskTypeService extends AbstractTypeService<
         return (dto -> {
             Long deliveryValidationTypeId = dto.getDeliveryValidationTypeId();
             Long knowledgeDomainId = dto.getKnowledgeDomainId();
-            Long knowledgeLevelId = dto.getKnowledgeLevelId();
             String name = dto.getName();
 
-            KnowledgeDomain knowledgeDomain = knowledgeDomainService.getEntityById(knowledgeDomainId);
-            KnowledgeLevel knowledgeLevel = knowledgeLevelService.getEntityById(knowledgeLevelId);
-            ValidationType validationType = validationTypeRepository.findById(deliveryValidationTypeId).orElseThrow();
+            KnowledgeDomain knowledgeDomain = Optional.ofNullable(dto.getKnowledgeDomainId()).map(knowledgeDomainService::getEntityById).orElse(null);
+            KnowledgeLevel knowledgeLevel = Optional.ofNullable(dto.getKnowledgeLevelId()).map(knowledgeLevelService::getEntityById).orElse(null);
+            ValidationType validationType = Optional.ofNullable(dto.getDeliveryValidationTypeId()).flatMap(validationTypeRepository::findById).orElse(null);
 
             return new WorkTaskType(name, knowledgeDomain, knowledgeLevel, validationType);
         });

@@ -52,12 +52,12 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
     }
 
     private Entity getById(IdClass id) {
-        return getRepository().findById(id).orElseThrow();
+        return Optional.ofNullable(id).flatMap(getRepository()::findById).orElse(null);
     }
 
     @Override
     public Entity getEntityById(IdClass id) {
-        return getRepository().findById(id).orElseThrow();
+        return getById(id);
     }
 
     @Transactional
@@ -72,7 +72,7 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
     @Override
     public Entity getOrCreateEntity(Dto dto) {
         // Try to find by ID first
-        Optional<Entity> byIdPresent = getRepository().findById(dto.getId());
+        Optional<Entity> byIdPresent = Optional.ofNullable(dto.getId()).flatMap(id -> getRepository().findById(id));
 
         return byIdPresent.orElseGet(() -> getEntityCreateAndSaveFunction().apply(dto));
 

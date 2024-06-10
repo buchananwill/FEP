@@ -22,7 +22,7 @@ public abstract class ValidationType implements LongIdentifiable {
     @OneToMany(mappedBy = "validationType", orphanRemoval = true, cascade = CascadeType.ALL)
     private List<WorkTaskType> workTaskTypes = new ArrayList<>();
 
-    public List<WorkTaskType> getServiceProductTypes() {
+    public List<WorkTaskType> getWorkTaskTypes() {
         return workTaskTypes;
     }
 

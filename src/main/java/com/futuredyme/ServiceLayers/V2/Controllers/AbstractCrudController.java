@@ -123,7 +123,7 @@ public abstract class AbstractCrudController<
     @NotNull
     static <ExpectedResponse> Function<Exception, ResponseEntity<ExpectedResponse>> getExceptionResponseEntityFunction(Logger logger) {
         return e -> {
-            logger.error(e.getMessage());
+            logger.error(String.format("%s %s", e.getMessage(), Arrays.toString(e.getStackTrace())));
             return ResponseEntity.badRequest().build();
         };
     }

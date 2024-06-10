@@ -54,10 +54,11 @@ public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<
     public static final String CAMEL_CASE = "carousel";
 
     @Id
+    @Column(name = "id", nullable = false)
     private UUID id;
     private String name;
 
-    @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "work_project_series_schema_id")
     private WorkProjectSeriesSchema workProjectSeriesSchema;
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "carousel", orphanRemoval = true)
@@ -68,7 +69,7 @@ public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<
     @Column(name = "carousel_ordinal")
     private Integer carouselOrdinal;
 
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "carousel_group_id", nullable = false)
     private CarouselGroup carouselGroup;
 

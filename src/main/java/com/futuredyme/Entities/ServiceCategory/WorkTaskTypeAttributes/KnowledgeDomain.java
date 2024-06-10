@@ -43,9 +43,9 @@ public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<Knowle
     @JoinColumn(name = "service_category_id")
     private ServiceCategory serviceCategory;
 
-    @OneToMany(mappedBy = "knowledgeDomain", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "knowledgeDomain", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Set<ProviderRole> providerRoles = new LinkedHashSet<>();
-    @OneToMany(mappedBy = "knowledgeDomain", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "knowledgeDomain", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Collection<WorkTaskType> workTaskTypes = new ArrayList<>();
 
     public KnowledgeDomain(String name, ServiceCategory serviceCategory) {

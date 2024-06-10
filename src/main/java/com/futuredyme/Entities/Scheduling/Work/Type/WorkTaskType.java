@@ -153,6 +153,9 @@ public class WorkTaskType implements
         this.knowledgeLevel = knowledgeLevel;
         this.validationType = validationType;
         closureManager.addRecursiveRelationship();
+        if (knowledgeDomain != null) knowledgeDomain.getWorkTaskTypes().add(this);
+        if (knowledgeLevel != null) knowledgeLevel.getWorkTaskTypes().add(this);
+        if (validationType != null) validationType.getWorkTaskTypes().add(this);
     }
 
     public Set<WorkTaskSeries> getWorkTaskSeries() {

@@ -12,7 +12,10 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
 
 @Service
@@ -46,6 +49,19 @@ public class KnowledgeDomainService extends AbstractBaseService<KnowledgeDomain,
         Specification<KnowledgeDomain> specName = SpecificationUtils.createSpecification(root -> root.get("name"), domainDtoName);
         Specification<KnowledgeDomain> specServiceCategory = SpecificationUtils.createSpecification(root -> root.get("serviceCategory").get("id"), serviceCategoryId);
         return specName.and(specServiceCategory);
+    }
+
+    @Override
+    @Transactional
+    public KnowledgeDomain getOrCreateEntity(KnowledgeDomainDto knowledgeDomainDto) {
+        Long id = knowledgeDomainDto.getId();
+        if (id != null) {
+            Optional<KnowledgeDomain> byId = getRepository().findById(id);
+            if (byId.isPresent()) return byId.get();
+        }
+        List<KnowledgeDomain> entitiesFromDtoExampleList = getEntitiesFromDtoExampleList(List.of(knowledgeDomainDto));
+        if (!entitiesFromDtoExampleList.isEmpty()) return entitiesFromDtoExampleList.get(0);
+        return getEntityCreateAndSaveFunction().apply(knowledgeDomainDto);
     }
 
     @NotNull

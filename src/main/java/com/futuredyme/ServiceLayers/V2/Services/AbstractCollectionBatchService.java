@@ -66,7 +66,11 @@ public abstract class AbstractCollectionBatchService<
         ));
         Map<UUID, DtoForCollection> uuidDtoForCollectionMap = MappingFunctions.mapIdsToEntities(entityDtoList);
 
-        Map<UUID, CollectionE> uuidCollectionEMap = MappingFunctions.mapIdsToEntities(getRepository().saveAll(dtoForCollectionCollectionEMap.values()));
+        Collection<CollectionE> collectionOfCollectionEntities = dtoForCollectionCollectionEMap.values();
+
+        List<CollectionE> savedCollectionEntities = getRepository().saveAll(collectionOfCollectionEntities);
+
+        Map<UUID, CollectionE> uuidCollectionEMap = MappingFunctions.mapIdsToEntities(savedCollectionEntities);
 
         Map<DtoForCollection, CollectionE> dtoForCollectionCollectionEMapSaved = MappingFunctions.joinMapsOnCommonKey(uuidDtoForCollectionMap, uuidCollectionEMap);
 
