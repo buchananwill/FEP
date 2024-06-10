@@ -19,6 +19,7 @@ import com.futuredyme.ServiceLayers.Repositories.CarouselGroupOptionRepository;
 import com.futuredyme.ServiceLayers.Repositories.CarouselGroupRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.KnowledgeDomainService;
 import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.KnowledgeLevelService;
@@ -79,13 +80,12 @@ public class CarouselGroupService extends AbstractCollectionBatchService<
         };
     }
 
-
-
     @Override
     protected Function<CarouselGroupDto, CarouselGroup> getEntityCreationWithoutItemsFunction() {
         return dto -> {
             UUID id = dto.getId() == null ? UUID.randomUUID() : dto.getId();
             CarouselGroup carouselGroup = new CarouselGroup(id);
+            carouselGroupRepository.save(carouselGroup);
             Optional.ofNullable(dto.getKnowledgeLevel())
                     .map(knowledgeLevelService::getOrCreateEntity)
                     .ifPresent(carouselGroup::setKnowledgeLevel);
@@ -94,13 +94,13 @@ public class CarouselGroupService extends AbstractCollectionBatchService<
                 UUID carouselId = Optional.ofNullable(carouselLeanDto.getId()).orElse(UUID.randomUUID());
                 Carousel carousel = new Carousel(carouselId, carouselGroup);
                 KnowledgeLevel knowledgeLevel = carouselGroup.getKnowledgeLevel();
-//                List<WorkTaskType> entitiesFromDtoExampleList = workTaskTypeService.getEntitiesFromDtoExampleList(List.of(WorkTaskTypeDto.createDomainNameLevelOrdinalExampleDto(CAROUSEL_WORK_TASK_TYPE, knowledgeLevel.getLevelOrdinal())));
-//                WorkTaskType workTaskType = Optional.ofNullable(entitiesFromDtoExampleList.get(0)).orElseThrow();
                 WorkTaskType workTaskType = getCarouselWorkTaskType(knowledgeLevel);
                 WorkProjectSeriesSchema workProjectSeriesSchema = new WorkProjectSeriesSchema(workTaskType);
                 workProjectSeriesSchema.setName(generateCarouselName(carouselGroup));
                 carousel.setWorkProjectSeriesSchema(workProjectSeriesSchema);
             });
+            List<Carousel> carousels = carouselGroup.getCarousels();
+            if (!carousels.isEmpty()) carouselRepository.saveAll(carousels);
 
             return carouselGroup;
         };

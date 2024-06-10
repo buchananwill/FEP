@@ -5,9 +5,11 @@ import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.ValidationType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import org.javatozod.GenerateZodSchema;
 
+import javax.swing.text.html.Option;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Optional;
@@ -40,8 +42,8 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
                 Optional.ofNullable(workTaskType.getKnowledgeLevel()).map(KnowledgeLevel::getName).orElse(""),
                 Optional.ofNullable(workTaskType.getKnowledgeLevel()).map(KnowledgeLevel::getLevelOrdinal).orElse(null),
                 Optional.ofNullable(workTaskType.getKnowledgeLevel()).map(KnowledgeLevel::getId).orElse(null),
-                workTaskType.getDeliveryValidationType().getName(),
-                workTaskType.getDeliveryValidationType().getId()
+                Optional.ofNullable(workTaskType.getDeliveryValidationType()).map(ValidationType::getName).orElse(null),
+                Optional.ofNullable(workTaskType.getDeliveryValidationType()).map(ValidationType::getId).orElse(null)
         );
     }
 

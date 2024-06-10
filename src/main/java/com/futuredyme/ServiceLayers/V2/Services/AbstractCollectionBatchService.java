@@ -52,7 +52,7 @@ public abstract class AbstractCollectionBatchService<
     @Override
     public List<DtoForCollection> createAndSaveEntitiesFromDtoList(List<DtoForCollection> entityDtoList) {
         List<CollectionE> updatedCollections = createAndSaveEntities(entityDtoList);
-        getRepository().flush();
+        getRepository().saveAllAndFlush(updatedCollections);
         return updatedCollections.stream().map(CollectionE::convertToDto).toList();
     }
 
