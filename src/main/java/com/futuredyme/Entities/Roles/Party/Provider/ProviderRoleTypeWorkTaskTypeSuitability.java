@@ -46,7 +46,7 @@ public class ProviderRoleTypeWorkTaskTypeSuitability implements
     private WorkTaskType workTaskType;
 
     @Column(name = "rating", nullable = false)
-    private Float rating = 1F;
+    private Float rating = 0F;
 
 
     public ProviderRoleType getProviderRoleType() {
