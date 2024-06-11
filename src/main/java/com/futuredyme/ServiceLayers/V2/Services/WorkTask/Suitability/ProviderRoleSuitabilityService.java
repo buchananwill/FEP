@@ -47,7 +47,7 @@ public class ProviderRoleSuitabilityService extends AbstractTriIntersectionServi
     @Override
     protected PatchFromDto<ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleTypeWorkTaskTypeSuitabilityDto> getPuttingFunction() {
         return ((providerRoleTypeWorkTaskTypeSuitability, providerRoleTypeWorkTaskTypeSuitabilityDto) -> {
-            providerRoleTypeWorkTaskTypeSuitability.setRating(providerRoleTypeWorkTaskTypeSuitability.getRating());
+            providerRoleTypeWorkTaskTypeSuitability.setRating(providerRoleTypeWorkTaskTypeSuitabilityDto.rating());
             return providerRoleTypeWorkTaskTypeSuitability;
         });
     }
