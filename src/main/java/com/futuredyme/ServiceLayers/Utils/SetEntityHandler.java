@@ -64,7 +64,7 @@ public class SetEntityHandler<
             patchingFunction.accept(newCellEntity, w);
             newEntityList.add(newCellEntity);
         }
-        cellEntityLongJpaRepository.saveAll(newEntityList);
+        cellEntityLongJpaRepository.saveAllAndFlush(newEntityList);
         return newEntityList;
     }
 
@@ -91,8 +91,9 @@ public class SetEntityHandler<
             patchingFunction.accept(cellEntity, idToDtoMap.get(cellEntity.getId()));
         }
         List<CellEntity> allEntities = new ArrayList<>(newEntitiesFromDtoList);
+        cellEntityLongJpaRepository.flush();
         allEntities.addAll(allById);
-        return allById;
+        return allEntities;
     }
 
     /**

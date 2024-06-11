@@ -76,7 +76,7 @@ public abstract class AbstractTriIntersectionService<
         Map<Layer, List<W>> layerToListMap = MappingFunctions.joinMapsOnCommonKey(layerIdClassLayerMap, layerIdList);
 
         List<CellEntity> list = layerToListMap.entrySet().stream().map(layerMapper).flatMap(Collection::stream).toList();
-        getRepository().flush();
+//        JpaRepository<CellEntity, Long> repository = getRepository();
         return list;
     }
 
@@ -102,9 +102,10 @@ public abstract class AbstractTriIntersectionService<
     @Override
     public Map<RowIdClass, List<W>> getIntersectionTable(@NotNull List<RowIdClass> rowIdList, List<ColumnIdClass> columnIdList, LayerIdClass layerId) {
         Specification<CellEntity> specificationInRowList = getSpecificationInRowList(rowIdList);
+        Specification<CellEntity> specificationInColumnList = getSpecificationInColumnList(columnIdList);
         Specification<CellEntity> specificationLayerId = getSpecificationLayerId(layerId);
         Layer layer = getLayerRepository().findById(layerId).orElseThrow();
-        Map<RowEntity, List<CellEntity>> map = getEntitiesWithSpecification(specificationInRowList.and(specificationLayerId)).stream().collect(Collectors.groupingBy(cellEntity -> cellEntity.getEntityA()));
+        Map<RowEntity, List<CellEntity>> map = getEntitiesWithSpecification(specificationInRowList.and(specificationLayerId).and(specificationInColumnList)).stream().collect(Collectors.groupingBy(IntersectionEntityRead::getEntityA));
         return getIntersectionHandler().buildTable(map, rowIdList, columnIdList, getIntersectionMapper(layer));
     }
 
