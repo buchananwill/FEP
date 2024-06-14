@@ -9,24 +9,26 @@ import org.hibernate.envers.Audited;
 
 import java.util.HashSet;
 import java.util.List;
-import java.util.UUID;
 
-@NamedEntityGraph(
-        name = DeliveryAllocation.CAMEL_CASE,
-        attributeNodes = {
-                @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "workProjectSeriesSchema", subgraph = "workProjectSeriesSchema.subgraph"),
+@NamedEntityGraphs(value = {
+        @NamedEntityGraph(
+                name = DeliveryAllocation.CAMEL_CASE,
+                attributeNodes = {
+                        @NamedAttributeNode(value = "id"),
+                        @NamedAttributeNode(value = "workProjectSeriesSchema", subgraph = "workProjectSeriesSchema.subgraph"),
 
-        },
-        subgraphs = {
-                @NamedSubgraph(
-                        name = "workProjectSeriesSchema.subgraph",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "id")
-                        }
-                ),
-        }
-)
+                },
+                subgraphs = {
+                        @NamedSubgraph(
+                                name = "workProjectSeriesSchema.subgraph",
+                                attributeNodes = {
+                                        @NamedAttributeNode(value = "id")
+                                }
+                        ),
+                }
+        )
+
+})
 
 @Entity
 @Table(name = "delivery_allocation")
@@ -34,6 +36,8 @@ import java.util.UUID;
 public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchema, DeliveryAllocation, WorkTaskType>, SelfSerializing<DeliveryAllocation, DeliveryAllocationDto, Long> {
 
     public static final String CAMEL_CASE = "deliveryAllocation";
+    public static final String ALLOCATION_AREA = "allocationArea";
+
 
     @Id
     @GeneratedValue
@@ -166,4 +170,56 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
     public DeliveryAllocationDto convertToDto() {
         return DeliveryAllocationDto.extract(this);
     }
+
+    public static class DtoBuilder {
+        private WorkProjectSeriesSchema workProjectSeriesSchema;
+        private Integer size = null;
+        private Integer count = null;
+        private Long workTaskTypeId = null;
+        private Integer priority = null;
+        private Long id = null;
+
+        public DtoBuilder setSize(Integer size) {
+            this.size = size;
+            return this;
+        }
+
+        public DtoBuilder setCount(Integer count) {
+            this.count = count;
+            return this;
+        }
+
+        public DtoBuilder setWorkTaskTypeId(Long workTaskTypeId) {
+            this.workTaskTypeId = workTaskTypeId;
+            return this;
+        }
+
+        public DtoBuilder setPriority(Integer priority) {
+            this.priority = priority;
+            return this;
+        }
+
+        public DtoBuilder setId(Long id) {
+            this.id = id;
+            return this;
+        }
+
+        public DtoBuilder setSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
+            this.workProjectSeriesSchema = workProjectSeriesSchema;
+            return this;
+        }
+
+        public DeliveryAllocationDto build() {
+            return new DeliveryAllocationDto(
+                    this.id,
+                    this.size,
+                    this.count,
+                    this.workProjectSeriesSchema.getId(),
+                    this.workTaskTypeId,
+                    this.priority
+            );
+        }
+
+    }
+
 }

@@ -17,24 +17,24 @@ public class AssetRoleDto implements Serializable, DtoWrapper<AssetRole, AssetRo
     private final String assetAssetCode;
     private final String assetName;
     private final String name;
-    private final AssetRoleTypeDto assetRoleType;
+    private final AssetRoleTypeDto type;
     private final Long id;
 
-    public AssetRoleDto(Long id, AssetRoleTypeDto assetRoleType, String name, Long assetId, String assetAssetCode, String assetName) {
+    public AssetRoleDto(Long id, AssetRoleTypeDto type, String name, Long assetId, String assetAssetCode, String assetName) {
         this.assetId = assetId;
         this.assetAssetCode = assetAssetCode;
         this.assetName = assetName;
         this.name = name;
-        this.assetRoleType = assetRoleType;
+        this.type = type;
         this.id = id;
     }
 
     public static AssetRoleDto extract(AssetRole assetRole) {
         return new AssetRoleDto(
                 assetRole.getId(),
-                assetRole.getAssetRoleType().convertToDto(),
+                assetRole.getType().convertToDto(),
                 assetRole.getName(),
-                assetRole.getId(),
+                assetRole.getAsset().getId(),
                 assetRole.getAsset().getAssetCode(),
                 assetRole.getAsset().getName()
         );
@@ -56,8 +56,8 @@ public class AssetRoleDto implements Serializable, DtoWrapper<AssetRole, AssetRo
         return name;
     }
 
-    public AssetRoleTypeDto getAssetRoleType() {
-        return assetRoleType;
+    public AssetRoleTypeDto getType() {
+        return type;
     }
 
     public Long getId() {
@@ -73,13 +73,13 @@ public class AssetRoleDto implements Serializable, DtoWrapper<AssetRole, AssetRo
                 Objects.equals(this.assetAssetCode, entity.assetAssetCode) &&
                 Objects.equals(this.assetName, entity.assetName) &&
                 Objects.equals(this.name, entity.name) &&
-                Objects.equals(this.assetRoleType, entity.assetRoleType) &&
+                Objects.equals(this.type, entity.type) &&
                 Objects.equals(this.id, entity.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(assetId, assetAssetCode, assetName, name, assetRoleType, id);
+        return Objects.hash(assetId, assetAssetCode, assetName, name, type, id);
     }
 
     @Override
@@ -89,7 +89,7 @@ public class AssetRoleDto implements Serializable, DtoWrapper<AssetRole, AssetRo
                 "assetAssetCode = " + assetAssetCode + ", " +
                 "assetName = " + assetName + ", " +
                 "name = " + name + ", " +
-                "assetRoleType = " + assetRoleType + ", " +
+                "assetRoleType = " + type + ", " +
                 "id = " + id + ")";
     }
 

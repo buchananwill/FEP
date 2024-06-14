@@ -40,16 +40,4 @@ public record WorkTaskDto(Long id,
         );
     }
 
-    /**
-     * DTO for {@link com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation}
-     */
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    public record DeliveryAllocationDto(Integer deliveryAllocationSize, Integer count) implements Serializable {
-        public static DeliveryAllocationDto extract(DeliveryAllocation deliveryAllocation) {
-            return new DeliveryAllocationDto(
-                    deliveryAllocation.getSize(),
-                    deliveryAllocation.getCount()
-            );
-        }
-    }
 }

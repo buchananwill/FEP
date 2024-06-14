@@ -50,7 +50,6 @@ public class JuddTimetableConstants {
         cycleSubspanRepository.saveAll(cycleSubspanList);
         validCycleSubspanGroups.forEach(CycleSubspanGroup::onJoinsChange);
         cycleSubspanGroupRepository.saveAllAndFlush(validCycleSubspanGroups);
-
     }
 
     private static final int NUMBER_OF_PERIODS = 6;
@@ -167,7 +166,7 @@ public class JuddTimetableConstants {
         return endTime;
     }
 
-    public Cycle buildTimetable() {
+    private Cycle buildTimetable() {
         Map<LocalTime, TimeSpan> timeDivisionMap = new HashMap<>();
 
         Cycle juddCycle = new Cycle(JUDD_CYCLE_LENGTH_IN_WEEKS);

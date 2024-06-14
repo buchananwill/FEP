@@ -152,6 +152,12 @@ public class HierarchyTestGenerator implements Consumer<Session> {
     }
 
     private static void addToBundle(WorkProjectSeriesSchema workProjectSeriesSchema, WorkSeriesSchemaBundle workSeriesSchemaBundle) {
+        if (workProjectSeriesSchema == null) {
+            throw new IllegalArgumentException("Schema is null");
+        }
+        if (workProjectSeriesSchema.getId() == null) {
+            throw new IllegalArgumentException(("schema ID is null"));
+        }
         WorkSeriesBundleItem workSeriesBundleItem = new WorkSeriesBundleItem(workSeriesSchemaBundle, workProjectSeriesSchema);
         workSeriesSchemaBundle.getWorkSeriesBundleItems().add(workSeriesBundleItem);
     }

@@ -6,7 +6,10 @@ import com.futuredyme.Dto.Generic.Types.AssetTypeDto;
 import com.futuredyme.Entities.Physical.Asset.Asset;
 import com.futuredyme.Entities.Physical.Asset.AssetRepository;
 import com.futuredyme.Entities.Physical.Asset.AssetType;
-import com.futuredyme.Entities.Roles.Asset.*;
+import com.futuredyme.Entities.Roles.Asset.AssetRole;
+import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
+import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
+import com.futuredyme.Entities.Roles.Asset.AssetRoleWorkTaskSuitabilityRepository;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetRoleRepository;
@@ -54,7 +57,7 @@ public class AssetRoleGenerator {
 
         AssetRoleType namedRoleType = assetRoleTypeService.getOrCreateEntity(new AssetRoleTypeDto(null, assetRoleTypeName));
         Function<Asset, AssetRole> roleFromAsset = getRoleFromAssetFunction(namedRoleType).andThen(assetRole -> {
-            assetRole.setName(knowledgeDomain.getName() + " " + assetRole.getAssetRoleType().getName());
+            assetRole.setName(knowledgeDomain.getName() + " " + assetRole.getType().getName());
             return assetRole;
         });
         RoleSuitabilityGenerator<Asset, AssetRole, AssetRoleTypeWorkTaskTypeSuitability> roleSuitabilityGenerator = getRoleGenerator(namedRoleType, roleFromAsset, integerAssetFunction);
@@ -98,11 +101,15 @@ public class AssetRoleGenerator {
 
     @NotNull
     private Function<WorkTaskType, AssetRoleTypeWorkTaskTypeSuitability> getSuitabilityFunction(Asset asset, AssetRoleType namedRoleType) {
-        return (workTaskType -> new AssetRoleTypeWorkTaskTypeSuitability(
-                asset, // base entity - same on each loop
-                namedRoleType, // reference 1 - same on each loop
-                workTaskType // reference 2
-        ));
+        return (workTaskType -> {
+            AssetRoleTypeWorkTaskTypeSuitability suitability = new AssetRoleTypeWorkTaskTypeSuitability(
+                    asset, // base entity - same on each loop
+                    namedRoleType, // reference 1 - same on each loop
+                    workTaskType // reference 2
+            );
+            suitability.setRating(4F);
+            return suitability;
+        });
     }
 
     private CurriedNamedRoleType<Asset, AssetRoleTypeWorkTaskTypeSuitability> getCurriedRoleTypeSuitabilityFunction(AssetRoleType namedRoleType) {

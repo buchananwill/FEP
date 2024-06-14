@@ -13,6 +13,7 @@ import com.futuredyme.ServiceLayers.Repositories.WorkSeriesBundleItemRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkSeriesSchemaBundleRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.KnowledgeLevelService;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -78,12 +79,17 @@ public class WorkSeriesSchemaBundleService extends AbstractCollectionBatchServic
         List<UUID> uuidList;
         if (stringUuidList != null) {
             uuidList = stringUuidList.stream().map(UUID::fromString).toList();
-            Specification<WorkSeriesBundleItem> itemSpec = SpecificationUtils.createSpecificationIn(root -> root.get("workProjectSeriesSchema").get("id"), uuidList);
+            Specification<WorkSeriesBundleItem> itemSpec = getWorkSeriesBundleItemSchemaIdSpecification(uuidList);
             Set<UUID> collect = workSeriesBundleItemRepository.findAll(itemSpec).stream().map(WorkSeriesBundleItem::getWorkSeriesSchemaBundle).map(WorkSeriesSchemaBundle::getId).collect(Collectors.toSet());
             Specification<WorkSeriesSchemaBundle> specificationIn = SpecificationUtils.createSpecificationIn(ID_PATH_FUNCTION, collect);
             completeSpec = completeSpec.and(specificationIn);
         }
         return completeSpec;
+    }
+
+    @NotNull
+    public static Specification<WorkSeriesBundleItem> getWorkSeriesBundleItemSchemaIdSpecification(List<UUID> uuidList) {
+        return SpecificationUtils.createSpecificationIn(root -> root.get("workProjectSeriesSchema").get("id"), uuidList);
     }
 
     @Override

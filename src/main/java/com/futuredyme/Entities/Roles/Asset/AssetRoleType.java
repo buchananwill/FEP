@@ -22,7 +22,7 @@ public class AssetRoleType implements LongIdentifiable, ClosureNode<AssetRoleTyp
     private final ClosureManager<AssetRoleType, AssetRoleTypeClosure> closureManager = new ClosureManager<>(this, AssetRoleTypeClosure::new);
     @Column(unique = true)
     String name = "";
-    @OneToMany(mappedBy = "assetRoleType", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @OneToMany(mappedBy = "type", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     Set<AssetRole> assetRoles = new HashSet<>();
     @Id
     @GeneratedValue

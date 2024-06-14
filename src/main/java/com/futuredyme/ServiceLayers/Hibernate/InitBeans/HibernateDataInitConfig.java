@@ -8,16 +8,13 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
 
 @Configuration
-@Profile("init")
+@Profile({"init", "init-judd"})
 public class HibernateDataInitConfig {
 
     @Bean
-    @Primary
     public SessionFactory sessionFactory() {
         return HibernateDatabaseAccess.getDropAndCreateSession();
     }
 
-//    @Bean
-//    public EntityManagerFactory entityManagerFactory() {return HibernateDatabaseAccess.getDropAndCreateSession();}
 
 }

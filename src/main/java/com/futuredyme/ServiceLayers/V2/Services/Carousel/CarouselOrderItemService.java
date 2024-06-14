@@ -6,16 +6,17 @@ import com.futuredyme.Entities.CarouselScheduling.CarouselOrder;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.ServiceLayers.Repositories.CarouselOptionRepository;
-import com.futuredyme.ServiceLayers.Repositories.CarouselOrderItemRepository;
-import com.futuredyme.ServiceLayers.Repositories.CarouselOrderRepository;
-import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
+import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBiIntersectionService;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Predicate;
@@ -40,6 +41,16 @@ public class CarouselOrderItemService extends AbstractBiIntersectionService<
         this.carouselOptionRepository = carouselOptionRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.carouselOrderRepository = carouselOrderRepository;
+    }
+
+    @Override
+    protected Specification<CarouselOrderItem> createSpecFromDto(CarouselOrderItemDto carouselOrderItemDto) {
+        Specification<CarouselOrderItem> schemaIdSpec = super.getSpecificationInColumnList(Optional.ofNullable(carouselOrderItemDto.getWorkProjectSeriesSchemaId()).map(List::of).orElse(new ArrayList<>()));
+        Specification<CarouselOrderItem> orderIdSpec = super.getSpecificationInRowList(Optional.ofNullable(carouselOrderItemDto.getCarouselOrderId()).map(List::of).orElse(new ArrayList<>()));
+        Specification<CarouselOrderItem> isActiveSpec = SpecificationUtils.createSpecification(root-> root.get("active"), carouselOrderItemDto.getActive());
+        Specification<CarouselOrderItem> preferenceSpec = SpecificationUtils.createSpecification(root-> root.get("preferencePosition"), carouselOrderItemDto.getPreferencePosition());
+        Specification<CarouselOrderItem> optionSpec = SpecificationUtils.createSpecification(root-> root.get("assignedCarouselOption").get("id"), carouselOrderItemDto.getCarouselOptionId());
+        return schemaIdSpec.and(orderIdSpec).and(isActiveSpec).and(preferenceSpec).and(optionSpec);
     }
 
     @Override

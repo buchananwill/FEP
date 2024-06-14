@@ -119,11 +119,15 @@ public class ProviderRoleGenerator {
 
     @NotNull
     private Function<WorkTaskType, ProviderRoleTypeWorkTaskTypeSuitability> getSuitabilityFunction(Person person, ProviderRoleType namedRoleType) {
-        return (workTaskType -> new ProviderRoleTypeWorkTaskTypeSuitability(
-                person, // base entity - same on each loop
-                namedRoleType, // reference 1 - same on each loop
-                workTaskType // reference 2
-        ));
+        return (workTaskType -> {
+            ProviderRoleTypeWorkTaskTypeSuitability suitability = new ProviderRoleTypeWorkTaskTypeSuitability(
+                    person, // base entity - same on each loop
+                    namedRoleType, // reference 1 - same on each loop
+                    workTaskType // reference 2
+            );
+            suitability.setRating(4F);
+            return suitability;
+        });
     }
 
     private CurriedNamedRoleType<Person, ProviderRoleTypeWorkTaskTypeSuitability> getCurriedRoleTypeSuitabilityFunction(ProviderRoleType namedRoleType) {

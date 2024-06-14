@@ -5,6 +5,7 @@ import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.Entities.Physical.Asset.Asset;
 import com.futuredyme.Entities.Physical.Asset.AssetType;
 import com.futuredyme.Entities.Closures.Closure;
+import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
@@ -115,6 +116,8 @@ public class JuddVenueAssetCreation {
             Set<Asset> allNodes = theJuddSchool.getAllNodes();
 
             AssetRoleType classRoomRoleType = Find.findUniquelyNamedEntityByName(session, AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME, AssetRoleType.class);
+            Map<Asset, AssetRole> assetRoles = new HashMap<>();
+
             session.persist(classRoomRoleType);
             List<AssetRoleTypeWorkTaskTypeSuitability> assetRoleWorkTaskSuitabilities = new ArrayList<>();
             List<WorkTaskType> allWorkTaskTypes = Find.findAllWorkTaskTypes(session);
@@ -122,11 +125,14 @@ public class JuddVenueAssetCreation {
                 for (Asset asset : allNodes) {
                     if (asset.getType().equals(classRoom)) {
                         AssetRoleTypeWorkTaskTypeSuitability assetRoleTypeWorkTaskTypeSuitability = new AssetRoleTypeWorkTaskTypeSuitability(asset, classRoomRoleType, workTaskType);
-                        assetRoleTypeWorkTaskTypeSuitability.setRating(5F);
+                        assetRoleTypeWorkTaskTypeSuitability.setRating(4F);
                         assetRoleWorkTaskSuitabilities.add(assetRoleTypeWorkTaskTypeSuitability);
+                        assetRoles.computeIfAbsent(asset, k -> new AssetRole(asset, String.format("%s %s", asset.getName(), classRoomRoleType.getName()), classRoomRoleType));
                     }
+
                 }
             }
+            assetRoles.values().forEach(session::persist);
             assetRoleWorkTaskSuitabilities.forEach(session::persist);
 
             tx.commit();

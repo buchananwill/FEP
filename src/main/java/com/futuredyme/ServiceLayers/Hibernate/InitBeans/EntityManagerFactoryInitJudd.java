@@ -15,7 +15,7 @@ import java.util.Properties;
 
 
 @Configuration
-@Profile({"init-judd"})
+@Profile({"_init-judd"})
 public class EntityManagerFactoryInitJudd {
 
     @Bean

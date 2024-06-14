@@ -9,7 +9,9 @@ import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
 @Entity
 @Table(name = "asset_role")
@@ -19,8 +21,10 @@ public class AssetRole implements SelfSerializing<AssetRole, AssetRoleDto, Long>
     @ManyToOne
     private Asset asset; // The asset associated with this role.
     private String name; // Useful if this asset performs this role intermittently, and the distinct eras need separate records.
+
+    @JoinColumn(name = "type_id")
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    private AssetRoleType assetRoleType;
+    private AssetRoleType type;
     @Id
     @GeneratedValue
     private Long id;
@@ -32,10 +36,10 @@ public class AssetRole implements SelfSerializing<AssetRole, AssetRoleDto, Long>
         return workTaskUtilizations;
     }
 
-    public AssetRole(Asset asset, String name, AssetRoleType assetRoleType) {
+    public AssetRole(Asset asset, String name, AssetRoleType type) {
         this.asset = asset;
         this.name = name;
-        this.assetRoleType = assetRoleType;
+        this.type = type;
     }
 
     public AssetRole() {
@@ -57,13 +61,7 @@ public class AssetRole implements SelfSerializing<AssetRole, AssetRoleDto, Long>
         this.name = name;
     }
 
-    public AssetRoleType getAssetRoleType() {
-        return assetRoleType;
-    }
 
-    public void setAssetRoleType(AssetRoleType assetRoleType) {
-        this.assetRoleType = assetRoleType;
-    }
 
     public Long getId() {
         return id;
@@ -87,12 +85,12 @@ public class AssetRole implements SelfSerializing<AssetRole, AssetRoleDto, Long>
 
     @Override
     public AssetRoleType getType() {
-        return getAssetRoleType();
+        return this.type;
     }
 
     @Override
     public void setType(AssetRoleType type) {
-        setAssetRoleType(type);
+        this.type =type;
     }
 
     @Override

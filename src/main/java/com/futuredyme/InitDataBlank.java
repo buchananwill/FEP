@@ -9,10 +9,9 @@ import org.springframework.context.annotation.Profile;
 @SpringBootApplication(scanBasePackages = "com.futuredyme")
 @Profile("init")
 
-public class InitDataForAllocation {
+public class InitDataBlank {
     public static void main(String[] args) {
-        SpringApplication applicationContext = new  SpringApplication(InitDataForAllocation.class);
-//        applicationContext.setAdditionalProfiles("init");
+        SpringApplication applicationContext = new  SpringApplication(InitDataBlank.class);
 
         ConfigurableApplicationContext runningApp = applicationContext.run(args);
 

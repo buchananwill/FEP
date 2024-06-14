@@ -63,7 +63,7 @@ public class AssetRoleService extends AbstractBaseWithTypeService<AssetRole, Ass
 
     @Override
     protected Function<AssetRoleDto, AssetRoleTypeDto> getTypeDtoFromDtoExtractor() {
-        return AssetRoleDto::getAssetRoleType;
+        return AssetRoleDto::getType;
     }
 
     @Override

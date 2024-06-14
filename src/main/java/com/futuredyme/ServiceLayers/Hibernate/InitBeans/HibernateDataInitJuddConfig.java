@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
 
 @Configuration
-@Profile("init-judd")
+@Profile("_init-judd")
 public class HibernateDataInitJuddConfig {
 
     @Bean
@@ -16,7 +16,5 @@ public class HibernateDataInitJuddConfig {
         return HibernateDatabaseAccess.getDropAndCreateSession();
     }
 
-//    @Bean
-//    public EntityManagerFactory entityManagerFactory() {return HibernateDatabaseAccess.getDropAndCreateSession();}
 
 }
