@@ -19,7 +19,6 @@ import java.util.stream.Collectors;
 
 public class NoOverlapCycleBox extends AbstractBox<CycleFactory, CycleWorkerGrouping> implements TessellationBox<CycleFactory, CycleWorkerGrouping> {
 
-
     protected final Set<NoOverlapCycleBox> childBoxes = new HashSet<>();
     protected final Map<Worker<CycleFactory, CycleWorkerGrouping>, Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>>> workerToDomainSetMap = new HashMap<>();
     protected final Map<Worker<CycleFactory, CycleWorkerGrouping>, CanTessellate<CycleFactory, CycleWorkerGrouping>> workerToTaskAssignmentMap = new HashMap<>();
