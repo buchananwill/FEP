@@ -8,7 +8,7 @@ import com.futuredyme.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.EducationScheduling.Boxes.BoxTools.CycleBoxCache;
 import com.futuredyme.EducationScheduling.Boxes.BoxTools.OrgToCycleBoxAssigner;
 import com.futuredyme.EducationScheduling.Boxes.BoxTools.OrganizationToBoxAssigner;
-import com.futuredyme.EducationScheduling.Boxes.MultiLayerCycleBox;
+import com.futuredyme.EducationScheduling.Boxes.NoOverlapCycleBox;
 import com.futuredyme.EducationScheduling.Carousel.CarouselCycleFactory;
 import com.futuredyme.EducationScheduling.Cycle.*;
 import com.futuredyme.Entities.Metrics.*;
@@ -181,8 +181,8 @@ public class BuildTimetableFromDatabase {
         Map<CarouselOption, CycleFactory> carouselOptionCycleFactoryMap = cycleFactoryRegistry.getCarouselOptionCycleFactoryMap();
 
         for (KnowledgeLevel knowledgeLevel : knowledgeLevelSet) {
-            List<MultiLayerCycleBox> formGroupBoxes = cycleBoxCache.getAllBoxes().stream().filter(box -> box.getOwner().getName().contains(knowledgeLevel.getLevelOrdinal().toString())).toList();
-            for (MultiLayerCycleBox formGroupBox : formGroupBoxes) {
+            List<NoOverlapCycleBox> formGroupBoxes = cycleBoxCache.getAllBoxes().stream().filter(box -> box.getOwner().getName().contains(knowledgeLevel.getLevelOrdinal().toString())).toList();
+            for (NoOverlapCycleBox formGroupBox : formGroupBoxes) {
                 Set<AbstractCycleBox> childBoxes = formGroupBox.getChildBoxes();
                 for (AbstractCycleBox childBox : childBoxes) {
                     Party owner = childBox.getOwner();
@@ -281,7 +281,7 @@ public class BuildTimetableFromDatabase {
 
         Groundworks groundworks = getGroundworks(carouselList, juddCycleFactoryBuilder);
 
-        List<MultiLayerCycleBox> allBoxes = cycleBoxCache.getAllBoxes();
+        List<NoOverlapCycleBox> allBoxes = cycleBoxCache.getAllBoxes();
 
 
         /*

@@ -47,7 +47,7 @@ public interface TessellationBox<T extends TaskSource<T,W>, W extends WorkerGrou
 
     Set<Worker<T,W>> getUnMappedWorkersThisLevel();
 
-    Set<Worker<T,W>> getUnMappedWorkersFullHierarchy();
+    Set<Worker<T,W>> getUnAssignedWorkersFullHierarchy();
 
     int getDegreeOfNesting();
 

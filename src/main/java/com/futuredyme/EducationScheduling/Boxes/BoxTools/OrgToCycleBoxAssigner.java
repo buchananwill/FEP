@@ -1,6 +1,6 @@
 package com.futuredyme.EducationScheduling.Boxes.BoxTools;
 
-import com.futuredyme.EducationScheduling.Boxes.MultiLayerCycleBox;
+import com.futuredyme.EducationScheduling.Boxes.NoOverlapCycleBox;
 import com.futuredyme.EducationScheduling.Cycle.CycleDomainFactory;
 import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
 import com.futuredyme.Entities.Party.Organization.Organization;
@@ -24,8 +24,8 @@ public class OrgToCycleBoxAssigner implements OrganizationToBoxAssigner{
     }
 
     @Override
-    public MultiLayerCycleBox assignBox(Organization organization) {
-        MultiLayerCycleBox yearGroupBox = new MultiLayerCycleBox(domainFactory.createDomains(STANDARD_DOMAIN_SIZE));
+    public NoOverlapCycleBox assignBox(Organization organization) {
+        NoOverlapCycleBox yearGroupBox = new NoOverlapCycleBox(domainFactory.createDomains(STANDARD_DOMAIN_SIZE));
         cycleBoxCache.addBox(yearGroupBox);
         return yearGroupBox;
     }

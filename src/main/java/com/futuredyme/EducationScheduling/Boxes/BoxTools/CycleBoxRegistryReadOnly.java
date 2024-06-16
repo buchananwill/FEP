@@ -1,9 +1,7 @@
 package com.futuredyme.EducationScheduling.Boxes.BoxTools;
 
 import com.futuredyme.EducationScheduling.Boxes.AbstractCycleBox;
-import com.futuredyme.EducationScheduling.Boxes.MultiLayerCycleBox;
-import com.futuredyme.EducationScheduling.Boxes.SingleLayerCycleBox;
-import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
+import com.futuredyme.EducationScheduling.Boxes.NoOverlapCycleBox;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -16,11 +14,9 @@ public interface CycleBoxRegistryReadOnly {
 
     boolean containsAll(@NotNull Collection<AbstractCycleBox> tessellationBoxCollection);
 
-    @Nullable SingleLayerCycleBox getPersonBox(UserRole person);
+    List<NoOverlapCycleBox> getFormGroupBoxes(KnowledgeLevel knowledgeLevel);
 
-    List<MultiLayerCycleBox> getFormGroupBoxes(KnowledgeLevel knowledgeLevel);
+    @Nullable NoOverlapCycleBox getYearGroupBox(KnowledgeLevel serviceProductGroup);
 
-    @Nullable MultiLayerCycleBox getYearGroupBox(KnowledgeLevel serviceProductGroup);
-
-    List<MultiLayerCycleBox> getIntersectingBoxes(KnowledgeLevel knowledgeLevel);
+    List<NoOverlapCycleBox> getIntersectingBoxes(KnowledgeLevel knowledgeLevel);
 }

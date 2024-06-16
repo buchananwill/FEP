@@ -84,11 +84,11 @@ public class Benchmark {
                 Set<TessellationBox<CycleFactory, CycleWorkerGrouping>> boxTessellatorSet = myFirstTessellator.getTessellatedItems();
                 int numBoxes = boxTessellatorSet.size();
                 logger.info("Number of boxes created: " + numBoxes);
-                Set<MultiLayerCycleBox> subjectCycleBoxSet = boxTessellatorSet
+                Set<NoOverlapCycleBox> subjectCycleBoxSet = boxTessellatorSet
                         .stream()
-                        .map(timetablePeriodTessellationBox -> (MultiLayerCycleBox) timetablePeriodTessellationBox)
+                        .map(timetablePeriodTessellationBox -> (NoOverlapCycleBox) timetablePeriodTessellationBox)
                         .collect(Collectors.toSet());
-                int numOfPeriods = subjectCycleBoxSet.stream().map(MultiLayerCycleBox::getContents).mapToInt(set -> set.stream().mapToInt(CanTessellate::getSize).sum()).sum();
+                int numOfPeriods = subjectCycleBoxSet.stream().map(NoOverlapCycleBox::getContents).mapToInt(set -> set.stream().mapToInt(CanTessellate::getSize).sum()).sum();
                 logger.info("Number of periods in the box set: " + numOfPeriods);
                 logger.info("Ratio periods per box: " + (numOfPeriods / numBoxes));
                 logger.info(" ");

@@ -9,7 +9,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 public abstract class AbstractBox<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> implements TessellationBox<T,W> {
     protected static final AtomicInteger containerCount = new AtomicInteger();
     protected final int id;
-    protected String description;
 
     public AbstractBox() {
         id = containerCount.incrementAndGet();
@@ -20,9 +19,5 @@ public abstract class AbstractBox<T extends TaskSource<T,W>, W extends WorkerGro
         return this.id;
     }
 
-    public String getDescription() {
-        return description;
-    }
 
-    public abstract AbstractBox<T,W> setDescription(String description);
 }

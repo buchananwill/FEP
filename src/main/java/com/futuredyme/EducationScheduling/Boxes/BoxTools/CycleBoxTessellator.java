@@ -1,6 +1,6 @@
 package com.futuredyme.EducationScheduling.Boxes.BoxTools;
 
-import com.futuredyme.EducationScheduling.Boxes.MultiLayerCycleBox;
+import com.futuredyme.EducationScheduling.Boxes.NoOverlapCycleBox;
 import com.futuredyme.EducationScheduling.Cycle.CycleDomainFactory;
 import com.futuredyme.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
@@ -26,7 +26,7 @@ public class CycleBoxTessellator extends TessellationBoxSolver<CycleFactory, Cyc
 
     @Override
     protected void createBox() {
-            MultiLayerCycleBox createdBox = new MultiLayerCycleBox(workerDomainSet);
+            NoOverlapCycleBox createdBox = new NoOverlapCycleBox(workerDomainSet);
             tessellationBoxSetMap.put(createdBox, new HashSet<>());
 
     }

@@ -22,7 +22,7 @@ public class CycleFactoryWorkerPoolManager implements WorkerPoolManager<CycleFac
     @Override
     public WorkerPool<CycleFactory, CycleWorkerGrouping> getWorkerPool(TaskBatch<CycleFactory, CycleWorkerGrouping> taskBatch) {
         TessellationBox<CycleFactory, CycleWorkerGrouping> tessellationBox = batchToBoxMap.get(taskBatch);
-        Set<Worker<CycleFactory,CycleWorkerGrouping>> unMappedWorkersFullHierarchy = tessellationBox.getUnMappedWorkersFullHierarchy();
+        Set<Worker<CycleFactory,CycleWorkerGrouping>> unMappedWorkersFullHierarchy = tessellationBox.getUnAssignedWorkersFullHierarchy();
         Set<WorkerDomain<CycleFactory,CycleWorkerGrouping>> tessellationBoxDomains = tessellationBox.getDomains();
         WorkerPool<CycleFactory,CycleWorkerGrouping> twWorkerPool = new WorkerPool<>(unMappedWorkersFullHierarchy);
         twWorkerPool.setDomains(tessellationBoxDomains);

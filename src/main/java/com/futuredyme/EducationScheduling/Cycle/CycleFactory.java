@@ -170,7 +170,7 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
         EntryToken<CycleFactory, CycleWorkerGrouping> entryToken = taskRequest.getEntryToken();
         Set<Worker<CycleFactory, CycleWorkerGrouping>> availableWorkers;
         if (boxToConstrainCycle != null) {
-            availableWorkers = boxToConstrainCycle.getUnMappedWorkersFullHierarchy();
+            availableWorkers = boxToConstrainCycle.getUnAssignedWorkersFullHierarchy();
             if (availableWorkers.containsAll(workerGrouping.getWorkers())) {
                 boxToConstrainCycle.assignWorkerGrouping(workerGrouping, this.cycleTessellatable);
             } else {

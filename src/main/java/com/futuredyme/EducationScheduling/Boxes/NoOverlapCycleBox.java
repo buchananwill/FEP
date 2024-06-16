@@ -19,18 +19,17 @@ import java.util.Set;
  * (This is the majority of LessonCycles.)
  * Examples: FormGroupBox (unless students are exactly aligned in their attendance), YearGroupCycleBox
  */
-public class MultiLayerCycleBox extends AbstractCycleBox implements TessellationBox<CycleFactory, CycleWorkerGrouping> {
+public class NoOverlapCycleBox extends AbstractCycleBox implements TessellationBox<CycleFactory, CycleWorkerGrouping> {
 
-
-    public Set<AbstractCycleBox> getChildBoxes() {
-        return childBoxes;
-    }
 
     protected final Set<AbstractCycleBox> childBoxes = new HashSet<>();
 
-
-    public MultiLayerCycleBox(Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> workerDomains) {
+    public NoOverlapCycleBox(Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> workerDomains) {
         super(workerDomains);
+    }
+
+    public Set<AbstractCycleBox> getChildBoxes() {
+        return childBoxes;
     }
 
     @Override
@@ -40,14 +39,9 @@ public class MultiLayerCycleBox extends AbstractCycleBox implements Tessellation
     }
 
     @Override
-    public @NotNull Set<CanTessellate<CycleFactory, CycleWorkerGrouping>> getContents() {
-        return Collections.unmodifiableSet(cyclesAtThisLevel);
-    }
-
-    @Override
     public Set<Worker<CycleFactory, CycleWorkerGrouping>> getMappedWorkersIncludingChildren() {
-        Set<Worker<CycleFactory, CycleWorkerGrouping>> timetablePeriods = workerToOccupierMap.isEmpty() ?
-                new HashSet<>() : new HashSet<>(workerToOccupierMap.keySet());
+        Set<Worker<CycleFactory, CycleWorkerGrouping>> timetablePeriods = workerToTaskAssignmentMap.isEmpty() ?
+                new HashSet<>() : new HashSet<>(workerToTaskAssignmentMap.keySet());
         if (!childBoxes.isEmpty()) {
             childBoxes.stream()
                     .map(TessellationBox::getMappedWorkersIncludingChildren)
@@ -55,17 +49,6 @@ public class MultiLayerCycleBox extends AbstractCycleBox implements Tessellation
         }
         return timetablePeriods;
     }
-
-    @Override @NotNull
-    public Set<CanTessellate<CycleFactory, CycleWorkerGrouping>> getContentsIncludingChildren() {
-        Set<CanTessellate<CycleFactory, CycleWorkerGrouping>> allContentsIncludingChildren = cyclesAtThisLevel.isEmpty() ?
-                new HashSet<>() : new HashSet<>(cyclesAtThisLevel);
-        if (!childBoxes.isEmpty()) childBoxes.stream()
-                .map(TessellationBox::getContentsIncludingChildren)
-                .forEach(allContentsIncludingChildren::addAll);
-        return allContentsIncludingChildren;
-    }
-
 
     @Override
     public void notifyFullStack() {
@@ -78,6 +61,16 @@ public class MultiLayerCycleBox extends AbstractCycleBox implements Tessellation
     public void propagateNotifyDownwards() {
         notifyThisLevel();
         if (!childBoxes.isEmpty()) childBoxes.forEach(AbstractCycleBox::propagateNotifyDownwards);
+    }
+
+    @Override @NotNull
+    public Set<CanTessellate<CycleFactory, CycleWorkerGrouping>> getContentsIncludingChildren() {
+        Set<CanTessellate<CycleFactory, CycleWorkerGrouping>> allContentsIncludingChildren = cyclesAtThisLevel.isEmpty() ?
+                new HashSet<>() : new HashSet<>(cyclesAtThisLevel);
+        if (!childBoxes.isEmpty()) childBoxes.stream()
+                .map(TessellationBox::getContentsIncludingChildren)
+                .forEach(allContentsIncludingChildren::addAll);
+        return allContentsIncludingChildren;
     }
 
     /** Returns: true to indicate any change in state.

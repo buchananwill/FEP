@@ -6,7 +6,7 @@ import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesRepository;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.EducationScheduling.Cache.AllocationData;
-import com.futuredyme.EducationScheduling.Boxes.MultiLayerCycleBox;
+import com.futuredyme.EducationScheduling.Boxes.NoOverlapCycleBox;
 import com.futuredyme.EducationScheduling.Carousel.CarouselCycleFactory;
 import com.futuredyme.EducationScheduling.BuildManager.CourseCache;
 import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
@@ -41,7 +41,7 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
     }
 
     @Override
-    public void convertNonCarouselSchemasToFactories(List<WorkProjectSeriesSchema> schemas, MultiLayerCycleBox box) {
+    public void convertNonCarouselSchemasToFactories(List<WorkProjectSeriesSchema> schemas, NoOverlapCycleBox box) {
         List<CycleFactory> factoryList = convertCoursesToCycleFactories(new HashSet<>(schemas));
         factoryList.forEach(factory -> {
                     factory.setBoxToConstrainCycle(box);
@@ -77,7 +77,7 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
  * Parameter 'carousels' must not be empty.
  * */
     @Override
-    public void initCarouselFactories(@NotNull List<Carousel> carousels, MultiLayerCycleBox boxForCarousels) {
+    public void initCarouselFactories(@NotNull List<Carousel> carousels, NoOverlapCycleBox boxForCarousels) {
 
         if (carousels.isEmpty()) throw new IllegalArgumentException("No carousels in list.");
 

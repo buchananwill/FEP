@@ -1,7 +1,7 @@
 package com.futuredyme.EducationScheduling.BuildManager;
 
 import com.futuredyme.EducationScheduling.Boxes.BoxTools.CycleBoxCache;
-import com.futuredyme.EducationScheduling.Boxes.MultiLayerCycleBox;
+import com.futuredyme.EducationScheduling.Boxes.NoOverlapCycleBox;
 import com.futuredyme.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.EducationScheduling.Cycle.CycleFactoryRegistryReadOnly;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
@@ -19,8 +19,8 @@ public class CompletedQueueBuilder {
     }
 
     public List<WorkProjectSeries> buildCompletedCyclesFromHierarchy(KnowledgeLevel knowledgeLevel) {
-        List<MultiLayerCycleBox> allBoxes = cycleBoxCache.getAllBoxes();
-        List<MultiLayerCycleBox> list = allBoxes.stream().filter(box -> box.getOwner().getName().contains(knowledgeLevel.getLevelOrdinal().toString())).toList();
+        List<NoOverlapCycleBox> allBoxes = cycleBoxCache.getAllBoxes();
+        List<NoOverlapCycleBox> list = allBoxes.stream().filter(box -> box.getOwner().getName().contains(knowledgeLevel.getLevelOrdinal().toString())).toList();
         return list.stream().map(cycleFactoryRegistry::getFactories).flatMap(List::stream).map(CycleFactory::build).toList();
 //        buildFactoryList(list);
     }

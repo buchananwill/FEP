@@ -16,18 +16,16 @@ import java.util.stream.Collectors;
 
 /**
  * Controls the allocation availability of cycles.
- * Examples: FormGroupBox (unless students are exactly aligned in their attendance), YearGroupCycleBox <br/>
- * <b>Needs an observer pattern method to ring fence allocations that aren't urgent but are constrained.</b>
  */
 public abstract class AbstractCycleBox extends AbstractBox<CycleFactory, CycleWorkerGrouping> {
 
     protected final Map<Worker<CycleFactory, CycleWorkerGrouping>, Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>>> workerToDomainSetMap = new HashMap<>();
-    protected final Map<Worker<CycleFactory, CycleWorkerGrouping>, CanTessellate<CycleFactory, CycleWorkerGrouping>> workerToOccupierMap = new HashMap<>();
-    protected Set<Worker<CycleFactory, CycleWorkerGrouping>> unMappedWorkersCache =null;
+    protected final Map<Worker<CycleFactory, CycleWorkerGrouping>, CanTessellate<CycleFactory, CycleWorkerGrouping>> workerToTaskAssignmentMap = new HashMap<>();
+    protected Set<Worker<CycleFactory, CycleWorkerGrouping>> unAssignedWorkerCache =null;
     protected final Set<CanTessellate<CycleFactory, CycleWorkerGrouping>> cyclesAtThisLevel = new HashSet<>();
     protected Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> workerDomains;
     protected List<Observer> observers = new ArrayList<>();
-    protected Set<MultiLayerCycleBox> parentBoxes = new HashSet<>();
+    protected Set<NoOverlapCycleBox> parentBoxes = new HashSet<>();
     protected Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> domainsWithAvailabilityCache;
 
     public Party getOwner() {
@@ -58,7 +56,7 @@ public abstract class AbstractCycleBox extends AbstractBox<CycleFactory, CycleWo
         boolean modification = false;
         if (occupier == null) {
             for (Worker<CycleFactory, CycleWorkerGrouping> unit : units) {
-                boolean nextModification = workerToOccupierMap.remove(unit) != null;
+                boolean nextModification = workerToTaskAssignmentMap.remove(unit) != null;
                 modification = modification || nextModification;
             }
         } else {
@@ -66,7 +64,7 @@ public abstract class AbstractCycleBox extends AbstractBox<CycleFactory, CycleWo
             timetablePeriods.removeAll(this.getMappedWorkersIncludingChildren());
             if (timetablePeriods.containsAll(units)) {
                 for (Worker<CycleFactory, CycleWorkerGrouping> timetablePeriod : units) {
-                    boolean nextModification = workerToOccupierMap.put(timetablePeriod, occupier) != occupier;
+                    boolean nextModification = workerToTaskAssignmentMap.put(timetablePeriod, occupier) != occupier;
                     modification = modification || nextModification;
                 }
             }
@@ -74,7 +72,7 @@ public abstract class AbstractCycleBox extends AbstractBox<CycleFactory, CycleWo
 
         if (modification) {
             domainsWithAvailabilityCache = null;
-            unMappedWorkersCache = null;
+            unAssignedWorkerCache = null;
             updateScarcityFactors(workerGrouping);
         }
 
@@ -83,7 +81,7 @@ public abstract class AbstractCycleBox extends AbstractBox<CycleFactory, CycleWo
 
     private void updateScarcityFactors(WorkerGrouping<CycleFactory, CycleWorkerGrouping> workerGrouping) {
         Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> workerDomainSet = workerGrouping.getWorkers().stream().map(workerToDomainSetMap::get).flatMap(Set::stream).collect(Collectors.toSet());
-        Set<Worker<CycleFactory, CycleWorkerGrouping>> unMappedWorkersFullHierarchy = getUnMappedWorkersFullHierarchy();
+        Set<Worker<CycleFactory, CycleWorkerGrouping>> unMappedWorkersFullHierarchy = getUnAssignedWorkersFullHierarchy();
         for (WorkerDomain<CycleFactory, CycleWorkerGrouping> cycleFactoryWorkerDomain : workerDomainSet) {
             HashSet<WorkerGrouping<CycleFactory, CycleWorkerGrouping>> workerGroupings = new HashSet<>(cycleFactoryWorkerDomain.getAllSubDomains());
             Set<WorkerGrouping<CycleFactory, CycleWorkerGrouping>> groupingToRemove = new HashSet<>();
@@ -133,12 +131,12 @@ public abstract class AbstractCycleBox extends AbstractBox<CycleFactory, CycleWo
     public boolean add(CanTessellate<CycleFactory, CycleWorkerGrouping> canTessellate) {
         if (excludes(canTessellate)) return false;
         cyclesAtThisLevel.add(canTessellate);
-        canTessellate.getShape().forEach(worker -> workerToOccupierMap.putIfAbsent(worker, canTessellate));
+        canTessellate.getShape().forEach(worker -> workerToTaskAssignmentMap.putIfAbsent(worker, canTessellate));
         return true;
     }
 
     public Set<CanTessellate<CycleFactory, CycleWorkerGrouping>> getCompletedCanTessellates() {
-        return workerToOccupierMap.values().stream().filter(CanTessellate::getCompletedStatus).collect(Collectors.toSet());
+        return workerToTaskAssignmentMap.values().stream().filter(CanTessellate::getCompletedStatus).collect(Collectors.toSet());
     }
 
     public Set<CanTessellate<CycleFactory, CycleWorkerGrouping>> getCompletedCanTessellatesIncludingParents() {
@@ -147,7 +145,7 @@ public abstract class AbstractCycleBox extends AbstractBox<CycleFactory, CycleWo
             canTessellates.addAll(
                     getAllParents()
                             .stream()
-                            .map(MultiLayerCycleBox::getCompletedCanTessellates)
+                            .map(NoOverlapCycleBox::getCompletedCanTessellates)
                             .flatMap(Set::stream)
                             .toList()
             );
@@ -168,14 +166,14 @@ public abstract class AbstractCycleBox extends AbstractBox<CycleFactory, CycleWo
     @Override
     public @NotNull Set<CanTessellate<CycleFactory, CycleWorkerGrouping>> getContentsIncludingParents() {
         Set<CanTessellate<CycleFactory, CycleWorkerGrouping>> contents = new HashSet<>(this.getContents());
-        if (!this.parentBoxes.isEmpty()) contents.addAll(getAllParents().stream().map(MultiLayerCycleBox::getContents).flatMap(Set::stream).toList());
+        if (!this.parentBoxes.isEmpty()) contents.addAll(getAllParents().stream().map(NoOverlapCycleBox::getContents).flatMap(Set::stream).toList());
         return contents;
     }
 
     @Override
     public CanTessellate<CycleFactory, CycleWorkerGrouping> getEmployerOf(Worker<CycleFactory, CycleWorkerGrouping> cycleFactoryWorker) {
-        if (workerToOccupierMap.containsKey(cycleFactoryWorker)) {
-            return workerToOccupierMap.get(cycleFactoryWorker);
+        if (workerToTaskAssignmentMap.containsKey(cycleFactoryWorker)) {
+            return workerToTaskAssignmentMap.get(cycleFactoryWorker);
         } else if (!parentBoxes.isEmpty()) {
             return getAllParents()
                     .stream()
@@ -204,7 +202,7 @@ public abstract class AbstractCycleBox extends AbstractBox<CycleFactory, CycleWo
         if (domainsWithAvailabilityCache == null) {
             HashSet<WorkerDomain<CycleFactory, CycleWorkerGrouping>> domainsAvailableHashSet = new HashSet<>();
             HashSet<WorkerDomain<CycleFactory, CycleWorkerGrouping>> domainsHashSetUnchecked = new HashSet<>(this.workerDomains);
-            Deque<Worker<CycleFactory, CycleWorkerGrouping>> unmappedWorkerDeque = new ArrayDeque<>(getUnMappedWorkersFullHierarchy());
+            Deque<Worker<CycleFactory, CycleWorkerGrouping>> unmappedWorkerDeque = new ArrayDeque<>(getUnAssignedWorkersFullHierarchy());
             while (!domainsHashSetUnchecked.isEmpty() && !unmappedWorkerDeque.isEmpty()) {
                 Worker<CycleFactory, CycleWorkerGrouping> nextAvailableWorker = unmappedWorkerDeque.poll();
                 Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> workerDomainSet = workerToDomainSetMap.get(nextAvailableWorker);
@@ -220,37 +218,37 @@ public abstract class AbstractCycleBox extends AbstractBox<CycleFactory, CycleWo
     public Set<Worker<CycleFactory, CycleWorkerGrouping>> getMappedWorkersIncludingParents() {
         Set<Worker<CycleFactory, CycleWorkerGrouping>> mappedUnits = getMappedUnitsThisLevel();
         if (parentBoxes != null) {
-            mappedUnits.addAll(getAllParents().stream().map(MultiLayerCycleBox::getMappedUnitsThisLevel).flatMap(Set::stream).collect(Collectors.toSet()));
+            mappedUnits.addAll(getAllParents().stream().map(NoOverlapCycleBox::getMappedUnitsThisLevel).flatMap(Set::stream).collect(Collectors.toSet()));
         }
         return mappedUnits;
     }
 
     @NotNull
     public HashSet<Worker<CycleFactory, CycleWorkerGrouping>> getMappedUnitsThisLevel() {
-        return workerToOccupierMap.isEmpty() ? new HashSet<>() : new HashSet<>(workerToOccupierMap.keySet());
+        return workerToTaskAssignmentMap.isEmpty() ? new HashSet<>() : new HashSet<>(workerToTaskAssignmentMap.keySet());
     }
 
     @Override
     public Set<Worker<CycleFactory, CycleWorkerGrouping>> getMappedWorkersIncludingChildren() {
-        return workerToOccupierMap.keySet();
+        return workerToTaskAssignmentMap.keySet();
     }
 
     @Override
     public Set<Worker<CycleFactory, CycleWorkerGrouping>> getUnMappedWorkersThisLevel() {
         HashSet<Worker<CycleFactory, CycleWorkerGrouping>> timetablePeriods = new HashSet<>(workerToDomainSetMap.keySet());
-        timetablePeriods.removeAll(workerToOccupierMap.keySet());
+        timetablePeriods.removeAll(workerToTaskAssignmentMap.keySet());
         return timetablePeriods;
     }
 
     @Override
-    public Set<Worker<CycleFactory, CycleWorkerGrouping>> getUnMappedWorkersFullHierarchy() {
-        if (unMappedWorkersCache == null) {
+    public Set<Worker<CycleFactory, CycleWorkerGrouping>> getUnAssignedWorkersFullHierarchy() {
+        if (unAssignedWorkerCache == null) {
             Set<Worker<CycleFactory, CycleWorkerGrouping>> unMappedUnitsFullHierarchy = new HashSet<>(getUnMappedWorkersThisLevel());
             unMappedUnitsFullHierarchy.removeAll(getMappedWorkersIncludingParents());
             unMappedUnitsFullHierarchy.removeAll(getMappedWorkersIncludingChildren());
-            unMappedWorkersCache = unMappedUnitsFullHierarchy;
+            unAssignedWorkerCache = unMappedUnitsFullHierarchy;
         }
-        return unMappedWorkersCache;
+        return unAssignedWorkerCache;
     }
 
     @Override
@@ -270,7 +268,7 @@ public abstract class AbstractCycleBox extends AbstractBox<CycleFactory, CycleWo
     }
 
     protected void notifyThisLevel() {
-        this.unMappedWorkersCache = null;
+        this.unAssignedWorkerCache = null;
         this.domainsWithAvailabilityCache = null;
         for (Observer o :
                 observers) {
@@ -280,19 +278,19 @@ public abstract class AbstractCycleBox extends AbstractBox<CycleFactory, CycleWo
 
     protected void propagateNotifyUpwards() {
         if (!parentBoxes.isEmpty()) {
-            getAllParents().forEach(MultiLayerCycleBox::notifyThisLevel);
+            getAllParents().forEach(NoOverlapCycleBox::notifyThisLevel);
         }
     }
 
 
-    public boolean addParent(@NotNull MultiLayerCycleBox pMultiLayerCycleBox) {
+    public boolean addParent(@NotNull NoOverlapCycleBox pNoOverlapCycleBox) {
         if (!this.parentBoxes.isEmpty()) {
-            boolean circularHierarchy = pMultiLayerCycleBox.getAllParents().stream().anyMatch(multiLayerCycleBox -> multiLayerCycleBox.getParents().contains(this));// Looks suspicious, but we need to remove the additional SingleLayerCycleBox and make all nodes the same class.
+            boolean circularHierarchy = pNoOverlapCycleBox.getAllParents().stream().anyMatch(multiLayerCycleBox -> multiLayerCycleBox.getParents().contains(this));// Looks suspicious, but we need to remove the additional SingleLayerCycleBox and make all nodes the same class.
             if (circularHierarchy) {
-                throw new CircularHierarchyException(String.format("Circular hierarchy detected between {%s} and {%s}", this, pMultiLayerCycleBox));
+                throw new CircularHierarchyException(String.format("Circular hierarchy detected between {%s} and {%s}", this, pNoOverlapCycleBox));
             }
         }
-        return parentBoxes.add(pMultiLayerCycleBox);
+        return parentBoxes.add(pNoOverlapCycleBox);
 
     }
 
@@ -303,21 +301,21 @@ public abstract class AbstractCycleBox extends AbstractBox<CycleFactory, CycleWo
     }
 
 
-    public Set<MultiLayerCycleBox> getParents() {
+    public Set<NoOverlapCycleBox> getParents() {
         return this.parentBoxes;
     }
 
-    public Set<MultiLayerCycleBox> getAllParents() {
-        Set<MultiLayerCycleBox> multiLayerCycleBoxes = new HashSet<>(getParents());
-        getParents().stream().map(MultiLayerCycleBox::getParents).forEach(multiLayerCycleBoxes::addAll);
-        return multiLayerCycleBoxes;
+    public Set<NoOverlapCycleBox> getAllParents() {
+        Set<NoOverlapCycleBox> noOverlapCycleBoxes = new HashSet<>(getParents());
+        getParents().stream().map(NoOverlapCycleBox::getParents).forEach(noOverlapCycleBoxes::addAll);
+        return noOverlapCycleBoxes;
     }
 
 
     @Override
     public int compareTo(@NotNull TessellationBox<CycleFactory, CycleWorkerGrouping> otherTessellationBox) {
         if (this.equals(otherTessellationBox)) return 0;
-        int capacityComparison = this.getUnMappedWorkersFullHierarchy().size() - otherTessellationBox.getUnMappedWorkersFullHierarchy().size();
+        int capacityComparison = this.getUnAssignedWorkersFullHierarchy().size() - otherTessellationBox.getUnAssignedWorkersFullHierarchy().size();
         return capacityComparison == 0 ? this.hashCode() - otherTessellationBox.hashCode() : capacityComparison;
     }
 
@@ -331,12 +329,7 @@ public abstract class AbstractCycleBox extends AbstractBox<CycleFactory, CycleWo
     @Override
     public int getDegreeOfNesting() {
         if (parentBoxes.isEmpty()) return 0;
-        else return this.parentBoxes.stream().map(MultiLayerCycleBox::getDegreeOfNesting).reduce(Math::max).orElse(0) + 1;
+        else return this.parentBoxes.stream().map(NoOverlapCycleBox::getDegreeOfNesting).reduce(Math::max).orElse(0) + 1;
     }
 
-    @Override
-    public AbstractCycleBox setDescription(String description) {
-        this.description = description;
-        return this;
-    }
 }

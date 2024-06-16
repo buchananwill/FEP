@@ -1,7 +1,7 @@
 package com.futuredyme.EducationScheduling.BuildManager;
 
 import com.futuredyme.EducationScheduling.Boxes.BoxTools.CycleBoxTessellator;
-import com.futuredyme.EducationScheduling.Boxes.MultiLayerCycleBox;
+import com.futuredyme.EducationScheduling.Boxes.NoOverlapCycleBox;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.EducationScheduling.Cycle.CycleTessellatable;
@@ -123,12 +123,12 @@ public class AssignServiceProviders {
                     int numBoxes = boxTessellatorSet.size();
                     if (boxTessellatorSet.isEmpty()) continue;
                     System.out.println("Number of boxes created: " + numBoxes);
-                    Set<MultiLayerCycleBox> subjectCycleBoxSet = boxTessellatorSet
+                    Set<NoOverlapCycleBox> subjectCycleBoxSet = boxTessellatorSet
                             .stream()
-                            .map(timetablePeriodTessellationBox -> (MultiLayerCycleBox) timetablePeriodTessellationBox)
+                            .map(timetablePeriodTessellationBox -> (NoOverlapCycleBox) timetablePeriodTessellationBox)
                             .collect(Collectors.toSet());
 
-                    int numOfPeriods = subjectCycleBoxSet.stream().map(MultiLayerCycleBox::getContents).mapToInt(set -> set.stream().mapToInt(CanTessellate::getSize).sum()).sum();
+                    int numOfPeriods = subjectCycleBoxSet.stream().map(NoOverlapCycleBox::getContents).mapToInt(set -> set.stream().mapToInt(CanTessellate::getSize).sum()).sum();
                     System.out.println("Number of periods in the box set: " + numOfPeriods);
                     System.out.println("Ratio periods per box: " + (numOfPeriods / numBoxes));
                     System.out.println(" ");
