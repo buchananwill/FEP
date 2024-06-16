@@ -1,18 +1,21 @@
-package com.futuredyme.Dto.Generic.Tertiary;
+package com.futuredyme.Dto.DataSummaries;
 
-import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.Dto.Generic.Tertiary.CarouselOptionDto;
+import com.futuredyme.Dto.Generic.Tertiary.WorkSeriesBundleItemDto;
+import org.javatozod.GenerateZodSchema;
 
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+@GenerateZodSchema
 public record WorkProjectSeriesProjection(
         WorkProjectSeriesSchemaDto workProjectSeriesSchema,
         List<WorkSeriesBundleItemDto> bundleItemDtoList,
-        Map<Long, List<Long>> bundleItemAssignmentList,
-        List<CarouselOptionDto> carouselOptionDtoMap,
+        Map<Long, List<Long>> bundleItemAssignmentMap,
+        List<CarouselOptionDto> carouselOptionDtoList,
         Map<Long, List<Long>> carouselOrderItemAssigneeMap
 ) {
     public static WorkProjectSeriesProjection extract(WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto, Map<WorkSeriesBundleItemDto, List<Long>> bundleItemDtoToLongList, Map<CarouselOptionDto, List<Long>> carouselOptionDtoToLongList) {
@@ -34,5 +37,19 @@ public record WorkProjectSeriesProjection(
                 carouselOptionDtoList,
                 carouselOrderItemAssigneeListMap
         );
+    }
+
+    public Integer getMultiplier() {
+        int directBundleAssignmentCount = (int) bundleItemAssignmentMap.values().stream().flatMap(List::stream).count();
+        Integer carouselCount = carouselOrderItemAssigneeMap.values().stream()
+                .map(List::size)
+                .map(this::computeMultiplierViaBreakpoint)
+                .reduce(Integer::sum)
+                .orElse(0);
+        return directBundleAssignmentCount + carouselCount;
+    }
+
+    private Integer computeMultiplierViaBreakpoint(Integer assigneeListSize) {
+        return Math.round((float) Math.ceil((assigneeListSize / this.workProjectSeriesSchema.userToProviderRatio())));
     }
 }

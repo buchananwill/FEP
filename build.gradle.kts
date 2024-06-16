@@ -36,21 +36,9 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web:3.2.1")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-data-rest:3.2.3")
-    // https://mvnrepository.com/artifact/com.cosium.spring.data/spring-data-jpa-entity-graph
     implementation("com.cosium.spring.data:spring-data-jpa-entity-graph:3.2.2")
-// https://mvnrepository.com/artifact/com.cosium.spring.data/spring-data-jpa-entity-graph-generator
-
-    // https://mvnrepository.com/artifact/com.fasterxml.jackson.datatype/jackson-datatype-jsr310
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.17.0")
-
-
-
-
-// https://mvnrepository.com/artifact/org.springdoc/springdoc-openapi-starter-webmvc-ui
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.5.0")
-
-
-
     implementation("io.jsonwebtoken:jjwt-root:0.11.5")
     implementation("io.jsonwebtoken:jjwt-api:0.11.5")
     implementation("io.jsonwebtoken:jjwt-impl:0.11.5")
@@ -60,9 +48,6 @@ dependencies {
     implementation("io.jsonwebtoken:jjwt-jackson:0.11.5")
     implementation("io.jsonwebtoken:jjwt:0.9.1")
     implementation("org.reflections:reflections:0.10.2")
-
-
-
     testImplementation(platform("org.junit:junit-bom:5.9.2"))
     testImplementation("org.junit.jupiter:junit-jupiter:5.9.2")
 }

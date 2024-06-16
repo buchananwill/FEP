@@ -9,9 +9,9 @@
       <env name="DB_URL" value="jdbc:postgresql://localhost:5432/future_education_paradigm" />
       <env name="DB_USERNAME" value="postgres" />
       <env name="JWT_SECRET" value="andthemeekshallinherittheearth" />
-      <env name="ZOD_OUTPUT" value="D:\Coding\javascript\fep-nextjs-dashboard-0.0.1\app\api\dtos" />
+      <env name="ZOD_OUTPUT" value="C:\Users\thele\Documents\GitHub\fep-nextjs-dashboard-0.0.1\app\api\dtos" />
     </envs>
-    <module name="FutureEducationParadigm.main" />
+    <module name="com.futuredyme.FutureEducationParadigm.main" />
     <option name="SPRING_BOOT_MAIN_CLASS" value="com.futuredyme.AcademicServer" />
     <method v="2">
       <option name="Make" enabled="true" />

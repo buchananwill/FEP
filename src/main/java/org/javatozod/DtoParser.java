@@ -67,7 +67,6 @@ public class DtoParser {
 
 
     public void parseDtoRecords() throws IOException {
-        // Pseudocode for generating a Zod schema from a Java DTO
         for (Class<?> dtoClass : findAnnotationsIn("com.futuredyme.Dto")) {
             StringBuilder tsCode = new StringBuilder();
             Set<String> importStatements = new HashSet<>();

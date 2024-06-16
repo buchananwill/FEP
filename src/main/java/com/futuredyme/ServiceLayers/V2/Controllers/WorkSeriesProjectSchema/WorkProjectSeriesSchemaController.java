@@ -1,9 +1,10 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.WorkSeriesProjectSchema;
 
 import com.futuredyme.Dto.Bespoke.SchoolYearPlanInitDto;
+import com.futuredyme.Dto.DataSummaries.KnowledgeDomainWorkProjection;
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
-import com.futuredyme.Dto.Generic.Tertiary.WorkProjectSeriesProjection;
+import com.futuredyme.Dto.DataSummaries.WorkProjectSeriesProjection;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
@@ -11,8 +12,8 @@ import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudController;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForCollections;
 import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionBatchService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.DeliveryAllocationService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectionService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,11 +32,11 @@ public class WorkProjectSeriesSchemaController extends AbstractCrudControllerFor
 
     private final WorkProjectSeriesSchemaService workProjectSeriesSchemaService;
 
-    private final DeliveryAllocationService deliveryAllocationService;
+    private final WorkProjectionService workProjectionService;
 
-    public WorkProjectSeriesSchemaController(WorkProjectSeriesSchemaService workProjectSeriesSchemaService, DeliveryAllocationService deliveryAllocationService) {
+    public WorkProjectSeriesSchemaController(WorkProjectSeriesSchemaService workProjectSeriesSchemaService, WorkProjectionService workProjectionService) {
         this.workProjectSeriesSchemaService = workProjectSeriesSchemaService;
-        this.deliveryAllocationService = deliveryAllocationService;
+        this.workProjectionService = workProjectionService;
     }
 
 
@@ -61,7 +62,12 @@ public class WorkProjectSeriesSchemaController extends AbstractCrudControllerFor
 
     @GetMapping("/workProjectSeriesProjections")
     public ResponseEntity<List<WorkProjectSeriesProjection>> getWorkProjectSeriesProjections() {
-        return ResponseEntity.ok(deliveryAllocationService.getWorkSeriesProjectProjections());
+        return ResponseEntity.ok(workProjectionService.getWorkSeriesProjectProjections());
+    }
+
+    @GetMapping("/knowledgeDomainWorkProjections")
+    public ResponseEntity<List<KnowledgeDomainWorkProjection>> getKnowledgeDomainWorkProjections() {
+        return ResponseEntity.ok(workProjectionService.getKnowledgeDomainWorkProjections());
     }
 
 
