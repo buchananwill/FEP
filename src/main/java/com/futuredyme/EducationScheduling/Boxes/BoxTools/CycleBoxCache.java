@@ -1,6 +1,5 @@
 package com.futuredyme.EducationScheduling.Boxes.BoxTools;
 
-import com.futuredyme.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.EducationScheduling.Boxes.NoOverlapCycleBox;
 import com.futuredyme.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
@@ -13,7 +12,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class CycleBoxCache implements CycleBoxRegistryReadOnly, CycleBoxSource{
-    private final Set<AbstractCycleBox> allBoxes = new HashSet<>();
+    private final Set<NoOverlapCycleBox> allBoxes = new HashSet<>();
 
     private final Map<KnowledgeLevel, NoOverlapCycleBox> yearGroupCycleBoxMap = new ConcurrentHashMap<>();
 
@@ -37,7 +36,7 @@ public class CycleBoxCache implements CycleBoxRegistryReadOnly, CycleBoxSource{
         return allBoxes.isEmpty();
     }
 
-    public Set<AbstractCycleBox> getAllEntries() {
+    public Set<NoOverlapCycleBox> getAllEntries() {
         return Collections.unmodifiableSet(allBoxes);
     }
 
@@ -45,12 +44,12 @@ public class CycleBoxCache implements CycleBoxRegistryReadOnly, CycleBoxSource{
         return allBoxes.contains(o);
     }
 
-    public boolean addAll(@NotNull Collection<AbstractCycleBox> tessellationBoxCollection) {
+    public boolean addAll(@NotNull Collection<NoOverlapCycleBox> tessellationBoxCollection) {
         return allBoxes.addAll(tessellationBoxCollection);
     }
 
     @Override
-    public boolean containsAll(@NotNull Collection<AbstractCycleBox> tessellationBoxCollection) {
+    public boolean containsAll(@NotNull Collection<NoOverlapCycleBox> tessellationBoxCollection) {
         return allBoxes.containsAll(tessellationBoxCollection);
     }
 

@@ -1,9 +1,9 @@
 package com.futuredyme.EducationScheduling.Cycle;
 
+import com.futuredyme.EducationScheduling.Boxes.NoOverlapCycleBox;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.EducationScheduling.Carousel.CarouselCycleFactory;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
-    private final Map<AbstractCycleBox, Set<CycleFactory>> cycleBoxFactoryMap = new ConcurrentHashMap<>();
+    private final Map<NoOverlapCycleBox, Set<CycleFactory>> cycleBoxFactoryMap = new ConcurrentHashMap<>();
     private final Map<CarouselCycleFactory, Set<CycleFactory>> carouselFactorySetMap = new ConcurrentHashMap<>();
 
     @Override
@@ -35,12 +35,12 @@ public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
         return Set.copyOf(cycleFactories);
     }
 
-    public void putBoxWithCycleFactories(AbstractCycleBox cycleBox, List<CycleFactory> cycleFactories) {
+    public void putBoxWithCycleFactories(NoOverlapCycleBox cycleBox, List<CycleFactory> cycleFactories) {
         cycleBoxFactoryMap.computeIfAbsent(cycleBox, k -> new HashSet<>()).addAll(cycleFactories);
     }
 
     @Override
-    public List<? extends CycleFactory> getFactories(AbstractCycleBox box) {
+    public List<? extends CycleFactory> getFactories(NoOverlapCycleBox box) {
         if (box==null) return new ArrayList<>();
         Set<CycleFactory> cycleFactoryList = cycleBoxFactoryMap.get(box);
         if (cycleFactoryList==null) return new ArrayList<>();

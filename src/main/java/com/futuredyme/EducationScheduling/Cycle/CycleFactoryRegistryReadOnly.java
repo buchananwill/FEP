@@ -1,8 +1,8 @@
 package com.futuredyme.EducationScheduling.Cycle;
 
+import com.futuredyme.EducationScheduling.Boxes.NoOverlapCycleBox;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
@@ -16,7 +16,7 @@ public interface CycleFactoryRegistryReadOnly {
 
     Set<CycleFactory> getFactories();
 
-    List<? extends CycleFactory> getFactories(AbstractCycleBox box);
+    List<? extends CycleFactory> getFactories(NoOverlapCycleBox box);
 
     Set<CycleFactory> getFactories(KnowledgeDomain knowledgeDomain);
 

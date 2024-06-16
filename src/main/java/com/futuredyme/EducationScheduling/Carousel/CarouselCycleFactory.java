@@ -1,5 +1,6 @@
 package com.futuredyme.EducationScheduling.Carousel;
 
+import com.futuredyme.EducationScheduling.Boxes.NoOverlapCycleBox;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
@@ -9,7 +10,6 @@ import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.EducationScheduling.Cycle.CachedAllocationDataAggregator;
 import com.futuredyme.EducationScheduling.Cycle.CycleFactory;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
@@ -304,7 +304,7 @@ public class CarouselCycleFactory extends CycleFactory implements ResourceMonito
     }
 
     @Override
-    public void setBoxToConstrainCycle(AbstractCycleBox boxToConstrainCycle) {
+    public void setBoxToConstrainCycle(NoOverlapCycleBox boxToConstrainCycle) {
         super.setBoxToConstrainCycle(boxToConstrainCycle);
         for (CycleFactory factory : cycleFactories) {
             factory.setBoxToConstrainCycle(null); // Trying the algorithm with the Carousel taking full responsibility for the constraining box checks.

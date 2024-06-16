@@ -4,7 +4,6 @@ import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Algorithms.QueueTree.PreComputedQueueProcessor;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
-import com.futuredyme.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.EducationScheduling.Boxes.BoxTools.CycleBoxCache;
 import com.futuredyme.EducationScheduling.Boxes.BoxTools.OrgToCycleBoxAssigner;
 import com.futuredyme.EducationScheduling.Boxes.BoxTools.OrganizationToBoxAssigner;
@@ -183,8 +182,8 @@ public class BuildTimetableFromDatabase {
         for (KnowledgeLevel knowledgeLevel : knowledgeLevelSet) {
             List<NoOverlapCycleBox> formGroupBoxes = cycleBoxCache.getAllBoxes().stream().filter(box -> box.getOwner().getName().contains(knowledgeLevel.getLevelOrdinal().toString())).toList();
             for (NoOverlapCycleBox formGroupBox : formGroupBoxes) {
-                Set<AbstractCycleBox> childBoxes = formGroupBox.getChildBoxes();
-                for (AbstractCycleBox childBox : childBoxes) {
+                Set<NoOverlapCycleBox> childBoxes = formGroupBox.getChildBoxes();
+                for (NoOverlapCycleBox childBox : childBoxes) {
                     Party owner = childBox.getOwner();
                     Optional<UserRole> first = userPartyCarouselGroupMap.keySet().stream().filter(role -> role.getParty().equals(owner)).findFirst();
                     if (first.isEmpty()) continue;

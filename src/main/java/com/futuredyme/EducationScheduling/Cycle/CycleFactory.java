@@ -1,5 +1,6 @@
 package com.futuredyme.EducationScheduling.Cycle;
 
+import com.futuredyme.EducationScheduling.Boxes.NoOverlapCycleBox;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric;
@@ -7,7 +8,6 @@ import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.EducationScheduling.Boxes.AbstractCycleBox;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions.AllocationCostFunction;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
@@ -49,7 +49,7 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
     private final Map<CycleSubspanGroup, Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>>> usedDomainMap = new HashMap<>();
     private final Deque<CycleSubspan> assignedIdealPeriods = new ArrayDeque<>();
     protected final TimetableQuery timetableQuery;
-    private AbstractCycleBox boxToConstrainCycle;
+    private NoOverlapCycleBox boxToConstrainCycle;
     private CachedAllocationDataAggregator allocationCostCalculator;
     private List<AllocationCostFunction> allocationCostFunctionList;
     private ResourceMonitor resourceMonitor;
@@ -320,7 +320,7 @@ public class CycleFactory implements TaskSource<CycleFactory, CycleWorkerGroupin
         return boxToConstrainCycle;
     }
 
-    public void setBoxToConstrainCycle(AbstractCycleBox boxToConstrainCycle) {
+    public void setBoxToConstrainCycle(NoOverlapCycleBox boxToConstrainCycle) {
         this.boxToConstrainCycle = boxToConstrainCycle;
         if (resourceMonitor != null) this.resourceMonitor.removeObserver(this);
         if (boxToConstrainCycle != null) {
