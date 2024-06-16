@@ -112,9 +112,9 @@ public class NoOverlapCycleBox extends AbstractBox<CycleFactory, CycleWorkerGrou
                 modification = modification || nextModification;
             }
         } else {
-            HashSet<Worker<CycleFactory, CycleWorkerGrouping>> timetablePeriods = new HashSet<>(workerToDomainSetMap.keySet());
-            timetablePeriods.removeAll(this.getMappedWorkersIncludingChildren());
-            if (timetablePeriods.containsAll(units)) {
+            HashSet<Worker<CycleFactory, CycleWorkerGrouping>> workerHashSet = new HashSet<>(workerToDomainSetMap.keySet());
+            workerHashSet.removeAll(this.getMappedWorkersIncludingChildren());
+            if (workerHashSet.containsAll(units)) {
                 for (Worker<CycleFactory, CycleWorkerGrouping> timetablePeriod : units) {
                     boolean nextModification = workerToTaskAssignmentMap.put(timetablePeriod, occupier) != occupier;
                     modification = modification || nextModification;
@@ -186,18 +186,27 @@ public class NoOverlapCycleBox extends AbstractBox<CycleFactory, CycleWorkerGrou
 
     @Override
     public CanTessellate<CycleFactory, CycleWorkerGrouping> getEmployerOf(Worker<CycleFactory, CycleWorkerGrouping> cycleFactoryWorker) {
+        CanTessellate<CycleFactory,CycleWorkerGrouping> employer = null;
         if (workerToTaskAssignmentMap.containsKey(cycleFactoryWorker)) {
-            return workerToTaskAssignmentMap.get(cycleFactoryWorker);
-        } else if (!parentBoxes.isEmpty()) {
-            return getAllParents()
+            employer = workerToTaskAssignmentMap.get(cycleFactoryWorker);
+        }
+        if (employer == null &&!parentBoxes.isEmpty()) {
+            employer = getAllParents()
                     .stream()
                     .filter(multiLayerCycleBox -> multiLayerCycleBox.getMappedUnitsThisLevel().contains(cycleFactoryWorker))
                     .findFirst()
                     .map(multiLayerCycleBox -> multiLayerCycleBox.getEmployerOf(cycleFactoryWorker))
                     .orElse(null);
-
         }
-        return null;
+        if (employer == null && !childBoxes.isEmpty()) {
+            employer = getChildBoxes()
+                    .stream()
+                    .filter(noOverlapCycleBox -> noOverlapCycleBox.getMappedUnitsThisLevel().contains(cycleFactoryWorker))
+                    .findFirst()
+                    .map(multiLayerCycleBox -> multiLayerCycleBox.getEmployerOf(cycleFactoryWorker))
+                    .orElse(null);
+        }
+        return employer;
     }
 
     @Override
