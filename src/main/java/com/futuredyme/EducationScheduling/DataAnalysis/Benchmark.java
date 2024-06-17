@@ -102,7 +102,7 @@ public class Benchmark {
 
     public static void peakConcurrencyPerDepartment(SubjectConcurrencySnapshot lessonCyclesSnapshot, TimetableQuery timetableQuery) {
         List<KnowledgeDomain> allSubjects = lessonCyclesSnapshot.getAllSubjects();
-        Set<CycleSubspan> allPeriods = timetableQuery.getAllPeriods();
+        Set<CycleSubspan> allPeriods = timetableQuery.getCycleSubspans();
         logger.info("Max concurrency per subject:");
         for (KnowledgeDomain knowledgeDomain : allSubjects) {
             boolean seen = false;
@@ -122,15 +122,15 @@ public class Benchmark {
     public static void phaseBenchMarks(Cycle juddCycleConstants) {
         // Further Testing on Phase Calculations
         TimetableQuery timetableQuery = new TimetableQuery(juddCycleConstants);
-        Map<CycleSubspan, Double> phaseMap = timetableQuery.getAllPeriods()
+        Map<CycleSubspan, Double> phaseMap = timetableQuery.getCycleSubspans()
                 .stream()
                 .collect(Collectors.toMap(
                         Function.identity(),
                         timetableQuery::getPhase
                 ));
 
-        timetableQuery.getAllPeriods().stream().sorted().forEach(timetablePeriod -> logger.debug(timetablePeriod + " has phase: " + phaseMap.get(timetablePeriod)));
-        CartesianProduct<CycleSubspan> timetablePeriodCartesianProduct = new CartesianProduct<>(List.of(timetableQuery.getAllPeriods().stream().sorted().toList(), timetableQuery.getAllPeriods().stream().sorted().toList()));
+        timetableQuery.getCycleSubspans().stream().sorted().forEach(timetablePeriod -> logger.debug(timetablePeriod + " has phase: " + phaseMap.get(timetablePeriod)));
+        CartesianProduct<CycleSubspan> timetablePeriodCartesianProduct = new CartesianProduct<>(List.of(timetableQuery.getCycleSubspans().stream().sorted().toList(), timetableQuery.getCycleSubspans().stream().sorted().toList()));
         while (timetablePeriodCartesianProduct.hasNextList()) {
             List<CycleSubspan> nextList = timetablePeriodCartesianProduct.getNextList();
             CycleSubspan period1 = nextList.get(0);

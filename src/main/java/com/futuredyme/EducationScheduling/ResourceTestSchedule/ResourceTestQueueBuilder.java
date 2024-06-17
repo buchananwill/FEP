@@ -6,27 +6,26 @@ import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.Algorithms.QueueTree.WorkerPoolManager;
 import com.futuredyme.Dto.DataSummaries.DeliveryAllocationProjection;
 import com.futuredyme.Dto.DataSummaries.WorkProjectSeriesProjection;
+import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesCache;
 import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
-import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleAvailabilityService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectionService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.ProviderRoleSuitabilityService;
 
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.EducationScheduling.BuildManager.OrganizationHierarchyTaskQueueBuilder.ZERO_TOKEN_SIZE;
-
 
 public class ResourceTestQueueBuilder implements TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> {
 
-    private final WorkProjectionService workProjectionService;
 
     private final WorkProjectSeriesSchemaService workProjectSeriesSchemaService;
 
@@ -35,26 +34,45 @@ public class ResourceTestQueueBuilder implements TaskQueueBuilder<WorkProjectSer
     private final WorkProjectSeriesCache workProjectSeriesCache;
 
     private final Schedule schedule;
+    private final List<WorkProjectSeriesProjection> workSeriesProjectProjections;
+    private final Map<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>, WorkTaskType> batchWorkTaskTypeMap = new HashMap<>();
+    private List<KnowledgeDomain> knowledgeDomains;
+    private final Map<WorkTaskType, Double> workTaskTypeTotalTasksMap;
+    private final Map<WorkTaskType, List<DeliveryAllocationProjection>> workTaskTypeListMap;
+    private final ResourceTestWorkerPoolManager resourceTestWorkerPoolManager;
+
 
     public ResourceTestQueueBuilder(
             WorkProjectionService workProjectionService,
-            WorkProjectSeriesSchemaService workProjectSeriesSchemaService, TimetableQuery timetableQuery, WorkProjectSeriesCache workProjectSeriesCache, Schedule schedule) {
-        this.workProjectionService = workProjectionService;
+            WorkProjectSeriesSchemaService workProjectSeriesSchemaService,
+            TimetableQuery timetableQuery,
+            WorkProjectSeriesCache workProjectSeriesCache,
+            Schedule schedule,
+            List<WorkProjectSeriesProjection> workSeriesProjectProjections,
+            ProviderRoleSuitabilityService providerRoleSuitabilityService,
+            ProviderRoleAvailabilityService providerRoleAvailabilityService
+    ) {
         this.workProjectSeriesSchemaService = workProjectSeriesSchemaService;
         this.timetableQuery = timetableQuery;
         this.workProjectSeriesCache = workProjectSeriesCache;
         this.schedule = schedule;
+        this.workSeriesProjectProjections = workSeriesProjectProjections;
+        workTaskTypeListMap = workProjectionService.getWorkTaskTypeListMap(workSeriesProjectProjections);
+        workTaskTypeTotalTasksMap = workTaskTypeListMap.entrySet().stream().collect(Collectors.toMap(
+                Map.Entry::getKey,
+                entry -> entry.getValue().stream().map(workProjectionService::flattenDevAlToSum).reduce(Double::sum).orElse(0D)
+        ));
+        resourceTestWorkerPoolManager = new ResourceTestWorkerPoolManager(
+                providerRoleSuitabilityService,
+                batchWorkTaskTypeMap,
+                workTaskTypeListMap,
+                providerRoleAvailabilityService,
+                timetableQuery
+        );
     }
 
     @Override
     public Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> getTaskBatchForwardsDeque() {
-
-        List<WorkProjectSeriesProjection> workSeriesProjectProjections = workProjectionService.getWorkSeriesProjectProjections();
-        Map<WorkTaskType, List<DeliveryAllocationProjection>> workTaskTypeListMap = workProjectionService.getWorkTaskTypeListMap(workSeriesProjectProjections);
-        Map<WorkTaskType, Double> workTaskTypeTotalTasksMap = workTaskTypeListMap.entrySet().stream().collect(Collectors.toMap(
-                Map.Entry::getKey,
-                entry -> entry.getValue().stream().map(workProjectionService::flattenDevAlToSum).reduce(Double::sum).orElse(0D)
-        ));
         Map<UUID, WorkProjectSeriesProjection> schemaIidToProjectionMap = workSeriesProjectProjections.stream().collect(Collectors.toMap(
                 wpsp -> wpsp.workProjectSeriesSchema().id(),
                 Function.identity()
@@ -92,7 +110,7 @@ public class ResourceTestQueueBuilder implements TaskQueueBuilder<WorkProjectSer
             if (workTaskTypes1.size() != workTaskTypes2.size()) return workTaskTypes1.size() - workTaskTypes2.size();
             else return kd1.hashCode() - kd2.hashCode();
         };
-        List<KnowledgeDomain> knowledgeDomains = new ArrayList<>(knowledgeDomainWttSortedListMap.keySet());
+        knowledgeDomains = new ArrayList<>(knowledgeDomainWttSortedListMap.keySet());
         knowledgeDomains.sort(kdDemandComparator);
 
         List<WorkProjectSeriesSchema> seriesSchemaList = workProjectSeriesSchemaService.getEntitiesByIdList(schemaIidToProjectionMap.keySet());
@@ -104,11 +122,12 @@ public class ResourceTestQueueBuilder implements TaskQueueBuilder<WorkProjectSer
             }
         }
 
-        Map<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>, WorkTaskType> batchWorkTaskTypeMap = new HashMap<>();
-
-        Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> batchComparator = Comparator.comparing(batch -> {
-            return knowledgeDomains.indexOf(batchWorkTaskTypeMap.get(batch).getKnowledgeDomain());
-        }); // TODO FINISH THIS COMPARATOR
+        Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> batchComparator = // TODO ADD AVAILABILITY COMPONENT TO THIS DATA
+                Comparator.comparing(this::getKnowledgeDomainDemandRank) // SORT KNOWLEDGE DOMAIN DEMAND ORDER
+                        .thenComparingDouble(this::getWorkTaskTypeTotalDemand) // SORT WORKTASKTYPE DEMAND ORDER
+                        .thenComparing((TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> batch) -> batchWorkTaskTypeMap.get(batch).getId()) // TIE BREAK ON WORKTASKTYPE ID TO KEEP CLUMPING
+                        .thenComparing(Comparator.comparing((TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> batch) -> batch.getTaskSize()).reversed()) // SORT LARGEST TASK FIRST
+                        .thenComparing(TaskBatch::getBatchSize); // SORT SMALLEST BATCH FIRST
 
 
         Map<WorkTaskType, List<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>>> taskTypeListMap = workProjectSeriesFactoryList.stream().map(this::getAllTasks)
@@ -120,14 +139,40 @@ public class ResourceTestQueueBuilder implements TaskQueueBuilder<WorkProjectSer
                         Map.Entry::getKey,
                         entry -> entry.getValue().stream().collect(Collectors.groupingBy(TaskRequest::getEntryTokenSize))
                 ));
+        for (Map.Entry<WorkTaskType, Map<Integer, List<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>>>> entry : workTaskTypeMapGroupedSize.entrySet()) {
+            WorkTaskType workTaskType = entry.getKey();
+            Map<Integer, List<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>>> value = entry.getValue();
+            for (Map.Entry<Integer, List<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>>> integerListEntry : value.entrySet()) {
+                Integer batchTaskSize = integerListEntry.getKey();
+                List<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> tasks = integerListEntry.getValue();
+                batchWorkTaskTypeMap.put(new TaskBatch<>(tasks, 0, batchTaskSize), workTaskType);
+            }
+        }
+        List<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatches = new ArrayList<>(batchWorkTaskTypeMap.keySet());
+        taskBatches.sort(batchComparator);
+        this.resourceTestWorkerPoolManager.initRequiredWorkers();
+        PhaseAndPeriodOverlapCheckCalculator phaseAndPeriodOverlapCheckCalculator = new PhaseAndPeriodOverlapCheckCalculator(timetableQuery, workProjectSeriesCache);
+        workProjectSeriesFactoryList.forEach(factory -> {
+            factory.setBoxToConstrainCycle(resourceTestWorkerPoolManager.getBox());
+            factory.setAllocationCostCalculator(phaseAndPeriodOverlapCheckCalculator);
+        });
 
+        return new ArrayDeque<>(taskBatches);
 
+    }
+
+    protected Double getWorkTaskTypeTotalDemand(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> batch) {
+        return workTaskTypeTotalTasksMap.get(batchWorkTaskTypeMap.get(batch));
+    }
+
+    private int getKnowledgeDomainDemandRank(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> batch) {
+        return knowledgeDomains.indexOf(batchWorkTaskTypeMap.get(batch).getKnowledgeDomain());
     }
 
     private List<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> getAllTasks(WorkProjectSeriesFactory workProjectSeriesFactory) {
 
         List<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskRequests = new ArrayList<>();
-        while (workProjectSeriesFactory.getMaxTaskBandwidth() > 0) {
+        while (workProjectSeriesFactory.getMaxUnallocatedTokenSize() > 0) {
             taskRequests.add(workProjectSeriesFactory.getLargestUnallocatedTask());
         }
         return taskRequests;
@@ -136,7 +181,7 @@ public class ResourceTestQueueBuilder implements TaskQueueBuilder<WorkProjectSer
 
     @Override
     public WorkerPoolManager<WorkProjectSeriesFactory, CycleWorkerGrouping> getWorkerPoolManager() {
-        return null;
+        return this.resourceTestWorkerPoolManager;
     }
 
 }

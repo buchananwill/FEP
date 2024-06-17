@@ -12,8 +12,10 @@ import com.futuredyme.ServiceLayers.V2.Interfaces.IntersectionService;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -21,12 +23,12 @@ import java.util.stream.Collectors;
 import static com.futuredyme.ServiceLayers.Utils.MappingFunctions.TRANSIENT_ID_OFFSET;
 
 public abstract class AbstractIntersectionService<
-        CellEntity extends SelfSerializing<CellEntity, W, Long> & IntersectionEntityRead<RowEntity, ColumnEntity> & IdSettable<Long>, W extends DtoWrapper<CellEntity, W, Long> & IntersectionDto<RowIdClass, I>, RowEntity extends Identifiable<RowIdClass>,
+        CellEntity extends SelfSerializing<CellEntity, W, Long> & IntersectionEntityRead<RowEntity, ColumnEntity> & IdSettable<Long>, W extends DtoWrapper<CellEntity, W, Long> & IntersectionDto<RowIdClass, ColumnIdClass>, RowEntity extends Identifiable<RowIdClass>,
         RowIdClass,
-        ColumnEntity extends Identifiable<I>,
-        I
+        ColumnEntity extends Identifiable<ColumnIdClass>,
+        ColumnIdClass
         >
-        extends AbstractBaseService<CellEntity, W, Long> implements IntersectionService<CellEntity, W, RowEntity, RowIdClass, ColumnEntity, I> {
+        extends AbstractBaseService<CellEntity, W, Long> implements IntersectionService<CellEntity, W, RowEntity, RowIdClass, ColumnEntity, ColumnIdClass> {
 
     @org.jetbrains.annotations.NotNull
     public static AtomicLong getTransientIdCounter() {
@@ -36,11 +38,11 @@ public abstract class AbstractIntersectionService<
 
     protected abstract JpaRepository<RowEntity, RowIdClass> getRowEntityUJpaRepository();
 
-    protected abstract JpaRepository<ColumnEntity, I> getColumnEntityJpaRepository();
+    protected abstract JpaRepository<ColumnEntity, ColumnIdClass> getColumnEntityJpaRepository();
 
 
 
-    protected SetEntityHandler<RowEntity, RowIdClass, CellEntity, W, ColumnEntity, I> getIntersectionHandler() {
+    protected SetEntityHandler<RowEntity, RowIdClass, CellEntity, W, ColumnEntity, ColumnIdClass> getIntersectionHandler() {
         return new SetEntityHandler<>(
                 getRowEntityUJpaRepository(),
                 getColumnEntityJpaRepository(),
@@ -59,7 +61,7 @@ public abstract class AbstractIntersectionService<
 
 
     @org.jetbrains.annotations.NotNull
-    protected Specification<CellEntity> getSpecificationInColumnList(List<I> columnIdList) {
+    protected Specification<CellEntity> getSpecificationInColumnList(List<ColumnIdClass> columnIdList) {
         return SpecificationUtils.createSpecificationIn(root -> root.get(getEntityBFieldName()).get("id"), columnIdList);
     }
     abstract protected String  getEntityBFieldName();
@@ -76,7 +78,10 @@ public abstract class AbstractIntersectionService<
         return cellEntityList.stream().map(CellEntity::convertToDto).collect(Collectors.groupingBy(W::getIdEntityA));
     }
 
-
-
-
+    @Override
+    protected Specification<CellEntity> createSpecFromDto(W w) {
+        List<RowIdClass> rowIdClasses = Optional.ofNullable(w.getIdEntityA()).map(List::of).orElse(new ArrayList<>());
+        List<ColumnIdClass> columnIdClasses = Optional.ofNullable(w.getIdEntityB()).map(List::of).orElse(new ArrayList<>());
+        return getSpecificationInColumnList(columnIdClasses).and(getSpecificationInRowList(rowIdClasses));
+    }
 }

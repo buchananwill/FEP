@@ -74,9 +74,9 @@ public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends Work
         int startingQueueSize = forwardsQueue.size();
         int multiUndo = multiUndoIncrement;
         while (!forwardsQueue.isEmpty()) {
-            if (loopCounter++ >= 20) {
+            if (loopCounter++ % 20 == 0) {
                 System.out.println("Next batch: " + backwardsQueue.size());
-                loopCounter = 0;
+//                loopCounter = 0;
             }
             queueProgress.add(backwardsQueue.size());
             assert forwardsQueue.size() + backwardsQueue.size() == startingQueueSize;
@@ -113,20 +113,6 @@ public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends Work
         return Auction.AuctionState.SUCCESS;
     }
 
-    private boolean resultOfProcessBackwards() {
-        boolean processForwards = false;
-        TaskBatch<T,W> previousBatch = backwardsQueue.poll();
-        Auction.AuctionState auctionState = auctionHouse.branchFromLastSuccessfulAuction();
-        if (auctionState == Auction.AuctionState.SUCCESS) {
-            backwardsQueue.push(previousBatch);
-            processForwards = true;
-        } else {
-            forwardsQueue.push(previousBatch);
-        }
-        workerPoolManager.notifyWorkerPoolSource(previousBatch);
-        return processForwards;
-    }
-
     private boolean resultOfProcessForwards() {
         boolean processForwards;
         TaskBatch<T,W> nextBatch = forwardsQueue.poll();
@@ -140,6 +126,19 @@ public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends Work
         return processForwards;
     }
 
+    private boolean resultOfProcessBackwards() {
+        boolean processForwards = false;
+        TaskBatch<T,W> previousBatch = backwardsQueue.poll();
+        Auction.AuctionState auctionState = auctionHouse.branchFromLastSuccessfulAuction();
+        if (auctionState == Auction.AuctionState.SUCCESS) {
+            backwardsQueue.push(previousBatch);
+            processForwards = true;
+        } else {
+            forwardsQueue.push(previousBatch);
+        }
+        workerPoolManager.notifyWorkerPoolSource(previousBatch);
+        return processForwards;
+    }
 
     private boolean allocateNextBatch(TaskBatch<T,W> nextBatch) {
 

@@ -9,34 +9,23 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class TestWorker implements WorkerGrouping<TestTask, TestWorker> {
+    private static final AtomicInteger workerCounter = new AtomicInteger();
+    private final int id;
+
     @Override
     public void setScarcityFactor(double scarcityFactor) {
 
     }
-
-    @Override
-    public TestWorker unboxWorkerGrouping(TaskRequest<TestTask, TestWorker> taskRequest) {
-        return this;
-    }
-
-    @Override
-    public double getScarcityFactor() {
-        return 1;
-    }
-
-    private static final AtomicInteger workerCounter = new AtomicInteger();
-    
-    private final int id;
     private final String name;
-
-    @Override
-    public String toString() {
-        return "workerName='" + name + '\'';
-    }
 
     public TestWorker() {
         id = workerCounter.getAndIncrement();
         name = AssignmentTestWorkers.values()[id].toString();
+    }
+
+    @Override
+    public String toString() {
+        return "workerName='" + name + '\'';
     }
 
     @Override
@@ -53,6 +42,22 @@ public class TestWorker implements WorkerGrouping<TestTask, TestWorker> {
     public int getSize() {
         return 1;
     }
+
+    @Override
+    public double getScarcityFactor() {
+        return 1;
+    }
+
+    @Override
+    public TestWorker unboxWorkerGrouping(TaskRequest<TestTask, TestWorker> taskRequest) {
+        return this;
+    }
+
+    @Override
+    public boolean boxedWorkerGroupingIsEqual(TestWorker workerGroup) {
+        return this.equals(workerGroup);
+    }
+
 
     @Override
     public TaskCost calculateMaxWorkerCost(TaskRequest<TestTask, TestWorker> taskRequest) {

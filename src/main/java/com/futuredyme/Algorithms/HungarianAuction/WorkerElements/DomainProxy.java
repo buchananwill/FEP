@@ -8,30 +8,30 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class DomainProxy<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> implements WorkerGrouping<T, W> {
-    @Override
-    public void setScarcityFactor(double scarcityFactor) {
-
-    }
-
-    @Override
-    public double getScarcityFactor() {
-        return proxySet.stream().map(WorkerGrouping::getScarcityFactor).max(Comparator.naturalOrder()).orElse(Double.POSITIVE_INFINITY);
-    }
-
-    @Override
-    public W unboxWorkerGrouping(TaskRequest<T, W> taskRequest) {
-        return getOptimalWorkerGrouping(taskRequest).unboxWorkerGrouping(taskRequest);
-    }
-
     private final int proxySize;
     private final Set<WorkerGrouping<T,W>> proxySet;
-    Map<TaskRequest<T,W>, WorkerGrouping<T,W>> optimalWorkerMap = new HashMap<>();
-    Map<TaskRequest<T,W>, TaskCost> bestCostMap = new HashMap<>();
-
+    Map<TaskRequest<T, W>, WorkerGrouping<T, W>> optimalWorkerMap = new HashMap<>();
+    Map<TaskRequest<T, W>, TaskCost> bestCostMap = new HashMap<>();
 
     public DomainProxy(Set<WorkerGrouping<T,W>> proxySet, int proxySize) {
         this.proxySet = Set.copyOf(proxySet);
         this.proxySize = proxySize;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(proxySize, proxySet);
+    }
+
+    @Override
+    public String toString() {
+        return "DomainProxy{" +
+                "proxySet=" + proxySet +
+                '}';
+    }    @Override
+
+    public void setScarcityFactor(double scarcityFactor) {
+
     }
 
     @Override
@@ -46,8 +46,8 @@ public class DomainProxy<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W
     }
 
     @Override
-    public int hashCode() {
-        return Objects.hash(proxySize, proxySet);
+    public int getSize() {
+        return proxySize;
     }
 
     @Override
@@ -55,10 +55,25 @@ public class DomainProxy<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W
         return proxySet.stream().map(WorkerGrouping::getWorkers).flatMap(Set::stream).collect(Collectors.toSet());
     }
 
+
+
     @Override
-    public int getSize() {
-        return proxySize;
+    public double getScarcityFactor() {
+        return proxySet.stream().map(WorkerGrouping::getScarcityFactor).max(Comparator.naturalOrder()).orElse(Double.POSITIVE_INFINITY);
     }
+
+
+    @Override
+    public W unboxWorkerGrouping(TaskRequest<T, W> taskRequest) {
+        return getOptimalWorkerGrouping(taskRequest).unboxWorkerGrouping(taskRequest);
+    }
+
+
+    @Override
+    public boolean boxedWorkerGroupingIsEqual(W workerGroup) {
+        return false;
+    }
+
 
     @Override
     public TaskCost calculateMaxWorkerCost(TaskRequest<T,W> taskRequest) {
@@ -91,10 +106,4 @@ public class DomainProxy<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W
     }
 
 
-    @Override
-    public String toString() {
-        return "DomainProxy{" +
-                "proxySet=" + proxySet +
-                '}';
-    }
 }

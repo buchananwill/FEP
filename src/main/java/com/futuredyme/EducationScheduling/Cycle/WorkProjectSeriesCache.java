@@ -22,19 +22,10 @@ public class WorkProjectSeriesCache {
 
     private LessonCyclesSnapshot currentSnapshot = null;
 
-    public Set<WorkProjectSeries> getWorkProjectSeriesSet() {
-        return new HashSet<>(knowledgeDomainWorkProjectSeriesMap.values().stream().flatMap(Set::stream).toList());
-    }
-
-    public Stream<WorkProjectSeries> stream(){
-        return getWorkProjectSeriesSet().stream();
-    }
-
     public synchronized void enrollPersonInCycle(UserRole serviceUser, WorkProjectSeries workProjectSeries) {
         workProjectSeries.addServiceUser(serviceUser);
 
     }
-
 
     public synchronized boolean addEntry(@NotNull WorkProjectSeries workProjectSeries) {
         KnowledgeDomain subject = workProjectSeries.getKnowledgeDomain();
@@ -45,6 +36,7 @@ public class WorkProjectSeriesCache {
         };
         return stateChange;
     }
+
     public synchronized boolean removeLessonFromCycle(CycleSubspanGroup cycleSubSpanGroup, WorkProjectSeries workProjectSeries) {
         boolean stateChange = workProjectSeries.removeWorkTaskSeries(cycleSubSpanGroup);
         if (stateChange) {
@@ -65,28 +57,22 @@ public class WorkProjectSeriesCache {
         return stateChange;
     }
 
-
-
-    private void addTimetablePeriodToCache(CycleSubspan period, WorkProjectSeries workProjectSeries, HashMap<KnowledgeDomain, Map<CycleSubspan, Set<WorkProjectSeries>>> exclusionCache) {
-        KnowledgeDomain subject = workProjectSeries.getKnowledgeDomain();
-        if (!exclusionCache.containsKey(subject)) exclusionCache.put(subject, new HashMap<>());
-        Map<CycleSubspan, Set<WorkProjectSeries>> subjectExclusionCache = exclusionCache.get(subject);
-
-        if (!subjectExclusionCache.containsKey(period)) subjectExclusionCache.put(period, new HashSet<>());
-
-        Set<WorkProjectSeries> excludedCycles = subjectExclusionCache.get(period);
-        excludedCycles.add(workProjectSeries);
+    public Set<CycleSubspan> getPeriodsForPerson(Person person) {
+        return getCyclesForPerson(person).stream()
+                .flatMap(WorkProjectSeries::stream)
+                .collect(Collectors.toSet());
     }
-
 
     public List<WorkProjectSeries> getCyclesForPerson(Person person) {
         return stream().filter(cycle -> Filters.cycleContainsPerson(cycle, person)).toList();
     }
 
-    public Set<CycleSubspan> getPeriodsForPerson(Person person) {
-        return getCyclesForPerson(person).stream()
-                .flatMap(WorkProjectSeries::stream)
-                .collect(Collectors.toSet());
+    public Stream<WorkProjectSeries> stream(){
+        return getWorkProjectSeriesSet().stream();
+    }
+
+    public Set<WorkProjectSeries> getWorkProjectSeriesSet() {
+        return new HashSet<>(knowledgeDomainWorkProjectSeriesMap.values().stream().flatMap(Set::stream).toList());
     }
 
     public synchronized SubjectConcurrencySnapshot getRegistrySnapshot() {
@@ -121,6 +107,17 @@ public class WorkProjectSeriesCache {
                 new HashSet<>(getWorkProjectSeriesSet()),
                 Collections.unmodifiableMap(knowledgeDomainWorkProjectSeriesMap), new HashMap<>(updatedExclusionCache)
         );
+    }
+
+    private void addTimetablePeriodToCache(CycleSubspan period, WorkProjectSeries workProjectSeries, HashMap<KnowledgeDomain, Map<CycleSubspan, Set<WorkProjectSeries>>> exclusionCache) {
+        KnowledgeDomain subject = workProjectSeries.getKnowledgeDomain();
+        if (!exclusionCache.containsKey(subject)) exclusionCache.put(subject, new HashMap<>());
+        Map<CycleSubspan, Set<WorkProjectSeries>> subjectExclusionCache = exclusionCache.get(subject);
+
+        if (!subjectExclusionCache.containsKey(period)) subjectExclusionCache.put(period, new HashSet<>());
+
+        Set<WorkProjectSeries> excludedCycles = subjectExclusionCache.get(period);
+        excludedCycles.add(workProjectSeries);
     }
 
 

@@ -207,7 +207,7 @@ public class TimetableQuery {
 
     }
 
-    public Set<CycleSubspan> getAllPeriods() {
+    public Set<CycleSubspan> getCycleSubspans() {
         return new HashSet<>(this.cycleSubspans);
     }
 

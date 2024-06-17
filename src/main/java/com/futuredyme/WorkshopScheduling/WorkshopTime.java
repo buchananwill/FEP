@@ -90,6 +90,11 @@ public class WorkshopTime implements WorkerGrouping<WorkshopProjectBuilder, Work
         return this;
     }
 
+    @Override
+    public boolean boxedWorkerGroupingIsEqual(WorkshopTime workerGroup) {
+        return this.equals(workerGroup);
+    }
+
     public ProviderRoleTypeWorkTaskTypeSuitability getServiceCompetency() {
         return providerRoleTypeWorkTaskTypeSuitability;
     }

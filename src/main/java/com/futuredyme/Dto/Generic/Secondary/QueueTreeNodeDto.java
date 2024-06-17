@@ -9,6 +9,7 @@ import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeD
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Dto.Generic.Utility.StringIntegerTuple;
 import org.javatozod.GenerateZodSchema;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.Serializable;
 import java.util.*;
@@ -36,6 +37,10 @@ public record QueueTreeNodeDto(
     public static QueueTreeNodeDto extractQtreeNodeDto(Map.Entry<QueueTreeNode, List<WorkProjectSeriesNodeLink>> queueTreeNodeMapListEntry) {
         QueueTreeNode queueTreeNode = queueTreeNodeMapListEntry.getKey();
         List<WorkProjectSeriesNodeLink> cycleNodeLinks = queueTreeNodeMapListEntry.getValue();
+        return getQueueTreeNodeDto(queueTreeNode, cycleNodeLinks);
+    }
+
+    private static @NotNull QueueTreeNodeDto getQueueTreeNodeDto(QueueTreeNode queueTreeNode, List<WorkProjectSeriesNodeLink> cycleNodeLinks) {
         UUID id = queueTreeNode.getId();
         Integer nodeNumber = queueTreeNode.getNodeNumber();
         Integer degreeOfNesting = queueTreeNode.getDegreeOfNesting();
@@ -110,5 +115,10 @@ public record QueueTreeNodeDto(
                 "taskSize = " + taskSize + ", " +
                 "degreeOfNesting = " + degreeOfNesting + ", " +
                 "netFailureCount = " + netFailureCount + ")";
+    }
+
+    public static QueueTreeNodeDto extract(QueueTreeNode queueTreeNode) {
+        Set<WorkProjectSeriesNodeLink> workProjectSeriesNodeLinks = queueTreeNode.getWorkProjectSeriesNodeLinks();
+        return QueueTreeNodeDto.getQueueTreeNodeDto(queueTreeNode, new ArrayList<>(workProjectSeriesNodeLinks));
     }
 }

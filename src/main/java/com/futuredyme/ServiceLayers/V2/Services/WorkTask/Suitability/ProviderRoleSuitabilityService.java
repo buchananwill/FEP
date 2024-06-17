@@ -11,10 +11,14 @@ import com.futuredyme.ServiceLayers.Repositories.ProviderRoleTypeRepository;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleTypeWorkTaskTypeSuitabilityRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractTriIntersectionService;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Predicate;
 
@@ -60,6 +64,18 @@ public class ProviderRoleSuitabilityService extends AbstractTriIntersectionServi
     @Override
     protected JpaSpecificationExecutor<ProviderRoleTypeWorkTaskTypeSuitability> getSpecificationExecutor() {
         return providerRoleTypeWorkTaskTypeSuitabilityRepository;
+    }
+
+    @Override
+    protected Specification<ProviderRoleTypeWorkTaskTypeSuitability> createSpecFromDto(ProviderRoleTypeWorkTaskTypeSuitabilityDto providerRoleTypeWorkTaskTypeSuitabilityDto) {
+        Specification<ProviderRoleTypeWorkTaskTypeSuitability> specificationInRowList = getSpecificationInRowList(
+                Optional.ofNullable(providerRoleTypeWorkTaskTypeSuitabilityDto.getIdEntityA()).map(List::of).orElse(new ArrayList<>()));
+        Specification<ProviderRoleTypeWorkTaskTypeSuitability> specificationInColumnList = getSpecificationInColumnList(
+                Optional.ofNullable(providerRoleTypeWorkTaskTypeSuitabilityDto.getIdEntityB()).map(List::of).orElse(new ArrayList<>()));
+        Specification<ProviderRoleTypeWorkTaskTypeSuitability> specificationLayerId = getSpecificationLayerId(providerRoleTypeWorkTaskTypeSuitabilityDto.getIdEntityC());
+        return specificationLayerId
+                .and(specificationInColumnList)
+                .and(specificationInRowList);
     }
 
 

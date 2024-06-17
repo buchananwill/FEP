@@ -34,14 +34,14 @@ public class CycleDomainFactory {
     }
 
     private Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> createTemplates(Duration domainSize) {
-        Set<CycleSubspanGroup> lessonsAllSizes = timetableQuery.getAllCycleSubspanGroups();
-        Set<CycleWorkerGrouping> cycleWorkerGroupings = lessonsAllSizes.stream().map(CycleWorkerGrouping::new).collect(Collectors.toSet());
-        Set<CycleSubspan> allPeriods = timetableQuery.getAllPeriods();
-        Set<CycleWorker> cycleWorkers = allPeriods.stream().map(CycleWorker::new).collect(Collectors.toSet());
-        Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> workerDomains = DomainDivisionViaHourDurations.calculateDomains(timetableQuery, allPeriods, domainSize);
+        Set<CycleSubspanGroup> groupsAllSizes = timetableQuery.getAllCycleSubspanGroups();
+        Set<CycleWorkerGrouping> cycleWorkerGroupings = groupsAllSizes.stream().map(CycleWorkerGrouping::new).collect(Collectors.toSet());
+        Set<CycleSubspan> allCycleSubspans = timetableQuery.getCycleSubspans();
+        Set<CycleWorker> cycleWorkers = allCycleSubspans.stream().map(CycleWorker::new).collect(Collectors.toSet());
+        Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> workerDomains = DomainDivisionViaHourDurations.calculateDomains(timetableQuery, allCycleSubspans, domainSize);
 
         workerDomains.forEach(workerDomain ->
-            lessonsAllSizes.stream().map(CycleWorkerGrouping::new).forEach(workerDomain::addSubDomain)
+            groupsAllSizes.stream().map(CycleWorkerGrouping::new).forEach(workerDomain::addSubDomain)
         );
 
         return workerDomains;

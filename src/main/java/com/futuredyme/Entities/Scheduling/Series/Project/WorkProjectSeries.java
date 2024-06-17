@@ -226,7 +226,7 @@ public class WorkProjectSeries {
     }
 
     public boolean removeWorkTaskSeries(CycleSubspanGroup cycleSubSpanGroup) {
-        boolean removed = this.workTaskSeries.removeIf(product -> product.getCycleSubspanGroup().equals(cycleSubSpanGroup));
+        boolean removed = this.workTaskSeries.removeIf(workTaskSeries -> workTaskSeries.getCycleSubspanGroup().equals(cycleSubSpanGroup));
         if (removed) {
             cycleSubspanCache = null;
         }

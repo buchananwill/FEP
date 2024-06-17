@@ -80,4 +80,9 @@ public class CycleWorkerGrouping implements WorkerGrouping<WorkProjectSeriesFact
     public CycleSubspanGroup getCycleSubspanGroup() {
         return cycleSubSpanGroup;
     }
+
+    @Override
+    public boolean boxedWorkerGroupingIsEqual(CycleWorkerGrouping workerGroup) {
+        return workerGroup.getCycleSubspanGroup().equals(this.cycleSubSpanGroup);
+    }
 }

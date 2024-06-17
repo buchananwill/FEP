@@ -1,34 +1,35 @@
 package com.futuredyme.EducationScheduling.Cycle;
 
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
+import com.futuredyme.Algorithms.Tessellation.Observer;
+import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
+import com.futuredyme.Algorithms.Tessellation.TessellationBox;
+import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
+import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions.AllocationCostFunction;
+import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
+import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
-import com.futuredyme.Entities.Calendar.Schedule;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Algorithms.Tessellation.TessellationBox;
-import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions.AllocationCostFunction;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Algorithms.HungarianAuction.TaskElements.*;
-import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Entities.Time.CycleSubspan;
-import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
-import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
-import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
-import com.futuredyme.Algorithms.Tessellation.Observer;
-import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
-import com.futuredyme.Development.Annotations.SchedulingLogic;
+import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
-import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
@@ -51,13 +52,13 @@ public class WorkProjectSeriesFactory implements TaskSource<WorkProjectSeriesFac
     private final WorkProjectSeriesSchema workProjectSeriesSchema;
     private final Deque<CycleSubspan> idealPeriods = new ArrayDeque<>();
     private final Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> unusedWorkerDomains = new HashSet<>();
-    private final Map<CycleSubspanGroup, Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>>> usedDomainMap = new HashMap<>();
+    private final Map<WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping>, Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>>> usedDomainMap = new HashMap<>();
     private final Deque<CycleSubspan> assignedIdealPeriods = new ArrayDeque<>();
     private final Map<CycleSubspanGroup, WorkProjectSeriesMetric> subspanGroupWorkProjectSeriesMetricMap = new HashMap<>();
     private final Map<CycleSubspanGroup, Integer> cycleSubspanGroupInfinityCountMap = new HashMap<>();
     private final Map<CycleSubspanGroup, Integer> cycleSubspanGroupFiniteCountMap = new HashMap<>();
     private NoOverlapDomainBox boxToConstrainCycle;
-    private CachedAllocationDataAggregator allocationCostCalculator;
+    private CycleFactoryToAllocationCostFunctionListConvertor allocationCostCalculator;
     private List<AllocationCostFunction> allocationCostFunctionList;
     private ResourceMonitor resourceMonitor;
     private boolean costConstraints = true;
@@ -192,7 +193,7 @@ public class WorkProjectSeriesFactory implements TaskSource<WorkProjectSeriesFac
         if (!registryCheck) {
             throw new IllegalArgumentException(String.format("Attempted to add overlapping period, %s,  to WorkProjectSeries: %s", workerGrouping, workProjectSeries));
         }
-        removeDomainAvailability(cycleSubSpanGroup);
+        removeDomainAvailability(workerGrouping);
 
         // TODO SORT OUT FIXED CYCLE CREATION TO AVOID BACK DOOR BUGS.
         tokenManager.setTokenCompleted(entryToken);
@@ -201,14 +202,14 @@ public class WorkProjectSeriesFactory implements TaskSource<WorkProjectSeriesFac
     }
 
     @SchedulingLogic.SchedulingConstraint("One lesson per domain.")
-    private void removeDomainAvailability(CycleSubspanGroup acquiredCycleSubspanGroup) {
+    private void removeDomainAvailability(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> acquiredWorkerGrouping) {
         if (boxToConstrainCycle == null) {
             return;
         }
         if (domainConstraint) {
-        Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> domainsUsed = boxToConstrainCycle.getDomains(new CycleWorkerGrouping(acquiredCycleSubspanGroup));
+            Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> domainsUsed = boxToConstrainCycle.getDomains(acquiredWorkerGrouping);
             unusedWorkerDomains.removeAll(domainsUsed);
-            usedDomainMap.put(acquiredCycleSubspanGroup, domainsUsed);
+            usedDomainMap.put(acquiredWorkerGrouping, domainsUsed);
         }
     }
 
@@ -226,13 +227,13 @@ public class WorkProjectSeriesFactory implements TaskSource<WorkProjectSeriesFac
 
         tokenManager.undoCompletedToken(taskRequest);
         if (boxToConstrainCycle != null) {
-            boxToConstrainCycle.assignWorkerGrouping(new CycleWorkerGrouping(cycleSubSpanGroup), null);
+            boxToConstrainCycle.assignWorkerGrouping(workerGrouping, null);
         }
-        restoreDomainAvailability(cycleSubSpanGroup);
+        restoreDomainAvailability(workerGrouping);
         incrementIdealPeriod();
     }
 
-    private void restoreDomainAvailability(CycleSubspanGroup recalledCycleSubspanGroup) {
+    private void restoreDomainAvailability(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> recalledCycleSubspanGroup) {
         if (boxToConstrainCycle == null) {
             return;
         }
@@ -376,9 +377,12 @@ public class WorkProjectSeriesFactory implements TaskSource<WorkProjectSeriesFac
 
 @SchedulingLogic.SchedulingConstraint("Domain usage - ignored when managed by a CarouselFactory")
     private boolean lessonTimeIsDomainFeasible(CycleSubspanGroup candidateTime) {
-        if (!domainConstraint) return true;
-        return candidateTime.streamPeriods().allMatch(tP ->
-                unusedWorkerDomains.stream().anyMatch(domain -> domain.workersInThisDomain().contains(new CycleWorker(tP))));
+        return true;
+//        if (!domainConstraint) return true;
+//        return candidateTime.streamPeriods().allMatch(tP ->
+//                unusedWorkerDomains.stream().anyMatch(domain -> domain.workersInThisDomain().stream().map().contains(new CycleWorker(tP)))
+//    return unusedWorkerDomains.stream().anyMatch(domain -> domain.getAllSubDomains().stream().anyMatch(wg -> wg.boxedWorkerGroupingIsEqual(new CycleWorkerGrouping(candidateTime))));
+//        );
     }
 
     public String getSubjectName() {
@@ -393,7 +397,7 @@ public class WorkProjectSeriesFactory implements TaskSource<WorkProjectSeriesFac
         this.costConstraints = constraintsActive;
     }
 
-    public void setAllocationCostCalculator(CachedAllocationDataAggregator allocationCalculator) {
+    public void setAllocationCostCalculator(CycleFactoryToAllocationCostFunctionListConvertor allocationCalculator) {
         this.allocationCostCalculator = allocationCalculator;
     }
 
@@ -411,5 +415,12 @@ public class WorkProjectSeriesFactory implements TaskSource<WorkProjectSeriesFac
 
     public WorkTaskType getWorkTaskType(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         return tokenToDeliveryAllocationMap.get(taskRequest.getEntryToken()).getWorkTaskType();
+    }
+
+    public boolean checkForSelfOverlap(Set<WorkProjectSeries> cycleOverlaps) {
+        if (cycleOverlaps.isEmpty()) return false;
+        if (cycleOverlaps.contains(this.workProjectSeries))
+            return true;
+        return false;
     }
 }

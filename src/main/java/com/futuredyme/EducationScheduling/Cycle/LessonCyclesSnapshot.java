@@ -73,11 +73,13 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
 
     private Set<WorkProjectSeries> buildNewOverlapCache(KnowledgeDomain subject, CycleSubspanGroup cycleSubSpanGroup) {
         Map<CycleSubspan, Set<WorkProjectSeries>> subjectExclusionCache = exclusionCacheSnapshot.computeIfAbsent(subject, k -> new HashMap<>());
-
-        return cycleSubSpanGroup.streamPeriods()
-                .map(timetablePeriod -> subjectExclusionCache.computeIfAbsent(timetablePeriod, k-> new HashSet<>()))
-                .flatMap(Set::stream)
-                .collect(Collectors.toSet());
+        Set<CycleSubspan> cycleSubSpans = cycleSubSpanGroup.getCycleSubSpans();
+        Set<WorkProjectSeries> set = new HashSet<>();
+        for (CycleSubspan cycleSubspan : cycleSubSpans) {
+            Set<WorkProjectSeries> workProjectSeries = subjectExclusionCache.computeIfAbsent(cycleSubspan, k -> new HashSet<>());
+            set.addAll(workProjectSeries);
+        }
+        return set;
 
     }
 

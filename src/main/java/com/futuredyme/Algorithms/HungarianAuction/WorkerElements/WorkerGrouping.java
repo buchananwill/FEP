@@ -20,4 +20,6 @@ public interface WorkerGrouping<T extends TaskSource<T,W>, W extends WorkerGroup
 
     W unboxWorkerGrouping(TaskRequest<T,W> taskRequest);
 
+    boolean boxedWorkerGroupingIsEqual(W workerGroup);
+
 }

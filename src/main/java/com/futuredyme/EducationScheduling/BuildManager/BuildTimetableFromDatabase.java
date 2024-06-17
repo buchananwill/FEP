@@ -69,6 +69,7 @@ public class BuildTimetableFromDatabase {
     private static final Logger logger = LoggerFactory.getLogger(BuildTimetableFromDatabase.class);
 
     public static final Set<Integer> INCLUDE_THESE_YEAR_GROUPS = Set.of(7, 8, 9, 10, 11, 12, 13);
+    public static final int TIME_OUT_IN_MS_DEFAULT = 30_000;
 
     private Schedule schedule;
 
@@ -364,7 +365,7 @@ public class BuildTimetableFromDatabase {
         buildMetric = preComputedQueueProcessor.getBuildMetric();
         buildMetric.setSchedule(schedule);
 
-        Auction.AuctionState auctionState = preComputedQueueProcessor.processTaskBatchQueue(5, 30_000);
+        Auction.AuctionState auctionState = preComputedQueueProcessor.processTaskBatchQueue(5, TIME_OUT_IN_MS_DEFAULT);
 
 
 

@@ -117,4 +117,15 @@ public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory,
         return Objects.hash(id);
     }
 
+    @Override
+    public String toString() {
+        return "BuildMetric{" +
+                "id=" + id +
+                ", schedule=" + schedule +
+                ", serviceProductSeriesMetrics=" + serviceProductSeriesMetrics +
+                ", queueTreeNodes=" + queueTreeNodes +
+                ", finalState=" + finalState +
+                ", totalAllocationLoops=" + totalAllocationLoops +
+                '}';
+    }
 }

@@ -1,7 +1,7 @@
 package com.futuredyme.EducationScheduling.Carousel;
 
 import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
-import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
+import com.futuredyme.EducationScheduling.Cycle.*;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
@@ -10,10 +10,7 @@ import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.EducationScheduling.Cycle.CachedAllocationDataAggregator;
-import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesCache;
 import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
@@ -389,7 +386,7 @@ public class CarouselWorkProjectSeriesFactory extends WorkProjectSeriesFactory i
     }
 
     @Override
-    public void setAllocationCostCalculator(CachedAllocationDataAggregator allocationCalculator) {
+    public void setAllocationCostCalculator(CycleFactoryToAllocationCostFunctionListConvertor allocationCalculator) {
         super.setAllocationCostCalculator(allocationCalculator);
         cycleFactories.forEach(cycleFactory -> cycleFactory.setAllocationCostCalculator(allocationCalculator));
     }

@@ -8,18 +8,32 @@ import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
+import java.util.Optional;
 
 /**
  * DTO for {@link ProviderRoleAvailability}
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 @GenerateZodSchema
-public record ProviderRoleAvailabilityDto(Long id, Long providerRoleId, CycleSubspanLeanDto cycleSubspanDto,
-                                          Integer availabilityCode) implements
+public record ProviderRoleAvailabilityDto(
+        Long id,
+        Long providerRoleId,
+        Long partyId, CycleSubspanLeanDto cycleSubspanDto,
+        Integer availabilityCode
+) implements
         Serializable,
         DtoWrapper<ProviderRoleAvailability, ProviderRoleAvailabilityDto, Long>,
         LongIdentifiable,
         IntersectionDto<Long, Long> {
+    public static ProviderRoleAvailabilityDto extract(ProviderRoleAvailability providerRoleAvailability) {
+        return new ProviderRoleAvailabilityDto(
+                providerRoleAvailability.getId(),
+                providerRoleAvailability.getProviderRole().getId(),
+                providerRoleAvailability.getParty().getId(), CycleSubspanLeanDto.extract(providerRoleAvailability.getCycleSubspan()),
+                providerRoleAvailability.getAvailabilityCode().ordinal()
+        );
+    }
+
     @Override
     public Long getId() {
         return providerRoleId();
@@ -30,15 +44,6 @@ public record ProviderRoleAvailabilityDto(Long id, Long providerRoleId, CycleSub
         return this;
     }
 
-    public static ProviderRoleAvailabilityDto extract(ProviderRoleAvailability providerRoleAvailability) {
-        return new ProviderRoleAvailabilityDto(
-                providerRoleAvailability.getId(),
-                providerRoleAvailability.getProviderRole().getId(),
-                CycleSubspanLeanDto.extract(providerRoleAvailability.getCycleSubspan()),
-                providerRoleAvailability.getAvailabilityCode().ordinal()
-                );
-    }
-
     @Override
     public Long getIdEntityA() {
         return providerRoleId();
@@ -46,6 +51,6 @@ public record ProviderRoleAvailabilityDto(Long id, Long providerRoleId, CycleSub
 
     @Override
     public Long getIdEntityB() {
-        return cycleSubspanDto().id();
+        return Optional.ofNullable(cycleSubspanDto()).map(CycleSubspanLeanDto::id).orElse(null);
     }
 }

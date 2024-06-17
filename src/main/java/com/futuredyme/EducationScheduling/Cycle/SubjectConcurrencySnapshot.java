@@ -19,4 +19,5 @@ public interface SubjectConcurrencySnapshot {
     Set<WorkProjectSeries> getCycleOverlaps(KnowledgeDomain subject, CycleSubspanGroup cycleSubSpanGroup);
 
     List<KnowledgeDomain> getAllSubjects();
+
 }

@@ -109,7 +109,7 @@ public abstract class AbstractTriIntersectionService<
         return getIntersectionHandler().buildTable(map, rowIdList, columnIdList, getIntersectionMapper(layer));
     }
 
-    private Specification<CellEntity> getSpecificationLayerId(LayerIdClass layerId) {
+    protected Specification<CellEntity> getSpecificationLayerId(LayerIdClass layerId) {
         return SpecificationUtils.createSpecification(root -> root.get(getEntityCFieldName()).get("id"), layerId);
     }
 
