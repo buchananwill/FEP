@@ -31,6 +31,7 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
     private final double[][] costsWorkerTask;
     private final List<int[]> zeroLocations = new ArrayList<>();
     private final List<WorkerGrouping<T,W>> workers;
+    private final Map<WorkerGrouping<T,W>, Integer> workerIndexMap = new HashMap<>();
     private final List<TaskRequest<T,W>> tasks;
     private final boolean[] rowsCrossed;
     private final boolean[] columnsCrossed;
@@ -51,6 +52,7 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
         this.size = workerGroupings.size();
 
         this.workers = List.copyOf(workerGroupings);
+        this.workers.forEach(worker -> workerIndexMap.put(worker, this.workers.indexOf(worker)));
         this.tasks = List.copyOf(tasks);
 
         costsWorkerTask = new double[size][size];
@@ -78,7 +80,7 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
     private void addCostsToMatrix(WorkerGrouping<T,W> workerGrouping) {
         for (TaskRequest<T,W> task :
                 tasks) {
-            int workerIndex = workers.indexOf(workerGrouping);
+            int workerIndex = workerIndexMap.get(workerGrouping); // workers.indexOf(workerGrouping);
             int taskIndex = tasks.indexOf(task);
             double cost = task.getCost(workerGrouping);
             costsWorkerTask[workerIndex][taskIndex] = cost; // INITIALIZATION
@@ -129,7 +131,7 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
      * */
     @Override
     public double getAssignmentCost(Assignment<T,W> assignment) {
-        int workerIndex = workers.indexOf(assignment.workerGrouping());
+        int workerIndex = workerIndexMap.get(assignment.workerGrouping()); // workers.indexOf(assignment.workerGrouping());
         int taskIndex = tasks.indexOf(assignment.task());
         if (workerIndex < 0 || taskIndex < 0) return -1D;
         return costsWorkerTask[workerIndex][taskIndex];
@@ -501,7 +503,7 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
     public void overrideAssignmentCost(Assignment<T,W> invalidAssignment, double cost) {
         zeroLocations.clear();
         int taskIndex = tasks.indexOf(invalidAssignment.task());
-        int workerIndex = workers.indexOf(invalidAssignment.workerGrouping());
+        int workerIndex = workerIndexMap.get(invalidAssignment.workerGrouping()); // workers.indexOf(invalidAssignment.workerGrouping());
         if (taskIndex < 0 || workerIndex < 0)
             return;
         costsWorkerTask[workerIndex][taskIndex] = cost; // MODIFICATION
