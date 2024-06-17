@@ -33,6 +33,7 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
     private final List<WorkerGrouping<T,W>> workers;
     private final Map<WorkerGrouping<T,W>, Integer> workerIndexMap = new HashMap<>();
     private final List<TaskRequest<T,W>> tasks;
+    private final Map<TaskRequest<T,W>, Integer> taskIndexMap = new HashMap<>();
     private final boolean[] rowsCrossed;
     private final boolean[] columnsCrossed;
 
@@ -52,8 +53,17 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
         this.size = workerGroupings.size();
 
         this.workers = List.copyOf(workerGroupings);
-        this.workers.forEach(worker -> workerIndexMap.put(worker, this.workers.indexOf(worker)));
+        List<WorkerGrouping<T, W>> groupings = this.workers;
+        for (int i = 0; i < groupings.size(); i++) {
+            WorkerGrouping<T, W> worker = groupings.get(i);
+            workerIndexMap.put(worker, i);
+        }
         this.tasks = List.copyOf(tasks);
+        List<TaskRequest<T, W>> taskRequests = this.tasks;
+        for (int i = 0; i < taskRequests.size(); i++) {
+            TaskRequest<T, W> task = taskRequests.get(i);
+            taskIndexMap.put(task, i);
+        }
 
         costsWorkerTask = new double[size][size];
         rowsCrossed = new boolean[size];
@@ -81,7 +91,7 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
         for (TaskRequest<T,W> task :
                 tasks) {
             int workerIndex = workerIndexMap.get(workerGrouping); // workers.indexOf(workerGrouping);
-            int taskIndex = tasks.indexOf(task);
+            int taskIndex = taskIndexMap.get(task); //tasks.indexOf(task);
             double cost = task.getCost(workerGrouping);
             costsWorkerTask[workerIndex][taskIndex] = cost; // INITIALIZATION
         }
@@ -132,7 +142,7 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
     @Override
     public double getAssignmentCost(Assignment<T,W> assignment) {
         int workerIndex = workerIndexMap.get(assignment.workerGrouping()); // workers.indexOf(assignment.workerGrouping());
-        int taskIndex = tasks.indexOf(assignment.task());
+        int taskIndex = taskIndexMap.get(assignment.task());tasks.indexOf(assignment.task());
         if (workerIndex < 0 || taskIndex < 0) return -1D;
         return costsWorkerTask[workerIndex][taskIndex];
     }
@@ -342,19 +352,33 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
      * Part of the Intersection between <b>Loop 1</b> and <b>Loop 2</b>.
      * */
     private int[] findUnCrossedZero() {
-        for (int i = 0, zeroLocationsSize = zeroLocations.size(); i < zeroLocationsSize; i++) {
-            int[] zeroLocation = zeroLocations.get(i);
-            int taskColumn = zeroLocation[Dimension.TASK.ordinal()];
-            if (columnsCrossed[taskColumn]) continue;
-            int workerRow = zeroLocation[Dimension.WORKER.ordinal()];
-            if (rowsCrossed[workerRow]) continue;
-            primedValues[workerRow][taskColumn] = true;
-            return zeroLocation;
-
+        for (int worker = 0; worker < size; worker++) {
+            if (rowsCrossed[worker]) continue;
+            for (int task = 0; task < size; task++) {
+                if (columnsCrossed[task]) continue;
+                if (costsWorkerTask[worker][task] == 0) {
+                    primedValues[worker][task] = true;
+                    return new int[]{worker, task};
+                }
+            }
         }
-
         return new int[]{NEGATIVE_SEARCH_RESULT, NEGATIVE_SEARCH_RESULT};
     }
+
+//    private int[] findUnCrossedZero() {
+//        for (int i = 0, zeroLocationsSize = zeroLocations.size(); i < zeroLocationsSize; i++) {
+//            int[] zeroLocation = zeroLocations.get(i);
+//            int taskColumn = zeroLocation[Dimension.TASK.ordinal()];
+//            if (columnsCrossed[taskColumn]) continue;
+//            int workerRow = zeroLocation[Dimension.WORKER.ordinal()];
+//            if (rowsCrossed[workerRow]) continue;
+//            primedValues[workerRow][taskColumn] = true;
+//            return zeroLocation;
+//
+//        }
+//
+//        return new int[]{NEGATIVE_SEARCH_RESULT, NEGATIVE_SEARCH_RESULT};
+//    }
 
     /**
      * <b>Loop 2.1</b>
@@ -504,7 +528,7 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
     @Override
     public void overrideAssignmentCost(Assignment<T,W> invalidAssignment, double cost) {
         zeroLocations.clear();
-        int taskIndex = tasks.indexOf(invalidAssignment.task());
+        int taskIndex = taskIndexMap.get(invalidAssignment.task()); // tasks.indexOf(invalidAssignment.task());
         int workerIndex = workerIndexMap.get(invalidAssignment.workerGrouping()); // workers.indexOf(invalidAssignment.workerGrouping());
         if (taskIndex < 0 || workerIndex < 0)
             return;
