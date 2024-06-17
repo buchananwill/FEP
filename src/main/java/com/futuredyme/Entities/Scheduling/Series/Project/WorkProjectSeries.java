@@ -237,13 +237,6 @@ public class WorkProjectSeries {
         return getCycleSubspansCache().size();
     }
 
-    public Set<CycleSubspan> getCycleSubspansTreeSet() {
-        return workTaskSeries.stream().sorted()
-                .map(WorkTaskSeries::getCycleSubspans)
-                .flatMap(Set::stream)
-                .collect(Collectors.toCollection(TreeSet::new));
-    }
-
     public boolean getCompletedStatus() {
         return this.completedStatus;
     }
