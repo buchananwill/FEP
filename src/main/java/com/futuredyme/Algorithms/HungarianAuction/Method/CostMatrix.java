@@ -342,13 +342,15 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
      * Part of the Intersection between <b>Loop 1</b> and <b>Loop 2</b>.
      * */
     private int[] findUnCrossedZero() {
-        for (int[] zeroLocation : zeroLocations) {
-            int workerRow = zeroLocation[Dimension.WORKER.ordinal()];
+        for (int i = 0, zeroLocationsSize = zeroLocations.size(); i < zeroLocationsSize; i++) {
+            int[] zeroLocation = zeroLocations.get(i);
             int taskColumn = zeroLocation[Dimension.TASK.ordinal()];
-            if (!rowsCrossed[workerRow] && !columnsCrossed[taskColumn]) {
-                primedValues[workerRow][taskColumn] = true;
-                return zeroLocation;
-            }
+            if (columnsCrossed[taskColumn]) continue;
+            int workerRow = zeroLocation[Dimension.WORKER.ordinal()];
+            if (rowsCrossed[workerRow]) continue;
+            primedValues[workerRow][taskColumn] = true;
+            return zeroLocation;
+
         }
 
         return new int[]{NEGATIVE_SEARCH_RESULT, NEGATIVE_SEARCH_RESULT};
