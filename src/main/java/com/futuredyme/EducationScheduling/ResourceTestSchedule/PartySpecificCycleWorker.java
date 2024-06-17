@@ -21,6 +21,14 @@ public class PartySpecificCycleWorker implements Worker<WorkProjectSeriesFactory
 
     private final ResourceTestWorkerPoolManager resourceTestWorkerPoolManager;
 
+    @Override
+    public String toString() {
+        return "PartySpecificCycleWorker{" +
+                "party=" + party +
+                ", cycleWorker=" + cycleWorker +
+                '}';
+    }
+
     public PartySpecificCycleWorker(Worker<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleWorker, Party party, ResourceTestWorkerPoolManager resourceTestWorkerPoolManager) {
         this.cycleWorker = cycleWorker;
         this.party = party;

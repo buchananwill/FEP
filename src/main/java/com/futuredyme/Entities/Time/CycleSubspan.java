@@ -92,13 +92,13 @@ public class CycleSubspan implements
     public int compareTo(@NotNull @org.jetbrains.annotations.NotNull CycleSubspan other) {
         if (this.equals(other)) return 0;
 
-        if (this.getZeroIndexedCycleDay() != other.getZeroIndexedCycleDay())
+        if (this.getZeroIndexedCycleDay().equals(other.getZeroIndexedCycleDay()))
             return this.getZeroIndexedCycleDay() - other.getZeroIndexedCycleDay();
         else return this.getTimeSpan().compareTo(other.getTimeSpan());
 
     }
 
-    public int getZeroIndexedCycleDay() {
+    public Integer getZeroIndexedCycleDay() {
         return zeroIndexedCycleDay;
     }
 
@@ -140,7 +140,7 @@ public class CycleSubspan implements
         if (obj instanceof CycleSubspan other) {
         if (this.id != null && other.getId() != null) return this.id.equals(other.getId());
         else return
-                this.getZeroIndexedCycleDay() == other.getZeroIndexedCycleDay() &&
+                this.getZeroIndexedCycleDay().equals(other.getZeroIndexedCycleDay()) &&
                         this.timeSpan.equals(other.getTimeSpan()) &&
                             this.parentCycle.equals(other.getParentCycle());
         } else return false;

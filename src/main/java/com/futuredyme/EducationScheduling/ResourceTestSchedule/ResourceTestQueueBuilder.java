@@ -2,6 +2,7 @@ package com.futuredyme.EducationScheduling.ResourceTestSchedule;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskBatch;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.Algorithms.QueueTree.WorkerPoolManager;
 import com.futuredyme.Dto.DataSummaries.DeliveryAllocationProjection;
@@ -141,11 +142,17 @@ public class ResourceTestQueueBuilder implements TaskQueueBuilder<WorkProjectSer
                 ));
         for (Map.Entry<WorkTaskType, Map<Integer, List<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>>>> entry : workTaskTypeMapGroupedSize.entrySet()) {
             WorkTaskType workTaskType = entry.getKey();
+            if (workTaskType.getName().toLowerCase().contains("carousel")) continue;
             Map<Integer, List<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>>> value = entry.getValue();
             for (Map.Entry<Integer, List<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>>> integerListEntry : value.entrySet()) {
                 Integer batchTaskSize = integerListEntry.getKey();
-                List<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> tasks = integerListEntry.getValue();
-                batchWorkTaskTypeMap.put(new TaskBatch<>(tasks, 0, batchTaskSize), workTaskType);
+                Set<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> tasks = new HashSet<>(integerListEntry.getValue());
+                while (!tasks.isEmpty()) {
+                    Map<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, List<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>>> sourceToListMap = tasks.stream().collect(Collectors.groupingBy(TaskRequest::getTaskSource));
+                    Set<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> firstTaskPerSource = sourceToListMap.values().stream().map(list -> list.get(0)).collect(Collectors.toSet());
+                    tasks.removeAll(firstTaskPerSource);
+                    batchWorkTaskTypeMap.put(new TaskBatch<>(firstTaskPerSource, 0, batchTaskSize), workTaskType);
+                }
             }
         }
         List<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatches = new ArrayList<>(batchWorkTaskTypeMap.keySet());

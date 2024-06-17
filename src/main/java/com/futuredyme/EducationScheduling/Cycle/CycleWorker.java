@@ -39,4 +39,11 @@ public class CycleWorker implements Worker<WorkProjectSeriesFactory, CycleWorker
     public int hashCode() {
         return Objects.hash(cycleSubSpan);
     }
+
+    @Override
+    public String toString() {
+        return "CycleWorker{" +
+                "cycleSubSpan=" + cycleSubSpan +
+                '}';
+    }
 }

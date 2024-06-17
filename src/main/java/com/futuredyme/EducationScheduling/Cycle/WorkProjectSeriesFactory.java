@@ -417,10 +417,13 @@ public class WorkProjectSeriesFactory implements TaskSource<WorkProjectSeriesFac
         return tokenToDeliveryAllocationMap.get(taskRequest.getEntryToken()).getWorkTaskType();
     }
 
-    public boolean checkForSelfOverlap(Set<WorkProjectSeries> cycleOverlaps) {
-        if (cycleOverlaps.isEmpty()) return false;
-        if (cycleOverlaps.contains(this.workProjectSeries))
-            return true;
+    public boolean checkForSelfOverlap(CycleSubspanGroup cycleSubspanGroup) {
+        Set<CycleSubspan> cycleSubspansCache = new HashSet<>(this.workProjectSeries.getCycleSubspansCache());
+        Set<CycleSubspan> cycleSubSpans = cycleSubspanGroup.getCycleSubSpans();
+        for (CycleSubspan cycleSubSpan : cycleSubSpans) {
+            if (cycleSubspansCache.contains(cycleSubSpan))
+                return true;
+        }
         return false;
     }
 }

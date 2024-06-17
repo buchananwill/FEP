@@ -53,7 +53,7 @@ public class PhaseAndPeriodOverlapCheckCalculator implements CycleFactoryToAlloc
     public List<AllocationCostFunction> apply(WorkProjectSeriesFactory workProjectSeriesFactory) {
 
         PhaseCostFunction phaseCostFunction = new PhaseCostFunction(workProjectSeriesFactory, timetableQuery);
-        SelfOverlapCostFunction selfOverlapCostFunction = new SelfOverlapCostFunction(workProjectSeriesFactory, workProjectSeriesCache.getRegistrySnapshot());
+        SelfOverlapCostFunction selfOverlapCostFunction = new SelfOverlapCostFunction(workProjectSeriesFactory);
 
         return List.of(
                 selfOverlapCostFunction,

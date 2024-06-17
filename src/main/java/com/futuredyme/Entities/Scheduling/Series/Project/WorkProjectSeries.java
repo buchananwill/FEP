@@ -111,7 +111,7 @@ public class WorkProjectSeries {
     private Set<WorkProjectSeriesMetric> workProjectSeriesMetric = new HashSet<>();
 
     @Transient
-    private Set<CycleSubspan> cycleSubspanCache = null;
+    private List<CycleSubspan> cycleSubspanCache = null;
 
     public WorkProjectSeries(WorkProjectSeriesSchema workProjectSeriesSchema, Schedule schedule) {
         if (workProjectSeriesSchema == null) {
@@ -206,7 +206,7 @@ public class WorkProjectSeries {
     }
 
     public boolean addTaskSeries(CycleSubspanGroup cycleSubSpanGroup) {
-        Set<CycleSubspan> allPeriodsCurrent = getCycleSubspansCache();
+        Set<CycleSubspan> allPeriodsCurrent = new HashSet<>(getCycleSubspansCache());
         for (CycleSubspanJoin cycleSubspanJoin : cycleSubSpanGroup.getCycleSubspanJoins()) {
             if (allPeriodsCurrent.contains(cycleSubspanJoin.getCycleSubspan())) return false;
         }
@@ -215,13 +215,13 @@ public class WorkProjectSeries {
         return true;
     }
 
-    public Set<CycleSubspan> getCycleSubspansCache() {
-        if (this.cycleSubspanCache == null) {
+    public List<CycleSubspan> getCycleSubspansCache() {
+//        if (this.cycleSubspanCache == null) {
             this.cycleSubspanCache = workTaskSeries.stream()
                     .map(WorkTaskSeries::getCycleSubspans)
-                    .flatMap(Set::stream)
-                    .collect(Collectors.toSet());
-        }
+                    .flatMap(Collection::stream)
+                    .toList();
+//        }
         return cycleSubspanCache;
     }
 

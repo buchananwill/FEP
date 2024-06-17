@@ -15,18 +15,8 @@ import java.util.Set;
 
 public class PartySpecificCycleWorkerGrouping implements WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> {
 
-    public CycleWorkerGrouping getCycleWorkerGrouping() {
-        return cycleWorkerGrouping;
-    }
-
-    public Party getParty() {
-        return party;
-    }
-
     private final CycleWorkerGrouping cycleWorkerGrouping;
-
     private final Party party;
-
     private final ResourceTestWorkerPoolManager resourceTestWorkerPoolManager;
     private final Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> workerSet;
 
@@ -36,6 +26,14 @@ public class PartySpecificCycleWorkerGrouping implements WorkerGrouping<WorkProj
         this.resourceTestWorkerPoolManager = resourceTestWorkerPoolManager;
         List<PartySpecificCycleWorker> workers = cycleWorkerGrouping.getWorkers().stream().map(worker -> new PartySpecificCycleWorker(worker, party, resourceTestWorkerPoolManager)).toList();
         workerSet = new HashSet<>(workers);
+    }
+
+    public CycleWorkerGrouping getCycleWorkerGrouping() {
+        return cycleWorkerGrouping;
+    }
+
+    public Party getParty() {
+        return party;
     }
 
     @Override
@@ -58,6 +56,15 @@ public class PartySpecificCycleWorkerGrouping implements WorkerGrouping<WorkProj
         if (this == o) return true;
         if (!(o instanceof PartySpecificCycleWorkerGrouping that)) return false;
         return Objects.equals(cycleWorkerGrouping, that.cycleWorkerGrouping) && Objects.equals(party, that.party);
+    }
+
+    @Override
+    public String toString() {
+        return "PartySpecificCycleWorkerGrouping{" +
+                "cycleWorkerGrouping=" + cycleWorkerGrouping +
+                ", party=" + party +
+                ", workerSet=" + workerSet.stream().map(Worker::toString).reduce(String::concat) +
+                '}';
     }
 
     @Override

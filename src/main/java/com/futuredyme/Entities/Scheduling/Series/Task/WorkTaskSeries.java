@@ -10,7 +10,6 @@ import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @NamedEntityGraph(
         name = WorkTaskSeries.SERVICE_PRODUCT_GRAPH,
@@ -87,11 +86,7 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
         return cycleSubSpanGroup;
     }
 
-    /**
-     * The Java runtime identity of a ServiceProduct is derived from its CycleSubspanGroup. This must only be changed in a single database round-trip transaction.
-     * */
     public void setCycleSubSpanGroup(CycleSubspanGroup cycleSubSpanGroup) {
-        assert this.workTaskSeriesUnits.isEmpty();
         this.cycleSubSpanGroup = cycleSubSpanGroup;
     }
 
@@ -146,17 +141,11 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
         return cycleSubSpanGroup.equals(that.getCycleSubspanGroup()) && workProjectSeries.equals(that.getWorkProjectSeries());
     }
 
-    protected void setWorkProjectSeries(WorkProjectSeries workProjectSeries) {
-        this.workProjectSeries = workProjectSeries;
-    }
-
-
 
     /**
      * Deliveries must be cleared first.
      */
     public List<WorkTaskSeriesUnit> generateDeliveries() {
-        assert this.providerRole != null && this.cycleSubSpanGroup != null && workTaskSeriesUnits.isEmpty();
         List<WorkTaskSeriesUnit> workTaskSeriesUnitList = getWorkTaskSeriesUnits();
         cycleSubSpanGroup.getCycleSubSpans()
                 .stream()
@@ -169,12 +158,9 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
         return workTaskSeriesUnits;
     }
 
-    protected void setWorkTaskSeriesUnits(List<WorkTaskSeriesUnit> workTaskSeriesUnits) {
-        this.workTaskSeriesUnits = workTaskSeriesUnits;
-    }
 
-    public Set<CycleSubspan> getCycleSubspans() {
-        if (!workTaskSeriesUnits.isEmpty()) return workTaskSeriesUnits.stream().map(WorkTaskSeriesUnit::getCycleSubspan).collect(Collectors.toCollection(TreeSet::new));
-        else return cycleSubSpanGroup.getCycleSubSpans();
+    public List<CycleSubspan> getCycleSubspans() {
+        if (!workTaskSeriesUnits.isEmpty()) return workTaskSeriesUnits.stream().map(WorkTaskSeriesUnit::getCycleSubspan).toList();
+        else return new ArrayList<>(cycleSubSpanGroup.getCycleSubSpans());
     }
 }
