@@ -1,6 +1,6 @@
 package com.futuredyme.EducationScheduling.Boxes.BoxTools;
 
-import com.futuredyme.EducationScheduling.Boxes.NoOverlapCycleBox;
+import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -11,11 +11,11 @@ import java.util.List;
 public interface CycleBoxRegistryReadOnly {
 
 
-    boolean containsAll(@NotNull Collection<NoOverlapCycleBox> tessellationBoxCollection);
+    boolean containsAll(@NotNull Collection<NoOverlapDomainBox> tessellationBoxCollection);
 
-    List<NoOverlapCycleBox> getFormGroupBoxes(KnowledgeLevel knowledgeLevel);
+    List<NoOverlapDomainBox> getFormGroupBoxes(KnowledgeLevel knowledgeLevel);
 
-    @Nullable NoOverlapCycleBox getYearGroupBox(KnowledgeLevel serviceProductGroup);
+    @Nullable NoOverlapDomainBox getYearGroupBox(KnowledgeLevel serviceProductGroup);
 
-    List<NoOverlapCycleBox> getIntersectingBoxes(KnowledgeLevel knowledgeLevel);
+    List<NoOverlapDomainBox> getIntersectingBoxes(KnowledgeLevel knowledgeLevel);
 }

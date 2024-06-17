@@ -7,8 +7,8 @@ import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.EducationScheduling.Boxes.BoxTools.CycleBoxCache;
 import com.futuredyme.EducationScheduling.Boxes.BoxTools.OrgToCycleBoxAssigner;
 import com.futuredyme.EducationScheduling.Boxes.BoxTools.OrganizationToBoxAssigner;
-import com.futuredyme.EducationScheduling.Boxes.NoOverlapCycleBox;
-import com.futuredyme.EducationScheduling.Carousel.CarouselCycleFactory;
+import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
+import com.futuredyme.EducationScheduling.Carousel.CarouselWorkProjectSeriesFactory;
 import com.futuredyme.EducationScheduling.Cycle.*;
 import com.futuredyme.Entities.Metrics.*;
 import com.futuredyme.EducationScheduling.DataAnalysis.Benchmark;
@@ -74,10 +74,10 @@ public class BuildTimetableFromDatabase {
 
     private CycleBoxCache cycleBoxCache;
     private CycleFactoryRegistryReadOnly cycleFactoryRegistry;
-    private ServiceProductCycleCache cycleRegistry;
+    private WorkProjectSeriesCache cycleRegistry;
 
     private Set<KnowledgeLevel> knowledgeLevelSet;
-    private TaskQueueBuilder<CycleFactory, CycleWorkerGrouping> taskQueueBuilder;
+    private TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> taskQueueBuilder;
     private TimetableQuery timetableQuery;
     private CourseCache courseCache;
     private BuildMetric buildMetric;
@@ -177,26 +177,26 @@ public class BuildTimetableFromDatabase {
     }
 
     private void enrollStudents() {
-        Map<CarouselOption, CycleFactory> carouselOptionCycleFactoryMap = cycleFactoryRegistry.getCarouselOptionCycleFactoryMap();
+        Map<CarouselOption, WorkProjectSeriesFactory> carouselOptionCycleFactoryMap = cycleFactoryRegistry.getCarouselOptionCycleFactoryMap();
 
         for (KnowledgeLevel knowledgeLevel : knowledgeLevelSet) {
-            List<NoOverlapCycleBox> formGroupBoxes = cycleBoxCache.getAllBoxes().stream().filter(box -> box.getOwner().getName().contains(knowledgeLevel.getLevelOrdinal().toString())).toList();
-            for (NoOverlapCycleBox formGroupBox : formGroupBoxes) {
-                Set<NoOverlapCycleBox> childBoxes = formGroupBox.getChildBoxes();
-                for (NoOverlapCycleBox childBox : childBoxes) {
+            List<NoOverlapDomainBox> formGroupBoxes = cycleBoxCache.getAllBoxes().stream().filter(box -> box.getOwner().getName().contains(knowledgeLevel.getLevelOrdinal().toString())).toList();
+            for (NoOverlapDomainBox formGroupBox : formGroupBoxes) {
+                Set<NoOverlapDomainBox> childBoxes = formGroupBox.getChildBoxes();
+                for (NoOverlapDomainBox childBox : childBoxes) {
                     Party owner = childBox.getOwner();
                     Optional<UserRole> first = userPartyCarouselGroupMap.keySet().stream().filter(role -> role.getParty().equals(owner)).findFirst();
                     if (first.isEmpty()) continue;
                     UserRole userRole = first.get();
-                    Set<CanTessellate<CycleFactory, CycleWorkerGrouping>> contentsIncludingParents = childBox.getCompletedCanTessellatesIncludingParents();
+                    Set<CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping>> contentsIncludingParents = childBox.getCompletedCanTessellatesIncludingParents();
 
-                    for (CanTessellate<CycleFactory, CycleWorkerGrouping> canTessellate : contentsIncludingParents) {
+                    for (CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> canTessellate : contentsIncludingParents) {
                         if (canTessellate instanceof CycleTessellatable cycleTessellatable) {
                             WorkProjectSeries workProjectSeries = cycleTessellatable.getServiceProductSeries();
                             WorkTaskType workTaskType = workProjectSeries.getServiceProductCycleSchema().getWorkTaskType();
                             if (workTaskType.getName().equals(AcademicConstants.CAROUSEL_WORK_TASK_TYPE)) {
-                                CarouselCycleFactory carouselFactory = cycleFactoryRegistry.getFactories().stream().filter(cycleFactory -> cycleFactory.getServiceProductCycleSchema().getWorkTaskType().equals(workTaskType)).map(cycleFactory -> {
-                                    if (cycleFactory instanceof CarouselCycleFactory carouselCycleFactory) return carouselCycleFactory;
+                                CarouselWorkProjectSeriesFactory carouselFactory = cycleFactoryRegistry.getFactories().stream().filter(cycleFactory -> cycleFactory.getWorkProjectSeriesSchema().getWorkTaskType().equals(workTaskType)).map(cycleFactory -> {
+                                    if (cycleFactory instanceof CarouselWorkProjectSeriesFactory carouselCycleFactory) return carouselCycleFactory;
                                     else throw new IllegalStateException("Should be a carousel factory...");
                                 }).filter(carouselCycleFactory -> carouselCycleFactory.build().equals(workProjectSeries)).findFirst().orElseThrow();
                                 Carousel carousel = carouselFactory.getCarousel();
@@ -204,8 +204,8 @@ public class BuildTimetableFromDatabase {
                                 if (orderOptional.isPresent()){
                                     CarouselOrderItem orderMatchedToUser = orderOptional.get();
                                     CarouselOption carouselOption = orderMatchedToUser.getCarouselOption();
-                                    CycleFactory cycleFactory = carouselOptionCycleFactoryMap.get(carouselOption);
-                                    WorkProjectSeries productCycle = cycleFactory.build();
+                                    WorkProjectSeriesFactory workProjectSeriesFactory = carouselOptionCycleFactoryMap.get(carouselOption);
+                                    WorkProjectSeries productCycle = workProjectSeriesFactory.build();
                                     productCycle.addServiceUser(userRole);
                                 }
                             } else {
@@ -269,7 +269,7 @@ public class BuildTimetableFromDatabase {
 
         // constructor overloading allows specifying a single subject.
         courseCache = new JuddCourseCacheFromDatabase(knowledgeLevelToWorkTaskTypesMap, workProjectSchemasByWorkTaskType);
-        cycleRegistry = new ServiceProductCycleCache();
+        cycleRegistry = new WorkProjectSeriesCache();
         cycleBoxCache = new CycleBoxCache();
 
 
@@ -280,7 +280,7 @@ public class BuildTimetableFromDatabase {
 
         Groundworks groundworks = getGroundworks(carouselList, juddCycleFactoryBuilder);
 
-        List<NoOverlapCycleBox> allBoxes = cycleBoxCache.getAllBoxes();
+        List<NoOverlapDomainBox> allBoxes = cycleBoxCache.getAllBoxes();
 
 
         /*
@@ -360,7 +360,7 @@ public class BuildTimetableFromDatabase {
 
     private BuildMetric doBuild() {
         CycleBuildMetricExtractor cycleBuildMetricExtractor = new CycleBuildMetricExtractor();
-        PreComputedQueueProcessor<CycleFactory, CycleWorkerGrouping, BuildMetric> preComputedQueueProcessor = new PreComputedQueueProcessor<>(taskQueueBuilder, cycleBuildMetricExtractor);
+        PreComputedQueueProcessor<WorkProjectSeriesFactory, CycleWorkerGrouping, BuildMetric> preComputedQueueProcessor = new PreComputedQueueProcessor<>(taskQueueBuilder, cycleBuildMetricExtractor);
         buildMetric = preComputedQueueProcessor.getBuildMetric();
         buildMetric.setSchedule(schedule);
 
@@ -394,8 +394,8 @@ public class BuildTimetableFromDatabase {
 
     private static void logMetrics(CourseCache courseCache, CycleFactoryBuilder juddCycleFactoryBuilder) {
         Set<KnowledgeDomain> allSubjects = courseCache.getAllSubjects();
-        Map<WorkTaskTypeBandwidthToken, List<CycleFactory>> bandwidthTokenToFactoryListMap = juddCycleFactoryBuilder.getCycleFactoryRegistry().getFactories().stream().collect(Collectors.groupingBy(CycleFactory::getCategoryBandwidthToken));
-        Map<KnowledgeDomain, List<WorkTaskTypeBandwidthToken>> tokensByKnowledgeDomain = juddCycleFactoryBuilder.getCycleFactoryRegistry().getFactories().stream().map(CycleFactory::getCategoryBandwidthToken).collect(Collectors.groupingBy(WorkTaskTypeBandwidthToken::getKnowledgeDomain));
+        Map<WorkTaskTypeBandwidthToken, List<WorkProjectSeriesFactory>> bandwidthTokenToFactoryListMap = juddCycleFactoryBuilder.getCycleFactoryRegistry().getFactories().stream().collect(Collectors.groupingBy(WorkProjectSeriesFactory::getCategoryBandwidthToken));
+        Map<KnowledgeDomain, List<WorkTaskTypeBandwidthToken>> tokensByKnowledgeDomain = juddCycleFactoryBuilder.getCycleFactoryRegistry().getFactories().stream().map(WorkProjectSeriesFactory::getCategoryBandwidthToken).collect(Collectors.groupingBy(WorkTaskTypeBandwidthToken::getKnowledgeDomain));
 
         int grandTotal = 0;
 
@@ -404,10 +404,10 @@ public class BuildTimetableFromDatabase {
 
 
         for (WorkTaskTypeBandwidthToken workTaskTypeBandwidthToken : bandwidthTokenToFactoryListMap.keySet()) {
-            List<CycleFactory> cycleFactories = bandwidthTokenToFactoryListMap.get(workTaskTypeBandwidthToken);
+            List<WorkProjectSeriesFactory> cycleFactories = bandwidthTokenToFactoryListMap.get(workTaskTypeBandwidthToken);
             if (!cycleFactories.isEmpty()) {
-                CycleFactory cycleFactory = cycleFactories.get(0);
-                List<DeliveryAllocation> deliveryAllocations = cycleFactory.getServiceProductCycleSchema().getDeliveryAllocations();
+                WorkProjectSeriesFactory workProjectSeriesFactory = cycleFactories.get(0);
+                List<DeliveryAllocation> deliveryAllocations = workProjectSeriesFactory.getWorkProjectSeriesSchema().getDeliveryAllocations();
                 int sum = deliveryAllocations.stream().mapToInt(deliveryAllocation -> deliveryAllocation.getCount() * deliveryAllocation.getSize()).sum();
                 tokenToIntegerMap.put(workTaskTypeBandwidthToken, sum);
             }
@@ -441,7 +441,7 @@ public class BuildTimetableFromDatabase {
             Map<KnowledgeDomain, Integer> serviceProductCategoryIntegerMap = allSubjects.stream().collect(Collectors.toMap(
                     Function.identity(),
                     subject -> {
-                        Set<CycleFactory> factories = cycleFactoryRegistry.getFactories(subject);
+                        Set<WorkProjectSeriesFactory> factories = cycleFactoryRegistry.getFactories(subject);
                         Map<WorkTaskTypeBandwidthToken, Integer> tokenIntegerMap = new HashMap<>();
                         ResourceMetrics.compileBandwidthTokenIntegerMap(factories.stream().toList(), tokenIntegerMap);
                         return ResourceMetrics.getSummedProducts(tokenIntegerMap.entrySet());
@@ -471,10 +471,10 @@ public class BuildTimetableFromDatabase {
     }
 
     public NamedNumberRecord getSingleSubjectByYearGroupBreakdown(String knowledgeDomainName) {
-        Map<KnowledgeLevel, List<CycleFactory>> yearGroupServiceCategoryListMap = cycleFactoryRegistry.getFactories()
+        Map<KnowledgeLevel, List<WorkProjectSeriesFactory>> yearGroupServiceCategoryListMap = cycleFactoryRegistry.getFactories()
                 .stream()
-                .filter(cycleFactory -> cycleFactory.getCourse().getWorkTaskType().getKnowledgeDomain().getName().equalsIgnoreCase(knowledgeDomainName))
-                .collect(Collectors.groupingBy(cycleFactory -> cycleFactory.getServiceProductCycleSchema().getKnowledgeLevel()));
+                .filter(cycleFactory -> cycleFactory.getWorkProjectSeriesSchema().getWorkTaskType().getKnowledgeDomain().getName().equalsIgnoreCase(knowledgeDomainName))
+                .collect(Collectors.groupingBy(cycleFactory -> cycleFactory.getWorkProjectSeriesSchema().getKnowledgeLevel()));
 
         Map<String, Map<WorkTaskTypeBandwidthToken, Integer>> yearGroupProductCategoryBandwidthTokenIntegerMap = new HashMap<>();
         extractMapFromKnowledgeLevel(yearGroupServiceCategoryListMap, yearGroupProductCategoryBandwidthTokenIntegerMap);

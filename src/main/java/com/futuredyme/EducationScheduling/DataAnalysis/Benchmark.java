@@ -29,7 +29,7 @@ public class Benchmark {
     private static final Logger logger = LoggerFactory.getLogger(Benchmark.class);
 
 
-    public static void benchmarkFacultySizeEfficiency(TimetableQuery queryEngine, ServiceProductCycleCache cycleRegistry) {
+    public static void benchmarkFacultySizeEfficiency(TimetableQuery queryEngine, WorkProjectSeriesCache cycleRegistry) {
 
 
 
@@ -42,7 +42,7 @@ public class Benchmark {
         );
 
 
-        ArrayList<TessellationBox<CycleFactory, CycleWorkerGrouping>> masterTeacherBoxList = new ArrayList<>();
+        ArrayList<TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping>> masterTeacherBoxList = new ArrayList<>();
 
         Map<KnowledgeDomain, Set<WorkProjectSeries>> groupedCycles = cycleRegistry.stream()
                 .collect(Collectors.groupingBy(WorkProjectSeries::getKnowledgeDomain, Collectors.toSet()
@@ -76,19 +76,19 @@ public class Benchmark {
                 }
             }
             logger.info("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(WorkProjectSeries::getSize).sum());
-            List<CanTessellate<CycleFactory, CycleWorkerGrouping>> nextUntessellatedList = new ArrayList<>();
+            List<CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping>> nextUntessellatedList = new ArrayList<>();
             cyclesList.stream().map(CycleTessellatable::new).forEach(nextUntessellatedList::add);
-            TessellationSolver<CycleFactory, CycleWorkerGrouping> myFirstTessellator = new CycleBoxTessellator(queryEngine);
+            TessellationSolver<WorkProjectSeriesFactory, CycleWorkerGrouping> myFirstTessellator = new CycleBoxTessellator(queryEngine);
             logger.info("Beginning Tessellation");
             if (myFirstTessellator.solve(nextUntessellatedList, ARBITRARY_JUDD_CONTACT_TIME_LIMIT)) {
-                Set<TessellationBox<CycleFactory, CycleWorkerGrouping>> boxTessellatorSet = myFirstTessellator.getTessellatedItems();
+                Set<TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping>> boxTessellatorSet = myFirstTessellator.getTessellatedItems();
                 int numBoxes = boxTessellatorSet.size();
                 logger.info("Number of boxes created: " + numBoxes);
-                Set<NoOverlapCycleBox> subjectCycleBoxSet = boxTessellatorSet
+                Set<NoOverlapDomainBox> subjectCycleBoxSet = boxTessellatorSet
                         .stream()
-                        .map(timetablePeriodTessellationBox -> (NoOverlapCycleBox) timetablePeriodTessellationBox)
+                        .map(timetablePeriodTessellationBox -> (NoOverlapDomainBox) timetablePeriodTessellationBox)
                         .collect(Collectors.toSet());
-                int numOfPeriods = subjectCycleBoxSet.stream().map(NoOverlapCycleBox::getContents).mapToInt(set -> set.stream().mapToInt(CanTessellate::getSize).sum()).sum();
+                int numOfPeriods = subjectCycleBoxSet.stream().map(NoOverlapDomainBox::getContents).mapToInt(set -> set.stream().mapToInt(CanTessellate::getSize).sum()).sum();
                 logger.info("Number of periods in the box set: " + numOfPeriods);
                 logger.info("Ratio periods per box: " + (numOfPeriods / numBoxes));
                 logger.info(" ");

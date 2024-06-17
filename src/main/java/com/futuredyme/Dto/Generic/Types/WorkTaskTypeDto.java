@@ -138,4 +138,87 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
         return deliveryValidationTypeId;
     }
 
+    // Builder inner class
+    public static class Builder {
+        private String name;
+        private Long id;
+        private Long serviceCategoryId;
+        private String knowledgeDomainName;
+        private Long knowledgeDomainId;
+        private String knowledgeLevelName;
+        private Integer knowledgeLevelLevelOrdinal;
+        private Long knowledgeLevelId;
+        private String deliveryValidationTypeName;
+        private Long deliveryValidationTypeId;
+
+        public Builder() {
+        }
+
+        public Builder withName(String name) {
+            this.name = name;
+            return this;
+        }
+
+        public Builder withId(Long id) {
+            this.id = id;
+            return this;
+        }
+
+        public Builder withServiceCategoryId(Long serviceCategoryId) {
+            this.serviceCategoryId = serviceCategoryId;
+            return this;
+        }
+
+        public Builder withKnowledgeDomainName(String knowledgeDomainName) {
+            this.knowledgeDomainName = knowledgeDomainName;
+            return this;
+        }
+
+        public Builder withKnowledgeDomainId(Long knowledgeDomainId) {
+            this.knowledgeDomainId = knowledgeDomainId;
+            return this;
+        }
+
+        public Builder withKnowledgeLevelName(String knowledgeLevelName) {
+            this.knowledgeLevelName = knowledgeLevelName;
+            return this;
+        }
+
+        public Builder withKnowledgeLevelLevelOrdinal(Integer knowledgeLevelLevelOrdinal) {
+            this.knowledgeLevelLevelOrdinal = knowledgeLevelLevelOrdinal;
+            return this;
+        }
+
+        public Builder withKnowledgeLevelId(Long knowledgeLevelId) {
+            this.knowledgeLevelId = knowledgeLevelId;
+            return this;
+        }
+
+        public Builder withDeliveryValidationTypeName(String deliveryValidationTypeName) {
+            this.deliveryValidationTypeName = deliveryValidationTypeName;
+            return this;
+        }
+
+        public Builder withDeliveryValidationTypeId(Long deliveryValidationTypeId) {
+            this.deliveryValidationTypeId = deliveryValidationTypeId;
+            return this;
+        }
+
+        public WorkTaskTypeDto build() {
+            return new WorkTaskTypeDto(
+                    name,
+                    id,
+                    serviceCategoryId,
+                    knowledgeDomainName,
+                    knowledgeDomainId,
+                    knowledgeLevelName,
+                    knowledgeLevelLevelOrdinal,
+                    knowledgeLevelId,
+                    deliveryValidationTypeName,
+                    deliveryValidationTypeId
+            );
+        }
+    }
+
+
 }

@@ -1,7 +1,7 @@
 package com.futuredyme.EducationScheduling.DataAnalysis;
 
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
-import com.futuredyme.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import org.jetbrains.annotations.NotNull;
@@ -14,12 +14,12 @@ import java.util.stream.Collectors;
 
 public class ResourceMetrics {
 
-    public static void extractMapFromKnowledgeLevel(Map<KnowledgeLevel, List<CycleFactory>> knowledgeLevelListMapListMap, Map<String, Map<WorkTaskTypeBandwidthToken, Integer>> knowledgeLevelBandwidthTokenIntegerMap) {
-        for (Map.Entry<KnowledgeLevel, List<CycleFactory>> entry : knowledgeLevelListMapListMap.entrySet()) {
+    public static void extractMapFromKnowledgeLevel(Map<KnowledgeLevel, List<WorkProjectSeriesFactory>> knowledgeLevelListMapListMap, Map<String, Map<WorkTaskTypeBandwidthToken, Integer>> knowledgeLevelBandwidthTokenIntegerMap) {
+        for (Map.Entry<KnowledgeLevel, List<WorkProjectSeriesFactory>> entry : knowledgeLevelListMapListMap.entrySet()) {
             KnowledgeLevel knowledgeLevel = entry.getKey();
-            List<CycleFactory> cycleFactoryList = entry.getValue();
+            List<WorkProjectSeriesFactory> workProjectSeriesFactoryList = entry.getValue();
             Map<WorkTaskTypeBandwidthToken, Integer> categoryBandwidthTokenIntegerMap = knowledgeLevelBandwidthTokenIntegerMap.computeIfAbsent(knowledgeLevel.getName(), k -> new HashMap<>());
-            compileBandwidthTokenIntegerMap(cycleFactoryList, categoryBandwidthTokenIntegerMap);
+            compileBandwidthTokenIntegerMap(workProjectSeriesFactoryList, categoryBandwidthTokenIntegerMap);
         }
     }
 
@@ -33,15 +33,15 @@ public class ResourceMetrics {
         ));
     }
 
-    public static int calculateContactBandwidthNeeded(CycleFactory cycleFactory) {
-        return cycleFactory.getTotalTaskBandwidth() * cycleFactory.getCourse().getDeliveryAllocationsPerCycle();
+    public static int calculateContactBandwidthNeeded(WorkProjectSeriesFactory workProjectSeriesFactory) {
+        return workProjectSeriesFactory.getTotalTaskBandwidth() * workProjectSeriesFactory.getWorkProjectSeriesSchema().getDeliveryAllocationsPerCycle();
     }
 
     @SchedulingLogic.Assumption("Assumes that all Bandwidth Tokens are associated with a single, consistent Span Allocation.")
-    public static void compileBandwidthTokenIntegerMap(List<CycleFactory> cycleFactoryList, Map<WorkTaskTypeBandwidthToken, Integer> categoryBandwidthTokenIntegerMap) {
-        for (CycleFactory cycleFactory : cycleFactoryList) {
-            WorkTaskTypeBandwidthToken workTaskTypeBandwidthToken = cycleFactory.getCategoryBandwidthToken();
-            int deliveryAllocationsPerCycle = cycleFactory.getCourse().getDeliveryAllocationsPerCycle();
+    public static void compileBandwidthTokenIntegerMap(List<WorkProjectSeriesFactory> workProjectSeriesFactoryList, Map<WorkTaskTypeBandwidthToken, Integer> categoryBandwidthTokenIntegerMap) {
+        for (WorkProjectSeriesFactory workProjectSeriesFactory : workProjectSeriesFactoryList) {
+            WorkTaskTypeBandwidthToken workTaskTypeBandwidthToken = workProjectSeriesFactory.getCategoryBandwidthToken();
+            int deliveryAllocationsPerCycle = workProjectSeriesFactory.getWorkProjectSeriesSchema().getDeliveryAllocationsPerCycle();
             categoryBandwidthTokenIntegerMap.putIfAbsent(workTaskTypeBandwidthToken, deliveryAllocationsPerCycle);
         }
     }

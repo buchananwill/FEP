@@ -1,6 +1,6 @@
 package com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions;
 
-import com.futuredyme.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
@@ -10,10 +10,10 @@ import com.futuredyme.Development.Annotations.SchedulingLogic;
  * */
 public class PhaseCostFunction extends AllocationCostFunction{
 
-    private final CycleFactory functionOwner;
+    private final WorkProjectSeriesFactory functionOwner;
     private final TimetableQuery dataSource;
 
-    public PhaseCostFunction(CycleFactory functionOwner, TimetableQuery dataSource) {
+    public PhaseCostFunction(WorkProjectSeriesFactory functionOwner, TimetableQuery dataSource) {
         this.functionOwner = functionOwner;
         this.dataSource = dataSource;
     }

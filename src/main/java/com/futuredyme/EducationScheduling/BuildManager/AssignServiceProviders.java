@@ -1,9 +1,9 @@
 package com.futuredyme.EducationScheduling.BuildManager;
 
 import com.futuredyme.EducationScheduling.Boxes.BoxTools.CycleBoxTessellator;
-import com.futuredyme.EducationScheduling.Boxes.NoOverlapCycleBox;
+import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
-import com.futuredyme.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
 import com.futuredyme.EducationScheduling.Cycle.CycleTessellatable;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
@@ -80,7 +80,7 @@ public class AssignServiceProviders {
 
             // Copy over the code from the benchmark concurrency, but use deep copy instead of shallow copy for the cycles.
 
-            List<TessellationBox<CycleFactory, CycleWorkerGrouping>> masterTeacherBoxList = new ArrayList<>();
+            List<TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping>> masterTeacherBoxList = new ArrayList<>();
 
             for (KnowledgeDomain key : cyclesGroupedByKnowledgeDomain.keySet()) {
                 System.out.println("Key= " + key);
@@ -112,34 +112,34 @@ public class AssignServiceProviders {
                     }
                 }
                 System.out.println("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(WorkProjectSeries::getSize).sum());
-                List<CanTessellate<CycleFactory, CycleWorkerGrouping>> nextUntessellatedList = new ArrayList<>();
+                List<CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping>> nextUntessellatedList = new ArrayList<>();
                         cyclesList.stream()
                         .map(CycleTessellatable::new)
                         .forEach(nextUntessellatedList::add);
-                TessellationSolver<CycleFactory, CycleWorkerGrouping> myFirstTessellator = new CycleBoxTessellator(timetableQuery);
+                TessellationSolver<WorkProjectSeriesFactory, CycleWorkerGrouping> myFirstTessellator = new CycleBoxTessellator(timetableQuery);
                 System.out.println("Beginning Tessellation");
                 if (myFirstTessellator.solve(nextUntessellatedList, ARBITRARY_JUDD_CONTACT_TIME_LIMIT)) {
-                    Set<TessellationBox<CycleFactory, CycleWorkerGrouping>> boxTessellatorSet = myFirstTessellator.getTessellatedItems();
+                    Set<TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping>> boxTessellatorSet = myFirstTessellator.getTessellatedItems();
                     int numBoxes = boxTessellatorSet.size();
                     if (boxTessellatorSet.isEmpty()) continue;
                     System.out.println("Number of boxes created: " + numBoxes);
-                    Set<NoOverlapCycleBox> subjectCycleBoxSet = boxTessellatorSet
+                    Set<NoOverlapDomainBox> subjectCycleBoxSet = boxTessellatorSet
                             .stream()
-                            .map(timetablePeriodTessellationBox -> (NoOverlapCycleBox) timetablePeriodTessellationBox)
+                            .map(timetablePeriodTessellationBox -> (NoOverlapDomainBox) timetablePeriodTessellationBox)
                             .collect(Collectors.toSet());
 
-                    int numOfPeriods = subjectCycleBoxSet.stream().map(NoOverlapCycleBox::getContents).mapToInt(set -> set.stream().mapToInt(CanTessellate::getSize).sum()).sum();
+                    int numOfPeriods = subjectCycleBoxSet.stream().map(NoOverlapDomainBox::getContents).mapToInt(set -> set.stream().mapToInt(CanTessellate::getSize).sum()).sum();
                     System.out.println("Number of periods in the box set: " + numOfPeriods);
                     System.out.println("Ratio periods per box: " + (numOfPeriods / numBoxes));
                     System.out.println(" ");
                     masterTeacherBoxList.addAll(boxTessellatorSet);
-                    ArrayDeque<TessellationBox<CycleFactory, CycleWorkerGrouping>> tessellationBoxes = new ArrayDeque<>();
+                    ArrayDeque<TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping>> tessellationBoxes = new ArrayDeque<>();
                     tessellationBoxes.addAll(boxTessellatorSet);
-                    List<TessellationBox<CycleFactory, CycleWorkerGrouping>> tessellationBoxArrayList = new ArrayList<>(tessellationBoxes);
+                    List<TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping>> tessellationBoxArrayList = new ArrayList<>(tessellationBoxes);
                     List<WorkTaskSeriesUnit> clearanceList = new ArrayList<>();
                     for (int i = 0; i < providerRoleDeque.size(); i++) {
                         if (i >= tessellationBoxArrayList.size()) break;
-                        TessellationBox<CycleFactory, CycleWorkerGrouping> cycleFactoryTessellationBox = tessellationBoxArrayList.get(i);
+                        TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryTessellationBox = tessellationBoxArrayList.get(i);
                         if (cycleFactoryTessellationBox == null) continue;
                         if (cycleFactoryTessellationBox.getContents().isEmpty()) continue;
                         cycleFactoryTessellationBox
@@ -155,7 +155,7 @@ public class AssignServiceProviders {
                     session.flush();
                     while (!providerRoleDeque.isEmpty() && !tessellationBoxes.isEmpty()) {
                         ProviderRole poll = providerRoleDeque.poll();
-                        TessellationBox<CycleFactory, CycleWorkerGrouping> cycleFactoryTessellationBox = tessellationBoxes.poll();
+                        TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryTessellationBox = tessellationBoxes.poll();
                         if (cycleFactoryTessellationBox == null) continue;
                         if (cycleFactoryTessellationBox.getContents().isEmpty()) continue;
                         cycleFactoryTessellationBox

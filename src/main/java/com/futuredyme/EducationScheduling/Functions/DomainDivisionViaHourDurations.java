@@ -1,6 +1,6 @@
 package com.futuredyme.EducationScheduling.Functions;
 
-import com.futuredyme.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorker;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Entities.Time.CycleSubspan;
@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
  * - A location that straddle two domains and blocks parts of each.
  */
 public class DomainDivisionViaHourDurations {
-    public static Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> calculateDomains(
+    public static Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> calculateDomains(
             TimetableQuery timetableQuery,
             Set<CycleSubspan> cycleSubspans,
             Duration minimumInterEventDuration) {
@@ -28,7 +28,7 @@ public class DomainDivisionViaHourDurations {
         // 2. Make a set containing the first TimetablePeriod.
         Deque<CycleSubspan> domainedPeriodDeque = new ArrayDeque<>();
 
-        Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> workerDomainSet = new HashSet<>();
+        Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> workerDomainSet = new HashSet<>();
         Set<CycleSubspan> currentSet = new HashSet<>();
 
         while (!periodPriorityQueue.isEmpty()) {

@@ -1,8 +1,8 @@
 package com.futuredyme.EducationScheduling.BuildManager;
 
 import com.futuredyme.EducationScheduling.Boxes.BoxTools.CycleBoxCache;
-import com.futuredyme.EducationScheduling.Boxes.NoOverlapCycleBox;
-import com.futuredyme.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
+import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
 import com.futuredyme.EducationScheduling.Cycle.CycleFactoryRegistryReadOnly;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
@@ -19,9 +19,9 @@ public class CompletedQueueBuilder {
     }
 
     public List<WorkProjectSeries> buildCompletedCyclesFromHierarchy(KnowledgeLevel knowledgeLevel) {
-        List<NoOverlapCycleBox> allBoxes = cycleBoxCache.getAllBoxes();
-        List<NoOverlapCycleBox> list = allBoxes.stream().filter(box -> box.getOwner().getName().contains(knowledgeLevel.getLevelOrdinal().toString())).toList();
-        return list.stream().map(cycleFactoryRegistry::getFactories).flatMap(List::stream).map(CycleFactory::build).toList();
+        List<NoOverlapDomainBox> allBoxes = cycleBoxCache.getAllBoxes();
+        List<NoOverlapDomainBox> list = allBoxes.stream().filter(box -> box.getOwner().getName().contains(knowledgeLevel.getLevelOrdinal().toString())).toList();
+        return list.stream().map(cycleFactoryRegistry::getFactories).flatMap(List::stream).map(WorkProjectSeriesFactory::build).toList();
 //        buildFactoryList(list);
     }
 

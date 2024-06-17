@@ -1,8 +1,8 @@
 package com.futuredyme.EducationScheduling.Boxes.BoxTools;
 
-import com.futuredyme.EducationScheduling.Boxes.NoOverlapCycleBox;
+import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.EducationScheduling.Cycle.CycleDomainFactory;
-import com.futuredyme.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
@@ -13,11 +13,11 @@ import java.time.temporal.ChronoUnit;
 import java.util.HashSet;
 import java.util.Set;
 
-public class CycleBoxTessellator extends TessellationBoxSolver<CycleFactory, CycleWorkerGrouping> {
+public class CycleBoxTessellator extends TessellationBoxSolver<WorkProjectSeriesFactory, CycleWorkerGrouping> {
 
     private final CycleDomainFactory domainFactory;
 
-    private final Set<WorkerDomain<CycleFactory, CycleWorkerGrouping>> workerDomainSet;
+    private final Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> workerDomainSet;
 
     public CycleBoxTessellator(TimetableQuery queryEngine) {
         domainFactory = new CycleDomainFactory(queryEngine);
@@ -26,7 +26,7 @@ public class CycleBoxTessellator extends TessellationBoxSolver<CycleFactory, Cyc
 
     @Override
     protected void createBox() {
-            NoOverlapCycleBox createdBox = new NoOverlapCycleBox(workerDomainSet);
+            NoOverlapDomainBox createdBox = new NoOverlapDomainBox(workerDomainSet);
             tessellationBoxSetMap.put(createdBox, new HashSet<>());
 
     }

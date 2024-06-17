@@ -5,6 +5,6 @@ import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions.Allocati
 import java.util.List;
 import java.util.function.Function;
 
-public interface CycleFactoryToAllocationCostFunctionListConvertor extends Function<CycleFactory, List<AllocationCostFunction>> {
+public interface CycleFactoryToAllocationCostFunctionListConvertor extends Function<WorkProjectSeriesFactory, List<AllocationCostFunction>> {
 
 }

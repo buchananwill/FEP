@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.Metrics;
 
-import com.futuredyme.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Algorithms.HungarianAuction.Method.Assignment;
@@ -68,7 +68,7 @@ public class QueueTreeNode {
 
 
 
-    public QueueTreeNode(TaskBatch<CycleFactory, CycleWorkerGrouping> cycleFactoryTaskBatch, Integer nodeNumber, Integer successCount, Integer failureCount, BuildMetric buildMetric) {
+    public QueueTreeNode(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryTaskBatch, Integer nodeNumber, Integer successCount, Integer failureCount, BuildMetric buildMetric) {
         this.id = UUID.randomUUID();
         this.nodeNumber = nodeNumber;
         this.successCount = successCount;
@@ -80,8 +80,8 @@ public class QueueTreeNode {
 
     }
 
-    public void generateNodeLinks(TaskBatch<CycleFactory, CycleWorkerGrouping> cycleFactoryTaskBatch) {
-        Map<TaskSource<CycleFactory, CycleWorkerGrouping>, WorkerGrouping<CycleFactory, CycleWorkerGrouping>> collect = cycleFactoryTaskBatch.getOutcomes().stream().collect(Collectors.toMap(
+    public void generateNodeLinks(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryTaskBatch) {
+        Map<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping>> collect = cycleFactoryTaskBatch.getOutcomes().stream().collect(Collectors.toMap(
                 assignment -> assignment.task().getTaskSource(),
                 Assignment::workerGrouping
         ));
@@ -90,16 +90,16 @@ public class QueueTreeNode {
 
     }
 
-    private void extractNodeLinkLists(TaskRequest<CycleFactory, CycleWorkerGrouping> taskRequest, Map<TaskSource<CycleFactory, CycleWorkerGrouping>, WorkerGrouping<CycleFactory, CycleWorkerGrouping>> collect) {
+    private void extractNodeLinkLists(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest, Map<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping>> collect) {
         if (collect.isEmpty()) return;
-        TaskSource<CycleFactory, CycleWorkerGrouping> taskSource = taskRequest.getTaskSource();
-        WorkerGrouping<CycleFactory, CycleWorkerGrouping> cycleFactoryWorkerGrouping = collect.get(taskSource);
-        List<CycleFactory> nodeLinks = taskSource.getNodeLinks();
+        TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping> taskSource = taskRequest.getTaskSource();
+        WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryWorkerGrouping = collect.get(taskSource);
+        List<WorkProjectSeriesFactory> nodeLinks = taskSource.getNodeLinks();
 
         CycleSubspanGroup cycleSubspanGroup =  cycleFactoryWorkerGrouping.unboxWorkerGrouping(taskRequest).getCycleSubspanGroup();
 
-        for (CycleFactory cycleFactory : nodeLinks) {
-            cycleFactory.establishQueueTreeNodeLink(cycleSubspanGroup, this);
+        for (WorkProjectSeriesFactory workProjectSeriesFactory : nodeLinks) {
+            workProjectSeriesFactory.establishQueueTreeNodeLink(cycleSubspanGroup, this);
         }
     }
 

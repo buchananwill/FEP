@@ -2,7 +2,7 @@ package com.futuredyme.Entities.CarouselScheduling;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Dto.Generic.Secondary.CarouselDto;
-import com.futuredyme.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Entities.Interfaces.CollectionEntity;
 import com.futuredyme.Entities.Interfaces.Identifiable;
@@ -242,11 +242,11 @@ public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<
         // 4. Every time a unit is transferred, also remove the head of every other queue.
         // 5. When the head of this queue is no longer the largest size, check every other queue for what is now the largest size.
         // 6. Repeats steps 3-5 until all the queues are empty.
-        List<List<EntryToken<CycleFactory, CycleWorkerGrouping>>> entryTokenList = carouselOptions.stream()
+        List<List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>>> entryTokenList = carouselOptions.stream()
                 .map(CarouselOption::getWorkProjectSeriesSchema)
                 .map(WorkProjectSeriesSchema::getAllocationEntryTokens)
                 .map(list -> {
-                    List<EntryToken<CycleFactory, CycleWorkerGrouping>> sortableList = new LinkedList<>(list);
+                    List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> sortableList = new LinkedList<>(list);
                     sortableList.sort((token1, token2) -> token2.size() - token1.size());
                     return sortableList;
                 }).collect(Collectors.toCollection(ArrayList::new));
@@ -262,9 +262,9 @@ public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<
         do {
             maxTokens = 0;
             largestToken = 0;
-            for (List<EntryToken<CycleFactory, CycleWorkerGrouping>> entryTokens : entryTokenList) {
+            for (List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> entryTokens : entryTokenList) {
                 if (entryTokens.isEmpty()) continue;
-                EntryToken<CycleFactory, CycleWorkerGrouping> entryToken = entryTokens.remove(0);
+                EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping> entryToken = entryTokens.remove(0);
                 maxTokens = Math.max(maxTokens, entryTokens.size());
                 largestToken = Math.max(largestToken, entryToken.size());
             }

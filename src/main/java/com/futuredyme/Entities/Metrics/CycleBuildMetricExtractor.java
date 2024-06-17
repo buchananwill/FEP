@@ -4,19 +4,19 @@ import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskBatch;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
-import com.futuredyme.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Algorithms.QueueTree.BuildMetricExtractor;
 
 import java.util.*;
 
-public class CycleBuildMetricExtractor implements BuildMetricExtractor<CycleFactory, CycleWorkerGrouping, BuildMetric> {
+public class CycleBuildMetricExtractor implements BuildMetricExtractor<WorkProjectSeriesFactory, CycleWorkerGrouping, BuildMetric> {
     private final BuildMetric buildMetric = new BuildMetric(UUID.randomUUID());
 
     private final Map<Integer, Integer> successMap = new HashMap<>();
     private final Map<Integer, Integer> failureMap = new HashMap<>();
-    private Deque<TaskBatch<CycleFactory, CycleWorkerGrouping>> forwardsQueue;
-    private Deque<TaskBatch<CycleFactory, CycleWorkerGrouping>> backwardsQueue;
+    private Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> forwardsQueue;
+    private Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> backwardsQueue;
 
 
     @Override
@@ -32,7 +32,7 @@ public class CycleBuildMetricExtractor implements BuildMetricExtractor<CycleFact
 
 
     @Override
-    public void extractBuildMetrics(Auction.AuctionState taskQueueResult, Deque<TaskBatch<CycleFactory, CycleWorkerGrouping>> forwardsQueue, Deque<TaskBatch<CycleFactory, CycleWorkerGrouping>> backwardsQueue, List<Integer> queueProgress) {
+    public void extractBuildMetrics(Auction.AuctionState taskQueueResult, Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> forwardsQueue, Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> backwardsQueue, List<Integer> queueProgress) {
         this.forwardsQueue = forwardsQueue;
         this.backwardsQueue = backwardsQueue;
         buildMetric.setFinalState(taskQueueResult);
@@ -61,7 +61,7 @@ public class CycleBuildMetricExtractor implements BuildMetricExtractor<CycleFact
     }
 
     private void logFinalQueueMetrics() {
-        Iterator<TaskBatch<CycleFactory,CycleWorkerGrouping>> taskBatchIterator;
+        Iterator<TaskBatch<WorkProjectSeriesFactory,CycleWorkerGrouping>> taskBatchIterator;
         if (forwardsQueue.isEmpty()) {
             taskBatchIterator = backwardsQueue.descendingIterator();
         } else {
@@ -69,7 +69,7 @@ public class CycleBuildMetricExtractor implements BuildMetricExtractor<CycleFact
         }
         int nodeCount = 0;
         while (taskBatchIterator.hasNext()) {
-            TaskBatch<CycleFactory,CycleWorkerGrouping> next = taskBatchIterator.next();
+            TaskBatch<WorkProjectSeriesFactory,CycleWorkerGrouping> next = taskBatchIterator.next();
             QueueTreeNode queueTreeNode = new QueueTreeNode(next, nodeCount, successMap.get(nodeCount), failureMap.get(nodeCount), buildMetric);
             queueTreeNode.generateNodeLinks(next);
             nodeCount++;

@@ -47,18 +47,18 @@ public class CachedAllocationDataAggregator implements CycleFactoryToAllocationC
      * */
     @Override
     @SchedulingLogic.SchedulingConstraint("Combines active constraints.")
-    public List<AllocationCostFunction> apply(CycleFactory cycleFactory) {
-        KnowledgeDomain knowledgeDomain = cycleFactory.getCourse().getKnowledgeDomain();
+    public List<AllocationCostFunction> apply(WorkProjectSeriesFactory workProjectSeriesFactory) {
+        KnowledgeDomain knowledgeDomain = workProjectSeriesFactory.getWorkProjectSeriesSchema().getKnowledgeDomain();
 
         int teachersPerSubject = allocationData.getCoursePresets().getTeachersPerSubject(knowledgeDomain);
 
 
-        PhaseCostFunction phaseCostFunction = new PhaseCostFunction(cycleFactory, this.allocationData.getTimetableQuery());
-        DeltaOverlapCostFunction deltaOverlapCostFunction = new DeltaOverlapCostFunction(cycleFactory.workProjectSeries, allocationData.getWorkProjectSeriesCache().getRegistrySnapshot(), teachersPerSubject,10D );
+        PhaseCostFunction phaseCostFunction = new PhaseCostFunction(workProjectSeriesFactory, this.allocationData.getTimetableQuery());
+        DeltaOverlapCostFunction deltaOverlapCostFunction = new DeltaOverlapCostFunction(workProjectSeriesFactory.workProjectSeries, allocationData.getWorkProjectSeriesCache().getRegistrySnapshot(), teachersPerSubject,10D );
         SubjectConcurrencyLimitFunction subjectConcurrencyLimitFunction = allocationData.getWorkProjectSeriesCache().getRegistrySnapshot().getKnowledgeDomainConcurrencyLimitFunction(
-                cycleFactory.getServiceProductCycleSchema().getKnowledgeDomain(),
-                allocationData.getBandwidthLimit(cycleFactory.getServiceProductCycleSchema()),
-                cycleFactory.getTotalTaskBandwidth());
+                workProjectSeriesFactory.getWorkProjectSeriesSchema().getKnowledgeDomain(),
+                allocationData.getBandwidthLimit(workProjectSeriesFactory.getWorkProjectSeriesSchema()),
+                workProjectSeriesFactory.getTotalTaskBandwidth());
 
 
         return List.of(

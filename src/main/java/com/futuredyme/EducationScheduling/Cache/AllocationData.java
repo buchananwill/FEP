@@ -2,7 +2,7 @@ package com.futuredyme.EducationScheduling.Cache;
 
 import com.futuredyme.EducationScheduling.BuildManager.WorkProjectSeriesSchemaBandwidthLimitSource;
 import com.futuredyme.EducationScheduling.Cycle.CycleFactoryRegistry;
-import com.futuredyme.EducationScheduling.Cycle.ServiceProductCycleCache;
+import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesCache;
 import com.futuredyme.EducationScheduling.BuildManager.CourseCache;
 import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
@@ -46,19 +46,19 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 public class AllocationData implements AllocationParameters, AllocationLiveData {
 
     private CourseCache courseCache;
-    private ServiceProductCycleCache lessonCycles;
+    private WorkProjectSeriesCache lessonCycles;
     private TimetableQuery timetableQuery;
     private CycleFactoryRegistry cycleFactoryRegistry;
 
     private final WorkProjectSeriesSchemaBandwidthLimitSource bandwidthLimitSource;
 
-    public AllocationData(ServiceProductCycleCache lessonCycles, TimetableQuery timetableQuery, WorkProjectSeriesSchemaBandwidthLimitSource bandwidthLimitSource) {
+    public AllocationData(WorkProjectSeriesCache lessonCycles, TimetableQuery timetableQuery, WorkProjectSeriesSchemaBandwidthLimitSource bandwidthLimitSource) {
         this.bandwidthLimitSource = bandwidthLimitSource;
         setLessonCycles(lessonCycles);
         setTimetableQuery(timetableQuery);
     }
 
-    public void setLessonCycles(ServiceProductCycleCache lessonCycles) {
+    public void setLessonCycles(WorkProjectSeriesCache lessonCycles) {
         this.lessonCycles = lessonCycles;
     }
 
@@ -82,7 +82,7 @@ public class AllocationData implements AllocationParameters, AllocationLiveData 
     }
 
     @Override
-    public ServiceProductCycleCache getWorkProjectSeriesCache() {
+    public WorkProjectSeriesCache getWorkProjectSeriesCache() {
         return lessonCycles;
     }
 

@@ -6,8 +6,8 @@ import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesRepository;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.EducationScheduling.Cache.AllocationData;
-import com.futuredyme.EducationScheduling.Boxes.NoOverlapCycleBox;
-import com.futuredyme.EducationScheduling.Carousel.CarouselCycleFactory;
+import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
+import com.futuredyme.EducationScheduling.Carousel.CarouselWorkProjectSeriesFactory;
 import com.futuredyme.EducationScheduling.BuildManager.CourseCache;
 import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
 import org.jetbrains.annotations.NotNull;
@@ -20,7 +20,7 @@ import java.util.*;
 
 public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
     private final TimetableQuery queryEngine;
-    private final ServiceProductCycleCache cycleRegistry;
+    private final WorkProjectSeriesCache cycleRegistry;
     private final CycleFactoryRegistry cycleFactoryRegistry = new CycleFactoryRegistry();
     private final CachedAllocationDataAggregator allocationCalculator;
     private boolean defaultConstraintSetting;
@@ -30,7 +30,7 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
     private Map<String, Boolean> specificConstraintSettings = new HashMap<>();
 
 
-    public CycleFactoryBuilder(TimetableQuery schoolTimetableModel, ServiceProductCycleCache cycleRegistry, CourseCache courseCache, @NotNull Schedule schedule,@NotNull WorkProjectSeriesSchemaBandwidthLimitSource bandwidthLimitSource) {
+    public CycleFactoryBuilder(TimetableQuery schoolTimetableModel, WorkProjectSeriesCache cycleRegistry, CourseCache courseCache, @NotNull Schedule schedule, @NotNull WorkProjectSeriesSchemaBandwidthLimitSource bandwidthLimitSource) {
         this.queryEngine = schoolTimetableModel;
         this.cycleRegistry = cycleRegistry;
         this.schedule = schedule;
@@ -41,8 +41,8 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
     }
 
     @Override
-    public void convertNonCarouselSchemasToFactories(List<WorkProjectSeriesSchema> schemas, NoOverlapCycleBox box) {
-        List<CycleFactory> factoryList = convertCoursesToCycleFactories(new HashSet<>(schemas));
+    public void convertNonCarouselSchemasToFactories(List<WorkProjectSeriesSchema> schemas, NoOverlapDomainBox box) {
+        List<WorkProjectSeriesFactory> factoryList = convertCoursesToCycleFactories(new HashSet<>(schemas));
         factoryList.forEach(factory -> {
                     factory.setBoxToConstrainCycle(box);
                 }
@@ -51,24 +51,24 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
     }
 
     @NotNull
-    private List<CycleFactory> convertCoursesToCycleFactories(Set<WorkProjectSeriesSchema> schemaSet) {
-        List<CycleFactory> cycleFactoryList = schemaSet.stream().filter(Objects::nonNull).map(course -> new CycleFactory(course, cycleRegistry, queryEngine, schedule)).toList();
-        cycleFactoryList.forEach(cycleFactory -> {
+    private List<WorkProjectSeriesFactory> convertCoursesToCycleFactories(Set<WorkProjectSeriesSchema> schemaSet) {
+        List<WorkProjectSeriesFactory> workProjectSeriesFactoryList = schemaSet.stream().filter(Objects::nonNull).map(course -> new WorkProjectSeriesFactory(course, cycleRegistry, queryEngine, schedule)).toList();
+        workProjectSeriesFactoryList.forEach(cycleFactory -> {
             cycleFactory.setAllocationCostCalculator(allocationCalculator);
             setConstraintsActive(cycleFactory);
         });
-        return cycleFactoryList;
+        return workProjectSeriesFactoryList;
     }
 
     // TODO SWITCHING OFF COST CONSTRAINTS TEMPORARILY
-    private void setConstraintsActive(CycleFactory cycleFactory) {
-        if (specificConstraintSettings.containsKey(cycleFactory.getSubjectName().toLowerCase())) {
-            Boolean specificConstraintSetting = specificConstraintSettings.get(cycleFactory.getSubjectName().toLowerCase());
-            cycleFactory.setCostConstraintsActive(specificConstraintSetting);
-            cycleFactory.setDomainConstraintActive(specificConstraintSetting);
+    private void setConstraintsActive(WorkProjectSeriesFactory workProjectSeriesFactory) {
+        if (specificConstraintSettings.containsKey(workProjectSeriesFactory.getSubjectName().toLowerCase())) {
+            Boolean specificConstraintSetting = specificConstraintSettings.get(workProjectSeriesFactory.getSubjectName().toLowerCase());
+            workProjectSeriesFactory.setCostConstraintsActive(specificConstraintSetting);
+            workProjectSeriesFactory.setDomainConstraintActive(specificConstraintSetting);
         } else {
-            cycleFactory.setDomainConstraintActive(defaultConstraintSetting);
-            cycleFactory.setCostConstraintsActive(defaultConstraintSetting);
+            workProjectSeriesFactory.setDomainConstraintActive(defaultConstraintSetting);
+            workProjectSeriesFactory.setCostConstraintsActive(defaultConstraintSetting);
         }
     }
 
@@ -77,29 +77,29 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
  * Parameter 'carousels' must not be empty.
  * */
     @Override
-    public void initCarouselFactories(@NotNull List<Carousel> carousels, NoOverlapCycleBox boxForCarousels) {
+    public void initCarouselFactories(@NotNull List<Carousel> carousels, NoOverlapDomainBox boxForCarousels) {
 
         if (carousels.isEmpty()) throw new IllegalArgumentException("No carousels in list.");
 
-        List<CarouselCycleFactory> carouselCycleFactoryList = carousels.stream().filter(Objects::nonNull).map(this::createCarouselFactory).filter(Objects::nonNull).toList();
+        List<CarouselWorkProjectSeriesFactory> carouselCycleFactoryList = carousels.stream().filter(Objects::nonNull).map(this::createCarouselFactory).filter(Objects::nonNull).toList();
 
         if (carouselCycleFactoryList.isEmpty()) return;
 
         carouselCycleFactoryList.forEach(carouselFactory -> carouselFactory.setBoxToConstrainCycle(boxForCarousels));
 
-        cycleFactoryRegistry.putBoxWithCycleFactories(boxForCarousels,  carouselCycleFactoryList.stream().map(carouselFactory -> (CycleFactory) carouselFactory).toList());
+        cycleFactoryRegistry.putBoxWithCycleFactories(boxForCarousels,  carouselCycleFactoryList.stream().map(carouselFactory -> (WorkProjectSeriesFactory) carouselFactory).toList());
 
         carouselCycleFactoryList.forEach(cycleFactoryRegistry::putCyclesOnCarousel);
 
     }
 
-    private CarouselCycleFactory createCarouselFactory(Carousel carousel) {
+    private CarouselWorkProjectSeriesFactory createCarouselFactory(Carousel carousel) {
 
         WorkProjectSeriesSchema carouselWorkProjectSeriesSchema = carousel.getWorkProjectSeriesSchema();
 
         if (carouselWorkProjectSeriesSchema == null) return null;
 
-        CarouselCycleFactory carouselCycleFactory = new CarouselCycleFactory(carouselWorkProjectSeriesSchema, carousel, cycleRegistry, queryEngine, schedule);
+        CarouselWorkProjectSeriesFactory carouselCycleFactory = new CarouselWorkProjectSeriesFactory(carouselWorkProjectSeriesSchema, carousel, cycleRegistry, queryEngine, schedule);
         carouselCycleFactory.setAllocationCostCalculator(this.allocationCalculator);
         this.setConstraintsActive(carouselCycleFactory);
         return carouselCycleFactory;

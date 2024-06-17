@@ -2,7 +2,7 @@ package com.futuredyme.Entities.Scheduling.Series.Schema;
 
 
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
-import com.futuredyme.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
@@ -161,8 +161,8 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
         return workTaskType.getKnowledgeDomain();
     }
 
-    public List<EntryToken<CycleFactory, CycleWorkerGrouping>> getAllocationEntryTokens() {
-        return deliveryAllocations.stream().flatMap(deliveryAllocation -> Stream.generate(() -> new EntryToken<CycleFactory, CycleWorkerGrouping>(deliveryAllocation.getSize())).limit(deliveryAllocation.getCount())).toList();
+    public List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> getAllocationEntryTokens() {
+        return deliveryAllocations.stream().flatMap(deliveryAllocation -> Stream.generate(() -> new EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>(deliveryAllocation.getSize())).limit(deliveryAllocation.getCount())).toList();
     }
 
     public void addDeliveryAllocations(List<Integer> lessonsTokens) {

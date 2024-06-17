@@ -6,7 +6,7 @@ import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 
 import java.util.*;
 
-public class CycleTessellatable implements CanTessellate<CycleFactory, CycleWorkerGrouping> {
+public class CycleTessellatable implements CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> {
     private final WorkProjectSeries workProjectSeries;
 
     @Override
@@ -32,10 +32,10 @@ public class CycleTessellatable implements CanTessellate<CycleFactory, CycleWork
 
 
     @Override
-    public Set<Worker<CycleFactory, CycleWorkerGrouping>> getShape() {
+    public Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> getShape() {
         Comparator<CycleWorker> cycleWorkerComparator = Comparator.comparing(CycleWorker::getCycleSubSpan);
         TreeSet<CycleWorker> cycleWorkers = new TreeSet<>(cycleWorkerComparator);
-        LinkedHashSet<Worker<CycleFactory, CycleWorkerGrouping>> workers = new LinkedHashSet<>();
+        LinkedHashSet<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> workers = new LinkedHashSet<>();
         workProjectSeries.getCycleSubspansCache().stream().map(CycleWorker::new).forEach(cycleWorkers::add);
         workers.addAll(cycleWorkers);
         return workers;
@@ -52,9 +52,9 @@ public class CycleTessellatable implements CanTessellate<CycleFactory, CycleWork
     }
 
     @Override
-    public boolean overlaps(CanTessellate<CycleFactory, CycleWorkerGrouping> otherTessellatable) {
-        Set<Worker<CycleFactory, CycleWorkerGrouping>> shape = this.getShape();
-        Set<Worker<CycleFactory, CycleWorkerGrouping>> shape2 = otherTessellatable.getShape();
+    public boolean overlaps(CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> otherTessellatable) {
+        Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> shape = this.getShape();
+        Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> shape2 = otherTessellatable.getShape();
 
         return shape2.stream().anyMatch(shape::contains);
     }

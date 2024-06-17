@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.Metrics;
 
-import com.futuredyme.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.Algorithms.QueueTree.GenericBuildMetric;
 import com.futuredyme.Entities.Calendar.Schedule;
@@ -14,7 +14,7 @@ import java.util.*;
 
 @Entity
 @Table(name = "build_metric")
-public class BuildMetric implements GenericBuildMetric<CycleFactory, CycleWorkerGrouping> {
+public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory, CycleWorkerGrouping> {
 
     private static final Logger logger = LoggerFactory.getLogger(BuildMetric.class);
 

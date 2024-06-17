@@ -7,7 +7,7 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 
 import java.util.Objects;
 
-public class CycleWorker implements Worker<CycleFactory, CycleWorkerGrouping> {
+public class CycleWorker implements Worker<WorkProjectSeriesFactory, CycleWorkerGrouping> {
 
     public CycleSubspan getCycleSubSpan() {
         return cycleSubSpan;
@@ -20,9 +20,9 @@ public class CycleWorker implements Worker<CycleFactory, CycleWorkerGrouping> {
     }
 
     @Override
-    public TaskCost calculateBaseCost(TaskRequest<CycleFactory, CycleWorkerGrouping> taskRequest) {
-        CycleFactory cycleFactory = (CycleFactory) taskRequest.getTaskSource();
-        double cost = cycleFactory.offerFee(this.cycleSubSpan.getSingletonGroup());
+    public TaskCost calculateBaseCost(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        WorkProjectSeriesFactory workProjectSeriesFactory = (WorkProjectSeriesFactory) taskRequest.getTaskSource();
+        double cost = workProjectSeriesFactory.offerFee(this.cycleSubSpan.getSingletonGroup());
         return new TaskCost(cost);
     }
 

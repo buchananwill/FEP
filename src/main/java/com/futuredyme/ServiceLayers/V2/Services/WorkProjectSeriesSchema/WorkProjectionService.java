@@ -133,7 +133,7 @@ public class WorkProjectionService {
                 .collect(Collectors.toList());
     }
 
-    private @NotNull Map<WorkTaskType, List<DeliveryAllocationProjection>> getWorkTaskTypeListMap(List<WorkProjectSeriesProjection> projections) {
+    public @NotNull Map<WorkTaskType, List<DeliveryAllocationProjection>> getWorkTaskTypeListMap(List<WorkProjectSeriesProjection> projections) {
         Map<Long, List<DeliveryAllocationProjection>> allocationProjectionMap = projections.stream()
                 .flatMap(projection -> projection.workProjectSeriesSchema().deliveryAllocations().stream()
                         .map(devAl -> new DeliveryAllocationProjection(
@@ -150,7 +150,7 @@ public class WorkProjectionService {
         return MappingFunctions.joinMapsOnCommonKey(longWorkTaskTypeMap, allocationProjectionMap);
     }
 
-    private double flattenDevAlToSum(DeliveryAllocationProjection projection) {
+    public double flattenDevAlToSum(DeliveryAllocationProjection projection) {
         return projection.horizontalMultiplier() * projection.deliveryAllocation().count() *
                 projection.deliveryAllocation().deliveryAllocationSize() * projection.verticalMultiplier();
     }

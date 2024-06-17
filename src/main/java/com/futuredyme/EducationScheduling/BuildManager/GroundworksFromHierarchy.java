@@ -1,7 +1,7 @@
 package com.futuredyme.EducationScheduling.BuildManager;
 
 import com.futuredyme.EducationScheduling.Boxes.BoxTools.OrganizationToBoxAssigner;
-import com.futuredyme.EducationScheduling.Boxes.NoOverlapCycleBox;
+import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.EducationScheduling.Cycle.CycleFactoryBuilder;
 import com.futuredyme.EducationScheduling.Cycle.SchemaToFactoryConvertor;
 import com.futuredyme.Entities.CarouselScheduling.Carousel;
@@ -47,33 +47,33 @@ public class GroundworksFromHierarchy implements Groundworks{
     @Override
     public void initializeAcademicLevel(KnowledgeLevel knowledgeLevel) {
         List<Organization> organizations = knowledgeLevelOrganizationListMap.get(knowledgeLevel);
-        Map<Organization, NoOverlapCycleBox> organizationMultiLayerCycleBoxMap = new HashMap<>();
+        Map<Organization, NoOverlapDomainBox> organizationMultiLayerCycleBoxMap = new HashMap<>();
         for (Organization organization : organizations) {
             WorkSeriesBundleAssignment workSeriesBundleAssignment = organizationToBundleMap.get(organization);
-            NoOverlapCycleBox noOverlapCycleBox = organizationToBoxAssigner.assignBox(organization);
-            organizationMultiLayerCycleBoxMap.put(organization, noOverlapCycleBox);
+            NoOverlapDomainBox noOverlapDomainBox = organizationToBoxAssigner.assignBox(organization);
+            organizationMultiLayerCycleBoxMap.put(organization, noOverlapDomainBox);
             Map<String, List<WorkProjectSeriesSchema>> collect = workSeriesBundleAssignment.getSeriesSchemaBundle().getWorkSeriesBundleItems().stream().map(WorkSeriesBundleItem::getWorkProjectSeriesSchema).collect(Collectors.groupingBy(this::groupFactoryTypes));
 
             List<WorkProjectSeriesSchema> normalSchemas = collect.get(normalSchema);
             if (normalSchemas != null) {
-                schemaToFactoryConvertor.convertNonCarouselSchemasToFactories(normalSchemas, noOverlapCycleBox);
+                schemaToFactoryConvertor.convertNonCarouselSchemasToFactories(normalSchemas, noOverlapDomainBox);
             }
 
             List<WorkProjectSeriesSchema> carouselSchemas = collect.get(carouselSchema);
             if (carouselSchemas != null ){
                 List<Carousel> carouselList = carouselSchemas.stream().map(workProjectSeriesSchemaCarouselMap::get).toList();
-                schemaToFactoryConvertor.initCarouselFactories(carouselList, noOverlapCycleBox);
+                schemaToFactoryConvertor.initCarouselFactories(carouselList, noOverlapDomainBox);
             }
 
         }
         for (Organization organization : organizations) {
-            NoOverlapCycleBox noOverlapCycleBox = organizationMultiLayerCycleBoxMap.get(organization);
-            noOverlapCycleBox.setOwner(organization);
+            NoOverlapDomainBox noOverlapDomainBox = organizationMultiLayerCycleBoxMap.get(organization);
+            noOverlapDomainBox.setOwner(organization);
             organization.getClosuresAsChild().stream()
                     .filter(c -> c.getDepth() == 1)
                     .map(OrganizationRelationship::getParent)
                     .map(organizationMultiLayerCycleBoxMap::get)
-                    .forEach(box -> box.alignBox(noOverlapCycleBox));
+                    .forEach(box -> box.alignBox(noOverlapDomainBox));
         }
     }
 

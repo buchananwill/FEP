@@ -6,32 +6,32 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerPool;
 import com.futuredyme.Algorithms.QueueTree.WorkerPoolManager;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
-import com.futuredyme.EducationScheduling.Cycle.CycleFactory;
+import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
 
 import java.util.Map;
 import java.util.Set;
 
-public class CycleFactoryWorkerPoolManager implements WorkerPoolManager<CycleFactory, CycleWorkerGrouping> {
-    private final Map<TaskBatch<CycleFactory,CycleWorkerGrouping>, TessellationBox<CycleFactory,CycleWorkerGrouping>> batchToBoxMap;
+public class CycleFactoryWorkerPoolManager implements WorkerPoolManager<WorkProjectSeriesFactory, CycleWorkerGrouping> {
+    private final Map<TaskBatch<WorkProjectSeriesFactory,CycleWorkerGrouping>, TessellationBox<WorkProjectSeriesFactory,CycleWorkerGrouping>> batchToBoxMap;
 
-    public CycleFactoryWorkerPoolManager(Map<TaskBatch<CycleFactory, CycleWorkerGrouping>, TessellationBox<CycleFactory, CycleWorkerGrouping>> batchToBoxMap) {
+    public CycleFactoryWorkerPoolManager(Map<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>, TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping>> batchToBoxMap) {
         this.batchToBoxMap = batchToBoxMap;
     }
 
     @Override
-    public WorkerPool<CycleFactory, CycleWorkerGrouping> getWorkerPool(TaskBatch<CycleFactory, CycleWorkerGrouping> taskBatch) {
-        TessellationBox<CycleFactory, CycleWorkerGrouping> tessellationBox = batchToBoxMap.get(taskBatch);
-        Set<Worker<CycleFactory,CycleWorkerGrouping>> unMappedWorkersFullHierarchy = tessellationBox.getUnAssignedWorkersFullHierarchy();
-        Set<WorkerDomain<CycleFactory,CycleWorkerGrouping>> tessellationBoxDomains = tessellationBox.getDomains();
-        WorkerPool<CycleFactory,CycleWorkerGrouping> twWorkerPool = new WorkerPool<>(unMappedWorkersFullHierarchy);
+    public WorkerPool<WorkProjectSeriesFactory, CycleWorkerGrouping> getWorkerPool(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> taskBatch) {
+        TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> tessellationBox = batchToBoxMap.get(taskBatch);
+        Set<Worker<WorkProjectSeriesFactory,CycleWorkerGrouping>> unMappedWorkersFullHierarchy = tessellationBox.getUnAssignedWorkersFullHierarchy();
+        Set<WorkerDomain<WorkProjectSeriesFactory,CycleWorkerGrouping>> tessellationBoxDomains = tessellationBox.getDomains();
+        WorkerPool<WorkProjectSeriesFactory,CycleWorkerGrouping> twWorkerPool = new WorkerPool<>(unMappedWorkersFullHierarchy);
         twWorkerPool.setDomains(tessellationBoxDomains);
 
         return twWorkerPool;
     }
 
     @Override
-    public void notifyWorkerPoolSource(TaskBatch<CycleFactory, CycleWorkerGrouping> taskBatch) {
+    public void notifyWorkerPoolSource(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> taskBatch) {
         batchToBoxMap.get(taskBatch).notifyFullStack();
     }
 }

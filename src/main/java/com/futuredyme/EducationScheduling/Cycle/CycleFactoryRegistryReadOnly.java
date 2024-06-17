@@ -1,6 +1,6 @@
 package com.futuredyme.EducationScheduling.Cycle;
 
-import com.futuredyme.EducationScheduling.Boxes.NoOverlapCycleBox;
+import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
@@ -12,13 +12,13 @@ import java.util.Map;
 import java.util.Set;
 
 public interface CycleFactoryRegistryReadOnly {
-    Map<CarouselOption, CycleFactory> getCarouselOptionCycleFactoryMap();
+    Map<CarouselOption, WorkProjectSeriesFactory> getCarouselOptionCycleFactoryMap();
 
-    Set<CycleFactory> getFactories();
+    Set<WorkProjectSeriesFactory> getFactories();
 
-    List<? extends CycleFactory> getFactories(NoOverlapCycleBox box);
+    List<? extends WorkProjectSeriesFactory> getFactories(NoOverlapDomainBox box);
 
-    Set<CycleFactory> getFactories(KnowledgeDomain knowledgeDomain);
+    Set<WorkProjectSeriesFactory> getFactories(KnowledgeDomain knowledgeDomain);
 
     List<WorkProjectSeries> getCyclesFromCarousel(KnowledgeLevel currentServiceProductGroup, Set<WorkProjectSeriesSchema> electives);
 }
