@@ -80,6 +80,7 @@ public class ProviderRoleResourceMetricService {
                 );
         CycleBuildMetricExtractor cycleBuildMetricExtractor = new CycleBuildMetricExtractor();
 
+
         PreComputedQueueProcessor<WorkProjectSeriesFactory, CycleWorkerGrouping, BuildMetric> queueProcessor = new PreComputedQueueProcessor<>(resourceTestQueueBuilder, cycleBuildMetricExtractor);
         Auction.AuctionState auctionState = queueProcessor.processTaskBatchQueue(5, 600_000);
         BuildMetric buildMetric = cycleBuildMetricExtractor.getBuildMetric();

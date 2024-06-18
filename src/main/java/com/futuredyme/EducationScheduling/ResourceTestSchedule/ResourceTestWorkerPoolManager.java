@@ -19,7 +19,6 @@ import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspan;
-import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleAvailabilityService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.ProviderRoleSuitabilityService;
 
@@ -50,7 +49,7 @@ public class ResourceTestWorkerPoolManager implements WorkerPoolManager<WorkProj
         this.timetableQuery = timetableQuery;
     }
 
-    protected void initRequiredWorkers() {
+    public void initRequiredWorkers() {
         List<ProviderRoleTypeWorkTaskTypeSuitabilityDto> exampleSuitablilityList = workTaskTypeListMap.keySet().stream().map(wtt -> new ProviderRoleTypeWorkTaskTypeSuitabilityDto.Builder()
                 .workTaskTypeId(wtt.getId()).build()
         ).toList();
@@ -147,4 +146,5 @@ public class ResourceTestWorkerPoolManager implements WorkerPoolManager<WorkProj
     public NoOverlapDomainBox getBox() {
         return noOverlapDomainBox;
     }
+
 }
