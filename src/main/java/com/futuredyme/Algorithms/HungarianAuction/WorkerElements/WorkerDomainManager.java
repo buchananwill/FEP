@@ -1,8 +1,6 @@
-package com.futuredyme.EducationScheduling.Cycle.FactoryManagers;
+package com.futuredyme.Algorithms.HungarianAuction.WorkerElements;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.DomainConstrainedTaskSource;
-import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
-import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;

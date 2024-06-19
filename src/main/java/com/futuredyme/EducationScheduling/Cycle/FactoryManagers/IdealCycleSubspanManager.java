@@ -25,7 +25,7 @@ public class IdealCycleSubspanManager {
         idealCycleSubspans.add(cycleSubspan);
     }
 
-    public void setIdealCycleSubspans(List<Integer> lessonAllocationTokens, KnowledgeDomain knowledgeDomain) {
+    public void acquireIdealCycleSubspans(List<Integer> lessonAllocationTokens, KnowledgeDomain knowledgeDomain) {
 
         AtomicInteger atomicInteger = knowloedgeDomainLessonCounterMap.computeIfAbsent(knowledgeDomain, k -> new AtomicInteger());
         for (int idealLessonIndex = 0; idealLessonIndex < lessonAllocationTokens.size(); idealLessonIndex++) {

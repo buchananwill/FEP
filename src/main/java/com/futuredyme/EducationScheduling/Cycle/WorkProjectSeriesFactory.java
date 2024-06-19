@@ -12,10 +12,10 @@ import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions.AllocationCostFunction;
-import com.futuredyme.EducationScheduling.Cycle.FactoryManagers.EntryTokenManager;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryTokenManager;
 import com.futuredyme.EducationScheduling.Cycle.FactoryManagers.FactoryMetricManager;
 import com.futuredyme.EducationScheduling.Cycle.FactoryManagers.IdealCycleSubspanManager;
-import com.futuredyme.EducationScheduling.Cycle.FactoryManagers.WorkerDomainManager;
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomainManager;
 import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Metrics.BuildMetric;
@@ -61,7 +61,6 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
         this.workProjectSeries = new WorkProjectSeries(workProjectSeriesSchema, schedule);
         workProjectSeriesCache.addEntry(this.workProjectSeries);
 
-        // Initialise seed and rotate to dis-align cycles in the same subject.
         convertDeliveryAllocationsToEntryTokens();
 
         setProviderBandwidth(new WorkTaskTypeBandwidthToken(
@@ -86,7 +85,7 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
         tokenManager.addAll(entryTokens);
 
         List<Integer> entryTokenSizeList = validateTokensAndReturnSizesList();
-        idealCycleSubspanManager.setIdealCycleSubspans(entryTokenSizeList, workProjectSeries.getKnowledgeDomain());
+        idealCycleSubspanManager.acquireIdealCycleSubspans(entryTokenSizeList, workProjectSeries.getKnowledgeDomain());
     }
 
     public void setProviderBandwidth(WorkTaskTypeBandwidthToken providerBandwidth) {
@@ -102,15 +101,12 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
     }
 
     private @NotNull List<Integer> validateTokensAndReturnSizesList() {
-        if (tokenManager.hasNoUnusedTokens()) {
-            throw new IllegalArgumentException("Attempting to build a Work Project Series but no entry tokens were created from the delivery allocations");
-        }
-
         int totalAuctionTokenValue = tokenManager.getUnusedTokensValue();
-        if (totalAuctionTokenValue != workProjectSeriesSchema.getDeliveryAllocationsPerCycle()) {
-            throw new IllegalStateException("Not enough tokens were generated to begin with!");
+        int totalDeliveryAllocationsPerCycle = workProjectSeriesSchema.getDeliveryAllocationsPerCycle();
+        if (totalAuctionTokenValue != totalDeliveryAllocationsPerCycle) {
+            throw new IllegalStateException(String.format("Expected initial token value: %s; actual: %s", totalDeliveryAllocationsPerCycle, totalAuctionTokenValue));
         }
-        return tokenManager.getUnusedTokens().stream().map(EntryToken::size).toList();
+        return tokenManager.peekUnusedTokens().stream().map(EntryToken::size).toList();
     }
 
     private static @NotNull Supplier<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> getEntryTokenSupplier(DeliveryAllocation deliveryAllocation) {
@@ -148,7 +144,7 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
     @SchedulingLogic.SchedulingConstraint("Hard: LessonCycles must allocate within their constraining box.")
     @Override
     public void update() {
-        if ((tokenManager.hasNoUnusedTokens() && tokenManager.hasNoPendingTokens())) {
+        if ((tokenManager.peekUnusedTokens().isEmpty() && tokenManager.hasNoPendingTokens())) {
             return;
         }
         this.workerDomainManager.update();

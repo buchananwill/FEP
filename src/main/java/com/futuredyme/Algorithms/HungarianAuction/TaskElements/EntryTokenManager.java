@@ -1,8 +1,5 @@
-package com.futuredyme.EducationScheduling.Cycle.FactoryManagers;
+package com.futuredyme.Algorithms.HungarianAuction.TaskElements;
 
-import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
-import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
-import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import jakarta.validation.constraints.NotNull;
 
@@ -10,11 +7,10 @@ import java.util.*;
 
 public class EntryTokenManager<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
 
-    private final T taskSource;
-
     protected final PriorityQueue<EntryToken<T, W>> entryTokenPriorityQueue = new PriorityQueue<>((token1, token2) -> token2.size() - token1.size());
     protected final Map<EntryToken<T, W>, TaskRequest<T, W>> tokenTaskRequestLinkedHashMap = new LinkedHashMap<>();
     protected final List<EntryToken<T, W>> completedAllocationTokens = new LinkedList<>();
+    private final T taskSource;
 
     public EntryTokenManager(T taskSource) {
         this.taskSource = taskSource;
@@ -24,11 +20,7 @@ public class EntryTokenManager<T extends TaskSource<T,W>, W extends WorkerGroupi
         entryTokenPriorityQueue.addAll(entryTokenList);
     }
 
-    public boolean hasNoUnusedTokens() {
-        return entryTokenPriorityQueue.isEmpty();
-    }
-
-    public List<EntryToken<T, W>> getUnusedTokens() {
+    public List<EntryToken<T, W>> peekUnusedTokens() {
         return entryTokenPriorityQueue.stream().toList();
     }
 
@@ -38,12 +30,6 @@ public class EntryTokenManager<T extends TaskSource<T,W>, W extends WorkerGroupi
 
     public boolean hasNoPendingTokens() {
         return tokenTaskRequestLinkedHashMap.isEmpty();
-    }
-
-    public EntryToken<T, W> getNextToken() {
-        EntryToken<T, W> entryToken = entryTokenPriorityQueue.poll();
-        tokenTaskRequestLinkedHashMap.put(entryToken, new TaskRequest<>(this.taskSource, entryToken));
-        return entryToken;
     }
 
     public TaskRequest<T, W> getTaskOfSize(int size) {
@@ -80,6 +66,12 @@ public class EntryTokenManager<T extends TaskSource<T,W>, W extends WorkerGroupi
     public TaskRequest<T, W> getLargestUnallocatedTask() {
         EntryToken<T, W> nextAllocationToken = getNextToken();
         return tokenTaskRequestLinkedHashMap.get(nextAllocationToken);
+    }
+
+    public EntryToken<T, W> getNextToken() {
+        EntryToken<T, W> entryToken = entryTokenPriorityQueue.poll();
+        tokenTaskRequestLinkedHashMap.put(entryToken, new TaskRequest<>(this.taskSource, entryToken));
+        return entryToken;
     }
 
     public void undoCompletedToken(@org.jetbrains.annotations.NotNull TaskRequest<T, W> taskRequest) {
