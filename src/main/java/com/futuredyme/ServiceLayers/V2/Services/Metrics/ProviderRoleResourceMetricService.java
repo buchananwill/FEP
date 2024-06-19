@@ -6,7 +6,6 @@ import com.futuredyme.Dto.DataSummaries.WorkProjectSeriesProjection;
 import com.futuredyme.Dto.Generic.Secondary.BuildMetricDto;
 import com.futuredyme.Dto.Generic.Secondary.QueueTreeNodeDto;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
-import com.futuredyme.EducationScheduling.BuildManager.BuildTimetableFromDatabase;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesCache;
 import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
@@ -17,13 +16,18 @@ import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;
+import com.futuredyme.LibrarySolvingIdeas.LinearInteger.GoogleORTools;
+import com.futuredyme.LibrarySolvingIdeas.LinearInteger.LinearIntegerBuilder;
+import com.futuredyme.LibrarySolvingIdeas.LinearInteger.LinearIntegerWorkerBuilder;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleAvailabilityService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanGroupService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectionService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.AssetRoleSuitabilityService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.ProviderRoleSuitabilityService;
 import jakarta.transaction.Transactional;
+import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -46,27 +50,21 @@ public class ProviderRoleResourceMetricService {
     private final ProviderRoleAvailabilityService providerRoleAvailabilityService;
 
     private final CycleSubspanService cycleSubspanService;
+    private final AssetRoleSuitabilityService assetRoleSuitabilityService;
 
-    public ProviderRoleResourceMetricService(WorkProjectionService workProjectionService, WorkProjectSeriesSchemaService workProjectSeriesSchemaService, ProviderRoleSuitabilityService providerRoleSuitabilityService, ProviderRoleAvailabilityService providerRoleAvailabilityService, CycleSubspanGroupService cycleSubspanGroupService, CycleSubspanService cycleSubspanService) {
+    public ProviderRoleResourceMetricService(WorkProjectionService workProjectionService, WorkProjectSeriesSchemaService workProjectSeriesSchemaService, ProviderRoleSuitabilityService providerRoleSuitabilityService, ProviderRoleAvailabilityService providerRoleAvailabilityService, CycleSubspanGroupService cycleSubspanGroupService, CycleSubspanService cycleSubspanService, AssetRoleSuitabilityService assetRoleSuitabilityService) {
         this.workProjectionService = workProjectionService;
         this.workProjectSeriesSchemaService = workProjectSeriesSchemaService;
         this.providerRoleSuitabilityService = providerRoleSuitabilityService;
         this.providerRoleAvailabilityService = providerRoleAvailabilityService;
         this.cycleSubspanService = cycleSubspanService;
-
+        this.assetRoleSuitabilityService = assetRoleSuitabilityService;
     }
 
     @Transactional()
-    public BuildMetricDto performResourceTestBuild(Long cycleId) {
-        Schedule schedule = new Schedule(LocalDateTime.now());
-        List<WorkProjectSeriesProjection> workSeriesProjectProjections = workProjectionService.getWorkSeriesProjectProjections();
-        List<CycleSubspan> entitiesFromDtoExampleList = cycleSubspanService.getEntitiesFromDtoExampleList(List.of(new CycleSubspanDto(null, null, cycleId, null, null)));
-        List<CycleSubspanJoin> cycleSubspanJoins = entitiesFromDtoExampleList.stream().map(CycleSubspan::getCycleSubspanJoins)
-                .flatMap(List::stream)
-                .distinct()
-                .toList();
-
-        TimetableQuery timetableQuery = new TimetableQuery(cycleSubspanJoins);
+    public BuildMetricDto performProviderRoleTestBuild(Long cycleId) {
+        Schedule schedule = getNewSchedule();
+        TimetableQuery timetableQuery = getTimetableQuery(cycleId);
 
         ResourceTestQueueBuilder resourceTestQueueBuilder = new ResourceTestQueueBuilder(
                 workProjectionService,
@@ -74,7 +72,6 @@ public class ProviderRoleResourceMetricService {
                 timetableQuery,
                 new WorkProjectSeriesCache(),
                 schedule,
-                workSeriesProjectProjections,
                 providerRoleSuitabilityService,
                 providerRoleAvailabilityService
                 );
@@ -92,6 +89,47 @@ public class ProviderRoleResourceMetricService {
                 buildMetric.getTotalAllocationLoops(),
                 Optional.ofNullable(buildMetric.getSchedule()).map(Schedule::getId).orElse(null),
                 buildMetric.getQueueTreeNodes().stream().map(QueueTreeNodeDto::extract).toList()
+        );
+    }
+
+    private static @NotNull Schedule getNewSchedule() {
+        return new Schedule(LocalDateTime.now());
+    }
+
+    private @NotNull TimetableQuery getTimetableQuery(Long cycleId) {
+        List<CycleSubspan> entitiesFromDtoExampleList = cycleSubspanService.getEntitiesFromDtoExampleList(List.of(new CycleSubspanDto(null, null, cycleId, null, null)));
+        List<CycleSubspanJoin> cycleSubspanJoins = entitiesFromDtoExampleList.stream().map(CycleSubspan::getCycleSubspanJoins)
+                .flatMap(List::stream)
+                .distinct()
+                .toList();
+
+        return new TimetableQuery(cycleSubspanJoins);
+    }
+
+    @Transactional
+    public void performIntegerTaskWorkerRoomDayTest(Long cycleId) {
+        LinearIntegerBuilder linearIntegerBuilder = new LinearIntegerBuilder(
+                workProjectionService,
+                workProjectSeriesSchemaService,
+                getTimetableQuery(cycleId),
+                new WorkProjectSeriesCache(),
+                getNewSchedule(),
+                providerRoleSuitabilityService,
+                providerRoleAvailabilityService,
+                assetRoleSuitabilityService
+        );
+        LinearIntegerWorkerBuilder linearIntegerWorkerBuilder = linearIntegerBuilder.getLinearIntegerWorkerBuilder();
+        linearIntegerWorkerBuilder.initRequiredWorkers();
+        GoogleORTools.solve(
+                linearIntegerBuilder.getTaskObjectives(),
+                linearIntegerBuilder.getDailyTaskLimitMap(),
+                linearIntegerWorkerBuilder.getWorkerDailyCapacityMap(),
+                linearIntegerWorkerBuilder.getNumDays(),
+                linearIntegerWorkerBuilder.getNumWorkers(),
+                linearIntegerWorkerBuilder.getRoomSuitabilityMap(),
+                linearIntegerWorkerBuilder.getWorkerSuitabilityMap(),
+                linearIntegerWorkerBuilder.getNumRooms(),
+                linearIntegerWorkerBuilder.getRoomDailyCapacity()
         );
     }
 }

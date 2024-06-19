@@ -49,7 +49,6 @@ public class ResourceTestQueueBuilder implements TaskQueueBuilder<WorkProjectSer
             TimetableQuery timetableQuery,
             WorkProjectSeriesCache workProjectSeriesCache,
             Schedule schedule,
-            List<WorkProjectSeriesProjection> workSeriesProjectProjections,
             ProviderRoleSuitabilityService providerRoleSuitabilityService,
             ProviderRoleAvailabilityService providerRoleAvailabilityService
     ) {
@@ -57,8 +56,8 @@ public class ResourceTestQueueBuilder implements TaskQueueBuilder<WorkProjectSer
         this.timetableQuery = timetableQuery;
         this.workProjectSeriesCache = workProjectSeriesCache;
         this.schedule = schedule;
-        this.workSeriesProjectProjections = workSeriesProjectProjections;
-        workTaskTypeListMap = workProjectionService.getWorkTaskTypeListMap(workSeriesProjectProjections);
+        this.workSeriesProjectProjections = workProjectionService.getWorkSeriesProjectProjections();
+        workTaskTypeListMap = workProjectionService.getWorkTaskTypeListMap(this.workSeriesProjectProjections);
         workTaskTypeTotalTasksMap = workTaskTypeListMap.entrySet().stream().collect(Collectors.toMap(
                 Map.Entry::getKey,
                 entry -> entry.getValue().stream().map(workProjectionService::flattenDevAlToSum).reduce(Double::sum).orElse(0D)

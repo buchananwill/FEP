@@ -35,10 +35,10 @@ public class GoogleORTools {
         // Define binary variables
         Map<String, MPVariable> x = new HashMap<>();
         Map<String, MPVariable> y = new HashMap<>();
-        for (int t = 1; t <= numTasks; t++) {
-            for (int d = 1; d <= numDays; d++) {
-                for (int w = 1; w <= numWorkers; w++) {
-                    for (int r = 1; r <= numRooms; r++) {
+        for (int t = 0; t < numTasks; t++) {
+            for (int d = 0; d < numDays; d++) {
+                for (int w = 0; w < numWorkers; w++) {
+                    for (int r = 0; r < numRooms; r++) {
                         x.put(t + "_" + d + "_" + w + "_" + r, solver.makeIntVar(0, 1, "x_" + t + "_" + d + "_" + w + "_" + r));
                     }
                 }
@@ -47,11 +47,11 @@ public class GoogleORTools {
         }
 
         // Task assignment constraint
-        for (int t = 1; t <= numTasks; t++) {
+        for (int t = 0; t < numTasks; t++) {
             MPConstraint constraint = solver.makeConstraint(taskObjectives.get(t), taskObjectives.get(t), "taskAssignment_" + t);
-            for (int d = 1; d <= numDays; d++) {
-                for (int w = 1; w <= numWorkers; w++) {
-                    for (int r = 1; r <= numRooms; r++) {
+            for (int d = 0; d < numDays; d++) {
+                for (int w = 0; w < numWorkers; w++) {
+                    for (int r = 0; r < numRooms; r++) {
                         constraint.setCoefficient(x.get(t + "_" + d + "_" + w + "_" + r), 1);
                     }
                 }
@@ -59,11 +59,11 @@ public class GoogleORTools {
         }
 
         // Daily task throttling
-        for (int t = 1; t <= numTasks; t++) {
-            for (int d = 1; d <= numDays; d++) {
+        for (int t = 0; t < numTasks; t++) {
+            for (int d = 0; d < numDays; d++) {
                 MPConstraint constraint = solver.makeConstraint(0, dailyTaskLimitMap.getOrDefault(t + "_" + d, 0), "dailyTaskThrottle_" + t + "_" + d);
-                for (int w = 1; w <= numWorkers; w++) {
-                    for (int r = 1; r <= numRooms; r++) {
+                for (int w = 0; w < numWorkers; w++) {
+                    for (int r = 0; r < numRooms; r++) {
                         constraint.setCoefficient(x.get(t + "_" + d + "_" + w + "_" + r), 1);
                     }
                 }
@@ -72,11 +72,11 @@ public class GoogleORTools {
         }
 
         // Worker availability
-        for (int w = 1; w <= numWorkers; w++) {
-            for (int d = 1; d <= numDays; d++) {
+        for (int w = 0; w < numWorkers; w++) {
+            for (int d = 0; d < numDays; d++) {
                 MPConstraint constraint = solver.makeConstraint(0, workerDailyCapacity.getOrDefault(w + "_" + d, 0), "workerCapacity_" + w + "_" + d);
-                for (int t = 1; t <= numTasks; t++) {
-                    for (int r = 1; r <= numRooms; r++) {
+                for (int t = 0; t < numTasks; t++) {
+                    for (int r = 0; r < numRooms; r++) {
                         constraint.setCoefficient(x.get(t + "_" + d + "_" + w + "_" + r), 1);
                     }
                 }
@@ -84,10 +84,10 @@ public class GoogleORTools {
         }
 
         // Room suitability
-        for (int t = 1; t <= numTasks; t++) {
-            for (int d = 1; d <= numDays; d++) {
-                for (int w = 1; w <= numWorkers; w++) {
-                    for (int r = 1; r <= numRooms; r++) {
+        for (int t = 0; t < numTasks; t++) {
+            for (int d = 0; d < numDays; d++) {
+                for (int w = 0; w < numWorkers; w++) {
+                    for (int r = 0; r < numRooms; r++) {
                         if (roomSuitability.getOrDefault(t + "_" + r, 0) == 0) {
                             MPConstraint constraint = solver.makeConstraint(0, 0, "roomSuitability_" + t + "_" + d + "_" + w + "_" + r);
                             constraint.setCoefficient(x.get(t + "_" + d + "_" + w + "_" + r), 1);
@@ -98,10 +98,10 @@ public class GoogleORTools {
         }
 
         // Worker suitability
-        for (int t = 1; t <= numTasks; t++) {
-            for (int d = 1; d <= numDays; d++) {
-                for (int w = 1; w <= numWorkers; w++) {
-                    for (int r = 1; r <= numRooms; r++) {
+        for (int t = 0; t < numTasks; t++) {
+            for (int d = 0; d < numDays; d++) {
+                for (int w = 0; w < numWorkers; w++) {
+                    for (int r = 0; r < numRooms; r++) {
                         if (workerSuitability.getOrDefault(t + "_" + r, 0) == 0) {
                             MPConstraint constraint = solver.makeConstraint(0, 0, "roomSuitability_" + t + "_" + d + "_" + w + "_" + r);
                             constraint.setCoefficient(x.get(t + "_" + d + "_" + w + "_" + r), 1);
@@ -112,11 +112,11 @@ public class GoogleORTools {
         }
 
         // Room daily capacity
-        for (int r = 1; r <= numRooms; r++) {
-            for (int d = 1; d <= numDays; d++) {
+        for (int r = 0; r < numRooms; r++) {
+            for (int d = 0; d < numDays; d++) {
                 MPConstraint constraint = solver.makeConstraint(0, roomDailyCapacity.getOrDefault(r + "_" + d, 0), "roomDailyCapacity_" + r + "_" + d);
-                for (int t = 1; t <= numTasks; t++) {
-                    for (int w = 1; w <= numWorkers; w++) {
+                for (int t = 0; t < numTasks; t++) {
+                    for (int w = 0; w < numWorkers; w++) {
                         constraint.setCoefficient(x.get(t + "_" + d + "_" + w + "_" + r), 1);
                     }
                 }
@@ -125,10 +125,10 @@ public class GoogleORTools {
 
         // Objective function: maximize the number of assigned tasks
         MPObjective objective = solver.objective();
-        for (int t = 1; t <= numTasks; t++) {
-            for (int d = 1; d <= numDays; d++) {
-                for (int w = 1; w <= numWorkers; w++) {
-                    for (int r = 1; r <= numRooms; r++) {
+        for (int t = 0; t < numTasks; t++) {
+            for (int d = 0; d < numDays; d++) {
+                for (int w = 0; w < numWorkers; w++) {
+                    for (int r = 0; r < numRooms; r++) {
                         objective.setCoefficient(x.get(t + "_" + d + "_" + w + "_" + r), 1);
                     }
                 }

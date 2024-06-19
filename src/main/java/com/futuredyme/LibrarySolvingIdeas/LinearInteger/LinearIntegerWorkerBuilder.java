@@ -77,11 +77,15 @@ public class LinearIntegerWorkerBuilder  {
         List<ProviderRoleAvailability> availabilities = providerRoleAvailabilityService.getEntitiesFromDtoExampleList(availabilityExampleList);
 
         partyToAvailabilityListMap = availabilities.stream().collect(Collectors.groupingBy(ProviderRoleAvailability::getParty));
-        partyList = partyToAvailabilityListMap.keySet().stream().toList();
+        Set<Party> availabilityPartySet = new HashSet<>(partyToAvailabilityListMap.keySet());
+
         partyToWorkTaskTypeListMap = partySuitabilityListMap.entrySet().stream().collect(Collectors.toMap(
                 Map.Entry::getKey,
                 entry -> entry.getValue().stream().map(ProviderRoleTypeWorkTaskTypeSuitability::getWorkTaskType).collect(Collectors.toSet())
         ));
+        Set<Party> suitabilityPartySet = new HashSet<>(partyToWorkTaskTypeListMap.keySet());
+        suitabilityPartySet.retainAll(availabilityPartySet);
+        partyList = new ArrayList<>(suitabilityPartySet);
     }
 
     private void initDayTimetableMap() {
@@ -123,7 +127,7 @@ public class LinearIntegerWorkerBuilder  {
         Map<String, Integer> responseMap = new HashMap<>();
         for (int wr = 0; wr < roleList.size(); wr++) { // wr = worker or room
             Role asset = roleList.get(wr);
-            Set<WorkTaskType> workTaskTypes = roleSetMap.get(asset);
+            Set<WorkTaskType> workTaskTypes = roleSetMap.getOrDefault(asset, new HashSet<>());
             for (int t = 0; t < factoryList.size(); t++) { // t = task
                 WorkProjectSeriesFactory workProjectSeriesFactory = factoryList.get(t);
                 WorkTaskType workTaskType = workProjectSeriesFactory.getWorkProjectSeriesSchema().getWorkTaskType();
@@ -152,7 +156,7 @@ public class LinearIntegerWorkerBuilder  {
             Map<Integer, List<ProviderRoleAvailability>> cycleDayToAvailabilityCountMap = providerRoleAvailabilities.stream().collect(Collectors.groupingBy(avail -> avail.getCycleSubspan().getZeroIndexedCycleDay()));
             for (int j = 0; j < dayIndexList.size(); j++) {
                 String workerDayKey = i + "_" + j;
-                Integer availabilityConstraint = Optional.ofNullable(cycleDayToAvailabilityCountMap.get(dayIndexList.get(i))).map(List::size).orElse(0);
+                Integer availabilityConstraint = Optional.ofNullable(cycleDayToAvailabilityCountMap.get(dayIndexList.get(j))).map(List::size).orElse(0);
                 responseMap.put(workerDayKey, availabilityConstraint);
             }
         }
@@ -167,7 +171,7 @@ public class LinearIntegerWorkerBuilder  {
         for (int r = 0; r < assetList.size(); r++) { // r for room
             for (int d = 0; d < dayIndexList.size(); d++) { // d for day
                 String assetDayKey = r + "_" + d;
-                Integer availabilityConstraint = dayToCycleSubspanListMap.get(dayIndexList.get(r)).size();
+                Integer availabilityConstraint = dayToCycleSubspanListMap.get(dayIndexList.get(d)).size();
                 responseMap.put(assetDayKey, availabilityConstraint);
             }
         }

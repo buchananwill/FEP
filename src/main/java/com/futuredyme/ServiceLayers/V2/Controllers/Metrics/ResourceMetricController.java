@@ -29,7 +29,22 @@ public class ResourceMetricController {
     @GetMapping("/providerRoles")
     public ResponseEntity<BuildMetricDto> getProviderRoleResourceAnalysis(@RequestParam Long cycleId) {
         return AbstractCrudController.processResponseWithErrorHandling(
-                () -> ResponseEntity.ok(providerRoleResourceMetricService.performResourceTestBuild(cycleId)),
+                () -> ResponseEntity.ok(providerRoleResourceMetricService.performProviderRoleTestBuild(cycleId)),
+                (e) -> {
+                    logger.error(e.getMessage() + Arrays.toString(e.getStackTrace()));
+                    return ResponseEntity.badRequest().build();
+                }
+        );
+    }
+
+    @GetMapping("/mixedInteger")
+    public ResponseEntity<String> getMixedIntegerAnalysis(@RequestParam Long cycleId) {
+        return AbstractCrudController.processResponseWithErrorHandling(
+                () -> {
+                    providerRoleResourceMetricService.performIntegerTaskWorkerRoomDayTest(cycleId);
+                    return ResponseEntity.ok("Success!"
+                    );
+                },
                 (e) -> {
                     logger.error(e.getMessage() + Arrays.toString(e.getStackTrace()));
                     return ResponseEntity.badRequest().build();

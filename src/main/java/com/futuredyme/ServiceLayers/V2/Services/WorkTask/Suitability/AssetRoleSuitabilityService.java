@@ -75,11 +75,11 @@ public class AssetRoleSuitabilityService extends AbstractTriIntersectionService<
         String workTaskTypeName = assetRoleWorkTaskSuitabilityDto.getWorkTaskTypeName();
         Float rating = assetRoleWorkTaskSuitabilityDto.getRating();
         Specification<AssetRoleTypeWorkTaskTypeSuitability> specAssId = SpecificationUtils.createSpecification(root -> root.get("asset").get("id"), assetId);
-        Specification<AssetRoleTypeWorkTaskTypeSuitability> specAssName = SpecificationUtils.createSpecification(root -> root.get("asset").get("id"), assetName);
+        Specification<AssetRoleTypeWorkTaskTypeSuitability> specAssName = SpecificationUtils.createSpecification(root -> root.get("asset").get("name"), assetName);
         Specification<AssetRoleTypeWorkTaskTypeSuitability> specRoleTypeId = SpecificationUtils.createSpecification(root -> root.get("assetRoleType").get("id"), assetRoleTypeId);
-        Specification<AssetRoleTypeWorkTaskTypeSuitability> specRoleTypeName = SpecificationUtils.createSpecification(root -> root.get("assetRoleType").get("id"), assetRoleTypeName);
+        Specification<AssetRoleTypeWorkTaskTypeSuitability> specRoleTypeName = SpecificationUtils.createSpecification(root -> root.get("assetRoleType").get("name"), assetRoleTypeName);
         Specification<AssetRoleTypeWorkTaskTypeSuitability> specTaskTypeId = SpecificationUtils.createSpecification(root -> root.get("workTaskType").get("id"), workTaskTypeId);
-        Specification<AssetRoleTypeWorkTaskTypeSuitability> specTaskTypeName = SpecificationUtils.createSpecification(root -> root.get("workTaskType").get("id"), workTaskTypeName);
+        Specification<AssetRoleTypeWorkTaskTypeSuitability> specTaskTypeName = SpecificationUtils.createSpecification(root -> root.get("workTaskType").get("name"), workTaskTypeName);
         Specification<AssetRoleTypeWorkTaskTypeSuitability> specRating = SpecificationUtils.createSpecification(root -> root.get("rating"), rating);
         return specAssId.and(specAssName).and(specRoleTypeId).and(specRoleTypeName).and(specTaskTypeId).and(specTaskTypeName).and(specRating);
     }

@@ -3,8 +3,6 @@ package com.futuredyme.LibrarySolvingIdeas.LinearInteger;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskBatch;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
-import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
-import com.futuredyme.Algorithms.QueueTree.WorkerPoolManager;
 import com.futuredyme.Dto.DataSummaries.DeliveryAllocationProjection;
 import com.futuredyme.Dto.DataSummaries.WorkProjectSeriesProjection;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
@@ -39,20 +37,17 @@ public class LinearIntegerBuilder {
     private final Schedule schedule;
     private final List<WorkProjectSeriesProjection> workSeriesProjectProjections;
     private final Map<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>, WorkTaskType> batchWorkTaskTypeMap = new HashMap<>();
-    private List<KnowledgeDomain> knowledgeDomains;
     private final Map<WorkTaskType, Double> workTaskTypeTotalTasksMap;
     private final Map<WorkTaskType, List<DeliveryAllocationProjection>> workTaskTypeListMap;
     private final LinearIntegerWorkerBuilder linearIntegerWorkerBuilder;
-    private final List<WorkProjectSeriesFactory> workProjectSeriesFactoryList = new ArrayList<>();
-
-
+    private List<WorkProjectSeriesFactory> workProjectSeriesFactoryList = new ArrayList<>();
+    private List<KnowledgeDomain> knowledgeDomains;
     public LinearIntegerBuilder(
             WorkProjectionService workProjectionService,
             WorkProjectSeriesSchemaService workProjectSeriesSchemaService,
             TimetableQuery timetableQuery,
             WorkProjectSeriesCache workProjectSeriesCache,
             Schedule schedule,
-            List<WorkProjectSeriesProjection> workSeriesProjectProjections,
             ProviderRoleSuitabilityService providerRoleSuitabilityService,
             ProviderRoleAvailabilityService providerRoleAvailabilityService,
             AssetRoleSuitabilityService assetRoleSuitabilityService
@@ -61,7 +56,7 @@ public class LinearIntegerBuilder {
         this.timetableQuery = timetableQuery;
         this.workProjectSeriesCache = workProjectSeriesCache;
         this.schedule = schedule;
-        this.workSeriesProjectProjections = workSeriesProjectProjections;
+        this.workSeriesProjectProjections = workProjectionService.getWorkSeriesProjectProjections();
         workTaskTypeListMap = workProjectionService.getWorkTaskTypeListMap(workSeriesProjectProjections);
         workTaskTypeTotalTasksMap = workTaskTypeListMap.entrySet().stream().collect(Collectors.toMap(
                 Map.Entry::getKey,
@@ -78,8 +73,12 @@ public class LinearIntegerBuilder {
         );
     }
 
+    public LinearIntegerWorkerBuilder getLinearIntegerWorkerBuilder() {
+        return linearIntegerWorkerBuilder;
+    }
 
-    public Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> getTaskBatchForwardsDeque() {
+    public Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> createFactoryList() {
+
         Map<UUID, WorkProjectSeriesProjection> schemaIidToProjectionMap = workSeriesProjectProjections.stream().collect(Collectors.toMap(
                 wpsp -> wpsp.workProjectSeriesSchema().id(),
                 Function.identity()
@@ -173,12 +172,12 @@ public class LinearIntegerBuilder {
 
     }
 
-    protected Double getWorkTaskTypeTotalDemand(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> batch) {
-        return workTaskTypeTotalTasksMap.get(batchWorkTaskTypeMap.get(batch));
-    }
-
     private int getKnowledgeDomainDemandRank(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> batch) {
         return knowledgeDomains.indexOf(batchWorkTaskTypeMap.get(batch).getKnowledgeDomain());
+    }
+
+    protected Double getWorkTaskTypeTotalDemand(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> batch) {
+        return workTaskTypeTotalTasksMap.get(batchWorkTaskTypeMap.get(batch));
     }
 
     private List<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> getAllTasks(WorkProjectSeriesFactory workProjectSeriesFactory) {
@@ -194,6 +193,9 @@ public class LinearIntegerBuilder {
 
 
     public Map<Integer, Integer> getTaskObjectives() {
+        if (workProjectSeriesFactoryList.isEmpty()) {
+            createFactoryList();
+        }
         Map<Integer, Integer> responseMap = new HashMap<>();
         for (int i = 0; i < workProjectSeriesFactoryList.size(); i++) {
             responseMap.put(i, workProjectSeriesFactoryList.get(i).getWorkProjectSeriesSchema().getDeliveryAllocationsPerCycle());
@@ -202,6 +204,9 @@ public class LinearIntegerBuilder {
     }
 
     public Map<String, Integer> getDailyTaskLimitMap() {
+        if (workProjectSeriesFactoryList.isEmpty()) {
+            createFactoryList();
+        }
         Integer numDays = linearIntegerWorkerBuilder.getNumDays();
         Map<String, Integer> responseMap = new HashMap<>();
         for (int t = 0; t < workProjectSeriesFactoryList.size(); t++) { // t  = task
