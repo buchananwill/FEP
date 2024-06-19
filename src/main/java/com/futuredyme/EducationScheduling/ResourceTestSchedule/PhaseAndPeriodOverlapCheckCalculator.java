@@ -52,7 +52,7 @@ public class PhaseAndPeriodOverlapCheckCalculator implements CycleFactoryToAlloc
     @SchedulingLogic.SchedulingConstraint("Combines active constraints.")
     public List<AllocationCostFunction> apply(WorkProjectSeriesFactory workProjectSeriesFactory) {
 
-        PhaseCostFunction phaseCostFunction = new PhaseCostFunction(workProjectSeriesFactory, timetableQuery);
+        PhaseCostFunction phaseCostFunction = new PhaseCostFunction(() -> workProjectSeriesFactory.getIdealCycleSubspanManager().peekIdealPeriod(), timetableQuery);
         SelfOverlapCostFunction selfOverlapCostFunction = new SelfOverlapCostFunction(workProjectSeriesFactory);
 
         return List.of(

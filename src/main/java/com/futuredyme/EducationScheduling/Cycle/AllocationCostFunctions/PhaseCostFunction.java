@@ -1,20 +1,22 @@
 package com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions;
 
-import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
+import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
+
+import java.util.function.Supplier;
 
 /** Calculates how far a candidate lesson time diverges from the ideal next allocation for this CycleFactory.
  * Designed to ensure an even spacing of the cycle's lessons across the Timetable.
  * */
 public class PhaseCostFunction extends AllocationCostFunction{
 
-    private final WorkProjectSeriesFactory functionOwner;
+    private final Supplier<CycleSubspan> idealCycleSubspanSupplier;
     private final TimetableQuery dataSource;
 
-    public PhaseCostFunction(WorkProjectSeriesFactory functionOwner, TimetableQuery dataSource) {
-        this.functionOwner = functionOwner;
+    public PhaseCostFunction(Supplier<CycleSubspan> idealCycleSubspanSupplier, TimetableQuery dataSource) {
+        this.idealCycleSubspanSupplier = idealCycleSubspanSupplier;
         this.dataSource = dataSource;
     }
 
@@ -23,7 +25,7 @@ public class PhaseCostFunction extends AllocationCostFunction{
 
         return dataSource.getPhaseDifference(
                 cycleSubSpanGroup.getCycleSubspansList().get(0),
-                functionOwner.peekIdealPeriod());
+                idealCycleSubspanSupplier.get());
     }
     @Override
     public Double apply(CycleSubspanGroup cycleSubSpanGroup) {

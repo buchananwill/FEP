@@ -53,7 +53,7 @@ public class CachedAllocationDataAggregator implements CycleFactoryToAllocationC
         int teachersPerSubject = allocationData.getCoursePresets().getTeachersPerSubject(knowledgeDomain);
 
 
-        PhaseCostFunction phaseCostFunction = new PhaseCostFunction(workProjectSeriesFactory, this.allocationData.getTimetableQuery());
+        PhaseCostFunction phaseCostFunction = new PhaseCostFunction(() -> workProjectSeriesFactory.getIdealCycleSubspanManager().peekIdealPeriod(), this.allocationData.getTimetableQuery());
         DeltaOverlapCostFunction deltaOverlapCostFunction = new DeltaOverlapCostFunction(workProjectSeriesFactory.workProjectSeries, allocationData.getWorkProjectSeriesCache().getRegistrySnapshot(), teachersPerSubject,10D );
         SubjectConcurrencyLimitFunction subjectConcurrencyLimitFunction = allocationData.getWorkProjectSeriesCache().getRegistrySnapshot().getKnowledgeDomainConcurrencyLimitFunction(
                 workProjectSeriesFactory.getWorkProjectSeriesSchema().getKnowledgeDomain(),

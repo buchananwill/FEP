@@ -50,7 +50,6 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
     private final IdealCycleSubspanManager idealCycleSubspanManager;
     private final FactoryMetricManager factoryMetricManager;
     private final WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> workerDomainManager;
-
     private NoOverlapDomainBox boxToConstrainCycle;
     private CycleFactoryToAllocationCostFunctionListConvertor allocationCostCalculator;
     private List<AllocationCostFunction> allocationCostFunctionList;
@@ -68,6 +67,13 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
         // Initialise seed and rotate to dis-align cycles in the same subject.
         convertDeliveryAllocationsToEntryTokens();
 
+        setProviderBandwidth(new WorkTaskTypeBandwidthToken(
+                        UUID.randomUUID(),
+                        workProjectSeriesSchema.getDefaultSchemaBandwidth(),
+                        workProjectSeriesSchema.getWorkTaskType()
+                )
+        );
+
         cycleTessellatable = new CycleTessellatable(workProjectSeries);
         factoryMetricManager = new FactoryMetricManager(this.workProjectSeries);
         workerDomainManager = new WorkerDomainManager<>(this);
@@ -82,22 +88,12 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
                 .toList();
         tokenManager.addAll(entryTokens);
 
-        if (tokenManager.hasNoUnusedTokens()) {
-            throw new IllegalArgumentException("Attempting to build a Work Project Series but no entry tokens were created from the delivery allocations");
-        }
+        List<Integer> entryTokenSizeList = validateTokensAndReturnSizesList();
+        idealCycleSubspanManager.setIdealCycleSubspans(entryTokenSizeList, workProjectSeries.getKnowledgeDomain());
+    }
 
-        idealCycleSubspanManager.setIdealCycleSubspans(tokenManager.getUnusedTokens().stream().map(EntryToken::size).toList(), workProjectSeries.getKnowledgeDomain());
-        int totalAuctionTokenValue = tokenManager.getUnusedTokensValue();
-        if (totalAuctionTokenValue != workProjectSeriesSchema.getDeliveryAllocationsPerCycle())
-            throw new IllegalStateException("Not enough tokens were generated to begin with!");
-
-
-        setProviderBandwidth(new WorkTaskTypeBandwidthToken(
-                UUID.randomUUID(),
-                workProjectSeriesSchema.getDefaultSchemaBandwidth(),
-                workProjectSeriesSchema.getWorkTaskType()
-                )
-        );
+    public void setProviderBandwidth(WorkTaskTypeBandwidthToken providerBandwidth) {
+        this.workProjectSeries.setKnowledgeDomainBandwidthToken(providerBandwidth);
     }
 
     private @NotNull List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> convertDeliveryAllocationToEntryTokens(DeliveryAllocation deliveryAllocation) {
@@ -108,12 +104,24 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
         return list;
     }
 
+    private @NotNull List<Integer> validateTokensAndReturnSizesList() {
+        if (tokenManager.hasNoUnusedTokens()) {
+            throw new IllegalArgumentException("Attempting to build a Work Project Series but no entry tokens were created from the delivery allocations");
+        }
+
+        int totalAuctionTokenValue = tokenManager.getUnusedTokensValue();
+        if (totalAuctionTokenValue != workProjectSeriesSchema.getDeliveryAllocationsPerCycle()) {
+            throw new IllegalStateException("Not enough tokens were generated to begin with!");
+        }
+        return tokenManager.getUnusedTokens().stream().map(EntryToken::size).toList();
+    }
+
     private static @NotNull Supplier<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> getEntryTokenSupplier(DeliveryAllocation deliveryAllocation) {
         return () -> new EntryToken<>(deliveryAllocation.getSize());
     }
 
-    public void setProviderBandwidth(WorkTaskTypeBandwidthToken providerBandwidth) {
-        this.workProjectSeries.setKnowledgeDomainBandwidthToken(providerBandwidth);
+    public IdealCycleSubspanManager getIdealCycleSubspanManager() {
+        return idealCycleSubspanManager;
     }
 
     public void linkWorkProjectSeriesMetrics(BuildMetric buildMetric) {
@@ -130,6 +138,7 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
         return boxToConstrainCycle.getDomains(workerGrouping);
     }
 
+    @Override
     public boolean isDomainConstraint() {
         return boxToConstrainCycle != null && domainConstraint;
     }
@@ -138,9 +147,6 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
         this.domainConstraint = domainConstraint;
     }
 
-    public CycleSubspan peekIdealPeriod() {
-        return idealCycleSubspanManager.peekIdealPeriod();
-    }
 
     @SchedulingLogic.SchedulingConstraint("Hard: LessonCycles must allocate within their constraining box.")
     @Override
@@ -318,7 +324,7 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
         if (allocationCostCalculator == null) throw new IllegalStateException("Need calculator to return cost!" + this);
         if (allocationCostFunctionList == null) acquireCostFunctionList();
         if (!workerDomainManager.lessonTimeIsDomainFeasible(new CycleWorkerGrouping(cycleSubSpanGroup))) return Double.POSITIVE_INFINITY;
-        double fee = 0;
+        double fee = 0D;
         for (AllocationCostFunction function : allocationCostFunctionList) {
             if (function.isActive())
                 fee += function.apply(cycleSubSpanGroup);
