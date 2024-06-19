@@ -22,7 +22,7 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
     private final TimetableQuery queryEngine;
     private final WorkProjectSeriesCache cycleRegistry;
     private final CycleFactoryRegistry cycleFactoryRegistry = new CycleFactoryRegistry();
-    private final CachedAllocationDataAggregator allocationCalculator;
+    private final CachedAllocationDataAggregatorFunction allocationCalculator;
     private boolean defaultConstraintSetting;
 
     private final Schedule schedule;
@@ -37,7 +37,7 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
         AllocationData allocationData = new AllocationData(cycleRegistry, queryEngine, bandwidthLimitSource);
         allocationData.setFactoryRegistry(cycleFactoryRegistry)
                 .setCoursePresets(courseCache);
-        allocationCalculator = new CachedAllocationDataAggregator(allocationData);
+        allocationCalculator = new CachedAllocationDataAggregatorFunction(allocationData);
     }
 
     @Override
@@ -54,7 +54,7 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
     private List<WorkProjectSeriesFactory> convertCoursesToCycleFactories(Set<WorkProjectSeriesSchema> schemaSet) {
         List<WorkProjectSeriesFactory> workProjectSeriesFactoryList = schemaSet.stream().filter(Objects::nonNull).map(course -> new WorkProjectSeriesFactory(course, cycleRegistry, queryEngine, schedule)).toList();
         workProjectSeriesFactoryList.forEach(cycleFactory -> {
-            cycleFactory.setAllocationCostCalculator(allocationCalculator);
+            cycleFactory.setAllocationCostFunctionGenerator(allocationCalculator);
             setConstraintsActive(cycleFactory);
         });
         return workProjectSeriesFactoryList;
@@ -100,7 +100,7 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
         if (carouselWorkProjectSeriesSchema == null) return null;
 
         CarouselWorkProjectSeriesFactory carouselCycleFactory = new CarouselWorkProjectSeriesFactory(carouselWorkProjectSeriesSchema, carousel, cycleRegistry, queryEngine, schedule);
-        carouselCycleFactory.setAllocationCostCalculator(this.allocationCalculator);
+        carouselCycleFactory.setAllocationCostFunctionGenerator(this.allocationCalculator);
         this.setConstraintsActive(carouselCycleFactory);
         return carouselCycleFactory;
     }

@@ -379,9 +379,9 @@ public class CarouselWorkProjectSeriesFactory extends WorkProjectSeriesFactory i
     }
 
     @Override
-    public void setAllocationCostCalculator(CycleFactoryToAllocationCostFunctionListConvertor allocationCalculator) {
-        super.setAllocationCostCalculator(allocationCalculator);
-        cycleFactories.forEach(cycleFactory -> cycleFactory.setAllocationCostCalculator(allocationCalculator));
+    public void setAllocationCostFunctionGenerator(AllocationCostFunctionGenerator allocationCostFunctionGenerator) {
+        super.setAllocationCostFunctionGenerator(allocationCostFunctionGenerator);
+        cycleFactories.forEach(cycleFactory -> cycleFactory.setAllocationCostFunctionGenerator(allocationCostFunctionGenerator));
     }
 
     @Override

@@ -19,24 +19,22 @@ public class WorkProjectSeriesCache {
 
     private LessonCyclesSnapshot currentSnapshot = null;
 
-    public boolean addEntry(@NotNull WorkProjectSeries workProjectSeries) {
+    public void addEntry(@NotNull WorkProjectSeries workProjectSeries) {
         KnowledgeDomain subject = workProjectSeries.getKnowledgeDomain();
         Set<WorkProjectSeries> workProjectSeriesSet = subject !=null ? knowledgeDomainWorkProjectSeriesMap.computeIfAbsent(subject, k-> new HashSet<>()) : null;
         boolean stateChange = workProjectSeriesSet != null && workProjectSeriesSet.add(workProjectSeries);
         if (stateChange) {
             currentSnapshot = null;
         };
-        return stateChange;
     }
 
-    public boolean removeCycleSubspanGroupFromSeries(CycleSubspanGroup cycleSubSpanGroup, WorkProjectSeries workProjectSeries) {
+    public void removeCycleSubspanGroupFromSeries(CycleSubspanGroup cycleSubSpanGroup, WorkProjectSeries workProjectSeries) {
         boolean stateChange = workProjectSeries.removeWorkTaskSeries(cycleSubSpanGroup);
         if (stateChange) {
             currentSnapshot = null;
             KnowledgeDomain knowledgeDomain = workProjectSeries.getServiceProductCycleSchema().getWorkTaskType().getKnowledgeDomain();
             exclusionCache.remove(knowledgeDomain);
         }
-        return stateChange;
     }
 
     public boolean addLessonToCycle(CycleSubspanGroup cycleSubSpanGroup, WorkProjectSeries workProjectSeries) {

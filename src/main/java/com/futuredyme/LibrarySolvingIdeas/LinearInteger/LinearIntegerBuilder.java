@@ -165,7 +165,7 @@ public class LinearIntegerBuilder {
         PhaseAndPeriodOverlapCheckCalculator phaseAndPeriodOverlapCheckCalculator = new PhaseAndPeriodOverlapCheckCalculator(timetableQuery, workProjectSeriesCache);
         workProjectSeriesFactoryList.forEach(factory -> {
             factory.setBoxToConstrainCycle(linearIntegerWorkerBuilder.getBox());
-            factory.setAllocationCostCalculator(phaseAndPeriodOverlapCheckCalculator);
+            factory.setAllocationCostFunctionGenerator(phaseAndPeriodOverlapCheckCalculator);
         });
 
         return new ArrayDeque<>(taskBatches);

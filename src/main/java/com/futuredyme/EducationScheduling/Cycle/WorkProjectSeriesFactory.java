@@ -33,17 +33,18 @@ import java.util.*;
 
 public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, Observer {
 
+    private final WorkProjectSeriesCache workProjectSeriesCache;
+
+    private final WorkProjectSeriesSchema workProjectSeriesSchema;
     protected final WorkProjectSeries workProjectSeries;
     protected final CycleTessellatable cycleTessellatable;
     protected final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> tokenManager;
-    
-    private final WorkProjectSeriesCache workProjectSeriesCache;
-    private final WorkProjectSeriesSchema workProjectSeriesSchema;
     private final IdealCycleSubspanManager idealCycleSubspanManager;
     private final FactoryMetricManager factoryMetricManager;
     private final WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> workerDomainManager;
+
     private NoOverlapDomainBox boxToConstrainCycle;
-    private CycleFactoryToAllocationCostFunctionListConvertor allocationCostCalculator;
+    private AllocationCostFunctionGenerator allocationCostFunctionGenerator;
     private List<AllocationCostFunction> allocationCostFunctionList;
     private ResourceMonitor resourceMonitor;
     private boolean costConstraints = true;
@@ -64,14 +65,14 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
         List<Integer> entryTokenSizeList = tokenManager.peekUnusedTokenQueue().stream().map(EntryToken::size).toList();
         idealCycleSubspanManager.acquireIdealCycleSubspans(entryTokenSizeList, workProjectSeries.getKnowledgeDomain());
 
-        initializeBandwithToken(workProjectSeriesSchema);
+        initializeBandwidthToken(workProjectSeriesSchema);
 
         cycleTessellatable = new CycleTessellatable(workProjectSeries);
         factoryMetricManager = new FactoryMetricManager(this.workProjectSeries);
         workerDomainManager = new WorkerDomainManager<>(this);
     }
 
-    private void initializeBandwithToken(WorkProjectSeriesSchema workProjectSeriesSchema) {
+    private void initializeBandwidthToken(WorkProjectSeriesSchema workProjectSeriesSchema) {
         setWorkTaskTypeBandwidthToken(new WorkTaskTypeBandwidthToken(
                         UUID.randomUUID(),
                         workProjectSeriesSchema.getDefaultSchemaBandwidth(),
@@ -128,8 +129,8 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
     }
 
     private void acquireCostFunctionList() {
-        if (allocationCostCalculator == null) throw new IllegalStateException("Need calculator to return cost!" + this);
-        allocationCostFunctionList = allocationCostCalculator.apply(this);
+        if (allocationCostFunctionGenerator == null) throw new IllegalStateException("Need calculator to return cost!" + this);
+        allocationCostFunctionList = allocationCostFunctionGenerator.apply(this);
         if (!costConstraints)
             allocationCostFunctionList.forEach(costFunction -> costFunction.setActive(false));
     }
@@ -302,8 +303,8 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
         this.costConstraints = constraintsActive;
     }
 
-    public void setAllocationCostCalculator(CycleFactoryToAllocationCostFunctionListConvertor allocationCalculator) {
-        this.allocationCostCalculator = allocationCalculator;
+    public void setAllocationCostFunctionGenerator(AllocationCostFunctionGenerator allocationCostFunctionGenerator) {
+        this.allocationCostFunctionGenerator = allocationCostFunctionGenerator;
     }
 
     public WorkTaskTypeBandwidthToken getCategoryBandwidthToken() {

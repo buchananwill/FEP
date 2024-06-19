@@ -160,7 +160,7 @@ public class ResourceTestQueueBuilder implements TaskQueueBuilder<WorkProjectSer
         PhaseAndPeriodOverlapCheckCalculator phaseAndPeriodOverlapCheckCalculator = new PhaseAndPeriodOverlapCheckCalculator(timetableQuery, workProjectSeriesCache);
         workProjectSeriesFactoryList.forEach(factory -> {
             factory.setBoxToConstrainCycle(resourceTestWorkerPoolManager.getBox());
-            factory.setAllocationCostCalculator(phaseAndPeriodOverlapCheckCalculator);
+            factory.setAllocationCostFunctionGenerator(phaseAndPeriodOverlapCheckCalculator);
         });
 
         return new ArrayDeque<>(taskBatches);

@@ -4,7 +4,7 @@ import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions.AllocationCostFunction;
 import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions.PhaseCostFunction;
 import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions.SelfOverlapCostFunction;
-import com.futuredyme.EducationScheduling.Cycle.CycleFactoryToAllocationCostFunctionListConvertor;
+import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctionGenerator;
 import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesCache;
 import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
 import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
@@ -36,7 +36,7 @@ import java.util.List;
 /** Requires constructing with a concrete data source to supply to the cost functions.
  * Applies the specific CycleFactory injected to the active set of CostFunctions and returns the list.
  * */
-public class PhaseAndPeriodOverlapCheckCalculator implements CycleFactoryToAllocationCostFunctionListConvertor {
+public class PhaseAndPeriodOverlapCheckCalculator implements AllocationCostFunctionGenerator {
 
     private final TimetableQuery timetableQuery;
     private final WorkProjectSeriesCache workProjectSeriesCache;

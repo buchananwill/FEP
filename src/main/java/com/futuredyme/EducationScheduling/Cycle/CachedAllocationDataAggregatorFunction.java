@@ -35,11 +35,11 @@ import java.util.List;
 /** Requires constructing with a concrete data source to supply to the cost functions.
  * Applies the specific CycleFactory injected to the active set of CostFunctions and returns the list.
  * */
-public class CachedAllocationDataAggregator implements CycleFactoryToAllocationCostFunctionListConvertor {
+public class CachedAllocationDataAggregatorFunction implements AllocationCostFunctionGenerator {
 
     private final AllocationData allocationData;
 
-    public CachedAllocationDataAggregator(AllocationData registriesWithAllocationData) {
+    public CachedAllocationDataAggregatorFunction(AllocationData registriesWithAllocationData) {
         this.allocationData = registriesWithAllocationData;
     }
 
