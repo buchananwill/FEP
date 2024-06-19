@@ -6,7 +6,7 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class TaskRequest<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
-    private final TaskSource<T, W> taskSource;
+    private final T taskSource;
 
     private static final AtomicInteger taskOfferingCounter = new AtomicInteger();
 
@@ -16,13 +16,13 @@ public class TaskRequest<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W
 
     private final Map<WorkerGrouping<T,W>, TaskCost> mapWorkerGroupingTaskCost = new HashMap<>();
 
-    public TaskRequest(TaskSource<T,W> taskSource, EntryToken<T,W> token) {
+    public TaskRequest(T taskSource, EntryToken<T,W> token) {
         this.taskSource = taskSource;
         this.entryToken = token;
         id = taskOfferingCounter.incrementAndGet();
     }
 
-    public TaskSource<T,W> getTaskSource() {
+    public T getTaskSource() {
         return taskSource;
     }
 

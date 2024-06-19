@@ -31,6 +31,20 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
+
+/**
+ * Intermediary for creating a WorkProjectSeries.
+ * Delegates many operations to internal components. (See ...Manager fields)
+ * Principal responsibilities:
+ * <ol>
+ *     <li>Calculating per-CycleSubspan costs for the managed WorkProjectSeries in each auction round.</li>
+ *     <li>Safely adding and removing task assignments to the WorkProjectSeries as the queue moves forwards and backwards</li>
+ *     <li>Logging metrics for how many finite/infinite cost assessment were made during the build queue process.</li>
+ * </ol>
+ *
+ * Currently, the WorkProjectSeriesFactory is agnostic about who does the task, or where the task is done.
+ * To incorporate those considerations, either the offerFee signature would have to change, or the CycleWorkerGrouping would need to query that data from elsewhere.
+ * */
 public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, Observer {
 
     private final WorkProjectSeriesCache workProjectSeriesCache;
