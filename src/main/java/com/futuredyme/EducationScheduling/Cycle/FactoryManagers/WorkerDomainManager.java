@@ -4,8 +4,10 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.DomainConstrained
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
+import com.futuredyme.EducationScheduling.Cycle.CycleWorker;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
+import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -64,5 +66,14 @@ public class WorkerDomainManager<T extends DomainConstrainedTaskSource<T, W>, W 
         }
     }
 
+/**
+ * Not sure if this method currently works after mangling it and moving it around...
+ * */
+    public boolean lessonTimeIsDomainFeasible(W workerGrouping) {
+        if (!taskSource.isDomainConstraint()) return true;
+//        return cycleSubSpanGroup.streamPeriods().allMatch(tP ->
+//                unusedWorkerDomains.stream().anyMatch(domain -> domain.workersInThisDomain().stream().map().contains(new CycleWorker(tP)))
+        return unusedWorkerDomains.stream().anyMatch(domain -> domain.getAllSubDomains().stream().anyMatch(wg -> wg.boxedWorkerGroupingIsEqual(workerGrouping)));
 
+    }
 }

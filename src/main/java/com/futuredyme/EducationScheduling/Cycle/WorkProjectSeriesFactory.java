@@ -317,7 +317,7 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
     public double offerFee(CycleSubspanGroup cycleSubSpanGroup) {
         if (allocationCostCalculator == null) throw new IllegalStateException("Need calculator to return cost!" + this);
         if (allocationCostFunctionList == null) acquireCostFunctionList();
-        if (!lessonTimeIsDomainFeasible(cycleSubSpanGroup)) return Double.POSITIVE_INFINITY;
+        if (!workerDomainManager.lessonTimeIsDomainFeasible(new CycleWorkerGrouping(cycleSubSpanGroup))) return Double.POSITIVE_INFINITY;
         double fee = 0;
         for (AllocationCostFunction function : allocationCostFunctionList) {
             if (function.isActive())
@@ -331,15 +331,6 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
         return fee;
     }
 
-@SchedulingLogic.SchedulingConstraint("Domain usage - ignored when managed by a CarouselFactory")
-    private boolean lessonTimeIsDomainFeasible(CycleSubspanGroup candidateTime) {
-        return true;
-//        if (!domainConstraint) return true;
-//        return candidateTime.streamPeriods().allMatch(tP ->
-//                unusedWorkerDomains.stream().anyMatch(domain -> domain.workersInThisDomain().stream().map().contains(new CycleWorker(tP)))
-//    return unusedWorkerDomains.stream().anyMatch(domain -> domain.getAllSubDomains().stream().anyMatch(wg -> wg.boxedWorkerGroupingIsEqual(new CycleWorkerGrouping(candidateTime))));
-//        );
-    }
 
     public String getSubjectName() {
         return getWorkProjectSeriesSchema().getWorkTaskType().getKnowledgeDomain().getName();
@@ -362,7 +353,7 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
     }
 
     public Set<WorkProjectSeriesNodeLink> establishQueueTreeNodeLink(CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode) {
-        return new HashSet<>(Collections.singleton(new WorkProjectSeriesNodeLink(this.workProjectSeries, cycleSubspanGroup, queueTreeNode)));
+        return factoryMetricManager.establishQueueTreeNodeLink(cycleSubspanGroup, queueTreeNode);
     }
 
     public WorkTaskType getWorkTaskType(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {

@@ -1,7 +1,9 @@
 package com.futuredyme.EducationScheduling.Cycle.FactoryManagers;
 
 import com.futuredyme.Entities.Metrics.BuildMetric;
+import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric;
+import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 
@@ -40,6 +42,11 @@ public class FactoryMetricManager {
             subspanGroupWorkProjectSeriesMetricMap.computeIfAbsent(cycleSubspanGroup, k -> new WorkProjectSeriesMetric(workProjectSeries, cycleSubspanGroup, finiteCount, infinityCount, buildMetric));
         });
     }
+
+    public Set<WorkProjectSeriesNodeLink> establishQueueTreeNodeLink(CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode) {
+        return new HashSet<>(Collections.singleton(new WorkProjectSeriesNodeLink(this.workProjectSeries, cycleSubspanGroup, queueTreeNode)));
+    }
+
 
 
     public void incrementInfinityCount(CycleSubspanGroup cycleSubSpanGroup) {
