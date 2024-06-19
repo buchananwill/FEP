@@ -36,7 +36,8 @@ public class ResourceMetricController {
                 }
         );
     }
-
+/*
+ // Not enough memory to run the entire school! Too many irrelevant data points to map.
     @GetMapping("/mixedInteger")
     public ResponseEntity<String> getMixedIntegerAnalysis(@RequestParam Long cycleId) {
         return AbstractCrudController.processResponseWithErrorHandling(
@@ -51,4 +52,5 @@ public class ResourceMetricController {
                 }
         );
     }
+ */
 }
