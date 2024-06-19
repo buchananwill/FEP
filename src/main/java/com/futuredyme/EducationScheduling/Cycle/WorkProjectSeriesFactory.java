@@ -16,7 +16,6 @@ import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
-import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
@@ -32,7 +31,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.stream.Collectors;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 public class WorkProjectSeriesFactory implements TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, Observer {
@@ -48,10 +47,9 @@ public class WorkProjectSeriesFactory implements TaskSource<WorkProjectSeriesFac
     private final WorkProjectSeriesCache workProjectSeriesCache;
     private final WorkProjectSeriesSchema workProjectSeriesSchema;
     private final Deque<CycleSubspan> idealPeriods = new ArrayDeque<>();
-    private final Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> unusedWorkerDomains = new HashSet<>();
-    private final Map<WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping>, Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>>> usedDomainMap = new HashMap<>();
     private final Deque<CycleSubspan> assignedIdealPeriods = new ArrayDeque<>();
     private final FactoryMetricManager factoryMetricManager;
+    private final WorkerDomainManager workerDomainManager;
 
     private NoOverlapDomainBox boxToConstrainCycle;
     private CycleFactoryToAllocationCostFunctionListConvertor allocationCostCalculator;
@@ -70,24 +68,25 @@ public class WorkProjectSeriesFactory implements TaskSource<WorkProjectSeriesFac
 
 
         // Initialise seed and rotate to dis-align cycles in the same subject.
-        setRequiredLessons();
+        convertDeliveryAllocationsToEntryTokens();
 
 
         cycleTessellatable = new CycleTessellatable(workProjectSeries);
         factoryMetricManager = new FactoryMetricManager(this.workProjectSeries);
+        workerDomainManager = new WorkerDomainManager(this);
     }
 
-    private void setRequiredLessons() {
+    private void convertDeliveryAllocationsToEntryTokens() {
         List<DeliveryAllocation> deliveryAllocations = workProjectSeriesSchema.getDeliveryAllocations();
-        List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> lessonsTokens = deliveryAllocations.stream().map(deliveryAllocation -> {
-            List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> list = Stream.generate(() -> new EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>(deliveryAllocation.getSize())).limit(deliveryAllocation.getCount()).toList();
-            list.forEach(token -> tokenToDeliveryAllocationMap.put(token, deliveryAllocation));
-            return list;
-        }).flatMap(List::stream).toList();
-        tokenManager.addAll(lessonsTokens);
+        List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> entryTokens = deliveryAllocations
+                .stream()
+                .map(this::convertDeliveryAllocationToEntryTokens)
+                .flatMap(List::stream)
+                .toList();
+        tokenManager.addAll(entryTokens);
 
         if (tokenManager.hasNoUnusedTokens()) {
-            throw new IllegalArgumentException("Required lessons must be at least 1");
+            throw new IllegalArgumentException("Attempting to build a Work Project Series but no entry tokens were created from the delivery allocations");
         }
         setIdealPeriods(tokenManager.getUnusedTokens().stream().map(EntryToken::size).toList());
         int totalAuctionTokenValue = tokenManager.getUnusedTokensValue();
@@ -101,6 +100,18 @@ public class WorkProjectSeriesFactory implements TaskSource<WorkProjectSeriesFac
                 workProjectSeriesSchema.getWorkTaskType()
                 )
         );
+    }
+
+    private @NotNull List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> convertDeliveryAllocationToEntryTokens(DeliveryAllocation deliveryAllocation) {
+        List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> list = Stream.generate(getEntryTokenSupplier(deliveryAllocation))
+                .limit(deliveryAllocation.getCount())
+                .toList();
+        list.forEach(token -> tokenToDeliveryAllocationMap.put(token, deliveryAllocation));
+        return list;
+    }
+
+    private static @NotNull Supplier<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> getEntryTokenSupplier(DeliveryAllocation deliveryAllocation) {
+        return () -> new EntryToken<>(deliveryAllocation.getSize());
     }
 
     private void setIdealPeriods(List<Integer> lessonAllocationTokens) {
@@ -131,16 +142,13 @@ public class WorkProjectSeriesFactory implements TaskSource<WorkProjectSeriesFac
         return idealPeriods.peek();
     }
 
+    @SchedulingLogic.SchedulingConstraint("Hard: LessonCycles must allocate within their constraining box.")
     @Override
     public void update() {
         if ((tokenManager.hasNoUnusedTokens() && tokenManager.hasNoPendingTokens())) {
             return;
         } if (getBoxConstrainingCycle() != null) {
-        @SchedulingLogic.SchedulingConstraint("Hard: LessonCycles must allocate within their constraining box.")
-        Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> domainsWithAvailability = getBoxConstrainingCycle().getDomainsWithAvailability();
-        unusedWorkerDomains.clear();
-        unusedWorkerDomains.addAll(domainsWithAvailability);
-        unusedWorkerDomains.removeAll(usedDomainMap.values().stream().flatMap(Set::stream).collect(Collectors.toSet()));
+        this.workerDomainManager.update();
         }
         acquireCostFunctionList();
     }
@@ -183,25 +191,13 @@ public class WorkProjectSeriesFactory implements TaskSource<WorkProjectSeriesFac
         if (!registryCheck) {
             throw new IllegalArgumentException(String.format("Attempted to add overlapping period, %s,  to WorkProjectSeries: %s", workerGrouping, workProjectSeries));
         }
-        removeDomainAvailability(workerGrouping);
-
+        workerDomainManager.removeDomainAvailability(workerGrouping);
         // TODO SORT OUT FIXED CYCLE CREATION TO AVOID BACK DOOR BUGS.
         tokenManager.setTokenCompleted(entryToken);
 
         decrementIdealPeriods();
     }
 
-    @SchedulingLogic.SchedulingConstraint("One lesson per domain.")
-    private void removeDomainAvailability(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> acquiredWorkerGrouping) {
-        if (boxToConstrainCycle == null) {
-            return;
-        }
-        if (domainConstraint) {
-            Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> domainsUsed = boxToConstrainCycle.getDomains(acquiredWorkerGrouping);
-            unusedWorkerDomains.removeAll(domainsUsed);
-            usedDomainMap.put(acquiredWorkerGrouping, domainsUsed);
-        }
-    }
 
     private void decrementIdealPeriods() {
         if (idealPeriods.isEmpty())
@@ -219,20 +215,10 @@ public class WorkProjectSeriesFactory implements TaskSource<WorkProjectSeriesFac
         if (boxToConstrainCycle != null) {
             boxToConstrainCycle.assignWorkerGrouping(workerGrouping, null);
         }
-        restoreDomainAvailability(workerGrouping);
+        workerDomainManager.restoreDomainAvailability(workerGrouping);
         incrementIdealPeriod();
     }
 
-    private void restoreDomainAvailability(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> recalledCycleSubspanGroup) {
-        if (boxToConstrainCycle == null) {
-            return;
-        }
-        if (domainConstraint) {
-            Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> removedDomains = usedDomainMap.remove(recalledCycleSubspanGroup);
-            if (removedDomains==null) return;
-            unusedWorkerDomains.addAll(removedDomains);
-        }
-    }
 
     private void incrementIdealPeriod() {
         if (assignedIdealPeriods.isEmpty())
@@ -275,7 +261,7 @@ public class WorkProjectSeriesFactory implements TaskSource<WorkProjectSeriesFac
 
     @Override
     public Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> getUnusedDomains() {
-        return Collections.unmodifiableSet(unusedWorkerDomains);
+        return workerDomainManager.getUnusedDomains();
     }
 
     @Override
@@ -326,7 +312,7 @@ public class WorkProjectSeriesFactory implements TaskSource<WorkProjectSeriesFac
         if (resourceMonitor != null) this.resourceMonitor.removeObserver(this);
         if (boxToConstrainCycle != null) {
             setResourceMonitor(boxToConstrainCycle);
-            acquireDomains(boxToConstrainCycle);
+            workerDomainManager.acquireDomains();
         } else {
             this.domainConstraint = false;
         }
@@ -337,11 +323,6 @@ public class WorkProjectSeriesFactory implements TaskSource<WorkProjectSeriesFac
         observe(resourceMonitor);
     }
 
-    private void acquireDomains(TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> boxToConstrainCycle) {
-        Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> workerDomains = boxToConstrainCycle.getDomainsWithAvailability();
-        this.unusedWorkerDomains.addAll(workerDomains);
-
-    }
 
     private void observe(ResourceMonitor resourceMonitor) {
         resourceMonitor.addObserver(this);
