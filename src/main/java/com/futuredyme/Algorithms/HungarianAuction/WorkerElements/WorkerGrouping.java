@@ -6,6 +6,10 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
 
 import java.util.Set;
 
+/**
+ * Would this interface be more useful if it explicitly incorporated other aspects of assignment, e.g. AssetRole, ProviderRole?
+ * Or is it best to keep it lean?
+ * */
 public interface WorkerGrouping<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
     Set<Worker<T, W>> getWorkers();
     int getSize();

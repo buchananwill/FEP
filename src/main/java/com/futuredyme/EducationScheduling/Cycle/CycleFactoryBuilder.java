@@ -60,10 +60,10 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
         return workProjectSeriesFactoryList;
     }
 
-    // TODO SWITCHING OFF COST CONSTRAINTS TEMPORARILY
     private void setConstraintsActive(WorkProjectSeriesFactory workProjectSeriesFactory) {
-        if (specificConstraintSettings.containsKey(workProjectSeriesFactory.getSubjectName().toLowerCase())) {
-            Boolean specificConstraintSetting = specificConstraintSettings.get(workProjectSeriesFactory.getSubjectName().toLowerCase());
+        String lowerCase = workProjectSeriesFactory.getWorkProjectSeriesSchema().getWorkTaskType().getKnowledgeDomain().getName().toLowerCase();
+        if (specificConstraintSettings.containsKey(lowerCase)) {
+            Boolean specificConstraintSetting = specificConstraintSettings.get(lowerCase);
             workProjectSeriesFactory.setCostConstraintsActive(specificConstraintSetting);
             workProjectSeriesFactory.setDomainConstraintActive(specificConstraintSetting);
         } else {

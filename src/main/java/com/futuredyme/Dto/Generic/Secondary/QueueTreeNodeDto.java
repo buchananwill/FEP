@@ -70,7 +70,7 @@ public record QueueTreeNodeDto(
                 new StringIntegerTuple(
                         knowledgeDomainListEntry.getKey().getName(),
                         knowledgeDomainListEntry.getValue().stream().map(WorkProjectSeriesNodeLink::getWorkProjectSeries)
-                                .map(WorkProjectSeries::getKnowledgeDomainBandwidthToken)
+                                .map(WorkProjectSeries::getWorkTaskTypeBandwidthToken)
                                 .distinct()
                                 .mapToInt(WorkTaskTypeBandwidthToken::getValue)
                                 .map(integer -> integer * taskSize).sum()

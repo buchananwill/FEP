@@ -102,7 +102,7 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
         for (WorkProjectSeries lessonCycle : workProjectSeriesSet) {
 
                 if (lessonCycle.getCycleSubspansCache().contains(cycleSubSpan)) {
-                    tokenSet.add(lessonCycle.getKnowledgeDomainBandwidthToken());
+                    tokenSet.add(lessonCycle.getWorkTaskTypeBandwidthToken());
                 }
         }
         return tokenSet.stream().mapToInt(WorkTaskTypeBandwidthToken::getValue).sum();

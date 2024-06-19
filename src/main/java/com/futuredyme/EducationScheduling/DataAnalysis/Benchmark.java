@@ -62,11 +62,11 @@ public class Benchmark {
 
             List<WorkProjectSeries> cyclesList = new ArrayList<>(nextSubjectSet);
             List<WorkProjectSeries> workProjectSeriesSet = nextSubjectSet.stream()
-                    .filter(lessonCycle -> lessonCycle.getKnowledgeDomainBandwidthToken().getValue() > 0)
+                    .filter(lessonCycle -> lessonCycle.getWorkTaskTypeBandwidthToken().getValue() > 0)
                     .toList();
             for (WorkProjectSeries workProjectSeries : workProjectSeriesSet
             ) {
-                WorkTaskTypeBandwidthToken workTaskTypeBandwidthToken = workProjectSeries.getKnowledgeDomainBandwidthToken();
+                WorkTaskTypeBandwidthToken workTaskTypeBandwidthToken = workProjectSeries.getWorkTaskTypeBandwidthToken();
                 if (!tokenSet.contains(workTaskTypeBandwidthToken)) {
                 float requiredTeachersNumber = workTaskTypeBandwidthToken.getValue();
                 for (int teacher = 1; teacher < requiredTeachersNumber; teacher++) {

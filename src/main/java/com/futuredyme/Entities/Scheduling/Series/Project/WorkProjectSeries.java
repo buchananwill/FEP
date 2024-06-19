@@ -21,7 +21,6 @@ import org.jetbrains.annotations.NotNull;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 
@@ -170,7 +169,7 @@ public class WorkProjectSeries {
                 .map(copyWorkTaskSeries(workProjectSeriesCopy))
                 .forEach(workProjectSeriesCopy.getWorkTaskSeries()::add);
         workProjectSeriesCopy.cycleSubspanCache = null;
-        workProjectSeriesCopy.setKnowledgeDomainBandwidthToken(this.getKnowledgeDomainBandwidthToken());
+        workProjectSeriesCopy.setKnowledgeDomainBandwidthToken(this.getWorkTaskTypeBandwidthToken());
         workProjectSeriesCopy.setCompletedStatus(this.completedStatus);
         return workProjectSeriesCopy;
     }
@@ -180,7 +179,7 @@ public class WorkProjectSeries {
         return workTaskSeries -> new WorkTaskSeries(workTaskSeries.getCycleSubSpanGroup(), workProjectSeriesCopy.getProviderPartyRoleProxy(), workProjectSeriesCopy);
     }
 
-    public WorkTaskTypeBandwidthToken getKnowledgeDomainBandwidthToken() {
+    public WorkTaskTypeBandwidthToken getWorkTaskTypeBandwidthToken() {
         return this.workTaskTypeBandwidthToken;
     }
 
@@ -197,7 +196,7 @@ public class WorkProjectSeries {
         return workProjectSeriesEnrollments;
     }
 
-    public void setCourse(WorkProjectSeriesSchema workProjectSeriesSchema) {
+    public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
     }
 
@@ -216,12 +215,12 @@ public class WorkProjectSeries {
     }
 
     public List<CycleSubspan> getCycleSubspansCache() {
-//        if (this.cycleSubspanCache == null) {
+        if (this.cycleSubspanCache == null) {
             this.cycleSubspanCache = workTaskSeries.stream()
                     .map(WorkTaskSeries::getCycleSubspans)
                     .flatMap(Collection::stream)
                     .toList();
-//        }
+        }
         return cycleSubspanCache;
     }
 
@@ -273,10 +272,6 @@ public class WorkProjectSeries {
     public String toString() {
 
         return "LessonCycle{" + workProjectSeriesSchema + getId();
-    }
-
-    public boolean hasEnrolledUser(UserRole person) {
-        return workProjectSeriesEnrollments.stream().anyMatch(serviceProductSeriesEnrollment -> serviceProductSeriesEnrollment.getUserRole().equals(person));
     }
 
     public void addServiceUser(UserRole userRole) {

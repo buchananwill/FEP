@@ -194,9 +194,7 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
             throw new IllegalArgumentException(String.format("Attempted to add overlapping period, %s,  to WorkProjectSeries: %s", workerGrouping, workProjectSeries));
         }
         workerDomainManager.removeDomainAvailability(workerGrouping);
-        // TODO SORT OUT FIXED CYCLE CREATION TO AVOID BACK DOOR BUGS.
         tokenManager.setTokenCompleted(entryToken);
-
         idealCycleSubspanManager.decrementIdealPeriods();
     }
 
@@ -227,13 +225,13 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
     @Override
     public int getTotalTaskBandwidth() {
         if (boxToConstrainCycle == null) return 1;
-        return workProjectSeries.getKnowledgeDomainBandwidthToken().getValue();
+        return workProjectSeries.getWorkTaskTypeBandwidthToken().getValue();
     }
 
     @Override
     public int getMaxTaskBandwidth() {
         if (boxToConstrainCycle == null) return 1;
-        return workProjectSeries.getKnowledgeDomainBandwidthToken().getValue();
+        return workProjectSeries.getWorkTaskTypeBandwidthToken().getValue();
     }
 
     @Override
@@ -306,13 +304,9 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
 
     public void setResourceMonitor(ResourceMonitor resourceMonitor) {
         this.resourceMonitor = resourceMonitor;
-        observe(resourceMonitor);
-    }
-
-
-    private void observe(ResourceMonitor resourceMonitor) {
         resourceMonitor.addObserver(this);
     }
+
 
     @SchedulingLogic.SchedulingConstraint("Calculates desirability based on injected functions.")
     public double offerFee(CycleSubspanGroup cycleSubSpanGroup) {
@@ -333,10 +327,6 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
     }
 
 
-    public String getSubjectName() {
-        return getWorkProjectSeriesSchema().getWorkTaskType().getKnowledgeDomain().getName();
-    }
-
     public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
         return workProjectSeriesSchema;
     }
@@ -350,7 +340,7 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
     }
 
     public WorkTaskTypeBandwidthToken getCategoryBandwidthToken() {
-        return this.workProjectSeries.getKnowledgeDomainBandwidthToken();
+        return this.workProjectSeries.getWorkTaskTypeBandwidthToken();
     }
 
     public Set<WorkProjectSeriesNodeLink> establishQueueTreeNodeLink(CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode) {
