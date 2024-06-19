@@ -1,11 +1,8 @@
 package com.futuredyme.EducationScheduling.Cycle;
 
-import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
-import com.futuredyme.EducationScheduling.Functions.Filters;
 
-import com.futuredyme.Entities.Party.Person.Person;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import org.jetbrains.annotations.NotNull;
@@ -22,12 +19,7 @@ public class WorkProjectSeriesCache {
 
     private LessonCyclesSnapshot currentSnapshot = null;
 
-    public synchronized void enrollPersonInCycle(UserRole serviceUser, WorkProjectSeries workProjectSeries) {
-        workProjectSeries.addServiceUser(serviceUser);
-
-    }
-
-    public synchronized boolean addEntry(@NotNull WorkProjectSeries workProjectSeries) {
+    public boolean addEntry(@NotNull WorkProjectSeries workProjectSeries) {
         KnowledgeDomain subject = workProjectSeries.getKnowledgeDomain();
         Set<WorkProjectSeries> workProjectSeriesSet = subject !=null ? knowledgeDomainWorkProjectSeriesMap.computeIfAbsent(subject, k-> new HashSet<>()) : null;
         boolean stateChange = workProjectSeriesSet != null && workProjectSeriesSet.add(workProjectSeries);
@@ -37,7 +29,7 @@ public class WorkProjectSeriesCache {
         return stateChange;
     }
 
-    public synchronized boolean removeLessonFromCycle(CycleSubspanGroup cycleSubSpanGroup, WorkProjectSeries workProjectSeries) {
+    public boolean removeLessonFromCycle(CycleSubspanGroup cycleSubSpanGroup, WorkProjectSeries workProjectSeries) {
         boolean stateChange = workProjectSeries.removeWorkTaskSeries(cycleSubSpanGroup);
         if (stateChange) {
             currentSnapshot = null;
@@ -47,7 +39,7 @@ public class WorkProjectSeriesCache {
         return stateChange;
     }
 
-    public synchronized boolean addLessonToCycle(CycleSubspanGroup cycleSubSpanGroup, WorkProjectSeries workProjectSeries) {
+    public boolean addLessonToCycle(CycleSubspanGroup cycleSubSpanGroup, WorkProjectSeries workProjectSeries) {
         boolean stateChange = workProjectSeries.addTaskSeries(cycleSubSpanGroup);
         if (stateChange) {
             currentSnapshot = null;
@@ -55,16 +47,6 @@ public class WorkProjectSeriesCache {
             exclusionCache.remove(knowledgeDomain);
         }
         return stateChange;
-    }
-
-    public Set<CycleSubspan> getPeriodsForPerson(Person person) {
-        return getCyclesForPerson(person).stream()
-                .flatMap(WorkProjectSeries::stream)
-                .collect(Collectors.toSet());
-    }
-
-    public List<WorkProjectSeries> getCyclesForPerson(Person person) {
-        return stream().filter(cycle -> Filters.cycleContainsPerson(cycle, person)).toList();
     }
 
     public Stream<WorkProjectSeries> stream(){
