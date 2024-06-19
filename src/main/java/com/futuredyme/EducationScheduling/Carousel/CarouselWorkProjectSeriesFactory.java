@@ -76,7 +76,7 @@ public class CarouselWorkProjectSeriesFactory extends WorkProjectSeriesFactory i
                     knowledgeDomain,
                     k-> carousel.getBandwidthPerKnowledgeDomain(knowledgeDomain)
             );
-            workProjectSeriesFactory.setProviderBandwidth(bandwidthPerServiceProductCategory);
+            workProjectSeriesFactory.setWorkTaskTypeBandwidthToken(bandwidthPerServiceProductCategory);
         }
     }
 

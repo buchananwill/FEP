@@ -20,7 +20,7 @@ public class WorkerDomainManager<T extends DomainConstrainedTaskSource<T, W>, W 
     }
 
     public void update() {
-        if (taskSource.isDomainConstraint()) {
+        if (taskSource.isDomainConstrained()) {
             Set<WorkerDomain<T, W>> domainsWithAvailability = taskSource.getDomainsWithAvailability();
             unusedWorkerDomains.clear();
             unusedWorkerDomains.addAll(domainsWithAvailability);
@@ -29,9 +29,9 @@ public class WorkerDomainManager<T extends DomainConstrainedTaskSource<T, W>, W 
 
     }
 
-    @SchedulingLogic.SchedulingConstraint("One lesson per domain.")
+    @SchedulingLogic.SchedulingConstraint("One task per domain.")
     public void removeDomainAvailability(@NotNull WorkerGrouping<T, W> acquiredWorkerGrouping) {
-        if (taskSource.isDomainConstraint()) {
+        if (taskSource.isDomainConstrained()) {
             Set<WorkerDomain<T, W>> domainsUsed = taskSource.getDomains(acquiredWorkerGrouping);
             unusedWorkerDomains.removeAll(domainsUsed);
             usedDomainMap.put(acquiredWorkerGrouping, domainsUsed);
@@ -43,7 +43,7 @@ public class WorkerDomainManager<T extends DomainConstrainedTaskSource<T, W>, W 
     }
 
     public void restoreDomainAvailability(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> recalledCycleSubspanGroup) {
-        if (!taskSource.isDomainConstraint()) {
+        if (!taskSource.isDomainConstrained()) {
             return;
         }
 
@@ -54,7 +54,7 @@ public class WorkerDomainManager<T extends DomainConstrainedTaskSource<T, W>, W 
     }
 
     public void acquireDomains() {
-        if (taskSource.isDomainConstraint()) {
+        if (taskSource.isDomainConstrained()) {
             Set<WorkerDomain<T, W>> workerDomains = taskSource.getDomainsWithAvailability();
         this.unusedWorkerDomains.addAll(workerDomains);
 
@@ -65,7 +65,7 @@ public class WorkerDomainManager<T extends DomainConstrainedTaskSource<T, W>, W 
  * Not sure if this method currently works after mangling it and moving it around...
  * */
     public boolean lessonTimeIsDomainFeasible(W workerGrouping) {
-        if (!taskSource.isDomainConstraint()) return true;
+        if (!taskSource.isDomainConstrained()) return true;
 //        return cycleSubSpanGroup.streamPeriods().allMatch(tP ->
 //                unusedWorkerDomains.stream().anyMatch(domain -> domain.workersInThisDomain().stream().map().contains(new CycleWorker(tP)))
         return unusedWorkerDomains.stream().anyMatch(domain -> domain.getAllSubDomains().stream().anyMatch(wg -> wg.boxedWorkerGroupingIsEqual(workerGrouping)));

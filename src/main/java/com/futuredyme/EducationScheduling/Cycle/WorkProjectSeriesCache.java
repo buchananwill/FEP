@@ -29,7 +29,7 @@ public class WorkProjectSeriesCache {
         return stateChange;
     }
 
-    public boolean removeLessonFromCycle(CycleSubspanGroup cycleSubSpanGroup, WorkProjectSeries workProjectSeries) {
+    public boolean removeCycleSubspanGroupFromSeries(CycleSubspanGroup cycleSubSpanGroup, WorkProjectSeries workProjectSeries) {
         boolean stateChange = workProjectSeries.removeWorkTaskSeries(cycleSubSpanGroup);
         if (stateChange) {
             currentSnapshot = null;

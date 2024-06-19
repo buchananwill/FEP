@@ -1,11 +1,8 @@
 package com.futuredyme.WorkshopScheduling;
 
-import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
-import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
-import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.*;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
-import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryTokenManager;
 import com.futuredyme.Entities.Calendar.Event;
 import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
@@ -35,7 +32,7 @@ public class WorkshopProjectBuilder implements TaskSource<WorkshopProjectBuilder
 
     Map<WorkerGrouping<WorkshopProjectBuilder, WorkshopTime>, WorkTask> workerGroupingServiceProductMap = new HashMap<>();
 
-    private final EntryTokenManager<WorkshopProjectBuilder, WorkshopTime> tokenManager = new EntryTokenManager<>(this);
+    private final GenericEntryTokenManager<WorkshopProjectBuilder, WorkshopTime> tokenManager = new GenericEntryTokenManager<>(this);
 
     public WorkshopProjectBuilder(WorkshopWorkerPoolManager workshopWorkerPoolManager, WorkTask workTask) {
         this.workshopWorkerPoolManager = workshopWorkerPoolManager;
@@ -54,7 +51,7 @@ public class WorkshopProjectBuilder implements TaskSource<WorkshopProjectBuilder
 
     @Override
     public TaskRequest<WorkshopProjectBuilder, WorkshopTime> getLargestUnallocatedTask() {
-        return tokenManager.getLargestUnallocatedTask();
+        return tokenManager.getNextUnallocatedTask();
     }
 
     @Override
@@ -99,7 +96,7 @@ public class WorkshopProjectBuilder implements TaskSource<WorkshopProjectBuilder
 
     @Override
     public boolean hasTokensOfSize(int tokenSize) {
-        return tokenManager.hasTokensOfSize(tokenSize);
+        return tokenManager.peekUnusedTokenQueue().stream().anyMatch(token -> token.size() == tokenSize);
     }
 
     @Override
@@ -114,12 +111,13 @@ public class WorkshopProjectBuilder implements TaskSource<WorkshopProjectBuilder
 
     @Override
     public int getMaxUnallocatedTokenSize() {
-        return tokenManager.getMaxUnallocatedTokenSize();
+        List<EntryToken<WorkshopProjectBuilder, WorkshopTime>> entryTokenList = tokenManager.peekUnusedTokenQueue();
+        return entryTokenList.isEmpty() ? 0 : entryTokenList.get(0).size();
     }
 
     @Override
     public int countTokensOfSize(int tokenSize) {
-        return tokenManager.countTokensOfSize(tokenSize);
+        return (int) tokenManager.peekUnusedTokenQueue().stream().filter(cycleFactoryEntryToken -> cycleFactoryEntryToken.size() == tokenSize).count();
     }
 
     @Override

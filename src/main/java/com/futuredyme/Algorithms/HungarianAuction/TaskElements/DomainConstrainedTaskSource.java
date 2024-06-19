@@ -11,6 +11,6 @@ public interface DomainConstrainedTaskSource<T extends TaskSource<T,W>, W extend
 
     Set<WorkerDomain<T, W>> getDomains(WorkerGrouping<T,W> workerGrouping);
 
-    boolean isDomainConstraint();
+    boolean isDomainConstrained();
 
 }

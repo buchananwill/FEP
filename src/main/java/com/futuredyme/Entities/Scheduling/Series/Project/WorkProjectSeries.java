@@ -169,7 +169,7 @@ public class WorkProjectSeries {
                 .map(copyWorkTaskSeries(workProjectSeriesCopy))
                 .forEach(workProjectSeriesCopy.getWorkTaskSeries()::add);
         workProjectSeriesCopy.cycleSubspanCache = null;
-        workProjectSeriesCopy.setKnowledgeDomainBandwidthToken(this.getWorkTaskTypeBandwidthToken());
+        workProjectSeriesCopy.setWorkTaskTypeBandwidthToken(this.getWorkTaskTypeBandwidthToken());
         workProjectSeriesCopy.setCompletedStatus(this.completedStatus);
         return workProjectSeriesCopy;
     }
@@ -187,7 +187,7 @@ public class WorkProjectSeries {
         return providerRoleProxy;
     }
 
-    public void setKnowledgeDomainBandwidthToken(WorkTaskTypeBandwidthToken workTaskTypeBandwidthToken) {
+    public void setWorkTaskTypeBandwidthToken(WorkTaskTypeBandwidthToken workTaskTypeBandwidthToken) {
         this.workTaskTypeBandwidthToken = workTaskTypeBandwidthToken;
     }
 
