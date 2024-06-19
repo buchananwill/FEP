@@ -103,7 +103,9 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
 
     @Override
     public boolean assignWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> occupier) {
+
         Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> units = workerGrouping.getWorkers();
+        if (!getUnAssignedWorkersFullHierarchy().containsAll(units)) throw new IllegalArgumentException("Worker not available for assignment");;
         boolean modification = false;
         if (occupier == null) {
             for (Worker<WorkProjectSeriesFactory, CycleWorkerGrouping> unit : units) {

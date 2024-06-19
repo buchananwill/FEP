@@ -4,10 +4,8 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.DomainConstrained
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
-import com.futuredyme.EducationScheduling.Cycle.CycleWorker;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
-import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -25,11 +23,10 @@ public class WorkerDomainManager<T extends DomainConstrainedTaskSource<T, W>, W 
 
     public void update() {
         if (taskSource.isDomainConstraint()) {
-
             Set<WorkerDomain<T, W>> domainsWithAvailability = taskSource.getDomainsWithAvailability();
-        unusedWorkerDomains.clear();
-        unusedWorkerDomains.addAll(domainsWithAvailability);
-        unusedWorkerDomains.removeAll(usedDomainMap.values().stream().flatMap(Set::stream).collect(Collectors.toSet()));
+            unusedWorkerDomains.clear();
+            unusedWorkerDomains.addAll(domainsWithAvailability);
+            unusedWorkerDomains.removeAll(usedDomainMap.values().stream().flatMap(Set::stream).collect(Collectors.toSet()));
         }
 
     }

@@ -26,15 +26,12 @@ import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthTo
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
@@ -153,9 +150,8 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
     public void update() {
         if ((tokenManager.hasNoUnusedTokens() && tokenManager.hasNoPendingTokens())) {
             return;
-        } if (getBoxConstrainingCycle() != null) {
-        this.workerDomainManager.update();
         }
+        this.workerDomainManager.update();
         acquireCostFunctionList();
     }
 
@@ -183,14 +179,8 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
     @Override
     public void receiveWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping> entryToken = taskRequest.getEntryToken();
-        Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> availableWorkers;
         if (boxToConstrainCycle != null) {
-            availableWorkers = boxToConstrainCycle.getUnAssignedWorkersFullHierarchy();
-            if (availableWorkers.containsAll(workerGrouping.getWorkers())) {
-                boxToConstrainCycle.assignWorkerGrouping(workerGrouping, this.cycleTessellatable);
-            } else {
-                throw new IllegalArgumentException("Worker not available for assignment");
-            }
+            boxToConstrainCycle.assignWorkerGrouping(workerGrouping, this.cycleTessellatable);
         }
         CycleSubspanGroup cycleSubSpanGroup = workerGrouping.unboxWorkerGrouping(taskRequest).getCycleSubspanGroup();
         boolean registryCheck = workProjectSeriesCache.addLessonToCycle(cycleSubSpanGroup, workProjectSeries);
@@ -263,7 +253,6 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
     @SchedulingLogic.SchedulingConstraint("Hard: Cannot build incomplete cycles.")
     public WorkProjectSeries build() {
         if (!this.workProjectSeries.getCompletedStatus()) {
-
             if (workProjectSeriesSchema.getDeliveryAllocationsPerCycle() != workProjectSeries.getCycleSubspansCache().size())
                 throw new IllegalStateException(
                         "Cannot build " +
