@@ -1,5 +1,6 @@
 package com.futuredyme.EducationScheduling.Cycle;
 
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.DomainConstrainedTaskSource;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
@@ -34,7 +35,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
-public class WorkProjectSeriesFactory implements TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, Observer {
+public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, Observer {
 
     static private final ConcurrentHashMap<KnowledgeDomain, AtomicInteger> konwloedgeDomainLessonCounterMap = new ConcurrentHashMap<>();
 
@@ -49,7 +50,7 @@ public class WorkProjectSeriesFactory implements TaskSource<WorkProjectSeriesFac
     private final Deque<CycleSubspan> idealPeriods = new ArrayDeque<>();
     private final Deque<CycleSubspan> assignedIdealPeriods = new ArrayDeque<>();
     private final FactoryMetricManager factoryMetricManager;
-    private final WorkerDomainManager workerDomainManager;
+    private final WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> workerDomainManager;
 
     private NoOverlapDomainBox boxToConstrainCycle;
     private CycleFactoryToAllocationCostFunctionListConvertor allocationCostCalculator;
@@ -130,8 +131,18 @@ public class WorkProjectSeriesFactory implements TaskSource<WorkProjectSeriesFac
         this.factoryMetricManager.linkWorkProjectSeriesMetrics(buildMetric);
     }
 
+    @Override
+    public Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> getDomainsWithAvailability() {
+        return boxToConstrainCycle.getDomainsWithAvailability();
+    }
+
+    @Override
+    public Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> getDomains(WorkerGrouping<WorkProjectSeriesFactory,CycleWorkerGrouping> workerGrouping) {
+        return boxToConstrainCycle.getDomains(workerGrouping);
+    }
+
     public boolean isDomainConstraint() {
-        return domainConstraint;
+        return boxToConstrainCycle != null && domainConstraint;
     }
 
     public void setDomainConstraintActive(boolean domainConstraint) {

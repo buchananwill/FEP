@@ -1,66 +1,65 @@
 package com.futuredyme.EducationScheduling.Cycle;
 
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.DomainConstrainedTaskSource;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
-import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class WorkerDomainManager {
+public class WorkerDomainManager<T extends DomainConstrainedTaskSource<T, W>, W extends WorkerGrouping<T, W>> {
 
-    private final Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> unusedWorkerDomains = new HashSet<>();
-    private final Map<WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping>, Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>>> usedDomainMap = new HashMap<>();
-    private final WorkProjectSeriesFactory workProjectSeriesFactory;
+    private final Set<WorkerDomain<T, W>> unusedWorkerDomains = new HashSet<>();
+    private final Map<WorkerGrouping<T, W>, Set<WorkerDomain<T, W>>> usedDomainMap = new HashMap<>();
+    private final T taskSource;
 
-    public WorkerDomainManager(WorkProjectSeriesFactory workProjectSeriesFactory) {
-        this.workProjectSeriesFactory = workProjectSeriesFactory;
+    public WorkerDomainManager(T taskSource) {
+        this.taskSource = taskSource;
     }
 
     public void update() {
-        Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> domainsWithAvailability = workProjectSeriesFactory.getBoxConstrainingCycle().getDomainsWithAvailability();
+        if (taskSource.isDomainConstraint()) {
+
+            Set<WorkerDomain<T, W>> domainsWithAvailability = taskSource.getDomainsWithAvailability();
         unusedWorkerDomains.clear();
         unusedWorkerDomains.addAll(domainsWithAvailability);
         unusedWorkerDomains.removeAll(usedDomainMap.values().stream().flatMap(Set::stream).collect(Collectors.toSet()));
+        }
 
     }
 
     @SchedulingLogic.SchedulingConstraint("One lesson per domain.")
-    public void removeDomainAvailability(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> acquiredWorkerGrouping) {
-        if (workProjectSeriesFactory.getBoxConstrainingCycle() == null) {
-            return;
-        }
-        if (workProjectSeriesFactory.isDomainConstraint()) {
-            Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> domainsUsed = workProjectSeriesFactory.getBoxConstrainingCycle().getDomains(acquiredWorkerGrouping);
+    public void removeDomainAvailability(@NotNull WorkerGrouping<T, W> acquiredWorkerGrouping) {
+        if (taskSource.isDomainConstraint()) {
+            Set<WorkerDomain<T, W>> domainsUsed = taskSource.getDomains(acquiredWorkerGrouping);
             unusedWorkerDomains.removeAll(domainsUsed);
             usedDomainMap.put(acquiredWorkerGrouping, domainsUsed);
         }
     }
 
-    public Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> getUnusedDomains() {
+    public Set<WorkerDomain<T, W>> getUnusedDomains() {
         return Collections.unmodifiableSet(unusedWorkerDomains);
     }
 
     protected void restoreDomainAvailability(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> recalledCycleSubspanGroup) {
-        if (workProjectSeriesFactory.getBoxConstrainingCycle() == null) {
+        if (!taskSource.isDomainConstraint()) {
             return;
         }
-        if (workProjectSeriesFactory.isDomainConstraint()) {
-            Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> removedDomains = usedDomainMap.remove(recalledCycleSubspanGroup);
+
+        Set<WorkerDomain<T, W>> removedDomains = usedDomainMap.remove(recalledCycleSubspanGroup);
             if (removedDomains == null) return;
             unusedWorkerDomains.addAll(removedDomains);
-        }
+
     }
 
     protected void acquireDomains() {
-        TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> boxConstrainingCycle = workProjectSeriesFactory.getBoxConstrainingCycle();
-        if (boxConstrainingCycle == null)
-            throw new IllegalStateException("Attempting to acquire domains when the Factory does not have a constraining box.");
-        Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> workerDomains = boxConstrainingCycle
-                .getDomainsWithAvailability();
+        if (taskSource.isDomainConstraint()) {
+            Set<WorkerDomain<T, W>> workerDomains = taskSource.getDomainsWithAvailability();
         this.unusedWorkerDomains.addAll(workerDomains);
+
+        }
     }
 
 
