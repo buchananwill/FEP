@@ -68,7 +68,7 @@ public class TestTask implements TaskSource<TestTask, TestWorker> {
         return 0;
     }
 
-    @Override
+
     public int countTokensOfSize(int tokenSize) {
         return 0;
     }

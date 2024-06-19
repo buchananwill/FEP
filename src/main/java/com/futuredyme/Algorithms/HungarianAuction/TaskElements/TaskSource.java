@@ -26,7 +26,7 @@ public interface TaskSource<T extends TaskSource<T,W>, W extends WorkerGrouping<
 
     int getMaxUnallocatedTokenSize();
 
-    int countTokensOfSize(int tokenSize);
+
 
     Set<WorkerDomain<T, W>> getUnusedDomains();
 

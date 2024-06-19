@@ -262,13 +262,6 @@ public class CarouselWorkProjectSeriesFactory extends WorkProjectSeriesFactory i
         return seen ? best : 0;
     }
 
-    @Override
-    public int countTokensOfSize(int tokenSize) {
-        return cycleFactories.stream()
-                .map(cycleFactory -> cycleFactory.countTokensOfSize(tokenSize))
-                .max(Comparator.naturalOrder())
-                .orElse(0);
-    }
 
     @Override
     public List<WorkProjectSeriesFactory> getNodeLinks() {

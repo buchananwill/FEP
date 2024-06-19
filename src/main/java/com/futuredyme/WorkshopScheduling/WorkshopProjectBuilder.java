@@ -115,7 +115,7 @@ public class WorkshopProjectBuilder implements TaskSource<WorkshopProjectBuilder
         return entryTokenList.isEmpty() ? 0 : entryTokenList.get(0).size();
     }
 
-    @Override
+
     public int countTokensOfSize(int tokenSize) {
         return (int) tokenManager.peekUnusedTokenQueue().stream().filter(cycleFactoryEntryToken -> cycleFactoryEntryToken.size() == tokenSize).count();
     }
