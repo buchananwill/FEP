@@ -180,7 +180,13 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
     public void receiveWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping> entryToken = taskRequest.getEntryToken();
         if (boxToConstrainCycle != null) {
-            boxToConstrainCycle.assignWorkerGrouping(workerGrouping, this.cycleTessellatable);
+            Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> availableWorkers;
+            availableWorkers = boxToConstrainCycle.getUnAssignedWorkersFullHierarchy();
+            if (availableWorkers.containsAll(workerGrouping.getWorkers())) {
+                boxToConstrainCycle.assignWorkerGrouping(workerGrouping, this.cycleTessellatable);
+            } else {
+                throw new IllegalArgumentException("Worker not available for assignment");
+            }
         }
         CycleSubspanGroup cycleSubSpanGroup = workerGrouping.unboxWorkerGrouping(taskRequest).getCycleSubspanGroup();
         boolean registryCheck = workProjectSeriesCache.addLessonToCycle(cycleSubSpanGroup, workProjectSeries);
