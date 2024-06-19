@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
 
 public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
 
-    private final Set<WorkProjectSeries> workProjectSeriessSnapshot;
+    private final Set<WorkProjectSeries> workProjectSeriesSnapshot;
 
     private final Map<KnowledgeDomain, Set<WorkProjectSeries>> knowledgeDomainSetMap;
     private final Map<KnowledgeDomain, Map<CycleSubspan, Set<WorkProjectSeries>>> exclusionCacheSnapshot;
@@ -44,16 +44,16 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
 
 
     public LessonCyclesSnapshot(
-            Set<WorkProjectSeries> workProjectSeriessSnapshot,
+            Set<WorkProjectSeries> workProjectSeriesSnapshot,
             Map<KnowledgeDomain, Set<WorkProjectSeries>> knowledgeDomainSetMap, HashMap<KnowledgeDomain, Map<CycleSubspan, Set<WorkProjectSeries>>> exclusionCacheSnapshot
     ) {
-        this.workProjectSeriessSnapshot = workProjectSeriessSnapshot;
+        this.workProjectSeriesSnapshot = workProjectSeriesSnapshot;
         this.knowledgeDomainSetMap = knowledgeDomainSetMap;
         this.exclusionCacheSnapshot = exclusionCacheSnapshot;
     }
 
     public boolean contains(WorkProjectSeries workProjectSeries) {
-        return workProjectSeriessSnapshot.contains(workProjectSeries);
+        return workProjectSeriesSnapshot.contains(workProjectSeries);
     }
 
 
@@ -85,7 +85,7 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
 
     @Override
     public List<KnowledgeDomain> getAllSubjects() {
-        return workProjectSeriessSnapshot.stream()
+        return workProjectSeriesSnapshot.stream()
                 .map(WorkProjectSeries::getServiceProductCycleSchema)
                 .map(WorkProjectSeriesSchema::getWorkTaskType)
                 .map(WorkTaskType::getKnowledgeDomain)

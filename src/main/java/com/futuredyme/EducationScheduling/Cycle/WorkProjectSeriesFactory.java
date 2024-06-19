@@ -37,26 +37,22 @@ import java.util.stream.Stream;
 
 public class WorkProjectSeriesFactory implements TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, Observer {
 
-    static private final ConcurrentHashMap<KnowledgeDomain, AtomicInteger> serviceProductBasisLessonCounterMap = new ConcurrentHashMap<>();
+    static private final ConcurrentHashMap<KnowledgeDomain, AtomicInteger> konwloedgeDomainLessonCounterMap = new ConcurrentHashMap<>();
 
     protected final WorkProjectSeries workProjectSeries;
-
     protected final CycleTessellatable cycleTessellatable;
-
     protected final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> tokenManager = new EntryTokenManager<>(this);
-
     protected final Map<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>, DeliveryAllocation> tokenToDeliveryAllocationMap = new HashMap<>();
-
     protected final TimetableQuery timetableQuery;
+
     private final WorkProjectSeriesCache workProjectSeriesCache;
     private final WorkProjectSeriesSchema workProjectSeriesSchema;
     private final Deque<CycleSubspan> idealPeriods = new ArrayDeque<>();
     private final Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> unusedWorkerDomains = new HashSet<>();
     private final Map<WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping>, Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>>> usedDomainMap = new HashMap<>();
     private final Deque<CycleSubspan> assignedIdealPeriods = new ArrayDeque<>();
-    private final Map<CycleSubspanGroup, WorkProjectSeriesMetric> subspanGroupWorkProjectSeriesMetricMap = new HashMap<>();
-    private final Map<CycleSubspanGroup, Integer> cycleSubspanGroupInfinityCountMap = new HashMap<>();
-    private final Map<CycleSubspanGroup, Integer> cycleSubspanGroupFiniteCountMap = new HashMap<>();
+    private final FactoryMetricManager factoryMetricManager;
+
     private NoOverlapDomainBox boxToConstrainCycle;
     private CycleFactoryToAllocationCostFunctionListConvertor allocationCostCalculator;
     private List<AllocationCostFunction> allocationCostFunctionList;
@@ -78,6 +74,7 @@ public class WorkProjectSeriesFactory implements TaskSource<WorkProjectSeriesFac
 
 
         cycleTessellatable = new CycleTessellatable(workProjectSeries);
+        factoryMetricManager = new FactoryMetricManager(this.workProjectSeries);
     }
 
     private void setRequiredLessons() {
@@ -108,7 +105,7 @@ public class WorkProjectSeriesFactory implements TaskSource<WorkProjectSeriesFac
 
     private void setIdealPeriods(List<Integer> lessonAllocationTokens) {
         KnowledgeDomain subject = workProjectSeries.getKnowledgeDomain();
-        AtomicInteger atomicInteger = serviceProductBasisLessonCounterMap.computeIfAbsent(subject, k -> new AtomicInteger());
+        AtomicInteger atomicInteger = konwloedgeDomainLessonCounterMap.computeIfAbsent(subject, k -> new AtomicInteger());
         for (int idealLessonIndex = 0; idealLessonIndex < lessonAllocationTokens.size(); idealLessonIndex++) {
             idealPeriods.add(timetableQuery.getIdealPeriod(atomicInteger.getAndIncrement()));
         }
@@ -119,14 +116,7 @@ public class WorkProjectSeriesFactory implements TaskSource<WorkProjectSeriesFac
     }
 
     public void linkWorkProjectSeriesMetrics(BuildMetric buildMetric) {
-        HashSet<CycleSubspanGroup> cycleSubspanGroups = new HashSet<>(cycleSubspanGroupInfinityCountMap.keySet());
-        cycleSubspanGroups.addAll(cycleSubspanGroupFiniteCountMap.keySet());
-        cycleSubspanGroups.forEach(cycleSubspanGroup -> {
-            Integer finiteCount = Optional.ofNullable(cycleSubspanGroupFiniteCountMap.get(cycleSubspanGroup)).orElse(0);
-            Integer infinityCount = Optional.ofNullable(cycleSubspanGroupInfinityCountMap.get(cycleSubspanGroup)).orElse(0);
-            subspanGroupWorkProjectSeriesMetricMap.computeIfAbsent(cycleSubspanGroup, k -> new WorkProjectSeriesMetric(this.workProjectSeries, cycleSubspanGroup, finiteCount, infinityCount, buildMetric));
-        });
-
+        this.factoryMetricManager.linkWorkProjectSeriesMetrics(buildMetric);
     }
 
     public boolean isDomainConstraint() {
@@ -367,11 +357,11 @@ public class WorkProjectSeriesFactory implements TaskSource<WorkProjectSeriesFac
             if (function.isActive())
                 fee += function.apply(cycleSubSpanGroup);
             if (fee == Double.POSITIVE_INFINITY) {
-                cycleSubspanGroupInfinityCountMap.compute(cycleSubSpanGroup, (k, oldValue) -> oldValue == null ? 1 : oldValue + 1);
+                factoryMetricManager.incrementInfinityCount(cycleSubSpanGroup);
                 return fee;
             }
         }
-        cycleSubspanGroupFiniteCountMap.compute(cycleSubSpanGroup, (k, oldValue) -> oldValue == null ? 1 : oldValue + 1);
+        factoryMetricManager.incrementFiniteCount(cycleSubSpanGroup);
         return fee;
     }
 
