@@ -1,9 +1,11 @@
-package com.futuredyme.EducationScheduling.Cycle;
+package com.futuredyme.EducationScheduling.Cycle.FactoryManagers;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.DomainConstrainedTaskSource;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
+import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
+import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -43,7 +45,7 @@ public class WorkerDomainManager<T extends DomainConstrainedTaskSource<T, W>, W 
         return Collections.unmodifiableSet(unusedWorkerDomains);
     }
 
-    protected void restoreDomainAvailability(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> recalledCycleSubspanGroup) {
+    public void restoreDomainAvailability(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> recalledCycleSubspanGroup) {
         if (!taskSource.isDomainConstraint()) {
             return;
         }
@@ -54,7 +56,7 @@ public class WorkerDomainManager<T extends DomainConstrainedTaskSource<T, W>, W 
 
     }
 
-    protected void acquireDomains() {
+    public void acquireDomains() {
         if (taskSource.isDomainConstraint()) {
             Set<WorkerDomain<T, W>> workerDomains = taskSource.getDomainsWithAvailability();
         this.unusedWorkerDomains.addAll(workerDomains);

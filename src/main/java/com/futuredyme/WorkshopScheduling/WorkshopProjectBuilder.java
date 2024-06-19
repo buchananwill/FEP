@@ -5,7 +5,7 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
-import com.futuredyme.EducationScheduling.Cycle.EntryTokenManager;
+import com.futuredyme.EducationScheduling.Cycle.FactoryManagers.EntryTokenManager;
 import com.futuredyme.Entities.Calendar.Event;
 import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;

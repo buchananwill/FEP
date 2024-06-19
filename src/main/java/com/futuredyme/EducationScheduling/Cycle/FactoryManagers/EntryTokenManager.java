@@ -1,4 +1,4 @@
-package com.futuredyme.EducationScheduling.Cycle;
+package com.futuredyme.EducationScheduling.Cycle.FactoryManagers;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;

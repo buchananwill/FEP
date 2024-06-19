@@ -3,7 +3,6 @@ package com.futuredyme.EducationScheduling.Cycle;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.DomainConstrainedTaskSource;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
-import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
@@ -13,6 +12,10 @@ import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions.AllocationCostFunction;
+import com.futuredyme.EducationScheduling.Cycle.FactoryManagers.EntryTokenManager;
+import com.futuredyme.EducationScheduling.Cycle.FactoryManagers.FactoryMetricManager;
+import com.futuredyme.EducationScheduling.Cycle.FactoryManagers.IdealCycleSubspanManager;
+import com.futuredyme.EducationScheduling.Cycle.FactoryManagers.WorkerDomainManager;
 import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Metrics.BuildMetric;
@@ -37,18 +40,14 @@ import java.util.stream.Stream;
 
 public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, Observer {
 
-    static private final ConcurrentHashMap<KnowledgeDomain, AtomicInteger> konwloedgeDomainLessonCounterMap = new ConcurrentHashMap<>();
-
     protected final WorkProjectSeries workProjectSeries;
     protected final CycleTessellatable cycleTessellatable;
     protected final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> tokenManager = new EntryTokenManager<>(this);
     protected final Map<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>, DeliveryAllocation> tokenToDeliveryAllocationMap = new HashMap<>();
-    protected final TimetableQuery timetableQuery;
 
     private final WorkProjectSeriesCache workProjectSeriesCache;
     private final WorkProjectSeriesSchema workProjectSeriesSchema;
-    private final Deque<CycleSubspan> idealPeriods = new ArrayDeque<>();
-    private final Deque<CycleSubspan> assignedIdealPeriods = new ArrayDeque<>();
+    private final IdealCycleSubspanManager idealCycleSubspanManager;
     private final FactoryMetricManager factoryMetricManager;
     private final WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> workerDomainManager;
 
@@ -58,23 +57,20 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
     private ResourceMonitor resourceMonitor;
     private boolean costConstraints = true;
     private boolean domainConstraint = true;
-    public WorkProjectSeriesFactory(WorkProjectSeriesSchema workProjectSeriesSchema, WorkProjectSeriesCache workProjectSeriesCache, TimetableQuery queryEngine, @NotNull Schedule schedule) {
+    public WorkProjectSeriesFactory(WorkProjectSeriesSchema workProjectSeriesSchema, WorkProjectSeriesCache workProjectSeriesCache, TimetableQuery timetableQuery, @NotNull Schedule schedule) {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
         this.workProjectSeriesCache = workProjectSeriesCache;
+        idealCycleSubspanManager = new IdealCycleSubspanManager(timetableQuery);
 
-        this.timetableQuery = queryEngine;
         this.workProjectSeries = new WorkProjectSeries(workProjectSeriesSchema, schedule);
         workProjectSeriesCache.addEntry(this.workProjectSeries);
-
-
 
         // Initialise seed and rotate to dis-align cycles in the same subject.
         convertDeliveryAllocationsToEntryTokens();
 
-
         cycleTessellatable = new CycleTessellatable(workProjectSeries);
         factoryMetricManager = new FactoryMetricManager(this.workProjectSeries);
-        workerDomainManager = new WorkerDomainManager(this);
+        workerDomainManager = new WorkerDomainManager<>(this);
     }
 
     private void convertDeliveryAllocationsToEntryTokens() {
@@ -89,7 +85,8 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
         if (tokenManager.hasNoUnusedTokens()) {
             throw new IllegalArgumentException("Attempting to build a Work Project Series but no entry tokens were created from the delivery allocations");
         }
-        setIdealPeriods(tokenManager.getUnusedTokens().stream().map(EntryToken::size).toList());
+
+        idealCycleSubspanManager.setIdealCycleSubspans(tokenManager.getUnusedTokens().stream().map(EntryToken::size).toList(), workProjectSeries.getKnowledgeDomain());
         int totalAuctionTokenValue = tokenManager.getUnusedTokensValue();
         if (totalAuctionTokenValue != workProjectSeriesSchema.getDeliveryAllocationsPerCycle())
             throw new IllegalStateException("Not enough tokens were generated to begin with!");
@@ -113,14 +110,6 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
 
     private static @NotNull Supplier<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> getEntryTokenSupplier(DeliveryAllocation deliveryAllocation) {
         return () -> new EntryToken<>(deliveryAllocation.getSize());
-    }
-
-    private void setIdealPeriods(List<Integer> lessonAllocationTokens) {
-        KnowledgeDomain subject = workProjectSeries.getKnowledgeDomain();
-        AtomicInteger atomicInteger = konwloedgeDomainLessonCounterMap.computeIfAbsent(subject, k -> new AtomicInteger());
-        for (int idealLessonIndex = 0; idealLessonIndex < lessonAllocationTokens.size(); idealLessonIndex++) {
-            idealPeriods.add(timetableQuery.getIdealPeriod(atomicInteger.getAndIncrement()));
-        }
     }
 
     public void setProviderBandwidth(WorkTaskTypeBandwidthToken providerBandwidth) {
@@ -150,7 +139,7 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
     }
 
     public CycleSubspan peekIdealPeriod() {
-        return idealPeriods.peek();
+        return idealCycleSubspanManager.peekIdealPeriod();
     }
 
     @SchedulingLogic.SchedulingConstraint("Hard: LessonCycles must allocate within their constraining box.")
@@ -206,16 +195,9 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
         // TODO SORT OUT FIXED CYCLE CREATION TO AVOID BACK DOOR BUGS.
         tokenManager.setTokenCompleted(entryToken);
 
-        decrementIdealPeriods();
+        idealCycleSubspanManager.decrementIdealPeriods();
     }
 
-
-    private void decrementIdealPeriods() {
-        if (idealPeriods.isEmpty())
-            throw new IllegalStateException("Cannot decrement - no more ideal periods." + this);
-        CycleSubspan cycleSubSpan = idealPeriods.poll();
-        assignedIdealPeriods.push(cycleSubSpan);
-    }
 
     @Override
     public void recallWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
@@ -227,15 +209,7 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
             boxToConstrainCycle.assignWorkerGrouping(workerGrouping, null);
         }
         workerDomainManager.restoreDomainAvailability(workerGrouping);
-        incrementIdealPeriod();
-    }
-
-
-    private void incrementIdealPeriod() {
-        if (assignedIdealPeriods.isEmpty())
-            throw new IllegalStateException("Cannot increment - no more ideal periods." + this);
-        CycleSubspan cycleSubSpan = assignedIdealPeriods.poll();
-        idealPeriods.push(cycleSubSpan);
+        idealCycleSubspanManager.incrementIdealPeriod();
     }
 
     @Override
@@ -387,12 +361,8 @@ public class WorkProjectSeriesFactory implements DomainConstrainedTaskSource<Wor
         return this.workProjectSeries.getKnowledgeDomainBandwidthToken();
     }
 
-
-
     public Set<WorkProjectSeriesNodeLink> establishQueueTreeNodeLink(CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode) {
         return new HashSet<>(Collections.singleton(new WorkProjectSeriesNodeLink(this.workProjectSeries, cycleSubspanGroup, queueTreeNode)));
-
-
     }
 
     public WorkTaskType getWorkTaskType(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {

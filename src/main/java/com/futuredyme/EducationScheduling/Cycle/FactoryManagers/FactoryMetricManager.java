@@ -1,4 +1,4 @@
-package com.futuredyme.EducationScheduling.Cycle;
+package com.futuredyme.EducationScheduling.Cycle.FactoryManagers;
 
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric;
