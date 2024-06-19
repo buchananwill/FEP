@@ -17,13 +17,14 @@ public class GoogleORTools {
 
     public static void solve(
             Map<Integer, Integer> taskObjectives, // done
+            Map<String, Integer> dailyTaskLimitMap, // done
             Map<String, Integer> workerDailyCapacity, // done
-            Integer numDays,
-            Integer numWorkers,
-            Map<String, Integer> roomSuitability,
-            Map<String, Integer> workerSuitability,
-            Integer numRooms,
-            Map<String, Integer> roomDailyCapacity
+            Integer numDays, // done
+            Integer numWorkers, // done
+            Map<String, Integer> roomSuitability, // done
+            Map<String, Integer> workerSuitability, // done
+            Integer numRooms, // done
+            Map<String, Integer> roomDailyCapacity // done
     ) {
         // Define the problem
         MPSolver solver = new MPSolver("TaskAssignment", MPSolver.OptimizationProblemType.CBC_MIXED_INTEGER_PROGRAMMING);
@@ -60,7 +61,7 @@ public class GoogleORTools {
         // Daily task throttling
         for (int t = 1; t <= numTasks; t++) {
             for (int d = 1; d <= numDays; d++) {
-                MPConstraint constraint = solver.makeConstraint(0, 1, "dailyTaskThrottle_" + t + "_" + d);
+                MPConstraint constraint = solver.makeConstraint(0, dailyTaskLimitMap.getOrDefault(t + "_" + d, 0), "dailyTaskThrottle_" + t + "_" + d);
                 for (int w = 1; w <= numWorkers; w++) {
                     for (int r = 1; r <= numRooms; r++) {
                         constraint.setCoefficient(x.get(t + "_" + d + "_" + w + "_" + r), 1);
