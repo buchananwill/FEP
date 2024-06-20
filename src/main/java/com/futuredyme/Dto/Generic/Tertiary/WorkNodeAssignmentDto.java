@@ -17,38 +17,27 @@ import java.util.function.Function;
  * DTO for {@link WorkSchemaNodeAssignment}
  */
 @GenerateZodSchema
-public class WorkNodeAssignmentDto implements Serializable, DtoWrapper<WorkSchemaNodeAssignment, WorkNodeAssignmentDto, Long>, IntersectionDto<Long, UUID> {
+public class WorkNodeAssignmentDto implements Serializable, DtoWrapper<WorkSchemaNodeAssignment, WorkNodeAssignmentDto, Long>, IntersectionDto<Long, Long> {
     private final Long id;
     private final Long organizationId;
     private final Long workSchemaNodeId;
 
-    public WorkNodeAssignmentDto(Long id, Long organizationId, WorkSeriesSchemaBundleDto workSeriesSchemaBundle) {
+    public WorkNodeAssignmentDto(Long id, Long organizationId, Long workSchemaNodeId) {
         this.id = id;
         this.organizationId = organizationId;
-        this.workSchemaNodeId = Optional.ofNullable(workSeriesSchemaBundle).map(WorkSeriesSchemaBundleDto::getId).orElse(null);
+        this.workSchemaNodeId = workSchemaNodeId;
     }
 
     public static WorkNodeAssignmentDto extract(WorkSchemaNodeAssignment workSchemaNodeAssignment) {
-        Function<? super WorkSchemaNode, ? extends List<WorkSeriesBundleItem>> itemList = Optional.ofNullable(
 
-        workSchemaNodeAssignment.getWorkSchemaNode()
-        ).map(WorkSeriesSchemaBundle::getWorkSeriesBundleItems).orElseGet(ArrayList::new);
-        List<String> strings = WorkSeriesSchemaBundleDto.getStrings(itemList);
-        WorkSeriesSchemaBundleDto workSeriesSchemaBundleDto = workSchemaNodeAssignment.getWorkSchemaNode() != null ? new WorkSeriesSchemaBundleDto(
-                workSchemaNodeAssignment.getWorkSchemaNode().getId(),
-                workSchemaNodeAssignment.getWorkSchemaNode().getName(),
-                strings,
-                itemList.stream().map(WorkSeriesBundleItem::convertToDto).toList(),
-                workSchemaNodeAssignment.getWorkSchemaNode().getKnowledgeLevel().convertToDto()
-        ) : null;
         return new WorkNodeAssignmentDto(
                 workSchemaNodeAssignment.getId(),
                 workSchemaNodeAssignment.getOrganization().getId(),
-                workSeriesSchemaBundleDto
+                Optional.of(workSchemaNodeAssignment.getWorkSchemaNode()).map(WorkSchemaNode::getId).orElse(null)
         );
     }
 
-    public UUID getWorkSchemaNodeId() {
+    public Long getWorkSchemaNodeId() {
         return workSchemaNodeId;
     }
 
@@ -94,7 +83,7 @@ public class WorkNodeAssignmentDto implements Serializable, DtoWrapper<WorkSchem
     }
 
     @Override
-    public UUID getIdEntityB() {
+    public Long getIdEntityB() {
         return workSchemaNodeId;
     }
 }

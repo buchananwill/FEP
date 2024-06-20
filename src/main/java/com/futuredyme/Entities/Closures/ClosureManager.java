@@ -170,8 +170,35 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
         return this.child;
     }
 
-    public N findRoot() {
-        return child.getClosuresAsChild().stream().min((c1, c2) -> c2.getParent().getClosuresAsParent().size() - c1.getParent().getClosuresAsParent().size()).map(Closure::getParent).orElse(child);
+    public N findLocalRoot() {
+        return child.getClosuresAsChild()
+                .stream()
+                .min((c1, c2) -> c2.getParent().getClosuresAsParent().size() - c1.getParent().getClosuresAsParent().size())
+                .map(Closure::getParent)
+                .orElse(child);
+    }
+
+    public boolean isUniqueRoot() {
+        N localChild = getChild();
+        if (localChild.getClosuresAsChild().size() > 1) return false;
+
+        List<N> leafNodes = localChild.getClosuresAsParent().stream()
+                .map(Closure::getChild)
+                .filter(n -> n.getClosuresAsParent().size() == 1)
+                .toList();
+
+        return leafNodes.stream()
+                .allMatch(n -> {
+            List<C> list = n.getClosuresAsChild().stream()
+                    .sorted(Comparator.comparingInt(C::getDepth).reversed())
+                    .toList();
+            C closureDeepest = list.get(0);
+            if (list.size() == 1 && closureDeepest.getParent().equals(localChild)) return true;
+            C closureSecondDeepest = list.get(1);
+            if (closureSecondDeepest.getDepth().equals(closureDeepest.getDepth())) return false;
+            else return closureDeepest.getParent().equals(localChild);
+        });
+
     }
 
 }

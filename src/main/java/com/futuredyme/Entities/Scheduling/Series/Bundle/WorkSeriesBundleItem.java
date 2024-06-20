@@ -39,7 +39,7 @@ public class WorkSeriesBundleItem implements ItemEntityRead<WorkSeriesSchemaBund
     public WorkSeriesBundleItem(WorkSeriesSchemaBundle workSeriesSchemaBundle, WorkProjectSeriesSchema workProjectSeriesSchema) {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
         this.workSeriesSchemaBundle = workSeriesSchemaBundle;
-        workSeriesSchemaBundle.getWorkSeriesBundleItems().add(this);
+
     }
 
     protected WorkSeriesBundleItem() {

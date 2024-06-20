@@ -324,6 +324,7 @@ public class BuildTimetableFromDatabase {
                 organization -> collect.get(organization.getId())
         ));
         Map<KnowledgeLevel, List<Organization>> knowledgeLevelListMap = new HashMap<>();
+/*  Commented out until the new WorkSchemaNode design is finished.
         knowledgeLevelSet.forEach(kl -> {
                     List<Organization> list = bundleDeliveries.stream()
                             .filter(delivery ->
@@ -336,6 +337,8 @@ public class BuildTimetableFromDatabase {
                     knowledgeLevelListMap.put(kl, list);
                 }
         );
+
+ */
         Map<WorkProjectSeriesSchema, Carousel> seriesSchemaCarouselMap = carouselList.stream().collect(Collectors.toMap(
                 Carousel::getWorkProjectSeriesSchema,
                 Function.identity()

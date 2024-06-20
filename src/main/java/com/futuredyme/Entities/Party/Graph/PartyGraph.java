@@ -45,7 +45,7 @@ public class PartyGraph implements FepGraph<PartyNode, PartyNodeRelationship> {
 
     @Override
     public PartyNode getRoot() {
-        return getRepresentativeNode().closureManager.findRoot();
+        return getRepresentativeNode().closureManager.findLocalRoot();
     }
 
 

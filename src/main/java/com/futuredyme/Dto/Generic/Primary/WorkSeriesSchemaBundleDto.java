@@ -81,11 +81,11 @@ public class WorkSeriesSchemaBundleDto implements Serializable, Nameable, UuidId
     }
 
     public static WorkSeriesSchemaBundleDto extract(Map.Entry<WorkSeriesSchemaBundle, List<WorkSeriesBundleItem>> workSeriesSchemaBundleListEntry) {
-        List<String> stringIdList = getStrings(workSeriesSchemaBundleListEntry.getValue());
+
         return new WorkSeriesSchemaBundleDto(
                 workSeriesSchemaBundleListEntry.getKey().getId(),
                 workSeriesSchemaBundleListEntry.getKey().getName(),
-                stringIdList,
+                new ArrayList<>(),
                 workSeriesSchemaBundleListEntry.getValue().stream().map(item -> new WorkSeriesBundleItemDto(
                         item.getId(),
                         item.getPriorityFactor(),
@@ -99,9 +99,7 @@ public class WorkSeriesSchemaBundleDto implements Serializable, Nameable, UuidId
 
     @NotNull
     public static List<String> getStrings(Function<? super WorkSchemaNode, ? extends List<WorkSeriesBundleItem>> workSeriesSchemaBundleListEntry) {
-        return workSeriesSchemaBundleListEntry.stream()
-                .map(WorkSeriesBundleItem::getWorkProjectSeriesSchema)
-                .map(WorkProjectSeriesSchema::getId).map(UUID::toString).toList();
+        return new ArrayList<>();
     }
 
     public static WorkSeriesSchemaBundleDto extract(WorkSeriesSchemaBundle workSeriesSchemaBundle) {
@@ -109,12 +107,7 @@ public class WorkSeriesSchemaBundleDto implements Serializable, Nameable, UuidId
                 workSeriesSchemaBundle.getId(),
                 workSeriesSchemaBundle.getName(),
                 getStrings(workSeriesSchemaBundle.getWorkSeriesBundleItems()),
-                workSeriesSchemaBundle.getWorkSeriesBundleItems().stream().map(item -> new WorkSeriesBundleItemDto(
-                        item.getId(),
-                        item.getPriorityFactor(),
-                        item.getWorkProjectSeriesSchema().getId(),
-                        item.getWorkSeriesSchemaBundle().getId()
-                )).toList(),
+                new ArrayList<>(),
                 workSeriesSchemaBundle.getKnowledgeLevel().convertToDto()
         );
     }

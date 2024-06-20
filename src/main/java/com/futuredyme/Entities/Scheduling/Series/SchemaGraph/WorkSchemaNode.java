@@ -10,7 +10,6 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaList;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 
 @Entity
@@ -19,22 +18,22 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     @Transient
     private final ClosureManager<WorkSchemaNode, WorkSchemaClosure> closureManager = new ClosureManager<>(this, WorkSchemaClosure::new);
     @OneToOne(orphanRemoval = true)
-    @JoinColumn(name = "work_project_series_schema_id", unique = true)
-    private WorkProjectSeriesSchema workProjectSeriesSchema;
+    @JoinColumn(name = "work_project_series_schema_id")
+    private WorkProjectSeriesSchema workProjectSeriesSchema = null;
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
     private Long id;
     @OneToOne(mappedBy = "workSchemaNode", cascade = CascadeType.REMOVE, orphanRemoval = true)
-    private Carousel carousel;
+    private Carousel carousel = null;
 
     @OneToOne(cascade = CascadeType.REMOVE)
     @JoinColumn(name = "carousel_group_id")
-    private CarouselGroup carouselGroup;
+    private CarouselGroup carouselGroup = null;
 
     @OneToOne(orphanRemoval = true)
     @JoinColumn(name = "work_schema_list_id")
-    private WorkSchemaList workSchemaList;
+    private WorkSchemaList workSchemaList = null;
 
     @OneToMany(mappedBy = "parent")
     private List<WorkSchemaClosure> closuresAsParent = new ArrayList<>();
@@ -43,22 +42,6 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     @OneToMany(mappedBy = "workSchemaNode")
     private List<WorkSchemaNodeAssignment> workSchemaNodeAssignment = new ArrayList<>();
 
-    public WorkSchemaList getWorkSchemaList() {
-        return workSchemaList;
-    }
-
-    public void setWorkSchemaList(WorkSchemaList workSchemaList) {
-        this.workSchemaList = workSchemaList;
-    }
-
-    public CarouselGroup getCarouselGroup() {
-        return carouselGroup;
-    }
-
-    public void setCarouselGroup(CarouselGroup carouselGroup) {
-        this.carouselGroup = carouselGroup;
-    }
-
     /**
      * For HIBERNATE only.
      * */
@@ -66,11 +49,62 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     }
 
     /**
-     * Use this constructor
+     * Use one of these constructors:
+     * Leaf Node
      * */
     public WorkSchemaNode(WorkProjectSeriesSchema workProjectSeriesSchema) {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
         closureManager.addRecursiveRelationship();
+    }
+
+    /**
+     * CarouselGroup Node
+     * */
+    public WorkSchemaNode(CarouselGroup carouselGroup) {
+        this.carouselGroup = carouselGroup;
+        closureManager.addRecursiveRelationship();
+    }
+
+    /**
+     * WorkSchemaList Node
+     * */
+    public WorkSchemaNode(WorkSchemaList workSchemaList) {
+        this.workSchemaList = workSchemaList;
+        closureManager.addRecursiveRelationship();
+    }
+
+    /**
+     * Carousel Node
+     * */
+    public WorkSchemaNode(Carousel carousel) {
+        this.carousel = carousel;
+        closureManager.addRecursiveRelationship();
+    }
+
+    public WorkSchemaList getWorkSchemaList() {
+        return workSchemaList;
+    }
+
+    public void setWorkSchemaList(WorkSchemaList workSchemaList) {
+        validateSingleNodeResolutionPath();
+        this.workSchemaList = workSchemaList;
+    }
+
+    private void validateSingleNodeResolutionPath() {
+        if (!isAvailableToConnect()) throw new IllegalArgumentException("WorkSchemaNode is already connected to a resolution path.");
+    }
+
+    public boolean isAvailableToConnect() {
+        return carousel == null && workSchemaList == null && workProjectSeriesSchema == null && carouselGroup == null;
+    }
+
+    public CarouselGroup getCarouselGroup() {
+        return carouselGroup;
+    }
+
+    public void setCarouselGroup(CarouselGroup carouselGroup) {
+        validateSingleNodeResolutionPath();
+        this.carouselGroup = carouselGroup;
     }
 
     public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
@@ -78,15 +112,9 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     }
 
     public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
+        validateSingleNodeResolutionPath();
+        if (getClosuresAsParent().size() > 1) throw new IllegalArgumentException("WorkProjectSeriesSchema must be assigned to a leaf WorkSchemaNode.");
         this.workProjectSeriesSchema = workProjectSeriesSchema;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
     }
 
     public List<WorkSchemaClosure> getClosuresAsParent() {
@@ -102,16 +130,29 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         return this.closureManager;
     }
 
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     public Carousel getCarousel() {
         return carousel;
     }
 
     public void setCarousel(Carousel carousel) {
+        validateSingleNodeResolutionPath();
         this.carousel = carousel;
     }
 
     public List<WorkSchemaNodeAssignment> getWorkSchemaNodeAssignments() {
         return workSchemaNodeAssignment;
+    }
+
+    public boolean isUniqueRoot() {
+        return getClosureManager().isUniqueRoot();
     }
 
 

@@ -9,7 +9,7 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "work_series_bundle_assignment")
+@Table(name = "work_schema_node_assignment")
 public class WorkSchemaNodeAssignment implements IntersectionEntityRead<Organization, WorkSchemaNode>, SelfSerializing<WorkSchemaNodeAssignment, WorkNodeAssignmentDto, Long>, IdSettable<Long> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
@@ -29,7 +29,9 @@ public class WorkSchemaNodeAssignment implements IntersectionEntityRead<Organiza
     }
 
     public void setWorkSchemaNode(WorkSchemaNode workSchemaNode) {
-        this.workSchemaNode = workSchemaNode;
+        if (workSchemaNode.isUniqueRoot())
+            this.workSchemaNode = workSchemaNode;
+        else throw new IllegalArgumentException("WorkSchemaNode must be root node.");
     }
 
     public WorkSchemaNodeAssignment(Organization organization, WorkSchemaNode workSchemaNode) {

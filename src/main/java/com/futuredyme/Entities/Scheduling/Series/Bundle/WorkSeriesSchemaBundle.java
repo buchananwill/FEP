@@ -33,10 +33,7 @@ public class WorkSeriesSchemaBundle implements
     @JoinColumn(name = "knowledge_level_id")
     private KnowledgeLevel knowledgeLevel;
 
-    @OneToMany(mappedBy = "workSeriesSchemaBundle", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Function<? super WorkSchemaNode, ? extends List<WorkSeriesBundleItem>> workSeriesBundleItems = new ArrayList<>();
-    @OneToMany(mappedBy = "workSeriesSchemaBundle")
-    private Collection<WorkSchemaNodeAssignment> workSchemaNodeAssignments = new ArrayList<>();
+
 
     /** For <strong>Hibernate</strong>. */
     protected WorkSeriesSchemaBundle() {
@@ -71,29 +68,20 @@ public class WorkSeriesSchemaBundle implements
         this.id = id;
     }
 
-    @Override
-    public Function<? super WorkSchemaNode, ? extends List<WorkSeriesBundleItem>> getIntersectionItems() {
-        return getWorkSeriesBundleItems();
-    }
+
 
     public Function<? super WorkSchemaNode, ? extends List<WorkSeriesBundleItem>> getWorkSeriesBundleItems() {
-        return workSeriesBundleItems;
+        return null;
     }
 
-    public void setWorkSeriesBundleItems(Function<? super WorkSchemaNode, ? extends List<WorkSeriesBundleItem>> workSeriesBundleItems) {
-        this.workSeriesBundleItems = workSeriesBundleItems;
-    }
 
     @Override
     public WorkSeriesSchemaBundleDto convertToDto() {
         return WorkSeriesSchemaBundleDto.extract(this);
     }
 
-    public Collection<WorkSchemaNodeAssignment> getWorkSeriesBundleAssignments() {
-        return workSchemaNodeAssignments;
-    }
-
-    public void setWorkSeriesBundleAssignments(Collection<WorkSchemaNodeAssignment> workSchemaNodeAssignments) {
-        this.workSchemaNodeAssignments = workSchemaNodeAssignments;
+    @Override
+    public List<WorkSeriesBundleItem> getIntersectionItems() {
+        return List.of();
     }
 }
