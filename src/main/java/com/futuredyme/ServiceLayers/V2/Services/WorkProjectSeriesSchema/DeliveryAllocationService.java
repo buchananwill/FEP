@@ -48,10 +48,7 @@ public class DeliveryAllocationService extends AbstractBaseService<DeliveryAlloc
         Specification<DeliveryAllocation> specWorkTaskTypeId = SpecificationUtils.createSpecification(root -> Optional.ofNullable(root.get("workTaskType")).map(path -> path.get("id")).orElse(null),
                 deliveryAllocationDto.workTaskTypeId()
         );
-        Specification<DeliveryAllocation> specPriority = SpecificationUtils.createSpecification(root -> root.get("priority"),
-                deliveryAllocationDto.priority()
-        );
-        return specPriority.and(specWorkTaskTypeId).and(specSize).and(specCount).and(specWpssId);
+        return specWorkTaskTypeId.and(specSize).and(specCount).and(specWpssId);
     }
 
 

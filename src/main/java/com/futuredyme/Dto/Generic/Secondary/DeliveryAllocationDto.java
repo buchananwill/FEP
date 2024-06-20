@@ -21,16 +21,15 @@ public record DeliveryAllocationDto(
 
         Integer count,
         UUID workProjectSeriesSchemaId,
-        Long workTaskTypeId,
-        Integer priority) implements Serializable, DtoWrapper<DeliveryAllocation, DeliveryAllocationDto, Long>, IntersectionDto<UUID, Long> {
+        Long workTaskTypeId
+) implements Serializable, DtoWrapper<DeliveryAllocation, DeliveryAllocationDto, Long>, IntersectionDto<UUID, Long> {
     public static DeliveryAllocationDto extract(DeliveryAllocation deliveryAllocation) {
         return new DeliveryAllocationDto(
                 deliveryAllocation.getId(),
                 deliveryAllocation.getSize(),
                 deliveryAllocation.getCount(),
                 Optional.ofNullable(deliveryAllocation.getWorkProjectSeriesSchema()).map(WorkProjectSeriesSchema::getId).orElse(null),
-                Optional.ofNullable(deliveryAllocation.getWorkTaskType()).map(WorkTaskType::getId).orElse(null),
-                deliveryAllocation.getPriority()
+                Optional.ofNullable(deliveryAllocation.getWorkTaskType()).map(WorkTaskType::getId).orElse(null)
         );
     }
 

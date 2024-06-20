@@ -8,7 +8,6 @@ import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
-import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchemaItem;
@@ -132,8 +131,6 @@ public class WorkTaskType implements
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkTaskTypeAssetRoleTypeRequirement> workTaskTypeAssetRoleTypeRequirements = new LinkedHashSet<>();
 
-    @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<DeliveryAllocation> deliveryAllocations = new LinkedHashSet<>();
     @OneToMany(mappedBy = "type")
     private Collection<WorkTask> entities = new ArrayList<>();
 
@@ -164,14 +161,6 @@ public class WorkTaskType implements
 
     public void setWorkTaskSeries(Set<WorkTaskSeries> workTaskSeries) {
         this.workTaskSeries = workTaskSeries;
-    }
-
-    public Set<DeliveryAllocation> getDeliveryAllocations() {
-        return deliveryAllocations;
-    }
-
-    public void setDeliveryAllocations(Set<DeliveryAllocation> deliveryAllocations) {
-        this.deliveryAllocations = deliveryAllocations;
     }
 
     public Set<WorkTaskTypeAssetRoleTypeRequirement> getWorkTaskTypeAssetRoleTypeRequirements() {

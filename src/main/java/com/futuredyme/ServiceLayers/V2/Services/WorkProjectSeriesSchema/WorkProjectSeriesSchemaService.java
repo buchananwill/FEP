@@ -100,7 +100,6 @@ public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchServi
         return ((deliveryAllocation, deliveryAllocationDto) -> {
             deliveryAllocation.setCount(deliveryAllocationDto.count());
             deliveryAllocation.setSize(deliveryAllocationDto.deliveryAllocationSize());
-            deliveryAllocation.setPriority(deliveryAllocationDto.priority());
         });
     }
 

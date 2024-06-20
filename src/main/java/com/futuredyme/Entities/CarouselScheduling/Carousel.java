@@ -12,6 +12,7 @@ import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthTo
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.Schema.IntegerScalarProduct;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
@@ -58,7 +59,7 @@ public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<
     private UUID id;
     private String name;
 
-    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinColumn(name = "work_project_series_schema_id")
     private WorkProjectSeriesSchema workProjectSeriesSchema;
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "carousel", orphanRemoval = true)
@@ -72,6 +73,21 @@ public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<
     @ManyToOne(optional = false)
     @JoinColumn(name = "carousel_group_id", nullable = false)
     private CarouselGroup carouselGroup;
+
+    /**
+     * When adding items into a Carousel, it is possible for
+     * */
+    @OneToOne(orphanRemoval = true, cascade = CascadeType.ALL)
+    @JoinColumn(name = "work_schema_node_id", unique = true)
+    private WorkSchemaNode workSchemaNode;
+
+    public WorkSchemaNode getWorkSchemaNode() {
+        return workSchemaNode;
+    }
+
+    public void setWorkSchemaNode(WorkSchemaNode workSchemaNode) {
+        this.workSchemaNode = workSchemaNode;
+    }
 
     protected Carousel() {
     }
@@ -184,7 +200,12 @@ public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<
 
     public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
-
+        // TODO investigate the various cases for changing the WorkProjectSeriesSchema and how that affects the graph.
+        if (this.workSchemaNode != null) {
+            this.workSchemaNode.getClosureManager().detachFromParents();
+            this.workSchemaNode.setCarousel(null);
+        }
+        this.workSchemaNode = new WorkSchemaNode(workProjectSeriesSchema);
     }
 
     @Override

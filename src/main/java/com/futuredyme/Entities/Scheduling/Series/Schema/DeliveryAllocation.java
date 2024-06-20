@@ -9,6 +9,7 @@ import org.hibernate.envers.Audited;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 
 @NamedEntityGraphs(value = {
         @NamedEntityGraph(
@@ -38,7 +39,6 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
     public static final String CAMEL_CASE = "deliveryAllocation";
     public static final String ALLOCATION_AREA = "allocationArea";
 
-
     @Id
     @GeneratedValue
     private Long id;
@@ -46,13 +46,6 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
     @JoinColumn(name = "work_project_series_schema_id", nullable = false)
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private WorkProjectSeriesSchema workProjectSeriesSchema;
-
-    @ManyToOne
-    @JoinColumn(name = "work_task_type_id")
-    private WorkTaskType workTaskType;
-
-    @Column(name = "priority", nullable = false)
-    private Integer priority = 1;
 
     @Embedded
     @AttributeOverrides({
@@ -73,7 +66,6 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
     public DeliveryAllocation(WorkProjectSeriesSchema workProjectSeriesSchema, WorkTaskType workTaskType) {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
         workProjectSeriesSchema.getDeliveryAllocations().add(this);
-        this.workTaskType = workTaskType;
     }
 
     public static List<DeliveryAllocation> convertIntegerListToDeliveryAllocations(List<Integer> lessonsTokens) {
@@ -93,14 +85,6 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
 
     public void setAllocationArea(IntegerScalarProduct allocationArea) {
         this.allocationArea = allocationArea;
-    }
-
-    public Integer getPriority() {
-        return priority;
-    }
-
-    public void setPriority(Integer priority) {
-        this.priority = priority;
     }
 
     public Long getId() {
@@ -158,11 +142,10 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
     }
 
     public WorkTaskType getWorkTaskType() {
-        return workTaskType != null ? workTaskType : getWorkProjectSeriesSchema().getWorkTaskType();
+        return getWorkProjectSeriesSchema().getWorkTaskType();
     }
 
     public void setWorkTaskType(WorkTaskType workTaskType) {
-        this.workTaskType = workTaskType;
     }
 
 
@@ -175,8 +158,6 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
         private WorkProjectSeriesSchema workProjectSeriesSchema;
         private Integer size = null;
         private Integer count = null;
-        private Long workTaskTypeId = null;
-        private Integer priority = null;
         private Long id = null;
 
         public DtoBuilder setSize(Integer size) {
@@ -186,16 +167,6 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
 
         public DtoBuilder setCount(Integer count) {
             this.count = count;
-            return this;
-        }
-
-        public DtoBuilder setWorkTaskTypeId(Long workTaskTypeId) {
-            this.workTaskTypeId = workTaskTypeId;
-            return this;
-        }
-
-        public DtoBuilder setPriority(Integer priority) {
-            this.priority = priority;
             return this;
         }
 
@@ -215,8 +186,10 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
                     this.size,
                     this.count,
                     this.workProjectSeriesSchema.getId(),
-                    this.workTaskTypeId,
-                    this.priority
+                    Optional.ofNullable(this.workProjectSeriesSchema)
+                            .map(WorkProjectSeriesSchema::getWorkTaskType)
+                            .map(WorkTaskType::getId)
+                            .orElse(null)
             );
         }
 

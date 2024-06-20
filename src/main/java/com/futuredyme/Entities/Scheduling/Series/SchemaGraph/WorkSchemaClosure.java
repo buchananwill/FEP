@@ -1,0 +1,91 @@
+package com.futuredyme.Entities.Scheduling.Series.SchemaGraph;
+
+import com.futuredyme.Entities.Closures.Closure;
+import com.futuredyme.Entities.Party.Organization.Organization;
+import jakarta.persistence.*;
+
+import java.util.List;
+
+@Entity
+public class WorkSchemaClosure implements Closure<WorkSchemaNode, WorkSchemaClosure> {
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
+    @Column(name = "id", nullable = false)
+    private Long id;
+
+    @Column(name = "depth", nullable = false)
+    private Integer depth;
+
+    @Column(name = "weighting", nullable = false)
+    private Float weighting = 1F;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "parent_id", nullable = false)
+    private WorkSchemaNode parent;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "child_id", nullable = false)
+    private WorkSchemaNode child;
+
+    protected WorkSchemaClosure() {
+    }
+
+    public WorkSchemaClosure(WorkSchemaNode parent, WorkSchemaNode child) {
+        this.parent = parent;
+        this.child = child;
+    }
+
+    @Override
+    public WorkSchemaNode getChild() {
+        return child;
+    }
+
+    @Override
+    public void setChild(WorkSchemaNode child) {
+        this.child = child;
+    }
+
+    @Override
+    public Integer getDepth() {
+        return depth;
+    }
+
+    @Override
+    public Float getWeighting() {
+        return weighting;
+    }
+
+    @Override
+    public void setWeighting(Float weighting) {
+        this.weighting = weighting;
+    }
+
+    @Override
+    public void setDepth(Integer depth) {
+        this.depth = depth;
+    }
+
+    @Override
+    public WorkSchemaNode getParent() {
+        return parent;
+    }
+
+    @Override
+    public void setParent(WorkSchemaNode parent) {
+        this.parent = parent;
+    }
+
+    @Override
+    public List<WorkSchemaNode> getNodes() {
+        return List.of(parent, child);
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+
+}

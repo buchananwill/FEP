@@ -40,6 +40,10 @@ public class Organization extends Party implements ClosureNode<Organization, Org
     @ManyToOne(fetch = FetchType.LAZY)
     @NotAudited
     private OrganizationType type;
+
+    /**
+     * For HIBERNATE only.
+     * */
     protected Organization() {
     }
 

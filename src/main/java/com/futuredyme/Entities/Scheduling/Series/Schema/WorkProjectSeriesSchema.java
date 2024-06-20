@@ -11,6 +11,7 @@ import com.futuredyme.Entities.Interfaces.CollectionEntity;
 import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.UuidIdentifiable;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
@@ -85,9 +86,6 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     @Column(name = "short_code", unique = true, length = 4)
     private String shortCode;
 
-    /**
-     * Default value: can be overridden by individual delivery allocations.
-     * */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "work_task_type_id", nullable = false)
     private WorkTaskType workTaskType;
@@ -97,15 +95,29 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
 
     @Column(name = "work_project_bandwidth")
     private int workProjectBandwidth = 1;
+
     @Column(name = "user_to_provider_ratio")
     private float userToProviderRatio = 30;
 
     @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<CarouselGroupOption> carouselGroupOptions = new ArrayList<>();
+
     @OneToMany(mappedBy = "workProjectSeriesSchema", fetch = FetchType.LAZY)
     private Collection<CarouselOption> carouselOptions;
-    @OneToMany(mappedBy = "workProjectSeriesSchema", fetch = FetchType.LAZY)
-    private Collection<Carousel> carousels;
+
+    @OneToOne(mappedBy = "workProjectSeriesSchema")
+    private Carousel carousel;
+
+    @OneToOne(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private WorkSchemaNode workSchemaNode;
+
+    public WorkSchemaNode getWorkSchemaNode() {
+        return workSchemaNode;
+    }
+
+    public void setWorkSchemaNode(WorkSchemaNode workSchemaNode) {
+        this.workSchemaNode = workSchemaNode;
+    }
 
     public WorkProjectSeriesSchema(UUID id, String name, String shortCode, WorkTaskType workTaskType, int workProjectBandwidth, float userToProviderRatio) {
         this.id = id;
@@ -292,11 +304,11 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
         return colonIndex > 0 ? wttName.substring(0, colonIndex) : wttName;
     }
 
-    public Collection<Carousel> getCarousels() {
-        return carousels;
+    public Carousel getCarousel() {
+        return carousel;
     }
 
-    public void setCarousels(Collection<Carousel> carousels) {
-        this.carousels = carousels;
+    public void setCarousel(Carousel carousel) {
+        this.carousel = carousel;
     }
 }
