@@ -7,6 +7,7 @@ import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.Algorithms.QueueTree.WorkerPoolManager;
 import com.futuredyme.Dto.DataSummaries.DeliveryAllocationProjection;
 import com.futuredyme.Dto.DataSummaries.WorkProjectSeriesProjection;
+import com.futuredyme.EducationScheduling.Cycle.AbstractSchemaNodeFactory;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesCache;
 import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
@@ -132,7 +133,7 @@ public class ResourceTestQueueBuilder implements TaskQueueBuilder<WorkProjectSer
 
         Map<WorkTaskType, List<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>>> taskTypeListMap = workProjectSeriesFactoryList.stream().map(this::getAllTasks)
                 .flatMap(Collection::stream)
-                .collect(Collectors.groupingBy(tr -> tr.getTaskSource().unboxSource().getWorkTaskType(tr)));
+                .collect(Collectors.groupingBy(tr -> ((WorkProjectSeriesFactory) tr.getTaskSource().unboxSource()).getWorkTaskType(tr))); // TODO FIX THIS CAST
         Map<WorkTaskType, Map<Integer, List<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>>>> workTaskTypeMapGroupedSize = taskTypeListMap.entrySet()
                 .stream()
                 .collect(Collectors.toMap(

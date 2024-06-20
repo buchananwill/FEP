@@ -395,8 +395,8 @@ public class BuildTimetableFromDatabase {
 
     private static void logMetrics(CourseCache courseCache, CycleFactoryBuilder juddCycleFactoryBuilder) {
         Set<KnowledgeDomain> allSubjects = courseCache.getAllSubjects();
-        Map<WorkTaskTypeBandwidthToken, List<WorkProjectSeriesFactory>> bandwidthTokenToFactoryListMap = juddCycleFactoryBuilder.getCycleFactoryRegistry().getFactories().stream().collect(Collectors.groupingBy(WorkProjectSeriesFactory::getCategoryBandwidthToken));
-        Map<KnowledgeDomain, List<WorkTaskTypeBandwidthToken>> tokensByKnowledgeDomain = juddCycleFactoryBuilder.getCycleFactoryRegistry().getFactories().stream().map(WorkProjectSeriesFactory::getCategoryBandwidthToken).collect(Collectors.groupingBy(WorkTaskTypeBandwidthToken::getKnowledgeDomain));
+        Map<WorkTaskTypeBandwidthToken, List<WorkProjectSeriesFactory>> bandwidthTokenToFactoryListMap = new HashMap<>(); //juddCycleFactoryBuilder.getCycleFactoryRegistry().getFactories().stream().collect(Collectors.groupingBy(WorkProjectSeriesFactory::getCategoryBandwidthToken));
+        Map<KnowledgeDomain, List<WorkTaskTypeBandwidthToken>> tokensByKnowledgeDomain = new HashMap<>(); // juddCycleFactoryBuilder.getCycleFactoryRegistry().getFactories().stream().map(WorkProjectSeriesFactory::getCategoryBandwidthToken).collect(Collectors.groupingBy(WorkTaskTypeBandwidthToken::getKnowledgeDomain));
 
         int grandTotal = 0;
 
@@ -472,10 +472,10 @@ public class BuildTimetableFromDatabase {
     }
 
     public NamedNumberRecord getSingleSubjectByYearGroupBreakdown(String knowledgeDomainName) {
-        Map<KnowledgeLevel, List<WorkProjectSeriesFactory>> yearGroupServiceCategoryListMap = cycleFactoryRegistry.getFactories()
-                .stream()
-                .filter(cycleFactory -> cycleFactory.getWorkProjectSeriesSchema().getWorkTaskType().getKnowledgeDomain().getName().equalsIgnoreCase(knowledgeDomainName))
-                .collect(Collectors.groupingBy(cycleFactory -> cycleFactory.getWorkProjectSeriesSchema().getKnowledgeLevel()));
+        Map<KnowledgeLevel, List<WorkProjectSeriesFactory>> yearGroupServiceCategoryListMap = new HashMap<>(); //cycleFactoryRegistry.getFactories()
+//                .stream()
+//                .filter(cycleFactory -> cycleFactory.getWorkProjectSeriesSchema().getWorkTaskType().getKnowledgeDomain().getName().equalsIgnoreCase(knowledgeDomainName))
+//                .collect(Collectors.groupingBy(cycleFactory -> cycleFactory.getWorkProjectSeriesSchema().getKnowledgeLevel()));
 
         Map<String, Map<WorkTaskTypeBandwidthToken, Integer>> yearGroupProductCategoryBandwidthTokenIntegerMap = new HashMap<>();
         extractMapFromKnowledgeLevel(yearGroupServiceCategoryListMap, yearGroupProductCategoryBandwidthTokenIntegerMap);

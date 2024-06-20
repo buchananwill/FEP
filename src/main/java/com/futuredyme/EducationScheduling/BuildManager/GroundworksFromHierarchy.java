@@ -52,7 +52,7 @@ public class GroundworksFromHierarchy implements Groundworks{
             WorkSchemaNodeAssignment workSchemaNodeAssignment = organizationToBundleMap.get(organization);
             NoOverlapDomainBox noOverlapDomainBox = organizationToBoxAssigner.assignBox(organization);
             organizationMultiLayerCycleBoxMap.put(organization, noOverlapDomainBox);
-            Map<String, List<WorkProjectSeriesSchema>> collect = workSchemaNodeAssignment.getWorkSchemaNode().getWorkSeriesBundleItems().stream().map(WorkSeriesBundleItem::getWorkProjectSeriesSchema).collect(Collectors.groupingBy(this::groupFactoryTypes));
+            Map<String, List<WorkProjectSeriesSchema>> collect = new HashMap<>(); // workSchemaNodeAssignment.getWorkSchemaNode().getWorkSeriesBundleItems().stream().map(WorkSeriesBundleItem::getWorkProjectSeriesSchema).collect(Collectors.groupingBy(this::groupFactoryTypes));
 
             List<WorkProjectSeriesSchema> normalSchemas = collect.get(normalSchema);
             if (normalSchemas != null) {

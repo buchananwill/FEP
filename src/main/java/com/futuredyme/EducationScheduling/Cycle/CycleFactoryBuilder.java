@@ -87,7 +87,7 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
 
         carouselCycleFactoryList.forEach(carouselFactory -> carouselFactory.setBoxToConstrainCycle(boxForCarousels));
 
-        cycleFactoryRegistry.putBoxWithCycleFactories(boxForCarousels,  carouselCycleFactoryList.stream().map(carouselFactory -> (WorkProjectSeriesFactory) carouselFactory).toList());
+//        cycleFactoryRegistry.putBoxWithCycleFactories(boxForCarousels,  carouselCycleFactoryList.stream().map(carouselFactory -> (WorkProjectSeriesFactory) carouselFactory).toList()); // TODO fix
 
         carouselCycleFactoryList.forEach(cycleFactoryRegistry::putCyclesOnCarousel);
 
@@ -101,7 +101,7 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
 
         CarouselWorkProjectSeriesFactory carouselCycleFactory = new CarouselWorkProjectSeriesFactory(carousel, cycleRegistry, queryEngine, schedule);
         carouselCycleFactory.setAllocationCostFunctionGenerator(this.allocationCalculator);
-        this.setConstraintsActive(carouselCycleFactory);
+//        this.setConstraintsActive(carouselCycleFactory); // TODO fix
         return carouselCycleFactory;
     }
 

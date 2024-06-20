@@ -7,7 +7,6 @@ import com.google.ortools.linearsolver.MPSolver;
 import com.google.ortools.linearsolver.MPSolver.ResultStatus;
 import com.google.ortools.linearsolver.MPVariable;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -40,16 +39,19 @@ public class GoogleORTools {
 
 
         // Define binary variables
-        Map<Integer, MPVariable> x = new HashMap<>();
-        Map<Integer, MPVariable> y = new HashMap<>();
+        // Define variables as arrays
+        MPVariable[] x = new MPVariable[lengthOfTaskVariableRange*numTasks];
+        MPVariable[] y = new MPVariable[numDays];
+//        Map<Integer, MPVariable> x = new HashMap<>();
+//        Map<Integer, MPVariable> y = new HashMap<>();
         for (int t = 0; t < numTasks; t++) {
             for (int d = 0; d < numDays; d++) {
                 for (int w = 0; w < numWorkers; w++) {
                     for (int r = 0; r < numRooms; r++) {
-                        x.put(integerKeyFunction.apply(List.of(t, d, w, r)), solver.makeIntVar(0, 1, "x_" + t + "_" + d + "_" + w + "_" + r));
+                        x[(integerKeyFunction.apply(List.of(t, d, w, r)))] = solver.makeIntVar(0, 1, "x_" + t + "_" + d + "_" + w + "_" + r);
                     }
                 }
-                y.put(t * numDays + d, solver.makeIntVar(0, 1, "y_" + t + "_" + d));
+                y[(t * numDays + d)] = solver.makeIntVar(0, 1, "y_" + t + "_" + d);
             }
         }
 
@@ -59,7 +61,7 @@ public class GoogleORTools {
             for (int d = 0; d < numDays; d++) {
                 for (int w = 0; w < numWorkers; w++) {
                     for (int r = 0; r < numRooms; r++) {
-                        constraint.setCoefficient(x.get(integerKeyFunction.apply(List.of(t, d, w, r))), 1);
+                        constraint.setCoefficient(x[(integerKeyFunction.apply(List.of(t, d, w, r)))], 1);
                     }
                 }
             }
@@ -71,10 +73,10 @@ public class GoogleORTools {
                 MPConstraint constraint = solver.makeConstraint(0, dailyTaskLimitMap.getOrDefault(t + "_" + d, 0), "dailyTaskThrottle_" + t + "_" + d);
                 for (int w = 0; w < numWorkers; w++) {
                     for (int r = 0; r < numRooms; r++) {
-                        constraint.setCoefficient(x.get(integerKeyFunction.apply(List.of(t, d, w, r))), 1);
+                        constraint.setCoefficient(x[(integerKeyFunction.apply(List.of(t, d, w, r)))], 1);
                     }
                 }
-                constraint.setCoefficient(y.get(t*numDays+ d), -1);
+                constraint.setCoefficient(y[t*numDays+ d], -1);
             }
         }
 
@@ -84,7 +86,7 @@ public class GoogleORTools {
                 MPConstraint constraint = solver.makeConstraint(0, workerDailyCapacity.getOrDefault(w + "_" + d, 0), "workerCapacity_" + w + "_" + d);
                 for (int t = 0; t < numTasks; t++) {
                     for (int r = 0; r < numRooms; r++) {
-                        constraint.setCoefficient(x.get(integerKeyFunction.apply(List.of(t, d, w, r))), 1);
+                        constraint.setCoefficient(x[(integerKeyFunction.apply(List.of(t, d, w, r)))], 1);
                     }
                 }
             }
@@ -97,7 +99,7 @@ public class GoogleORTools {
                     for (int r = 0; r < numRooms; r++) {
                         if (roomSuitability.getOrDefault(t + "_" + r, 0) == 0) {
                             MPConstraint constraint = solver.makeConstraint(0, 0, "roomSuitability_" + t + "_" + d + "_" + w + "_" + r);
-                            constraint.setCoefficient(x.get(integerKeyFunction.apply(List.of(t, d, w, r))), 1);
+                            constraint.setCoefficient(x[(integerKeyFunction.apply(List.of(t, d, w, r)))], 1);
                         }
                     }
                 }
@@ -109,9 +111,9 @@ public class GoogleORTools {
             for (int d = 0; d < numDays; d++) {
                 for (int w = 0; w < numWorkers; w++) {
                     for (int r = 0; r < numRooms; r++) {
-                        if (workerSuitability.getOrDefault(t + "_" + r, 0) == 0) {
-                            MPConstraint constraint = solver.makeConstraint(0, 0, "roomSuitability_" + t + "_" + d + "_" + w + "_" + r);
-                            constraint.setCoefficient(x.get(integerKeyFunction.apply(List.of(t, d, w, r))), 1);
+                        if (workerSuitability.getOrDefault(t + "_" + w, 0) == 0) {
+                            MPConstraint constraint = solver.makeConstraint(0, 0, "workerSuitability_" + t + "_" + d + "_" + w + "_" + r);
+                            constraint.setCoefficient(x[(integerKeyFunction.apply(List.of(t, d, w, r)))], 1);
                         }
                     }
                 }
@@ -124,7 +126,7 @@ public class GoogleORTools {
                 MPConstraint constraint = solver.makeConstraint(0, roomDailyCapacity.getOrDefault(r + "_" + d, 0), "roomDailyCapacity_" + r + "_" + d);
                 for (int t = 0; t < numTasks; t++) {
                     for (int w = 0; w < numWorkers; w++) {
-                        constraint.setCoefficient(x.get(integerKeyFunction.apply(List.of(t, d, w, r))), 1);
+                        constraint.setCoefficient(x[(integerKeyFunction.apply(List.of(t, d, w, r)))], 1);
                     }
                 }
             }
@@ -136,7 +138,7 @@ public class GoogleORTools {
             for (int d = 0; d < numDays; d++) {
                 for (int w = 0; w < numWorkers; w++) {
                     for (int r = 0; r < numRooms; r++) {
-                        objective.setCoefficient(x.get(integerKeyFunction.apply(List.of(t, d, w, r))), 1);
+                        objective.setCoefficient(x[(integerKeyFunction.apply(List.of(t, d, w, r)))], 1);
                     }
                 }
             }
@@ -148,9 +150,10 @@ public class GoogleORTools {
 
         if (resultStatus == ResultStatus.OPTIMAL) {
             System.out.println("Solution found!");
-            for (Map.Entry<Integer, MPVariable> entry : x.entrySet()) {
-                if (entry.getValue().solutionValue() > 0) {
-                    System.out.println(entry.getKey() + " = " + entry.getValue().solutionValue());
+            for (int i = 0, xLength = x.length; i < xLength; i++) {
+                MPVariable entry = x[i];
+                if (entry.solutionValue() > 0) {
+                    System.out.println(i + " = " + entry.solutionValue());
                 }
             }
         } else {
