@@ -8,11 +8,16 @@ import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaList;
 import jakarta.persistence.*;
+import org.hibernate.annotations.Check;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
+@Check(constraints = "((work_project_series_schema_id IS NOT NULL)::int + " +
+        "(carousel_group_id IS NOT NULL)::int + " +
+        "(work_schema_list_id IS NOT NULL)::int + " +
+        "(carousel_id IS NOT NULL)::int) = 1")
 public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClosure> {
 
     @Transient
@@ -24,6 +29,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
     private Long id;
+
     @OneToOne(mappedBy = "workSchemaNode", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Carousel carousel = null;
 

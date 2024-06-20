@@ -8,7 +8,9 @@ import com.google.ortools.linearsolver.MPSolver.ResultStatus;
 import com.google.ortools.linearsolver.MPVariable;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 public class GoogleORTools {
     static {
@@ -32,17 +34,22 @@ public class GoogleORTools {
         // Define sets for tasks, days, workers, and rooms
         int numTasks = taskObjectives.size();
 
+        int lengthOfTaskVariableRange = numDays * numWorkers * numRooms;
+        int lengthOfDayVariableRange = numWorkers * numRooms;
+        Function<List<Integer>, Integer> integerKeyFunction = getIntegerKeyFunction(numDays, numWorkers, numRooms);
+
+
         // Define binary variables
-        Map<String, MPVariable> x = new HashMap<>();
-        Map<String, MPVariable> y = new HashMap<>();
+        Map<Integer, MPVariable> x = new HashMap<>();
+        Map<Integer, MPVariable> y = new HashMap<>();
         for (int t = 0; t < numTasks; t++) {
             for (int d = 0; d < numDays; d++) {
                 for (int w = 0; w < numWorkers; w++) {
                     for (int r = 0; r < numRooms; r++) {
-                        x.put(t + "_" + d + "_" + w + "_" + r, solver.makeIntVar(0, 1, "x_" + t + "_" + d + "_" + w + "_" + r));
+                        x.put(integerKeyFunction.apply(List.of(t, d, w, r)), solver.makeIntVar(0, 1, "x_" + t + "_" + d + "_" + w + "_" + r));
                     }
                 }
-                y.put(t + "_" + d, solver.makeIntVar(0, 1, "y_" + t + "_" + d));
+                y.put(t * numDays + d, solver.makeIntVar(0, 1, "y_" + t + "_" + d));
             }
         }
 
@@ -52,7 +59,7 @@ public class GoogleORTools {
             for (int d = 0; d < numDays; d++) {
                 for (int w = 0; w < numWorkers; w++) {
                     for (int r = 0; r < numRooms; r++) {
-                        constraint.setCoefficient(x.get(t + "_" + d + "_" + w + "_" + r), 1);
+                        constraint.setCoefficient(x.get(integerKeyFunction.apply(List.of(t, d, w, r))), 1);
                     }
                 }
             }
@@ -64,10 +71,10 @@ public class GoogleORTools {
                 MPConstraint constraint = solver.makeConstraint(0, dailyTaskLimitMap.getOrDefault(t + "_" + d, 0), "dailyTaskThrottle_" + t + "_" + d);
                 for (int w = 0; w < numWorkers; w++) {
                     for (int r = 0; r < numRooms; r++) {
-                        constraint.setCoefficient(x.get(t + "_" + d + "_" + w + "_" + r), 1);
+                        constraint.setCoefficient(x.get(integerKeyFunction.apply(List.of(t, d, w, r))), 1);
                     }
                 }
-                constraint.setCoefficient(y.get(t + "_" + d), -1);
+                constraint.setCoefficient(y.get(t*numDays+ d), -1);
             }
         }
 
@@ -77,7 +84,7 @@ public class GoogleORTools {
                 MPConstraint constraint = solver.makeConstraint(0, workerDailyCapacity.getOrDefault(w + "_" + d, 0), "workerCapacity_" + w + "_" + d);
                 for (int t = 0; t < numTasks; t++) {
                     for (int r = 0; r < numRooms; r++) {
-                        constraint.setCoefficient(x.get(t + "_" + d + "_" + w + "_" + r), 1);
+                        constraint.setCoefficient(x.get(integerKeyFunction.apply(List.of(t, d, w, r))), 1);
                     }
                 }
             }
@@ -90,7 +97,7 @@ public class GoogleORTools {
                     for (int r = 0; r < numRooms; r++) {
                         if (roomSuitability.getOrDefault(t + "_" + r, 0) == 0) {
                             MPConstraint constraint = solver.makeConstraint(0, 0, "roomSuitability_" + t + "_" + d + "_" + w + "_" + r);
-                            constraint.setCoefficient(x.get(t + "_" + d + "_" + w + "_" + r), 1);
+                            constraint.setCoefficient(x.get(integerKeyFunction.apply(List.of(t, d, w, r))), 1);
                         }
                     }
                 }
@@ -104,7 +111,7 @@ public class GoogleORTools {
                     for (int r = 0; r < numRooms; r++) {
                         if (workerSuitability.getOrDefault(t + "_" + r, 0) == 0) {
                             MPConstraint constraint = solver.makeConstraint(0, 0, "roomSuitability_" + t + "_" + d + "_" + w + "_" + r);
-                            constraint.setCoefficient(x.get(t + "_" + d + "_" + w + "_" + r), 1);
+                            constraint.setCoefficient(x.get(integerKeyFunction.apply(List.of(t, d, w, r))), 1);
                         }
                     }
                 }
@@ -117,7 +124,7 @@ public class GoogleORTools {
                 MPConstraint constraint = solver.makeConstraint(0, roomDailyCapacity.getOrDefault(r + "_" + d, 0), "roomDailyCapacity_" + r + "_" + d);
                 for (int t = 0; t < numTasks; t++) {
                     for (int w = 0; w < numWorkers; w++) {
-                        constraint.setCoefficient(x.get(t + "_" + d + "_" + w + "_" + r), 1);
+                        constraint.setCoefficient(x.get(integerKeyFunction.apply(List.of(t, d, w, r))), 1);
                     }
                 }
             }
@@ -129,7 +136,7 @@ public class GoogleORTools {
             for (int d = 0; d < numDays; d++) {
                 for (int w = 0; w < numWorkers; w++) {
                     for (int r = 0; r < numRooms; r++) {
-                        objective.setCoefficient(x.get(t + "_" + d + "_" + w + "_" + r), 1);
+                        objective.setCoefficient(x.get(integerKeyFunction.apply(List.of(t, d, w, r))), 1);
                     }
                 }
             }
@@ -141,7 +148,7 @@ public class GoogleORTools {
 
         if (resultStatus == ResultStatus.OPTIMAL) {
             System.out.println("Solution found!");
-            for (Map.Entry<String, MPVariable> entry : x.entrySet()) {
+            for (Map.Entry<Integer, MPVariable> entry : x.entrySet()) {
                 if (entry.getValue().solutionValue() > 0) {
                     System.out.println(entry.getKey() + " = " + entry.getValue().solutionValue());
                 }
@@ -149,5 +156,13 @@ public class GoogleORTools {
         } else {
             System.out.println("No optimal solution found.");
         }
+    }
+
+    private static Function<List<Integer>, Integer> getIntegerKeyFunction(Integer numDays,
+                                                                          Integer numWorkers, Integer numRooms) {
+        return (integerList) -> integerList.get(0)*numDays*numWorkers*numRooms +
+                integerList.get(1)*numWorkers*numRooms +
+                integerList.get(2)*numRooms
+                +integerList.get(3);
     }
 }
