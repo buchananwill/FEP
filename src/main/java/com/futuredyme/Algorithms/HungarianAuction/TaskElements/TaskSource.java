@@ -15,7 +15,7 @@ public interface TaskSource<T extends TaskSource<T,W>, W extends WorkerGrouping<
     void receiveWorkerGrouping(@NotNull WorkerGrouping<T, W> workerGrouping, @NotNull TaskRequest<T, W> taskRequest);
     void recallWorkerGrouping(@NotNull WorkerGrouping<T, W> workerGrouping, @NotNull TaskRequest<T, W> taskRequest);
 
-    T unboxSource();
+    TaskSource<T, W> unboxSource();
 
     boolean hasTokensOfSize(int tokenSize);
 

@@ -27,7 +27,7 @@ public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
 
 
     @Override
-    public Set<WorkProjectSeriesFactory> getFactories() {
+    public Set<AbstractSchemaNodeFactory> getFactories() {
         Set<WorkProjectSeriesFactory> workProjectSeriesFactorySetFromBoxes = cycleBoxFactoryMap.values().stream().flatMap(Set::stream).collect(Collectors.toUnmodifiableSet());
         Set<WorkProjectSeriesFactory> workProjectSeriesFactorySetFromCarousels = carouselFactorySetMap.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
         Set<WorkProjectSeriesFactory> cycleFactories = new HashSet<>(workProjectSeriesFactorySetFromCarousels);
@@ -50,19 +50,12 @@ public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
     @Override
     public Set<WorkProjectSeriesFactory> getFactories(KnowledgeDomain knowledgeDomain) {
         return getFactories().stream()
+                .filter(cycleFactory -> cycleFactory instanceof WorkProjectSeriesFactory)
+                .map(cycleFactory -> (WorkProjectSeriesFactory) cycleFactory)
                 .filter(cycleFactory -> cycleFactory.getWorkProjectSeriesSchema().getWorkTaskType().getKnowledgeDomain().equals(knowledgeDomain))
                 .collect(Collectors.toSet());
     }
 
-    // TODO Fix this method which won't actually work but isn't being called at the moment.
-    @Override
-    public List<WorkProjectSeries> getCyclesFromCarousel(KnowledgeLevel knowledgeLevel, Set<WorkProjectSeriesSchema> electives) {
-        return getFactories().stream()
-                .filter(cycleFactory -> cycleFactory.getWorkProjectSeriesSchema().getKnowledgeLevel().equals(knowledgeLevel))
-                .filter(cycleFactory -> electives.contains(cycleFactory.getWorkProjectSeriesSchema()))
-                .map(WorkProjectSeriesFactory::build)
-                .toList();
-    }
 
     public void putCyclesOnCarousel(CarouselWorkProjectSeriesFactory carouselCycleFactory) {
         Set<WorkProjectSeriesFactory> factories = carouselCycleFactory.getFactories();

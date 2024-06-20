@@ -1,5 +1,9 @@
 package com.futuredyme.EducationScheduling.Carousel;
 
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.*;
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomainManager;
+import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.EducationScheduling.Cycle.*;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
@@ -13,9 +17,6 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
-import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskBatch;
-import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
@@ -28,20 +29,33 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 // TODO Handle the case where no students have selected a certain elective.
-public class CarouselWorkProjectSeriesFactory extends WorkProjectSeriesFactory implements ResourceMonitor {
+public class CarouselWorkProjectSeriesFactory extends AbstractSchemaNodeFactory implements ResourceMonitor, CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping>  {
 
+    private final Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> assignedWorkers = new HashSet<>();
     private final Carousel carousel;
     private final Set<WorkProjectSeriesFactory> cycleFactories;
     private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkProjectSeriesFactory, FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>>> flexibleTaskRequestMap = new HashMap<>();
-    private final Map<KnowledgeDomain, Set<WorkProjectSeriesFactory>> serviceProductCategorySetMap = new HashMap<>();
+    private final Map<KnowledgeDomain, Set<WorkProjectSeriesFactory>> knowledgeDomainSetMap = new HashMap<>();
     private final Map<KnowledgeDomain, WorkTaskTypeBandwidthToken> serviceProductCategoryBandwidthMap = new HashMap<>();
     private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>>> carouselTaskNormalTaskMapMap = new HashMap<>();
     private final Set<Observer> observers = new HashSet<>();
     private final TreeSet<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchTreeSet;
     private final Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchBackwardsQueue = new ArrayDeque<>();
     private Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchForwardsQueue = null;
-    public CarouselWorkProjectSeriesFactory(WorkProjectSeriesSchema carouselWorkProjectSeriesSchema, Carousel carousel, WorkProjectSeriesCache cycleCache, TimetableQuery queryEngine, Schedule schedule) {
-        super(carouselWorkProjectSeriesSchema, cycleCache, queryEngine, schedule);
+    private final WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> workerDomainManager;
+
+    @Override
+    protected EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> getEntryTokenManager() {
+        return this.entryTokenManager;
+    }
+
+    @Override
+    public List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> getUnusedTokenList() {
+        return this.entryTokenManager.peekUnusedTokenQueue();
+    }
+
+    private final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> entryTokenManager = new GenericEntryTokenManager<>(this);
+    public CarouselWorkProjectSeriesFactory(Carousel carousel, WorkProjectSeriesCache cycleCache, TimetableQuery queryEngine, Schedule schedule) {
         this.cycleFactories = extractSchemasOnCarousel(carousel)
                 .filter(Objects::nonNull)
                 .map(serviceProductSeriesSchema -> new WorkProjectSeriesFactory(serviceProductSeriesSchema, cycleCache, queryEngine, schedule))
@@ -49,23 +63,53 @@ public class CarouselWorkProjectSeriesFactory extends WorkProjectSeriesFactory i
         taskBatchTreeSet = new TreeSet<>(TaskBatch.getComparator());
         this.carousel = carousel;
 
-        mapServiceProductCategoriesToFactorySets();
+        mapKnowledgeDomainsToFactorySets();
         updateFactoryBandwidthFromSubscribersPerKnowledgeDomain();
+        workerDomainManager = new WorkerDomainManager<>(this);
+        initEntryTokens();
+    }
+
+    private void initEntryTokens() {
+        List<LinkedList<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>>> tokenListList = cycleFactories.stream().map(AbstractSchemaNodeFactory::getUnusedTokenList).map(LinkedList::new).map(list -> {
+            list.sort((token1, token2) -> token2.size() - token1.size());
+            return list;
+        }).toList();
+        List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> entryTokenList = new ArrayList<>();
+        boolean listsHaveTokens = true;
+        while (listsHaveTokens) {
+            listsHaveTokens = false;
+            int largestTokenSize = 0;
+            for (LinkedList<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> entryTokens : tokenListList) {
+                if (entryTokens.isEmpty())continue;
+                EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping> entryToken = entryTokens.get(0);
+                largestTokenSize = Math.max(entryToken.size(), largestTokenSize);
+            }
+            if (largestTokenSize > 0) {
+                listsHaveTokens = true;
+                entryTokenList.add(new EntryToken<>(largestTokenSize));
+            }
+        }
+        getEntryTokenManager().addAll(entryTokenList);
     }
 
     private Stream<WorkProjectSeriesSchema> extractSchemasOnCarousel(Carousel carousel) {
-        return carousel.getCarouselCourses().stream()
-                        .filter(serviceProductSeriesSchema -> carousel.getSubscribers().stream()
+        return carousel.getWorkProjectSeriesSchemas().stream()
+                        .filter(workProjectSeriesSchema -> carousel.getSubscribers().stream()
                                 .anyMatch(carouselOrderItem -> carouselOrderItem.isActive() && carouselOrderItem
-                                        .getWorkProjectSeriesSchema().equals(serviceProductSeriesSchema)));
+                                        .getWorkProjectSeriesSchema().equals(workProjectSeriesSchema)));
 
     }
 
-    private void mapServiceProductCategoriesToFactorySets() {
+    private void mapKnowledgeDomainsToFactorySets() {
         for (WorkProjectSeriesFactory workProjectSeriesFactory : cycleFactories) {
             KnowledgeDomain knowledgeDomain = workProjectSeriesFactory.getWorkProjectSeriesSchema().getWorkTaskType().getKnowledgeDomain();
-            serviceProductCategorySetMap.computeIfAbsent(knowledgeDomain, k -> new HashSet<>()).add(workProjectSeriesFactory);
+            knowledgeDomainSetMap.computeIfAbsent(knowledgeDomain, k -> new HashSet<>()).add(workProjectSeriesFactory);
         }
+    }
+
+    @Override
+    protected CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> getCanTessellate() {
+        return null;
     }
 
     private void updateFactoryBandwidthFromSubscribersPerKnowledgeDomain() {
@@ -100,14 +144,16 @@ public class CarouselWorkProjectSeriesFactory extends WorkProjectSeriesFactory i
 
     @Override
     public void update() {
-        super.update();
+        // Move token manager in so the abstract factory can do this?
         notifyFullStack();
     }
 
     @Override
     public TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> getLargestUnallocatedTask() {
-        int maxUnallocatedTokenSize = this.getMaxUnallocatedTokenSize();
-        TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> task = super.getTaskOfSize(maxUnallocatedTokenSize);
+         // I think this inline search is superseded by the EntryTokenManager init stage.
+//        int maxUnallocatedTokenSize = this.getMaxUnallocatedTokenSize();
+//        TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> task = super.getTaskOfSize(maxUnallocatedTokenSize);
+        TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> task = super.getLargestUnallocatedTask();
 
         recordMatchingTaskRequests(task);
         return task;
@@ -197,6 +243,7 @@ public class CarouselWorkProjectSeriesFactory extends WorkProjectSeriesFactory i
                 workProjectSeriesFactory.receiveWorkerGrouping(workerGrouping, taskRequest);
             }
         }
+        assignedWorkers.addAll(workerGrouping.getWorkers());
     }
 
     @Override
@@ -226,6 +273,7 @@ public class CarouselWorkProjectSeriesFactory extends WorkProjectSeriesFactory i
             }
         }
         super.recallWorkerGrouping(workerGrouping, taskRequest);
+        assignedWorkers.removeAll(workerGrouping.getWorkers());
     }
 
     private TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> retrieveTaskRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> carouselTaskRequest, WorkProjectSeriesFactory workProjectSeriesFactory) {
@@ -249,35 +297,31 @@ public class CarouselWorkProjectSeriesFactory extends WorkProjectSeriesFactory i
 
     @Override
     public int getMaxUnallocatedTokenSize() {
-        boolean seen = false;
-        Integer best = null;
-        for (WorkProjectSeriesFactory workProjectSeriesFactory : cycleFactories) {
-            Integer maxUnallocatedTokenSize = workProjectSeriesFactory.getMaxUnallocatedTokenSize();
-            if (!seen || maxUnallocatedTokenSize.compareTo(best) > 0) {
-                seen = true;
-                best = maxUnallocatedTokenSize;
-            }
-        }
-        return seen ? best : 0;
+        // I think this is now superseded by the entry token manager init stage.
+        return super.getMaxUnallocatedTokenSize();
+//        boolean seen = false;
+//        Integer best = null;
+//        for (WorkProjectSeriesFactory workProjectSeriesFactory : cycleFactories) {
+//            Integer maxUnallocatedTokenSize = workProjectSeriesFactory.getMaxUnallocatedTokenSize();
+//            if (!seen || maxUnallocatedTokenSize.compareTo(best) > 0) {
+//                seen = true;
+//                best = maxUnallocatedTokenSize;
+//            }
+//        }
+//        return seen ? best : 0;
     }
 
 
     @Override
     public List<WorkProjectSeriesFactory> getNodeLinks() {
         List<WorkProjectSeriesFactory> cycleFactoriesList = new ArrayList<>(this.cycleFactories);
-        cycleFactoriesList.add(this);
+//        cycleFactoriesList.add(this);
         return cycleFactoriesList;
     }
 
-    @Override
-    public WorkProjectSeries build() {
-        if (!this.workProjectSeries.getCompletedStatus()) {
-            buildCarouselCycles();
-        }
 
-        this.workProjectSeries.setCompletedStatus(true);
-
-        return this.workProjectSeries;
+    public List<WorkProjectSeries> build() {
+           return buildCarouselCycles();
     }
 
     public List<WorkProjectSeries> buildCarouselCycles() {
@@ -287,8 +331,8 @@ public class CarouselWorkProjectSeriesFactory extends WorkProjectSeriesFactory i
     @Override
     public String toString() {
         return "CarouselFactory{" +
-                workProjectSeries.getId() +
-                "; " + this.workProjectSeries.getServiceProductCycleSchema().getKnowledgeLevel().toString() +
+                getCarousel().getId() +
+                "; " + getCarousel().getCarouselGroup().getKnowledgeLevel().toString() +
                 "}";
     }
 
@@ -310,9 +354,9 @@ public class CarouselWorkProjectSeriesFactory extends WorkProjectSeriesFactory i
         int entryTokenSize = cycleSubSpanGroup.getSize();
 
         // Entry token is set to live when in use by an auction.
-        EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryEntryToken = tokenManager.findLiveEntryToken();
+        EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryEntryToken = getEntryTokenManager().findLiveEntryToken();
 
-        TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequestFromToken = tokenManager.getTaskRequestFromToken(cycleFactoryEntryToken);
+        TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequestFromToken = getEntryTokenManager().getTaskRequestFromToken(cycleFactoryEntryToken);
 
         if (entryTokenSize!=cycleFactoryEntryToken.size()) throw new IllegalArgumentException("Wrong entry token retrieved");
 
@@ -379,13 +423,12 @@ public class CarouselWorkProjectSeriesFactory extends WorkProjectSeriesFactory i
 
     @Override
     public void setAllocationCostFunctionGenerator(AllocationCostFunctionGenerator allocationCostFunctionGenerator) {
-        super.setAllocationCostFunctionGenerator(allocationCostFunctionGenerator);
         cycleFactories.forEach(cycleFactory -> cycleFactory.setAllocationCostFunctionGenerator(allocationCostFunctionGenerator));
     }
 
     @Override
     public Set<WorkProjectSeriesNodeLink> establishQueueTreeNodeLink(CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode) {
-        Set<WorkProjectSeriesNodeLink> serviceProductSeriesNodeLinks = super.establishQueueTreeNodeLink(cycleSubspanGroup, queueTreeNode);
+        Set<WorkProjectSeriesNodeLink> serviceProductSeriesNodeLinks = new HashSet<>();
         cycleFactories.stream().map(cycleFactory -> cycleFactory.establishQueueTreeNodeLink(cycleSubspanGroup, queueTreeNode)).forEach(serviceProductSeriesNodeLinks::addAll);
         return serviceProductSeriesNodeLinks;
     }
@@ -401,5 +444,31 @@ public class CarouselWorkProjectSeriesFactory extends WorkProjectSeriesFactory i
 
     public Set<WorkProjectSeriesFactory> getFactories() {
         return Set.copyOf(cycleFactories);
+    }
+
+    @Override
+    public WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> getWorkerDomainManager() {
+        return workerDomainManager;
+    }
+
+    @Override
+    public Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> getShape() {
+        return Set.copyOf(assignedWorkers);
+    }
+
+    @Override
+    public int getSize() {
+        return assignedWorkers.size();
+    }
+
+    @Override
+    public boolean getCompletedStatus() {
+        return getEntryTokenManager().hasNoPendingTokens() && getEntryTokenManager().peekUnusedTokenQueue().isEmpty();
+    }
+
+    @Override
+    public boolean overlaps(CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> otherTessellatable) {
+        Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> shape = otherTessellatable.getShape();
+        return getShape().stream().anyMatch(shape::contains);
     }
 }

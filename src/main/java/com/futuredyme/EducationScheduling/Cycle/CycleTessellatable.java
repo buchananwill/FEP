@@ -33,12 +33,9 @@ public class CycleTessellatable implements CanTessellate<WorkProjectSeriesFactor
 
     @Override
     public Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> getShape() {
-        Comparator<CycleWorker> cycleWorkerComparator = Comparator.comparing(CycleWorker::getCycleSubSpan);
-        TreeSet<CycleWorker> cycleWorkers = new TreeSet<>(cycleWorkerComparator);
-        LinkedHashSet<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> workers = new LinkedHashSet<>();
+        Set<CycleWorker> cycleWorkers = new HashSet<>();
         workProjectSeries.getCycleSubspansCache().stream().map(CycleWorker::new).forEach(cycleWorkers::add);
-        workers.addAll(cycleWorkers);
-        return workers;
+        return new HashSet<>(cycleWorkers);
     }
 
     @Override

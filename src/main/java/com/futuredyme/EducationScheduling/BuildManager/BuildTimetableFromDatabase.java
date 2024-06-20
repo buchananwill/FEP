@@ -196,10 +196,7 @@ public class BuildTimetableFromDatabase {
                             WorkProjectSeries workProjectSeries = cycleTessellatable.getServiceProductSeries();
                             WorkTaskType workTaskType = workProjectSeries.getServiceProductCycleSchema().getWorkTaskType();
                             if (workTaskType.getName().equals(AcademicConstants.CAROUSEL_WORK_TASK_TYPE)) {
-                                CarouselWorkProjectSeriesFactory carouselFactory = cycleFactoryRegistry.getFactories().stream().filter(cycleFactory -> cycleFactory.getWorkProjectSeriesSchema().getWorkTaskType().equals(workTaskType)).map(cycleFactory -> {
-                                    if (cycleFactory instanceof CarouselWorkProjectSeriesFactory carouselCycleFactory) return carouselCycleFactory;
-                                    else throw new IllegalStateException("Should be a carousel factory...");
-                                }).filter(carouselCycleFactory -> carouselCycleFactory.build().equals(workProjectSeries)).findFirst().orElseThrow();
+                                CarouselWorkProjectSeriesFactory carouselFactory = cycleFactoryRegistry.getFactories().stream().filter(cycleFactory -> cycleFactory instanceof CarouselWorkProjectSeriesFactory).map(cycleFactory -> (CarouselWorkProjectSeriesFactory) cycleFactory).filter(carouselCycleFactory -> carouselCycleFactory.build().equals(workProjectSeries)).findFirst().orElseThrow();
                                 Carousel carousel = carouselFactory.getCarousel();
                                 Optional<CarouselOrderItem> orderOptional = carouselListMap.get(carousel).stream().filter(serviceProductSeriesOrderItem -> serviceProductSeriesOrderItem.getCarouselOrder().getUserRole().equals(userRole)).findFirst();
                                 if (orderOptional.isPresent()){

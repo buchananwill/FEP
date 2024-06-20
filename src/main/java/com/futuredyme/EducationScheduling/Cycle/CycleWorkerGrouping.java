@@ -1,10 +1,11 @@
 package com.futuredyme.EducationScheduling.Cycle;
 
-import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskCost;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
+import com.futuredyme.Entities.Time.CycleSubspanGroup;
 
 import java.util.Objects;
 import java.util.Set;
@@ -46,9 +47,11 @@ public class CycleWorkerGrouping implements WorkerGrouping<WorkProjectSeriesFact
 
     @Override
     public TaskCost calculateMaxWorkerCost(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        WorkProjectSeriesFactory workProjectSeriesFactory = taskRequest.getTaskSource();
-        double cost = workProjectSeriesFactory.offerFee(this.cycleSubSpanGroup);
-        return new TaskCost(cost);
+        TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping> taskSource = taskRequest.getTaskSource();
+        if (taskSource instanceof AbstractSchemaNodeFactory nodeFactory) {
+            double cost = nodeFactory.offerFee(this.cycleSubSpanGroup);
+            return new TaskCost(cost);
+        } else throw new IllegalArgumentException(String.format("Unsupported task source type: %s", taskSource.getClass()));
     }
 
     @Override
@@ -58,11 +61,13 @@ public class CycleWorkerGrouping implements WorkerGrouping<WorkProjectSeriesFact
 
     @Override
     public TaskCost calculateTotalCost(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        WorkProjectSeriesFactory taskSource = taskRequest.getTaskSource();
-        double fee = taskSource.offerFee(this.cycleSubSpanGroup);
+        TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping> taskSource = taskRequest.getTaskSource();
+        if (taskSource instanceof AbstractSchemaNodeFactory nodeFactory) {
+        double fee = nodeFactory.offerFee(this.cycleSubSpanGroup);
         TaskCost taskCost = new TaskCost(fee);
         taskCost.modifyProduct(this.scarcityFactor);
         return taskCost;
+        }  else throw new IllegalArgumentException(String.format("Unsupported task source type: %s", taskSource.getClass()));
     }
 
     @Override

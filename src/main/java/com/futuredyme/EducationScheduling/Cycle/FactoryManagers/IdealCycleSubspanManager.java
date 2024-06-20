@@ -11,7 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class IdealCycleSubspanManager {
-    static private final ConcurrentHashMap<KnowledgeDomain, AtomicInteger> knowloedgeDomainLessonCounterMap = new ConcurrentHashMap<>();
+    static private final ConcurrentHashMap<KnowledgeDomain, AtomicInteger> knowledgeDomainLessonCounterMap = new ConcurrentHashMap<>();
 
     private final Deque<CycleSubspan> idealCycleSubspans = new ArrayDeque<>();
     private final Deque<CycleSubspan> assignedIdealCycleSubspans = new ArrayDeque<>();
@@ -27,7 +27,7 @@ public class IdealCycleSubspanManager {
 
     public void acquireIdealCycleSubspans(List<Integer> lessonAllocationTokens, KnowledgeDomain knowledgeDomain) {
 
-        AtomicInteger atomicInteger = knowloedgeDomainLessonCounterMap.computeIfAbsent(knowledgeDomain, k -> new AtomicInteger());
+        AtomicInteger atomicInteger = knowledgeDomainLessonCounterMap.computeIfAbsent(knowledgeDomain, k -> new AtomicInteger());
         for (int idealLessonIndex = 0; idealLessonIndex < lessonAllocationTokens.size(); idealLessonIndex++) {
             this.add(timetableQuery.getIdealPeriod(atomicInteger.getAndIncrement()));
         }

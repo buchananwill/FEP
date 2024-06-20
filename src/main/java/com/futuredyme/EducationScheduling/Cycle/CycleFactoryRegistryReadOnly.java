@@ -14,11 +14,10 @@ import java.util.Set;
 public interface CycleFactoryRegistryReadOnly {
     Map<CarouselOption, WorkProjectSeriesFactory> getCarouselOptionCycleFactoryMap();
 
-    Set<WorkProjectSeriesFactory> getFactories();
+    Set<AbstractSchemaNodeFactory> getFactories();
 
     List<? extends WorkProjectSeriesFactory> getFactories(NoOverlapDomainBox box);
 
     Set<WorkProjectSeriesFactory> getFactories(KnowledgeDomain knowledgeDomain);
 
-    List<WorkProjectSeries> getCyclesFromCarousel(KnowledgeLevel currentServiceProductGroup, Set<WorkProjectSeriesSchema> electives);
 }

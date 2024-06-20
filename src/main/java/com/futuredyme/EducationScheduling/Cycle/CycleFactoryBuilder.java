@@ -64,11 +64,11 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
         String lowerCase = workProjectSeriesFactory.getWorkProjectSeriesSchema().getWorkTaskType().getKnowledgeDomain().getName().toLowerCase();
         if (specificConstraintSettings.containsKey(lowerCase)) {
             Boolean specificConstraintSetting = specificConstraintSettings.get(lowerCase);
-            workProjectSeriesFactory.setCostConstraintsActive(specificConstraintSetting);
-            workProjectSeriesFactory.setDomainConstraintActive(specificConstraintSetting);
+            workProjectSeriesFactory.setCostConstraints(specificConstraintSetting);
+            workProjectSeriesFactory.setDomainConstraint(specificConstraintSetting);
         } else {
-            workProjectSeriesFactory.setDomainConstraintActive(defaultConstraintSetting);
-            workProjectSeriesFactory.setCostConstraintsActive(defaultConstraintSetting);
+            workProjectSeriesFactory.setDomainConstraint(defaultConstraintSetting);
+            workProjectSeriesFactory.setCostConstraints(defaultConstraintSetting);
         }
     }
 
@@ -99,7 +99,7 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
 
         if (carouselWorkProjectSeriesSchema == null) return null;
 
-        CarouselWorkProjectSeriesFactory carouselCycleFactory = new CarouselWorkProjectSeriesFactory(carouselWorkProjectSeriesSchema, carousel, cycleRegistry, queryEngine, schedule);
+        CarouselWorkProjectSeriesFactory carouselCycleFactory = new CarouselWorkProjectSeriesFactory(carousel, cycleRegistry, queryEngine, schedule);
         carouselCycleFactory.setAllocationCostFunctionGenerator(this.allocationCalculator);
         this.setConstraintsActive(carouselCycleFactory);
         return carouselCycleFactory;

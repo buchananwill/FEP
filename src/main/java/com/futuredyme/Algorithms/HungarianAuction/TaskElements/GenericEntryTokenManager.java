@@ -11,13 +11,13 @@ public class GenericEntryTokenManager<T extends TaskSource<T,W>, W extends Worke
     protected final Map<EntryToken<T, W>, TaskRequest<T, W>> tokenTaskRequestLinkedHashMap = new LinkedHashMap<>();
     protected final List<EntryToken<T, W>> completedAllocationTokens = new LinkedList<>();
 
-    protected T getTaskSource() {
+    protected TaskSource<T, W> getTaskSource() {
         return taskSource;
     }
 
-    private final T taskSource;
+    private final TaskSource<T, W> taskSource;
 
-    public GenericEntryTokenManager(T taskSource) {
+    public GenericEntryTokenManager(TaskSource<T,W> taskSource) {
         this.taskSource = taskSource;
     }
 

@@ -117,7 +117,7 @@ public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<
         return Objects.equals(id, carousel.getId());
     }
 
-    public Set<WorkProjectSeriesSchema> getCarouselCourses() {
+    public Set<WorkProjectSeriesSchema> getWorkProjectSeriesSchemas() {
         return carouselOptions.stream().map(CarouselOption::getWorkProjectSeriesSchema).collect(Collectors.toSet());
     }
 

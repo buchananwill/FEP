@@ -14,33 +14,22 @@ import java.util.Map;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
-public class WorkProjectSeriesFactoryTokenManager extends GenericEntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> {
-
-    public Map<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>, DeliveryAllocation> getTokenToDeliveryAllocationMap() {
-        return tokenToDeliveryAllocationMap;
-    }
+public class DeliveryAllocationTokenManager extends GenericEntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> {
 
     private final Map<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>, DeliveryAllocation> tokenToDeliveryAllocationMap = new HashMap<>();
 
-    public WorkProjectSeriesFactoryTokenManager(WorkProjectSeriesFactory taskSource) {
+    public DeliveryAllocationTokenManager(WorkProjectSeriesFactory taskSource, List<DeliveryAllocation> deliveryAllocationList) {
         super(taskSource);
-        convertDeliveryAllocationsToEntryTokens();
+        convertDeliveryAllocationsToEntryTokens(deliveryAllocationList);
     }
 
-    private void convertDeliveryAllocationsToEntryTokens() {
-        WorkProjectSeriesSchema workProjectSeriesSchema = getWorkProjectSeriesSchema();
-        List<DeliveryAllocation> deliveryAllocations = workProjectSeriesSchema.getDeliveryAllocations();
+    private void convertDeliveryAllocationsToEntryTokens(List<DeliveryAllocation> deliveryAllocations) {
         List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> entryTokens = deliveryAllocations
                 .stream()
                 .map(this::convertDeliveryAllocationToEntryTokens)
                 .flatMap(List::stream)
                 .toList();
         this.addAll(entryTokens);
-        validateTokens();
-    }
-
-    private WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
-        return this.getTaskSource().unboxSource().getWorkProjectSeriesSchema();
     }
 
 
@@ -52,11 +41,11 @@ public class WorkProjectSeriesFactoryTokenManager extends GenericEntryTokenManag
         return list;
     }
 
-    private void validateTokens() {
+    public void validateTokens(WorkProjectSeriesSchema workProjectSeriesSchema) {
         List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> entryTokenList = this.peekUnusedTokenQueue();
         List<Integer> tokenSizeList = entryTokenList.stream().map(EntryToken::size).toList();
         int totalAuctionTokenValue = tokenSizeList.stream().mapToInt(Integer::intValue).sum();
-        int totalDeliveryAllocationsPerCycle = getWorkProjectSeriesSchema().getDeliveryAllocationsPerCycle();
+        int totalDeliveryAllocationsPerCycle = workProjectSeriesSchema.getDeliveryAllocationsPerCycle();
         if (totalAuctionTokenValue != totalDeliveryAllocationsPerCycle) {
             throw new IllegalStateException(String.format("Expected initial token value: %s; actual: %s", totalDeliveryAllocationsPerCycle, totalAuctionTokenValue));
         }
@@ -65,5 +54,9 @@ public class WorkProjectSeriesFactoryTokenManager extends GenericEntryTokenManag
 
     private static @NotNull Supplier<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> getEntryTokenSupplier(DeliveryAllocation deliveryAllocation) {
         return () -> new EntryToken<>(deliveryAllocation.getSize());
+    }
+
+    public Map<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>, DeliveryAllocation> getTokenToDeliveryAllocationMap() {
+        return tokenToDeliveryAllocationMap;
     }
 }

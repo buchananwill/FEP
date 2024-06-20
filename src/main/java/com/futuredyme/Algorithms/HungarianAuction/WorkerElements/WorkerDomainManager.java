@@ -13,9 +13,9 @@ public class WorkerDomainManager<T extends DomainConstrainedTaskSource<T, W>, W 
 
     private final Set<WorkerDomain<T, W>> unusedWorkerDomains = new HashSet<>();
     private final Map<WorkerGrouping<T, W>, Set<WorkerDomain<T, W>>> usedDomainMap = new HashMap<>();
-    private final T taskSource;
+    private final DomainConstrainedTaskSource<T,W> taskSource;
 
-    public WorkerDomainManager(T taskSource) {
+    public WorkerDomainManager(DomainConstrainedTaskSource<T, W> taskSource) {
         this.taskSource = taskSource;
     }
 
