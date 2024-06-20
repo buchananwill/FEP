@@ -10,11 +10,13 @@ import com.futuredyme.Entities.Interfaces.UuidIdentifiable;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleItem;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import org.javatozod.GenerateZodSchema;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.Serializable;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.futuredyme.ServiceLayers.Utils.MappingFunctions.TRANSIENT_ID_OFFSET;
@@ -96,7 +98,7 @@ public class WorkSeriesSchemaBundleDto implements Serializable, Nameable, UuidId
     }
 
     @NotNull
-    public static List<String> getStrings(List<WorkSeriesBundleItem> workSeriesSchemaBundleListEntry) {
+    public static List<String> getStrings(Function<? super WorkSchemaNode, ? extends List<WorkSeriesBundleItem>> workSeriesSchemaBundleListEntry) {
         return workSeriesSchemaBundleListEntry.stream()
                 .map(WorkSeriesBundleItem::getWorkProjectSeriesSchema)
                 .map(WorkProjectSeriesSchema::getId).map(UUID::toString).toList();

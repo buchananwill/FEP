@@ -1,11 +1,11 @@
 package com.futuredyme.Dto.Generic.Secondary;
 
-import com.futuredyme.Dto.Generic.Tertiary.WorkSeriesBundleAssignmentDto;
+import com.futuredyme.Dto.Generic.Tertiary.WorkNodeAssignmentDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
-import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
+import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
@@ -20,7 +20,7 @@ public class OrganizationDto implements Serializable, DtoWrapper<Organization, O
     private final Long id;
     private final String name;
     private final OrganizationTypeDto type;
-    private final WorkSeriesBundleAssignmentDto workSeriesBundleAssignment;
+    private final WorkNodeAssignmentDto workSeriesBundleAssignment;
 
     @Override
     public OrganizationDto unWrapDto() {
@@ -28,7 +28,7 @@ public class OrganizationDto implements Serializable, DtoWrapper<Organization, O
     }
 
     public OrganizationDto(Long id, String name, OrganizationTypeDto type,
-                           WorkSeriesBundleAssignmentDto workSeriesBundleAssignment) {
+                           WorkNodeAssignmentDto workSeriesBundleAssignment) {
         this.id = id;
         this.name = name;
         this.type = type;
@@ -49,7 +49,7 @@ public class OrganizationDto implements Serializable, DtoWrapper<Organization, O
                 organization.getId(),
                 organization.getName(),
                 typeDto,
-                Optional.ofNullable(organization.getWorkSeriesBundleAssignment()).map(WorkSeriesBundleAssignment::convertToDto).orElse(null)
+                Optional.ofNullable(organization.getWorkSeriesBundleAssignment()).map(WorkSchemaNodeAssignment::convertToDto).orElse(null)
         );
     }
 
@@ -88,7 +88,7 @@ public class OrganizationDto implements Serializable, DtoWrapper<Organization, O
                 "organizationType = " + type + ")";
     }
 
-    public WorkSeriesBundleAssignmentDto getWorkSeriesBundleAssignment() {
+    public WorkNodeAssignmentDto getWorkSeriesBundleAssignment() {
         return workSeriesBundleAssignment;
     }
 }

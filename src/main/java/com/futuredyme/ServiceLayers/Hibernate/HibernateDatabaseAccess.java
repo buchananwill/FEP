@@ -35,7 +35,7 @@ import com.futuredyme.Entities.Roles.Party.Provider.*;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleTypeClosure;
-import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
+import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleItem;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
@@ -144,8 +144,8 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(WorkTaskSeries.class)
                 .addAnnotatedClass(ServiceCategory.class)
                 .addAnnotatedClass(WorkProjectSeries.class)
-                .addAnnotatedClass(WorkSeriesBundleAssignment.class)
-                .addAnnotatedClass(WorkSeriesBundleAssignment.class)
+                .addAnnotatedClass(WorkSchemaNodeAssignment.class)
+                .addAnnotatedClass(WorkSchemaNodeAssignment.class)
                 .addAnnotatedClass(WorkSeriesBundleItem.class)
                 .addAnnotatedClass(WorkSeriesSchemaBundle.class)
                 .addAnnotatedClass(WorkProjectSeriesEnrollment.class)

@@ -11,7 +11,7 @@ import com.futuredyme.Dto.Generic.Tertiary.CarouselOrderItemDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSeriesBundleItemDto;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem;
-import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
+import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleItem;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
@@ -65,7 +65,7 @@ public class WorkProjectionService {
     @Transactional(readOnly = true)
     public List<WorkProjectSeriesProjection> getWorkSeriesProjectProjections(List<WorkProjectSeriesSchema> schemaList) {
         // Path 1: Bundles that are assigned
-        Map<WorkProjectSeriesSchema, Map<WorkSeriesBundleItem, List<WorkSeriesBundleAssignment>>> schemaToBundleItemsMap = getSchemaToBundleItemsMap(schemaList);
+        Map<WorkProjectSeriesSchema, Map<WorkSeriesBundleItem, List<WorkSchemaNodeAssignment>>> schemaToBundleItemsMap = getSchemaToBundleItemsMap(schemaList);
 
         // Path 2: Carousel Options that have active assignees.
         Map<WorkProjectSeriesSchema, Map<CarouselOption, List<CarouselOrderItem>>> schemaToCarouselOptionsMap = getSchemaToCarouselOptionsMap(schemaList);
@@ -87,12 +87,12 @@ public class WorkProjectionService {
         List<WorkProjectSeriesProjection> workProjectSeriesProjections = new ArrayList<>();
 
         for (WorkProjectSeriesSchema workProjectSeriesSchema : workProjectSeriesSchemas) {
-            Map<WorkSeriesBundleItem, List<WorkSeriesBundleAssignment>> workSeriesBundleItemsOrNull = schemaToBundleItemsMap.get(workProjectSeriesSchema);
+            Map<WorkSeriesBundleItem, List<WorkSchemaNodeAssignment>> workSeriesBundleItemsOrNull = schemaToBundleItemsMap.get(workProjectSeriesSchema);
             Map<WorkSeriesBundleItemDto, List<Long>> bundleItemDtoToLongList = new HashMap<>();
             Optional.ofNullable(workSeriesBundleItemsOrNull).ifPresent(listMap -> {
                 listMap.forEach((key, value) -> {
                     WorkSeriesBundleItemDto workSeriesBundleItemDto = key.convertToDto();
-                    List<Long> longList = value.stream().map(WorkSeriesBundleAssignment::getId).toList();
+                    List<Long> longList = value.stream().map(WorkSchemaNodeAssignment::getId).toList();
                     bundleItemDtoToLongList.put(workSeriesBundleItemDto, longList);
                 });
             });
@@ -175,10 +175,10 @@ public class WorkProjectionService {
                 ));
     }
 
-    private Map<WorkProjectSeriesSchema, Map<WorkSeriesBundleItem, List<WorkSeriesBundleAssignment>>> getSchemaToBundleItemsMap(List<WorkProjectSeriesSchema> schemaList) {
-        List<WorkSeriesBundleAssignment> bundleAssignmentsBundleNotNull = workSeriesBundleAssignmentRepository.findByWorkSeriesSchemaBundleIsNotNull();
-        Map<WorkSeriesSchemaBundle, List<WorkSeriesBundleAssignment>> collect = bundleAssignmentsBundleNotNull.stream().collect(Collectors.groupingBy(
-                WorkSeriesBundleAssignment::getSeriesSchemaBundle
+    private Map<WorkProjectSeriesSchema, Map<WorkSeriesBundleItem, List<WorkSchemaNodeAssignment>>> getSchemaToBundleItemsMap(List<WorkProjectSeriesSchema> schemaList) {
+        List<WorkSchemaNodeAssignment> bundleAssignmentsBundleNotNull = workSeriesBundleAssignmentRepository.findByWorkSeriesSchemaBundleIsNotNull();
+        Map<WorkSeriesSchemaBundle, List<WorkSchemaNodeAssignment>> collect = bundleAssignmentsBundleNotNull.stream().collect(Collectors.groupingBy(
+                WorkSchemaNodeAssignment::getWorkSchemaNode
         ));
         Specification<WorkSeriesBundleItem> bundleItemSpec = workSeriesSchemaBundleService.getCollectionIdItemSpecification(collect.keySet().stream().map(WorkSeriesSchemaBundle::getId).toList());
         Specification<WorkSeriesBundleItem> bundleItemSchemaSpec = WorkSeriesSchemaBundleService.getWorkSeriesBundleItemSchemaIdSpecification(schemaList.stream().map(WorkProjectSeriesSchema::getId).toList());

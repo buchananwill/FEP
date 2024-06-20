@@ -5,6 +5,7 @@ import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -49,6 +50,9 @@ public class CarouselGroup implements
     @OneToMany(mappedBy = "carouselGroup", cascade = {CascadeType.REMOVE}, orphanRemoval = true)
     private List<CarouselOrder> carouselOrders = new ArrayList<>();
 
+    @OneToOne(mappedBy = "carouselGroup", orphanRemoval = true)
+    private WorkSchemaNode workSchemaNode;
+
     public CarouselGroup(UUID uuid) {
         setId(uuid);
     }
@@ -57,6 +61,14 @@ public class CarouselGroup implements
      * Hibernate
      * */
     protected CarouselGroup() {
+    }
+
+    public WorkSchemaNode getWorkSchemaNode() {
+        return workSchemaNode;
+    }
+
+    public void setWorkSchemaNode(WorkSchemaNode workSchemaNode) {
+        this.workSchemaNode = workSchemaNode;
     }
 
     public List<CarouselOrder> getCarouselOrders() {

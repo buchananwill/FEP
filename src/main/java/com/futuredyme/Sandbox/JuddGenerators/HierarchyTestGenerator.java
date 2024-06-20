@@ -2,10 +2,11 @@ package com.futuredyme.Sandbox.JuddGenerators;
 
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
-import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
+import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleItem;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Poi.Xssf.XssfReadWrite;
 import com.futuredyme.ServiceLayers.Hibernate.Find;
@@ -129,18 +130,18 @@ public class HierarchyTestGenerator implements Consumer<Session> {
 
             workSeriesSchemaBundleMap.values().forEach(session::persist);
 
-            List<WorkSeriesBundleAssignment> bundleDeliveries = new ArrayList<>();
+            List<WorkSchemaNodeAssignment> bundleDeliveries = new ArrayList<>();
 
             for (int i = 0; i < organizationNames.size(); i++) {
                 String s = organizationNames.get(i);
                 Organization organization = organizationMap.get(s);
                 String bundleStringKey = organizationSheet.get(i+1).get(2);
                 if (bundleStringKey == null) continue;
-                WorkSeriesSchemaBundle workSeriesSchemaBundle = workSeriesSchemaBundleMap.get(bundleStringKey);
+                WorkSchemaNode workSeriesSchemaBundle = workSeriesSchemaBundleMap.get(bundleStringKey);
                 if (workSeriesSchemaBundle == null) {
                     System.out.println(String.format("Year: %s, bundleStringKey: %s, organization: %s", currentYear, bundleStringKey, s));
                 } else {
-                    bundleDeliveries.add(new WorkSeriesBundleAssignment(organization, workSeriesSchemaBundle));
+                    bundleDeliveries.add(new WorkSchemaNodeAssignment(organization, workSeriesSchemaBundle));
                 }
             }
 

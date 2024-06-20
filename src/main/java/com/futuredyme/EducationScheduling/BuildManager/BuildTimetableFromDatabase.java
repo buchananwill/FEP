@@ -25,7 +25,7 @@ import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleRepository;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.ServiceLayers.Repositories.UserRoleRepository;
-import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
+import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment;
 import com.futuredyme.ServiceLayers.Repositories.WorkSeriesBundleAssignmentRepository;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
@@ -310,8 +310,8 @@ public class BuildTimetableFromDatabase {
     @NotNull
     private Groundworks getGroundworks(List<Carousel> carouselList, CycleFactoryBuilder juddCycleFactoryBuilder) {
 
-        List<WorkSeriesBundleAssignment> bundleDeliveries = workSeriesBundleAssignmentRepository.findAll();
-        Map<Long, WorkSeriesBundleAssignment> collect = bundleDeliveries.stream().collect(Collectors.toMap(
+        List<WorkSchemaNodeAssignment> bundleDeliveries = workSeriesBundleAssignmentRepository.findAll();
+        Map<Long, WorkSchemaNodeAssignment> collect = bundleDeliveries.stream().collect(Collectors.toMap(
                 delivery -> delivery.getOrganization().getId(),
                 Function.identity()
         ));
@@ -322,7 +322,7 @@ public class BuildTimetableFromDatabase {
                 Party::getId,
                 Function.identity()
         ));
-        Map<Organization, WorkSeriesBundleAssignment> organizationWorkSeriesBundleDeliveryMap = organizations.stream().collect(Collectors.toMap(
+        Map<Organization, WorkSchemaNodeAssignment> organizationWorkSeriesBundleDeliveryMap = organizations.stream().collect(Collectors.toMap(
                 Function.identity(),
                 organization -> collect.get(organization.getId())
         ));
@@ -330,9 +330,9 @@ public class BuildTimetableFromDatabase {
         knowledgeLevelSet.forEach(kl -> {
                     List<Organization> list = bundleDeliveries.stream()
                             .filter(delivery ->
-                                    delivery.getSeriesSchemaBundle().getWorkSeriesBundleItems().stream()
+                                    delivery.getWorkSchemaNode().getWorkSeriesBundleItems().stream()
                                             .anyMatch(item -> item.getWorkProjectSeriesSchema().getWorkTaskType().getKnowledgeLevel().equals(kl)))
-                            .map(WorkSeriesBundleAssignment::getOrganization)
+                            .map(WorkSchemaNodeAssignment::getOrganization)
                             .map(Party::getId)
                             .map(longOrganizationMap::get)
                             .toList();

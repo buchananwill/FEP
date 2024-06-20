@@ -37,7 +37,6 @@ public class CarouselWorkProjectSeriesFactory extends WorkProjectSeriesFactory i
     private final Map<KnowledgeDomain, WorkTaskTypeBandwidthToken> serviceProductCategoryBandwidthMap = new HashMap<>();
     private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>>> carouselTaskNormalTaskMapMap = new HashMap<>();
     private final Set<Observer> observers = new HashSet<>();
-    // Forwards and backwards queue to track the presumed order of consuming entry tokens. DANGER ASSUMPTION.
     private final TreeSet<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchTreeSet;
     private final Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchBackwardsQueue = new ArrayDeque<>();
     private Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchForwardsQueue = null;

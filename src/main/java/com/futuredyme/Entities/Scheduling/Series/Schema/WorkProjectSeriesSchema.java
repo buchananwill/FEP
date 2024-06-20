@@ -111,6 +111,28 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     @OneToOne(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private WorkSchemaNode workSchemaNode;
 
+    @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private Set<WorkSchemaListItem> workSchemaListItems = new LinkedHashSet<>();
+
+    @OneToOne(mappedBy = "workProjectSeriesSchema", orphanRemoval = true)
+    private WorkSchemaList workSchemaList;
+
+    public WorkSchemaList getWorkSchemaList() {
+        return workSchemaList;
+    }
+
+    public void setWorkSchemaList(WorkSchemaList workSchemaList) {
+        this.workSchemaList = workSchemaList;
+    }
+
+    public Set<WorkSchemaListItem> getWorkSchemaListItems() {
+        return workSchemaListItems;
+    }
+
+    public void setWorkSchemaListItems(Set<WorkSchemaListItem> workSchemaListItems) {
+        this.workSchemaListItems = workSchemaListItems;
+    }
+
     public WorkSchemaNode getWorkSchemaNode() {
         return workSchemaNode;
     }

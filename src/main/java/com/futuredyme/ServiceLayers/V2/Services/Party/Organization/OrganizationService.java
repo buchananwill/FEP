@@ -6,8 +6,8 @@ import com.futuredyme.Dto.Generic.Utility.StringLongTuple;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
-import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
-import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
+import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkSeriesSchemaBundleRepository;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
@@ -65,9 +65,9 @@ public class OrganizationService extends AbstractBaseWithTypeService<
             // If present, the assignment entity must be instantiated even if the assignment itself is null.
             Optional.ofNullable(dto.getWorkSeriesBundleAssignment())
                     .ifPresent(assignmentDto -> {
-                        WorkSeriesSchemaBundle workSeriesSchemaBundle = Optional.ofNullable(assignmentDto.getWorkSeriesSchemaBundleId())
+                        WorkSchemaNode workSeriesSchemaBundle = Optional.ofNullable(assignmentDto.getWorkSchemaNodeId())
                                 .flatMap(workSeriesSchemaBundleRepository::findById).orElse(null);
-                        new WorkSeriesBundleAssignment(organization, workSeriesSchemaBundle);
+                        new WorkSchemaNodeAssignment(organization, workSeriesSchemaBundle);
                     });
             return organization;
         };
@@ -105,12 +105,12 @@ public class OrganizationService extends AbstractBaseWithTypeService<
         // The WorkSeriesBundleAssignmentDto is now nested, so the updating must be handled here if present.
         Optional.ofNullable(organizationDto.getWorkSeriesBundleAssignment()).ifPresent(
                 workSeriesBundleAssignmentDto -> {
-                    Optional<String> s = Optional.ofNullable(workSeriesBundleAssignmentDto.getWorkSeriesSchemaBundleId()).map(UUID::toString);
+                    Optional<String> s = Optional.ofNullable(workSeriesBundleAssignmentDto.getWorkSchemaNodeId()).map(UUID::toString);
                     if (s.isPresent()) {
                         StringLongTuple bundleIdOrganizationIdTuple = new StringLongTuple(s.get(), organization.getId());
                         workSeriesBundleAssignmentService.postAssignments(List.of(bundleIdOrganizationIdTuple));
                     } else {
-                        organization.getWorkSeriesBundleAssignment().setSeriesSchemaBundle(null);
+                        organization.getWorkSeriesBundleAssignment().setWorkSchemaNode(null);
                     }
                 }
         );

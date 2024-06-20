@@ -1,10 +1,9 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.WorkSeriesProjectSchema;
 
-import com.futuredyme.Dto.Generic.Tertiary.WorkSeriesBundleAssignmentDto;
-import com.futuredyme.Dto.Generic.Utility.LongLongTuple;
+import com.futuredyme.Dto.Generic.Tertiary.WorkNodeAssignmentDto;
 import com.futuredyme.Dto.Generic.Utility.StringLongTuple;
 import com.futuredyme.Entities.Party.Organization.Organization;
-import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
+import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForBiIntersections;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BiIntersectionService;
@@ -20,8 +19,8 @@ import java.util.UUID;
 @RestController
 @RequestMapping(WorkProjectSeriesSchemaController.WORK_PROJECT_SERIES_SCHEMA_URL + "/bundleAssignments")
 public class WorkSeriesBundleAssignmentController extends AbstractCrudControllerForBiIntersections<
-        WorkSeriesBundleAssignment,
-        WorkSeriesBundleAssignmentDto,
+        WorkSchemaNodeAssignment,
+        WorkNodeAssignmentDto,
         Organization,
         Long,
         WorkSeriesSchemaBundle,
@@ -41,7 +40,7 @@ public class WorkSeriesBundleAssignmentController extends AbstractCrudController
     }
 
     @Override
-    protected BiIntersectionService<WorkSeriesBundleAssignment, WorkSeriesBundleAssignmentDto, Organization, Long, WorkSeriesSchemaBundle, UUID> getIntersectionService() {
+    protected BiIntersectionService<WorkSchemaNodeAssignment, WorkNodeAssignmentDto, Organization, Long, WorkSeriesSchemaBundle, UUID> getIntersectionService() {
         return workSeriesBundleAssignmentService;
     }
 

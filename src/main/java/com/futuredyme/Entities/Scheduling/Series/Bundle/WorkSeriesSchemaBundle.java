@@ -4,6 +4,7 @@ import com.futuredyme.Entities.Interfaces.CollectionEntity;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Dto.Generic.Primary.WorkSeriesSchemaBundleDto;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import jakarta.persistence.*;
 
@@ -11,6 +12,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Function;
 
 @Entity
 @Table(name = "work_series_schema_bundle")
@@ -32,9 +34,9 @@ public class WorkSeriesSchemaBundle implements
     private KnowledgeLevel knowledgeLevel;
 
     @OneToMany(mappedBy = "workSeriesSchemaBundle", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<WorkSeriesBundleItem> workSeriesBundleItems = new ArrayList<>();
+    private Function<? super WorkSchemaNode, ? extends List<WorkSeriesBundleItem>> workSeriesBundleItems = new ArrayList<>();
     @OneToMany(mappedBy = "workSeriesSchemaBundle")
-    private Collection<WorkSeriesBundleAssignment> workSeriesBundleAssignments = new ArrayList<>();
+    private Collection<WorkSchemaNodeAssignment> workSchemaNodeAssignments = new ArrayList<>();
 
     /** For <strong>Hibernate</strong>. */
     protected WorkSeriesSchemaBundle() {
@@ -70,15 +72,15 @@ public class WorkSeriesSchemaBundle implements
     }
 
     @Override
-    public List<WorkSeriesBundleItem> getIntersectionItems() {
+    public Function<? super WorkSchemaNode, ? extends List<WorkSeriesBundleItem>> getIntersectionItems() {
         return getWorkSeriesBundleItems();
     }
 
-    public List<WorkSeriesBundleItem> getWorkSeriesBundleItems() {
+    public Function<? super WorkSchemaNode, ? extends List<WorkSeriesBundleItem>> getWorkSeriesBundleItems() {
         return workSeriesBundleItems;
     }
 
-    public void setWorkSeriesBundleItems(List<WorkSeriesBundleItem> workSeriesBundleItems) {
+    public void setWorkSeriesBundleItems(Function<? super WorkSchemaNode, ? extends List<WorkSeriesBundleItem>> workSeriesBundleItems) {
         this.workSeriesBundleItems = workSeriesBundleItems;
     }
 
@@ -87,11 +89,11 @@ public class WorkSeriesSchemaBundle implements
         return WorkSeriesSchemaBundleDto.extract(this);
     }
 
-    public Collection<WorkSeriesBundleAssignment> getWorkSeriesBundleAssignments() {
-        return workSeriesBundleAssignments;
+    public Collection<WorkSchemaNodeAssignment> getWorkSeriesBundleAssignments() {
+        return workSchemaNodeAssignments;
     }
 
-    public void setWorkSeriesBundleAssignments(Collection<WorkSeriesBundleAssignment> workSeriesBundleAssignments) {
-        this.workSeriesBundleAssignments = workSeriesBundleAssignments;
+    public void setWorkSeriesBundleAssignments(Collection<WorkSchemaNodeAssignment> workSchemaNodeAssignments) {
+        this.workSchemaNodeAssignments = workSchemaNodeAssignments;
     }
 }

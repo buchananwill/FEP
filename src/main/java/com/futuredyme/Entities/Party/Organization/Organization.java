@@ -7,7 +7,7 @@ import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Dto.Generic.Secondary.OrganizationDto;
 import com.futuredyme.Entities.Party.Party;
-import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
+import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
@@ -29,7 +29,7 @@ public class Organization extends Party implements ClosureNode<Organization, Org
     private String name;
 
     @OneToOne(mappedBy = "organization", cascade = CascadeType.ALL, orphanRemoval = true)
-    private WorkSeriesBundleAssignment workSeriesBundleAssignment;
+    private WorkSchemaNodeAssignment workSchemaNodeAssignment;
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")
     private List<OrganizationRelationship> closuresAsParent = new ArrayList<>();
@@ -64,8 +64,8 @@ public class Organization extends Party implements ClosureNode<Organization, Org
         closureManager.addRecursiveRelationship();
     }
 
-    public WorkSeriesBundleAssignment getWorkSeriesBundleAssignment() {
-        return workSeriesBundleAssignment;
+    public WorkSchemaNodeAssignment getWorkSeriesBundleAssignment() {
+        return workSchemaNodeAssignment;
     }
 
     @Override
@@ -136,7 +136,7 @@ public class Organization extends Party implements ClosureNode<Organization, Org
         return OrganizationDto.extract(this);
     }
 
-    public void setWorkSeriesBundleAssignment(WorkSeriesBundleAssignment workSeriesBundleAssignment) {
-        this.workSeriesBundleAssignment = workSeriesBundleAssignment;
+    public void setWorkSchemaNodeAssignment(WorkSchemaNodeAssignment workSchemaNodeAssignment) {
+        this.workSchemaNodeAssignment = workSchemaNodeAssignment;
     }
 }

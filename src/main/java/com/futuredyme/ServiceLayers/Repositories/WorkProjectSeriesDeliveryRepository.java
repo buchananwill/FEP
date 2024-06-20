@@ -1,11 +1,11 @@
 package com.futuredyme.ServiceLayers.Repositories;
 
-import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleAssignment;
+import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Collection;
 import java.util.List;
 
-public interface WorkProjectSeriesDeliveryRepository extends JpaRepository<WorkSeriesBundleAssignment, Long> {
-    List<WorkSeriesBundleAssignment> findByOrganization_IdIn(Collection<Long> ids);
+public interface WorkProjectSeriesDeliveryRepository extends JpaRepository<WorkSchemaNodeAssignment, Long> {
+    List<WorkSchemaNodeAssignment> findByOrganization_IdIn(Collection<Long> ids);
 }
