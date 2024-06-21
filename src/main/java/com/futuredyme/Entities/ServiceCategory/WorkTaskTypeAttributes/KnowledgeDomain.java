@@ -4,6 +4,7 @@ import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
 import jakarta.persistence.*;
@@ -47,6 +48,17 @@ public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<Knowle
     private Set<ProviderRole> providerRoles = new LinkedHashSet<>();
     @OneToMany(mappedBy = "knowledgeDomain", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Collection<WorkTaskType> workTaskTypes = new ArrayList<>();
+
+    @OneToMany(mappedBy = "knowledgeDomain", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<WorkSchemaNode> workSchemaNodes = new ArrayList<>();
+
+    public List<WorkSchemaNode> getWorkSchemaNodes() {
+        return workSchemaNodes;
+    }
+
+    public void setWorkSchemaNodes(List<WorkSchemaNode> workSchemaNodes) {
+        this.workSchemaNodes = workSchemaNodes;
+    }
 
     public KnowledgeDomain(String name, ServiceCategory serviceCategory) {
         setName(name);

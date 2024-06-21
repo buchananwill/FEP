@@ -12,6 +12,8 @@ import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaList;
+import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Check;
 import org.jetbrains.annotations.NotNull;
@@ -38,6 +40,17 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     @Column(name = "id", nullable = false)
     private Long id;
 
+    @Column(name = "name", unique = true, length = 50)
+    private String name;
+
+    @ManyToOne
+    @JoinColumn(name = "knowledge_level_id")
+    private KnowledgeLevel knowledgeLevel;
+
+    @ManyToOne
+    @JoinColumn(name = "knowledge_domain_id")
+    private KnowledgeDomain knowledgeDomain;
+
     @OneToOne(mappedBy = "workSchemaNode", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Carousel carousel = null;
 
@@ -56,10 +69,34 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     @OneToMany(mappedBy = "workSchemaNode")
     private List<WorkSchemaNodeAssignment> workSchemaNodeAssignment = new ArrayList<>();
 
+    public KnowledgeDomain getKnowledgeDomain() {
+        return knowledgeDomain;
+    }
+
+    public void setKnowledgeDomain(KnowledgeDomain knowledgeDomain) {
+        this.knowledgeDomain = knowledgeDomain;
+    }
+
+    public KnowledgeLevel getKnowledgeLevel() {
+        return knowledgeLevel;
+    }
+
+    public void setKnowledgeLevel(KnowledgeLevel knowledgeLevel) {
+        this.knowledgeLevel = knowledgeLevel;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
     /**
-     * For HIBERNATE only.
+     * With no set behaviour
      */
-    protected WorkSchemaNode() {
+    public WorkSchemaNode() {
     }
 
 

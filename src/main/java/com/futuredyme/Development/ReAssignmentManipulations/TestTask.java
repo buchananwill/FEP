@@ -84,7 +84,17 @@ public class TestTask implements TaskSource<TestTask, TestWorker> {
     }
 
     @Override
+    public double offerFee(TestWorker workerGrouping) {
+        return 0;
+    }
+
+    @Override
     public List<TestTask> getNodeLinks() {
         return List.of(this);
+    }
+
+    @Override
+    public List<EntryToken<TestTask, TestWorker>> getUnusedTokenList() {
+        return List.of();
     }
 }

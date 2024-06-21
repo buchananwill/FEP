@@ -5,6 +5,7 @@ import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import jakarta.persistence.*;
@@ -63,6 +64,17 @@ public class KnowledgeLevel implements LongIdentifiable, SelfSerializing<Knowled
 
     @OneToMany(mappedBy = "knowledgeLevel", cascade = CascadeType.REMOVE, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<CarouselGroup> carouselGroups = new ArrayList<>();
+
+    @OneToMany(mappedBy = "knowledgeLevel", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<WorkSchemaNode> workSchemaNodes = new ArrayList<>();
+
+    public List<WorkSchemaNode> getWorkSchemaNodes() {
+        return workSchemaNodes;
+    }
+
+    public void setWorkSchemaNodes(List<WorkSchemaNode> workSchemaNodes) {
+        this.workSchemaNodes = workSchemaNodes;
+    }
 
     public List<CarouselGroup> getCarouselGroups() {
         return carouselGroups;

@@ -6,6 +6,7 @@ import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
+import jakarta.annotation.Nullable;
 import jakarta.persistence.*;
 
 @Entity
@@ -28,7 +29,11 @@ public class WorkSchemaNodeAssignment implements IntersectionEntityRead<Organiza
         return workSchemaNode;
     }
 
-    public void setWorkSchemaNode(WorkSchemaNode workSchemaNode) {
+    public void setWorkSchemaNode(@Nullable WorkSchemaNode workSchemaNode) {
+        if (workSchemaNode == null) {
+            this.workSchemaNode = null;
+            return;
+        }
         if (workSchemaNode.isUniqueRoot())
             this.workSchemaNode = workSchemaNode;
         else throw new IllegalArgumentException("WorkSchemaNode must be root node.");

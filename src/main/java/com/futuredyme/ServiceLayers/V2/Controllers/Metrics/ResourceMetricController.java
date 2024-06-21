@@ -37,20 +37,5 @@ public class ResourceMetricController {
         );
     }
 
- // Not enough memory to run the entire school! Too many irrelevant data points to map.
-    @GetMapping("/mixedInteger")
-    public ResponseEntity<String> getMixedIntegerAnalysis(@RequestParam Long cycleId) {
-        return AbstractCrudController.processResponseWithErrorHandling(
-                () -> {
-                    providerRoleResourceMetricService.performIntegerTaskWorkerRoomDayTest(cycleId);
-                    return ResponseEntity.ok("Success!"
-                    );
-                },
-                (e) -> {
-                    logger.error(e.getMessage() + Arrays.toString(e.getStackTrace()));
-                    return ResponseEntity.badRequest().build();
-                }
-        );
-    }
 
 }

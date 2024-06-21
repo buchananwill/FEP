@@ -31,6 +31,9 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/**
+ * TODO Needs big redesign to leverage the WorkSchemaNode architecture.
+ * */
 @Service
 public class WorkProjectionService {
 
@@ -177,7 +180,7 @@ public class WorkProjectionService {
 
     private Map<WorkProjectSeriesSchema, Map<WorkSeriesBundleItem, List<WorkSchemaNodeAssignment>>> getSchemaToBundleItemsMap(List<WorkProjectSeriesSchema> schemaList) {
         List<WorkSchemaNodeAssignment> bundleAssignmentsBundleNotNull = workSeriesBundleAssignmentRepository.findByWorkSeriesSchemaBundleIsNotNull();
-        Map<WorkSeriesSchemaBundle, List<WorkSchemaNodeAssignment>> collect = bundleAssignmentsBundleNotNull.stream().collect(Collectors.groupingBy(
+        Map<WorkSeriesSchemaBundle, List<WorkSchemaNodeAssignment>> collect = new HashMap<>(); bundleAssignmentsBundleNotNull.stream().collect(Collectors.groupingBy(
                 WorkSchemaNodeAssignment::getWorkSchemaNode
         ));
         Specification<WorkSeriesBundleItem> bundleItemSpec = workSeriesSchemaBundleService.getCollectionIdItemSpecification(collect.keySet().stream().map(WorkSeriesSchemaBundle::getId).toList());

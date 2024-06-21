@@ -1,10 +1,9 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
+import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment;
-import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleItem;
-import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
@@ -106,7 +105,7 @@ public class HierarchyTestGenerator implements Consumer<Session> {
                             Function.identity()
                     ));
 
-            Map<String, WorkSeriesSchemaBundle> workSeriesSchemaBundleMap = new HashMap<>();
+            Map<String, WorkSchemaNode> workSeriesSchemaBundleMap = new HashMap<>();
             for (int i = 0; i < schemaNameList.size(); i++) {
                 WorkProjectSeriesSchema workProjectSeriesSchema = nameToSchemaMap.get(schemaNameList.get(i));
                 List<String> schemaBundleAssignmentList = allRowsAsStringsForSchemas.get(i);
@@ -116,19 +115,26 @@ public class HierarchyTestGenerator implements Consumer<Session> {
                         optionalBundleKey = schemaBundleAssignmentList.get(bundleAssignment);
                         if (optionalBundleKey == null) continue;
                         String bundleKey = optionalBundleKey;
-                        WorkSeriesSchemaBundle workSeriesSchemaBundle = workSeriesSchemaBundleMap.computeIfAbsent(bundleKey, k -> {
-                            WorkSeriesSchemaBundle computedBundle = new WorkSeriesSchemaBundle(String.format("Year %s: Bundle %s", currentYear, bundleKey));
-                            Optional.ofNullable(fromKnowledgeLevelKl.get(currentYear)).ifPresent(computedBundle::setKnowledgeLevel);
-                            return computedBundle;
+                        WorkSchemaNode workSchemaRootNode = workSeriesSchemaBundleMap.computeIfAbsent(bundleKey, k -> {
+                            WorkSchemaNode computedRootNode = new WorkSchemaNode();
+                            computedRootNode.setName(String.format("Year %s: Bundle %s", currentYear, bundleKey));
+                            Optional.ofNullable(fromKnowledgeLevelKl.get(currentYear)).ifPresent(computedRootNode::setKnowledgeLevel);
+                            session.persist(computedRootNode);
+                            return computedRootNode;
                         });
-                        addToBundle(workProjectSeriesSchema, workSeriesSchemaBundle);
+                        addToBundle(workProjectSeriesSchema, workSchemaRootNode);
                     }
                 }
 
 
             }
 
-            workSeriesSchemaBundleMap.values().forEach(session::persist);
+            workSeriesSchemaBundleMap.values()
+                    .stream()
+                    .map(WorkSchemaNode::getClosureManager)
+                    .map(cm -> cm.getChildren(1))
+                    .flatMap(Set::stream)
+                    .forEach(session::persist);
 
             List<WorkSchemaNodeAssignment> bundleDeliveries = new ArrayList<>();
 
@@ -139,7 +145,7 @@ public class HierarchyTestGenerator implements Consumer<Session> {
                 if (bundleStringKey == null) continue;
                 WorkSchemaNode workSeriesSchemaBundle = workSeriesSchemaBundleMap.get(bundleStringKey);
                 if (workSeriesSchemaBundle == null) {
-                    System.out.println(String.format("Year: %s, bundleStringKey: %s, organization: %s", currentYear, bundleStringKey, s));
+                    System.out.printf("Unexpected null: Year: %s, bundleStringKey: %s, organization: %s%n", currentYear, bundleStringKey, s);
                 } else {
                     bundleDeliveries.add(new WorkSchemaNodeAssignment(organization, workSeriesSchemaBundle));
                 }
@@ -152,15 +158,15 @@ public class HierarchyTestGenerator implements Consumer<Session> {
 
     }
 
-    private static void addToBundle(WorkProjectSeriesSchema workProjectSeriesSchema, WorkSeriesSchemaBundle workSeriesSchemaBundle) {
+    private static void addToBundle(WorkProjectSeriesSchema workProjectSeriesSchema, WorkSchemaNode workSchemaRootNode) {
         if (workProjectSeriesSchema == null) {
             throw new IllegalArgumentException("Schema is null");
         }
         if (workProjectSeriesSchema.getId() == null) {
             throw new IllegalArgumentException(("schema ID is null"));
         }
-        WorkSeriesBundleItem workSeriesBundleItem = new WorkSeriesBundleItem(workSeriesSchemaBundle, workProjectSeriesSchema);
-        workSeriesSchemaBundle.getWorkSeriesBundleItems().add(workSeriesBundleItem);
+        WorkSchemaNode workSchemaNode = new WorkSchemaNode(workProjectSeriesSchema);
+        workSchemaNode.getClosureManager().attachToParent(workSchemaRootNode);
     }
 
     @NotNull

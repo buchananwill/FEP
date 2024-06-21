@@ -1,15 +1,17 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema;
 
 import com.futuredyme.Dto.Generic.Tertiary.WorkNodeAssignmentDto;
+import com.futuredyme.Dto.Generic.Utility.LongLongTuple;
 import com.futuredyme.Dto.Generic.Utility.StringLongTuple;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeRepository;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkSeriesBundleAssignmentRepository;
-import com.futuredyme.ServiceLayers.Repositories.WorkSeriesSchemaBundleRepository;
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBiIntersectionService;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -24,33 +26,34 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 @Service
-public class WorkSeriesBundleAssignmentService extends AbstractBiIntersectionService<
+public class WorkSchemaNodeAssignmentService extends AbstractBiIntersectionService<
         WorkSchemaNodeAssignment, WorkNodeAssignmentDto, Organization,
         Long,
-        WorkSeriesSchemaBundle,
-        UUID> {
+        WorkSchemaNode,
+        Long> {
 
     private final WorkSeriesBundleAssignmentRepository workSeriesBundleAssignmentRepository;
 
     private final OrganizationRepository organizationRepository;
 
-    private final WorkSeriesSchemaBundleRepository workSeriesSchemaBundleRepository;
+    private final WorkSchemaNodeRepository workSchemaNodeRepository;
 
-    public WorkSeriesBundleAssignmentService(WorkSeriesBundleAssignmentRepository workSeriesBundleAssignmentRepository, OrganizationRepository organizationRepository, WorkSeriesSchemaBundleRepository workSeriesSchemaBundleRepository) {
+    public WorkSchemaNodeAssignmentService(WorkSeriesBundleAssignmentRepository workSeriesBundleAssignmentRepository, OrganizationRepository organizationRepository, WorkSchemaNodeRepository workSchemaNodeRepository) {
         this.workSeriesBundleAssignmentRepository = workSeriesBundleAssignmentRepository;
         this.organizationRepository = organizationRepository;
-        this.workSeriesSchemaBundleRepository = workSeriesSchemaBundleRepository;
+
+        this.workSchemaNodeRepository = workSchemaNodeRepository;
     }
 
     @Override
     protected PatchFromDto<WorkSchemaNodeAssignment, WorkNodeAssignmentDto> getPuttingFunction() {
-        return ((workSeriesBundleAssignment, workSeriesBundleAssignmentDto) -> {
+        return ((workSeriesBundleAssignment, workSchemaNodeBundleAssignment) -> {
             WorkSchemaNode currentAssignment = workSeriesBundleAssignment.getWorkSchemaNode();
             WorkSchemaNode assignmentReferencedByDto;
-            UUID assignmentDtoId = workSeriesBundleAssignmentDto.getWorkSchemaNodeId();
-            if (assignmentDtoId != null) {
-                if (currentAssignment == null || !currentAssignment.getId().equals(assignmentDtoId)) {
-                    assignmentReferencedByDto = workSeriesSchemaBundleRepository.findById(assignmentDtoId).orElseThrow();
+            Long workSchemaNodeId = workSchemaNodeBundleAssignment.getWorkSchemaNodeId();
+            if (workSchemaNodeId != null) {
+                if (currentAssignment == null || !currentAssignment.getId().equals(workSchemaNodeId)) {
+                    assignmentReferencedByDto = workSchemaNodeRepository.findById(workSchemaNodeId).orElseThrow();
                     workSeriesBundleAssignment.setWorkSchemaNode(assignmentReferencedByDto);
                 }
             } else {
@@ -77,7 +80,7 @@ public class WorkSeriesBundleAssignmentService extends AbstractBiIntersectionSer
 
 
     @Override
-    protected BiFunction<WorkSeriesSchemaBundle, Organization, WorkSchemaNodeAssignment> getIntersectionMapper() {
+    protected BiFunction<WorkSchemaNode, Organization, WorkSchemaNodeAssignment> getIntersectionMapper() {
         return ((workSeriesSchemaBundle, organization) -> new WorkSchemaNodeAssignment(organization, workSeriesSchemaBundle));
     }
 
@@ -87,8 +90,8 @@ public class WorkSeriesBundleAssignmentService extends AbstractBiIntersectionSer
     }
 
     @Override
-    protected JpaRepository<WorkSeriesSchemaBundle, UUID> getColumnEntityJpaRepository() {
-        return workSeriesSchemaBundleRepository;
+    protected JpaRepository<WorkSchemaNode, Long> getColumnEntityJpaRepository() {
+        return workSchemaNodeRepository;
     }
 
     @Override
@@ -110,27 +113,24 @@ public class WorkSeriesBundleAssignmentService extends AbstractBiIntersectionSer
      * This is a generalizable logic pattern. Write a type-generic method taking functional parameters if necessary.
      * */
     @Transactional
-    public List<WorkNodeAssignmentDto> postAssignments(List<StringLongTuple> assignmentList) {
+    public List<WorkNodeAssignmentDto> postAssignments(List<LongLongTuple> assignmentList) {
 
-        Set<Long> organizationIdSet = assignmentList.stream().map(StringLongTuple::aLong).collect(Collectors.toCollection(HashSet::new));
+        Set<Long> organizationIdSet = assignmentList.stream().map(LongLongTuple::longOne).collect(Collectors.toCollection(HashSet::new));
         List<Long> organizationIdList = new ArrayList<>(organizationIdSet);
-        List<UUID> bundleIdList = assignmentList.stream().map(StringLongTuple::string).map(UUID::fromString).toList();
+        List<Long> workSchemaNodeIdList = assignmentList.stream().map(LongLongTuple::longTwo).toList();
 
-        Map<UUID, WorkSeriesSchemaBundle> bundleIdToBundleMap = workSeriesSchemaBundleRepository.findAllById(bundleIdList).stream().collect(Collectors.toMap(
-                WorkSeriesSchemaBundle::getId,
-                Function.identity()
-        ));
+        Map<Long, WorkSchemaNode> nodeIdToNodeMap = MappingFunctions.mapIdsToEntities(workSchemaNodeRepository.findAllById(workSchemaNodeIdList));
         Map<Long, WorkSchemaNodeAssignment> organizationIdToAssignmentMap = workSeriesBundleAssignmentRepository.findByOrganization_IdIn(organizationIdList).stream().collect(Collectors.toMap(
                 bundleAssignment -> bundleAssignment.getOrganization().getId(),
                 Function.identity()
         ));
         List<WorkSchemaNodeAssignment> postedAssignments = new ArrayList<>();
-        for (StringLongTuple bundleIdOrganizationIdTuple : assignmentList) {
-            WorkSchemaNode workSeriesSchemaBundle = bundleIdToBundleMap.get(UUID.fromString(bundleIdOrganizationIdTuple.string()));
-            Optional.ofNullable(organizationIdToAssignmentMap.get(bundleIdOrganizationIdTuple.aLong()))
+        for (LongLongTuple bundleIdOrganizationIdTuple : assignmentList) {
+            WorkSchemaNode workSeriesSchemaBundle = nodeIdToNodeMap.get(bundleIdOrganizationIdTuple.longTwo());
+            Optional.ofNullable(organizationIdToAssignmentMap.get(bundleIdOrganizationIdTuple.longOne()))
                     .ifPresent(assignment -> {
                         assignment.setWorkSchemaNode(workSeriesSchemaBundle);
-                        organizationIdSet.remove(bundleIdOrganizationIdTuple.aLong());
+                        organizationIdSet.remove(bundleIdOrganizationIdTuple.longOne());
                         postedAssignments.add(assignment);
                     });
         }
@@ -139,11 +139,11 @@ public class WorkSeriesBundleAssignmentService extends AbstractBiIntersectionSer
                 Organization::getId,
                 Function.identity()
         ));
-        for (StringLongTuple tuple : assignmentList) {
-            Long l = tuple.aLong();
+        for (LongLongTuple tuple : assignmentList) {
+            Long l = tuple.longOne();
             if (!organizationIdSet.contains(l)) continue;
             Organization organization = partyMap.get(l);
-            WorkSchemaNode schemaBundle = bundleIdToBundleMap.get(UUID.fromString(tuple.string()));
+            WorkSchemaNode schemaBundle = nodeIdToNodeMap.get(tuple.longTwo());
             WorkSchemaNodeAssignment workSchemaNodeAssignment = new WorkSchemaNodeAssignment(organization, schemaBundle);
             postedAssignments.add(workSchemaNodeAssignment);
         }

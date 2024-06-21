@@ -16,9 +16,7 @@ import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;
-import com.futuredyme.LibrarySolvingIdeas.LinearInteger.GoogleORTools;
-import com.futuredyme.LibrarySolvingIdeas.LinearInteger.LinearIntegerBuilder;
-import com.futuredyme.LibrarySolvingIdeas.LinearInteger.LinearIntegerWorkerBuilder;
+
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleAvailabilityService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanGroupService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanService;
@@ -106,30 +104,5 @@ public class ProviderRoleResourceMetricService {
         return new TimetableQuery(cycleSubspanJoins);
     }
 
-    @Transactional
-    public void performIntegerTaskWorkerRoomDayTest(Long cycleId) {
-        LinearIntegerBuilder linearIntegerBuilder = new LinearIntegerBuilder(
-                workProjectionService,
-                workProjectSeriesSchemaService,
-                getTimetableQuery(cycleId),
-                new WorkProjectSeriesCache(),
-                getNewSchedule(),
-                providerRoleSuitabilityService,
-                providerRoleAvailabilityService,
-                assetRoleSuitabilityService
-        );
-        LinearIntegerWorkerBuilder linearIntegerWorkerBuilder = linearIntegerBuilder.getLinearIntegerWorkerBuilder();
-        linearIntegerWorkerBuilder.initRequiredWorkers();
-        GoogleORTools.solve(
-                linearIntegerBuilder.getTaskObjectives(),
-                linearIntegerBuilder.getDailyTaskLimitMap(),
-                linearIntegerWorkerBuilder.getWorkerDailyCapacityMap(),
-                linearIntegerWorkerBuilder.getNumDays(),
-                linearIntegerWorkerBuilder.getNumWorkers(),
-                linearIntegerWorkerBuilder.getRoomSuitabilityMap(),
-                linearIntegerWorkerBuilder.getWorkerSuitabilityMap(),
-                linearIntegerWorkerBuilder.getNumRooms(),
-                linearIntegerWorkerBuilder.getRoomDailyCapacity()
-        );
-    }
+
 }
