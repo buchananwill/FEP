@@ -4,7 +4,7 @@ import com.futuredyme.EducationScheduling.Cache.AllocationData;
 import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions.AllocationCostFunction;
 import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions.DeltaOverlapCostFunction;
 import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions.PhaseCostFunction;
-import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions.SubjectConcurrencyLimitFunction;
+import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions.WorkTaskTypeConcurrencyLimitFunction;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 
@@ -55,14 +55,14 @@ public class CachedAllocationDataAggregatorFunction implements AllocationCostFun
 
         PhaseCostFunction phaseCostFunction = new PhaseCostFunction(() -> workProjectSeriesFactory.getIdealCycleSubspanManager().peekIdealPeriod(), this.allocationData.getTimetableQuery());
         DeltaOverlapCostFunction deltaOverlapCostFunction = new DeltaOverlapCostFunction(workProjectSeriesFactory.workProjectSeries, allocationData.getWorkProjectSeriesCache().getRegistrySnapshot(), teachersPerSubject,10D );
-        SubjectConcurrencyLimitFunction subjectConcurrencyLimitFunction = allocationData.getWorkProjectSeriesCache().getRegistrySnapshot().getKnowledgeDomainConcurrencyLimitFunction(
+        WorkTaskTypeConcurrencyLimitFunction workTaskTypeConcurrencyLimitFunction = allocationData.getWorkProjectSeriesCache().getRegistrySnapshot().getWorkTaskTypeConcurrencyLimitFunction(
                 workProjectSeriesFactory.getWorkProjectSeriesSchema().getKnowledgeDomain(),
                 allocationData.getAbsoluteBandwidthLimit(workProjectSeriesFactory.getWorkProjectSeriesSchema().getWorkTaskType()),
                 workProjectSeriesFactory.getTotalTaskBandwidth());
 
 
         return List.of(
-                subjectConcurrencyLimitFunction,
+                workTaskTypeConcurrencyLimitFunction,
                 deltaOverlapCostFunction,
                 phaseCostFunction
         );

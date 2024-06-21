@@ -1,5 +1,7 @@
 package com.futuredyme.Sandbox.CoreTypes;
 
+import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions.WorkTaskTypeConcurrencyLimitFunction;
+
 import java.util.Map;
 
 public class JuddPartyConstants {
@@ -33,7 +35,7 @@ public class JuddPartyConstants {
     }
 
     /**
-     * Used by {@link com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions.SubjectConcurrencyLimitFunction}
+     * Used by {@link WorkTaskTypeConcurrencyLimitFunction}
      */
     public static void compileRoomsPerSubjectMap(Map<String, Integer> roomsPerSubjectMap) {
         roomsPerSubjectMap.put(AcademicConstants.ART, 4); // 3

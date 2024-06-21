@@ -1,6 +1,6 @@
 package com.futuredyme.EducationScheduling.Cycle;
 
-import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions.SubjectConcurrencyLimitFunction;
+import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions.WorkTaskTypeConcurrencyLimitFunction;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
@@ -20,25 +20,25 @@ public class LessonCyclesSnapshot implements SubjectConcurrencySnapshot {
     private final Map<KnowledgeDomain, Map<CycleSubspan, Set<WorkProjectSeries>>> exclusionCacheSnapshot;
     private final Map<KnowledgeDomain, Map<CycleSubspanGroup, Set<WorkProjectSeries>>> lessonTimeCycleOverlapCache = new HashMap<>();
 
-    private final Map<KnowledgeDomain, Map<Integer, Map<Integer, SubjectConcurrencyLimitFunction>>> concurrencyLimitTriMap = new HashMap<>();
+    private final Map<KnowledgeDomain, Map<Integer, Map<Integer, WorkTaskTypeConcurrencyLimitFunction>>> concurrencyLimitTriMap = new HashMap<>();
 
     @Override
-    public SubjectConcurrencyLimitFunction getKnowledgeDomainConcurrencyLimitFunction(KnowledgeDomain knowledgeDomain, int limit, int bandwidth) {
-        Map<Integer, Map<Integer, SubjectConcurrencyLimitFunction>> knowledgeDomainMapValue = getKnowledgeDomainMapValue(concurrencyLimitTriMap, knowledgeDomain);
-        Map<Integer, SubjectConcurrencyLimitFunction> limitMapValue = getLimitMapValue(knowledgeDomainMapValue, limit);
+    public WorkTaskTypeConcurrencyLimitFunction getWorkTaskTypeConcurrencyLimitFunction(KnowledgeDomain knowledgeDomain, int limit, int bandwidth) {
+        Map<Integer, Map<Integer, WorkTaskTypeConcurrencyLimitFunction>> knowledgeDomainMapValue = getKnowledgeDomainMapValue(concurrencyLimitTriMap, knowledgeDomain);
+        Map<Integer, WorkTaskTypeConcurrencyLimitFunction> limitMapValue = getLimitMapValue(knowledgeDomainMapValue, limit);
         return getBandwidthValue(limitMapValue, knowledgeDomain, limit, bandwidth);
     }
 
-    private Map<Integer, Map<Integer, SubjectConcurrencyLimitFunction>> getKnowledgeDomainMapValue(Map<KnowledgeDomain, Map<Integer, Map<Integer, SubjectConcurrencyLimitFunction>>> concurrencyLimitTriMap, KnowledgeDomain knowledgeDomain) {
+    private Map<Integer, Map<Integer, WorkTaskTypeConcurrencyLimitFunction>> getKnowledgeDomainMapValue(Map<KnowledgeDomain, Map<Integer, Map<Integer, WorkTaskTypeConcurrencyLimitFunction>>> concurrencyLimitTriMap, KnowledgeDomain knowledgeDomain) {
         return concurrencyLimitTriMap.computeIfAbsent(knowledgeDomain, k -> new HashMap<>());
     }
 
-    private Map<Integer, SubjectConcurrencyLimitFunction> getLimitMapValue(Map<Integer, Map<Integer, SubjectConcurrencyLimitFunction>> limitMap, int limit) {
+    private Map<Integer, WorkTaskTypeConcurrencyLimitFunction> getLimitMapValue(Map<Integer, Map<Integer, WorkTaskTypeConcurrencyLimitFunction>> limitMap, int limit) {
         return limitMap.computeIfAbsent(limit, k -> new HashMap<>());
     }
 
-    private SubjectConcurrencyLimitFunction getBandwidthValue(Map<Integer, SubjectConcurrencyLimitFunction> bandwidthMap, KnowledgeDomain knowledgeDomain, int limit, int bandwidth) {
-        return bandwidthMap.computeIfAbsent(bandwidth, k -> new SubjectConcurrencyLimitFunction(this, knowledgeDomain, limit, bandwidth));
+    private WorkTaskTypeConcurrencyLimitFunction getBandwidthValue(Map<Integer, WorkTaskTypeConcurrencyLimitFunction> bandwidthMap, KnowledgeDomain knowledgeDomain, int limit, int bandwidth) {
+        return bandwidthMap.computeIfAbsent(bandwidth, k -> new WorkTaskTypeConcurrencyLimitFunction(this, knowledgeDomain, limit, bandwidth));
     }
 
 

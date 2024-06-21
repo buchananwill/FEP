@@ -9,9 +9,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * TODO Replace this with a WorkTaskTypeConcurrencyLimit Function
+ * TODO Implement this properly using the {@link com.futuredyme.EducationScheduling.BuildManager.WorkTaskTypeGraphComponent }
  * */
-public class SubjectConcurrencyLimitFunction extends AllocationCostFunction{
+public class WorkTaskTypeConcurrencyLimitFunction extends AllocationCostFunction{
     private final SubjectConcurrencySnapshot concurrencySnapshot;
     private final KnowledgeDomain knowledgeDomain;
     private final int limit;
@@ -19,7 +19,7 @@ public class SubjectConcurrencyLimitFunction extends AllocationCostFunction{
 
     private final Map<CycleSubspanGroup, Double> currentCostCache = new HashMap<>();
 
-    public SubjectConcurrencyLimitFunction(SubjectConcurrencySnapshot concurrencySnapshot, KnowledgeDomain knowledgeDomain, int limit, int bandwidth) {
+    public WorkTaskTypeConcurrencyLimitFunction(SubjectConcurrencySnapshot concurrencySnapshot, KnowledgeDomain knowledgeDomain, int limit, int bandwidth) {
         this.concurrencySnapshot = concurrencySnapshot;
         this.knowledgeDomain = knowledgeDomain;
         this.limit = limit;

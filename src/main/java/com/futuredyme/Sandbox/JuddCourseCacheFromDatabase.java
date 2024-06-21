@@ -191,7 +191,7 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
     // TODO find better heuristics to arrived within these constraints.
     @Override
     public int getAbsoluteBandwidthLimit(WorkTaskType workTaskType) {
-        if (workTaskType.getWorkTaskType().getName().equals(AcademicConstants.CAROUSEL_WORK_TASK_TYPE)) return 30;
+        if (workTaskType.getName().equals(AcademicConstants.CAROUSEL_WORK_TASK_TYPE)) return 30;
         String subjectName = workTaskType.getKnowledgeDomain().getName();
         return  Optional.ofNullable(roomsPerSubjectMap.get(subjectName)).orElse(10);
 
