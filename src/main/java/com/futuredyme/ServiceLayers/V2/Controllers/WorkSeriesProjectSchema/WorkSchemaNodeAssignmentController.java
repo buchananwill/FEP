@@ -2,10 +2,8 @@ package com.futuredyme.ServiceLayers.V2.Controllers.WorkSeriesProjectSchema;
 
 import com.futuredyme.Dto.Generic.Tertiary.WorkNodeAssignmentDto;
 import com.futuredyme.Dto.Generic.Utility.LongLongTuple;
-import com.futuredyme.Dto.Generic.Utility.StringLongTuple;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment;
-import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForBiIntersections;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BiIntersectionService;
@@ -16,11 +14,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping(WorkProjectSeriesSchemaController.WORK_PROJECT_SERIES_SCHEMA_URL + "/bundleAssignments")
-public class WorkSeriesBundleAssignmentController extends AbstractCrudControllerForBiIntersections<
+public class WorkSchemaNodeAssignmentController extends AbstractCrudControllerForBiIntersections<
         WorkSchemaNodeAssignment,
         WorkNodeAssignmentDto,
         Organization,
@@ -28,11 +25,11 @@ public class WorkSeriesBundleAssignmentController extends AbstractCrudController
         WorkSchemaNode,
         Long> {
 
-    private static final Logger logger = LoggerFactory.getLogger(WorkSeriesBundleAssignmentController.class);
+    private static final Logger logger = LoggerFactory.getLogger(WorkSchemaNodeAssignmentController.class);
 
     private final WorkSchemaNodeAssignmentService workSchemaNodeAssignmentService;
 
-    public WorkSeriesBundleAssignmentController(WorkSchemaNodeAssignmentService workSchemaNodeAssignmentService) {
+    public WorkSchemaNodeAssignmentController(WorkSchemaNodeAssignmentService workSchemaNodeAssignmentService) {
         this.workSchemaNodeAssignmentService = workSchemaNodeAssignmentService;
     }
 

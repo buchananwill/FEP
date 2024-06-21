@@ -4,49 +4,44 @@ import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Algorithms.QueueTree.PreComputedQueueProcessor;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
+import com.futuredyme.Dto.Bespoke.AllSubjectsContactTimeDTO;
+import com.futuredyme.Dto.Bespoke.SubjectContactTimeDTO;
+import com.futuredyme.Dto.Generic.Utility.NamedNumberRecord;
 import com.futuredyme.EducationScheduling.Boxes.BoxTools.CycleBoxCache;
 import com.futuredyme.EducationScheduling.Boxes.BoxTools.OrgToCycleBoxAssigner;
 import com.futuredyme.EducationScheduling.Boxes.BoxTools.OrganizationToBoxAssigner;
 import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.EducationScheduling.Carousel.CarouselWorkProjectSeriesFactory;
 import com.futuredyme.EducationScheduling.Cycle.*;
-import com.futuredyme.Entities.Metrics.*;
 import com.futuredyme.EducationScheduling.DataAnalysis.Benchmark;
 import com.futuredyme.EducationScheduling.DataAnalysis.ResourceMetrics;
 import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
 import com.futuredyme.Entities.Calendar.Schedule;
-import com.futuredyme.ServiceLayers.Repositories.ScheduleRepository;
 import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem;
+import com.futuredyme.Entities.Metrics.BuildMetric;
+import com.futuredyme.Entities.Metrics.BuildMetricRepository;
+import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Party;
-import com.futuredyme.ServiceLayers.Repositories.ProviderRoleRepository;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
-import com.futuredyme.ServiceLayers.Repositories.UserRoleRepository;
-import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment;
-import com.futuredyme.ServiceLayers.Repositories.WorkSeriesBundleAssignmentRepository;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
-import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesRepository;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;
-import com.futuredyme.ServiceLayers.Repositories.CycleSubspanJoinRepository;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
 import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
 import com.futuredyme.ServiceLayers.Repositories.*;
-import com.futuredyme.Dto.Bespoke.AllSubjectsContactTimeDTO;
-import com.futuredyme.Dto.Bespoke.SubjectContactTimeDTO;
-import com.futuredyme.Dto.Generic.Utility.NamedNumberRecord;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -92,7 +87,7 @@ public class BuildTimetableFromDatabase {
     private final WorkTaskTypeRepository workTaskTypeRepository;
     private final UserRoleRepository userRoleRepository;
     private final CarouselOrderItemRepository carouselOrderItemRepository;
-    private final WorkSeriesBundleAssignmentRepository workSeriesBundleAssignmentRepository;
+    private final WorkSchemaNodeAssignmentRepository workSchemaNodeAssignmentRepository;
     private final OrganizationRepository organizationRepository;
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
     private final ProviderRoleRepository providerRoleRepository;
@@ -106,8 +101,8 @@ public class BuildTimetableFromDatabase {
                                       KnowledgeLevelRepository knowledgeLevelRepository,
                                       WorkTaskTypeRepository workTaskTypeRepository,
                                       UserRoleRepository userRoleRepository,
-                                      CarouselOrderItemRepository carouselOrderItemRepository,
-                                      WorkSeriesBundleAssignmentRepository workSeriesBundleAssignmentRepository,
+                                      CarouselOrderItemRepository carouselOrderItemRepository, WorkSchemaNodeAssignmentRepository workSchemaNodeAssignmentRepository,
+
                                       OrganizationRepository organizationRepository,
                                       WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository,
                                       ProviderRoleRepository providerRoleRepository,
@@ -120,7 +115,7 @@ public class BuildTimetableFromDatabase {
         this.workTaskTypeRepository = workTaskTypeRepository;
         this.userRoleRepository = userRoleRepository;
         this.carouselOrderItemRepository = carouselOrderItemRepository;
-        this.workSeriesBundleAssignmentRepository = workSeriesBundleAssignmentRepository;
+        this.workSchemaNodeAssignmentRepository = workSchemaNodeAssignmentRepository;
         this.organizationRepository = organizationRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.providerRoleRepository = providerRoleRepository;
@@ -307,8 +302,8 @@ public class BuildTimetableFromDatabase {
     @NotNull
     private Groundworks getGroundworks(List<Carousel> carouselList, CycleFactoryBuilder juddCycleFactoryBuilder) {
 
-        List<WorkSchemaNodeAssignment> bundleDeliveries = workSeriesBundleAssignmentRepository.findAll();
-        Map<Long, WorkSchemaNodeAssignment> collect = bundleDeliveries.stream().collect(Collectors.toMap(
+        List<com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment> bundleDeliveries = workSchemaNodeAssignmentRepository.findAll();
+        Map<Long, com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment> collect = bundleDeliveries.stream().collect(Collectors.toMap(
                 delivery -> delivery.getOrganization().getId(),
                 Function.identity()
         ));
@@ -319,7 +314,7 @@ public class BuildTimetableFromDatabase {
                 Party::getId,
                 Function.identity()
         ));
-        Map<Organization, WorkSchemaNodeAssignment> organizationWorkSeriesBundleDeliveryMap = organizations.stream().collect(Collectors.toMap(
+        Map<Organization, com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment> organizationWorkSeriesBundleDeliveryMap = organizations.stream().collect(Collectors.toMap(
                 Function.identity(),
                 organization -> collect.get(organization.getId())
         ));

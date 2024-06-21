@@ -7,8 +7,8 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import java.util.Collection;
 import java.util.List;
 
-public interface WorkSeriesBundleAssignmentRepository extends JpaRepository<WorkSchemaNodeAssignment, Long>, JpaSpecificationExecutor<WorkSchemaNodeAssignment> {
+public interface WorkSchemaNodeAssignmentRepository extends JpaRepository<WorkSchemaNodeAssignment, Long>, JpaSpecificationExecutor<WorkSchemaNodeAssignment> {
     List<WorkSchemaNodeAssignment> findByOrganization_IdIn(Collection<Long> ids);
 
-    List<WorkSchemaNodeAssignment> findByWorkSeriesSchemaBundleIsNotNull();
+    List<WorkSchemaNodeAssignment> findByWorkSchemaNodeIsNotNull();
 }

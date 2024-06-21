@@ -8,9 +8,11 @@ import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import jakarta.annotation.Nullable;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 @Entity
 @Table(name = "work_schema_node_assignment")
+@Audited
 public class WorkSchemaNodeAssignment implements IntersectionEntityRead<Organization, WorkSchemaNode>, SelfSerializing<WorkSchemaNodeAssignment, WorkNodeAssignmentDto, Long>, IdSettable<Long> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)

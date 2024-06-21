@@ -3,6 +3,7 @@ package com.futuredyme.Dto.DataSummaries;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Dto.Generic.Tertiary.CarouselOptionDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSeriesBundleItemDto;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeDto;
 import org.javatozod.GenerateZodSchema;
 
 import java.util.Comparator;
@@ -13,13 +14,13 @@ import java.util.stream.Collectors;
 @GenerateZodSchema
 public record WorkProjectSeriesProjection(
         WorkProjectSeriesSchemaDto workProjectSeriesSchema,
-        List<WorkSeriesBundleItemDto> bundleItemDtoList,
+        List<WorkSchemaNodeDto> bundleItemDtoList,
         Map<Long, List<Long>> bundleItemAssignmentMap,
         List<CarouselOptionDto> carouselOptionDtoList,
         Map<Long, List<Long>> carouselOrderItemAssigneeMap
 ) {
-    public static WorkProjectSeriesProjection extract(WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto, Map<WorkSeriesBundleItemDto, List<Long>> bundleItemDtoToLongList, Map<CarouselOptionDto, List<Long>> carouselOptionDtoToLongList) {
-        List<WorkSeriesBundleItemDto> bundleItemDtoList = bundleItemDtoToLongList.keySet().stream().sorted(Comparator.comparing(WorkSeriesBundleItemDto::getId)).toList();
+    public static WorkProjectSeriesProjection extract(WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto, Map<WorkSchemaNodeDto, List<Long>> bundleItemDtoToLongList, Map<CarouselOptionDto, List<Long>> carouselOptionDtoToLongList) {
+        List<WorkSchemaNodeDto> bundleItemDtoList = bundleItemDtoToLongList.keySet().stream().sorted(Comparator.comparing(WorkSchemaNodeDto::getId)).toList();
         Map<Long, List<Long>> bundleItemAssignmentListMap = bundleItemDtoToLongList.entrySet().stream().collect(Collectors.toMap(
                 entry -> entry.getKey().getId(),
                 Map.Entry::getValue

@@ -75,7 +75,7 @@ public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<
     private CarouselGroup carouselGroup;
 
     /**
-     * When adding items into a Carousel, it is possible for
+     *
      * */
     @OneToOne(orphanRemoval = true, cascade = CascadeType.ALL)
     @JoinColumn(name = "work_schema_node_id", unique = true)

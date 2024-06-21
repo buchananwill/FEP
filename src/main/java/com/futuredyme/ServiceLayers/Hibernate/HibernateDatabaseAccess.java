@@ -41,9 +41,9 @@ import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
-import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
-import com.futuredyme.Entities.Scheduling.Series.Schema.IntegerScalarProduct;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.*;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
@@ -171,6 +171,10 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(TaskSequenceSchemaItem.class)
                 .addAnnotatedClass(WorkTask.class)
                 .addAnnotatedClass(WorkTaskUtilization.class)
+                .addAnnotatedClass(WorkSchemaNode.class)
+                .addAnnotatedClass(WorkSchemaClosure.class)
+                .addAnnotatedClass(WorkSchemaList.class)
+                .addAnnotatedClass(WorkSchemaListItem.class)
                 // PostgreSQL
                 .setProperty("hibernate.connection.url", DATABASE_URL)
                 // Credentials

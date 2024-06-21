@@ -4,14 +4,15 @@ import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
-import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
-import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
 import jakarta.persistence.*;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
 
 @Entity
@@ -60,13 +61,25 @@ public class KnowledgeLevel implements LongIdentifiable, SelfSerializing<Knowled
     private List<WorkTaskType> workTaskTypes = new ArrayList<>();
 
     @OneToMany(mappedBy = "knowledgeLevel", cascade = CascadeType.REMOVE, orphanRemoval = true, fetch = FetchType.LAZY)
-    private List<WorkSeriesSchemaBundle> workSeriesSchemaBundles = new ArrayList<>();
-
-    @OneToMany(mappedBy = "knowledgeLevel", cascade = CascadeType.REMOVE, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<CarouselGroup> carouselGroups = new ArrayList<>();
 
     @OneToMany(mappedBy = "knowledgeLevel", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<WorkSchemaNode> workSchemaNodes = new ArrayList<>();
+
+    public KnowledgeLevel(String name, int levelOrdinal, ServiceCategory serviceCategory) {
+        this.setName(name);
+        this.serviceCategory = serviceCategory;
+        this.levelOrdinal = levelOrdinal;
+        serviceCategory.getKnowledgeLevels().add(this);
+    }
+
+    public KnowledgeLevel(Integer levelOrdinal, ServiceCategory serviceCategory) {
+        this.levelOrdinal = levelOrdinal;
+        this.serviceCategory = serviceCategory;
+    }
+
+    protected KnowledgeLevel() {
+    }
 
     public List<WorkSchemaNode> getWorkSchemaNodes() {
         return workSchemaNodes;
@@ -82,29 +95,6 @@ public class KnowledgeLevel implements LongIdentifiable, SelfSerializing<Knowled
 
     public void setCarouselGroups(List<CarouselGroup> carouselGroups) {
         this.carouselGroups = carouselGroups;
-    }
-
-    public List<WorkSeriesSchemaBundle> getWorkSeriesSchemaBundles() {
-        return workSeriesSchemaBundles;
-    }
-
-    public void setWorkSeriesSchemaBundles(List<WorkSeriesSchemaBundle> workSeriesSchemaBundles) {
-        this.workSeriesSchemaBundles = workSeriesSchemaBundles;
-    }
-
-    public KnowledgeLevel(String name, int levelOrdinal, ServiceCategory serviceCategory) {
-        this.setName(name);
-        this.serviceCategory = serviceCategory;
-        this.levelOrdinal = levelOrdinal;
-        serviceCategory.getKnowledgeLevels().add(this);
-    }
-
-    public KnowledgeLevel(Integer levelOrdinal, ServiceCategory serviceCategory) {
-        this.levelOrdinal = levelOrdinal;
-        this.serviceCategory = serviceCategory;
-    }
-
-    protected KnowledgeLevel() {
     }
 
     @Override
@@ -161,15 +151,15 @@ public class KnowledgeLevel implements LongIdentifiable, SelfSerializing<Knowled
         return levelOrdinal;
     }
 
-    public List<WorkTaskType> getWorkTaskTypes() {
-        return workTaskTypes;
-    }
-
     public void setLevelOrdinal(Integer levelOrdinal) {
         this.levelOrdinal = levelOrdinal;
     }
 
     public void setId(Long subjectId) {
         this.id = subjectId;
+    }
+
+    public List<WorkTaskType> getWorkTaskTypes() {
+        return workTaskTypes;
     }
 }

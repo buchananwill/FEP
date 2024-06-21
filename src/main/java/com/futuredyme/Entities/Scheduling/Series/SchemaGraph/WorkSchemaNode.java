@@ -9,6 +9,7 @@ import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaList;
@@ -16,6 +17,8 @@ import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeD
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Check;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.NotAudited;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -27,14 +30,13 @@ import java.util.function.Function;
 @Check(constraints = "((work_project_series_schema_id IS NOT NULL)::int + " +
         "(carousel_group_id IS NOT NULL)::int + " +
         "(work_schema_list_id IS NOT NULL)::int + " +
-        "(carousel_id IS NOT NULL)::int) = 1")
-public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClosure>, TaskSourceResolver<WorkProjectSeriesFactory, CycleWorkerGrouping> {
+        "(carousel_id IS NOT NULL)::int) <= 1")
+@Audited
+public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClosure>, TaskSourceResolver<WorkProjectSeriesFactory, CycleWorkerGrouping>, SelfSerializing<WorkSchemaNode, WorkSchemaNodeDto, Long> {
 
     @Transient
     private final ClosureManager<WorkSchemaNode, WorkSchemaClosure> closureManager = new ClosureManager<>(this, WorkSchemaClosure::new);
-    @OneToOne(orphanRemoval = true)
-    @JoinColumn(name = "work_project_series_schema_id")
-    private WorkProjectSeriesSchema workProjectSeriesSchema = null;
+
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -45,20 +47,27 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
 
     @ManyToOne
     @JoinColumn(name = "knowledge_level_id")
+    @NotAudited
     private KnowledgeLevel knowledgeLevel;
 
     @ManyToOne
     @JoinColumn(name = "knowledge_domain_id")
+    @NotAudited
     private KnowledgeDomain knowledgeDomain;
 
-    @OneToOne(mappedBy = "workSchemaNode", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    @ManyToOne
+    @JoinColumn(name = "work_project_series_schema_id")
+    private WorkProjectSeriesSchema workProjectSeriesSchema = null;
+
+    @OneToOne(cascade = CascadeType.REMOVE, orphanRemoval = true)
+    @JoinColumn(name = "carousel_id")
     private Carousel carousel = null;
 
     @OneToOne(cascade = CascadeType.REMOVE)
     @JoinColumn(name = "carousel_group_id")
     private CarouselGroup carouselGroup = null;
 
-    @OneToOne(orphanRemoval = true)
+    @ManyToOne
     @JoinColumn(name = "work_schema_list_id")
     private WorkSchemaList workSchemaList = null;
 
@@ -69,41 +78,11 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     @OneToMany(mappedBy = "workSchemaNode")
     private List<WorkSchemaNodeAssignment> workSchemaNodeAssignment = new ArrayList<>();
 
-    public KnowledgeDomain getKnowledgeDomain() {
-        return knowledgeDomain;
-    }
-
-    public void setKnowledgeDomain(KnowledgeDomain knowledgeDomain) {
-        this.knowledgeDomain = knowledgeDomain;
-    }
-
-    public KnowledgeLevel getKnowledgeLevel() {
-        return knowledgeLevel;
-    }
-
-    public void setKnowledgeLevel(KnowledgeLevel knowledgeLevel) {
-        this.knowledgeLevel = knowledgeLevel;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
     /**
      * With no set behaviour
      */
     public WorkSchemaNode() {
     }
-
-
-    /*
-     * Use one of these constructors:
-     *
-     */
 
      /**
      * Leaf Node
@@ -135,6 +114,36 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     public WorkSchemaNode(Carousel carousel) {
         this.carousel = carousel;
         closureManager.addRecursiveRelationship();
+    }
+
+    public KnowledgeDomain getKnowledgeDomain() {
+        return knowledgeDomain;
+    }
+
+    public void setKnowledgeDomain(KnowledgeDomain knowledgeDomain) {
+        this.knowledgeDomain = knowledgeDomain;
+    }
+
+
+    /*
+     * Use one of these constructors:
+     *
+     */
+
+    public KnowledgeLevel getKnowledgeLevel() {
+        return knowledgeLevel;
+    }
+
+    public void setKnowledgeLevel(KnowledgeLevel knowledgeLevel) {
+        this.knowledgeLevel = knowledgeLevel;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
     }
 
     public WorkSchemaList getWorkSchemaList() {
@@ -253,5 +262,11 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
                 .map(child -> child.resolve(resolverFunction, false))
                 .flatMap(List::stream)
                 .toList();
+    }
+
+    // TODO FINISH THIS.
+    @Override
+    public WorkSchemaNodeDto convertToDto() {
+        return WorkSchemaNodeDto.extract(this);
     }
 }

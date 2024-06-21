@@ -3,10 +3,12 @@ package com.futuredyme.Entities.Scheduling.Series.SchemaGraph;
 import com.futuredyme.Entities.Closures.Closure;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 import java.util.List;
 
 @Entity
+@Audited
 public class WorkSchemaClosure implements Closure<WorkSchemaNode, WorkSchemaClosure> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)

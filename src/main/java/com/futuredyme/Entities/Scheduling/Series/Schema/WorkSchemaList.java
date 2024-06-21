@@ -2,12 +2,15 @@ package com.futuredyme.Entities.Scheduling.Series.Schema;
 
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
 @Entity
+@Audited
 public class WorkSchemaList {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
@@ -18,20 +21,11 @@ public class WorkSchemaList {
     @OrderBy("priority ASC")
     private List<WorkSchemaListItem> workSchemaListItems = new ArrayList<>();
 
-    @OneToOne(mappedBy = "workSchemaList", cascade = CascadeType.REMOVE, orphanRemoval = true)
-    private WorkSchemaNode workSchemaNode;
-
     @OneToOne(orphanRemoval = true, cascade = CascadeType.ALL)
     @JoinColumn(name = "work_project_series_schema_id")
     private WorkProjectSeriesSchema workProjectSeriesSchema;
-
-    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
-        return workProjectSeriesSchema;
-    }
-
-    public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        this.workProjectSeriesSchema = workProjectSeriesSchema;
-    }
+    @OneToMany(mappedBy = "workSchemaList")
+    private Collection<WorkSchemaNode> workSchemaNode = new ArrayList<>();
 
     /**
      * For HIBERNATE
@@ -43,12 +37,12 @@ public class WorkSchemaList {
         this.id = id;
     }
 
-    public WorkSchemaNode getWorkSchemaNode() {
-        return workSchemaNode;
+    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
+        return workProjectSeriesSchema;
     }
 
-    public void setWorkSchemaNode(WorkSchemaNode workSchemaNode) {
-        this.workSchemaNode = workSchemaNode;
+    public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
+        this.workProjectSeriesSchema = workProjectSeriesSchema;
     }
 
     public List<WorkSchemaListItem> getWorkSchemaListItems() {
@@ -61,5 +55,13 @@ public class WorkSchemaList {
 
     public UUID getId() {
         return id;
+    }
+
+    public Collection<WorkSchemaNode> getWorkSchemaNode() {
+        return workSchemaNode;
+    }
+
+    public void setWorkSchemaNode(Collection<WorkSchemaNode> workSchemaNode) {
+        this.workSchemaNode = workSchemaNode;
     }
 }

@@ -1,8 +1,10 @@
 package com.futuredyme.Entities.Scheduling.Series.Schema;
 
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 @Entity
+@Audited
 public class WorkSchemaListItem {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)

@@ -108,8 +108,7 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     @OneToOne(mappedBy = "workProjectSeriesSchema")
     private Carousel carousel;
 
-    @OneToOne(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.REMOVE, orphanRemoval = true)
-    private WorkSchemaNode workSchemaNode;
+
 
     @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Set<WorkSchemaListItem> workSchemaListItems = new LinkedHashSet<>();
@@ -117,29 +116,12 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     @OneToOne(mappedBy = "workProjectSeriesSchema", orphanRemoval = true)
     private WorkSchemaList workSchemaList;
 
-    public WorkSchemaList getWorkSchemaList() {
-        return workSchemaList;
+    protected void setWorkSchemaNodes(Collection<WorkSchemaNode> workSchemaNodes) {
+        this.workSchemaNodes = workSchemaNodes;
     }
 
-    public void setWorkSchemaList(WorkSchemaList workSchemaList) {
-        this.workSchemaList = workSchemaList;
-    }
-
-    public Set<WorkSchemaListItem> getWorkSchemaListItems() {
-        return workSchemaListItems;
-    }
-
-    public void setWorkSchemaListItems(Set<WorkSchemaListItem> workSchemaListItems) {
-        this.workSchemaListItems = workSchemaListItems;
-    }
-
-    public WorkSchemaNode getWorkSchemaNode() {
-        return workSchemaNode;
-    }
-
-    public void setWorkSchemaNode(WorkSchemaNode workSchemaNode) {
-        this.workSchemaNode = workSchemaNode;
-    }
+    @OneToMany(mappedBy = "workProjectSeriesSchema")
+    private Collection<WorkSchemaNode> workSchemaNodes = new ArrayList<>();
 
     public WorkProjectSeriesSchema(UUID id, String name, String shortCode, WorkTaskType workTaskType, int workProjectBandwidth, float userToProviderRatio) {
         this.id = id;
@@ -170,10 +152,28 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
         workTaskType.getWorkProjectSeriesSchemas().add(this);
     }
 
+
+
     /**
      * Constructor for Hibernate
      * */
     protected WorkProjectSeriesSchema() {
+    }
+
+    public WorkSchemaList getWorkSchemaList() {
+        return workSchemaList;
+    }
+
+    public void setWorkSchemaList(WorkSchemaList workSchemaList) {
+        this.workSchemaList = workSchemaList;
+    }
+
+    public Set<WorkSchemaListItem> getWorkSchemaListItems() {
+        return workSchemaListItems;
+    }
+
+    public void setWorkSchemaListItems(Set<WorkSchemaListItem> workSchemaListItems) {
+        this.workSchemaListItems = workSchemaListItems;
     }
 
     public List<CarouselGroupOption> getCarouselGroupOptions() {
@@ -332,5 +332,11 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
 
     public void setCarousel(Carousel carousel) {
         this.carousel = carousel;
+    }
+
+
+
+    public Collection<WorkSchemaNode> getWorkSchemaNodes() {
+        return workSchemaNodes;
     }
 }
