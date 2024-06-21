@@ -7,14 +7,11 @@ import com.futuredyme.Development.Annotations.SchedulingLogic;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 
 @SchedulingLogic.Assumption("Current usage depends on shared tokens being for cycles with exactly the same number of span allocations.")
 @Entity
-@Table(name = "knowledge_domain_bandwidth_token")
+@Table(name = "work_task_type_bandwidth_token")
 @Audited
 public class WorkTaskTypeBandwidthToken {
 
@@ -25,9 +22,27 @@ public class WorkTaskTypeBandwidthToken {
     @JoinColumn(name = "work_task_type_id", nullable = false)
     private WorkTaskType workTaskType;
 
+
+
     private Integer value;
     @OneToMany(mappedBy = "workTaskTypeBandwidthToken", fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
     private Collection<WorkProjectSeries> workProjectSeries = new HashSet<>();
+
+    @Transient
+    private Set<WorkProjectSeries> activeTokenBearers = new HashSet<>();
+
+    public Integer getActiveBearerCount() {
+        return activeTokenBearers.size();
+    }
+
+    public void activateBearer(WorkProjectSeries workProjectSeries) {
+        activeTokenBearers.add(workProjectSeries);
+    }
+
+    public void deactivateBearer(WorkProjectSeries workProjectSeries) {
+        activeTokenBearers.remove(workProjectSeries);
+    }
+
 
     public WorkTaskType getWorkTaskType() {
         return workTaskType;

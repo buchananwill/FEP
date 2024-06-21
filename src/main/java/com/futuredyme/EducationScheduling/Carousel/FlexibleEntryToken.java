@@ -15,7 +15,7 @@ public class FlexibleEntryToken<T extends TaskSource<T,W>, W extends WorkerGroup
         return optimalGroupMap.get(cycleSubspanGroup);
     }
 
-    private Map<CycleSubspanGroup, CycleSubspanGroup> optimalGroupMap = new HashMap<>();
+    private final Map<CycleSubspanGroup, CycleSubspanGroup> optimalGroupMap = new HashMap<>();
 
     public EntryToken<T, W> getEntryToken() {
         return taskRequest.getEntryToken();
@@ -27,11 +27,6 @@ public class FlexibleEntryToken<T extends TaskSource<T,W>, W extends WorkerGroup
 
     private final TaskRequest<T,W> taskRequest;
 
-
-    /**
-     * With serial numbers - a traceable audit trail for the allocation process.
-     *
-     */
     public FlexibleEntryToken(int sizeOfThisToken, TaskRequest<T, W> taskRequest) {
         super(sizeOfThisToken);
         this.taskRequest = taskRequest;

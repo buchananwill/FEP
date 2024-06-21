@@ -508,8 +508,8 @@ public class JuddCourseGenerator implements CourseCache {
 
     // TODO find better heuristics to arrive within these constraints.
     @Override
-    public int getBandwidthLimit(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        String subjectName = workProjectSeriesSchema.getKnowledgeDomain().getName();
+    public int getAbsoluteBandwidthLimit(WorkTaskType workTaskType) {
+        String subjectName = workTaskType.getKnowledgeDomain().getName();
         switch (subjectName) {
             case AcademicConstants.LATIN, AcademicConstants.CLASSICAL_CIV, AcademicConstants.MUSIC -> {
                 return 2;

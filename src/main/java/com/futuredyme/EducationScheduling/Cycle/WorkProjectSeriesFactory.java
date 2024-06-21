@@ -99,9 +99,13 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         return this;
     }
 
+    /**
+     * These two methods seem at superfluous in the current version of this class:
+     * there is no scenario where there would return different values. (Unlike other implementers of the interface.)
+     * */
     @Override
     public int getTotalTaskBandwidth() {
-        if (boxToConstrainCycle == null) return 1;
+        if (boxToConstrainCycle == null) return 1; // TODO Why are we returning 1 in this instance?
         return workProjectSeries.getWorkTaskTypeBandwidthToken().getValue();
     }
 

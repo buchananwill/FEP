@@ -1,5 +1,9 @@
 package com.futuredyme.Entities.Scheduling.Series.SchemaGraph;
 
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
+import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
+import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
 import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.Closures.ClosureManager;
@@ -18,7 +22,7 @@ import java.util.List;
         "(carousel_group_id IS NOT NULL)::int + " +
         "(work_schema_list_id IS NOT NULL)::int + " +
         "(carousel_id IS NOT NULL)::int) = 1")
-public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClosure> {
+public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClosure>, TaskSourceResolver<WorkProjectSeriesFactory, CycleWorkerGrouping> {
 
     @Transient
     private final ClosureManager<WorkSchemaNode, WorkSchemaClosure> closureManager = new ClosureManager<>(this, WorkSchemaClosure::new);
@@ -162,4 +166,8 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     }
 
 
+    @Override
+    public List<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> resolve() {
+        return List.of();
+    }
 }

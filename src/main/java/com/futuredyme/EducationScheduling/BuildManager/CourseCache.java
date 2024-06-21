@@ -7,7 +7,7 @@ import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeL
 import java.util.List;
 import java.util.Set;
 
-public interface CourseCache extends WorkProjectSeriesSchemaBandwidthLimitSource {
+public interface CourseCache extends WorkTaskTypeBandwidthLimitSource {
 
     WorkProjectSeriesSchema getCourse(KnowledgeLevel knowledgeLevel, String subjectName);
 

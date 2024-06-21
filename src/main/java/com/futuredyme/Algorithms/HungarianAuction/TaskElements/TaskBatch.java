@@ -77,9 +77,35 @@ public class TaskBatch<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>>
                 .sum();
     }
 
+    public int getMaxTaskBandwidth() {
+        return tasks.stream()
+                .map(TaskRequest::getTaskSource)
+                .mapToInt(TaskSource::getMaxTaskBandwidth)
+                .max()
+                .orElse(0);
+    }
+
     @Override
     public int hashCode() {
         return Objects.hash(id, degreeOfNesting, taskSize);
+    }
+
+
+
+    @NotNull
+    public Set<Assignment<T,W>> getOutcomes() {
+        if (outcomes == null) return new HashSet<>();
+        return outcomes;
+    }
+
+    public void setOutcome(Set<Assignment<T,W>> outcomes) {
+        this.outcomes = outcomes;
+    }
+
+
+
+    public Set<TaskRequest<T,W>> getTasks() {
+        return new HashSet<>(tasks);
     }
 
     @Override
@@ -99,27 +125,5 @@ public class TaskBatch<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>>
                 "; Size: " + getBatchSize() +
                 "; tasks=" + tasks +
                 '}';
-    }
-
-    @NotNull
-    public Set<Assignment<T,W>> getOutcomes() {
-        if (outcomes == null) return new HashSet<>();
-        return outcomes;
-    }
-
-    public void setOutcome(Set<Assignment<T,W>> outcomes) {
-        this.outcomes = outcomes;
-    }
-
-    public int getMaxTaskBandwidth() {
-        return tasks.stream()
-                .map(TaskRequest::getTaskSource)
-                .mapToInt(TaskSource::getMaxTaskBandwidth)
-                .max()
-                .orElse(0);
-    }
-
-    public Set<TaskRequest<T,W>> getTasks() {
-        return new HashSet<>(tasks);
     }
 }

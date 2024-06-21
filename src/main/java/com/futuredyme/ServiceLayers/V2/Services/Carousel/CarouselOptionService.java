@@ -3,7 +3,7 @@ package com.futuredyme.ServiceLayers.V2.Services.Carousel;
 import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
 import com.futuredyme.Dto.Generic.Tertiary.CarouselOptionDto;
-import com.futuredyme.Entities.CarouselScheduling.CarouselRepository;
+import com.futuredyme.ServiceLayers.Repositories.CarouselRepository;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.Repositories.CarouselOptionRepository;

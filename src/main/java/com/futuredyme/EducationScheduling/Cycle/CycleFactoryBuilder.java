@@ -1,6 +1,6 @@
 package com.futuredyme.EducationScheduling.Cycle;
 
-import com.futuredyme.EducationScheduling.BuildManager.WorkProjectSeriesSchemaBandwidthLimitSource;
+import com.futuredyme.EducationScheduling.BuildManager.WorkTaskTypeBandwidthLimitSource;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesRepository;
@@ -30,7 +30,7 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
     private Map<String, Boolean> specificConstraintSettings = new HashMap<>();
 
 
-    public CycleFactoryBuilder(TimetableQuery schoolTimetableModel, WorkProjectSeriesCache cycleRegistry, CourseCache courseCache, @NotNull Schedule schedule, @NotNull WorkProjectSeriesSchemaBandwidthLimitSource bandwidthLimitSource) {
+    public CycleFactoryBuilder(TimetableQuery schoolTimetableModel, WorkProjectSeriesCache cycleRegistry, CourseCache courseCache, @NotNull Schedule schedule, @NotNull WorkTaskTypeBandwidthLimitSource bandwidthLimitSource) {
         this.queryEngine = schoolTimetableModel;
         this.cycleRegistry = cycleRegistry;
         this.schedule = schedule;

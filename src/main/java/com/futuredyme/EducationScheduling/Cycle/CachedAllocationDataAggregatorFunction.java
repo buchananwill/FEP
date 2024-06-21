@@ -57,7 +57,7 @@ public class CachedAllocationDataAggregatorFunction implements AllocationCostFun
         DeltaOverlapCostFunction deltaOverlapCostFunction = new DeltaOverlapCostFunction(workProjectSeriesFactory.workProjectSeries, allocationData.getWorkProjectSeriesCache().getRegistrySnapshot(), teachersPerSubject,10D );
         SubjectConcurrencyLimitFunction subjectConcurrencyLimitFunction = allocationData.getWorkProjectSeriesCache().getRegistrySnapshot().getKnowledgeDomainConcurrencyLimitFunction(
                 workProjectSeriesFactory.getWorkProjectSeriesSchema().getKnowledgeDomain(),
-                allocationData.getBandwidthLimit(workProjectSeriesFactory.getWorkProjectSeriesSchema()),
+                allocationData.getAbsoluteBandwidthLimit(workProjectSeriesFactory.getWorkProjectSeriesSchema().getWorkTaskType()),
                 workProjectSeriesFactory.getTotalTaskBandwidth());
 
 

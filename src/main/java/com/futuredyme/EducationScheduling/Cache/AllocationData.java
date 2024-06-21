@@ -1,11 +1,11 @@
 package com.futuredyme.EducationScheduling.Cache;
 
-import com.futuredyme.EducationScheduling.BuildManager.WorkProjectSeriesSchemaBandwidthLimitSource;
+import com.futuredyme.EducationScheduling.BuildManager.WorkTaskTypeBandwidthLimitSource;
 import com.futuredyme.EducationScheduling.Cycle.CycleFactoryRegistry;
 import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesCache;
 import com.futuredyme.EducationScheduling.BuildManager.CourseCache;
 import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 
 /*
  * AllocationData Class Review:
@@ -50,9 +50,9 @@ public class AllocationData implements AllocationParameters, AllocationLiveData 
     private TimetableQuery timetableQuery;
     private CycleFactoryRegistry cycleFactoryRegistry;
 
-    private final WorkProjectSeriesSchemaBandwidthLimitSource bandwidthLimitSource;
+    private final WorkTaskTypeBandwidthLimitSource bandwidthLimitSource;
 
-    public AllocationData(WorkProjectSeriesCache lessonCycles, TimetableQuery timetableQuery, WorkProjectSeriesSchemaBandwidthLimitSource bandwidthLimitSource) {
+    public AllocationData(WorkProjectSeriesCache lessonCycles, TimetableQuery timetableQuery, WorkTaskTypeBandwidthLimitSource bandwidthLimitSource) {
         this.bandwidthLimitSource = bandwidthLimitSource;
         setLessonCycles(lessonCycles);
         setTimetableQuery(timetableQuery);
@@ -99,7 +99,7 @@ public class AllocationData implements AllocationParameters, AllocationLiveData 
     }
 
     @Override
-    public int getBandwidthLimit(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        return bandwidthLimitSource.getBandwidthLimit(workProjectSeriesSchema);
+    public int getAbsoluteBandwidthLimit(WorkTaskType workTaskType) {
+        return bandwidthLimitSource.getAbsoluteBandwidthLimit(workTaskType);
     }
 }

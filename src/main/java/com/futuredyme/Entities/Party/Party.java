@@ -88,11 +88,8 @@ public abstract class Party implements Nameable, LongIdentifiable {
         return providerRoles;
     }
 
-    public Collection<ProviderRoleAvailability> getProviderAvailabilities() {
+    public Collection<ProviderRoleAvailability> getProviderRoleAvailabilities() {
         return providerRoleAvailability;
     }
 
-    public void setProviderAvailability(Collection<ProviderRoleAvailability> providerRoleAvailability) {
-        this.providerRoleAvailability = providerRoleAvailability;
-    }
 }

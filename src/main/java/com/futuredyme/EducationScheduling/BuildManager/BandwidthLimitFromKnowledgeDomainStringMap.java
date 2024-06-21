@@ -1,12 +1,12 @@
 package com.futuredyme.EducationScheduling.BuildManager;
 
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 import java.util.Optional;
 
-public class BandwidthLimitFromKnowledgeDomainStringMap implements WorkProjectSeriesSchemaBandwidthLimitSource {
+public class BandwidthLimitFromKnowledgeDomainStringMap implements WorkTaskTypeBandwidthLimitSource {
 
     private final Map<String, Integer> hyperparameterMap;
 
@@ -18,7 +18,7 @@ public class BandwidthLimitFromKnowledgeDomainStringMap implements WorkProjectSe
     }
 
     @Override
-    public int getBandwidthLimit(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        return Optional.ofNullable(hyperparameterMap.get(workProjectSeriesSchema.getKnowledgeDomain().getName())).orElse(fallbackValue);
+    public int getAbsoluteBandwidthLimit(WorkTaskType workTaskType) {
+        return Optional.ofNullable(hyperparameterMap.get(workTaskType.getKnowledgeDomain().getName())).orElse(fallbackValue);
     }
 }

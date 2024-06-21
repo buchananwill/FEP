@@ -49,7 +49,7 @@ public class ProviderRoleAvailability implements
         this.cycleSubspan = cycleSubspan;
         this.availabilityCode = availabilityCode;
         this.party = providerRole.getParty();
-        this.party.getProviderAvailabilities().add(this);
+        this.party.getProviderRoleAvailabilities().add(this);
         this.providerRole.getProviderAvailabilities().add(this);
 
     }
