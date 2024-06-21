@@ -1,7 +1,7 @@
 package com.futuredyme.Entities.Scheduling.Series.SchemaGraph;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
-import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
+import com.futuredyme.EducationScheduling.Carousel.CarouselWorkProjectSeriesFactory;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
 import com.futuredyme.EducationScheduling.Serial.SerialWorkProjectSeriesFactory;
@@ -14,10 +14,11 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaList;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Check;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 
 @Entity
@@ -57,14 +58,19 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
 
     /**
      * For HIBERNATE only.
-     * */
+     */
     protected WorkSchemaNode() {
     }
 
-    /**
+
+    /*
      * Use one of these constructors:
+     *
+     */
+
+     /**
      * Leaf Node
-     * */
+     */
     public WorkSchemaNode(WorkProjectSeriesSchema workProjectSeriesSchema) {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
         closureManager.addRecursiveRelationship();
@@ -72,7 +78,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
 
     /**
      * CarouselGroup Node
-     * */
+     */
     public WorkSchemaNode(CarouselGroup carouselGroup) {
         this.carouselGroup = carouselGroup;
         closureManager.addRecursiveRelationship();
@@ -80,7 +86,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
 
     /**
      * WorkSchemaList Node
-     * */
+     */
     public WorkSchemaNode(WorkSchemaList workSchemaList) {
         this.workSchemaList = workSchemaList;
         closureManager.addRecursiveRelationship();
@@ -88,7 +94,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
 
     /**
      * Carousel Node
-     * */
+     */
     public WorkSchemaNode(Carousel carousel) {
         this.carousel = carousel;
         closureManager.addRecursiveRelationship();
@@ -104,7 +110,8 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     }
 
     private void validateSingleNodeResolutionPath() {
-        if (!isAvailableToConnect()) throw new IllegalArgumentException("WorkSchemaNode is already connected to a resolution path.");
+        if (!isAvailableToConnect())
+            throw new IllegalArgumentException("WorkSchemaNode is already connected to a resolution path.");
     }
 
     public boolean isAvailableToConnect() {
@@ -126,7 +133,8 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
 
     public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
         validateSingleNodeResolutionPath();
-        if (getClosuresAsParent().size() > 1) throw new IllegalArgumentException("WorkProjectSeriesSchema must be assigned to a leaf WorkSchemaNode.");
+        if (getClosuresAsParent().size() > 1)
+            throw new IllegalArgumentException("WorkProjectSeriesSchema must be assigned to a leaf WorkSchemaNode.");
         this.workProjectSeriesSchema = workProjectSeriesSchema;
     }
 
@@ -168,32 +176,45 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         return getClosureManager().isUniqueRoot();
     }
 
-
     @Override
-    public List<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> resolve(BiFunction<WorkSchemaNode, WorkSchemaNodeTypes, TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> resolverFunction, boolean allowBundle) {
+    public List<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> resolve(Function<WorkSchemaNode, TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> resolverFunction, boolean allowBundle) {
+        // If there are no children
         if (closureManager.hasNoChildren()) {
-            if (getWorkProjectSeriesSchema() != null) {
-                return List.of(resolverFunction.apply(this, WorkSchemaNodeTypes.LEAF));
-            } else return new ArrayList<>();
-        } else if (carousel != null) {
-            return List.of(resolverFunction.apply(this, WorkSchemaNodeTypes.CAROUSEL)); // Should this be resolving the task sources first and passing them to the Carousel Factory?
-        } else if (carouselGroup != null) {
-            if (allowBundle) {
-                return closureManager.getChildren(1).stream()
-                        .map(workSchemaNode -> workSchemaNode.resolve(resolverFunction, false))
-                        .flatMap(List::stream)
-                        .toList();
-            } else {
-                return List.of(resolverFunction.apply(this, WorkSchemaNodeTypes.SERIAL));
-            }
-        } else if (workSchemaList != null) {
-            List<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> list = closureManager.getChildren(1)
-                    .stream()
-                    .map(workSchemaNode -> workSchemaNode.resolve(resolverFunction, false))
+            return (getWorkProjectSeriesSchema() != null) ?
+                    List.of(resolverFunction.apply(this)) :
+                    new ArrayList<>();
+        }
+
+        // If bundling is allowed and carouselGroup is not null
+        if (allowBundle && carouselGroup != null) {
+            return closureManager.getChildren(1).stream()
+                    .map(child -> child.resolve(resolverFunction, true))
                     .flatMap(List::stream)
                     .toList();
-            return List.of(new SerialWorkProjectSeriesFactory(list, workSchemaList));
         }
-        else return new ArrayList<>();
+
+        // Otherwise, resolve children without bundling
+        List<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> childTaskSourceList = resolveChildrenWithoutBundling(resolverFunction);
+
+        // Handle various cases of carousel, carouselGroup, and workSchemaList
+        if (carousel != null) {
+            return List.of(new CarouselWorkProjectSeriesFactory(new HashSet<>(childTaskSourceList), carousel));
+        }
+        if (carouselGroup != null) {
+            return List.of(new SerialWorkProjectSeriesFactory(childTaskSourceList, carouselGroup));
+        }
+        if (workSchemaList != null) {
+            return List.of(new SerialWorkProjectSeriesFactory(childTaskSourceList, workSchemaList));
+        }
+
+        // Default case if none of the above conditions are met
+        return new ArrayList<>();
+    }
+
+    private @NotNull List<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> resolveChildrenWithoutBundling(Function<WorkSchemaNode, TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> resolverFunction) {
+        return closureManager.getChildren(1).stream()
+                .map(child -> child.resolve(resolverFunction, false))
+                .flatMap(List::stream)
+                .toList();
     }
 }

@@ -65,6 +65,14 @@ public class CarouselWorkProjectSeriesFactory extends AbstractSchemaNodeFactory 
         initEntryTokens();
     }
 
+    public CarouselWorkProjectSeriesFactory(Set<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskSources, Carousel carousel) {
+        this.carousel = carousel;
+        this.taskSources = taskSources;
+        taskBatchTreeSet = new TreeSet<>(TaskBatch.getComparator());
+        workerDomainManager = new WorkerDomainManager<>(this);
+        initEntryTokens();
+    }
+
     private Stream<WorkProjectSeriesSchema> extractSchemasOnCarousel(Carousel carousel) {
         return carousel.getWorkProjectSeriesSchemas().stream()
                         .filter(workProjectSeriesSchema -> carousel.getSubscribers().stream()
