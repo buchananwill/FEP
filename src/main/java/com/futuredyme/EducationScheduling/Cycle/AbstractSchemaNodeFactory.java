@@ -23,7 +23,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Set;
 
-public abstract class AbstractSchemaNodeFactory implements DomainConstrainedTaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, Observer {
+public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSource, Observer {
 
     public ResourceMonitor getResourceMonitor() {
         return resourceMonitor;

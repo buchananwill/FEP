@@ -17,6 +17,7 @@ import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
@@ -29,11 +30,11 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 // TODO Handle the case where no students have selected a certain elective.
-public class CarouselWorkProjectSeriesFactory extends AbstractSchemaNodeFactory implements ResourceMonitor, CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping>  {
+public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory implements ResourceMonitor, CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping>  {
 
     private final Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> assignedWorkers = new HashSet<>();
     private final Carousel carousel;
-    private final Set<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskSources;
+    private final Set<WorkSchemaNodeTaskSource> taskSources;
     private final Map<
             TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>,
             Map<
@@ -43,7 +44,7 @@ public class CarouselWorkProjectSeriesFactory extends AbstractSchemaNodeFactory 
             > flexibleTaskRequestMap = new HashMap<>();
     private final Map<KnowledgeDomain, Set<WorkProjectSeriesFactory>> knowledgeDomainSetMap = new HashMap<>(); // TODO: This field doesn't seem to serve any purpose currently?
     private final Map<KnowledgeDomain, WorkTaskTypeBandwidthToken> knowledgeDomainBandwidthTokenMap = new HashMap<>();
-    private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>>> carouselTaskNormalTaskMapMap = new HashMap<>();
+    private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>>> carouselTaskNormalTaskMapMap = new HashMap<>();
     private final Set<Observer> observers = new HashSet<>();
     private final TreeSet<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchTreeSet;
     private final Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchBackwardsQueue = new ArrayDeque<>();
@@ -51,7 +52,9 @@ public class CarouselWorkProjectSeriesFactory extends AbstractSchemaNodeFactory 
     private final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> entryTokenManager = new GenericEntryTokenManager<>(this);
     private Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchForwardsQueue = null;
 
-    public CarouselWorkProjectSeriesFactory(Carousel carousel, WorkProjectSeriesCache cycleCache, TimetableQuery queryEngine, Schedule schedule) {
+
+    @Deprecated // Todo: remove usage of this constructor.
+    public CarouselSchemaNodeFactory(Carousel carousel, WorkProjectSeriesCache cycleCache, TimetableQuery queryEngine, Schedule schedule) {
         this.taskSources = extractSchemasOnCarousel(carousel)
                 .filter(Objects::nonNull)
                 .map(serviceProductSeriesSchema -> new WorkProjectSeriesFactory(serviceProductSeriesSchema, cycleCache, queryEngine, schedule))
@@ -65,7 +68,7 @@ public class CarouselWorkProjectSeriesFactory extends AbstractSchemaNodeFactory 
         initEntryTokens();
     }
 
-    public CarouselWorkProjectSeriesFactory(Set<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskSources, Carousel carousel) {
+    public CarouselSchemaNodeFactory(Set<WorkSchemaNodeTaskSource> taskSources, Carousel carousel) {
         this.carousel = carousel;
         this.taskSources = taskSources;
         taskBatchTreeSet = new TreeSet<>(TaskBatch.getComparator());
@@ -151,7 +154,7 @@ public class CarouselWorkProjectSeriesFactory extends AbstractSchemaNodeFactory 
         return taskSources.stream()
                 .map(source -> {
                     if (source instanceof WorkProjectSeriesFactory baseFactory) return List.of(baseFactory.build());
-                    if (source instanceof CarouselWorkProjectSeriesFactory carouselInStream)
+                    if (source instanceof CarouselSchemaNodeFactory carouselInStream)
                         return carouselInStream.buildCarouselCycles();
                     else return new ArrayList<WorkProjectSeries>();
                 })
@@ -172,7 +175,21 @@ public class CarouselWorkProjectSeriesFactory extends AbstractSchemaNodeFactory 
     }
 
     @Override
-    public double offerFee(CycleWorkerGrouping cycleWorkerGrouping) {
+    public Set<WorkTaskType> getWorkTaskTypesForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskSourceTaskRequestMap = carouselTaskNormalTaskMapMap.get(taskRequest);
+        return taskSourceTaskRequestMap.entrySet().stream()
+                .flatMap(entry -> entry.getKey().getWorkTaskTypesForRequest(entry.getValue()).stream())
+                .collect(Collectors.toSet());
+
+    }
+
+    @Override
+    public void setWorkTaskTypeBandwidthsForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest, Map<WorkTaskType, Integer> workTaskTypeBandwidthMap) {
+        throw new IllegalArgumentException("IMPLEMENT THIS");
+    }
+
+    @Override
+    public double offerFee(CycleWorkerGrouping cycleWorkerGrouping, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         CycleSubspanGroup cycleSubSpanGroup = cycleWorkerGrouping.getCycleSubspanGroup();
         if (taskBatchForwardsQueue==null) initTaskBatchForwardsQueue();
         List<Double> list = new ArrayList<>();
@@ -191,16 +208,16 @@ public class CarouselWorkProjectSeriesFactory extends AbstractSchemaNodeFactory 
 
         boolean checkForFlexi = cycleFactoryFlexibleEntryTokenMap !=null && !cycleFactoryFlexibleEntryTokenMap.isEmpty();
 
-        Map<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> cycleFactoryEntryTokenMap = carouselTaskNormalTaskMapMap.get(taskRequestFromToken);
+        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> cycleFactoryEntryTokenMap = carouselTaskNormalTaskMapMap.get(taskRequestFromToken);
 
-        Set<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> cycleFactories = cycleFactoryEntryTokenMap.keySet();
+        Set<WorkSchemaNodeTaskSource> cycleFactories = cycleFactoryEntryTokenMap.keySet();
 
         Map<Integer, Set<CycleSubspanGroup>> cacheOfSmallerCycleSubspanGroups = new HashMap<>();
 
-        for (TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping> workProjectSeriesFactory : cycleFactories) {
+        for (TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping> taskSource : cycleFactories) {
             Optional<FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> flexibleEntryTokenOptional = Optional.empty();
             if (checkForFlexi) {
-                flexibleEntryTokenOptional =  Optional.ofNullable(cycleFactoryFlexibleEntryTokenMap.get(workProjectSeriesFactory));
+                flexibleEntryTokenOptional =  Optional.ofNullable(cycleFactoryFlexibleEntryTokenMap.get(taskSource));
             }
             if (flexibleEntryTokenOptional.isPresent()){
                 FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryFlexibleEntryToken = flexibleEntryTokenOptional.get();
@@ -229,7 +246,7 @@ public class CarouselWorkProjectSeriesFactory extends AbstractSchemaNodeFactory 
                 double bestFee = Double.POSITIVE_INFINITY;
                 CycleSubspanGroup optimalGroup = null;
                 for (CycleSubspanGroup cycleSubspanGroup : cycleSubspanGroups) {
-                    double offeredFee = workProjectSeriesFactory.offerFee(cycleWorkerGrouping);
+                    double offeredFee = taskSource.offerFee(cycleWorkerGrouping, cycleFactoryFlexibleEntryToken.getTaskRequest());
                     if (offeredFee <= bestFee) {
                         bestFee = offeredFee;
                         optimalGroup = cycleSubspanGroup;
@@ -238,7 +255,8 @@ public class CarouselWorkProjectSeriesFactory extends AbstractSchemaNodeFactory 
                 cycleFactoryFlexibleEntryToken.addOptimalMapping(cycleSubSpanGroup, optimalGroup);
                 list.add(bestFee);
             } else {
-                Double offerFee = workProjectSeriesFactory.offerFee(cycleWorkerGrouping);
+                TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> request = cycleFactoryEntryTokenMap.get(taskSource);
+                Double offerFee = taskSource.offerFee(cycleWorkerGrouping, request);
                 list.add(offerFee);
             }
         }
@@ -278,9 +296,9 @@ public class CarouselWorkProjectSeriesFactory extends AbstractSchemaNodeFactory 
         TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> taskBatch = taskBatchForwardsQueue.poll();
         taskBatchBackwardsQueue.push(taskBatch);
 
-        Map<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> cycleFactoryEntryTokenMap = carouselTaskNormalTaskMapMap.get(taskRequest);
+        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> cycleFactoryEntryTokenMap = carouselTaskNormalTaskMapMap.get(taskRequest);
 
-        Set<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> cycleFactories = cycleFactoryEntryTokenMap.keySet();
+        Set<WorkSchemaNodeTaskSource> cycleFactories = cycleFactoryEntryTokenMap.keySet();
 
         Map<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> flexibleEntryTokens = flexibleTaskRequestMap.get(taskRequest);
 
@@ -339,7 +357,7 @@ public class CarouselWorkProjectSeriesFactory extends AbstractSchemaNodeFactory 
         TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> taskBatch = taskBatchBackwardsQueue.poll();
         taskBatchForwardsQueue.push(taskBatch);
 
-        Set<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> cycleFactories = carouselTaskNormalTaskMapMap.get(taskRequest).keySet();
+        Set<WorkSchemaNodeTaskSource> cycleFactories = carouselTaskNormalTaskMapMap.get(taskRequest).keySet();
 
         Map<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> flexibleEntryTokens = flexibleTaskRequestMap.get(taskRequest);
 
@@ -413,7 +431,7 @@ public class CarouselWorkProjectSeriesFactory extends AbstractSchemaNodeFactory 
         int sizeOfThisToken = taskRequest.getEntryTokenSize();
         if (getBoxConstrainingCycle()==null) throw new IllegalStateException("Cannot process this method without a box - need to know nesting.");
 
-        Map<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> fullSizeTaskRequestMap = taskSources.stream().filter(
+        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> fullSizeTaskRequestMap = taskSources.stream().filter(
                         cycleFactory -> cycleFactory.hasTokensOfSize(sizeOfThisToken)
                 )
                 .collect(Collectors.toMap(
@@ -421,15 +439,15 @@ public class CarouselWorkProjectSeriesFactory extends AbstractSchemaNodeFactory 
                         cycleFactory -> cycleFactory.getTaskOfSize(sizeOfThisToken)
                 ));
 
-        HashMap<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> completeTaskRequestMap = new HashMap<>(fullSizeTaskRequestMap);
+        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> completeTaskRequestMap = new HashMap<>(fullSizeTaskRequestMap);
 
         if (sizeOfThisToken > 1) {
-            HashSet<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> workProjectSeriesFactoryHashSet = new HashSet<>(taskSources);
+            Set<WorkSchemaNodeTaskSource> workProjectSeriesFactoryHashSet = new HashSet<>(taskSources);
             workProjectSeriesFactoryHashSet.removeAll(fullSizeTaskRequestMap.keySet());
             if (!workProjectSeriesFactoryHashSet.isEmpty()) {
-                ArrayDeque<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> workProjectSeriesFactoryArrayDeque = new ArrayDeque<>(workProjectSeriesFactoryHashSet);
+                ArrayDeque<WorkSchemaNodeTaskSource> workProjectSeriesFactoryArrayDeque = new ArrayDeque<>(workProjectSeriesFactoryHashSet);
                 while (!workProjectSeriesFactoryArrayDeque.isEmpty()) {
-                    TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping> poll = workProjectSeriesFactoryArrayDeque.poll();
+                    WorkSchemaNodeTaskSource poll = workProjectSeriesFactoryArrayDeque.poll();
                     TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> largestUnallocatedTask = poll.getLargestUnallocatedTask();
 
                     FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryFlexibleEntryToken = new FlexibleEntryToken<>(sizeOfThisToken, largestUnallocatedTask);
@@ -447,7 +465,7 @@ public class CarouselWorkProjectSeriesFactory extends AbstractSchemaNodeFactory 
         taskBatchTreeSet.add(cycleFactoryTaskBatch);
 
 
-        Map<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> entryTokenCycleFactoryMap = completeTaskRequestMap.entrySet().stream().collect(Collectors.toMap(
+        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> entryTokenCycleFactoryMap = completeTaskRequestMap.entrySet().stream().collect(Collectors.toMap(
                 Map.Entry::getKey,
                 Map.Entry::getValue
         ));
@@ -465,7 +483,7 @@ public class CarouselWorkProjectSeriesFactory extends AbstractSchemaNodeFactory 
     }
 
     @Override
-    public CarouselWorkProjectSeriesFactory unboxSource() {
+    public CarouselSchemaNodeFactory unboxSource() {
         return this;
     }
 

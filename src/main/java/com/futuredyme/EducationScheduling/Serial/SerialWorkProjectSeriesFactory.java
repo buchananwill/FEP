@@ -2,38 +2,47 @@ package com.futuredyme.EducationScheduling.Serial;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryTokenManager;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomainManager;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
-import com.futuredyme.EducationScheduling.Cycle.AbstractSchemaNodeFactory;
-import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctionGenerator;
-import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
-import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
+import com.futuredyme.EducationScheduling.Cycle.*;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaList;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 // TODO : IMPLEMENT THIS!
 public class SerialWorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
 
+    private final List<WorkSchemaNodeTaskSource> taskSources;
 
-    private final List<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskSources;
-
-    public SerialWorkProjectSeriesFactory(List<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskSources, WorkSchemaList workSchemaList) {
-        this.taskSources = taskSources;
-    }
-
-    public SerialWorkProjectSeriesFactory(List<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskSources, CarouselGroup carouselGroup) {
+    public SerialWorkProjectSeriesFactory(List<WorkSchemaNodeTaskSource> taskSources, WorkSchemaList workSchemaList) {
         this.taskSources = taskSources;
     }
 
     @Override
-    public double offerFee(CycleWorkerGrouping workerGrouping) {
+    public Set<WorkTaskType> getWorkTaskTypesForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        return Set.of();
+    }
+
+    @Override
+    public void setWorkTaskTypeBandwidthsForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest, Map<WorkTaskType, Integer> workTaskTypeBandwidthMap) {
+
+    }
+
+    public SerialWorkProjectSeriesFactory(List<WorkSchemaNodeTaskSource> taskSources, CarouselGroup carouselGroup) {
+        this.taskSources = taskSources;
+    }
+
+    @Override
+    public double offerFee(CycleWorkerGrouping workerGrouping, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         return 0;
     }
 

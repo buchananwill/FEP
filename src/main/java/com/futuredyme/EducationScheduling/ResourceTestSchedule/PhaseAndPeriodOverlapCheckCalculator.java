@@ -1,10 +1,12 @@
 package com.futuredyme.EducationScheduling.ResourceTestSchedule;
 
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions.AllocationCostFunction;
 import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions.PhaseCostFunction;
 import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions.SelfOverlapCostFunction;
 import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctionGenerator;
+import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesCache;
 import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
 import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
@@ -50,7 +52,7 @@ public class PhaseAndPeriodOverlapCheckCalculator implements AllocationCostFunct
      * */
     @Override
     @SchedulingLogic.SchedulingConstraint("Combines active constraints.")
-    public List<AllocationCostFunction> apply(WorkProjectSeriesFactory workProjectSeriesFactory) {
+    public List<AllocationCostFunction> apply(WorkProjectSeriesFactory workProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
 
         PhaseCostFunction phaseCostFunction = new PhaseCostFunction(() -> workProjectSeriesFactory.getIdealCycleSubspanManager().peekIdealPeriod(), timetableQuery);
         SelfOverlapCostFunction selfOverlapCostFunction = new SelfOverlapCostFunction(workProjectSeriesFactory);

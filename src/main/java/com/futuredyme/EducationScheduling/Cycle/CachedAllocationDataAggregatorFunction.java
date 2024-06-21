@@ -1,5 +1,6 @@
 package com.futuredyme.EducationScheduling.Cycle;
 
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.EducationScheduling.Cache.AllocationData;
 import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions.AllocationCostFunction;
 import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions.DeltaOverlapCostFunction;
@@ -47,7 +48,7 @@ public class CachedAllocationDataAggregatorFunction implements AllocationCostFun
      * */
     @Override
     @SchedulingLogic.SchedulingConstraint("Combines active constraints.")
-    public List<AllocationCostFunction> apply(WorkProjectSeriesFactory workProjectSeriesFactory) {
+    public List<AllocationCostFunction> apply(WorkProjectSeriesFactory workProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         KnowledgeDomain knowledgeDomain = workProjectSeriesFactory.getWorkProjectSeriesSchema().getKnowledgeDomain();
 
         int teachersPerSubject = allocationData.getCoursePresets().getTeachersPerSubject(knowledgeDomain);

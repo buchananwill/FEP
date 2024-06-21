@@ -11,7 +11,7 @@ import com.futuredyme.EducationScheduling.Boxes.BoxTools.CycleBoxCache;
 import com.futuredyme.EducationScheduling.Boxes.BoxTools.OrgToCycleBoxAssigner;
 import com.futuredyme.EducationScheduling.Boxes.BoxTools.OrganizationToBoxAssigner;
 import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
-import com.futuredyme.EducationScheduling.Carousel.CarouselWorkProjectSeriesFactory;
+import com.futuredyme.EducationScheduling.Carousel.CarouselSchemaNodeFactory;
 import com.futuredyme.EducationScheduling.Cycle.*;
 import com.futuredyme.EducationScheduling.DataAnalysis.Benchmark;
 import com.futuredyme.EducationScheduling.DataAnalysis.ResourceMetrics;
@@ -191,7 +191,7 @@ public class BuildTimetableFromDatabase {
                             WorkProjectSeries workProjectSeries = cycleTessellatable.getServiceProductSeries();
                             WorkTaskType workTaskType = workProjectSeries.getServiceProductCycleSchema().getWorkTaskType();
                             if (workTaskType.getName().equals(AcademicConstants.CAROUSEL_WORK_TASK_TYPE)) {
-                                CarouselWorkProjectSeriesFactory carouselFactory = cycleFactoryRegistry.getFactories().stream().filter(cycleFactory -> cycleFactory instanceof CarouselWorkProjectSeriesFactory).map(cycleFactory -> (CarouselWorkProjectSeriesFactory) cycleFactory).filter(carouselCycleFactory -> carouselCycleFactory.build().equals(workProjectSeries)).findFirst().orElseThrow();
+                                CarouselSchemaNodeFactory carouselFactory = cycleFactoryRegistry.getFactories().stream().filter(cycleFactory -> cycleFactory instanceof CarouselSchemaNodeFactory).map(cycleFactory -> (CarouselSchemaNodeFactory) cycleFactory).filter(carouselCycleFactory -> carouselCycleFactory.build().equals(workProjectSeries)).findFirst().orElseThrow();
                                 Carousel carousel = carouselFactory.getCarousel();
                                 Optional<CarouselOrderItem> orderOptional = carouselListMap.get(carousel).stream().filter(serviceProductSeriesOrderItem -> serviceProductSeriesOrderItem.getCarouselOrder().getUserRole().equals(userRole)).findFirst();
                                 if (orderOptional.isPresent()){

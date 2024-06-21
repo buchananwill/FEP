@@ -1,9 +1,10 @@
 package com.futuredyme.Entities.Scheduling.Series.SchemaGraph;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
-import com.futuredyme.EducationScheduling.Carousel.CarouselWorkProjectSeriesFactory;
+import com.futuredyme.EducationScheduling.Carousel.CarouselSchemaNodeFactory;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
+import com.futuredyme.EducationScheduling.Cycle.WorkSchemaNodeTaskSource;
 import com.futuredyme.EducationScheduling.Serial.SerialWorkProjectSeriesFactory;
 import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
@@ -24,7 +25,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Entity
 @Check(constraints = "((work_project_series_schema_id IS NOT NULL)::int + " +
@@ -32,7 +35,7 @@ import java.util.function.Function;
         "(work_schema_list_id IS NOT NULL)::int + " +
         "(carousel_id IS NOT NULL)::int) <= 1")
 @Audited
-public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClosure>, TaskSourceResolver<WorkProjectSeriesFactory, CycleWorkerGrouping>, SelfSerializing<WorkSchemaNode, WorkSchemaNodeDto, Long> {
+public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClosure>, WorkSchemaNodeTaskSourceResolver, SelfSerializing<WorkSchemaNode, WorkSchemaNodeDto, Long> {
 
     @Transient
     private final ClosureManager<WorkSchemaNode, WorkSchemaClosure> closureManager = new ClosureManager<>(this, WorkSchemaClosure::new);
@@ -223,7 +226,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     }
 
     @Override
-    public List<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> resolve(Function<WorkSchemaNode, TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> resolverFunction, boolean allowBundle) {
+    public List<WorkSchemaNodeTaskSource> resolve(Function<WorkSchemaNode, WorkSchemaNodeTaskSource> resolverFunction, boolean allowBundle) {
         // If there are no children
         if (closureManager.hasNoChildren()) {
             return (getWorkProjectSeriesSchema() != null) ?
@@ -240,11 +243,11 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         }
 
         // Otherwise, resolve children without bundling
-        List<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> childTaskSourceList = resolveChildrenWithoutBundling(resolverFunction);
+        List<WorkSchemaNodeTaskSource> childTaskSourceList = resolveChildrenWithoutBundling(resolverFunction);
 
         // Handle various cases of carousel, carouselGroup, and workSchemaList
         if (carousel != null) {
-            return List.of(new CarouselWorkProjectSeriesFactory(new HashSet<>(childTaskSourceList), carousel));
+            return List.of(new CarouselSchemaNodeFactory(new HashSet<>(childTaskSourceList), carousel));
         }
         if (carouselGroup != null) {
             return List.of(new SerialWorkProjectSeriesFactory(childTaskSourceList, carouselGroup));
@@ -257,16 +260,35 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         return new ArrayList<>();
     }
 
-    private @NotNull List<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> resolveChildrenWithoutBundling(Function<WorkSchemaNode, TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> resolverFunction) {
+    private @NotNull List<WorkSchemaNodeTaskSource> resolveChildrenWithoutBundling(Function<WorkSchemaNode, WorkSchemaNodeTaskSource> resolverFunction) {
         return closureManager.getChildren(1).stream()
                 .map(child -> child.resolve(resolverFunction, false))
                 .flatMap(List::stream)
                 .toList();
     }
 
-    // TODO FINISH THIS.
     @Override
     public WorkSchemaNodeDto convertToDto() {
-        return WorkSchemaNodeDto.extract(this);
+        UUID workProjectSeriesSchemaId = workProjectSeriesSchema != null ? workProjectSeriesSchema.getId() : null;
+        Long knowledgeLevelId = knowledgeLevel != null ? knowledgeLevel.getId() : null;
+        Long knowledgeDomainId = knowledgeDomain != null ? knowledgeDomain.getId() : null;
+        UUID carouselId = carousel != null ? carousel.getId() : null;
+        UUID carouselGroupId = carouselGroup != null ? carouselGroup.getId() : null;
+        UUID workSchemaListId = workSchemaList != null ? workSchemaList.getId() : null;
+        List<Long> workSchemaNodeAssignmentIds = workSchemaNodeAssignment.stream()
+                .map(WorkSchemaNodeAssignment::getId)
+                .collect(Collectors.toList());
+
+        return new WorkSchemaNodeDto.Builder()
+                .withWorkProjectSeriesSchemaId(workProjectSeriesSchemaId)
+                .withId(id)
+                .withName(name)
+                .withKnowledgeLevelId(knowledgeLevelId)
+                .withKnowledgeDomainId(knowledgeDomainId)
+                .withCarouselId(carouselId)
+                .withCarouselGroupId(carouselGroupId)
+                .withWorkSchemaListId(workSchemaListId)
+                .withWorkSchemaNodeAssignmentIds(workSchemaNodeAssignmentIds)
+                .build();
     }
 }

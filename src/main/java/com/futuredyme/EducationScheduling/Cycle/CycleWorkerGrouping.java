@@ -49,7 +49,7 @@ public class CycleWorkerGrouping implements WorkerGrouping<WorkProjectSeriesFact
     public TaskCost calculateMaxWorkerCost(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping> taskSource = taskRequest.getTaskSource();
 
-            double cost = taskSource.offerFee(this);
+            double cost = taskSource.offerFee(this, taskRequest);
             return new TaskCost(cost);
 
     }
@@ -63,7 +63,7 @@ public class CycleWorkerGrouping implements WorkerGrouping<WorkProjectSeriesFact
     public TaskCost calculateTotalCost(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping> taskSource = taskRequest.getTaskSource();
 
-        double fee = taskSource.offerFee(this);
+        double fee = taskSource.offerFee(this, taskRequest);
         TaskCost taskCost = new TaskCost(fee);
         taskCost.modifyProduct(this.scarcityFactor);
         return taskCost;

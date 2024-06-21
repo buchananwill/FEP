@@ -7,7 +7,7 @@ import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesRepository;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.EducationScheduling.Cache.AllocationData;
 import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
-import com.futuredyme.EducationScheduling.Carousel.CarouselWorkProjectSeriesFactory;
+import com.futuredyme.EducationScheduling.Carousel.CarouselSchemaNodeFactory;
 import com.futuredyme.EducationScheduling.BuildManager.CourseCache;
 import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
 import org.jetbrains.annotations.NotNull;
@@ -81,7 +81,7 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
 
         if (carousels.isEmpty()) throw new IllegalArgumentException("No carousels in list.");
 
-        List<CarouselWorkProjectSeriesFactory> carouselCycleFactoryList = carousels.stream().filter(Objects::nonNull).map(this::createCarouselFactory).filter(Objects::nonNull).toList();
+        List<CarouselSchemaNodeFactory> carouselCycleFactoryList = carousels.stream().filter(Objects::nonNull).map(this::createCarouselFactory).filter(Objects::nonNull).toList();
 
         if (carouselCycleFactoryList.isEmpty()) return;
 
@@ -93,13 +93,13 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
 
     }
 
-    private CarouselWorkProjectSeriesFactory createCarouselFactory(Carousel carousel) {
+    private CarouselSchemaNodeFactory createCarouselFactory(Carousel carousel) {
 
         WorkProjectSeriesSchema carouselWorkProjectSeriesSchema = carousel.getWorkProjectSeriesSchema();
 
         if (carouselWorkProjectSeriesSchema == null) return null;
 
-        CarouselWorkProjectSeriesFactory carouselCycleFactory = new CarouselWorkProjectSeriesFactory(carousel, cycleRegistry, queryEngine, schedule);
+        CarouselSchemaNodeFactory carouselCycleFactory = new CarouselSchemaNodeFactory(carousel, cycleRegistry, queryEngine, schedule);
         carouselCycleFactory.setAllocationCostFunctionGenerator(this.allocationCalculator);
 //        this.setConstraintsActive(carouselCycleFactory); // TODO fix
         return carouselCycleFactory;

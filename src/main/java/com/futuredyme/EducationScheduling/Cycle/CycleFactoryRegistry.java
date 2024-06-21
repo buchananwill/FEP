@@ -4,9 +4,7 @@ import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.EducationScheduling.Carousel.CarouselWorkProjectSeriesFactory;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
+import com.futuredyme.EducationScheduling.Carousel.CarouselSchemaNodeFactory;
 
 
 import java.util.*;
@@ -15,7 +13,7 @@ import java.util.stream.Collectors;
 
 public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
     private final Map<NoOverlapDomainBox, Set<WorkProjectSeriesFactory>> cycleBoxFactoryMap = new ConcurrentHashMap<>();
-    private final Map<CarouselWorkProjectSeriesFactory, Set<WorkProjectSeriesFactory>> carouselFactorySetMap = new ConcurrentHashMap<>();
+    private final Map<CarouselSchemaNodeFactory, Set<WorkProjectSeriesFactory>> carouselFactorySetMap = new ConcurrentHashMap<>();
 
     @Override
     public Map<CarouselOption, WorkProjectSeriesFactory> getCarouselOptionCycleFactoryMap() {
@@ -57,7 +55,7 @@ public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
     }
 
 
-    public void putCyclesOnCarousel(CarouselWorkProjectSeriesFactory carouselCycleFactory) {
+    public void putCyclesOnCarousel(CarouselSchemaNodeFactory carouselCycleFactory) {
         Set<WorkProjectSeriesFactory> factories = carouselCycleFactory.getFactories();
         this.carouselFactorySetMap.put(carouselCycleFactory, factories);
         Map<WorkProjectSeriesSchema, CarouselOption> serviceProductSeriesSchemaCarouselOptionMap = carouselCycleFactory.getCarousel().getCarouselOptions().stream().collect(Collectors.toMap(

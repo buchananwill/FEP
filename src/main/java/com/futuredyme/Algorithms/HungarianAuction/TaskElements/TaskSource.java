@@ -15,7 +15,7 @@ public interface TaskSource<T extends TaskSource<T,W>, W extends WorkerGrouping<
     TaskRequest<T, W> getLargestUnallocatedTask();
     TaskRequest<T, W> getTaskOfSize(int size);
 
-    double offerFee(W workerGrouping);
+    double offerFee(W workerGrouping, TaskRequest<T,W> taskRequest);
 
     void receiveWorkerGrouping(@NotNull WorkerGrouping<T, W> workerGrouping, @NotNull TaskRequest<T, W> taskRequest);
     void recallWorkerGrouping(@NotNull WorkerGrouping<T, W> workerGrouping, @NotNull TaskRequest<T, W> taskRequest);

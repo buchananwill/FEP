@@ -46,6 +46,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     protected final CycleTessellatable cycleTessellatable;
     protected final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> tokenManager;
     protected final Map<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>, DeliveryAllocation> tokenToDeliveryAllocationMap;
+    private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Integer> taskRequestBandwidthMap = new HashMap<>();
     private final WorkProjectSeriesCache workProjectSeriesCache;
     private final WorkProjectSeriesSchema workProjectSeriesSchema;
     private final IdealCycleSubspanManager idealCycleSubspanManager;
@@ -157,11 +158,14 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
                 '}';
     }
 
+    /**
+     * It is now of critical importance that the allocationCostFunction list is void after every auction round, so it will be re-computed with the next live task request
+     * */
     @Override
     @SchedulingLogic.SchedulingConstraint("Calculates desirability based on injected functions.")
-    public double offerFee(CycleWorkerGrouping cycleWorkerGrouping) {
+    public double offerFee(CycleWorkerGrouping cycleWorkerGrouping, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         CycleSubspanGroup cycleSubspanGroup = cycleWorkerGrouping.getCycleSubspanGroup();
-        if (allocationCostFunctionList == null) acquireCostFunctionList();
+        if (allocationCostFunctionList == null) acquireCostFunctionList(taskRequest);
         if (!workerDomainManager.lessonTimeIsDomainFeasible(new CycleWorkerGrouping(cycleSubspanGroup))) return Double.POSITIVE_INFINITY;
         double fee = 0D;
         for (AllocationCostFunction function : allocationCostFunctionList) {
@@ -220,12 +224,11 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     @Override
     public void update() {
         super.update();
-        acquireCostFunctionList();
     }
 
-    private void acquireCostFunctionList() {
+    private void acquireCostFunctionList(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         if (allocationCostFunctionGenerator == null) throw new IllegalStateException("Need calculator to return cost!" + this);
-        allocationCostFunctionList = allocationCostFunctionGenerator.apply(this);
+        allocationCostFunctionList = allocationCostFunctionGenerator.apply(this, taskRequest);
         if (!this.isCostConstraints())
             allocationCostFunctionList.forEach(costFunction -> costFunction.setActive(false));
     }
@@ -263,5 +266,15 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
                 return true;
         }
         return false;
+    }
+
+    @Override
+    public Set<WorkTaskType> getWorkTaskTypesForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        return Set.of(workProjectSeriesSchema.getWorkTaskType());
+    }
+
+    @Override
+    public void setWorkTaskTypeBandwidthsForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest, Map<WorkTaskType, Integer> workTaskTypeBandwidthMap) {
+        taskRequestBandwidthMap.put(taskRequest, workTaskTypeBandwidthMap.get(workProjectSeriesSchema.getWorkTaskType()));
     }
 }
