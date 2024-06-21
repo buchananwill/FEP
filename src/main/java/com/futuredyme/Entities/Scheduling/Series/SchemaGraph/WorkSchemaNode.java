@@ -4,6 +4,7 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
+import com.futuredyme.EducationScheduling.Serial.SerialWorkProjectSeriesFactory;
 import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.Closures.ClosureManager;
@@ -16,6 +17,8 @@ import org.hibernate.annotations.Check;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 
 @Entity
 @Check(constraints = "((work_project_series_schema_id IS NOT NULL)::int + " +
@@ -167,7 +170,30 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
 
 
     @Override
-    public List<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> resolve() {
-        return List.of();
+    public List<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> resolve(BiFunction<WorkSchemaNode, WorkSchemaNodeTypes, TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> resolverFunction, boolean allowBundle) {
+        if (closureManager.hasNoChildren()) {
+            if (getWorkProjectSeriesSchema() != null) {
+                return List.of(resolverFunction.apply(this, WorkSchemaNodeTypes.LEAF));
+            } else return new ArrayList<>();
+        } else if (carousel != null) {
+            return List.of(resolverFunction.apply(this, WorkSchemaNodeTypes.CAROUSEL)); // Should this be resolving the task sources first and passing them to the Carousel Factory?
+        } else if (carouselGroup != null) {
+            if (allowBundle) {
+                return closureManager.getChildren(1).stream()
+                        .map(workSchemaNode -> workSchemaNode.resolve(resolverFunction, false))
+                        .flatMap(List::stream)
+                        .toList();
+            } else {
+                return List.of(resolverFunction.apply(this, WorkSchemaNodeTypes.SERIAL));
+            }
+        } else if (workSchemaList != null) {
+            List<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>> list = closureManager.getChildren(1)
+                    .stream()
+                    .map(workSchemaNode -> workSchemaNode.resolve(resolverFunction, false))
+                    .flatMap(List::stream)
+                    .toList();
+            return List.of(new SerialWorkProjectSeriesFactory(list, workSchemaList));
+        }
+        else return new ArrayList<>();
     }
 }
