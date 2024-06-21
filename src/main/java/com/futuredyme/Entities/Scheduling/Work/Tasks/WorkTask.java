@@ -2,7 +2,6 @@ package com.futuredyme.Entities.Scheduling.Work.Tasks;
 
 
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
-import com.futuredyme.WorkshopScheduling.ReasonInterface;
 import com.futuredyme.Entities.Calendar.EventReason;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Roles.Party.Role;
