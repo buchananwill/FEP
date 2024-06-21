@@ -38,8 +38,6 @@ public abstract class AbstractSchemaNodeFactory implements DomainConstrainedTask
     private boolean costConstraints = true;
     private boolean domainConstraint = true;
 
-    public abstract double offerFee(CycleSubspanGroup cycleSubSpanGroup);
-
     public abstract void setAllocationCostFunctionGenerator(AllocationCostFunctionGenerator allocationCostFunctionGenerator);
 
     public abstract Set<WorkProjectSeriesNodeLink> establishQueueTreeNodeLink(CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode);
@@ -145,6 +143,7 @@ public abstract class AbstractSchemaNodeFactory implements DomainConstrainedTask
         return entryTokenList.isEmpty() ? 0 : entryTokenList.get(0).size();
     }
 
+    @Override
     public void setBoxToConstrainCycle(NoOverlapDomainBox boxToConstrainCycle) {
         this.boxToConstrainCycle = boxToConstrainCycle;
         if (getResourceMonitor() != null) this.getResourceMonitor().removeObserver(this);
@@ -156,10 +155,10 @@ public abstract class AbstractSchemaNodeFactory implements DomainConstrainedTask
         }
     }
 
+    @Override
     public void setResourceMonitor(ResourceMonitor resourceMonitor) {
         this.resourceMonitor = resourceMonitor;
         resourceMonitor.addObserver(this);
     }
 
-    public abstract List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> getUnusedTokenList();
 }

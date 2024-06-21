@@ -48,10 +48,10 @@ public class CycleWorkerGrouping implements WorkerGrouping<WorkProjectSeriesFact
     @Override
     public TaskCost calculateMaxWorkerCost(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping> taskSource = taskRequest.getTaskSource();
-        if (taskSource instanceof AbstractSchemaNodeFactory nodeFactory) {
-            double cost = nodeFactory.offerFee(this.cycleSubSpanGroup);
+
+            double cost = taskSource.offerFee(this);
             return new TaskCost(cost);
-        } else throw new IllegalArgumentException(String.format("Unsupported task source type: %s", taskSource.getClass()));
+
     }
 
     @Override
@@ -62,12 +62,12 @@ public class CycleWorkerGrouping implements WorkerGrouping<WorkProjectSeriesFact
     @Override
     public TaskCost calculateTotalCost(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping> taskSource = taskRequest.getTaskSource();
-        if (taskSource instanceof AbstractSchemaNodeFactory nodeFactory) {
-        double fee = nodeFactory.offerFee(this.cycleSubSpanGroup);
+
+        double fee = taskSource.offerFee(this);
         TaskCost taskCost = new TaskCost(fee);
         taskCost.modifyProduct(this.scarcityFactor);
         return taskCost;
-        }  else throw new IllegalArgumentException(String.format("Unsupported task source type: %s", taskSource.getClass()));
+
     }
 
     @Override

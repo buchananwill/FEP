@@ -157,20 +157,22 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
                 '}';
     }
 
+    @Override
     @SchedulingLogic.SchedulingConstraint("Calculates desirability based on injected functions.")
-    public double offerFee(CycleSubspanGroup cycleSubSpanGroup) {
+    public double offerFee(CycleWorkerGrouping cycleWorkerGrouping) {
+        CycleSubspanGroup cycleSubspanGroup = cycleWorkerGrouping.getCycleSubspanGroup();
         if (allocationCostFunctionList == null) acquireCostFunctionList();
-        if (!workerDomainManager.lessonTimeIsDomainFeasible(new CycleWorkerGrouping(cycleSubSpanGroup))) return Double.POSITIVE_INFINITY;
+        if (!workerDomainManager.lessonTimeIsDomainFeasible(new CycleWorkerGrouping(cycleSubspanGroup))) return Double.POSITIVE_INFINITY;
         double fee = 0D;
         for (AllocationCostFunction function : allocationCostFunctionList) {
             if (function.isActive())
-                fee += function.apply(cycleSubSpanGroup);
+                fee += function.apply(cycleSubspanGroup);
             if (fee == Double.POSITIVE_INFINITY) {
-                factoryMetricManager.incrementInfinityCount(cycleSubSpanGroup);
+                factoryMetricManager.incrementInfinityCount(cycleSubspanGroup);
                 return fee;
             }
         }
-        factoryMetricManager.incrementFiniteCount(cycleSubSpanGroup);
+        factoryMetricManager.incrementFiniteCount(cycleSubspanGroup);
         return fee;
     }
 

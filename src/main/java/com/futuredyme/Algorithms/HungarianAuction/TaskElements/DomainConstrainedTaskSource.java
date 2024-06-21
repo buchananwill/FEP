@@ -2,6 +2,8 @@ package com.futuredyme.Algorithms.HungarianAuction.TaskElements;
 
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
+import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
+import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
 
 import java.util.Set;
 
@@ -13,4 +15,7 @@ public interface DomainConstrainedTaskSource<T extends TaskSource<T,W>, W extend
 
     boolean isDomainConstrained();
 
+    void setBoxToConstrainCycle(NoOverlapDomainBox boxToConstrainCycle);
+
+    void setResourceMonitor(ResourceMonitor resourceMonitor);
 }
