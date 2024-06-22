@@ -44,17 +44,19 @@ public class CarouselGroup implements
     @OneToMany(mappedBy = "carouselGroup", cascade = {CascadeType.REMOVE, CascadeType.PERSIST}, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<Carousel> carousels = new ArrayList<>();
 
-    @OneToMany(mappedBy = "carouselGroup", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "carouselGroup", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<CarouselGroupOption> carouselGroupOptions = new ArrayList<>();
 
-    @OneToMany(mappedBy = "carouselGroup", cascade = {CascadeType.REMOVE}, orphanRemoval = true)
+    @OneToMany(mappedBy = "carouselGroup", cascade = {CascadeType.REMOVE}, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<CarouselOrder> carouselOrders = new ArrayList<>();
 
-    @OneToOne(mappedBy = "carouselGroup", orphanRemoval = true)
+    @OneToOne(orphanRemoval = true, cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JoinColumn(name = "work_schema_node_id", unique = true)
     private WorkSchemaNode workSchemaNode;
 
     public CarouselGroup(UUID uuid) {
         setId(uuid);
+        workSchemaNode = new WorkSchemaNode(this);
     }
 
     /**
@@ -67,7 +69,7 @@ public class CarouselGroup implements
         return workSchemaNode;
     }
 
-    public void setWorkSchemaNode(WorkSchemaNode workSchemaNode) {
+    protected void setWorkSchemaNode(WorkSchemaNode workSchemaNode) {
         this.workSchemaNode = workSchemaNode;
     }
 
@@ -75,7 +77,7 @@ public class CarouselGroup implements
         return carouselOrders;
     }
 
-    public void setCarouselOrders(List<CarouselOrder> carouselOrders) {
+    protected void setCarouselOrders(List<CarouselOrder> carouselOrders) {
         this.carouselOrders = carouselOrders;
     }
 

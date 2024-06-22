@@ -1,12 +1,11 @@
-package com.futuredyme.Entities.Scheduling.Series.SchemaGraph;
+package com.futuredyme.Dto;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 
 import java.io.Serializable;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -22,8 +21,10 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
     private final UUID carouselGroupId;
     private final UUID workSchemaListId;
     private final List<Long> workSchemaNodeAssignmentIds;
+    private final Long carouselOptionId;
 
-    public WorkSchemaNodeDto(UUID workProjectSeriesSchemaId, Long id, String name, Long knowledgeLevelId, Long knowledgeDomainId, UUID carouselId, UUID carouselGroupId, UUID workSchemaListId, List<Long> workSchemaNodeAssignmentIds) {
+    public WorkSchemaNodeDto(UUID workProjectSeriesSchemaId, Long id, String name, Long knowledgeLevelId, Long knowledgeDomainId, UUID carouselId, UUID carouselGroupId, UUID workSchemaListId, List<Long> workSchemaNodeAssignmentIds,
+                             Long carouselOptionId) {
         this.workProjectSeriesSchemaId = workProjectSeriesSchemaId;
         this.id = id;
         this.name = name;
@@ -33,6 +34,7 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
         this.carouselGroupId = carouselGroupId;
         this.workSchemaListId = workSchemaListId;
         this.workSchemaNodeAssignmentIds = workSchemaNodeAssignmentIds;
+        this.carouselOptionId = carouselOptionId;
     }
 
     public static WorkSchemaNodeDto extract(WorkSchemaNode workSchemaNode) {
@@ -49,9 +51,11 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
         this.carouselGroupId = builder.carouselGroupId;
         this.workSchemaListId = builder.workSchemaListId;
         this.workSchemaNodeAssignmentIds = builder.workSchemaNodeAssignmentIds;
+        this.carouselOptionId = builder.carouselOptionId;
     }
 
     public static class Builder {
+        public Long carouselOptionId;
         private UUID workProjectSeriesSchemaId;
         private Long id;
         private String name;
@@ -89,6 +93,10 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
 
         public Builder withCarouselId(UUID carouselId) {
             this.carouselId = carouselId;
+            return this;
+        }
+        public Builder withCarouselOptionId(Long carouselOptionId) {
+            this.carouselOptionId = carouselOptionId;
             return this;
         }
 
@@ -187,5 +195,9 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
     @Override
     public WorkSchemaNodeDto unWrapDto() {
         return this;
+    }
+
+    public Long getCarouselOptionId() {
+        return carouselOptionId;
     }
 }

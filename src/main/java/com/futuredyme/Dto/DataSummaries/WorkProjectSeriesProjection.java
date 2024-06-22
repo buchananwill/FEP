@@ -2,8 +2,7 @@ package com.futuredyme.Dto.DataSummaries;
 
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Dto.Generic.Tertiary.CarouselOptionDto;
-import com.futuredyme.Dto.Generic.Tertiary.WorkSeriesBundleItemDto;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeDto;
+import com.futuredyme.Dto.WorkSchemaNodeDto;
 import org.javatozod.GenerateZodSchema;
 
 import java.util.Comparator;

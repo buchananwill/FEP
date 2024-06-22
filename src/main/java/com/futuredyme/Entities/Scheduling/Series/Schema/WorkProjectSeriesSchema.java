@@ -99,7 +99,7 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     @Column(name = "user_to_provider_ratio")
     private float userToProviderRatio = 30;
 
-    @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.REMOVE, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<CarouselGroupOption> carouselGroupOptions = new ArrayList<>();
 
     @OneToMany(mappedBy = "workProjectSeriesSchema", fetch = FetchType.LAZY)
@@ -120,7 +120,7 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
         this.workSchemaNodes = workSchemaNodes;
     }
 
-    @OneToMany(mappedBy = "workProjectSeriesSchema")
+    @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Collection<WorkSchemaNode> workSchemaNodes = new ArrayList<>();
 
     public WorkProjectSeriesSchema(UUID id, String name, String shortCode, WorkTaskType workTaskType, int workProjectBandwidth, float userToProviderRatio) {

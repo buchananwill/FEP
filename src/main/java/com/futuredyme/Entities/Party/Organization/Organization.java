@@ -36,6 +36,7 @@ public class Organization extends Party implements ClosureNode<Organization, Org
     @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")
     private List<OrganizationRelationship> closuresAsChild = new ArrayList<>();
+
     // Todo: replace this with a OneToMany "PartyGroupCharacteristics" collection, with the intersection entity providing a common table, or table_per_class for various characteristics of groups.
     @ManyToOne(fetch = FetchType.LAZY)
     @NotAudited

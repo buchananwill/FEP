@@ -70,14 +70,14 @@ public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<
     @Column(name = "carousel_ordinal")
     private Integer carouselOrdinal;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "carousel_group_id", nullable = false)
     private CarouselGroup carouselGroup;
 
     /**
      *
      * */
-    @OneToOne(orphanRemoval = true, cascade = CascadeType.ALL)
+    @OneToOne(orphanRemoval = true, cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JoinColumn(name = "work_schema_node_id", unique = true)
     private WorkSchemaNode workSchemaNode;
 
@@ -97,12 +97,16 @@ public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<
         this.id = id;
         this.carouselGroup = carouselGroup;
         carouselGroup.getCarousels().add(this);
+        workSchemaNode = new WorkSchemaNode(this);
+        workSchemaNode.getClosureManager().attachToParent(carouselGroup.getWorkSchemaNode());
     }
 
     public Carousel(CarouselGroup carouselGroup) {
         this.id = UUID.randomUUID();
         carouselGroup.getCarousels().add(this);
         this.carouselGroup = carouselGroup;
+        workSchemaNode = new WorkSchemaNode(this);
+        workSchemaNode.getClosureManager().attachToParent(carouselGroup.getWorkSchemaNode());
     }
 
     @Override
@@ -200,12 +204,12 @@ public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<
 
     public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
-        // TODO investigate the various cases for changing the WorkProjectSeriesSchema and how that affects the graph.
-        if (this.workSchemaNode != null) {
-            this.workSchemaNode.getClosureManager().detachFromParents();
-            this.workSchemaNode.setCarousel(null);
-        }
-        this.workSchemaNode = new WorkSchemaNode(workProjectSeriesSchema);
+//        // TODO investigate the various cases for changing the WorkProjectSeriesSchema and how that affects the graph.
+//        if (this.workSchemaNode != null) {
+//            this.workSchemaNode.getClosureManager().detachFromParents();
+//            this.workSchemaNode.setCarousel(null);
+//        }
+//        this.workSchemaNode = new WorkSchemaNode(workProjectSeriesSchema);
     }
 
     @Override

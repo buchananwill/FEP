@@ -3,6 +3,7 @@ package com.futuredyme.Entities.CarouselScheduling;
 import com.futuredyme.Dto.Generic.Tertiary.CarouselOptionDto;
 import com.futuredyme.Entities.Interfaces.*;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -62,6 +63,10 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
     @OneToMany(mappedBy = "assignedCarouselOption")
     private Set<CarouselOrderItem> assignedCarouselOptions = new HashSet<>();
 
+    @OneToOne(orphanRemoval = true, cascade = CascadeType.ALL)
+    @JoinColumn(name = "work_schema_node_id", unique = true)
+    private WorkSchemaNode workSchemaNode;
+
     public CarouselOption(Carousel carousel, WorkProjectSeriesSchema workProjectSeriesSchema) {
         this.carousel = carousel;
         this.workProjectSeriesSchema = workProjectSeriesSchema;
@@ -69,9 +74,21 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
         carousel.getCarouselOptions().add(this);
         workProjectSeriesSchema.getCarouselOptions().add(this);
         carousel.computeDeliveryAllocation();
+        workSchemaNode = new WorkSchemaNode(this);
+        // TODO: These lines below aren't possible, because CarouselOption is not able to cascade through the WPSS to persist its node, and the closure gets stranded...
+//        WorkSchemaNode baseSchemaNode = new WorkSchemaNode(workProjectSeriesSchema);
+//        baseSchemaNode.getClosureManager().attachToParent(workSchemaNode);
     }
 
     protected CarouselOption() {
+    }
+
+    public WorkSchemaNode getWorkSchemaNode() {
+        return workSchemaNode;
+    }
+
+    public void setWorkSchemaNode(WorkSchemaNode workSchemaNode) {
+        this.workSchemaNode = workSchemaNode;
     }
 
     @Override
@@ -109,10 +126,6 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
         this.id = idValue;
     }
 
-    public Set<CarouselOrderItem> getAssignedCarouselOrderItems() {
-        return assignedCarouselOptions;
-    }
-
     public void copyToCarousel(Carousel copiedCarousel) {
         new CarouselOption(copiedCarousel, this.getWorkProjectSeriesSchema());
     }
@@ -139,5 +152,9 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
         }
         getCarousel().getCarouselOptions().remove(this);
         getWorkProjectSeriesSchema().getCarouselOptions().remove(this);
+    }
+
+    public Set<CarouselOrderItem> getAssignedCarouselOrderItems() {
+        return assignedCarouselOptions;
     }
 }

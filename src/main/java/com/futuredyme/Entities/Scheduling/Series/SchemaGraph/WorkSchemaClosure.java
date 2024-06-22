@@ -8,6 +8,10 @@ import org.hibernate.envers.Audited;
 import java.util.List;
 
 @Entity
+@Table(name = "work_schema_closure", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_work_schema_closure", columnNames = {"parent_id", "child_id"}),
+        @UniqueConstraint(name = "uc_work_schema_closure_depth", columnNames = {"depth", "child_id"})
+})
 @Audited
 public class WorkSchemaClosure implements Closure<WorkSchemaNode, WorkSchemaClosure> {
     @Id
@@ -85,9 +89,10 @@ public class WorkSchemaClosure implements Closure<WorkSchemaNode, WorkSchemaClos
         return id;
     }
 
-    public void setId(Long id) {
+    protected void setId(Long id) {
         this.id = id;
     }
+
 
 
 }
