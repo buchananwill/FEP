@@ -14,6 +14,7 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaList;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -28,8 +29,8 @@ public class SerialWorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     }
 
     @Override
-    public Set<WorkTaskType> getWorkTaskTypesForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        return Set.of();
+    public List<WorkTaskType> getWorkTaskTypesForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        return new ArrayList<>();
     }
 
     @Override
