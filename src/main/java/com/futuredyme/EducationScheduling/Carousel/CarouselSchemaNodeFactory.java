@@ -38,7 +38,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     private final Map<
             TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>,
             Map<
-                    TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>,
+                    WorkSchemaNodeTaskSource,
                     FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>
                     >
             > flexibleTaskRequestMap = new HashMap<>();
@@ -180,7 +180,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
 
         if (entryTokenSize!=cycleFactoryEntryToken.size()) throw new IllegalArgumentException("Wrong entry token retrieved");
 
-        Map<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> cycleFactoryFlexibleEntryTokenMap = flexibleTaskRequestMap.get(taskRequestFromToken);
+        Map<WorkSchemaNodeTaskSource, FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> cycleFactoryFlexibleEntryTokenMap = flexibleTaskRequestMap.get(taskRequestFromToken);
 
         boolean checkForFlexi = cycleFactoryFlexibleEntryTokenMap !=null && !cycleFactoryFlexibleEntryTokenMap.isEmpty();
 
@@ -190,7 +190,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
 
         Map<Integer, Set<CycleSubspanGroup>> cacheOfSmallerCycleSubspanGroups = new HashMap<>();
 
-        for (TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping> taskSource : cycleFactories) {
+        for (WorkSchemaNodeTaskSource taskSource : cycleFactories) {
             Optional<FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> flexibleEntryTokenOptional = Optional.empty();
             if (checkForFlexi) {
                 flexibleEntryTokenOptional =  Optional.ofNullable(cycleFactoryFlexibleEntryTokenMap.get(taskSource));
@@ -276,11 +276,11 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
 
         Set<WorkSchemaNodeTaskSource> cycleFactories = cycleFactoryEntryTokenMap.keySet();
 
-        Map<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> flexibleEntryTokens = flexibleTaskRequestMap.get(taskRequest);
+        Map<WorkSchemaNodeTaskSource, FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> flexibleEntryTokens = flexibleTaskRequestMap.get(taskRequest);
 
         boolean checkForFlexi = flexibleEntryTokens != null;
 
-        for (TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping> workProjectSeriesFactory : cycleFactories) {
+        for (WorkSchemaNodeTaskSource workProjectSeriesFactory : cycleFactories) {
 
             Optional<FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> optionalCycleFactoryFlexibleEntryToken = Optional.empty();
             if (checkForFlexi) {
@@ -331,11 +331,11 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
 
         Set<WorkSchemaNodeTaskSource> cycleFactories = carouselTaskNormalTaskMapMap.get(taskRequest).keySet();
 
-        Map<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> flexibleEntryTokens = flexibleTaskRequestMap.get(taskRequest);
+        Map<WorkSchemaNodeTaskSource, FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> flexibleEntryTokens = flexibleTaskRequestMap.get(taskRequest);
 
         boolean checkForFlexi = flexibleEntryTokens != null;
 
-        for (TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping> workProjectSeriesFactory : cycleFactories) {
+        for (WorkSchemaNodeTaskSource workProjectSeriesFactory : cycleFactories) {
             TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryEntryToken = retrieveTaskRequest(taskRequest, workProjectSeriesFactory);
             Optional<FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> optionalCycleFactoryFlexibleEntryToken = Optional.empty();
             if (checkForFlexi) {
@@ -366,15 +366,15 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     @Override
     public void setBoxToConstrainCycle(NoOverlapDomainBox boxToConstrainCycle) {
         super.setBoxToConstrainCycle(boxToConstrainCycle);
-        for (TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping> factory : taskSources) {
-            if (factory instanceof DomainConstrainedTaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping> domainFactory) {
-                domainFactory.setBoxToConstrainCycle(null); // Trying the algorithm with the Carousel taking full responsibility for the constraining box checks.
-                domainFactory.setResourceMonitor(this);
-            }
+        for (WorkSchemaNodeTaskSource taskSource : taskSources) {
+
+                taskSource.setBoxToConstrainCycle(null); // Trying the algorithm with the Carousel taking full responsibility for the constraining box checks.
+                taskSource.setResourceMonitor(this);
+
         }
     }
 
-    private TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> retrieveTaskRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> carouselTaskRequest, TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping> workProjectSeriesFactory) {
+    private TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> retrieveTaskRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> carouselTaskRequest, WorkSchemaNodeTaskSource workProjectSeriesFactory) {
         return carouselTaskNormalTaskMapMap.get(carouselTaskRequest).get(workProjectSeriesFactory);
     }
 
