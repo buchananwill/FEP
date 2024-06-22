@@ -31,6 +31,7 @@ import java.util.stream.Stream;
 
 /**
  * How do I collect the WorkTaskType components for this Factory, before the auction queue begins to process?
+ * FOR EVERY TASK REQUEST:
  * 1. Get the WTT for every child task source.
  * 2. Build the local graph.
  * 3. Sum the existing bandwidths for each source.
@@ -75,7 +76,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
 
     private final Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchBackwardsQueue = new ArrayDeque<>();
     private final WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> workerDomainManager;
-    private final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> entryTokenManager = new GenericEntryTokenManager<>(this);
+    private final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> entryTokenManager;
     private Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchForwardsQueue = null;
 
     public CarouselSchemaNodeFactory(Set<WorkSchemaNodeTaskSource> taskSources, Carousel carousel) {
@@ -83,7 +84,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         this.taskSources = taskSources;
         taskBatchTreeSet = new TreeSet<>(TaskBatch.getComparator());
         workerDomainManager = new WorkerDomainManager<>(this);
-        initEntryTokens();
+        entryTokenManager = new CarouselEntryTokenManager(this, taskSources);
     }
 
     private void updateFactoryBandwidthFromSubscribersPerKnowledgeDomain() {
@@ -100,29 +101,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     }
 
 
-    private void initEntryTokens() {
-        List<LinkedList<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>>> tokenListList = taskSources.stream()
-                .map(TaskSource::getUnusedTokenList)
-                .map(LinkedList::new)
-                .peek(list -> list.sort((token1, token2) -> token2.size() - token1.size()))
-                .toList();
-        List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> entryTokenList = new ArrayList<>();
-        boolean listsHaveTokens = true;
-        while (listsHaveTokens) {
-            listsHaveTokens = false;
-            int largestTokenSize = 0;
-            for (LinkedList<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> entryTokens : tokenListList) {
-                if (entryTokens.isEmpty())continue;
-                EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping> entryToken = entryTokens.get(0);
-                largestTokenSize = Math.max(entryToken.size(), largestTokenSize);
-            }
-            if (largestTokenSize > 0) {
-                listsHaveTokens = true;
-                entryTokenList.add(new EntryToken<>(largestTokenSize));
-            }
-        }
-        getEntryTokenManager().addAll(entryTokenList);
-    }
+
 
     @Override
     public void addObserver(Observer o) {
