@@ -14,9 +14,9 @@ import java.util.Set;
 public interface CycleFactoryRegistryReadOnly {
     Map<CarouselOption, WorkProjectSeriesFactory> getCarouselOptionCycleFactoryMap();
 
-    Set<AbstractSchemaNodeFactory> getFactories();
+    Set<WorkSchemaNodeTaskSource> getFactories();
 
-    List<? extends WorkProjectSeriesFactory> getFactories(NoOverlapDomainBox box);
+    List<WorkSchemaNodeTaskSource> getFactories(NoOverlapDomainBox box);
 
     Set<WorkProjectSeriesFactory> getFactories(KnowledgeDomain knowledgeDomain);
 

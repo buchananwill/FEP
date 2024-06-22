@@ -12,7 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
-    private final Map<NoOverlapDomainBox, Set<WorkProjectSeriesFactory>> cycleBoxFactoryMap = new ConcurrentHashMap<>();
+    private final Map<NoOverlapDomainBox, Set<WorkSchemaNodeTaskSource>> cycleBoxFactoryMap = new ConcurrentHashMap<>();
     private final Map<CarouselSchemaNodeFactory, Set<WorkProjectSeriesFactory>> carouselFactorySetMap = new ConcurrentHashMap<>();
 
     @Override
@@ -25,22 +25,22 @@ public class CycleFactoryRegistry implements CycleFactoryRegistryReadOnly {
 
 
     @Override
-    public Set<AbstractSchemaNodeFactory> getFactories() {
-        Set<WorkProjectSeriesFactory> workProjectSeriesFactorySetFromBoxes = cycleBoxFactoryMap.values().stream().flatMap(Set::stream).collect(Collectors.toUnmodifiableSet());
+    public Set<WorkSchemaNodeTaskSource> getFactories() {
+        Set<WorkSchemaNodeTaskSource> workProjectSeriesFactorySetFromBoxes = cycleBoxFactoryMap.values().stream().flatMap(Set::stream).collect(Collectors.toUnmodifiableSet());
         Set<WorkProjectSeriesFactory> workProjectSeriesFactorySetFromCarousels = carouselFactorySetMap.values().stream().flatMap(Set::stream).collect(Collectors.toSet());
-        Set<WorkProjectSeriesFactory> cycleFactories = new HashSet<>(workProjectSeriesFactorySetFromCarousels);
+        Set<WorkSchemaNodeTaskSource> cycleFactories = new HashSet<>(workProjectSeriesFactorySetFromCarousels);
         cycleFactories.addAll(workProjectSeriesFactorySetFromBoxes);
         return Set.copyOf(cycleFactories);
     }
 
-    public void putBoxWithCycleFactories(NoOverlapDomainBox cycleBox, List<WorkProjectSeriesFactory> cycleFactories) {
+    public void putBoxWithCycleFactories(NoOverlapDomainBox cycleBox, List<WorkSchemaNodeTaskSource> cycleFactories) {
         cycleBoxFactoryMap.computeIfAbsent(cycleBox, k -> new HashSet<>()).addAll(cycleFactories);
     }
 
     @Override
-    public List<? extends WorkProjectSeriesFactory> getFactories(NoOverlapDomainBox box) {
+    public List<WorkSchemaNodeTaskSource> getFactories(NoOverlapDomainBox box) {
         if (box==null) return new ArrayList<>();
-        Set<WorkProjectSeriesFactory> workProjectSeriesFactoryList = cycleBoxFactoryMap.get(box);
+        Set<WorkSchemaNodeTaskSource> workProjectSeriesFactoryList = cycleBoxFactoryMap.get(box);
         if (workProjectSeriesFactoryList ==null) return new ArrayList<>();
         return workProjectSeriesFactoryList.stream().toList();
     }

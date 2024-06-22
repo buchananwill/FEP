@@ -10,6 +10,7 @@ import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
 import com.futuredyme.EducationScheduling.Cycle.CycleFactoryRegistryReadOnly;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
+import com.futuredyme.EducationScheduling.Cycle.WorkSchemaNodeTaskSource;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 
 import java.util.*;
@@ -67,7 +68,7 @@ public class OrganizationHierarchyTaskQueueBuilder implements TaskQueueBuilder<W
     }
 
     private void retrieveCyclesAndQueueBatches(NoOverlapDomainBox noOverlapDomainBox, KnowledgeLevel knowledgeLevel) {
-        List<? extends WorkProjectSeriesFactory> factoriesForBox = this.cycleFactoryRegistryReadOnly.getFactories(noOverlapDomainBox);
+        List<WorkSchemaNodeTaskSource> factoriesForBox = this.cycleFactoryRegistryReadOnly.getFactories(noOverlapDomainBox);
 
         if (factoriesForBox==null || factoriesForBox.isEmpty()) {
             return;
@@ -76,20 +77,20 @@ public class OrganizationHierarchyTaskQueueBuilder implements TaskQueueBuilder<W
         int degreeOfNesting = noOverlapDomainBox.getDegreeOfNesting();
 
         while (true) {
-            int currentTokenSize = factoriesForBox.stream().map(WorkProjectSeriesFactory::getMaxUnallocatedTokenSize).max(Comparator.naturalOrder()).orElse(ZERO_TOKEN_SIZE);
+            int currentTokenSize = factoriesForBox.stream().map(WorkSchemaNodeTaskSource::getMaxUnallocatedTokenSize).max(Comparator.naturalOrder()).orElse(ZERO_TOKEN_SIZE);
             if (currentTokenSize == ZERO_TOKEN_SIZE) {
                 return;
             }
 
 
             // Acquiring data to set up a new auction.
-            List<? extends WorkProjectSeriesFactory> factoriesMatchingThisTokenSize = factoriesForBox.stream()
+            List<WorkSchemaNodeTaskSource> factoriesMatchingThisTokenSize = factoriesForBox.stream()
                     .filter(cycleFactory -> cycleFactory.hasTokensOfSize(currentTokenSize))
                     .toList();
 
             List<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskRequestList = new ArrayList<>();
 
-            for (WorkProjectSeriesFactory workProjectSeriesFactory : factoriesMatchingThisTokenSize) {
+            for (WorkSchemaNodeTaskSource workProjectSeriesFactory : factoriesMatchingThisTokenSize) {
                 TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskOfSize = workProjectSeriesFactory.getTaskRequest(currentTokenSize);
                 taskRequestList.add(taskOfSize);
             }

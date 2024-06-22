@@ -43,22 +43,31 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
 
     @Override
     public void convertNonCarouselSchemasToFactories(List<WorkProjectSeriesSchema> schemas, NoOverlapDomainBox box) {
-        List<WorkProjectSeriesFactory> factoryList = convertCoursesToCycleFactories(new HashSet<>(schemas));
+        List<WorkSchemaNodeTaskSource> factoryList = convertCoursesToCycleFactories(new HashSet<>(schemas));
         factoryList.forEach(factory -> {
                     factory.setBoxToConstrainCycle(box);
                 }
         );
-        cycleFactoryRegistry.putBoxWithCycleFactories(box, factoryList);
+        registerBoxWithTaskSources(box, factoryList);
     }
 
+    @Override
+    public void registerBoxWithTaskSources(NoOverlapDomainBox box, List<WorkSchemaNodeTaskSource> taskSourceList) {
+        cycleFactoryRegistry.putBoxWithCycleFactories(box, taskSourceList);
+    }
+
+    private List<WorkSchemaNodeTaskSource> convertCoursesToCycleFactories(Set<WorkProjectSeriesSchema> schemaSet) {
+        List<WorkProjectSeriesFactory> workProjectSeriesFactoryList = schemaSet.stream().filter(Objects::nonNull).map(this::convert).toList();
+        return new ArrayList<>(workProjectSeriesFactoryList);
+    }
+
+    @Override
     @NotNull
-    private List<WorkProjectSeriesFactory> convertCoursesToCycleFactories(Set<WorkProjectSeriesSchema> schemaSet) {
-        List<WorkProjectSeriesFactory> workProjectSeriesFactoryList = schemaSet.stream().filter(Objects::nonNull).map(course -> new WorkProjectSeriesFactory(course, cycleRegistry, queryEngine, schedule)).toList();
-        workProjectSeriesFactoryList.forEach(cycleFactory -> {
-            cycleFactory.setAllocationCostFunctionGenerator(allocationCalculator);
-            setConstraintsActive(cycleFactory);
-        });
-        return workProjectSeriesFactoryList;
+    public WorkProjectSeriesFactory convert(WorkProjectSeriesSchema workProjectSeriesSchema) {
+        WorkProjectSeriesFactory workProjectSeriesFactory = new WorkProjectSeriesFactory(workProjectSeriesSchema, cycleRegistry, queryEngine, schedule);
+        workProjectSeriesFactory.setAllocationCostFunctionGenerator(allocationCalculator);
+        setConstraintsActive(workProjectSeriesFactory);
+        return workProjectSeriesFactory;
     }
 
     private void setConstraintsActive(WorkProjectSeriesFactory workProjectSeriesFactory) {
@@ -101,7 +110,7 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
                 .stream()
                 .map(wsn ->
                         wsn.resolve(
-                                (workProjectSeriesSchema -> new WorkProjectSeriesFactory(workProjectSeriesSchema, cycleRegistry, queryEngine, schedule))
+                                (this::convert)
                                 , false)
                 )
                 .flatMap(List::stream)
