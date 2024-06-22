@@ -319,11 +319,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
 
     @Override
     public TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> getLargestUnallocatedTask() {
-         // I think this inline search is superseded by the EntryTokenManager init stage.
-//        int maxUnallocatedTokenSize = this.getMaxUnallocatedTokenSize();
-//        TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> task = super.getTaskOfSize(maxUnallocatedTokenSize);
         TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> task = super.getLargestUnallocatedTask();
-
         recordMatchingTaskRequests(task);
         return task;
     }
@@ -389,18 +385,8 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
 
     @Override
     public int getMaxUnallocatedTokenSize() {
-        // I think this is now superseded by the entry token manager init stage.
         return super.getMaxUnallocatedTokenSize();
-//        boolean seen = false;
-//        Integer best = null;
-//        for (WorkProjectSeriesFactory workProjectSeriesFactory : cycleFactories) {
-//            Integer maxUnallocatedTokenSize = workProjectSeriesFactory.getMaxUnallocatedTokenSize();
-//            if (!seen || maxUnallocatedTokenSize.compareTo(best) > 0) {
-//                seen = true;
-//                best = maxUnallocatedTokenSize;
-//            }
-//        }
-//        return seen ? best : 0;
+
     }
 
     private void recordMatchingTaskRequests(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
