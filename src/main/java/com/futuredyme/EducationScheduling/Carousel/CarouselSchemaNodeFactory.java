@@ -52,36 +52,12 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     private final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> entryTokenManager = new GenericEntryTokenManager<>(this);
     private Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchForwardsQueue = null;
 
-
-    @Deprecated // Todo: remove usage of this constructor.
-    public CarouselSchemaNodeFactory(Carousel carousel, WorkProjectSeriesCache cycleCache, TimetableQuery queryEngine, Schedule schedule) {
-        this.taskSources = extractSchemasOnCarousel(carousel)
-                .filter(Objects::nonNull)
-                .map(serviceProductSeriesSchema -> new WorkProjectSeriesFactory(serviceProductSeriesSchema, cycleCache, queryEngine, schedule))
-                .collect(Collectors.toSet());
-        taskBatchTreeSet = new TreeSet<>(TaskBatch.getComparator());
-        this.carousel = carousel;
-
-//        mapKnowledgeDomainsToFactorySets();
-        updateFactoryBandwidthFromSubscribersPerKnowledgeDomain();
-        workerDomainManager = new WorkerDomainManager<>(this);
-        initEntryTokens();
-    }
-
     public CarouselSchemaNodeFactory(Set<WorkSchemaNodeTaskSource> taskSources, Carousel carousel) {
         this.carousel = carousel;
         this.taskSources = taskSources;
         taskBatchTreeSet = new TreeSet<>(TaskBatch.getComparator());
         workerDomainManager = new WorkerDomainManager<>(this);
         initEntryTokens();
-    }
-
-    private Stream<WorkProjectSeriesSchema> extractSchemasOnCarousel(Carousel carousel) {
-        return carousel.getWorkProjectSeriesSchemas().stream()
-                        .filter(workProjectSeriesSchema -> carousel.getSubscribers().stream()
-                                .anyMatch(carouselOrderItem -> carouselOrderItem.isActive() && carouselOrderItem
-                                        .getWorkProjectSeriesSchema().equals(workProjectSeriesSchema)));
-
     }
 
     private void updateFactoryBandwidthFromSubscribersPerKnowledgeDomain() {
