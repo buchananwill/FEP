@@ -5,10 +5,9 @@ import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.EducationScheduling.Cycle.CycleFactoryBuilder;
 import com.futuredyme.EducationScheduling.Cycle.SchemaToFactoryConvertor;
 import com.futuredyme.Entities.CarouselScheduling.Carousel;
-import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.Entities.Party.Organization.Organization;
+import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment;
-import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleItem;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
@@ -16,7 +15,6 @@ import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeL
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 public class GroundworksFromHierarchy implements Groundworks{
 

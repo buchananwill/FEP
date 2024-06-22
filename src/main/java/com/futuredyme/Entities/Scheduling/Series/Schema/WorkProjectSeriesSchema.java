@@ -1,9 +1,10 @@
 package com.futuredyme.Entities.Scheduling.Series.Schema;
 
 
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
-import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
+import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
 import com.futuredyme.Entities.Interfaces.CollectionEntity;
@@ -11,10 +12,9 @@ import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.UuidIdentifiable;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import org.hibernate.annotations.NaturalId;
@@ -110,11 +110,6 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
 
     @OneToOne(mappedBy = "workProjectSeriesSchema", orphanRemoval = true)
     private WorkSchemaList workSchemaList;
-
-    protected void setWorkSchemaNodes(Collection<WorkSchemaNode> workSchemaNodes) {
-        this.workSchemaNodes = workSchemaNodes;
-    }
-
     @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Collection<WorkSchemaNode> workSchemaNodes = new ArrayList<>();
 
@@ -146,8 +141,6 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
         setWorkTaskType(workTaskType);
         workTaskType.getWorkProjectSeriesSchemas().add(this);
     }
-
-
 
     /**
      * Constructor for Hibernate
@@ -321,8 +314,11 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
         return colonIndex > 0 ? wttName.substring(0, colonIndex) : wttName;
     }
 
-
     public Collection<WorkSchemaNode> getWorkSchemaNodes() {
         return workSchemaNodes;
+    }
+
+    protected void setWorkSchemaNodes(Collection<WorkSchemaNode> workSchemaNodes) {
+        this.workSchemaNodes = workSchemaNodes;
     }
 }

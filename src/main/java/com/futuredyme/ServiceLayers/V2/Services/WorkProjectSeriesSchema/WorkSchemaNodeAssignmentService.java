@@ -4,7 +4,7 @@ import com.futuredyme.Dto.Generic.Tertiary.WorkNodeAssignmentDto;
 import com.futuredyme.Dto.Generic.Utility.LongLongTuple;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
-import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
+
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeRepository;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationRepository;
@@ -102,7 +102,7 @@ public class WorkSchemaNodeAssignmentService extends AbstractBiIntersectionServi
 
     @Override
     protected String getEntityBFieldName() {
-        return WorkSeriesSchemaBundle.CAMEL_CASE;
+        return "workSchemaNode";
     }
 
     @Override

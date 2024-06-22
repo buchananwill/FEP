@@ -1,27 +1,30 @@
 package com.futuredyme.ServiceLayers.Hibernate;
 
 
+import com.futuredyme.Entities.Calendar.*;
+import com.futuredyme.Entities.CarouselScheduling.*;
+import com.futuredyme.Entities.Closures.ForceGraphAttributes;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
-import com.futuredyme.Entities.Calendar.*;
-import com.futuredyme.Entities.CarouselScheduling.*;
-import com.futuredyme.Entities.Closures.ForceGraphAttributes;
 import com.futuredyme.Entities.Party.Graph.PartyGraph;
 import com.futuredyme.Entities.Party.Graph.PartyNode;
 import com.futuredyme.Entities.Party.Graph.PartyNodeRelationship;
 import com.futuredyme.Entities.Party.Graph.PartyNodeRelationshipType;
-import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.Entities.Party.Organization.OrganizationTypeClosure;
-import com.futuredyme.Entities.Party.*;
+import com.futuredyme.Entities.Party.Party;
+import com.futuredyme.Entities.Party.PartyProxy;
 import com.futuredyme.Entities.Party.Person.Person;
 import com.futuredyme.Entities.Party.Person.PersonName;
 import com.futuredyme.Entities.Party.Person.PersonNameJoin;
-import com.futuredyme.Entities.Physical.Asset.*;
+import com.futuredyme.Entities.Physical.Asset.Asset;
+import com.futuredyme.Entities.Physical.Asset.AssetClosure;
+import com.futuredyme.Entities.Physical.Asset.AssetType;
+import com.futuredyme.Entities.Physical.Asset.AssetTypeClosure;
 import com.futuredyme.Entities.Physical.Product.Product;
 import com.futuredyme.Entities.Physical.Product.ProductClosure;
 import com.futuredyme.Entities.Physical.Product.ProductType;
@@ -30,14 +33,14 @@ import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeClosure;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
-import com.futuredyme.Entities.Roles.Party.*;
+import com.futuredyme.Entities.Roles.Party.PartyRole;
+import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
 import com.futuredyme.Entities.Roles.Party.Provider.*;
+import com.futuredyme.Entities.Roles.Party.Role;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleTypeClosure;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment;
-import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesBundleItem;
-import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSeriesSchemaBundle;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
@@ -50,7 +53,8 @@ import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollme
 import com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchema;
 import com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchemaItem;
 import com.futuredyme.Entities.Scheduling.Work.Projects.WorkProject;
-import com.futuredyme.Entities.Scheduling.Work.Tasks.*;
+import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask;
+import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAssetRoleTypeRequirement;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeClosure;
@@ -146,8 +150,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(WorkProjectSeries.class)
                 .addAnnotatedClass(WorkSchemaNodeAssignment.class)
                 .addAnnotatedClass(WorkSchemaNodeAssignment.class)
-                .addAnnotatedClass(WorkSeriesBundleItem.class)
-                .addAnnotatedClass(WorkSeriesSchemaBundle.class)
                 .addAnnotatedClass(WorkProjectSeriesEnrollment.class)
                 .addAnnotatedClass(WorkProjectSeriesMetric.class)
                 .addAnnotatedClass(WorkProjectSeriesNodeLink.class)
