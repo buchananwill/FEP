@@ -27,7 +27,7 @@ public class AssignmentCostLists {
         List<WorkerGrouping<TestTask, TestWorker>> workerGroupings = new ArrayList<>();
         list1.sort(Comparator.comparingInt(TestWorker::hashCode));
         list1.forEach(workerGroupings::add);
-        List<TaskRequest<TestTask, TestWorker>> taskList = new ArrayList<>(list2.stream().map(TestTask::getLargestUnallocatedTask).toList());
+        List<TaskRequest<TestTask, TestWorker>> taskList = new ArrayList<>(list2.stream().map(TestTask::getTaskRequest).toList());
 
         for (TestWorker testWorker : list1) {
             System.out.println(testWorker);

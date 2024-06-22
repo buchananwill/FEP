@@ -90,7 +90,7 @@ public class OrganizationHierarchyTaskQueueBuilder implements TaskQueueBuilder<W
             List<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskRequestList = new ArrayList<>();
 
             for (WorkProjectSeriesFactory workProjectSeriesFactory : factoriesMatchingThisTokenSize) {
-                TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskOfSize = workProjectSeriesFactory.getTaskOfSize(currentTokenSize);
+                TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskOfSize = workProjectSeriesFactory.getTaskRequest(currentTokenSize);
                 taskRequestList.add(taskOfSize);
             }
 

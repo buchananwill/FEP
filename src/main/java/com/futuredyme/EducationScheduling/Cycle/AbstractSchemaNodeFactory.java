@@ -1,6 +1,5 @@
 package com.futuredyme.EducationScheduling.Cycle;
 
-import com.futuredyme.Algorithms.HungarianAuction.TaskElements.DomainConstrainedTaskSource;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryTokenManager;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
@@ -102,12 +101,12 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
 
 
     @Override
-    public TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> getLargestUnallocatedTask() {
+    public TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> getTaskRequest() {
         return getEntryTokenManager().getNextUnallocatedTask();
     }
 
     @Override
-    public TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> getTaskOfSize(int size) {
+    public TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> getTaskRequest(Integer size) {
         return getEntryTokenManager().getTaskOfSize(size);
     }
 

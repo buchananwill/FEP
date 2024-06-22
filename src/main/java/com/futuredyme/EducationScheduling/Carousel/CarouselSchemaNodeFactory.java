@@ -9,25 +9,18 @@ import com.futuredyme.Algorithms.Tessellation.Observer;
 import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
 import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.EducationScheduling.Cycle.*;
-import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
-import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
-import com.futuredyme.Entities.Time.CycleSubspanJoin;
 import org.jetbrains.annotations.NotNull;
 
-import java.time.LocalTime;
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /**
  * How do I collect the WorkTaskType components for this Factory, before the auction queue begins to process?
@@ -289,19 +282,56 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     }
 
     @Override
-    public TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> getLargestUnallocatedTask() {
-        TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> task = super.getLargestUnallocatedTask();
-        recordMatchingTaskRequests(task);
-        return task;
+    public TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> getTaskRequest() {
+        return processTaskRequestQuery(null);
     }
 
     @Override
-    public TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> getTaskOfSize(int size) {
-        if (!this.hasTokensOfSize(size))
-            throw new IllegalArgumentException("No tokens of this size: " + size);
-        TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskOfSize = super.getTaskOfSize(size);
-        recordMatchingTaskRequests(taskOfSize);
-        return taskOfSize;
+    public TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> getTaskRequest(Integer size) {
+        return processTaskRequestQuery(size);
+    }
+
+    private void recordMatchingTaskRequests(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        int sizeOfThisToken = taskRequest.getEntryTokenSize();
+        if (getBoxConstrainingCycle()==null) throw new IllegalStateException("Cannot process this method without a box - need to know nesting.");
+
+        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> fullSizeTaskRequestMap = taskSources.stream().filter(
+                        cycleFactory -> cycleFactory.hasTokensOfSize(sizeOfThisToken)
+                )
+                .collect(Collectors.toMap(
+                        cycleFactory -> cycleFactory,
+                        cycleFactory -> cycleFactory.getTaskRequest(sizeOfThisToken)
+                ));
+
+        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> completeTaskRequestMap = new HashMap<>(fullSizeTaskRequestMap);
+
+        if (sizeOfThisToken > 1) {
+            Set<WorkSchemaNodeTaskSource> workProjectSeriesFactoryHashSet = new HashSet<>(taskSources);
+            workProjectSeriesFactoryHashSet.removeAll(fullSizeTaskRequestMap.keySet());
+            if (!workProjectSeriesFactoryHashSet.isEmpty()) {
+                ArrayDeque<WorkSchemaNodeTaskSource> workProjectSeriesFactoryArrayDeque = new ArrayDeque<>(workProjectSeriesFactoryHashSet);
+                while (!workProjectSeriesFactoryArrayDeque.isEmpty()) {
+                    WorkSchemaNodeTaskSource poll = workProjectSeriesFactoryArrayDeque.poll();
+                    TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> largestUnallocatedTask = poll.getTaskRequest();
+
+                    FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryFlexibleEntryToken = new FlexibleEntryToken<>(sizeOfThisToken, largestUnallocatedTask);
+                    TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryTaskRequest = new TaskRequest<>(poll, cycleFactoryFlexibleEntryToken);
+                    flexibleTaskRequestMap.computeIfAbsent(taskRequest, k -> new HashMap<>()).put(poll, cycleFactoryFlexibleEntryToken);
+
+                    completeTaskRequestMap.put(poll, cycleFactoryTaskRequest);
+                }
+            }
+        }
+
+        TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryTaskBatch = new TaskBatch<>(completeTaskRequestMap.values(), getBoxConstrainingCycle().getDegreeOfNesting(), sizeOfThisToken);
+        taskBatchTreeSet.add(cycleFactoryTaskBatch);
+
+        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> entryTokenCycleFactoryMap = completeTaskRequestMap.entrySet().stream().collect(Collectors.toMap(
+                Map.Entry::getKey,
+                Map.Entry::getValue
+        ));
+        carouselTaskNormalTaskMapMap.put(taskRequest, entryTokenCycleFactoryMap);
+
     }
 
 
@@ -332,47 +362,17 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         }
     }
 
-    private void recordMatchingTaskRequests(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        int sizeOfThisToken = taskRequest.getEntryTokenSize();
-        if (getBoxConstrainingCycle()==null) throw new IllegalStateException("Cannot process this method without a box - need to know nesting.");
-
-        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> fullSizeTaskRequestMap = taskSources.stream().filter(
-                        cycleFactory -> cycleFactory.hasTokensOfSize(sizeOfThisToken)
-                )
-                .collect(Collectors.toMap(
-                        cycleFactory -> cycleFactory,
-                        cycleFactory -> cycleFactory.getTaskOfSize(sizeOfThisToken)
-                ));
-
-        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> completeTaskRequestMap = new HashMap<>(fullSizeTaskRequestMap);
-
-        if (sizeOfThisToken > 1) {
-            Set<WorkSchemaNodeTaskSource> workProjectSeriesFactoryHashSet = new HashSet<>(taskSources);
-            workProjectSeriesFactoryHashSet.removeAll(fullSizeTaskRequestMap.keySet());
-            if (!workProjectSeriesFactoryHashSet.isEmpty()) {
-                ArrayDeque<WorkSchemaNodeTaskSource> workProjectSeriesFactoryArrayDeque = new ArrayDeque<>(workProjectSeriesFactoryHashSet);
-                while (!workProjectSeriesFactoryArrayDeque.isEmpty()) {
-                    WorkSchemaNodeTaskSource poll = workProjectSeriesFactoryArrayDeque.poll();
-                    TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> largestUnallocatedTask = poll.getLargestUnallocatedTask();
-
-                    FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryFlexibleEntryToken = new FlexibleEntryToken<>(sizeOfThisToken, largestUnallocatedTask);
-                    TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryTaskRequest = new TaskRequest<>(poll, cycleFactoryFlexibleEntryToken);
-                    flexibleTaskRequestMap.computeIfAbsent(taskRequest, k -> new HashMap<>()).put(poll, cycleFactoryFlexibleEntryToken);
-
-                    completeTaskRequestMap.put(poll, cycleFactoryTaskRequest);
-                }
-            }
+    private TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> processTaskRequestQuery(Integer size) {
+        TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> task;
+        if (size == null) {
+            task = super.getTaskRequest();
+        } else {
+            if (!this.hasTokensOfSize(size))
+                throw new IllegalArgumentException("No tokens of this size: " + size);
+            task = super.getTaskRequest(size);
         }
-
-        TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryTaskBatch = new TaskBatch<>(completeTaskRequestMap.values(), getBoxConstrainingCycle().getDegreeOfNesting(), sizeOfThisToken);
-        taskBatchTreeSet.add(cycleFactoryTaskBatch);
-
-        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> entryTokenCycleFactoryMap = completeTaskRequestMap.entrySet().stream().collect(Collectors.toMap(
-                Map.Entry::getKey,
-                Map.Entry::getValue
-        ));
-        carouselTaskNormalTaskMapMap.put(taskRequest, entryTokenCycleFactoryMap);
-
+        recordMatchingTaskRequests(task);
+        return task;
     }
 
     protected void initTaskBatchForwardsQueue() {

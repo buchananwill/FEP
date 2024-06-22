@@ -7,7 +7,6 @@ import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.Algorithms.QueueTree.WorkerPoolManager;
 import com.futuredyme.Dto.DataSummaries.DeliveryAllocationProjection;
 import com.futuredyme.Dto.DataSummaries.WorkProjectSeriesProjection;
-import com.futuredyme.EducationScheduling.Cycle.AbstractSchemaNodeFactory;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesCache;
 import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
@@ -180,7 +179,7 @@ public class ResourceTestQueueBuilder implements TaskQueueBuilder<WorkProjectSer
 
         List<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskRequests = new ArrayList<>();
         while (workProjectSeriesFactory.getMaxUnallocatedTokenSize() > 0) {
-            taskRequests.add(workProjectSeriesFactory.getLargestUnallocatedTask());
+            taskRequests.add(workProjectSeriesFactory.getTaskRequest());
         }
         return taskRequests;
     }

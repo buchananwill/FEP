@@ -49,8 +49,8 @@ public class TestTask implements TaskSource<TestTask, TestWorker> {
     }
 
     @Override
-    public TaskRequest<TestTask, TestWorker> getLargestUnallocatedTask() {
-        return getTaskOfSize(1);
+    public TaskRequest<TestTask, TestWorker> getTaskRequest() {
+        return getTaskRequest(1);
     }
 
     @Override
@@ -79,7 +79,7 @@ public class TestTask implements TaskSource<TestTask, TestWorker> {
     }
 
     @Override
-    public TaskRequest<TestTask, TestWorker> getTaskOfSize(int size) {
+    public TaskRequest<TestTask, TestWorker> getTaskRequest(Integer size) {
         return new TaskRequest<>(this, new EntryToken<>(1));
     }
 
