@@ -85,9 +85,17 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     private List<WorkSchemaNodeAssignment> workSchemaNodeAssignment = new ArrayList<>();
 
     /**
+     * For HIBERNATE
+     * */
+    protected WorkSchemaNode() {
+    }
+
+    /**
      * With no set behaviour
      */
-    public WorkSchemaNode() {
+    public WorkSchemaNode(String name) {
+        this.name = name;
+        closureManager.addRecursiveRelationship();
     }
 
     /**

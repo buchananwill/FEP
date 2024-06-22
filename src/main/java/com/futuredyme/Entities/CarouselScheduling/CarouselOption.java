@@ -75,6 +75,7 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
         workProjectSeriesSchema.getCarouselOptions().add(this);
         carousel.computeDeliveryAllocation();
         workSchemaNode = new WorkSchemaNode(this);
+        workSchemaNode.getClosureManager().attachToParent(carousel.getWorkSchemaNode());
         // TODO: These lines below aren't possible, because CarouselOption is not able to cascade through the WPSS to persist its node, and the closure gets stranded...
 //        WorkSchemaNode baseSchemaNode = new WorkSchemaNode(workProjectSeriesSchema);
 //        baseSchemaNode.getClosureManager().attachToParent(workSchemaNode);

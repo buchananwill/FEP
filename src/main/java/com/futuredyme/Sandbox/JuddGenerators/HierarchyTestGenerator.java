@@ -1,5 +1,6 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
+import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
@@ -105,7 +106,8 @@ public class HierarchyTestGenerator implements Consumer<Session> {
                             Function.identity()
                     ));
 
-            Map<String, WorkSchemaNode> workSeriesSchemaBundleMap = new HashMap<>();
+
+            Map<String, WorkSchemaNode> rootSchemaNodeMap = new HashMap<>();
             for (int i = 0; i < schemaNameList.size(); i++) {
                 WorkProjectSeriesSchema workProjectSeriesSchema = nameToSchemaMap.get(schemaNameList.get(i));
                 List<String> schemaBundleAssignmentList = allRowsAsStringsForSchemas.get(i);
@@ -115,9 +117,8 @@ public class HierarchyTestGenerator implements Consumer<Session> {
                         optionalBundleKey = schemaBundleAssignmentList.get(bundleAssignment);
                         if (optionalBundleKey == null) continue;
                         String bundleKey = optionalBundleKey;
-                        WorkSchemaNode workSchemaRootNode = workSeriesSchemaBundleMap.computeIfAbsent(bundleKey, k -> {
-                            WorkSchemaNode computedRootNode = new WorkSchemaNode();
-                            computedRootNode.setName(String.format("Year %s: Bundle %s", currentYear, bundleKey));
+                        WorkSchemaNode workSchemaRootNode = rootSchemaNodeMap.computeIfAbsent(bundleKey, k -> {
+                            WorkSchemaNode computedRootNode = new WorkSchemaNode(String.format("Year %s: Bundle %s", currentYear, bundleKey));
                             Optional.ofNullable(fromKnowledgeLevelKl.get(currentYear)).ifPresent(computedRootNode::setKnowledgeLevel);
                             session.persist(computedRootNode);
                             return computedRootNode;
@@ -129,12 +130,23 @@ public class HierarchyTestGenerator implements Consumer<Session> {
 
             }
 
-            workSeriesSchemaBundleMap.values()
+
+
+
+
+            rootSchemaNodeMap.values()
                     .stream()
                     .map(WorkSchemaNode::getClosureManager)
                     .map(cm -> cm.getChildren(1))
                     .flatMap(Set::stream)
                     .forEach(session::persist);
+
+            for (CarouselGroup cg : fromKnowledgeLevelKl.get(currentYear)
+                    .getCarouselGroups()) {
+                WorkSchemaNode workSchemaNode = rootSchemaNodeMap.get("1");
+                cg.getWorkSchemaNode().getClosureManager().attachToParent(workSchemaNode);
+            }
+
 
             List<WorkSchemaNodeAssignment> bundleDeliveries = new ArrayList<>();
 
@@ -143,11 +155,11 @@ public class HierarchyTestGenerator implements Consumer<Session> {
                 Organization organization = organizationMap.get(s);
                 String bundleStringKey = organizationSheet.get(i+1).get(2);
                 if (bundleStringKey == null) continue;
-                WorkSchemaNode workSeriesSchemaBundle = workSeriesSchemaBundleMap.get(bundleStringKey);
-                if (workSeriesSchemaBundle == null) {
+                WorkSchemaNode workSchemaNode = rootSchemaNodeMap.get(bundleStringKey);
+                if (workSchemaNode == null) {
                     System.out.printf("Unexpected null: Year: %s, bundleStringKey: %s, organization: %s%n", currentYear, bundleStringKey, s);
                 } else {
-                    bundleDeliveries.add(new WorkSchemaNodeAssignment(organization, workSeriesSchemaBundle));
+                    bundleDeliveries.add(new WorkSchemaNodeAssignment(organization, workSchemaNode));
                 }
             }
 
