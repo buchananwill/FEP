@@ -10,7 +10,7 @@
       <env name="DB_USERNAME" value="postgres" />
       <env name="JWT_SECRET" value="andthemeekshallinherittheearth" />
     </envs>
-    <module name="FutureEducationParadigm.main" />
+    <module name="com.futuredyme.FutureEducationParadigm.main" />
     <option name="SPRING_BOOT_MAIN_CLASS" value="com.futuredyme.TimetableMultiBuilderApp" />
     <option name="VM_PARAMETERS" value="-enableassertions" />
     <method v="2">

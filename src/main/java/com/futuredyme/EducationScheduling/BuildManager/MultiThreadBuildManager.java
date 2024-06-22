@@ -70,10 +70,6 @@ public class MultiThreadBuildManager implements SmartLifecycle {
         }
     }
 
-    /**
-     * Allocation can now be completed based on static data, persisted from a previous session. <br>
-     * Course, the Cycle, and Persons can all now be separately initialised, before finally building the schedule.
-     */
     @PostConstruct
     public void compileBuildMetaQueue() {
 

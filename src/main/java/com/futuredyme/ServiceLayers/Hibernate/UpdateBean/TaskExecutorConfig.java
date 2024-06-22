@@ -13,7 +13,7 @@ public class TaskExecutorConfig {
     @Bean
     public ThreadPoolTaskExecutor taskExecutor() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        executor.setCorePoolSize(8); // Initial pool size
+        executor.setCorePoolSize(1); // Initial pool size
         executor.setMaxPoolSize(12); // Maximum pool size
         executor.setQueueCapacity(500); // Queue capacity
         executor.setKeepAliveSeconds(7200); // Keep alive seconds for idle threads
