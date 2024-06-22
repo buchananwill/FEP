@@ -13,6 +13,7 @@ import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Currently responsible for the order in which auctions are added to the stack, on the basis on the token size.
@@ -95,11 +96,18 @@ public class CycleFactoryBuilder implements SchemaToFactoryConvertor {
 
     private CarouselSchemaNodeFactory createCarouselFactory(Carousel carousel) {
 
-        WorkProjectSeriesSchema carouselWorkProjectSeriesSchema = carousel.getWorkProjectSeriesSchema();
+        Set<WorkSchemaNodeTaskSource> list = carousel.getWorkSchemaNode().getClosureManager()
+                .getChildren(1)
+                .stream()
+                .map(wsn ->
+                        wsn.resolve(
+                                (workProjectSeriesSchema -> new WorkProjectSeriesFactory(workProjectSeriesSchema, cycleRegistry, queryEngine, schedule))
+                                , false)
+                )
+                .flatMap(List::stream)
+                .collect(Collectors.toSet());
 
-        if (carouselWorkProjectSeriesSchema == null) return null;
-
-        CarouselSchemaNodeFactory carouselCycleFactory = new CarouselSchemaNodeFactory(carousel, cycleRegistry, queryEngine, schedule);
+        CarouselSchemaNodeFactory carouselCycleFactory = new CarouselSchemaNodeFactory(list, carousel);
         carouselCycleFactory.setAllocationCostFunctionGenerator(this.allocationCalculator);
 //        this.setConstraintsActive(carouselCycleFactory); // TODO fix
         return carouselCycleFactory;

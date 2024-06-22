@@ -334,10 +334,10 @@ public class BuildTimetableFromDatabase {
         );
 
  */
-        Map<WorkProjectSeriesSchema, Carousel> seriesSchemaCarouselMap = carouselList.stream().collect(Collectors.toMap(
-                Carousel::getWorkProjectSeriesSchema,
-                Function.identity()
-        ));
+        Map<WorkProjectSeriesSchema, Carousel> seriesSchemaCarouselMap =  new HashMap<>();// carouselList.stream().collect(Collectors.toMap(
+//                Carousel::getWorkProjectSeriesSchema,
+//                Function.identity()
+//        ));
 
 
         WorkTaskType workTaskTypeIsCarousel = workTaskTypeRepository.findByName(AcademicConstants.CAROUSEL_WORK_TASK_TYPE);

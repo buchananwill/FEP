@@ -25,9 +25,8 @@ public class WorkSchemaNodeResolver implements WorkSchemaNodeTaskSourceResolver{
     }
 
 
-
     @Override
-    public List<WorkSchemaNodeTaskSource> resolve(Function<WorkSchemaNode, WorkSchemaNodeTaskSource> resolverFunction, boolean allowBundle) {
+    public List<WorkSchemaNodeTaskSource> resolve(Function<WorkProjectSeriesSchema, WorkSchemaNodeTaskSource> baseResolverFunction, boolean allowBundle) {
         Carousel carousel = workSchemaNode.getCarousel();
         CarouselGroup carouselGroup = workSchemaNode.getCarouselGroup();
         CarouselOption carouselOption = workSchemaNode.getCarouselOption();
@@ -38,23 +37,23 @@ public class WorkSchemaNodeResolver implements WorkSchemaNodeTaskSourceResolver{
         // If there are no children
         if (closureManager.hasNoChildren()) {
             return (workProjectSeriesSchema != null) ?
-                    List.of(resolverFunction.apply(workSchemaNode)) :
+                    List.of(baseResolverFunction.apply(workSchemaNode.getWorkProjectSeriesSchema())) :
                     new ArrayList<>();
         }
 
         // If bundling is allowed and carouselGroup is not null
         if (allowBundle && carouselGroup != null) {
             return closureManager.getChildren(1).stream()
-                    .map(child -> child.resolve(resolverFunction, true))
+                    .map(child -> child.resolve(baseResolverFunction, true))
                     .flatMap(List::stream)
                     .toList();
         }
 
         // If CarouselOption is only a base WorkProjectSeriesSchema
-        if (carouselOption != null && carouselOption.getWorkProjectSeriesSchema() != null) return List.of(resolverFunction.apply(this.workSchemaNode));
+        if (carouselOption != null && carouselOption.getWorkProjectSeriesSchema() != null) return List.of(baseResolverFunction.apply(this.workSchemaNode.getWorkProjectSeriesSchema()));
 
         // Otherwise, resolve children without bundling
-        List<WorkSchemaNodeTaskSource> childTaskSourceList = resolveChildrenWithoutBundling(resolverFunction);
+        List<WorkSchemaNodeTaskSource> childTaskSourceList = resolveChildrenWithoutBundling(baseResolverFunction);
 
 
         // Handle various cases of carousel, carouselGroup, and workSchemaList
@@ -75,7 +74,7 @@ public class WorkSchemaNodeResolver implements WorkSchemaNodeTaskSourceResolver{
         return new ArrayList<>();
     }
 
-    private @NotNull List<WorkSchemaNodeTaskSource> resolveChildrenWithoutBundling(Function<WorkSchemaNode, WorkSchemaNodeTaskSource> resolverFunction) {
+    private @NotNull List<WorkSchemaNodeTaskSource> resolveChildrenWithoutBundling(Function<WorkProjectSeriesSchema, WorkSchemaNodeTaskSource> resolverFunction) {
         return workSchemaNode.getClosureManager().getChildren(1).stream()
                 .map(child -> child.resolve(resolverFunction, false))
                 .flatMap(List::stream)

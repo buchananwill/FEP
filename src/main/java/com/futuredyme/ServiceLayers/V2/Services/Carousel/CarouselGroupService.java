@@ -96,7 +96,7 @@ public class CarouselGroupService extends AbstractCollectionBatchService<
                 WorkTaskType workTaskType = getCarouselWorkTaskType(knowledgeLevel);
                 WorkProjectSeriesSchema workProjectSeriesSchema = new WorkProjectSeriesSchema(workTaskType);
                 workProjectSeriesSchema.setName(generateCarouselName(carouselGroup));
-                carousel.setWorkProjectSeriesSchema(workProjectSeriesSchema);
+//                carousel.setWorkProjectSeriesSchema(workProjectSeriesSchema);
             });
             List<Carousel> carousels = carouselGroup.getCarousels();
             if (!carousels.isEmpty()) carouselRepository.saveAll(carousels);

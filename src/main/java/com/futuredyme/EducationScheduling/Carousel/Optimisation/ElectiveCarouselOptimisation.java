@@ -126,15 +126,6 @@ public class ElectiveCarouselOptimisation {
 
 
         assignElectivesToCarousels(carouselMatrix, carouselOrders, carousels);
-        if (carousels.size() > schemaList.size()) {
-            throw new IllegalArgumentException("Not enough schemas for carousels!");
-        };
-
-        for (int i = 0; i < carousels.size(); i++) {
-            Carousel carousel = carousels.get(i);
-            WorkProjectSeriesSchema schema = schemaList.get(i);
-            carousel.setWorkProjectSeriesSchema(schema);
-        }
 
         persistEntityList(session, schemaList);
         List<CarouselOption> carouselOptionList = carousels.stream()

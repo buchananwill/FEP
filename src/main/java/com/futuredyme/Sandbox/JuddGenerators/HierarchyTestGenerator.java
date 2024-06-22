@@ -7,6 +7,7 @@ import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Poi.Xssf.XssfReadWrite;
 import com.futuredyme.ServiceLayers.Hibernate.Find;
@@ -110,6 +111,14 @@ public class HierarchyTestGenerator implements Consumer<Session> {
             Map<String, WorkSchemaNode> rootSchemaNodeMap = new HashMap<>();
             for (int i = 0; i < schemaNameList.size(); i++) {
                 WorkProjectSeriesSchema workProjectSeriesSchema = nameToSchemaMap.get(schemaNameList.get(i));
+                if (Optional.ofNullable(workProjectSeriesSchema)
+                        .map(WorkProjectSeriesSchema::getWorkTaskType)
+                        .map(WorkTaskType::getName)
+                        .map(String::toLowerCase)
+                        .filter(name -> name.contains("carousel"))
+                        .isPresent() || workProjectSeriesSchema == null) {
+                    continue;
+                }
                 List<String> schemaBundleAssignmentList = allRowsAsStringsForSchemas.get(i);
                 String optionalBundleKey = null;
                 if (schemaBundleAssignmentList.size() >= 2) {

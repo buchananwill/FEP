@@ -275,7 +275,7 @@ public class JuddCourseGenerator implements CourseCache {
         for (WorkTaskType subjectWorkTaskType : workTaskTypes) {
             if (subjectWorkTaskType.getKnowledgeDomain().getServiceCategory().getName().equals(UK_EDUCATION_SYSTEM)) continue; // Ignoring the "UK Education System" service category
             if (subjectWorkTaskType.getName().contains(AcademicConstants.CAROUSEL_WORK_TASK_TYPE)) {
-                createCarouselCourse(subjectWorkTaskType);
+//                createCarouselCourse(subjectWorkTaskType);
             } else if (!subjectWorkTaskType.getKnowledgeDomain().getName().equals(AcademicConstants.GENERAL)) {
                 WorkProjectSeriesSchema workProjectSeriesSchema = new WorkProjectSeriesSchema(subjectWorkTaskType);
                 if (specificLessonAllocation(workProjectSeriesSchema)) {

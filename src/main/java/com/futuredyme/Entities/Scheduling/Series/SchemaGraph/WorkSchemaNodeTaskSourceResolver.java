@@ -1,11 +1,12 @@
 package com.futuredyme.Entities.Scheduling.Series.SchemaGraph;
 
 import com.futuredyme.EducationScheduling.Cycle.WorkSchemaNodeTaskSource;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 
 import java.util.List;
 import java.util.function.Function;
 
 public interface WorkSchemaNodeTaskSourceResolver  {
 
-    List<WorkSchemaNodeTaskSource> resolve(Function<WorkSchemaNode, WorkSchemaNodeTaskSource> resolverFunction, boolean allowBundle);
+    List<WorkSchemaNodeTaskSource> resolve(Function<WorkProjectSeriesSchema, WorkSchemaNodeTaskSource> baseResolverFunction, boolean allowBundle);
 }

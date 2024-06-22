@@ -4,7 +4,6 @@ package com.futuredyme.Entities.Scheduling.Series.Schema;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
-import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
 import com.futuredyme.Entities.Interfaces.CollectionEntity;
@@ -104,10 +103,6 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
 
     @OneToMany(mappedBy = "workProjectSeriesSchema", fetch = FetchType.LAZY)
     private Collection<CarouselOption> carouselOptions;
-
-    @OneToOne(mappedBy = "workProjectSeriesSchema")
-    private Carousel carousel;
-
 
 
     @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.REMOVE, orphanRemoval = true)
@@ -325,15 +320,6 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
         int colonIndex = wttName.indexOf(":");
         return colonIndex > 0 ? wttName.substring(0, colonIndex) : wttName;
     }
-
-    public Carousel getCarousel() {
-        return carousel;
-    }
-
-    public void setCarousel(Carousel carousel) {
-        this.carousel = carousel;
-    }
-
 
 
     public Collection<WorkSchemaNode> getWorkSchemaNodes() {

@@ -268,7 +268,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     }
 
     @Override
-    public List<WorkSchemaNodeTaskSource> resolve(Function<WorkSchemaNode, WorkSchemaNodeTaskSource> resolverFunction, boolean allowBundle) {
+    public List<WorkSchemaNodeTaskSource> resolve(Function<WorkProjectSeriesSchema, WorkSchemaNodeTaskSource> resolverFunction, boolean allowBundle) {
         WorkSchemaNodeResolver workSchemaNodeResolver = new WorkSchemaNodeResolver(this);
         return workSchemaNodeResolver.resolve(resolverFunction, allowBundle);
     }

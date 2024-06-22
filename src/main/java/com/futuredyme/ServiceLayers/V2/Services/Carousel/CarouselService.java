@@ -99,14 +99,14 @@ public class CarouselService extends AbstractCollectionBatchService<
     protected PatchFromDto<Carousel, CarouselDto> getPutEntityItselfFunction() {
         return (carousel, carouselDto) -> {
             carousel.setName(carouselDto.getName());
-            UUID workProjectSeriesSchemaId = carouselDto.getWorkProjectSeriesSchemaId();
-            if (workProjectSeriesSchemaId == null) {
-                carousel.setWorkProjectSeriesSchema(null);
-            } else if (carousel.getWorkProjectSeriesSchema() == null || !carousel.getWorkProjectSeriesSchema().getId().equals(workProjectSeriesSchemaId)) {
-                Optional<WorkProjectSeriesSchema> byId = workProjectSeriesSchemaRepository.findById(workProjectSeriesSchemaId);
-                WorkProjectSeriesSchema workProjectSeriesSchema = byId.orElseThrow();
-                carousel.setWorkProjectSeriesSchema(workProjectSeriesSchema);
-            }
+//            UUID workProjectSeriesSchemaId = carouselDto.getWorkProjectSeriesSchemaId();
+//            if (workProjectSeriesSchemaId == null) {
+////                carousel.setWorkProjectSeriesSchema(null);
+//            } else if (carousel.getWorkProjectSeriesSchema() == null || !carousel.getWorkProjectSeriesSchema().getId().equals(workProjectSeriesSchemaId)) {
+//                Optional<WorkProjectSeriesSchema> byId = workProjectSeriesSchemaRepository.findById(workProjectSeriesSchemaId);
+//                WorkProjectSeriesSchema workProjectSeriesSchema = byId.orElseThrow();
+////                carousel.setWorkProjectSeriesSchema(workProjectSeriesSchema);
+//            }
             carousel.setCarouselOrdinal(carouselDto.getCarouselOrdinal());
             return carousel;
         };
@@ -117,8 +117,8 @@ public class CarouselService extends AbstractCollectionBatchService<
         return map -> map.keySet().stream().map(carousel -> new CarouselDto(
                 carousel.getId(),
                 carousel.getName(),
-                Optional.ofNullable(carousel.getWorkProjectSeriesSchema()).map(WorkProjectSeriesSchema::getId).orElse(null),
-                Optional.ofNullable(carousel.getWorkProjectSeriesSchema()).map(WorkProjectSeriesSchema::getName).orElse(null),
+                //Optional.ofNullable(carousel.getWorkProjectSeriesSchema()).map(WorkProjectSeriesSchema::getId).orElse(null),
+                //Optional.ofNullable(carousel.getWorkProjectSeriesSchema()).map(WorkProjectSeriesSchema::getName).orElse(null),
                 carousel.getCarouselOrdinal(),
                 carousel.getCarouselGroup().getId(),
                 map.get(carousel).stream().map(CarouselOption::convertToDto).toList()
