@@ -10,6 +10,7 @@ import com.futuredyme.EducationScheduling.Cycle.*;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaList;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
@@ -45,6 +46,11 @@ public class SerialWorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     @Override
     public double offerFee(CycleWorkerGrouping workerGrouping, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         return 0;
+    }
+
+    @Override
+    public List<WorkProjectSeries> build() {
+        return new ArrayList<>();
     }
 
     @Override

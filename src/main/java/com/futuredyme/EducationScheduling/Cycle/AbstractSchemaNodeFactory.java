@@ -15,6 +15,7 @@ import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import org.jetbrains.annotations.NotNull;
@@ -33,9 +34,14 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
     private boolean domainConstraint = true;
     private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> workTaskTypeBandwidthMap = new HashMap<>();
 
+    @SchedulingLogic.SchedulingConstraint("Hard: Cannot build incomplete cycles.")
+    public abstract List<WorkProjectSeries> build();
+
     public abstract void setAllocationCostFunctionGenerator(AllocationCostFunctionGenerator allocationCostFunctionGenerator);
 
     public abstract Set<WorkProjectSeriesNodeLink> establishQueueTreeNodeLink(CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode);
+
+
 
     @Nullable
     public TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> getBoxConstrainingCycle() {

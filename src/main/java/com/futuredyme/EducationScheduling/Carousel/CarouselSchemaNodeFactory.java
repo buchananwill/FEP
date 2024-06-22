@@ -79,18 +79,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         return taskBatchForwardsQueue;
     }
 
-    private void updateFactoryBandwidthFromSubscribersPerKnowledgeDomain() {
-    /*  // TODO re-implement this using the GraphComponent approach.
-        for (WorkProjectSeriesFactory workProjectSeriesFactory : taskSources) {
-            KnowledgeDomain knowledgeDomain = workProjectSeriesFactory.getWorkProjectSeriesSchema().getWorkTaskType().getKnowledgeDomain();
-            WorkTaskTypeBandwidthToken bandwidthPerServiceProductCategory = this.knowledgeDomainBandwidthTokenMap.computeIfAbsent(
-                    knowledgeDomain,
-                    k-> carousel.getBandwidthPerKnowledgeDomain(knowledgeDomain)
-            );
-            workProjectSeriesFactory.setWorkTaskTypeBandwidthToken(bandwidthPerServiceProductCategory);
-        }
-     */
-    }
+
 
 
 
@@ -110,22 +99,17 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         observers.forEach(Observer::update);
     }
 
-
-    // Do these two methods need a common interface?
     public List<WorkProjectSeries> build() {
-           return buildCarouselCycles();
-    }
-
-    public List<WorkProjectSeries> buildCarouselCycles() {
         return taskSources.stream()
                 .map(source -> {
-                    if (source instanceof WorkProjectSeriesFactory baseFactory) return List.of(baseFactory.build());
-                    if (source instanceof CarouselSchemaNodeFactory carouselInStream)
-                        return carouselInStream.buildCarouselCycles();
-                    else return new ArrayList<WorkProjectSeries>();
+                    if (source instanceof AbstractSchemaNodeFactory concreteDescendant) return concreteDescendant;
+                    else return null;
                 })
+                .filter(Objects::nonNull)
+                .map(AbstractSchemaNodeFactory::build)
                 .flatMap(List::stream)
                 .toList();
+
     }
 
     @Override

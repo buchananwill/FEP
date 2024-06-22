@@ -173,6 +173,8 @@ public class BuildTimetableFromDatabase {
     }
 
     private void enrollStudents() {
+        // TODO: Update and move to a separate class.
+        /*
         Map<CarouselOption, WorkProjectSeriesFactory> carouselOptionCycleFactoryMap = cycleFactoryRegistry.getCarouselOptionCycleFactoryMap();
 
         for (KnowledgeLevel knowledgeLevel : knowledgeLevelSet) {
@@ -209,6 +211,8 @@ public class BuildTimetableFromDatabase {
                 }
             }
         }
+
+         */
     }
 
     private void prepareBuild() {
