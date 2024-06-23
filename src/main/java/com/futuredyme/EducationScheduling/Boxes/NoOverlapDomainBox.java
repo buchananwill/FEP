@@ -55,11 +55,11 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
     /** Returns: true to indicate any change in state.
      * False == boxes were already aligned.
      * */
-    public boolean alignBox(NoOverlapDomainBox boxToAlign) {
-        if (!boxToAlign.getParents().isEmpty() && (boxToAlign.getParents().contains(this))) return false;
-        boolean boxAligned = boxToAlign.addParent(this);
+    public boolean registerChild(NoOverlapDomainBox childBoxToRegister) {
+        if (childBoxToRegister.getParents().contains(this)) return false;
+        boolean boxAligned = childBoxToRegister.addParent(this);
         if (boxAligned) {
-            childBoxes.add(boxToAlign);
+            childBoxes.add(childBoxToRegister);
         }
         return boxAligned;
     }
@@ -85,7 +85,7 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
         return noOverlapDomainBoxes;
     }
 
-    public boolean unAlignBox(TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> boxToUnAlign) {
+    public boolean unRegisterChild(TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> boxToUnAlign) {
         boolean process = childBoxes.remove(boxToUnAlign);
         if (process) {
             boxToUnAlign.clearParents();

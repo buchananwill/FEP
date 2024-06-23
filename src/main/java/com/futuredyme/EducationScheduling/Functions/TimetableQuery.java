@@ -54,15 +54,6 @@ public class TimetableQuery {
         List<CycleSubspan> cycleSubspanArrayList = new ArrayList<>(this.cycleSubspans);
         CartesianProduct<CycleSubspan> product = new CartesianProduct<>(List.of(cycleSubspanArrayList, cycleSubspanArrayList));
 
-//        int countPeriods = periodList.size();
-//        for (int tPeriod1 = 0; tPeriod1 < countPeriods; tPeriod1++) {
-//            TimetablePeriod firstPeriod = periodList.get(tPeriod1);
-//            for (int tPeriod2 = 0; tPeriod2 < countPeriods; tPeriod2++) {
-//                TimetablePeriod secondPeriod = periodList.get(tPeriod2);
-//                double phaseDifference = calculatePhaseDifference(firstPeriod, secondPeriod);
-//                absPhaseDifferenceCache.put(phaseDifference, firstPeriod, secondPeriod);
-//            }
-//        }
         while (product.hasNextList()) {
             List<CycleSubspan> nextList = product.getNextList();
             cachePairOfPeriods(nextList);
@@ -88,10 +79,6 @@ public class TimetableQuery {
         ArrayList<CycleSubspan> timetablePeriods1 = new ArrayList<>(cycleSubspans);
         CycleSubspan period1 = timetablePeriods1.get(0);
         CycleSubspan period2 = timetablePeriods1.get(1);
-
-//        if (period1.getZeroIndexedCycleDay()==1 && period2.getZeroIndexedCycleDay()==1){
-//            System.out.println("Danger");
-//        }
 
         double phaseDifference = calculatePhaseDifference(period1, period2);
         addToPhaseCache(phaseDifference, period1, period2);
@@ -144,12 +131,8 @@ public class TimetableQuery {
     public double getPhase(CycleSubspan period) {
         double secondOfDay = period.getStartTime().toSecondOfDay();
         double cycleDayValue = period.getZeroIndexedCycleDay();
-//        double dayValue = period.getDayOfWeek().getValue() - 1; // DayOfWeek is 1-7, so a period on Monday has 0 days elapsed.
-        double weekDifferencekValue = period.getZeroIndexedWeekNumber(); // Week numbering starts at 0
-//                + weekValue * 7;
         double totalSeconds = cycleDayValue * SECONDS_IN_A_DAY + secondOfDay;
-        double phase = totalSeconds / this.getCycleLengthInSeconds();
-        return phase;
+        return totalSeconds / this.getCycleLengthInSeconds();
     }
 
     public CycleSubspan getIdealPeriod(int seed) {

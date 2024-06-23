@@ -4,6 +4,7 @@ import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
+import com.futuredyme.Entities.Time.Cycle;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -30,6 +31,10 @@ public class Schedule {
     @Column(name = "active", nullable = false)
     private Boolean active = false;
 
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "cycle_id", nullable = false)
+    private Cycle cycle;
+
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<WorkTaskSeriesUnitEnrollment> workTaskSeriesUnitEnrollments = new ArrayList<>();
 
@@ -44,6 +49,14 @@ public class Schedule {
 
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkProjectSeries> workProjectSeries = new LinkedHashSet<>();
+
+    public Cycle getCycle() {
+        return cycle;
+    }
+
+    public void setCycle(Cycle cycle) {
+        this.cycle = cycle;
+    }
 
     public Set<WorkProjectSeries> getWorkProjectSeries() {
         return workProjectSeries;

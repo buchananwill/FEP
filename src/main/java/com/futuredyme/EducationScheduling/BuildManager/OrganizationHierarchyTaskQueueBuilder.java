@@ -5,7 +5,6 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.Algorithms.QueueTree.WorkerPoolManager;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
-import com.futuredyme.EducationScheduling.Boxes.BoxTools.CycleBoxRegistryReadOnly;
 import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
 import com.futuredyme.EducationScheduling.Cycle.CycleFactoryRegistryReadOnly;
@@ -24,7 +23,7 @@ public class OrganizationHierarchyTaskQueueBuilder implements TaskQueueBuilder<W
     private final Map<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>, KnowledgeLevel> taskBatchYearGroupMap = new HashMap<>();
 
 
-    public OrganizationHierarchyTaskQueueBuilder(CycleBoxRegistryReadOnly cycleBoxRegistryReadOnly, CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly, List<NoOverlapDomainBox> cycleBoxList) {
+    public OrganizationHierarchyTaskQueueBuilder(CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly, List<NoOverlapDomainBox> cycleBoxList) {
         this.cycleFactoryRegistryReadOnly = cycleFactoryRegistryReadOnly;
         this.cycleBoxList = cycleBoxList;
 

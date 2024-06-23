@@ -55,7 +55,7 @@ public class GroundworksFromHierarchy implements Groundworks{
                     .filter(c -> c.getDepth() == 1)
                     .map(OrganizationRelationship::getParent)
                     .map(organizationMultiLayerCycleBoxMap::get)
-                    .forEach(box -> box.alignBox(noOverlapDomainBox));
+                    .forEach(box -> box.registerChild(noOverlapDomainBox));
         }
     }
 

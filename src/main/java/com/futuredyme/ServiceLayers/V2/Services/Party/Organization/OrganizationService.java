@@ -112,7 +112,7 @@ public class OrganizationService extends AbstractBaseWithTypeService<
                         LongLongTuple bundleIdOrganizationIdTuple = new LongLongTuple(s.get(), organization.getId());
                         workSchemaNodeAssignmentService.postAssignments(List.of(bundleIdOrganizationIdTuple));
                     } else {
-                        organization.getWorkSeriesBundleAssignment().setWorkSchemaNode(null);
+                        organization.getWorkSchemaNodeAssignment().setWorkSchemaNode(null);
                     }
                 }
         );

@@ -65,7 +65,7 @@ public class Organization extends Party implements ClosureNode<Organization, Org
         closureManager.addRecursiveRelationship();
     }
 
-    public WorkSchemaNodeAssignment getWorkSeriesBundleAssignment() {
+    public WorkSchemaNodeAssignment getWorkSchemaNodeAssignment() {
         return workSchemaNodeAssignment;
     }
 

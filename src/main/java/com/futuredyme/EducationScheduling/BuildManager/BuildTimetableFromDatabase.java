@@ -3,7 +3,6 @@ package com.futuredyme.EducationScheduling.BuildManager;
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Algorithms.QueueTree.PreComputedQueueProcessor;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
-import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.Dto.Bespoke.AllSubjectsContactTimeDTO;
 import com.futuredyme.Dto.Bespoke.SubjectContactTimeDTO;
 import com.futuredyme.Dto.Generic.Utility.NamedNumberRecord;
@@ -11,7 +10,6 @@ import com.futuredyme.EducationScheduling.Boxes.BoxTools.CycleBoxCache;
 import com.futuredyme.EducationScheduling.Boxes.BoxTools.OrgToCycleBoxAssigner;
 import com.futuredyme.EducationScheduling.Boxes.BoxTools.OrganizationToBoxAssigner;
 import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
-import com.futuredyme.EducationScheduling.Carousel.CarouselSchemaNodeFactory;
 import com.futuredyme.EducationScheduling.Cycle.*;
 import com.futuredyme.EducationScheduling.DataAnalysis.Benchmark;
 import com.futuredyme.EducationScheduling.DataAnalysis.ResourceMetrics;
@@ -284,7 +282,6 @@ public class BuildTimetableFromDatabase {
          * Here we can switch on and off different year groups from the allocation process.
          **/
         OrganizationHierarchyTaskQueueBuilder organizationHierarchyTaskQueueBuilder = new OrganizationHierarchyTaskQueueBuilder(
-                cycleBoxCache,
                 juddCycleFactoryBuilder.getCycleFactoryRegistry(),
                 allBoxes
         );

@@ -49,7 +49,7 @@ public class OrganizationDto implements Serializable, DtoWrapper<Organization, O
                 organization.getId(),
                 organization.getName(),
                 typeDto,
-                Optional.ofNullable(organization.getWorkSeriesBundleAssignment()).map(WorkSchemaNodeAssignment::convertToDto).orElse(null)
+                Optional.ofNullable(organization.getWorkSchemaNodeAssignment()).map(WorkSchemaNodeAssignment::convertToDto).orElse(null)
         );
     }
 

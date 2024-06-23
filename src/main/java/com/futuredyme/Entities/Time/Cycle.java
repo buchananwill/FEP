@@ -2,6 +2,7 @@ package com.futuredyme.Entities.Time;
 
 import com.futuredyme.Dto.Generic.Primary.CycleDto;
 import com.futuredyme.EducationScheduling.Functions.CycleModel;
+import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -63,6 +64,17 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
     private DayOfWeek cycleDayZero;
     @Column(name = "max_group_size", nullable = false)
     private Integer maxGroupSize = 2;
+
+    @OneToMany(mappedBy = "cycle", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<Schedule> schedules = new ArrayList<>();
+
+    public List<Schedule> getSchedules() {
+        return schedules;
+    }
+
+    public void setSchedules(List<Schedule> schedules) {
+        this.schedules = schedules;
+    }
 
     public Cycle(int cycleLengthInWeeks) {
         setCycleLengthInWeeks(cycleLengthInWeeks);
