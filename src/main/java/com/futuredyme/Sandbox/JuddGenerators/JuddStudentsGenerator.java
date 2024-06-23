@@ -1,6 +1,6 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
-import com.futuredyme.EducationScheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
+import com.futuredyme.Scheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
 import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;

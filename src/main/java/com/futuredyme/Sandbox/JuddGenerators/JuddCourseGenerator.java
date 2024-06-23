@@ -1,6 +1,6 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
-import com.futuredyme.EducationScheduling.Build.Jank.CourseCache;
+import com.futuredyme.Scheduling.Build.Jank.CourseCache;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.ServiceCategory;

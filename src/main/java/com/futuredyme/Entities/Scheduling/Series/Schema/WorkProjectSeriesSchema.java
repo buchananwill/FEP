@@ -3,8 +3,8 @@ package com.futuredyme.Entities.Scheduling.Series.Schema;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
-import com.futuredyme.EducationScheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
-import com.futuredyme.EducationScheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
 import com.futuredyme.Entities.Interfaces.CollectionEntity;

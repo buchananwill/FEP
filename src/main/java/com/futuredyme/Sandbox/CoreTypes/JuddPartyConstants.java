@@ -1,6 +1,6 @@
 package com.futuredyme.Sandbox.CoreTypes;
 
-import com.futuredyme.EducationScheduling.WorkSchemaNodeFactory.AllocationCostFunctions.WorkTaskTypeConcurrencyLimitFunction;
+import com.futuredyme.Scheduling.WorkSchemaNodeFactory.AllocationCostFunctions.WorkTaskTypeConcurrencyLimitFunction;
 
 import java.util.Map;
 

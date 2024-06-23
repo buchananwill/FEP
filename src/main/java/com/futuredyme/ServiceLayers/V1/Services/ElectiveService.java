@@ -1,9 +1,9 @@
 package com.futuredyme.ServiceLayers.V1.Services;
 
 import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
-import com.futuredyme.EducationScheduling.Carousel.Matrix.CarouselElement;
-import com.futuredyme.EducationScheduling.Carousel.Matrix.GraphAffinityCarouselMatrix;
-import com.futuredyme.EducationScheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
+import com.futuredyme.Scheduling.Carousel.Matrix.CarouselElement;
+import com.futuredyme.Scheduling.Carousel.Matrix.GraphAffinityCarouselMatrix;
+import com.futuredyme.Scheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
 
 import com.futuredyme.Entities.CarouselScheduling.*;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;

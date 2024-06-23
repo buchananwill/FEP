@@ -3,7 +3,7 @@ package com.futuredyme.Algorithms.HungarianAuction.TaskElements;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
-import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
+import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 
 import java.util.Set;
 

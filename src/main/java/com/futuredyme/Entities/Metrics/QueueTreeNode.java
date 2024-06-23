@@ -1,7 +1,7 @@
 package com.futuredyme.Entities.Metrics;
 
-import com.futuredyme.EducationScheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
-import com.futuredyme.EducationScheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Algorithms.HungarianAuction.Method.Assignment;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.*;

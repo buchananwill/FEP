@@ -1,14 +1,14 @@
 package com.futuredyme.ServiceLayers.V1.Services;
 
-import com.futuredyme.EducationScheduling.Boxes.BoxTools.CycleBoxTessellator;
-import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
+import com.futuredyme.Scheduling.Boxes.BoxTools.CycleBoxTessellator;
+import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
-import com.futuredyme.EducationScheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
-import com.futuredyme.EducationScheduling.WorkSchemaNodeFactory.CycleTessellatable;
-import com.futuredyme.EducationScheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.WorkSchemaNodeFactory.CycleTessellatable;
+import com.futuredyme.Scheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
-import com.futuredyme.EducationScheduling.Cache.TimetableQuery;
+import com.futuredyme.Scheduling.Cache.TimetableQuery;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
@@ -28,7 +28,7 @@ import org.springframework.stereotype.Component;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.EducationScheduling.DataAnalysis.Benchmark.ARBITRARY_JUDD_CONTACT_TIME_LIMIT;
+import static com.futuredyme.Scheduling.DataAnalysis.Benchmark.ARBITRARY_JUDD_CONTACT_TIME_LIMIT;
 import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.*;
 import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.GENERAL;
 
