@@ -5,6 +5,7 @@ import com.futuredyme.Algorithms.QueueTree.PreComputedQueueProcessor;
 import com.futuredyme.Dto.Generic.Secondary.BuildMetricDto;
 import com.futuredyme.Dto.Generic.Secondary.QueueTreeNodeDto;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
+import com.futuredyme.LibrarySolvingIdeas.JGraphT.Graphs.WorkTaskTypeProviderBandwidthGraphBuilder;
 import com.futuredyme.Scheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.Cache.WorkProjectSeriesCache;
 import com.futuredyme.Scheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
@@ -47,15 +48,16 @@ public class ProviderRoleResourceMetricService {
     private final ProviderRoleAvailabilityService providerRoleAvailabilityService;
 
     private final CycleSubspanService cycleSubspanService;
-    private final AssetRoleSuitabilityService assetRoleSuitabilityService;
 
-    public ProviderRoleResourceMetricService(WorkProjectionService workProjectionService, WorkProjectSeriesSchemaService workProjectSeriesSchemaService, ProviderRoleSuitabilityService providerRoleSuitabilityService, ProviderRoleAvailabilityService providerRoleAvailabilityService, CycleSubspanGroupService cycleSubspanGroupService, CycleSubspanService cycleSubspanService, AssetRoleSuitabilityService assetRoleSuitabilityService) {
+    private final WorkTaskTypeProviderBandwidthGraphBuilder bandwidthGraphBuilder;
+
+    public ProviderRoleResourceMetricService(WorkProjectionService workProjectionService, WorkProjectSeriesSchemaService workProjectSeriesSchemaService, ProviderRoleSuitabilityService providerRoleSuitabilityService, ProviderRoleAvailabilityService providerRoleAvailabilityService, CycleSubspanGroupService cycleSubspanGroupService, CycleSubspanService cycleSubspanService, AssetRoleSuitabilityService assetRoleSuitabilityService, WorkTaskTypeProviderBandwidthGraphBuilder bandwidthGraphBuilder) {
         this.workProjectionService = workProjectionService;
         this.workProjectSeriesSchemaService = workProjectSeriesSchemaService;
         this.providerRoleSuitabilityService = providerRoleSuitabilityService;
         this.providerRoleAvailabilityService = providerRoleAvailabilityService;
         this.cycleSubspanService = cycleSubspanService;
-        this.assetRoleSuitabilityService = assetRoleSuitabilityService;
+        this.bandwidthGraphBuilder = bandwidthGraphBuilder;
     }
 
     @Transactional()
@@ -101,6 +103,11 @@ public class ProviderRoleResourceMetricService {
                 .toList();
 
         return new TimetableQuery(cycleSubspanJoins);
+    }
+
+    @Transactional
+    public void buildBandwidthGraph(Long providerRoleTypeId) {
+        bandwidthGraphBuilder.getSuitabilityBandwidthGraph(providerRoleTypeId);
     }
 
 

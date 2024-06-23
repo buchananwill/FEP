@@ -37,5 +37,19 @@ public class ResourceMetricController {
         );
     }
 
+    @GetMapping("/bandwidthGraph")
+    public ResponseEntity<Integer> buildBandwidthGraph(@RequestParam Long providerRoleTypeId) {
+        return AbstractCrudController.processResponseWithErrorHandling(
+                () -> {
+                    providerRoleResourceMetricService.buildBandwidthGraph(providerRoleTypeId);
+                    return ResponseEntity.ok(200);
+                },
+                (e) -> {
+                    logger.error(e.getMessage() + Arrays.toString(e.getStackTrace()));
+                    return ResponseEntity.badRequest().build();
+                }
+        );
+    }
+
 
 }
