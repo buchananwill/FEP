@@ -148,6 +148,10 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
         return MappingFunctions.getEntityListFromDtoListPreserveOrder(dtoList, getRepository()::findAllById);
     }
 
+    public List<Entity> getEntityList() {
+        return getRepository().findAll();
+    }
+
 
     @org.jetbrains.annotations.NotNull
     protected List<Entity> getEntitiesWithSpecification(Specification<Entity> combinedSpec) {

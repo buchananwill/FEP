@@ -152,4 +152,6 @@ public class WorkSchemaNodeAssignmentService extends AbstractBiIntersectionServi
         return bundleAssignments.stream().map(WorkNodeAssignmentDto::extract).toList();
 
     }
+
+
 }

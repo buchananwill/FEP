@@ -1,9 +1,9 @@
 package com.futuredyme.EducationScheduling.BuildManager.ModularBuild.Tasks;
 
 import com.futuredyme.EducationScheduling.BuildManager.ModularBuild.Boxes.TimetableQueryProducer;
-import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesCache;
-import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
-import com.futuredyme.EducationScheduling.Cycle.WorkSchemaNodeTaskSource;
+import com.futuredyme.EducationScheduling.BuildManager.WorkTaskTypeBandwidthLimitSource;
+import com.futuredyme.EducationScheduling.Cache.AllocationData;
+import com.futuredyme.EducationScheduling.Cycle.*;
 import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment;
@@ -18,11 +18,13 @@ public class AssignmentResolverConcrete implements AssignmentResolver {
     private final Schedule schedule;
 
     private final TimetableQuery timetableQuery;
+    private final AllocationCostFunctionGenerator costFunctionGenerator;
 
-    public AssignmentResolverConcrete(WorkProjectSeriesCache workProjectSeriesCache, Schedule schedule, TimetableQueryProducer timetableQueryProducer) {
+    public AssignmentResolverConcrete(WorkProjectSeriesCache workProjectSeriesCache, Schedule schedule, TimetableQueryProducer timetableQueryProducer, WorkTaskTypeBandwidthLimitSource bandwidthLimitSource) {
         this.workProjectSeriesCache = workProjectSeriesCache;
         this.schedule = schedule;
         timetableQuery = timetableQueryProducer.apply(schedule.getCycle().getId());
+        costFunctionGenerator = new CachedAllocationDataAggregatorFunction(new AllocationData(workProjectSeriesCache, timetableQuery, bandwidthLimitSource ));
     }
 
 
@@ -32,7 +34,9 @@ public class AssignmentResolverConcrete implements AssignmentResolver {
     }
 
     private WorkProjectSeriesFactory createFactory(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        return new WorkProjectSeriesFactory(workProjectSeriesSchema, workProjectSeriesCache, timetableQuery, schedule);
+        WorkProjectSeriesFactory workProjectSeriesFactory = new WorkProjectSeriesFactory(workProjectSeriesSchema, workProjectSeriesCache, timetableQuery, schedule);
+        workProjectSeriesFactory.setAllocationCostFunctionGenerator(this.costFunctionGenerator);
+        return workProjectSeriesFactory;
     }
 
 }

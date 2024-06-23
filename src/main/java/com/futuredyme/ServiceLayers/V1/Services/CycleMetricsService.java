@@ -5,7 +5,7 @@ import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
-import com.futuredyme.EducationScheduling.BuildManager.BuildTimetableFromDatabase;
+import com.futuredyme.EducationScheduling.BuildManager.BuildScheduleFromDatabase;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;
@@ -80,7 +80,7 @@ public class CycleMetricsService {
 
 
 
-        BuildTimetableFromDatabase preSchedulingAnalysis = applicationContext.getBean(BuildTimetableFromDatabase.class);
+        BuildScheduleFromDatabase preSchedulingAnalysis = applicationContext.getBean(BuildScheduleFromDatabase.class);
             responseObject = preSchedulingAnalysis.getFullSchoolSummary();
 
         return responseObject;
@@ -90,8 +90,8 @@ public class CycleMetricsService {
         NamedNumberRecord responseObject = null;
 
 
-        BuildTimetableFromDatabase buildTimetableFromDatabase = applicationContext.getBean(BuildTimetableFromDatabase.class);
-        responseObject = buildTimetableFromDatabase.getSingleSubjectByYearGroupBreakdown(serviceProductCategoryName);
+        BuildScheduleFromDatabase buildScheduleFromDatabase = applicationContext.getBean(BuildScheduleFromDatabase.class);
+        responseObject = buildScheduleFromDatabase.getSingleSubjectByYearGroupBreakdown(serviceProductCategoryName);
 
         return responseObject;
     }
@@ -99,7 +99,7 @@ public class CycleMetricsService {
     public List<NamedNumberRecord> getAllServiceProductCategoryContactTimeBreakdowns() {
         List<NamedNumberRecord> responseObject = new ArrayList<>();
 
-        BuildTimetableFromDatabase preSchedulingAnalysis = applicationContext.getBean(BuildTimetableFromDatabase.class);
+        BuildScheduleFromDatabase preSchedulingAnalysis = applicationContext.getBean(BuildScheduleFromDatabase.class);
 
 
 

@@ -50,6 +50,26 @@ public class Schedule {
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkProjectSeries> workProjectSeries = new LinkedHashSet<>();
 
+    public Schedule(LocalDateTime creationDateTime, LocalDateTime scheduleStartDateTime) {
+        this.creationDateTime = creationDateTime;
+        this.fromDate = scheduleStartDateTime;
+    }
+
+    /**
+     * HIBERNATE ONLY
+     * */
+    protected Schedule() {
+    }
+
+    public Schedule(Cycle cycle) {
+        this.cycle = cycle;
+        this.creationDateTime = LocalDateTime.now();
+    }
+
+    public Schedule(LocalDateTime localDateTime) {
+        setCreationDateTime(localDateTime);
+    }
+
     public Cycle getCycle() {
         return cycle;
     }
@@ -64,21 +84,6 @@ public class Schedule {
 
     public void setWorkProjectSeries(Set<WorkProjectSeries> workProjectSeries) {
         this.workProjectSeries = workProjectSeries;
-    }
-
-    public Schedule(LocalDateTime creationDateTime, LocalDateTime scheduleStartDateTime) {
-        this.creationDateTime = creationDateTime;
-        this.fromDate = scheduleStartDateTime;
-    }
-
-    /**
-     * HIBERNATE ONLY
-     * */
-    protected Schedule() {
-    }
-
-    public Schedule(LocalDateTime localDateTime) {
-        setCreationDateTime(localDateTime);
     }
 
     public Set<Event> getScheduleEvents() {

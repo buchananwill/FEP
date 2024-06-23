@@ -109,14 +109,14 @@ public class MultiThreadBuildManager implements SmartLifecycle {
     }
 
     private void manageParameter(String parameterKey, ApplicationContext context) {
-        BuildTimetableFromDatabase buildTimetableFromDatabase = context.getBean(BuildTimetableFromDatabase.class);
+        ScheduleBuilderBean buildScheduleFromDatabase = context.getBean(ScheduleBuilderBean.class);
         Function<String, BandwidthLimitFromKnowledgeDomainStringMap> currentLimitSupplier = getCurrentLimitKeyMapper();
         boolean continueTighteningParameter = true;
         while (continueTighteningParameter) {
             if (!targetReachedMap.computeIfAbsent(parameterKey, k -> false)) {
                 Boolean parameterActive = searchActiveMap.computeIfAbsent(parameterKey, k -> false);
                 if (!parameterActive) {
-                    continueTighteningParameter = tightenParameter(parameterKey, buildTimetableFromDatabase, currentLimitSupplier);
+                    continueTighteningParameter = tightenParameter(parameterKey, buildScheduleFromDatabase, currentLimitSupplier);
                     searchActiveMap.put(parameterKey, false);
                 }
             }
@@ -129,7 +129,7 @@ public class MultiThreadBuildManager implements SmartLifecycle {
      * Boolean value represents whether to continue tighten
      */
     @NotNull
-    private Boolean tightenParameter(String currentParameterFocus, BuildTimetableFromDatabase buildTimetableFromDatabase, Function<String, BandwidthLimitFromKnowledgeDomainStringMap> currentLimitSupplier) {
+    private Boolean tightenParameter(String currentParameterFocus, ScheduleBuilderBean scheduleBuilderBean, Function<String, BandwidthLimitFromKnowledgeDomainStringMap> currentLimitSupplier) {
         searchActiveMap.put(currentParameterFocus, true);
         Boolean continueTighteningParameter = false;
         AtomicInteger atomicInteger = bestLimitMap.get(currentParameterFocus);
@@ -141,8 +141,8 @@ public class MultiThreadBuildManager implements SmartLifecycle {
             return continueTighteningParameter;
         } else {
             logger.info(String.format("%s continuing search with target: %s", currentParameterFocus, parameterFocusInt));
-            buildTimetableFromDatabase.setWorkProjectSeriesSchemaBandwidthLimitSource(currentLimitSupplier.apply(currentParameterFocus));
-            continueTighteningParameter = buildTimetableFromDatabase.buildTimetableFromDatabase();
+            scheduleBuilderBean.setWorkProjectSeriesSchemaBandwidthLimitSource(currentLimitSupplier.apply(currentParameterFocus));
+            continueTighteningParameter = scheduleBuilderBean.buildTimetableFromDatabase();
             if (continueTighteningParameter) {
                 atomicInteger.set(parameterFocusInt - 1);
             } else {
@@ -182,7 +182,7 @@ public class MultiThreadBuildManager implements SmartLifecycle {
             String param = strings.pollFirst();
             currentParams.add(param);
             combinationCounter.incrementAndGet();
-            BuildTimetableFromDatabase bean = context.getBean(BuildTimetableFromDatabase.class);
+            ScheduleBuilderBean bean = context.getBean(ScheduleBuilderBean.class);
 
             Map<String, Integer> stringIntegerMap = initialLimitMap.entrySet().stream().collect(Collectors.toMap(
                     Map.Entry::getKey,

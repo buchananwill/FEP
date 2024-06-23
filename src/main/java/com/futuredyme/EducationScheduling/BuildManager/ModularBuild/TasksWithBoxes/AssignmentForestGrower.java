@@ -12,9 +12,7 @@ import java.util.*;
 public class AssignmentForestGrower {
 
     private final PartyBoxCache partyBoxCache;
-
     private final TaskSourceBoxCache taskSourceBoxCache;
-
     private final AssignmentResolverConcrete assignmentResolverConcrete;
 
     public AssignmentForestGrower(PartyBoxCache partyBoxCache, AssignmentResolverConcrete assignmentResolverConcrete) {
@@ -23,16 +21,19 @@ public class AssignmentForestGrower {
         taskSourceBoxCache = new MapTaskSourceBoxCache();
     }
 
+    private static void validateRoot(WorkSchemaNodeAssignment rootAssignmentTree) {
+        if (!rootAssignmentTree.getOrganization().getClosureManager().isUniqueRoot()) throw new IllegalArgumentException("Must build forest beginning at a unique root.");
+    }
+
+    public TaskSourceBoxCache getTaskSourceBoxCache() {
+        return taskSourceBoxCache;
+    }
+
     public void growForest(WorkSchemaNodeAssignment rootAssignmentTree) {
         validateRoot(rootAssignmentTree);
         Map<Organization, List<Organization>> organizationListMap = parseForestStructure(rootAssignmentTree.getOrganization());
         growAssignmentTrees(organizationListMap);
     }
-
-    private static void validateRoot(WorkSchemaNodeAssignment rootAssignmentTree) {
-        if (!rootAssignmentTree.getOrganization().getClosureManager().isUniqueRoot()) throw new IllegalArgumentException("Must build forest beginning at a unique root.");
-    }
-
 
     private void growAssignmentTrees(Map<Organization, List<Organization>> organizationListMap) {
         for (Map.Entry<Organization, List<Organization>> organizationListEntry : organizationListMap.entrySet()) {

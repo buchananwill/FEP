@@ -57,9 +57,9 @@ import static com.futuredyme.EducationScheduling.DataAnalysis.ResourceMetrics.ge
 
 @Component
 @Scope("prototype")
-public class BuildTimetableFromDatabase {
+public class BuildScheduleFromDatabase implements ScheduleBuilderBean {
 
-    private static final Logger logger = LoggerFactory.getLogger(BuildTimetableFromDatabase.class);
+    private static final Logger logger = LoggerFactory.getLogger(BuildScheduleFromDatabase.class);
 
     public static final Set<Integer> INCLUDE_THESE_YEAR_GROUPS = Set.of(7, 8, 9, 10, 11, 12, 13);
     public static final int TIME_OUT_IN_MS_DEFAULT = 30_000;
@@ -94,18 +94,18 @@ public class BuildTimetableFromDatabase {
 
     private WorkTaskTypeBandwidthLimitSource workTaskTypeBandwidthLimitSource = null;
 
-    public BuildTimetableFromDatabase(WorkProjectSeriesRepository workProjectSeriesRepository,
-                                      CycleSubspanJoinRepository cycleSubspanJoinRepository,
-                                      KnowledgeLevelRepository knowledgeLevelRepository,
-                                      WorkTaskTypeRepository workTaskTypeRepository,
-                                      UserRoleRepository userRoleRepository,
-                                      CarouselOrderItemRepository carouselOrderItemRepository, WorkSchemaNodeAssignmentRepository workSchemaNodeAssignmentRepository,
+    public BuildScheduleFromDatabase(WorkProjectSeriesRepository workProjectSeriesRepository,
+                                     CycleSubspanJoinRepository cycleSubspanJoinRepository,
+                                     KnowledgeLevelRepository knowledgeLevelRepository,
+                                     WorkTaskTypeRepository workTaskTypeRepository,
+                                     UserRoleRepository userRoleRepository,
+                                     CarouselOrderItemRepository carouselOrderItemRepository, WorkSchemaNodeAssignmentRepository workSchemaNodeAssignmentRepository,
 
-                                      OrganizationRepository organizationRepository,
-                                      WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository,
-                                      ProviderRoleRepository providerRoleRepository,
-                                      BuildMetricRepository buildMetricRepository,
-                                      ScheduleRepository scheduleRepository) {
+                                     OrganizationRepository organizationRepository,
+                                     WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository,
+                                     ProviderRoleRepository providerRoleRepository,
+                                     BuildMetricRepository buildMetricRepository,
+                                     ScheduleRepository scheduleRepository) {
 
         this.workProjectSeriesRepository = workProjectSeriesRepository;
         this.cycleSubspanJoinRepository = cycleSubspanJoinRepository;
@@ -127,6 +127,7 @@ public class BuildTimetableFromDatabase {
      * Allocation can now be completed based on static data, persisted from a previous session. <br>
      * Course, the Cycle, and Persons can all now be separately initialised, before finally building the schedule.
      */
+    @Override
     @Transactional(timeout = 1200)
     public Boolean buildTimetableFromDatabase() {
         boolean result = false;
@@ -504,6 +505,7 @@ public class BuildTimetableFromDatabase {
         return responseObject;
     }
 
+    @Override
     public void setWorkProjectSeriesSchemaBandwidthLimitSource(WorkTaskTypeBandwidthLimitSource workTaskTypeBandwidthLimitSource) {
         this.workTaskTypeBandwidthLimitSource = workTaskTypeBandwidthLimitSource;
     }
