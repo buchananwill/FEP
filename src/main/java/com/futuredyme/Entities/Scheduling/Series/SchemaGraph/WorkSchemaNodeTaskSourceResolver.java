@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.Scheduling.Series.SchemaGraph;
 
-import com.futuredyme.EducationScheduling.Cycle.WorkSchemaNodeTaskSource;
+import com.futuredyme.EducationScheduling.WorkSchemaNodeFactory.Interfaces.WorkSchemaNodeTaskSource;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 
 import java.util.List;

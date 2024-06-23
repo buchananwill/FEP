@@ -3,10 +3,6 @@ package com.futuredyme.ServiceLayers.V1.Controllers;
 import com.futuredyme.Dto.Bespoke.*;
 import com.futuredyme.Dto.Generic.Parameterized.TabularDTO;
 import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
-import com.futuredyme.Dto.Generic.Secondary.BuildMetricDto;
-import com.futuredyme.Dto.Generic.Utility.NameIdStringTuple;
-import com.futuredyme.Dto.Generic.Utility.NamedNumberRecord;
-import com.futuredyme.ServiceLayers.V1.Services.CycleMetricsService;
 import com.futuredyme.ServiceLayers.V1.Services.ElectiveService;
 import com.futuredyme.ServiceLayers.V1.Services.ScheduleService;
 import com.futuredyme.ServiceLayers.V1.Services.StudentService;
@@ -29,14 +25,12 @@ public class LegacyControllerV1 {
     private final StudentService studentService;
     private final ScheduleService scheduleService;
     private final ElectiveService electiveService;
-    private final CycleMetricsService cycleMetricsService;
 
 
-    public LegacyControllerV1(StudentService studentService, ScheduleService scheduleService, ElectiveService electiveService, CycleMetricsService cycleMetricsService) {
+    public LegacyControllerV1(StudentService studentService, ScheduleService scheduleService, ElectiveService electiveService) {
         this.studentService = studentService;
         this.scheduleService = scheduleService;
         this.electiveService = electiveService;
-        this.cycleMetricsService = cycleMetricsService;
 
     }
 
@@ -82,21 +76,7 @@ public class LegacyControllerV1 {
         return electiveService.getCoAppearanceMatrix(yearGroupCohort);
     }
 
-    @GetMapping("/all-subjects-contact-time")
-    public AllSubjectsContactTimeDTO getAllSubjectsContactTime() {
-        return cycleMetricsService.getAllSubjectsContactTimeDTO();
 
-    }
-
-    @GetMapping("/single-subject-per-year-group-contact-time")
-    public NamedNumberRecord getSingleSubjectPerYearGroupContactTime(@RequestParam(value = "subjectName") String subjectName) {
-        return cycleMetricsService.getSingleServiceProductCategoryContactTimeBreakdown(subjectName);
-    }
-
-    @GetMapping("/all-subjects-per-year-group-contact-time")
-    public List<NamedNumberRecord> getAllSubjectPerYearGroupContactTime() {
-        return cycleMetricsService.getAllServiceProductCategoryContactTimeBreakdowns();
-    }
 
 
     @GetMapping("/get-all-periods-in-cycle")
@@ -115,26 +95,6 @@ public class LegacyControllerV1 {
         if (swapData.size() != 3)
             throw new IllegalArgumentException("Must receive one schedule ID and two Period IDs.");
         return scheduleService.invertPeriodsInADouble(swapData);
-    }
-
-    @GetMapping("/get-build-metric-dto")
-    public BuildMetricDto getBuildMetricDto(@RequestParam(value = "scheduleId") Long scheduleId) {
-        return cycleMetricsService.getBuildMetricDto(scheduleId);
-    }
-
-    @GetMapping("/get-list-of-schedule-ids")
-    public List<Long> getListOfScheduleIds() {
-        return scheduleService.getListOfScheduleIds();
-    }
-
-    @GetMapping("/get-list-of-lesson-cycle-metrics-with-infinity-costs")
-    public List<NameIdStringTuple> getListOfLessonCycleMetricsWithInfinityCosts(@RequestParam(value = "scheduleId") Integer scheduleId) {
-        return cycleMetricsService.getListOfLessonCycleMetricsWithInfinityCosts(scheduleId);
-    }
-
-    @GetMapping(value = "/get-lesson-cycle-build-metric-summary", produces = MediaType.APPLICATION_JSON_VALUE)
-    public LessonCycleMetricSummaryDTO getLessonCycleBuildMetricSummary(@RequestParam(value = "lessonCycleId") String lessonCycleId) {
-        return cycleMetricsService.getLessonCycleBuildMetricSummary(lessonCycleId);
     }
 
     @PutMapping(value = "/electives/put-carousel-option-student-rotation")

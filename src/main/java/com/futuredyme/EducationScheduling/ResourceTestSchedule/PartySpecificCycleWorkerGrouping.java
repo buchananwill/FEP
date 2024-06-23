@@ -4,8 +4,8 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskCost;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
-import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
-import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
+import com.futuredyme.EducationScheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
+import com.futuredyme.EducationScheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
 import com.futuredyme.Entities.Party.Party;
 
 import java.util.HashSet;

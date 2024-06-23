@@ -2,14 +2,14 @@ package com.futuredyme.EducationScheduling.ResourceTestSchedule;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
-import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions.AllocationCostFunction;
-import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions.PhaseCostFunction;
-import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctions.SelfOverlapCostFunction;
-import com.futuredyme.EducationScheduling.Cycle.AllocationCostFunctionGenerator;
-import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
-import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesCache;
-import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
-import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
+import com.futuredyme.EducationScheduling.WorkSchemaNodeFactory.AllocationCostFunctions.AllocationCostFunction;
+import com.futuredyme.EducationScheduling.WorkSchemaNodeFactory.AllocationCostFunctions.PhaseCostFunction;
+import com.futuredyme.EducationScheduling.WorkSchemaNodeFactory.AllocationCostFunctions.SelfOverlapCostFunction;
+import com.futuredyme.EducationScheduling.WorkSchemaNodeFactory.Interfaces.AllocationCostFunctionGenerator;
+import com.futuredyme.EducationScheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
+import com.futuredyme.EducationScheduling.Cache.WorkProjectSeriesCache;
+import com.futuredyme.EducationScheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
+import com.futuredyme.EducationScheduling.Cache.TimetableQuery;
 
 import java.util.List;
 

@@ -2,8 +2,8 @@ package com.futuredyme.EducationScheduling.DataAnalysis;
 
 import com.futuredyme.DataStructures.BiMap;
 import com.futuredyme.DataStructures.HashBiMap;
-import com.futuredyme.EducationScheduling.BuildManager.WorkTaskTypeCycleSubspanBandwidthLimitSource;
-import com.futuredyme.EducationScheduling.BuildManager.WorkTaskTypeGraphComponent;
+import com.futuredyme.EducationScheduling.Build.Jank.WorkTaskTypeCycleSubspanBandwidthLimitSource;
+import com.futuredyme.EducationScheduling.Build.Jank.WorkTaskTypeGraphComponent;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;

@@ -1,10 +1,7 @@
 package com.futuredyme.EducationScheduling.Cache;
 
-import com.futuredyme.EducationScheduling.BuildManager.WorkTaskTypeBandwidthLimitSource;
-import com.futuredyme.EducationScheduling.Cycle.CycleFactoryRegistry;
-import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesCache;
-import com.futuredyme.EducationScheduling.BuildManager.CourseCache;
-import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
+import com.futuredyme.EducationScheduling.Build.Jank.WorkTaskTypeBandwidthLimitSource;
+import com.futuredyme.EducationScheduling.Build.Jank.CourseCache;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 
 /*
@@ -48,7 +45,6 @@ public class AllocationData implements AllocationParameters, AllocationLiveData 
     private CourseCache courseCache;
     private WorkProjectSeriesCache lessonCycles;
     private TimetableQuery timetableQuery;
-    private CycleFactoryRegistry cycleFactoryRegistry;
 
     private final WorkTaskTypeBandwidthLimitSource bandwidthLimitSource;
 
@@ -67,11 +63,6 @@ public class AllocationData implements AllocationParameters, AllocationLiveData 
         return courseCache;
     }
 
-    public AllocationData setCoursePresets(CourseCache courseCache) {
-        this.courseCache = courseCache;
-        return this;
-    }
-
     @Override
     public TimetableQuery getTimetableQuery() {
         return timetableQuery;
@@ -86,17 +77,6 @@ public class AllocationData implements AllocationParameters, AllocationLiveData 
         return lessonCycles;
     }
 
-
-
-    @Override
-    public CycleFactoryRegistry getFactoryRegistry() {
-        return cycleFactoryRegistry;
-    }
-
-    public AllocationData setFactoryRegistry(CycleFactoryRegistry cycleFactoryRegistry) {
-        this.cycleFactoryRegistry = cycleFactoryRegistry;
-        return this;
-    }
 
     @Override
     public int getAbsoluteBandwidthLimit(WorkTaskType workTaskType) {

@@ -1,8 +1,8 @@
 package com.futuredyme.EducationScheduling.Boxes.BoxTools;
 
 import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
-import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
-import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
+import com.futuredyme.EducationScheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
+import com.futuredyme.EducationScheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import org.jetbrains.annotations.NotNull;

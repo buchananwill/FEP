@@ -1,14 +1,16 @@
 package com.futuredyme.EducationScheduling.DataAnalysis;
 
 import com.futuredyme.EducationScheduling.Boxes.BoxTools.CycleBoxTessellator;
-import com.futuredyme.EducationScheduling.Cycle.*;
+import com.futuredyme.EducationScheduling.Cache.WorkProjectSeriesCache;
+import com.futuredyme.EducationScheduling.WorkSchemaNodeFactory.*;
+import com.futuredyme.EducationScheduling.WorkSchemaNodeFactory.Interfaces.WorkConcurrencySnapshot;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.EducationScheduling.Boxes.*;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspan;
-import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
+import com.futuredyme.EducationScheduling.Cache.TimetableQuery;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.Algorithms.Tessellation.TessellationSolver;
@@ -100,7 +102,7 @@ public class Benchmark {
             logger.info("Total faculty size: " + masterTeacherBoxList.size());
     }
 
-    public static void peakConcurrencyPerDepartment(SubjectConcurrencySnapshot lessonCyclesSnapshot, TimetableQuery timetableQuery) {
+    public static void peakConcurrencyPerDepartment(WorkConcurrencySnapshot lessonCyclesSnapshot, TimetableQuery timetableQuery) {
         List<KnowledgeDomain> allSubjects = lessonCyclesSnapshot.getAllSubjects();
         Set<CycleSubspan> allPeriods = timetableQuery.getCycleSubspans();
         logger.info("Max concurrency per subject:");

@@ -1,7 +1,7 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
 
-import com.futuredyme.EducationScheduling.BuildManager.CourseCache;
+import com.futuredyme.EducationScheduling.Build.Jank.CourseCache;
 import com.futuredyme.Entities.Party.Person.PersonNameJoin;
 import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
 import com.futuredyme.Entities.Party.Organization.Organization;

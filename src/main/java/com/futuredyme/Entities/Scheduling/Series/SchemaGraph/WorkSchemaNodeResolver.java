@@ -1,7 +1,7 @@
 package com.futuredyme.Entities.Scheduling.Series.SchemaGraph;
 
 import com.futuredyme.EducationScheduling.Carousel.CarouselSchemaNodeFactory;
-import com.futuredyme.EducationScheduling.Cycle.WorkSchemaNodeTaskSource;
+import com.futuredyme.EducationScheduling.WorkSchemaNodeFactory.Interfaces.WorkSchemaNodeTaskSource;
 import com.futuredyme.EducationScheduling.Serial.SerialWorkProjectSeriesFactory;
 import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;

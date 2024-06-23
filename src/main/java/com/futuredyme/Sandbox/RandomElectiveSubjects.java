@@ -1,6 +1,6 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.EducationScheduling.BuildManager.CourseCache;
+import com.futuredyme.EducationScheduling.Build.Jank.CourseCache;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrder;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem;

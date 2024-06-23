@@ -1,7 +1,7 @@
 package com.futuredyme.Sandbox;
 
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.EducationScheduling.BuildManager.CourseCache;
+import com.futuredyme.EducationScheduling.Build.Jank.CourseCache;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;

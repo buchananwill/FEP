@@ -1,10 +1,10 @@
 package com.futuredyme.EducationScheduling.Boxes.BoxTools;
 
 import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
-import com.futuredyme.EducationScheduling.Cycle.CycleDomainFactory;
-import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
-import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
-import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
+import com.futuredyme.EducationScheduling.Build.Boxes.CycleDomainFactory;
+import com.futuredyme.EducationScheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
+import com.futuredyme.EducationScheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
+import com.futuredyme.EducationScheduling.Cache.TimetableQuery;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.Tessellation.TessellationBoxSolver;
 

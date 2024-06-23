@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.Calendar;
 
-import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
+import com.futuredyme.EducationScheduling.Cache.TimetableQuery;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;

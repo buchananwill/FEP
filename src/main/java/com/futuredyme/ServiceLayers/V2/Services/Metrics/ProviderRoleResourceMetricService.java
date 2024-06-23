@@ -2,14 +2,13 @@ package com.futuredyme.ServiceLayers.V2.Services.Metrics;
 
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Algorithms.QueueTree.PreComputedQueueProcessor;
-import com.futuredyme.Dto.DataSummaries.WorkProjectSeriesProjection;
 import com.futuredyme.Dto.Generic.Secondary.BuildMetricDto;
 import com.futuredyme.Dto.Generic.Secondary.QueueTreeNodeDto;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
-import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
-import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesCache;
-import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
-import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
+import com.futuredyme.EducationScheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
+import com.futuredyme.EducationScheduling.Cache.WorkProjectSeriesCache;
+import com.futuredyme.EducationScheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
+import com.futuredyme.EducationScheduling.Cache.TimetableQuery;
 import com.futuredyme.EducationScheduling.ResourceTestSchedule.ResourceTestQueueBuilder;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Metrics.BuildMetric;

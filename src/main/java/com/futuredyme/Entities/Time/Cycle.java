@@ -1,7 +1,7 @@
 package com.futuredyme.Entities.Time;
 
 import com.futuredyme.Dto.Generic.Primary.CycleDto;
-import com.futuredyme.EducationScheduling.Functions.CycleModel;
+import com.futuredyme.EducationScheduling.Cache.CycleModel;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import jakarta.persistence.*;

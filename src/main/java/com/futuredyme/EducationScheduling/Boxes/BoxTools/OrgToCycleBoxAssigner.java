@@ -1,8 +1,8 @@
 package com.futuredyme.EducationScheduling.Boxes.BoxTools;
 
 import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
-import com.futuredyme.EducationScheduling.Cycle.CycleDomainFactory;
-import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
+import com.futuredyme.EducationScheduling.Build.Boxes.CycleDomainFactory;
+import com.futuredyme.EducationScheduling.Cache.TimetableQuery;
 import com.futuredyme.Entities.Party.Organization.Organization;
 
 import java.time.Duration;
