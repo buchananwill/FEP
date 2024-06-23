@@ -21,6 +21,7 @@ import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesCache;
 import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Metrics.BuildMetric;
+import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationService;
@@ -37,17 +38,12 @@ import java.util.Objects;
 public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     public static final String COLON_SEPARATOR = ":";
-    private ProcessBuild processBuild;
     private TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> taskQueueBuilder;
-    private BuildMetricExtractor<WorkProjectSeriesFactory, CycleWorkerGrouping, BuildMetric> metricExtractor;
+    private final BuildMetricExtractor<WorkProjectSeriesFactory, CycleWorkerGrouping, BuildMetric> metricExtractor;
     private WorkTaskTypeBandwidthLimitSource bandwidthLimitSource;
-    private TaskSourceBoxCache taskBoxSourceCache;
-    private AssignmentForestGrower assignmentForestGrower;
     private final WorkProjectSeriesCache workProjectSeriesCache;
     private final CycleService cycleService;
     private final TimetableQueryProducer timetableQueryProducer;
-    private Schedule schedule;
-    private PartyBoxCache partyBoxCache;
     private final OrganizationService organizationService;
 
 
@@ -56,21 +52,22 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         this.timetableQueryProducer = timetableQueryProducer;
         this.organizationService = organizationService;
         workProjectSeriesCache = new WorkProjectSeriesCache();
+        metricExtractor = new CycleBuildMetricExtractor();
     }
 
 
     private void createTaskQueue() {
         Cycle cycle = hackToUseTheFirstAvailableCycle();
+        Schedule schedule = new Schedule(cycle);
         AssignmentResolverConcrete assignmentResolverConcrete = new AssignmentResolverConcrete(
                 workProjectSeriesCache,
                 schedule,
                 timetableQueryProducer,
                 bandwidthLimitSource
         );
-        schedule = new Schedule(cycle);
-        partyBoxCache = new HashMapPartyBoxCache(new BoxSupplier(new CycleDomainFactory(timetableQueryProducer.apply(cycle.getId()))));
-        assignmentForestGrower = new AssignmentForestGrower(partyBoxCache, assignmentResolverConcrete);
-        this.taskBoxSourceCache = assignmentForestGrower.getTaskSourceBoxCache();
+        PartyBoxCache partyBoxCache = new HashMapPartyBoxCache(new BoxSupplier(new CycleDomainFactory(timetableQueryProducer.apply(cycle.getId()))));
+        AssignmentForestGrower assignmentForestGrower = new AssignmentForestGrower(partyBoxCache, assignmentResolverConcrete);
+        TaskSourceBoxCache taskBoxSourceCache = assignmentForestGrower.getTaskSourceBoxCache();
         List<Organization> rootOrganizations = organizationService.findRootOrganizations();
         rootOrganizations.stream()
                 .map(Organization::getWorkSchemaNodeAssignment)
@@ -78,9 +75,10 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
                 .forEach(assignmentForestGrower::growForest);
 
         taskQueueBuilder = new TaskForestQueueBuilder(
-                this.taskBoxSourceCache,
+                taskBoxSourceCache,
                 this::compareBoxRoots
         );
+
     }
 
     private Cycle hackToUseTheFirstAvailableCycle() {
@@ -118,7 +116,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     @Override
     public Boolean buildTimetableFromDatabase() {
         createTaskQueue();
-        processBuild = new ProcessBuild(taskQueueBuilder, metricExtractor);
+        ProcessBuild processBuild = new ProcessBuild(taskQueueBuilder, metricExtractor);
         return processBuild.doBuild(5, 60_000) == Auction.AuctionState.SUCCESS;
     }
 

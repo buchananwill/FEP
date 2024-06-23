@@ -44,7 +44,7 @@ public class CycleModelGenerator {
             for (int period = 0; period < cycleTimeSpanList.size() - 1; period++) {
                 CycleSubspan period1 = cycleTimeSpanList.get(period);
                 CycleSubspan period2 = cycleTimeSpanList.get(period + 1);
-                if ((period1.getZeroIndexedCycleDay() != period2.getZeroIndexedCycleDay()) ||
+                if (!(period1.getZeroIndexedCycleDay().equals(period2.getZeroIndexedCycleDay())) ||
                         (epsilon.minus(shortestDurationCalculator.apply(period1, period2)).isNegative()
                         )
                 ) return false;

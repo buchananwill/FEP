@@ -8,6 +8,7 @@ import com.futuredyme.EducationScheduling.Functions.TimetableQuery;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
@@ -20,7 +21,7 @@ public class AssignmentResolverConcrete implements AssignmentResolver {
     private final TimetableQuery timetableQuery;
     private final AllocationCostFunctionGenerator costFunctionGenerator;
 
-    public AssignmentResolverConcrete(WorkProjectSeriesCache workProjectSeriesCache, Schedule schedule, TimetableQueryProducer timetableQueryProducer, WorkTaskTypeBandwidthLimitSource bandwidthLimitSource) {
+    public AssignmentResolverConcrete(@NotNull WorkProjectSeriesCache workProjectSeriesCache, @NotNull Schedule schedule, TimetableQueryProducer timetableQueryProducer, @NotNull WorkTaskTypeBandwidthLimitSource bandwidthLimitSource) {
         this.workProjectSeriesCache = workProjectSeriesCache;
         this.schedule = schedule;
         timetableQuery = timetableQueryProducer.apply(schedule.getCycle().getId());
