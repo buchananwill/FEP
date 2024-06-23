@@ -27,9 +27,11 @@ import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNodeAssignmentService;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
@@ -89,20 +91,27 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     }
 
     private int compareBoxRoots(Organization organization1, Organization organization2) {
+        Comparator<String> initialIntOrOtherwiseAlphabetical = getStringComparator();
         Organization localRoot1 = organization1.getClosureManager().findLocalRoot();
         Organization localRoot2 = organization2.getClosureManager().findLocalRoot();
         // Currently comparing on extracting the year number from the name.
         String name1 = localRoot1.getName();
         String name2 = localRoot2.getName();
-        if (name1.contains(COLON_SEPARATOR) && name2.contains(COLON_SEPARATOR)) {
-            String substring1 = name1.substring(0, name1.indexOf(COLON_SEPARATOR));
-            String substring2 = name1.substring(0, name2.indexOf(COLON_SEPARATOR));
+        return initialIntOrOtherwiseAlphabetical.compare(name1, name2);
+    }
+
+    public static @NotNull Comparator<String> getStringComparator() {
+        return (string1, string2) -> {
+        if (string1.contains(COLON_SEPARATOR) && string2.contains(COLON_SEPARATOR)) {
+            String substring1 = string1.substring(0, string1.indexOf(COLON_SEPARATOR));
+            String substring2 = string2.substring(0, string2.indexOf(COLON_SEPARATOR));
             int i1 = getParseInt(substring1);
             int i2 = getParseInt(substring2);
             if (i1 > 0 && i2 > 0) return i2 - i1;
         }
-        // Fallback for mis-formatted names.
-        return name1.compareTo(name2);
+        // Fallback for mis-formatted strings.
+        return string1.compareTo(string2);
+        };
     }
 
     private static int getParseInt(String substring1) {
