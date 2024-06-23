@@ -1,6 +1,7 @@
 package com.futuredyme.EducationScheduling.BuildManager.ModularBuild.Boxes;
 
 import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
+import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Party;
 
 import java.util.HashMap;
@@ -15,7 +16,7 @@ public class HashMapPartyBoxCache  implements PartyBoxCache{
     }
 
     @Override
-    public NoOverlapDomainBox getBox(Party owner) {
+    public NoOverlapDomainBox getBox(Organization owner) {
         return partyNoOverlapDomainBoxMap.computeIfAbsent(owner, k -> {
             NoOverlapDomainBox noOverlapDomainBox = boxSupplier.get();
             noOverlapDomainBox.setOwner(owner);

@@ -13,4 +13,6 @@ public interface TaskSourceBoxCache {
 
     boolean hasList(NoOverlapDomainBox box);
 
+    List<NoOverlapDomainBox> getBoxList();
+
 }

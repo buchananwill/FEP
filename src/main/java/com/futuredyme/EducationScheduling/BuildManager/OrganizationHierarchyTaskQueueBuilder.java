@@ -19,7 +19,7 @@ public class OrganizationHierarchyTaskQueueBuilder implements TaskQueueBuilder<W
     private final CycleFactoryRegistryReadOnly cycleFactoryRegistryReadOnly;
     private final List<NoOverlapDomainBox> cycleBoxList;
     private final Set<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchSortedSet;
-    private final Map<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>, TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchMultiLayerCycleBoxMap = new HashMap<>();
+    private final Map<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>, NoOverlapDomainBox> taskBatchMultiLayerCycleBoxMap = new HashMap<>();
     private final Map<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>, KnowledgeLevel> taskBatchYearGroupMap = new HashMap<>();
 
 

@@ -23,6 +23,11 @@ public class MapTaskSourceBoxCache implements TaskSourceBoxCache {
     }
 
     @Override
+    public List<NoOverlapDomainBox> getBoxList() {
+        return boxToTaskSourceListMap.keySet().stream().toList();
+    }
+
+    @Override
     public List<WorkSchemaNodeTaskSource> getTaskSourceList(NoOverlapDomainBox noOverlapDomainBox) {
         return boxToTaskSourceListMap.get(noOverlapDomainBox);
     }

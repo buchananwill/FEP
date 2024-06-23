@@ -8,12 +8,10 @@ import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.EducationScheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.EducationScheduling.BuildManager.CycleFactoryWorkerPoolManager;
 import com.futuredyme.EducationScheduling.BuildManager.ModularBuild.TasksWithBoxes.TaskSourceBoxCache;
-import com.futuredyme.EducationScheduling.Cycle.CycleFactoryRegistryReadOnly;
 import com.futuredyme.EducationScheduling.Cycle.CycleWorkerGrouping;
 import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
 import com.futuredyme.EducationScheduling.Cycle.WorkSchemaNodeTaskSource;
-import com.futuredyme.Entities.Party.Party;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Entities.Party.Organization.Organization;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -21,30 +19,29 @@ import java.util.*;
 public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> {
     public static final int ZERO_TOKEN_SIZE = 0;
     private final TaskSourceBoxCache taskSourceBoxCache;
-    private final List<NoOverlapDomainBox> cycleBoxList;
+    private final Comparator<Organization> boxOwnerRootComparator;
     private final Set<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchSortedSet;
-    private final Map<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>, TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchMultiLayerCycleBoxMap = new HashMap<>();
-    private final Map<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>, KnowledgeLevel> taskBatchYearGroupMap = new HashMap<>();
+    private final Map<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>, NoOverlapDomainBox> taskBatchBoxMap = new HashMap<>();
+    private CycleFactoryWorkerPoolManager cycleFactoryWorkerPoolManager;
 
 
-    public TaskForestQueueBuilder(TaskSourceBoxCache taskSourceBoxCache, List<NoOverlapDomainBox> cycleBoxList, Comparator<Party> boxOwnerRootComparator) {
+    public TaskForestQueueBuilder(TaskSourceBoxCache taskSourceBoxCache, Comparator<Organization> boxOwnerRootComparator) {
         this.taskSourceBoxCache = taskSourceBoxCache;
-        this.cycleBoxList = cycleBoxList;
+        this.boxOwnerRootComparator = boxOwnerRootComparator;
         taskBatchSortedSet = initializeTaskBatchTreeSet();
-
+        taskSourceBoxCache.getBoxList().forEach(this::retrieveSourceListAndQueueBatches);
     }
 
     private @NotNull Set<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> initializeTaskBatchTreeSet() {
         final Set<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchSortedSet;
         Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> nesting = Comparator.comparing(TaskBatch::getDegreeOfNesting);
-        Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> yearGroup = (batch1, batch2) -> {
-            KnowledgeLevel knowledgeLevel = taskBatchYearGroupMap.get(batch1);
-            KnowledgeLevel knowledgeLevel2 = taskBatchYearGroupMap.get(batch2);
-            return knowledgeLevel.getLevelOrdinal() - knowledgeLevel2.getLevelOrdinal();
-        };
+        Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> rootOfForestComparator = (batch1, batch2) -> boxOwnerRootComparator.compare(
+                taskBatchBoxMap.get(batch1).getOwner().getClosureManager().findLocalRoot(),
+                taskBatchBoxMap.get(batch2).getOwner().getClosureManager().findLocalRoot()
+        );
         Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> boxID = (batch1, batch2) -> {
-            TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> box1 = taskBatchMultiLayerCycleBoxMap.get(batch1);
-            TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> box2 = taskBatchMultiLayerCycleBoxMap.get(batch2);
+            TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> box1 = taskBatchBoxMap.get(batch1);
+            TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> box2 = taskBatchBoxMap.get(batch2);
             if (box1!=null && box2 != null)
                 return box1.getId() - box2.getId();
             else return 0;
@@ -56,7 +53,7 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
         Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> batchID = Comparator.comparing(TaskBatch::hashCode);
 
         taskBatchSortedSet = new TreeSet<>(
-                yearGroup.reversed() // Least nesting first - i.e. the root of the allocation tree. #1
+                rootOfForestComparator.reversed() // Least nesting first - i.e. the root of the allocation tree. #1
                 .thenComparing(nesting) // #2
                 .thenComparing(boxID) // #3
                 .thenComparing(taskLength.reversed())  // Largest task lengths first. #4
@@ -72,11 +69,11 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
         return new ArrayDeque<>(taskBatchSortedSet);
     }
 
-    public void addAcademicLevel(KnowledgeLevel knowledgeLevel) {
-        cycleBoxList.forEach(box -> this.retrieveCyclesAndQueueBatches(box, knowledgeLevel));
+    public void addAcademicLevel() {
+
     }
 
-    private void retrieveCyclesAndQueueBatches(NoOverlapDomainBox noOverlapDomainBox, KnowledgeLevel knowledgeLevel) {
+    private void retrieveSourceListAndQueueBatches(NoOverlapDomainBox noOverlapDomainBox) {
         List<WorkSchemaNodeTaskSource> factoriesForBox = this.taskSourceBoxCache.getTaskSourceList(noOverlapDomainBox);
 
         if (factoriesForBox==null || factoriesForBox.isEmpty()) {
@@ -105,9 +102,7 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
             }
 
             TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryTaskBatch = new TaskBatch<>(taskRequestList, degreeOfNesting, currentTokenSize);
-
-            taskBatchYearGroupMap.put(cycleFactoryTaskBatch, knowledgeLevel);
-            taskBatchMultiLayerCycleBoxMap.put(cycleFactoryTaskBatch, noOverlapDomainBox);
+            taskBatchBoxMap.put(cycleFactoryTaskBatch, noOverlapDomainBox);
             taskBatchSortedSet.add(cycleFactoryTaskBatch);
         }
 
@@ -115,7 +110,8 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
 
     @Override
     public WorkerPoolManager<WorkProjectSeriesFactory, CycleWorkerGrouping> getWorkerPoolManager() {
-        return new CycleFactoryWorkerPoolManager(taskBatchMultiLayerCycleBoxMap);
+        if (cycleFactoryWorkerPoolManager == null) cycleFactoryWorkerPoolManager= new CycleFactoryWorkerPoolManager(taskBatchBoxMap);
+        return cycleFactoryWorkerPoolManager;
     }
 
 

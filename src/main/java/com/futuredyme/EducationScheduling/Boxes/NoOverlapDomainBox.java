@@ -10,6 +10,7 @@ import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.Entities.Closures.CircularHierarchyException;
+import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Party;
 import org.jetbrains.annotations.NotNull;
 
@@ -28,7 +29,7 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
     protected List<Observer> observers = new ArrayList<>();
     protected Set<NoOverlapDomainBox> parentBoxes = new HashSet<>();
     protected Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> domainsWithAvailabilityCache;
-    protected Party owner;
+    protected Organization owner;
 
     public NoOverlapDomainBox(Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> workerDomains) {
         super();
@@ -93,11 +94,11 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
         return process;
     }
 
-    public Party getOwner() {
+    public Organization getOwner() {
         return owner;
     }
 
-    public void setOwner(Party party) {
+    public void setOwner(Organization party) {
         this.owner = party;
     }
 
