@@ -22,17 +22,18 @@ import com.futuredyme.EducationScheduling.Cycle.WorkProjectSeriesFactory;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Party.Organization.Organization;
-import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNodeAssignmentService;
+import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Objects;
 
 @Component
+@Scope("prototype")
 public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     public static final String COLON_SEPARATOR = ":";
@@ -45,7 +46,6 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private final WorkProjectSeriesCache workProjectSeriesCache;
     private final CycleService cycleService;
     private final TimetableQueryProducer timetableQueryProducer;
-    private final WorkSchemaNodeAssignmentService workSchemaNodeAssignmentService;
     private Schedule schedule;
     private PartyBoxCache partyBoxCache;
     private final OrganizationService organizationService;
@@ -54,7 +54,6 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     public ModularScheduleBuilder(CycleService cycleService, TimetableQueryProducer timetableQueryProducer, WorkSchemaNodeAssignmentService workSchemaNodeAssignmentService, OrganizationService organizationService) {
         this.cycleService = cycleService;
         this.timetableQueryProducer = timetableQueryProducer;
-        this.workSchemaNodeAssignmentService = workSchemaNodeAssignmentService;
         this.organizationService = organizationService;
         workProjectSeriesCache = new WorkProjectSeriesCache();
     }
@@ -71,6 +70,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         schedule = new Schedule(cycle);
         partyBoxCache = new HashMapPartyBoxCache(new BoxSupplier(new CycleDomainFactory(timetableQueryProducer.apply(cycle.getId()))));
         assignmentForestGrower = new AssignmentForestGrower(partyBoxCache, assignmentResolverConcrete);
+        this.taskBoxSourceCache = assignmentForestGrower.getTaskSourceBoxCache();
         List<Organization> rootOrganizations = organizationService.findRootOrganizations();
         rootOrganizations.stream()
                 .map(Organization::getWorkSchemaNodeAssignment)

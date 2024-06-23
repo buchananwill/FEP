@@ -55,8 +55,7 @@ import java.util.stream.Collectors;
 import static com.futuredyme.EducationScheduling.DataAnalysis.ResourceMetrics.extractMapFromKnowledgeLevel;
 import static com.futuredyme.EducationScheduling.DataAnalysis.ResourceMetrics.getStringIntegerMap;
 
-@Component
-@Scope("prototype")
+
 public class BuildScheduleFromDatabase implements ScheduleBuilderBean {
 
     private static final Logger logger = LoggerFactory.getLogger(BuildScheduleFromDatabase.class);
