@@ -49,10 +49,8 @@ public class CachedAllocationDataAggregatorFunction implements AllocationCostFun
     @Override
     @SchedulingLogic.SchedulingConstraint("Combines active constraints.")
     public List<AllocationCostFunction> apply(WorkProjectSeriesFactory workProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        KnowledgeDomain knowledgeDomain = workProjectSeriesFactory.getWorkProjectSeriesSchema().getKnowledgeDomain();
 
-        int teachersPerSubject = allocationData.getCoursePresets().getTeachersPerSubject(knowledgeDomain);
-
+        int teachersPerSubject = allocationData.getAbsoluteBandwidthLimit(workProjectSeriesFactory.getWorkTaskType(taskRequest));
 
         PhaseCostFunction phaseCostFunction = new PhaseCostFunction(() -> workProjectSeriesFactory.getIdealCycleSubspanManager().peekIdealPeriod(), this.allocationData.getTimetableQuery());
         DeltaOverlapCostFunction deltaOverlapCostFunction = new DeltaOverlapCostFunction(workProjectSeriesFactory.workProjectSeries, allocationData.getWorkProjectSeriesCache().getRegistrySnapshot(), teachersPerSubject,10D );

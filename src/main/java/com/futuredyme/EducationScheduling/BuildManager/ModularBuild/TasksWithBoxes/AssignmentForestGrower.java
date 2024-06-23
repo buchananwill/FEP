@@ -50,6 +50,7 @@ public class AssignmentForestGrower {
         NoOverlapDomainBox box = partyBoxCache.getBox(parent);
         if (taskSourceBoxCache.hasList(box)) return;
         List<WorkSchemaNodeTaskSource> schemaNodeTaskSources = assignmentResolverConcrete.apply(workSchemaNodeAssignment);
+        schemaNodeTaskSources.forEach(source -> source.setBoxToConstrainCycle(box));
         taskSourceBoxCache.registerTaskSourceList(box, schemaNodeTaskSources);
     }
 

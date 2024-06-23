@@ -92,7 +92,7 @@ public class CycleSubspan implements
     public int compareTo(@NotNull @org.jetbrains.annotations.NotNull CycleSubspan other) {
         if (this.equals(other)) return 0;
 
-        if (this.getZeroIndexedCycleDay().equals(other.getZeroIndexedCycleDay()))
+        if (!this.getZeroIndexedCycleDay().equals(other.getZeroIndexedCycleDay()))
             return this.getZeroIndexedCycleDay() - other.getZeroIndexedCycleDay();
         else return this.getTimeSpan().compareTo(other.getTimeSpan());
 

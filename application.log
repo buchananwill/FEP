@@ -1336,3 +1336,998 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:40:21.535+01:00  INFO 19648 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : PE continuing search with target: 5
 2024-06-23T14:40:21.824+01:00  INFO 19648 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Search stopped for PE due to failed build with target: 5
 2024-06-23T14:40:21.825+01:00  INFO 19648 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : PE as an Option continuing search with target: 5
+2024-06-23T14:53:42.945+01:00  INFO 22632 --- [main] c.futuredyme.TimetableMultiBuilderApp    : Starting TimetableMultiBuilderApp using Java 17.0.11 with PID 22632 (D:\Coding\FEP\build\classes\java\main started by thele in D:\Coding\FEP)
+2024-06-23T14:53:42.947+01:00  INFO 22632 --- [main] c.futuredyme.TimetableMultiBuilderApp    : The following 1 profile is active: "multiThreadBuild"
+2024-06-23T14:53:43.372+01:00  INFO 22632 --- [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2024-06-23T14:53:43.512+01:00  INFO 22632 --- [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 134 ms. Found 56 JPA repository interfaces.
+2024-06-23T14:53:43.839+01:00  INFO 22632 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2024-06-23T14:53:43.949+01:00  INFO 22632 --- [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@4ac8768e
+2024-06-23T14:53:43.950+01:00  INFO 22632 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2024-06-23T14:53:44.004+01:00  INFO 22632 --- [main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2024-06-23T14:53:44.046+01:00  INFO 22632 --- [main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.4.3.Final
+2024-06-23T14:53:44.047+01:00  INFO 22632 --- [main] org.hibernate.cfg.Environment            : HHH000205: Loaded properties from resource hibernate.properties: {hibernate.format_sql=true, hibernate.show_sql=true, hibernate.envers.audit_table_suffix="_revision", hibernate.highlight_sql=true}
+2024-06-23T14:53:44.070+01:00  INFO 22632 --- [main] o.h.c.internal.RegionFactoryInitiator    : HHH000025: Second-level cache region factory [org.hibernate.cache.jcache.internal.JCacheRegionFactory]
+2024-06-23T14:53:44.126+01:00  INFO 22632 --- [main] o.h.e.boot.internal.EnversServiceImpl    : Envers integration enabled? : true
+2024-06-23T14:53:44.427+01:00  INFO 22632 --- [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2024-06-23T14:53:44.467+01:00  WARN 22632 --- [main] org.hibernate.orm.deprecation            : HHH90000025: PostgreSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2024-06-23T14:53:44.664+01:00  WARN 22632 --- [main] o.h.boot.model.internal.EntityBinder     : HHH000457: Joined inheritance hierarchy [com.futuredyme.Entities.Calendar.EventReason] defined explicit @DiscriminatorColumn.  Legacy Hibernate behavior was to ignore the @DiscriminatorColumn.  However, as part of issue HHH-6911 we now apply the explicit @DiscriminatorColumn.  If you would prefer the legacy behavior, enable the `hibernate.discriminator.ignore_explicit_for_joined` setting (hibernate.discriminator.ignore_explicit_for_joined=true)
+2024-06-23T14:53:44.853+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeProviderRoleTypeRequirement
+2024-06-23T14:53:44.854+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Organization.OrganizationRelationship
+2024-06-23T14:53:44.854+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Calendar
+2024-06-23T14:53:44.855+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspanGroup
+2024-06-23T14:53:44.856+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Graph.PartyNodeRelationship
+2024-06-23T14:53:44.856+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Role
+2024-06-23T14:53:44.856+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRole
+2024-06-23T14:53:44.856+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchemaItem
+2024-06-23T14:53:44.856+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaList
+2024-06-23T14:53:44.856+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
+2024-06-23T14:53:44.857+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
+2024-06-23T14:53:44.857+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
+2024-06-23T14:53:44.857+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T14:53:44.857+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
+2024-06-23T14:53:44.857+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
+2024-06-23T14:53:44.858+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
+2024-06-23T14:53:44.858+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema
+2024-06-23T14:53:44.858+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability
+2024-06-23T14:53:44.858+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.WorkProject
+2024-06-23T14:53:44.858+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspanJoin
+2024-06-23T14:53:44.858+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRoleTypeClosure
+2024-06-23T14:53:44.859+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment
+2024-06-23T14:53:44.859+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOption
+2024-06-23T14:53:44.859+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries
+2024-06-23T14:53:44.860+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRole
+2024-06-23T14:53:44.861+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.TimeSpan
+2024-06-23T14:53:44.861+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation
+2024-06-23T14:53:44.861+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
+2024-06-23T14:53:44.861+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
+2024-06-23T14:53:44.861+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
+2024-06-23T14:53:44.861+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T14:53:44.861+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
+2024-06-23T14:53:44.861+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
+2024-06-23T14:53:44.862+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeClosure
+2024-06-23T14:53:44.862+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric
+2024-06-23T14:53:44.862+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem
+2024-06-23T14:53:44.862+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.TimeDivision
+2024-06-23T14:53:44.862+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption
+2024-06-23T14:53:44.862+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRole
+2024-06-23T14:53:44.862+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaListItem
+2024-06-23T14:53:44.862+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Graph.PartyNode
+2024-06-23T14:53:44.862+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.Cycle
+2024-06-23T14:53:44.862+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType
+2024-06-23T14:53:44.863+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventAttendance
+2024-06-23T14:53:44.863+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeClosure
+2024-06-23T14:53:44.863+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink
+2024-06-23T14:53:44.863+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonName
+2024-06-23T14:53:44.863+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAssetRoleTypeRequirement
+2024-06-23T14:53:44.863+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Party
+2024-06-23T14:53:44.863+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.PartyProxy
+2024-06-23T14:53:44.863+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
+2024-06-23T14:53:44.864+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
+2024-06-23T14:53:44.864+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T14:53:44.864+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
+2024-06-23T14:53:44.864+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
+2024-06-23T14:53:44.864+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
+2024-06-23T14:53:44.864+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType
+2024-06-23T14:53:44.864+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries
+2024-06-23T14:53:44.864+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchema
+2024-06-23T14:53:44.864+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.Person
+2024-06-23T14:53:44.864+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability
+2024-06-23T14:53:44.865+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleType
+2024-06-23T14:53:44.865+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.PartyRoleRelationship
+2024-06-23T14:53:44.865+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Organization.Organization
+2024-06-23T14:53:44.865+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
+2024-06-23T14:53:44.865+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
+2024-06-23T14:53:44.865+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
+2024-06-23T14:53:44.865+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T14:53:46.114+01:00 ERROR 22632 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
+2024-06-23T14:53:46.128+01:00  INFO 22632 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2024-06-23T14:53:46.348+01:00  WARN 22632 --- [main] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Warning Code: 0, SQLState: 00000
+2024-06-23T14:53:46.348+01:00  WARN 22632 --- [main] o.h.engine.jdbc.spi.SqlExceptionHelper   : constraint "uk_34u2brt6homsb3p2eq50yy27b" of relation "asset" does not exist, skipping
+2024-06-23T14:53:46.358+01:00  WARN 22632 --- [main] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Warning Code: 0, SQLState: 00000
+2024-06-23T14:53:46.358+01:00  WARN 22632 --- [main] o.h.engine.jdbc.spi.SqlExceptionHelper   : constraint "uk44v8iavhqtak53klgwng3oq53" of relation "asset_type" does not exist, skipping
+2024-06-23T14:53:46.363+01:00  WARN 22632 --- [main] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Warning Code: 0, SQLState: 00000
+2024-06-23T14:53:46.364+01:00  WARN 22632 --- [main] o.h.engine.jdbc.spi.SqlExceptionHelper   : constraint "ukki4hn81lye8cksyhdcco5eo6s" of relation "carousel_option" does not exist, skipping
+2024-06-23T14:53:46.376+01:00  WARN 22632 --- [main] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Warning Code: 0, SQLState: 00000
+2024-06-23T14:53:46.376+01:00  WARN 22632 --- [main] o.h.engine.jdbc.spi.SqlExceptionHelper   : constraint "ukfrdkhw4yw341akfjh82hfbt8u" of relation "knowledge_level" does not exist, skipping
+2024-06-23T14:53:46.381+01:00  WARN 22632 --- [main] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Warning Code: 0, SQLState: 00000
+2024-06-23T14:53:46.382+01:00  WARN 22632 --- [main] o.h.engine.jdbc.spi.SqlExceptionHelper   : constraint "uc_organization_type_name" of relation "organization_type" does not exist, skipping
+2024-06-23T14:53:46.387+01:00  WARN 22632 --- [main] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Warning Code: 0, SQLState: 00000
+2024-06-23T14:53:46.387+01:00  WARN 22632 --- [main] o.h.engine.jdbc.spi.SqlExceptionHelper   : constraint "uknq82xteab42g654k6fgcitlmf" of relation "party_relationship" does not exist, skipping
+2024-06-23T14:53:46.393+01:00  WARN 22632 --- [main] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Warning Code: 0, SQLState: 00000
+2024-06-23T14:53:46.393+01:00  WARN 22632 --- [main] o.h.engine.jdbc.spi.SqlExceptionHelper   : constraint "ukjorl8bf8xpcvdo485sfjcudxg" of relation "party_role_relationship" does not exist, skipping
+2024-06-23T14:53:46.399+01:00  WARN 22632 --- [main] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Warning Code: 0, SQLState: 00000
+2024-06-23T14:53:46.399+01:00  WARN 22632 --- [main] o.h.engine.jdbc.spi.SqlExceptionHelper   : constraint "uk_2vl6uudfmnitop48c5cintoto" of relation "product_type" does not exist, skipping
+2024-06-23T14:53:46.411+01:00  WARN 22632 --- [main] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Warning Code: 0, SQLState: 00000
+2024-06-23T14:53:46.411+01:00  WARN 22632 --- [main] o.h.engine.jdbc.spi.SqlExceptionHelper   : constraint "uk_9v5gqvqlnrfp92iwb31l7btfn" of relation "work_project_series_schema" does not exist, skipping
+2024-06-23T14:53:46.415+01:00  WARN 22632 --- [main] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Warning Code: 0, SQLState: 00000
+2024-06-23T14:53:46.415+01:00  WARN 22632 --- [main] o.h.engine.jdbc.spi.SqlExceptionHelper   : constraint "uk2vneqkos5bg8ljs0p41fb6ium" of relation "work_task_series" does not exist, skipping
+2024-06-23T14:53:46.420+01:00  WARN 22632 --- [main] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Warning Code: 0, SQLState: 00000
+2024-06-23T14:53:46.420+01:00  WARN 22632 --- [main] o.h.engine.jdbc.spi.SqlExceptionHelper   : constraint "ukruayk8ag23wij47krjgqkoyp6" of relation "work_task_type_closure" does not exist, skipping
+2024-06-23T14:53:47.691+01:00  INFO 22632 --- [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2024-06-23T14:53:47.741+01:00  INFO 22632 --- [main] o.h.c.internal.RegionFactoryInitiator    : HHH000025: Second-level cache region factory [org.hibernate.cache.jcache.internal.JCacheRegionFactory]
+2024-06-23T14:53:47.745+01:00  INFO 22632 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2024-06-23T14:53:47.779+01:00  INFO 22632 --- [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection org.postgresql.jdbc.PgConnection@15f2b65
+2024-06-23T14:53:47.779+01:00  INFO 22632 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2024-06-23T14:53:47.797+01:00  INFO 22632 --- [main] o.h.e.boot.internal.EnversServiceImpl    : Envers integration enabled? : true
+2024-06-23T14:53:47.813+01:00  WARN 22632 --- [main] o.h.boot.model.internal.EntityBinder     : HHH000457: Joined inheritance hierarchy [com.futuredyme.Entities.Calendar.EventReason] defined explicit @DiscriminatorColumn.  Legacy Hibernate behavior was to ignore the @DiscriminatorColumn.  However, as part of issue HHH-6911 we now apply the explicit @DiscriminatorColumn.  If you would prefer the legacy behavior, enable the `hibernate.discriminator.ignore_explicit_for_joined` setting (hibernate.discriminator.ignore_explicit_for_joined=true)
+2024-06-23T14:53:47.947+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeProviderRoleTypeRequirement
+2024-06-23T14:53:47.948+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Organization.OrganizationRelationship
+2024-06-23T14:53:47.948+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Calendar
+2024-06-23T14:53:47.948+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspanGroup
+2024-06-23T14:53:47.948+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Graph.PartyNodeRelationship
+2024-06-23T14:53:47.948+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Role
+2024-06-23T14:53:47.948+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRole
+2024-06-23T14:53:47.948+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchemaItem
+2024-06-23T14:53:47.948+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaList
+2024-06-23T14:53:47.948+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
+2024-06-23T14:53:47.948+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
+2024-06-23T14:53:47.948+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
+2024-06-23T14:53:47.948+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T14:53:47.949+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
+2024-06-23T14:53:47.949+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
+2024-06-23T14:53:47.949+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
+2024-06-23T14:53:47.949+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema
+2024-06-23T14:53:47.949+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability
+2024-06-23T14:53:47.949+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.WorkProject
+2024-06-23T14:53:47.950+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspanJoin
+2024-06-23T14:53:47.950+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRoleTypeClosure
+2024-06-23T14:53:47.950+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment
+2024-06-23T14:53:47.950+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOption
+2024-06-23T14:53:47.950+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRole
+2024-06-23T14:53:47.950+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries
+2024-06-23T14:53:47.950+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.TimeSpan
+2024-06-23T14:53:47.950+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation
+2024-06-23T14:53:47.950+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
+2024-06-23T14:53:47.950+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
+2024-06-23T14:53:47.950+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
+2024-06-23T14:53:47.950+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T14:53:47.950+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
+2024-06-23T14:53:47.951+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric
+2024-06-23T14:53:47.951+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
+2024-06-23T14:53:47.951+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeClosure
+2024-06-23T14:53:47.951+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem
+2024-06-23T14:53:47.951+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.TimeDivision
+2024-06-23T14:53:47.951+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption
+2024-06-23T14:53:47.951+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRole
+2024-06-23T14:53:47.951+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaListItem
+2024-06-23T14:53:47.951+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Graph.PartyNode
+2024-06-23T14:53:47.951+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.Cycle
+2024-06-23T14:53:47.951+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType
+2024-06-23T14:53:47.951+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventAttendance
+2024-06-23T14:53:47.951+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeClosure
+2024-06-23T14:53:47.951+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink
+2024-06-23T14:53:47.951+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonName
+2024-06-23T14:53:47.951+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAssetRoleTypeRequirement
+2024-06-23T14:53:47.951+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Party
+2024-06-23T14:53:47.952+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.PartyProxy
+2024-06-23T14:53:47.952+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
+2024-06-23T14:53:47.952+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
+2024-06-23T14:53:47.952+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
+2024-06-23T14:53:47.952+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T14:53:47.952+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
+2024-06-23T14:53:47.952+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
+2024-06-23T14:53:47.952+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType
+2024-06-23T14:53:47.952+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries
+2024-06-23T14:53:47.952+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchema
+2024-06-23T14:53:47.952+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.Person
+2024-06-23T14:53:47.953+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability
+2024-06-23T14:53:47.953+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleType
+2024-06-23T14:53:47.953+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Organization.Organization
+2024-06-23T14:53:47.953+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.PartyRoleRelationship
+2024-06-23T14:53:47.953+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
+2024-06-23T14:53:47.953+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
+2024-06-23T14:53:47.953+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
+2024-06-23T14:53:47.953+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T14:53:48.460+01:00 ERROR 22632 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
+2024-06-23T14:53:48.467+01:00  INFO 22632 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2024-06-23T14:53:50.010+01:00  INFO 22632 --- [main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2024-06-23T14:53:51.578+01:00  INFO 22632 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Art continuing search with target: 3
+2024-06-23T14:53:51.782+01:00  INFO 22632 --- [main] c.futuredyme.TimetableMultiBuilderApp    : Started TimetableMultiBuilderApp in 9.12 seconds (process running for 9.631)
+2024-06-23T14:53:52.195+01:00  INFO 22632 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Biology continuing search with target: 5
+2024-06-23T14:53:52.588+01:00  INFO 22632 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Chemistry continuing search with target: 5
+2024-06-23T14:53:52.881+01:00  INFO 22632 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Classical Civ continuing search with target: 2
+2024-06-23T14:53:53.170+01:00  INFO 22632 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Computing continuing search with target: 3
+2024-06-23T14:53:53.464+01:00  INFO 22632 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Design and T continuing search with target: 4
+2024-06-23T14:53:53.742+01:00  INFO 22632 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Drama continuing search with target: 5
+2024-06-23T14:53:54.027+01:00  INFO 22632 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Economics continuing search with target: 3
+2024-06-23T14:53:54.305+01:00  INFO 22632 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : English continuing search with target: 7
+2024-06-23T14:53:54.591+01:00  INFO 22632 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : French continuing search with target: 4
+2024-06-23T14:53:54.869+01:00  INFO 22632 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Form Period continuing search with target: 60
+2024-06-23T14:53:55.150+01:00  INFO 22632 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Games continuing search with target: 10
+2024-06-23T14:53:55.432+01:00  INFO 22632 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Geography continuing search with target: 5
+2024-06-23T14:53:55.725+01:00  INFO 22632 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : German continuing search with target: 4
+2024-06-23T14:53:56.025+01:00  INFO 22632 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : GP continuing search with target: 3
+2024-06-23T14:53:56.303+01:00  INFO 22632 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : History continuing search with target: 5
+2024-06-23T14:53:56.589+01:00  INFO 22632 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Latin continuing search with target: 3
+2024-06-23T14:53:56.868+01:00  INFO 22632 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Learning Development continuing search with target: 20
+2024-06-23T14:53:57.148+01:00  INFO 22632 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Maths continuing search with target: 7
+2024-06-23T14:53:57.427+01:00  INFO 22632 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Music continuing search with target: 4
+2024-06-23T14:53:57.702+01:00  INFO 22632 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : PE continuing search with target: 5
+2024-06-23T14:53:57.984+01:00  INFO 22632 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : PE as an Option continuing search with target: 5
+2024-06-23T14:53:58.261+01:00  INFO 22632 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Philosophy continuing search with target: 3
+2024-06-23T14:53:58.542+01:00  INFO 22632 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Physics continuing search with target: 6
+2024-06-23T14:53:58.820+01:00  INFO 22632 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Private Study continuing search with target: 60
+2024-06-23T14:53:59.108+01:00  INFO 22632 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : RS continuing search with target: 5
+2024-06-23T14:54:26.090+01:00  INFO 22632 --- [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown initiated...
+2024-06-23T14:54:26.092+01:00  INFO 22632 --- [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown completed.
+2024-06-23T14:54:26.093+01:00  WARN 22632 --- [SpringApplicationShutdownHook] org.hibernate.orm.cache                  : HHH90001002: Attempt to restop an already stopped JCacheRegionFactory.
+2024-06-23T14:54:26.093+01:00  INFO 22632 --- [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2024-06-23T14:54:26.094+01:00  WARN 22632 --- [SpringApplicationShutdownHook] org.hibernate.orm.cache                  : HHH90001002: Attempt to restop an already stopped JCacheRegionFactory.
+2024-06-23T14:54:26.094+01:00  INFO 22632 --- [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2024-06-23T14:54:26.095+01:00  INFO 22632 --- [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2024-06-23T14:56:06.727+01:00  INFO 5132 --- [main] c.futuredyme.TimetableMultiBuilderApp    : Starting TimetableMultiBuilderApp using Java 17.0.11 with PID 5132 (D:\Coding\FEP\build\classes\java\main started by thele in D:\Coding\FEP)
+2024-06-23T14:56:06.728+01:00  INFO 5132 --- [main] c.futuredyme.TimetableMultiBuilderApp    : The following 1 profile is active: "multiThreadBuild"
+2024-06-23T14:56:07.178+01:00  INFO 5132 --- [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2024-06-23T14:56:07.331+01:00  INFO 5132 --- [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 146 ms. Found 56 JPA repository interfaces.
+2024-06-23T14:56:07.689+01:00  INFO 5132 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2024-06-23T14:56:07.927+01:00  INFO 5132 --- [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@61ff6a49
+2024-06-23T14:56:07.928+01:00  INFO 5132 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2024-06-23T14:56:07.982+01:00  INFO 5132 --- [main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2024-06-23T14:56:08.028+01:00  INFO 5132 --- [main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.4.3.Final
+2024-06-23T14:56:08.030+01:00  INFO 5132 --- [main] org.hibernate.cfg.Environment            : HHH000205: Loaded properties from resource hibernate.properties: {hibernate.format_sql=true, hibernate.show_sql=true, hibernate.envers.audit_table_suffix="_revision", hibernate.highlight_sql=true}
+2024-06-23T14:56:08.063+01:00  INFO 5132 --- [main] o.h.c.internal.RegionFactoryInitiator    : HHH000025: Second-level cache region factory [org.hibernate.cache.jcache.internal.JCacheRegionFactory]
+2024-06-23T14:56:08.131+01:00  INFO 5132 --- [main] o.h.e.boot.internal.EnversServiceImpl    : Envers integration enabled? : true
+2024-06-23T14:56:08.441+01:00  INFO 5132 --- [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2024-06-23T14:56:08.484+01:00  WARN 5132 --- [main] org.hibernate.orm.deprecation            : HHH90000025: PostgreSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2024-06-23T14:56:08.719+01:00  WARN 5132 --- [main] o.h.boot.model.internal.EntityBinder     : HHH000457: Joined inheritance hierarchy [com.futuredyme.Entities.Calendar.EventReason] defined explicit @DiscriminatorColumn.  Legacy Hibernate behavior was to ignore the @DiscriminatorColumn.  However, as part of issue HHH-6911 we now apply the explicit @DiscriminatorColumn.  If you would prefer the legacy behavior, enable the `hibernate.discriminator.ignore_explicit_for_joined` setting (hibernate.discriminator.ignore_explicit_for_joined=true)
+2024-06-23T14:56:08.996+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeProviderRoleTypeRequirement
+2024-06-23T14:56:08.997+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Organization.OrganizationRelationship
+2024-06-23T14:56:08.998+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Calendar
+2024-06-23T14:56:08.999+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspanGroup
+2024-06-23T14:56:08.999+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Graph.PartyNodeRelationship
+2024-06-23T14:56:08.999+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Role
+2024-06-23T14:56:08.999+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRole
+2024-06-23T14:56:08.999+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchemaItem
+2024-06-23T14:56:09.000+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaList
+2024-06-23T14:56:09.000+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
+2024-06-23T14:56:09.000+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
+2024-06-23T14:56:09.000+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
+2024-06-23T14:56:09.000+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T14:56:09.000+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
+2024-06-23T14:56:09.000+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
+2024-06-23T14:56:09.001+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
+2024-06-23T14:56:09.001+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema
+2024-06-23T14:56:09.001+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability
+2024-06-23T14:56:09.001+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.WorkProject
+2024-06-23T14:56:09.001+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspanJoin
+2024-06-23T14:56:09.001+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRoleTypeClosure
+2024-06-23T14:56:09.002+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment
+2024-06-23T14:56:09.002+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOption
+2024-06-23T14:56:09.002+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries
+2024-06-23T14:56:09.003+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRole
+2024-06-23T14:56:09.003+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.TimeSpan
+2024-06-23T14:56:09.003+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation
+2024-06-23T14:56:09.004+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
+2024-06-23T14:56:09.004+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
+2024-06-23T14:56:09.004+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
+2024-06-23T14:56:09.004+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T14:56:09.004+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
+2024-06-23T14:56:09.004+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
+2024-06-23T14:56:09.004+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeClosure
+2024-06-23T14:56:09.004+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric
+2024-06-23T14:56:09.004+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem
+2024-06-23T14:56:09.005+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.TimeDivision
+2024-06-23T14:56:09.005+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption
+2024-06-23T14:56:09.005+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRole
+2024-06-23T14:56:09.005+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaListItem
+2024-06-23T14:56:09.005+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Graph.PartyNode
+2024-06-23T14:56:09.005+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.Cycle
+2024-06-23T14:56:09.005+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType
+2024-06-23T14:56:09.005+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventAttendance
+2024-06-23T14:56:09.005+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeClosure
+2024-06-23T14:56:09.005+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink
+2024-06-23T14:56:09.006+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonName
+2024-06-23T14:56:09.006+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAssetRoleTypeRequirement
+2024-06-23T14:56:09.006+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Party
+2024-06-23T14:56:09.006+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.PartyProxy
+2024-06-23T14:56:09.006+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
+2024-06-23T14:56:09.007+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
+2024-06-23T14:56:09.007+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T14:56:09.007+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
+2024-06-23T14:56:09.007+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
+2024-06-23T14:56:09.007+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
+2024-06-23T14:56:09.007+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType
+2024-06-23T14:56:09.007+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries
+2024-06-23T14:56:09.007+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchema
+2024-06-23T14:56:09.007+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.Person
+2024-06-23T14:56:09.008+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability
+2024-06-23T14:56:09.008+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleType
+2024-06-23T14:56:09.008+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.PartyRoleRelationship
+2024-06-23T14:56:09.008+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Organization.Organization
+2024-06-23T14:56:09.008+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
+2024-06-23T14:56:09.008+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
+2024-06-23T14:56:09.008+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
+2024-06-23T14:56:09.009+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T14:56:10.352+01:00 ERROR 5132 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
+2024-06-23T14:56:10.369+01:00  INFO 5132 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2024-06-23T14:56:11.929+01:00  INFO 5132 --- [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2024-06-23T14:56:11.972+01:00  INFO 5132 --- [main] o.h.c.internal.RegionFactoryInitiator    : HHH000025: Second-level cache region factory [org.hibernate.cache.jcache.internal.JCacheRegionFactory]
+2024-06-23T14:56:11.975+01:00  INFO 5132 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2024-06-23T14:56:12.009+01:00  INFO 5132 --- [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection org.postgresql.jdbc.PgConnection@67af3485
+2024-06-23T14:56:12.010+01:00  INFO 5132 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2024-06-23T14:56:12.029+01:00  INFO 5132 --- [main] o.h.e.boot.internal.EnversServiceImpl    : Envers integration enabled? : true
+2024-06-23T14:56:12.056+01:00  WARN 5132 --- [main] o.h.boot.model.internal.EntityBinder     : HHH000457: Joined inheritance hierarchy [com.futuredyme.Entities.Calendar.EventReason] defined explicit @DiscriminatorColumn.  Legacy Hibernate behavior was to ignore the @DiscriminatorColumn.  However, as part of issue HHH-6911 we now apply the explicit @DiscriminatorColumn.  If you would prefer the legacy behavior, enable the `hibernate.discriminator.ignore_explicit_for_joined` setting (hibernate.discriminator.ignore_explicit_for_joined=true)
+2024-06-23T14:56:12.297+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeProviderRoleTypeRequirement
+2024-06-23T14:56:12.297+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Organization.OrganizationRelationship
+2024-06-23T14:56:12.298+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Calendar
+2024-06-23T14:56:12.298+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspanGroup
+2024-06-23T14:56:12.298+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Graph.PartyNodeRelationship
+2024-06-23T14:56:12.298+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Role
+2024-06-23T14:56:12.298+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRole
+2024-06-23T14:56:12.298+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchemaItem
+2024-06-23T14:56:12.298+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaList
+2024-06-23T14:56:12.298+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
+2024-06-23T14:56:12.298+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
+2024-06-23T14:56:12.298+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
+2024-06-23T14:56:12.298+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T14:56:12.298+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
+2024-06-23T14:56:12.298+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
+2024-06-23T14:56:12.298+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
+2024-06-23T14:56:12.298+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema
+2024-06-23T14:56:12.299+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability
+2024-06-23T14:56:12.299+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.WorkProject
+2024-06-23T14:56:12.299+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspanJoin
+2024-06-23T14:56:12.299+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRoleTypeClosure
+2024-06-23T14:56:12.299+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment
+2024-06-23T14:56:12.299+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOption
+2024-06-23T14:56:12.299+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRole
+2024-06-23T14:56:12.299+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries
+2024-06-23T14:56:12.299+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.TimeSpan
+2024-06-23T14:56:12.299+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation
+2024-06-23T14:56:12.299+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
+2024-06-23T14:56:12.299+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
+2024-06-23T14:56:12.299+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
+2024-06-23T14:56:12.300+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T14:56:12.300+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
+2024-06-23T14:56:12.300+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric
+2024-06-23T14:56:12.300+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
+2024-06-23T14:56:12.300+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeClosure
+2024-06-23T14:56:12.300+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem
+2024-06-23T14:56:12.301+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.TimeDivision
+2024-06-23T14:56:12.301+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption
+2024-06-23T14:56:12.301+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRole
+2024-06-23T14:56:12.301+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaListItem
+2024-06-23T14:56:12.301+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Graph.PartyNode
+2024-06-23T14:56:12.301+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.Cycle
+2024-06-23T14:56:12.301+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType
+2024-06-23T14:56:12.301+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventAttendance
+2024-06-23T14:56:12.301+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeClosure
+2024-06-23T14:56:12.301+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink
+2024-06-23T14:56:12.302+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonName
+2024-06-23T14:56:12.302+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAssetRoleTypeRequirement
+2024-06-23T14:56:12.302+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Party
+2024-06-23T14:56:12.302+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.PartyProxy
+2024-06-23T14:56:12.302+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
+2024-06-23T14:56:12.302+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
+2024-06-23T14:56:12.302+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
+2024-06-23T14:56:12.302+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T14:56:12.302+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
+2024-06-23T14:56:12.302+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
+2024-06-23T14:56:12.302+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType
+2024-06-23T14:56:12.302+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries
+2024-06-23T14:56:12.302+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchema
+2024-06-23T14:56:12.302+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.Person
+2024-06-23T14:56:12.302+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability
+2024-06-23T14:56:12.303+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleType
+2024-06-23T14:56:12.303+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Organization.Organization
+2024-06-23T14:56:12.303+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.PartyRoleRelationship
+2024-06-23T14:56:12.303+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
+2024-06-23T14:56:12.303+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
+2024-06-23T14:56:12.303+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
+2024-06-23T14:56:12.303+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T14:56:12.820+01:00 ERROR 5132 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
+2024-06-23T14:56:12.831+01:00  INFO 5132 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2024-06-23T14:56:14.430+01:00  INFO 5132 --- [main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2024-06-23T14:56:16.122+01:00  INFO 5132 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Art continuing search with target: 3
+2024-06-23T14:56:16.360+01:00  INFO 5132 --- [main] c.futuredyme.TimetableMultiBuilderApp    : Started TimetableMultiBuilderApp in 9.956 seconds (process running for 10.656)
+2024-06-23T14:58:02.500+01:00  WARN 5132 --- [HikariPool-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=1m54s466ms923µs800ns).
+2024-06-23T14:58:02.500+01:00  WARN 5132 --- [HikariPool-2 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Thread starvation or clock leap detected (housekeeper delta=1m50s388ms54µs999ns).
+2024-06-23T14:59:22.666+01:00  WARN 5132 --- [HikariPool-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=1m20s166ms283µs900ns).
+2024-06-23T14:59:22.666+01:00  WARN 5132 --- [HikariPool-2 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Thread starvation or clock leap detected (housekeeper delta=1m20s166ms274µs1ns).
+2024-06-23T14:59:22.673+01:00  INFO 5132 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Biology continuing search with target: 5
+2024-06-23T14:59:32.814+01:00  INFO 5132 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Chemistry continuing search with target: 5
+2024-06-23T14:59:33.113+01:00  INFO 5132 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Classical Civ continuing search with target: 2
+2024-06-23T14:59:33.413+01:00  INFO 5132 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Computing continuing search with target: 3
+2024-06-23T14:59:33.704+01:00  INFO 5132 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Design and T continuing search with target: 4
+2024-06-23T14:59:33.984+01:00  INFO 5132 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Drama continuing search with target: 5
+2024-06-23T14:59:34.268+01:00  INFO 5132 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Economics continuing search with target: 3
+2024-06-23T14:59:34.549+01:00  INFO 5132 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : English continuing search with target: 7
+2024-06-23T14:59:34.835+01:00  INFO 5132 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : French continuing search with target: 4
+2024-06-23T14:59:35.113+01:00  INFO 5132 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Form Period continuing search with target: 60
+2024-06-23T14:59:35.392+01:00  INFO 5132 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Games continuing search with target: 10
+2024-06-23T14:59:35.674+01:00  INFO 5132 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Geography continuing search with target: 5
+2024-06-23T14:59:35.968+01:00  INFO 5132 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : German continuing search with target: 4
+2024-06-23T14:59:36.272+01:00  INFO 5132 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : GP continuing search with target: 3
+2024-06-23T14:59:36.594+01:00  INFO 5132 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : History continuing search with target: 5
+2024-06-23T14:59:36.888+01:00  INFO 5132 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Latin continuing search with target: 3
+2024-06-23T14:59:37.168+01:00  INFO 5132 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Learning Development continuing search with target: 20
+2024-06-23T14:59:37.452+01:00  INFO 5132 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Maths continuing search with target: 7
+2024-06-23T14:59:37.738+01:00  INFO 5132 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Music continuing search with target: 4
+2024-06-23T14:59:38.017+01:00  INFO 5132 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : PE continuing search with target: 5
+2024-06-23T14:59:38.300+01:00  INFO 5132 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : PE as an Option continuing search with target: 5
+2024-06-23T14:59:38.580+01:00  INFO 5132 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Philosophy continuing search with target: 3
+2024-06-23T14:59:38.872+01:00  INFO 5132 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Physics continuing search with target: 6
+2024-06-23T14:59:39.168+01:00  INFO 5132 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Private Study continuing search with target: 60
+2024-06-23T14:59:39.480+01:00  INFO 5132 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : RS continuing search with target: 5
+2024-06-23T15:01:48.950+01:00  INFO 5132 --- [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown initiated...
+2024-06-23T15:01:48.952+01:00  INFO 5132 --- [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown completed.
+2024-06-23T15:01:48.954+01:00  WARN 5132 --- [SpringApplicationShutdownHook] org.hibernate.orm.cache                  : HHH90001002: Attempt to restop an already stopped JCacheRegionFactory.
+2024-06-23T15:01:48.954+01:00  INFO 5132 --- [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2024-06-23T15:01:48.954+01:00  WARN 5132 --- [SpringApplicationShutdownHook] org.hibernate.orm.cache                  : HHH90001002: Attempt to restop an already stopped JCacheRegionFactory.
+2024-06-23T15:01:48.955+01:00  INFO 5132 --- [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2024-06-23T15:01:48.956+01:00  INFO 5132 --- [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2024-06-23T15:02:01.859+01:00  INFO 15204 --- [main] c.futuredyme.TimetableMultiBuilderApp    : Starting TimetableMultiBuilderApp using Java 17.0.11 with PID 15204 (D:\Coding\FEP\build\classes\java\main started by thele in D:\Coding\FEP)
+2024-06-23T15:02:01.861+01:00  INFO 15204 --- [main] c.futuredyme.TimetableMultiBuilderApp    : The following 1 profile is active: "multiThreadBuild"
+2024-06-23T15:02:02.410+01:00  INFO 15204 --- [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2024-06-23T15:02:02.561+01:00  INFO 15204 --- [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 145 ms. Found 56 JPA repository interfaces.
+2024-06-23T15:02:02.922+01:00  INFO 15204 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2024-06-23T15:02:03.044+01:00  INFO 15204 --- [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@28157173
+2024-06-23T15:02:03.046+01:00  INFO 15204 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2024-06-23T15:02:03.102+01:00  INFO 15204 --- [main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2024-06-23T15:02:03.157+01:00  INFO 15204 --- [main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.4.3.Final
+2024-06-23T15:02:03.159+01:00  INFO 15204 --- [main] org.hibernate.cfg.Environment            : HHH000205: Loaded properties from resource hibernate.properties: {hibernate.format_sql=true, hibernate.show_sql=true, hibernate.envers.audit_table_suffix="_revision", hibernate.highlight_sql=true}
+2024-06-23T15:02:03.185+01:00  INFO 15204 --- [main] o.h.c.internal.RegionFactoryInitiator    : HHH000025: Second-level cache region factory [org.hibernate.cache.jcache.internal.JCacheRegionFactory]
+2024-06-23T15:02:03.254+01:00  INFO 15204 --- [main] o.h.e.boot.internal.EnversServiceImpl    : Envers integration enabled? : true
+2024-06-23T15:02:03.566+01:00  INFO 15204 --- [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2024-06-23T15:02:03.610+01:00  WARN 15204 --- [main] org.hibernate.orm.deprecation            : HHH90000025: PostgreSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2024-06-23T15:02:03.849+01:00  WARN 15204 --- [main] o.h.boot.model.internal.EntityBinder     : HHH000457: Joined inheritance hierarchy [com.futuredyme.Entities.Calendar.EventReason] defined explicit @DiscriminatorColumn.  Legacy Hibernate behavior was to ignore the @DiscriminatorColumn.  However, as part of issue HHH-6911 we now apply the explicit @DiscriminatorColumn.  If you would prefer the legacy behavior, enable the `hibernate.discriminator.ignore_explicit_for_joined` setting (hibernate.discriminator.ignore_explicit_for_joined=true)
+2024-06-23T15:02:04.125+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeProviderRoleTypeRequirement
+2024-06-23T15:02:04.127+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Organization.OrganizationRelationship
+2024-06-23T15:02:04.127+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Calendar
+2024-06-23T15:02:04.128+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspanGroup
+2024-06-23T15:02:04.128+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Graph.PartyNodeRelationship
+2024-06-23T15:02:04.129+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Role
+2024-06-23T15:02:04.129+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRole
+2024-06-23T15:02:04.129+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchemaItem
+2024-06-23T15:02:04.129+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaList
+2024-06-23T15:02:04.129+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
+2024-06-23T15:02:04.129+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
+2024-06-23T15:02:04.130+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
+2024-06-23T15:02:04.130+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T15:02:04.130+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
+2024-06-23T15:02:04.130+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
+2024-06-23T15:02:04.131+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
+2024-06-23T15:02:04.131+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema
+2024-06-23T15:02:04.131+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability
+2024-06-23T15:02:04.131+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.WorkProject
+2024-06-23T15:02:04.131+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspanJoin
+2024-06-23T15:02:04.131+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRoleTypeClosure
+2024-06-23T15:02:04.132+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment
+2024-06-23T15:02:04.132+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOption
+2024-06-23T15:02:04.133+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries
+2024-06-23T15:02:04.134+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRole
+2024-06-23T15:02:04.134+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.TimeSpan
+2024-06-23T15:02:04.134+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation
+2024-06-23T15:02:04.134+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
+2024-06-23T15:02:04.134+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
+2024-06-23T15:02:04.134+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
+2024-06-23T15:02:04.134+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T15:02:04.134+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
+2024-06-23T15:02:04.134+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
+2024-06-23T15:02:04.135+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeClosure
+2024-06-23T15:02:04.135+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric
+2024-06-23T15:02:04.135+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem
+2024-06-23T15:02:04.135+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.TimeDivision
+2024-06-23T15:02:04.135+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption
+2024-06-23T15:02:04.135+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRole
+2024-06-23T15:02:04.135+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaListItem
+2024-06-23T15:02:04.135+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Graph.PartyNode
+2024-06-23T15:02:04.135+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.Cycle
+2024-06-23T15:02:04.135+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType
+2024-06-23T15:02:04.136+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventAttendance
+2024-06-23T15:02:04.136+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeClosure
+2024-06-23T15:02:04.136+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink
+2024-06-23T15:02:04.136+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonName
+2024-06-23T15:02:04.136+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAssetRoleTypeRequirement
+2024-06-23T15:02:04.136+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Party
+2024-06-23T15:02:04.136+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.PartyProxy
+2024-06-23T15:02:04.137+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
+2024-06-23T15:02:04.137+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
+2024-06-23T15:02:04.137+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T15:02:04.137+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
+2024-06-23T15:02:04.137+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
+2024-06-23T15:02:04.137+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
+2024-06-23T15:02:04.137+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType
+2024-06-23T15:02:04.137+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries
+2024-06-23T15:02:04.137+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchema
+2024-06-23T15:02:04.138+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.Person
+2024-06-23T15:02:04.138+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability
+2024-06-23T15:02:04.138+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleType
+2024-06-23T15:02:04.138+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.PartyRoleRelationship
+2024-06-23T15:02:04.138+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Organization.Organization
+2024-06-23T15:02:04.138+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
+2024-06-23T15:02:04.138+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
+2024-06-23T15:02:04.138+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
+2024-06-23T15:02:04.139+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T15:02:05.472+01:00 ERROR 15204 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
+2024-06-23T15:02:05.488+01:00  INFO 15204 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2024-06-23T15:02:07.024+01:00  INFO 15204 --- [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2024-06-23T15:02:07.066+01:00  INFO 15204 --- [main] o.h.c.internal.RegionFactoryInitiator    : HHH000025: Second-level cache region factory [org.hibernate.cache.jcache.internal.JCacheRegionFactory]
+2024-06-23T15:02:07.070+01:00  INFO 15204 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2024-06-23T15:02:07.104+01:00  INFO 15204 --- [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection org.postgresql.jdbc.PgConnection@1926e42e
+2024-06-23T15:02:07.105+01:00  INFO 15204 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2024-06-23T15:02:07.124+01:00  INFO 15204 --- [main] o.h.e.boot.internal.EnversServiceImpl    : Envers integration enabled? : true
+2024-06-23T15:02:07.152+01:00  WARN 15204 --- [main] o.h.boot.model.internal.EntityBinder     : HHH000457: Joined inheritance hierarchy [com.futuredyme.Entities.Calendar.EventReason] defined explicit @DiscriminatorColumn.  Legacy Hibernate behavior was to ignore the @DiscriminatorColumn.  However, as part of issue HHH-6911 we now apply the explicit @DiscriminatorColumn.  If you would prefer the legacy behavior, enable the `hibernate.discriminator.ignore_explicit_for_joined` setting (hibernate.discriminator.ignore_explicit_for_joined=true)
+2024-06-23T15:02:07.391+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeProviderRoleTypeRequirement
+2024-06-23T15:02:07.391+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Organization.OrganizationRelationship
+2024-06-23T15:02:07.391+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Calendar
+2024-06-23T15:02:07.391+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspanGroup
+2024-06-23T15:02:07.391+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Graph.PartyNodeRelationship
+2024-06-23T15:02:07.391+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Role
+2024-06-23T15:02:07.391+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRole
+2024-06-23T15:02:07.391+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchemaItem
+2024-06-23T15:02:07.391+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaList
+2024-06-23T15:02:07.391+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
+2024-06-23T15:02:07.391+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
+2024-06-23T15:02:07.392+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
+2024-06-23T15:02:07.392+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T15:02:07.392+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
+2024-06-23T15:02:07.392+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
+2024-06-23T15:02:07.392+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
+2024-06-23T15:02:07.392+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema
+2024-06-23T15:02:07.392+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability
+2024-06-23T15:02:07.392+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.WorkProject
+2024-06-23T15:02:07.392+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspanJoin
+2024-06-23T15:02:07.392+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRoleTypeClosure
+2024-06-23T15:02:07.392+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment
+2024-06-23T15:02:07.392+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOption
+2024-06-23T15:02:07.392+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRole
+2024-06-23T15:02:07.392+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries
+2024-06-23T15:02:07.393+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.TimeSpan
+2024-06-23T15:02:07.393+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation
+2024-06-23T15:02:07.393+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
+2024-06-23T15:02:07.393+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
+2024-06-23T15:02:07.393+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
+2024-06-23T15:02:07.393+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T15:02:07.393+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
+2024-06-23T15:02:07.393+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric
+2024-06-23T15:02:07.394+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
+2024-06-23T15:02:07.394+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeClosure
+2024-06-23T15:02:07.394+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem
+2024-06-23T15:02:07.394+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.TimeDivision
+2024-06-23T15:02:07.394+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption
+2024-06-23T15:02:07.394+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRole
+2024-06-23T15:02:07.394+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaListItem
+2024-06-23T15:02:07.394+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Graph.PartyNode
+2024-06-23T15:02:07.394+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.Cycle
+2024-06-23T15:02:07.395+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType
+2024-06-23T15:02:07.395+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventAttendance
+2024-06-23T15:02:07.395+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeClosure
+2024-06-23T15:02:07.395+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink
+2024-06-23T15:02:07.395+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonName
+2024-06-23T15:02:07.395+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAssetRoleTypeRequirement
+2024-06-23T15:02:07.395+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Party
+2024-06-23T15:02:07.395+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.PartyProxy
+2024-06-23T15:02:07.395+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
+2024-06-23T15:02:07.395+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
+2024-06-23T15:02:07.395+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
+2024-06-23T15:02:07.395+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T15:02:07.395+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
+2024-06-23T15:02:07.395+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
+2024-06-23T15:02:07.395+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType
+2024-06-23T15:02:07.396+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries
+2024-06-23T15:02:07.396+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchema
+2024-06-23T15:02:07.396+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.Person
+2024-06-23T15:02:07.396+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability
+2024-06-23T15:02:07.396+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleType
+2024-06-23T15:02:07.396+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Organization.Organization
+2024-06-23T15:02:07.396+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.PartyRoleRelationship
+2024-06-23T15:02:07.396+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
+2024-06-23T15:02:07.396+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
+2024-06-23T15:02:07.396+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
+2024-06-23T15:02:07.396+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T15:02:07.907+01:00 ERROR 15204 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
+2024-06-23T15:02:07.917+01:00  INFO 15204 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2024-06-23T15:02:09.485+01:00  INFO 15204 --- [main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2024-06-23T15:02:11.197+01:00  INFO 15204 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Art continuing search with target: 3
+2024-06-23T15:02:11.440+01:00  INFO 15204 --- [main] c.futuredyme.TimetableMultiBuilderApp    : Started TimetableMultiBuilderApp in 9.891 seconds (process running for 10.547)
+2024-06-23T15:02:11.907+01:00  INFO 15204 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Biology continuing search with target: 5
+2024-06-23T15:02:12.239+01:00  INFO 15204 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Chemistry continuing search with target: 5
+2024-06-23T15:02:12.548+01:00  INFO 15204 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Classical Civ continuing search with target: 2
+2024-06-23T15:02:12.853+01:00  INFO 15204 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Computing continuing search with target: 3
+2024-06-23T15:02:13.160+01:00  INFO 15204 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Design and T continuing search with target: 4
+2024-06-23T15:02:13.464+01:00  INFO 15204 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Drama continuing search with target: 5
+2024-06-23T15:02:13.767+01:00  INFO 15204 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Economics continuing search with target: 3
+2024-06-23T15:02:14.099+01:00  INFO 15204 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : English continuing search with target: 7
+2024-06-23T15:02:14.477+01:00  INFO 15204 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : French continuing search with target: 4
+2024-06-23T15:02:14.773+01:00  INFO 15204 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Form Period continuing search with target: 60
+2024-06-23T15:02:15.066+01:00  INFO 15204 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Games continuing search with target: 10
+2024-06-23T15:02:15.365+01:00  INFO 15204 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Geography continuing search with target: 5
+2024-06-23T15:02:15.664+01:00  INFO 15204 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : German continuing search with target: 4
+2024-06-23T15:02:15.965+01:00  INFO 15204 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : GP continuing search with target: 3
+2024-06-23T15:02:16.259+01:00  INFO 15204 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : History continuing search with target: 5
+2024-06-23T15:02:16.556+01:00  INFO 15204 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Latin continuing search with target: 3
+2024-06-23T15:02:16.861+01:00  INFO 15204 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Learning Development continuing search with target: 20
+2024-06-23T15:02:17.163+01:00  INFO 15204 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Maths continuing search with target: 7
+2024-06-23T15:02:17.458+01:00  INFO 15204 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Music continuing search with target: 4
+2024-06-23T15:02:17.757+01:00  INFO 15204 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : PE continuing search with target: 5
+2024-06-23T15:02:18.045+01:00  INFO 15204 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : PE as an Option continuing search with target: 5
+2024-06-23T15:02:18.336+01:00  INFO 15204 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Philosophy continuing search with target: 3
+2024-06-23T15:02:18.626+01:00  INFO 15204 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Physics continuing search with target: 6
+2024-06-23T15:02:18.925+01:00  INFO 15204 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Private Study continuing search with target: 60
+2024-06-23T15:02:19.221+01:00  INFO 15204 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : RS continuing search with target: 5
+2024-06-23T15:02:52.683+01:00  INFO 15204 --- [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown initiated...
+2024-06-23T15:02:52.685+01:00  INFO 15204 --- [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown completed.
+2024-06-23T15:02:52.686+01:00  WARN 15204 --- [SpringApplicationShutdownHook] org.hibernate.orm.cache                  : HHH90001002: Attempt to restop an already stopped JCacheRegionFactory.
+2024-06-23T15:02:52.687+01:00  INFO 15204 --- [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2024-06-23T15:02:52.687+01:00  WARN 15204 --- [SpringApplicationShutdownHook] org.hibernate.orm.cache                  : HHH90001002: Attempt to restop an already stopped JCacheRegionFactory.
+2024-06-23T15:02:52.687+01:00  INFO 15204 --- [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2024-06-23T15:02:52.689+01:00  INFO 15204 --- [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2024-06-23T15:02:56.171+01:00  INFO 11988 --- [main] c.futuredyme.TimetableMultiBuilderApp    : Starting TimetableMultiBuilderApp using Java 17.0.11 with PID 11988 (D:\Coding\FEP\build\classes\java\main started by thele in D:\Coding\FEP)
+2024-06-23T15:02:56.173+01:00  INFO 11988 --- [main] c.futuredyme.TimetableMultiBuilderApp    : The following 1 profile is active: "multiThreadBuild"
+2024-06-23T15:02:56.615+01:00  INFO 11988 --- [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2024-06-23T15:02:56.767+01:00  INFO 11988 --- [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 146 ms. Found 56 JPA repository interfaces.
+2024-06-23T15:02:57.129+01:00  INFO 11988 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2024-06-23T15:02:57.248+01:00  INFO 11988 --- [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@7698b7a4
+2024-06-23T15:02:57.250+01:00  INFO 11988 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2024-06-23T15:02:57.303+01:00  INFO 11988 --- [main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2024-06-23T15:02:57.349+01:00  INFO 11988 --- [main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.4.3.Final
+2024-06-23T15:02:57.350+01:00  INFO 11988 --- [main] org.hibernate.cfg.Environment            : HHH000205: Loaded properties from resource hibernate.properties: {hibernate.format_sql=true, hibernate.show_sql=true, hibernate.envers.audit_table_suffix="_revision", hibernate.highlight_sql=true}
+2024-06-23T15:02:57.377+01:00  INFO 11988 --- [main] o.h.c.internal.RegionFactoryInitiator    : HHH000025: Second-level cache region factory [org.hibernate.cache.jcache.internal.JCacheRegionFactory]
+2024-06-23T15:02:57.447+01:00  INFO 11988 --- [main] o.h.e.boot.internal.EnversServiceImpl    : Envers integration enabled? : true
+2024-06-23T15:02:57.766+01:00  INFO 11988 --- [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2024-06-23T15:02:57.809+01:00  WARN 11988 --- [main] org.hibernate.orm.deprecation            : HHH90000025: PostgreSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2024-06-23T15:02:58.051+01:00  WARN 11988 --- [main] o.h.boot.model.internal.EntityBinder     : HHH000457: Joined inheritance hierarchy [com.futuredyme.Entities.Calendar.EventReason] defined explicit @DiscriminatorColumn.  Legacy Hibernate behavior was to ignore the @DiscriminatorColumn.  However, as part of issue HHH-6911 we now apply the explicit @DiscriminatorColumn.  If you would prefer the legacy behavior, enable the `hibernate.discriminator.ignore_explicit_for_joined` setting (hibernate.discriminator.ignore_explicit_for_joined=true)
+2024-06-23T15:02:58.319+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeProviderRoleTypeRequirement
+2024-06-23T15:02:58.320+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Organization.OrganizationRelationship
+2024-06-23T15:02:58.321+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Calendar
+2024-06-23T15:02:58.322+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspanGroup
+2024-06-23T15:02:58.322+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Graph.PartyNodeRelationship
+2024-06-23T15:02:58.322+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Role
+2024-06-23T15:02:58.322+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRole
+2024-06-23T15:02:58.322+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchemaItem
+2024-06-23T15:02:58.323+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaList
+2024-06-23T15:02:58.323+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
+2024-06-23T15:02:58.323+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
+2024-06-23T15:02:58.323+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
+2024-06-23T15:02:58.323+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T15:02:58.324+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
+2024-06-23T15:02:58.324+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
+2024-06-23T15:02:58.324+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
+2024-06-23T15:02:58.324+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema
+2024-06-23T15:02:58.324+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability
+2024-06-23T15:02:58.324+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.WorkProject
+2024-06-23T15:02:58.325+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspanJoin
+2024-06-23T15:02:58.325+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRoleTypeClosure
+2024-06-23T15:02:58.326+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment
+2024-06-23T15:02:58.326+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOption
+2024-06-23T15:02:58.326+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries
+2024-06-23T15:02:58.327+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRole
+2024-06-23T15:02:58.327+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.TimeSpan
+2024-06-23T15:02:58.327+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation
+2024-06-23T15:02:58.328+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
+2024-06-23T15:02:58.328+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
+2024-06-23T15:02:58.328+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
+2024-06-23T15:02:58.328+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T15:02:58.328+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
+2024-06-23T15:02:58.328+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
+2024-06-23T15:02:58.328+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeClosure
+2024-06-23T15:02:58.328+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric
+2024-06-23T15:02:58.328+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem
+2024-06-23T15:02:58.329+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.TimeDivision
+2024-06-23T15:02:58.329+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption
+2024-06-23T15:02:58.329+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRole
+2024-06-23T15:02:58.329+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaListItem
+2024-06-23T15:02:58.329+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Graph.PartyNode
+2024-06-23T15:02:58.329+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.Cycle
+2024-06-23T15:02:58.329+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType
+2024-06-23T15:02:58.329+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventAttendance
+2024-06-23T15:02:58.329+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeClosure
+2024-06-23T15:02:58.329+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink
+2024-06-23T15:02:58.330+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonName
+2024-06-23T15:02:58.330+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAssetRoleTypeRequirement
+2024-06-23T15:02:58.330+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Party
+2024-06-23T15:02:58.330+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.PartyProxy
+2024-06-23T15:02:58.330+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
+2024-06-23T15:02:58.330+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
+2024-06-23T15:02:58.330+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T15:02:58.330+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
+2024-06-23T15:02:58.331+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
+2024-06-23T15:02:58.331+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
+2024-06-23T15:02:58.331+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType
+2024-06-23T15:02:58.331+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries
+2024-06-23T15:02:58.331+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchema
+2024-06-23T15:02:58.331+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.Person
+2024-06-23T15:02:58.331+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability
+2024-06-23T15:02:58.331+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleType
+2024-06-23T15:02:58.331+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.PartyRoleRelationship
+2024-06-23T15:02:58.331+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Organization.Organization
+2024-06-23T15:02:58.332+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
+2024-06-23T15:02:58.332+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
+2024-06-23T15:02:58.332+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
+2024-06-23T15:02:58.332+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T15:02:59.701+01:00 ERROR 11988 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
+2024-06-23T15:02:59.717+01:00  INFO 11988 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2024-06-23T15:03:01.260+01:00  INFO 11988 --- [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2024-06-23T15:03:01.301+01:00  INFO 11988 --- [main] o.h.c.internal.RegionFactoryInitiator    : HHH000025: Second-level cache region factory [org.hibernate.cache.jcache.internal.JCacheRegionFactory]
+2024-06-23T15:03:01.305+01:00  INFO 11988 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2024-06-23T15:03:01.339+01:00  INFO 11988 --- [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection org.postgresql.jdbc.PgConnection@1c791c14
+2024-06-23T15:03:01.339+01:00  INFO 11988 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2024-06-23T15:03:01.358+01:00  INFO 11988 --- [main] o.h.e.boot.internal.EnversServiceImpl    : Envers integration enabled? : true
+2024-06-23T15:03:01.386+01:00  WARN 11988 --- [main] o.h.boot.model.internal.EntityBinder     : HHH000457: Joined inheritance hierarchy [com.futuredyme.Entities.Calendar.EventReason] defined explicit @DiscriminatorColumn.  Legacy Hibernate behavior was to ignore the @DiscriminatorColumn.  However, as part of issue HHH-6911 we now apply the explicit @DiscriminatorColumn.  If you would prefer the legacy behavior, enable the `hibernate.discriminator.ignore_explicit_for_joined` setting (hibernate.discriminator.ignore_explicit_for_joined=true)
+2024-06-23T15:03:01.622+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeProviderRoleTypeRequirement
+2024-06-23T15:03:01.622+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Organization.OrganizationRelationship
+2024-06-23T15:03:01.622+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Calendar
+2024-06-23T15:03:01.622+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspanGroup
+2024-06-23T15:03:01.622+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Graph.PartyNodeRelationship
+2024-06-23T15:03:01.622+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Role
+2024-06-23T15:03:01.622+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRole
+2024-06-23T15:03:01.622+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchemaItem
+2024-06-23T15:03:01.623+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaList
+2024-06-23T15:03:01.623+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
+2024-06-23T15:03:01.623+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
+2024-06-23T15:03:01.623+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
+2024-06-23T15:03:01.623+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T15:03:01.623+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
+2024-06-23T15:03:01.623+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
+2024-06-23T15:03:01.623+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
+2024-06-23T15:03:01.623+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema
+2024-06-23T15:03:01.623+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability
+2024-06-23T15:03:01.623+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.WorkProject
+2024-06-23T15:03:01.623+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspanJoin
+2024-06-23T15:03:01.623+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRoleTypeClosure
+2024-06-23T15:03:01.623+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment
+2024-06-23T15:03:01.623+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOption
+2024-06-23T15:03:01.624+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRole
+2024-06-23T15:03:01.624+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries
+2024-06-23T15:03:01.624+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.TimeSpan
+2024-06-23T15:03:01.624+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation
+2024-06-23T15:03:01.624+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
+2024-06-23T15:03:01.624+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
+2024-06-23T15:03:01.624+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
+2024-06-23T15:03:01.624+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T15:03:01.624+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
+2024-06-23T15:03:01.624+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric
+2024-06-23T15:03:01.624+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
+2024-06-23T15:03:01.625+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeClosure
+2024-06-23T15:03:01.625+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem
+2024-06-23T15:03:01.625+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.TimeDivision
+2024-06-23T15:03:01.625+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption
+2024-06-23T15:03:01.625+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRole
+2024-06-23T15:03:01.625+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaListItem
+2024-06-23T15:03:01.625+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Graph.PartyNode
+2024-06-23T15:03:01.625+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.Cycle
+2024-06-23T15:03:01.626+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType
+2024-06-23T15:03:01.626+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventAttendance
+2024-06-23T15:03:01.626+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeClosure
+2024-06-23T15:03:01.626+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink
+2024-06-23T15:03:01.626+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonName
+2024-06-23T15:03:01.626+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAssetRoleTypeRequirement
+2024-06-23T15:03:01.626+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Party
+2024-06-23T15:03:01.626+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.PartyProxy
+2024-06-23T15:03:01.626+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
+2024-06-23T15:03:01.626+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
+2024-06-23T15:03:01.626+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
+2024-06-23T15:03:01.626+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T15:03:01.626+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
+2024-06-23T15:03:01.626+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
+2024-06-23T15:03:01.626+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType
+2024-06-23T15:03:01.627+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries
+2024-06-23T15:03:01.627+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchema
+2024-06-23T15:03:01.627+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.Person
+2024-06-23T15:03:01.627+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability
+2024-06-23T15:03:01.627+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleType
+2024-06-23T15:03:01.627+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Organization.Organization
+2024-06-23T15:03:01.627+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.PartyRoleRelationship
+2024-06-23T15:03:01.627+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
+2024-06-23T15:03:01.627+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
+2024-06-23T15:03:01.627+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
+2024-06-23T15:03:01.627+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T15:03:02.142+01:00 ERROR 11988 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
+2024-06-23T15:03:02.152+01:00  INFO 11988 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2024-06-23T15:03:03.755+01:00  INFO 11988 --- [main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2024-06-23T15:03:05.430+01:00  INFO 11988 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Art continuing search with target: 3
+2024-06-23T15:03:05.685+01:00  INFO 11988 --- [main] c.futuredyme.TimetableMultiBuilderApp    : Started TimetableMultiBuilderApp in 9.828 seconds (process running for 10.417)
+2024-06-23T15:05:43.705+01:00  WARN 11988 --- [HikariPool-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=2m13s334ms792µs399ns).
+2024-06-23T15:05:43.705+01:00  WARN 11988 --- [HikariPool-2 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Thread starvation or clock leap detected (housekeeper delta=2m11s990ms776µs799ns).
+2024-06-23T15:05:43.788+01:00  INFO 11988 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Biology continuing search with target: 5
+2024-06-23T15:05:44.101+01:00  INFO 11988 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Chemistry continuing search with target: 5
+2024-06-23T15:05:44.399+01:00  INFO 11988 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Classical Civ continuing search with target: 2
+2024-06-23T15:05:44.681+01:00  INFO 11988 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Computing continuing search with target: 3
+2024-06-23T15:05:44.978+01:00  INFO 11988 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Design and T continuing search with target: 4
+2024-06-23T15:05:45.259+01:00  INFO 11988 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Drama continuing search with target: 5
+2024-06-23T15:05:45.547+01:00  INFO 11988 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Economics continuing search with target: 3
+2024-06-23T15:05:45.832+01:00  INFO 11988 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : English continuing search with target: 7
+2024-06-23T15:05:46.107+01:00  INFO 11988 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : French continuing search with target: 4
+2024-06-23T15:05:46.385+01:00  INFO 11988 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Form Period continuing search with target: 60
+2024-06-23T15:05:46.688+01:00  INFO 11988 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Games continuing search with target: 10
+2024-06-23T15:05:53.917+01:00  INFO 30344 --- [main] c.futuredyme.TimetableMultiBuilderApp    : Starting TimetableMultiBuilderApp using Java 17.0.11 with PID 30344 (D:\Coding\FEP\build\classes\java\main started by thele in D:\Coding\FEP)
+2024-06-23T15:05:53.918+01:00  INFO 30344 --- [main] c.futuredyme.TimetableMultiBuilderApp    : The following 1 profile is active: "multiThreadBuild"
+2024-06-23T15:05:54.468+01:00  INFO 30344 --- [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2024-06-23T15:05:54.621+01:00  INFO 30344 --- [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 146 ms. Found 56 JPA repository interfaces.
+2024-06-23T15:05:54.987+01:00  INFO 30344 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2024-06-23T15:05:55.107+01:00  INFO 30344 --- [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@11c713b7
+2024-06-23T15:05:55.109+01:00  INFO 30344 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2024-06-23T15:05:55.163+01:00  INFO 30344 --- [main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2024-06-23T15:05:55.209+01:00  INFO 30344 --- [main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.4.3.Final
+2024-06-23T15:05:55.211+01:00  INFO 30344 --- [main] org.hibernate.cfg.Environment            : HHH000205: Loaded properties from resource hibernate.properties: {hibernate.format_sql=true, hibernate.show_sql=true, hibernate.envers.audit_table_suffix="_revision", hibernate.highlight_sql=true}
+2024-06-23T15:05:55.244+01:00  INFO 30344 --- [main] o.h.c.internal.RegionFactoryInitiator    : HHH000025: Second-level cache region factory [org.hibernate.cache.jcache.internal.JCacheRegionFactory]
+2024-06-23T15:05:55.312+01:00  INFO 30344 --- [main] o.h.e.boot.internal.EnversServiceImpl    : Envers integration enabled? : true
+2024-06-23T15:05:55.622+01:00  INFO 30344 --- [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2024-06-23T15:05:55.668+01:00  WARN 30344 --- [main] org.hibernate.orm.deprecation            : HHH90000025: PostgreSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2024-06-23T15:05:55.903+01:00  WARN 30344 --- [main] o.h.boot.model.internal.EntityBinder     : HHH000457: Joined inheritance hierarchy [com.futuredyme.Entities.Calendar.EventReason] defined explicit @DiscriminatorColumn.  Legacy Hibernate behavior was to ignore the @DiscriminatorColumn.  However, as part of issue HHH-6911 we now apply the explicit @DiscriminatorColumn.  If you would prefer the legacy behavior, enable the `hibernate.discriminator.ignore_explicit_for_joined` setting (hibernate.discriminator.ignore_explicit_for_joined=true)
+2024-06-23T15:05:56.179+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeProviderRoleTypeRequirement
+2024-06-23T15:05:56.180+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Organization.OrganizationRelationship
+2024-06-23T15:05:56.181+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Calendar
+2024-06-23T15:05:56.182+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspanGroup
+2024-06-23T15:05:56.182+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Graph.PartyNodeRelationship
+2024-06-23T15:05:56.182+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Role
+2024-06-23T15:05:56.182+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRole
+2024-06-23T15:05:56.182+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchemaItem
+2024-06-23T15:05:56.183+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaList
+2024-06-23T15:05:56.183+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
+2024-06-23T15:05:56.183+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
+2024-06-23T15:05:56.183+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
+2024-06-23T15:05:56.183+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T15:05:56.183+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
+2024-06-23T15:05:56.184+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
+2024-06-23T15:05:56.184+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
+2024-06-23T15:05:56.184+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema
+2024-06-23T15:05:56.184+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability
+2024-06-23T15:05:56.184+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.WorkProject
+2024-06-23T15:05:56.185+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspanJoin
+2024-06-23T15:05:56.185+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRoleTypeClosure
+2024-06-23T15:05:56.186+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment
+2024-06-23T15:05:56.186+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOption
+2024-06-23T15:05:56.186+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries
+2024-06-23T15:05:56.187+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRole
+2024-06-23T15:05:56.187+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.TimeSpan
+2024-06-23T15:05:56.187+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation
+2024-06-23T15:05:56.187+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
+2024-06-23T15:05:56.187+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
+2024-06-23T15:05:56.187+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
+2024-06-23T15:05:56.188+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T15:05:56.188+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
+2024-06-23T15:05:56.188+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
+2024-06-23T15:05:56.188+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeClosure
+2024-06-23T15:05:56.188+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric
+2024-06-23T15:05:56.188+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem
+2024-06-23T15:05:56.188+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.TimeDivision
+2024-06-23T15:05:56.188+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption
+2024-06-23T15:05:56.188+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRole
+2024-06-23T15:05:56.189+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaListItem
+2024-06-23T15:05:56.189+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Graph.PartyNode
+2024-06-23T15:05:56.189+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.Cycle
+2024-06-23T15:05:56.189+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType
+2024-06-23T15:05:56.189+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventAttendance
+2024-06-23T15:05:56.189+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeClosure
+2024-06-23T15:05:56.189+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink
+2024-06-23T15:05:56.189+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonName
+2024-06-23T15:05:56.189+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAssetRoleTypeRequirement
+2024-06-23T15:05:56.189+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Party
+2024-06-23T15:05:56.190+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.PartyProxy
+2024-06-23T15:05:56.190+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
+2024-06-23T15:05:56.190+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
+2024-06-23T15:05:56.190+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T15:05:56.190+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
+2024-06-23T15:05:56.190+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
+2024-06-23T15:05:56.190+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
+2024-06-23T15:05:56.191+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType
+2024-06-23T15:05:56.191+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries
+2024-06-23T15:05:56.191+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchema
+2024-06-23T15:05:56.191+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.Person
+2024-06-23T15:05:56.191+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability
+2024-06-23T15:05:56.191+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleType
+2024-06-23T15:05:56.191+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.PartyRoleRelationship
+2024-06-23T15:05:56.191+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Organization.Organization
+2024-06-23T15:05:56.191+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
+2024-06-23T15:05:56.191+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
+2024-06-23T15:05:56.192+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
+2024-06-23T15:05:56.192+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T15:05:57.516+01:00 ERROR 30344 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
+2024-06-23T15:05:57.532+01:00  INFO 30344 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2024-06-23T15:05:59.081+01:00  INFO 30344 --- [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2024-06-23T15:05:59.124+01:00  INFO 30344 --- [main] o.h.c.internal.RegionFactoryInitiator    : HHH000025: Second-level cache region factory [org.hibernate.cache.jcache.internal.JCacheRegionFactory]
+2024-06-23T15:05:59.127+01:00  INFO 30344 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2024-06-23T15:05:59.161+01:00  INFO 30344 --- [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection org.postgresql.jdbc.PgConnection@1062338c
+2024-06-23T15:05:59.161+01:00  INFO 30344 --- [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2024-06-23T15:05:59.181+01:00  INFO 30344 --- [main] o.h.e.boot.internal.EnversServiceImpl    : Envers integration enabled? : true
+2024-06-23T15:05:59.209+01:00  WARN 30344 --- [main] o.h.boot.model.internal.EntityBinder     : HHH000457: Joined inheritance hierarchy [com.futuredyme.Entities.Calendar.EventReason] defined explicit @DiscriminatorColumn.  Legacy Hibernate behavior was to ignore the @DiscriminatorColumn.  However, as part of issue HHH-6911 we now apply the explicit @DiscriminatorColumn.  If you would prefer the legacy behavior, enable the `hibernate.discriminator.ignore_explicit_for_joined` setting (hibernate.discriminator.ignore_explicit_for_joined=true)
+2024-06-23T15:05:59.447+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeProviderRoleTypeRequirement
+2024-06-23T15:05:59.447+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Organization.OrganizationRelationship
+2024-06-23T15:05:59.447+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Calendar
+2024-06-23T15:05:59.447+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspanGroup
+2024-06-23T15:05:59.447+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Graph.PartyNodeRelationship
+2024-06-23T15:05:59.447+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Role
+2024-06-23T15:05:59.447+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRole
+2024-06-23T15:05:59.447+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchemaItem
+2024-06-23T15:05:59.448+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaList
+2024-06-23T15:05:59.448+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
+2024-06-23T15:05:59.448+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
+2024-06-23T15:05:59.448+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
+2024-06-23T15:05:59.448+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T15:05:59.448+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
+2024-06-23T15:05:59.448+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
+2024-06-23T15:05:59.448+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
+2024-06-23T15:05:59.448+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema
+2024-06-23T15:05:59.448+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability
+2024-06-23T15:05:59.448+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.WorkProject
+2024-06-23T15:05:59.448+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspanJoin
+2024-06-23T15:05:59.448+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRoleTypeClosure
+2024-06-23T15:05:59.448+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment
+2024-06-23T15:05:59.448+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOption
+2024-06-23T15:05:59.449+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRole
+2024-06-23T15:05:59.449+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries
+2024-06-23T15:05:59.449+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.TimeSpan
+2024-06-23T15:05:59.449+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation
+2024-06-23T15:05:59.449+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
+2024-06-23T15:05:59.449+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
+2024-06-23T15:05:59.449+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
+2024-06-23T15:05:59.449+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T15:05:59.449+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
+2024-06-23T15:05:59.449+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric
+2024-06-23T15:05:59.449+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
+2024-06-23T15:05:59.450+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeClosure
+2024-06-23T15:05:59.450+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem
+2024-06-23T15:05:59.450+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.TimeDivision
+2024-06-23T15:05:59.450+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption
+2024-06-23T15:05:59.450+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRole
+2024-06-23T15:05:59.450+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaListItem
+2024-06-23T15:05:59.450+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Graph.PartyNode
+2024-06-23T15:05:59.450+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.Cycle
+2024-06-23T15:05:59.450+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType
+2024-06-23T15:05:59.450+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventAttendance
+2024-06-23T15:05:59.450+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeClosure
+2024-06-23T15:05:59.451+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink
+2024-06-23T15:05:59.451+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonName
+2024-06-23T15:05:59.451+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAssetRoleTypeRequirement
+2024-06-23T15:05:59.451+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Party
+2024-06-23T15:05:59.451+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.PartyProxy
+2024-06-23T15:05:59.451+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
+2024-06-23T15:05:59.451+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
+2024-06-23T15:05:59.451+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
+2024-06-23T15:05:59.451+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T15:05:59.451+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
+2024-06-23T15:05:59.451+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
+2024-06-23T15:05:59.451+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType
+2024-06-23T15:05:59.451+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries
+2024-06-23T15:05:59.451+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchema
+2024-06-23T15:05:59.452+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.Person
+2024-06-23T15:05:59.452+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability
+2024-06-23T15:05:59.452+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleType
+2024-06-23T15:05:59.452+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Organization.Organization
+2024-06-23T15:05:59.452+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.PartyRoleRelationship
+2024-06-23T15:05:59.452+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
+2024-06-23T15:05:59.452+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
+2024-06-23T15:05:59.452+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
+2024-06-23T15:05:59.452+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T15:05:59.967+01:00 ERROR 30344 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
+2024-06-23T15:05:59.977+01:00  INFO 30344 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2024-06-23T15:06:01.536+01:00  INFO 30344 --- [main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2024-06-23T15:06:03.251+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Art continuing search with target: 3
+2024-06-23T15:06:03.461+01:00  INFO 30344 --- [main] c.futuredyme.TimetableMultiBuilderApp    : Started TimetableMultiBuilderApp in 9.876 seconds (process running for 10.546)
+2024-06-23T15:07:14.470+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Art reached target concurrency limit of: 3
+2024-06-23T15:07:14.471+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Biology continuing search with target: 5
+2024-06-23T15:07:15.942+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Biology reached target concurrency limit of: 5
+2024-06-23T15:07:15.943+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Chemistry continuing search with target: 5
+2024-06-23T15:07:17.390+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Chemistry reached target concurrency limit of: 5
+2024-06-23T15:07:17.390+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Classical Civ continuing search with target: 2
+2024-06-23T15:07:18.884+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Classical Civ reached target concurrency limit of: 2
+2024-06-23T15:07:18.885+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Computing continuing search with target: 3
+2024-06-23T15:07:20.285+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Computing reached target concurrency limit of: 3
+2024-06-23T15:07:20.285+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Design and T continuing search with target: 4
+2024-06-23T15:07:21.659+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Design and T reached target concurrency limit of: 4
+2024-06-23T15:07:21.660+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Drama continuing search with target: 5
+2024-06-23T15:07:23.055+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Drama reached target concurrency limit of: 5
+2024-06-23T15:07:23.056+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Economics continuing search with target: 3
+2024-06-23T15:07:24.460+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Economics reached target concurrency limit of: 3
+2024-06-23T15:07:24.460+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : English continuing search with target: 7
+2024-06-23T15:07:25.858+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : English continuing search with target: 6
+2024-06-23T15:07:27.176+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : French continuing search with target: 4
+2024-06-23T15:07:28.641+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : French continuing search with target: 3
+2024-06-23T15:08:10.649+01:00  WARN 30344 --- [HikariPool-2 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Thread starvation or clock leap detected (housekeeper delta=1m1s455ms300µs600ns).
+2024-06-23T15:08:11.388+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Form Period continuing search with target: 60
+2024-06-23T15:10:18.481+01:00  WARN 30344 --- [HikariPool-2 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Thread starvation or clock leap detected (housekeeper delta=1m7s813ms147µs399ns).
+2024-06-23T15:10:18.481+01:00  WARN 30344 --- [HikariPool-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=1m7s813ms147µs499ns).
+2024-06-23T15:10:18.482+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Form Period reached target concurrency limit of: 60
+2024-06-23T15:10:18.483+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Games continuing search with target: 10
+2024-06-23T15:10:23.052+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Games reached target concurrency limit of: 10
+2024-06-23T15:10:23.053+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Geography continuing search with target: 5
+2024-06-23T15:10:24.490+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Geography continuing search with target: 4
+2024-06-23T15:10:25.847+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : German continuing search with target: 4
+2024-06-23T15:10:27.270+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : German continuing search with target: 3
+2024-06-23T15:10:28.638+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : GP continuing search with target: 3
+2024-06-23T15:10:30.023+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : GP reached target concurrency limit of: 3
+2024-06-23T15:10:30.025+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : History continuing search with target: 5
+2024-06-23T15:10:31.404+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : History continuing search with target: 4
+2024-06-23T15:10:32.806+01:00  INFO 30344 --- [MyExecutor-1] c.f.E.B.MultiThreadBuildManager          : Latin continuing search with target: 3
