@@ -15,20 +15,20 @@ public class WorkTaskTypeClassificationConcurrencySnapshot implements WorkTaskTy
 
     private final Set<WorkProjectSeries> workProjectSeriesSnapshot;
 
-    private final Map<WorkTaskTypeBandwidthClassification, Set<WorkProjectSeries>> knowledgeDomainSetMap;
+    private final Map<WorkTaskTypeBandwidthClassification, Set<WorkProjectSeries>> classificationSetMap;
     private final Map<WorkTaskTypeBandwidthClassification, Map<CycleSubspan, Set<WorkProjectSeries>>> exclusionCacheSnapshot;
     private final Map<WorkTaskTypeBandwidthClassification, Map<CycleSubspanGroup, Set<WorkProjectSeries>>> lessonTimeCycleOverlapCache = new HashMap<>();
-private final WorkTaskTypeGraphBasedCache workTaskTypeGraphBasedCache;
+    private final WorkTaskTypeGraphBasedCache workTaskTypeGraphBasedCache;
 
     private final Map<WorkTaskTypeBandwidthClassification, Map<Integer, Map<Integer, WorkTaskTypeConcurrencyLimitFunction>>> concurrencyLimitTriMap = new HashMap<>();
 
     public WorkTaskTypeClassificationConcurrencySnapshot(
             Set<WorkProjectSeries> workProjectSeriesSnapshot,
-            Map<WorkTaskTypeBandwidthClassification, Set<WorkProjectSeries>> knowledgeDomainSetMap, HashMap<WorkTaskTypeBandwidthClassification, Map<CycleSubspan, Set<WorkProjectSeries>>> exclusionCacheSnapshot,
+            Map<WorkTaskTypeBandwidthClassification, Set<WorkProjectSeries>> classificationSetMap, HashMap<WorkTaskTypeBandwidthClassification, Map<CycleSubspan, Set<WorkProjectSeries>>> exclusionCacheSnapshot,
             WorkTaskTypeGraphBasedCache workTaskTypeGraphBasedCache
     ) {
         this.workProjectSeriesSnapshot = workProjectSeriesSnapshot;
-        this.knowledgeDomainSetMap = knowledgeDomainSetMap;
+        this.classificationSetMap = classificationSetMap;
         this.exclusionCacheSnapshot = exclusionCacheSnapshot;
         this.workTaskTypeGraphBasedCache = workTaskTypeGraphBasedCache;
     }
@@ -83,6 +83,9 @@ private final WorkTaskTypeGraphBasedCache workTaskTypeGraphBasedCache;
         return workTaskTypeGraphBasedCache.getAllClassifications();
     }
 
+    private Set<WorkProjectSeries> getWorkProjectSeriesSet(WorkTaskType workTaskType) {
+        return classificationSetMap.get(workTaskTypeGraphBasedCache.getClassification(workTaskType));
+    }
 
     public boolean contains(WorkProjectSeries workProjectSeries) {
         return workProjectSeriesSnapshot.contains(workProjectSeries);
@@ -103,15 +106,6 @@ private final WorkTaskTypeGraphBasedCache workTaskTypeGraphBasedCache;
         }
         return set;
 
-    }
-
-
-
-
-
-
-    private Set<WorkProjectSeries> getWorkProjectSeriesSet(WorkTaskType workTaskType) {
-        return knowledgeDomainSetMap.get(workTaskTypeGraphBasedCache.getClassification(workTaskType));
     }
 
 }
