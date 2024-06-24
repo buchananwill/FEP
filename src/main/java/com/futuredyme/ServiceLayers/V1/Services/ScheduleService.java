@@ -45,7 +45,7 @@ public class ScheduleService {
 
             Map<WorkProjectSeries, UUID> serviceProductSeriesToSchemaUUIDMap = workProjectSeriessById.stream().collect(Collectors.toMap(
                     item -> item,
-                    item -> item.getServiceProductCycleSchema().getId()
+                    item -> item.getWorkProjectSeriesSchema().getId()
             ));
 
             Map<UUID, List<DeliveryAllocation>> deliveryAllocationsByServiceProductCycleSchemaIds = Find.findDeliveryAllocationsByServiceProductCycleSchemaIds(session, new HashSet<>(serviceProductSeriesToSchemaUUIDMap.values()));
@@ -130,7 +130,7 @@ public class ScheduleService {
             Map<WorkProjectSeries, List<WorkTaskSeriesUnit>> serviceProductSeriesListMap = Find.findServiceProductDeliveriesByServiceProductCycleIdSet(session, serviceProductSeriesIdSet).stream().collect(Collectors.groupingBy(spd -> spd.getWorkTaskSeries().getWorkProjectSeries()));
             Map<WorkProjectSeries, UUID> serviceProductSeriesToSchemaIdMap = serviceProductSeriesListMap.keySet().stream().collect(Collectors.toMap(
                     Function.identity(),
-                    serviceProductSeries -> serviceProductSeries.getServiceProductCycleSchema().getId()
+                    serviceProductSeries -> serviceProductSeries.getWorkProjectSeriesSchema().getId()
             ));
             Map<UUID, List<DeliveryAllocation>> deliveryAllocationsByServiceProductCycleSchemaIds = Find.findDeliveryAllocationsByServiceProductCycleSchemaIds(session, new HashSet<>(serviceProductSeriesToSchemaIdMap.values()));
 

@@ -46,7 +46,7 @@ public class OrganizationTypeService extends AbstractTypeService<Organization, O
 
 
     @Override
-    protected PatchFromDto<OrganizationType, OrganizationTypeDto> getPuttingFunction() {
+    protected PatchFromDto<OrganizationType, OrganizationTypeDto> getPatchingFunction() {
         return (organizationType, organizationTypeDto) -> {
             organizationType.setName(organizationTypeDto.getName());
             return organizationType;

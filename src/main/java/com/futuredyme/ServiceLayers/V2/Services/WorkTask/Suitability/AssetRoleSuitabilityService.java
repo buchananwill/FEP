@@ -48,7 +48,7 @@ public class AssetRoleSuitabilityService extends AbstractTriIntersectionService<
     }
 
     @Override
-    protected PatchFromDto<AssetRoleTypeWorkTaskTypeSuitability, AssetRoleWorkTaskSuitabilityDto> getPuttingFunction() {
+    protected PatchFromDto<AssetRoleTypeWorkTaskTypeSuitability, AssetRoleWorkTaskSuitabilityDto> getPatchingFunction() {
         return (assetRoleTypeWorkTaskTypeSuitability, assetRoleWorkTaskSuitabilityDto) -> {
             assetRoleTypeWorkTaskTypeSuitability.setRating(assetRoleWorkTaskSuitabilityDto.getRating());
             return assetRoleTypeWorkTaskTypeSuitability;

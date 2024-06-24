@@ -2,10 +2,14 @@ package com.futuredyme.ServiceLayers.V2.Services.Metrics;
 
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Algorithms.QueueTree.PreComputedQueueProcessor;
+import com.futuredyme.Dto.Bespoke.Nivo.NivoNetwork;
 import com.futuredyme.Dto.Generic.Secondary.BuildMetricDto;
 import com.futuredyme.Dto.Generic.Secondary.QueueTreeNodeDto;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
+import com.futuredyme.LibrarySolvingIdeas.JGraphT.Graphs.BiPartiteGraph;
 import com.futuredyme.LibrarySolvingIdeas.JGraphT.Graphs.WorkTaskTypeProviderBandwidthGraphBuilder;
+import com.futuredyme.Scheduling.DataAnalysis.ProviderRoleSuitabilityClassification;
+import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeBandwidthClassification;
 import com.futuredyme.Scheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.Cache.WorkProjectSeriesCache;
 import com.futuredyme.Scheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
@@ -26,6 +30,7 @@ import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.AssetRoleSu
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.ProviderRoleSuitabilityService;
 import jakarta.transaction.Transactional;
 import org.jetbrains.annotations.NotNull;
+import org.jgrapht.graph.DefaultWeightedEdge;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -106,8 +111,9 @@ public class ProviderRoleResourceMetricService {
     }
 
     @Transactional
-    public void buildBandwidthGraph(Long providerRoleTypeId) {
-        bandwidthGraphBuilder.getSuitabilityBandwidthGraph(providerRoleTypeId);
+    public NivoNetwork buildBandwidthGraph(Long providerRoleTypeId) {
+        BiPartiteGraph<WorkTaskTypeBandwidthClassification, ProviderRoleSuitabilityClassification, DefaultWeightedEdge> suitabilityBandwidthGraph = bandwidthGraphBuilder.getSuitabilityBandwidthGraph(providerRoleTypeId);
+        return NivoNetwork.fromBipartiteGraph(suitabilityBandwidthGraph, (wttClass -> String.format("WorkTaskTypeClassification: %s", wttClass.hashCode())), (providerClass -> String.format("ProviderClassification: %s", providerClass.hashCode())));
     }
 
 

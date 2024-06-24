@@ -52,7 +52,7 @@ public record QueueTreeNodeDto(
         int netFailureCount = failureCount - successCount + 1;
         Integer yearGroup = cycleNodeLinks.stream()
                 .map(WorkProjectSeriesNodeLink::getWorkProjectSeries)
-                .map(WorkProjectSeries::getServiceProductCycleSchema)
+                .map(WorkProjectSeries::getWorkProjectSeriesSchema)
                 .map(WorkProjectSeriesSchema::getKnowledgeLevel)
                 .map(KnowledgeLevel::getLevelOrdinal)
                 .findFirst().orElse(-1);
@@ -62,7 +62,7 @@ public record QueueTreeNodeDto(
                 .collect(Collectors.groupingBy(serviceProductSeriesNodeLink ->
                         serviceProductSeriesNodeLink
                                 .getWorkProjectSeries()
-                                .getServiceProductCycleSchema()
+                                .getWorkProjectSeriesSchema()
                                 .getWorkTaskType()
                                 .getKnowledgeDomain()
                 ));

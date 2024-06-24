@@ -81,7 +81,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     private void initializeBandwidthToken(WorkProjectSeriesSchema workProjectSeriesSchema) {
         setWorkTaskTypeBandwidthToken(new WorkTaskTypeBandwidthToken(
                         UUID.randomUUID(),
-                        workProjectSeriesSchema.getDefaultSchemaBandwidth(),
+                        workProjectSeriesSchema.getWorkProjectBandwidth(),
                         workProjectSeriesSchema.getWorkTaskType()
                 )
         );
@@ -107,16 +107,16 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
      * there is no scenario where there would return different values. (Unlike other implementers of the interface.)
      * */
     @Override
-    public int getTotalTaskBandwidth() {
-        if (boxToConstrainCycle == null) return 1; // TODO Why are we returning 1 in this instance?
-        return workProjectSeries.getWorkTaskTypeBandwidthToken().getValue();
+    public int getTotalTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        return taskRequestBandwidthMap.get(taskRequest);
     }
 
     @Override
-    public int getMaxTaskBandwidth() {
-        if (boxToConstrainCycle == null) return 1; // TODO Why are we returning 1 in this instance?
-        return workProjectSeries.getWorkTaskTypeBandwidthToken().getValue();
+    public int getMaxTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        return taskRequestBandwidthMap.get(taskRequest);
     }
+
+
 
     @Override
     public List<WorkProjectSeriesFactory> getNodeLinks() {
@@ -157,7 +157,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     @Override
     public String toString() {
         return "CycleFactory{" +
-                "lessonCycle=" + workProjectSeries.getServiceProductCycleSchema().getWorkTaskType() +
+                "lessonCycle=" + workProjectSeries.getWorkProjectSeriesSchema().getWorkTaskType() +
                 '}';
     }
 
@@ -195,7 +195,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     public void receiveWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
 
         CycleSubspanGroup cycleSubSpanGroup = workerGrouping.unboxWorkerGrouping(taskRequest).getCycleSubspanGroup();
-        boolean registryCheck = workProjectSeriesCache.addLessonToCycle(cycleSubSpanGroup, workProjectSeries);
+        boolean registryCheck = workProjectSeriesCache.addCycleSubspanGroupToSeries(cycleSubSpanGroup, workProjectSeries);
         if (!registryCheck) {
             throw new IllegalArgumentException(String.format("Attempted to add overlapping period, %s,  to WorkProjectSeries: %s", workerGrouping, workProjectSeries));
         }
@@ -279,5 +279,9 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     @Override
     public void setWorkTaskTypeBandwidthsForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest, Map<WorkTaskType, Integer> workTaskTypeBandwidthMap) {
         taskRequestBandwidthMap.put(taskRequest, workTaskTypeBandwidthMap.get(workProjectSeriesSchema.getWorkTaskType()));
+    }
+
+    public int getBaselineBandwidth() {
+        return getWorkProjectSeriesSchema().getWorkProjectBandwidth();
     }
 }

@@ -54,7 +54,7 @@ public class ProviderRoleService extends AbstractBaseWithTypeService<
     }
 
     @Override
-    protected PatchFromDto<ProviderRole, ProviderRoleDto> getPuttingFunction() {
+    protected PatchFromDto<ProviderRole, ProviderRoleDto> getPatchingFunction() {
         return (providerRole, providerRoleDto) -> {
             ProviderRole applied = getPatchWithoutType().apply(providerRole, providerRoleDto);
             return updateType(applied, providerRoleDto);

@@ -177,10 +177,8 @@ public class JuddTeachersGenerator {
                     ).toList();
             // Designate every teacher in this department as suitable for every task type.
             providerRoleList.stream().map(ProviderRole::getParty).forEach(party -> {
-                Set<ProviderRoleTypeWorkTaskTypeSuitability> workTaskTypeSuitabilities = party.getWorkTaskTypeProviderRoleTypeSuitabilities();
                 ProviderRoleTypeWorkTaskTypeSuitability providerRoleTypeWorkTaskTypeSuitability = new ProviderRoleTypeWorkTaskTypeSuitability(party, teacher, workTaskType);
                 providerRoleTypeWorkTaskTypeSuitability.setRating(4F); // Set the rating to max initially for every teacher in this department.
-                workTaskTypeSuitabilities.add(providerRoleTypeWorkTaskTypeSuitability);
                     }
             );
 

@@ -26,7 +26,6 @@ import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNodeAssignmentService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -49,7 +48,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private final OrganizationService organizationService;
 
 
-    public ModularScheduleBuilder(CycleService cycleService, TimetableQueryProducer timetableQueryProducer, WorkSchemaNodeAssignmentService workSchemaNodeAssignmentService, OrganizationService organizationService) {
+    public ModularScheduleBuilder(CycleService cycleService, TimetableQueryProducer timetableQueryProducer, OrganizationService organizationService) {
         this.cycleService = cycleService;
         this.timetableQueryProducer = timetableQueryProducer;
         this.organizationService = organizationService;
@@ -132,5 +131,10 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     @Override
     public void setWorkProjectSeriesSchemaBandwidthLimitSource(WorkTaskTypeBandwidthLimitSource workTaskTypeBandwidthLimitSource) {
         this.bandwidthLimitSource = workTaskTypeBandwidthLimitSource;
+    }
+
+    @Override
+    public WorkProjectSeriesCache getSchedulingCache() {
+        return workProjectSeriesCache;
     }
 }

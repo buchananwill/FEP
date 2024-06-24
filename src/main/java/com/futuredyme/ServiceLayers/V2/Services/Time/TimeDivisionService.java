@@ -44,7 +44,7 @@ public class TimeDivisionService extends AbstractBaseService<TimeDivision, TimeD
     }
 
     @Override
-    protected PatchFromDto<TimeDivision, TimeDivisionDto> getPuttingFunction() {
+    protected PatchFromDto<TimeDivision, TimeDivisionDto> getPatchingFunction() {
         return (timeDivision, timeDivisionDto) -> {
             timeDivision.setInstant(timeDivisionDto.getInstant());
             return timeDivision;

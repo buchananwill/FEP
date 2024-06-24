@@ -96,7 +96,7 @@ public class CycleSubspanService extends AbstractBaseWithTypeService<
     }
 
     @Override
-    protected PatchFromDto<CycleSubspan, CycleSubspanDto> getPuttingFunction() {
+    protected PatchFromDto<CycleSubspan, CycleSubspanDto> getPatchingFunction() {
         return  ((cycleSubspan, cycleSubspanDto) -> {
             if (!cycleSubspan.getName().equals(cycleSubspanDto.getName())) {
                 cycleSubspan.setName(cycleSubspanDto.getName());

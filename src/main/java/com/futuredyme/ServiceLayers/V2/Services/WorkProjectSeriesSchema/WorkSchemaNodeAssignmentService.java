@@ -47,7 +47,7 @@ public class WorkSchemaNodeAssignmentService extends AbstractBiIntersectionServi
     }
 
     @Override
-    protected PatchFromDto<com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment, WorkNodeAssignmentDto> getPuttingFunction() {
+    protected PatchFromDto<com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment, WorkNodeAssignmentDto> getPatchingFunction() {
         return ((workSeriesBundleAssignment, workSchemaNodeBundleAssignment) -> {
             WorkSchemaNode currentAssignment = workSeriesBundleAssignment.getWorkSchemaNode();
             WorkSchemaNode assignmentReferencedByDto;

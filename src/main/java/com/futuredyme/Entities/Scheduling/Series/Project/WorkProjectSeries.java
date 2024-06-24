@@ -10,6 +10,7 @@ import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
@@ -155,7 +156,7 @@ public class WorkProjectSeries {
     }
 
 
-    public WorkProjectSeriesSchema getServiceProductCycleSchema() {
+    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
         return this.workProjectSeriesSchema;
     }
 
@@ -164,7 +165,7 @@ public class WorkProjectSeries {
     }
 
     public WorkProjectSeries deepCopyThisCycle() {
-        WorkProjectSeries workProjectSeriesCopy = new WorkProjectSeries(this.getServiceProductCycleSchema(), schedule);
+        WorkProjectSeries workProjectSeriesCopy = new WorkProjectSeries(this.getWorkProjectSeriesSchema(), schedule);
         this.workTaskSeries.stream()
                 .map(copyWorkTaskSeries(workProjectSeriesCopy))
                 .forEach(workProjectSeriesCopy.getWorkTaskSeries()::add);
@@ -290,4 +291,7 @@ public class WorkProjectSeries {
         return workProjectSeriesMetric;
     }
 
+    public WorkTaskType getWorkTaskType() {
+        return getWorkProjectSeriesSchema().getWorkTaskType();
+    }
 }

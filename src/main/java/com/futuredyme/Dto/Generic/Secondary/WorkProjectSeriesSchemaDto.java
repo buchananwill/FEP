@@ -4,7 +4,6 @@ import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import org.javatozod.GenerateZodSchema;
 import org.jetbrains.annotations.NotNull;
 
@@ -31,7 +30,7 @@ public record WorkProjectSeriesSchemaDto(UUID id,
                 workProjectSeriesSchema.getName(),
                 workProjectSeriesSchema.getWorkTaskType().getId(),
                 workProjectSeriesSchema.getDeliveryAllocations().stream().map(DeliveryAllocationDto::extract).toList(),
-                workProjectSeriesSchema.getDefaultSchemaBandwidth(),
+                workProjectSeriesSchema.getWorkProjectBandwidth(),
                 workProjectSeriesSchema.getUserToProviderRatio(),
                 workProjectSeriesSchema.getShortCode()
         );

@@ -4,13 +4,13 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Groups together all the WorkTaskTypes that have exactly matching set of Parties/ProviderRoles suitable to perform the given ProviderRoleType
+ * Groups together all the instances of T that have exactly matching set of instances of U suitable to perform the given V
  * */
 public class BandwidthClassification<T,U,V> {
 
     private final Set<T> tSet;
-    private final V classificationReference;
     private final Set<U> uSet;
+    private final V classificationReference;
 
     public BandwidthClassification(Set<T> tTypeSet, Set<U> uTypeSet, V referenceTypeSet) {
         this.tSet = tTypeSet;
@@ -40,6 +40,10 @@ public class BandwidthClassification<T,U,V> {
 
     public Set<U> getUSet() {
         return Set.copyOf(uSet);
+    }
+
+    public int getBandwidth() {
+        return uSet.size();
     }
 
 }

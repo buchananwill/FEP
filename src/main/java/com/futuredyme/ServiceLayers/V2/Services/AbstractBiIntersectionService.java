@@ -54,7 +54,7 @@ public abstract class AbstractBiIntersectionService<
         return getIntersectionHandler().createIntersectionEntitiesFromDtoList(
                 dtoList,
                 getIntersectionMapper(),
-                (dto, cellEntity) -> getPuttingFunction().apply(dto, cellEntity)
+                (dto, cellEntity) -> getPatchingFunction().apply(dto, cellEntity)
         );
     }
 
@@ -63,7 +63,7 @@ public abstract class AbstractBiIntersectionService<
         return getIntersectionHandler().createAndSaveCellEntities(
                 dtoList,
                 getIntersectionMapper(),
-                (dto, cellEntity) -> getPuttingFunction().apply(dto, cellEntity)
+                (dto, cellEntity) -> getPatchingFunction().apply(dto, cellEntity)
         );
     }
 
@@ -105,7 +105,7 @@ public abstract class AbstractBiIntersectionService<
                 isExistingAlreadyMap,
                 getSaveTransientEntityPredicate(),
                 getIntersectionMapper(),
-                (entity, dto) -> getPuttingFunction().apply(entity, dto)
+                (entity, dto) -> getPatchingFunction().apply(entity, dto)
         );
         getRepository().flush();
         return patchedIntersectionEntityDtos;

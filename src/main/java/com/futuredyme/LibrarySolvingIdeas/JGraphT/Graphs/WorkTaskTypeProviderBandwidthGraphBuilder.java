@@ -31,7 +31,7 @@ public class WorkTaskTypeProviderBandwidthGraphBuilder {
     }
 
     public BiPartiteGraph<WorkTaskTypeBandwidthClassification, ProviderRoleSuitabilityClassification, DefaultWeightedEdge> getSuitabilityBandwidthGraph(Long providerRoleTypeId) {
-        BiPartiteGraph<WorkTaskTypeBandwidthClassification, ProviderRoleSuitabilityClassification, DefaultWeightedEdge> graph = new BiPartiteGraph<>(DefaultWeightedEdge.class);
+        WorkTaskTypeClassificationGraph graph = new WorkTaskTypeClassificationGraph();
         ProviderRoleType providerRoleType = providerRoleTypeService.getEntityById(providerRoleTypeId);
 
         ProviderRoleTypeWorkTaskTypeSuitabilityDto example = getExampleForQuery(providerRoleType);

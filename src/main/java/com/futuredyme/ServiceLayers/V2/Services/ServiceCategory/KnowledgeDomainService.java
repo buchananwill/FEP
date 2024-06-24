@@ -70,7 +70,7 @@ public class KnowledgeDomainService extends AbstractBaseService<KnowledgeDomain,
     }
 
     @Override
-    protected PatchFromDto<KnowledgeDomain, KnowledgeDomainDto> getPuttingFunction() {
+    protected PatchFromDto<KnowledgeDomain, KnowledgeDomainDto> getPatchingFunction() {
         return ((knowledgeDomain, knowledgeDomainDto) -> {
             String name = knowledgeDomainDto.getName();
             if (!knowledgeDomain.getName().equals(name))

@@ -1,11 +1,11 @@
 package com.futuredyme.ServiceLayers.Utils;
 
+import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Dto.Interfaces.IntersectionDto;
 import com.futuredyme.Entities.Interfaces.IdSettable;
 import com.futuredyme.Entities.Interfaces.Identifiable;
-import com.futuredyme.Dto.Interfaces.IntersectionDto;
 import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
-import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBiIntersectionService;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -15,8 +15,6 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Predicate;
-
-import static com.futuredyme.ServiceLayers.Utils.MappingFunctions.TRANSIENT_ID_OFFSET;
 
 /**
  * Facilitates the data access for intersection tables.
@@ -57,15 +55,14 @@ public class SetEntityHandler<
         Map<U, RowEntity> uRowEntityMap = getIdToRowEntityMap(getRowIdList);
         List<CellEntity> newEntityList = new ArrayList<>();
         for (W w : dtoList) {
-            if (w.getId() < TRANSIENT_ID_OFFSET) continue;
             ColumnEntity columnEntity = iColumnEntityMap.get(w.getIdEntityB());
             RowEntity rowEntity = uRowEntityMap.get(w.getIdEntityA());
             CellEntity newCellEntity = intersectionMapper.apply(columnEntity, rowEntity);
             patchingFunction.accept(newCellEntity, w);
             newEntityList.add(newCellEntity);
         }
-        cellEntityLongJpaRepository.saveAllAndFlush(newEntityList);
-        return newEntityList;
+        List<CellEntity> cellEntities = cellEntityLongJpaRepository.saveAll(newEntityList);
+        return cellEntities;
     }
 
     @org.jetbrains.annotations.NotNull
@@ -100,7 +97,6 @@ public class SetEntityHandler<
      * Inserts transient entities in place of null values for the cross-product.
      * */
     public Map<U, List<W>> buildTable(@NotNull Map<RowEntity, List<CellEntity>> map, @NotNull List<U> rowIdList, List<I> columnIdList, @NotNull BiFunction<ColumnEntity, RowEntity, CellEntity> intersectionMapper) {
-        AtomicLong transientIdCounter = AbstractBiIntersectionService.getTransientIdCounter();
         Map<I, ColumnEntity> iColumnEntityMap = getIdToColumnEntityMap(columnIdList);
         Map<U, RowEntity> uRowEntityMap = getIdToRowEntityMap(rowIdList);
         Map<U, List<W>> dtoMap = new HashMap<>();
@@ -125,7 +121,6 @@ public class SetEntityHandler<
                 }
                 // If we run out of cells or the next cell doesn't match this column, fill it in.
                 CellEntity transientCellEntity = intersectionMapper.apply(columnEntity, rowEntity);
-                transientCellEntity.setId(transientIdCounter.incrementAndGet());
                 dtoList.add(transientCellEntity.convertToDto());
             }
             dtoMap.put(rowEntity.getId(), dtoList);

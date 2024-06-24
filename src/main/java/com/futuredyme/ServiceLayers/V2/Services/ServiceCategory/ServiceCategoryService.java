@@ -37,7 +37,7 @@ public class ServiceCategoryService extends AbstractBaseService<ServiceCategory,
     }
 
     @Override
-    protected PatchFromDto<ServiceCategory, ServiceCategoryDto> getPuttingFunction() {
+    protected PatchFromDto<ServiceCategory, ServiceCategoryDto> getPatchingFunction() {
         return ((serviceCategory, serviceCategoryDto) -> {
             if (!serviceCategory.getKnowledgeDomainDescriptor().equals(serviceCategoryDto.getKnowledgeDomainDescriptor()))
                 serviceCategory.setKnowledgeDomainDescriptor(serviceCategoryDto.getKnowledgeDomainDescriptor());

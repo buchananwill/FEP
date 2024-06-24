@@ -40,7 +40,7 @@ public class CarouselOptionService extends AbstractBiIntersectionService<Carouse
     }
 
     @Override
-    protected PatchFromDto<CarouselOption, CarouselOptionDto> getPuttingFunction() {
+    protected PatchFromDto<CarouselOption, CarouselOptionDto> getPatchingFunction() {
         return ((carouselOption, carouselOptionDto) -> carouselOption);
     }
 

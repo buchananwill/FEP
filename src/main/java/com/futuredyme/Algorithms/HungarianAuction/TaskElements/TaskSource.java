@@ -29,9 +29,9 @@ public interface TaskSource<T extends TaskSource<T,W>, W extends WorkerGrouping<
     boolean hasTokensOfSize(int tokenSize);
 
 
-    int getTotalTaskBandwidth();
+    int getTotalTaskBandwidth(TaskRequest<T,W> taskRequest);
 
-    int getMaxTaskBandwidth();
+    int getMaxTaskBandwidth(TaskRequest<T,W> taskRequest);
 
     int getMaxUnallocatedTokenSize();
 

@@ -72,7 +72,7 @@ public abstract class AbstractCollectionService<
     abstract protected BiFunction<CollectionE, EntityReferencedByItem, ItemEntity> getCollectionElementItemMapper();
 
     @Override
-    protected PatchFromDto<CollectionE, DtoForCollection> getPuttingFunction() {
+    protected PatchFromDto<CollectionE, DtoForCollection> getPatchingFunction() {
         return ((collectionE, dtoForCollection) -> {
             CollectionE collectionWithUpdatedItems = getCollectionHandler().addOrRemoveItems(collectionE, dtoForCollection);
             return getPutEntityItselfFunction().apply(collectionWithUpdatedItems, dtoForCollection);

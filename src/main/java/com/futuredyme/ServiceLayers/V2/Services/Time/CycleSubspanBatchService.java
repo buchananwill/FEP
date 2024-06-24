@@ -49,7 +49,7 @@ public class CycleSubspanBatchService extends AbstractBatchWithTypeService<Cycle
     @Override
     protected @NotNull List<CycleSubspan> updateEntities(List<CycleSubspanDto> cycleSubspanDtos) {
         List<CycleSubspan> cycleSubspans = super.updateEntities(cycleSubspanDtos);
-        PatchFromDto<CycleSubspan, CycleSubspanDto> puttingFunction = cycleSubspanService.getPuttingFunction();
+        PatchFromDto<CycleSubspan, CycleSubspanDto> puttingFunction = cycleSubspanService.getPatchingFunction();
         Map<Long, CycleSubspanDto> longCycleSubspanDtoMap = MappingFunctions.mapIdsToEntities(cycleSubspanDtos);
         Map<Long, CycleSubspan> longCycleSubspanMap = MappingFunctions.mapIdsToEntities(cycleSubspans);
         Map<CycleSubspan, CycleSubspanDto> cycleSubspanCycleSubspanDtoMap = MappingFunctions.joinMapsOnCommonKey(longCycleSubspanMap, longCycleSubspanDtoMap);

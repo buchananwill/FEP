@@ -61,10 +61,10 @@ public class AssignServiceProviders {
 
             List<WorkProjectSeries> workProjectSeriessByScheduleId = Find.findServiceProductCyclesByScheduleId(session, scheduleId);
 
-            Map<KnowledgeDomain, List<WorkProjectSeries>> cyclesGroupedByKnowledgeDomain = workProjectSeriessByScheduleId.stream().collect(Collectors.groupingBy(serviceProductSeries -> serviceProductSeries.getServiceProductCycleSchema().getKnowledgeDomain()));
+            Map<KnowledgeDomain, List<WorkProjectSeries>> cyclesGroupedByKnowledgeDomain = workProjectSeriessByScheduleId.stream().collect(Collectors.groupingBy(serviceProductSeries -> serviceProductSeries.getWorkProjectSeriesSchema().getKnowledgeDomain()));
 
             Set<Long> serviceProductTypeIdSet = workProjectSeriessByScheduleId.stream()
-                    .map(WorkProjectSeries::getServiceProductCycleSchema)
+                    .map(WorkProjectSeries::getWorkProjectSeriesSchema)
                     .map(WorkProjectSeriesSchema::getWorkTaskType)
                     .map(WorkTaskType::getId)
                     .collect(Collectors.toSet());

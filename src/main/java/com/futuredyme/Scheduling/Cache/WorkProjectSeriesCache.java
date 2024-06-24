@@ -12,7 +12,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public class WorkProjectSeriesCache {
+public class WorkProjectSeriesCache implements SchedulingWorkProjectSeriesCache {
 
     private final Map<KnowledgeDomain, Set<WorkProjectSeries>> knowledgeDomainWorkProjectSeriesMap = new HashMap<>();
 
@@ -20,6 +20,10 @@ public class WorkProjectSeriesCache {
 
     private WorkProjectSeriesCacheSnapshot currentSnapshot = null;
 
+    public WorkProjectSeriesCache() {
+    }
+
+    @Override
     public void addEntry(@NotNull WorkProjectSeries workProjectSeries) {
         KnowledgeDomain subject = workProjectSeries.getKnowledgeDomain();
         Set<WorkProjectSeries> workProjectSeriesSet = subject !=null ? knowledgeDomainWorkProjectSeriesMap.computeIfAbsent(subject, k-> new HashSet<>()) : null;
@@ -29,34 +33,39 @@ public class WorkProjectSeriesCache {
         };
     }
 
+    @Override
     public void removeCycleSubspanGroupFromSeries(CycleSubspanGroup cycleSubSpanGroup, WorkProjectSeries workProjectSeries) {
         boolean stateChange = workProjectSeries.removeWorkTaskSeries(cycleSubSpanGroup);
         if (stateChange) {
             currentSnapshot = null;
-            KnowledgeDomain knowledgeDomain = workProjectSeries.getServiceProductCycleSchema().getWorkTaskType().getKnowledgeDomain();
+            KnowledgeDomain knowledgeDomain = workProjectSeries.getWorkProjectSeriesSchema().getWorkTaskType().getKnowledgeDomain();
             exclusionCache.remove(knowledgeDomain);
         }
     }
 
-    public boolean addLessonToCycle(CycleSubspanGroup cycleSubSpanGroup, WorkProjectSeries workProjectSeries) {
+    @Override
+    public boolean addCycleSubspanGroupToSeries(CycleSubspanGroup cycleSubSpanGroup, WorkProjectSeries workProjectSeries) {
         boolean stateChange = workProjectSeries.addTaskSeries(cycleSubSpanGroup);
         if (stateChange) {
             currentSnapshot = null;
-            KnowledgeDomain knowledgeDomain = workProjectSeries.getServiceProductCycleSchema().getWorkTaskType().getKnowledgeDomain();
+            KnowledgeDomain knowledgeDomain = workProjectSeries.getWorkProjectSeriesSchema().getWorkTaskType().getKnowledgeDomain();
             exclusionCache.remove(knowledgeDomain);
         }
         return stateChange;
     }
 
+    @Override
     public Stream<WorkProjectSeries> stream(){
         return getWorkProjectSeriesSet().stream();
     }
 
+    @Override
     public Set<WorkProjectSeries> getWorkProjectSeriesSet() {
         return new HashSet<>(knowledgeDomainWorkProjectSeriesMap.values().stream().flatMap(Set::stream).toList());
     }
 
-    public synchronized WorkConcurrencySnapshot getRegistrySnapshot() {
+    @Override
+    public synchronized WorkConcurrencySnapshot getSnapshot() {
         if (currentSnapshot==null) {
             buildSnapshot();
         }

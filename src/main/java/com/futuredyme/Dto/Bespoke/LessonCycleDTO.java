@@ -34,11 +34,11 @@ public record LessonCycleDTO(
                 ));
         Integer requiredNumberOfPeriods = deliveryAllocations.stream().map(deliveryAllocation -> (deliveryAllocation.getSize() * deliveryAllocation.getCount())).reduce(Integer::sum).orElse(0);
 
-        String cycleName = ElectiveDTO.getSubjectDescription(workProjectSeries.getServiceProductCycleSchema().getWorkTaskType()) +
+        String cycleName = ElectiveDTO.getSubjectDescription(workProjectSeries.getWorkProjectSeriesSchema().getWorkTaskType()) +
                 ", Year " +
-                workProjectSeries.getServiceProductCycleSchema().getKnowledgeLevel().getLevelOrdinal();
+                workProjectSeries.getWorkProjectSeriesSchema().getKnowledgeLevel().getLevelOrdinal();
         UUID id = workProjectSeries.getId();
-        @NotNull String knowledgeDomain = workProjectSeries.getServiceProductCycleSchema().getKnowledgeDomain().getName();
+        @NotNull String knowledgeDomain = workProjectSeries.getWorkProjectSeriesSchema().getKnowledgeDomain().getName();
         List<Long> list = workTaskSeriesUnits.stream().map(WorkTaskSeriesUnit::getWorkTaskSeries).map(WorkTaskSeries::getProviderRole).map(ProviderRole::getId).toList();
         return new LessonCycleDTO(periodIdToVenuAssignmentUuidMap, new ArrayList<>(), list, requiredNumberOfPeriods, cycleName, knowledgeDomain, id.toString() );
     }

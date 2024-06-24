@@ -84,7 +84,7 @@ public class WorkTaskTypeBandwidthGraphAnalysis implements WorkTaskTypeCycleSubs
                     typesToJoin.clear();
                     partiesToAdd.stream()
                             .map(Party::getWorkTaskTypeProviderRoleTypeSuitabilities)
-                            .flatMap(Set::stream)
+                            .flatMap(Collection::stream)
                             .filter(this::isFocusRole)
                             .map(ProviderRoleTypeWorkTaskTypeSuitability::getEntityB)
                             .forEach(typesToJoin::add);

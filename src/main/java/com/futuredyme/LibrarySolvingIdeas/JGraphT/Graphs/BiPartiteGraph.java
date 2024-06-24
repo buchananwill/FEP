@@ -1,9 +1,16 @@
 package com.futuredyme.LibrarySolvingIdeas.JGraphT.Graphs;
 
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.LibrarySolvingIdeas.JGraphT.Nodes.BiPartiteNode;
+import com.futuredyme.Scheduling.Build.Jank.WorkTaskTypeGraphComponent;
+import org.jgrapht.Graph;
+import org.jgrapht.Graphs;
 import org.jgrapht.graph.SimpleWeightedGraph;
 
+import java.util.List;
+import java.util.Set;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 public class BiPartiteGraph<A,B, E> extends SimpleWeightedGraph<BiPartiteNode<A,B>, E> {
     @Override
@@ -30,4 +37,9 @@ public class BiPartiteGraph<A,B, E> extends SimpleWeightedGraph<BiPartiteNode<A,
         if (!sourceVertex.isTypeA() || targetVertex.isTypeA()) throw new IllegalArgumentException("Source vertex must be Type A. Target vertex must be Type B");
         return super.addEdge(sourceVertex, targetVertex, e);
     }
+
+    public Set<A> getAllTypeAReferences() {
+        return this.vertexSet().stream().filter(BiPartiteNode::isTypeA).map(BiPartiteNode::getTypeAReference).collect(Collectors.toSet());
+    }
+
 }

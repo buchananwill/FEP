@@ -61,7 +61,7 @@ public class DeliveryAllocationService extends AbstractBaseService<DeliveryAlloc
     }
 
     @Override
-    protected PatchFromDto<DeliveryAllocation, DeliveryAllocationDto> getPuttingFunction() {
+    protected PatchFromDto<DeliveryAllocation, DeliveryAllocationDto> getPatchingFunction() {
         return ((deliveryAllocation, deliveryAllocationDto) -> {
             workProjectSeriesSchemaService.getMetaDataPatcher().accept(deliveryAllocation, deliveryAllocationDto);
             return deliveryAllocation;

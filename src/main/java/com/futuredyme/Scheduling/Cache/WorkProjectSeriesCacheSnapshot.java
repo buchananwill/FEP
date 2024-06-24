@@ -87,7 +87,7 @@ public class WorkProjectSeriesCacheSnapshot implements WorkConcurrencySnapshot {
     @Override
     public List<KnowledgeDomain> getAllSubjects() {
         return workProjectSeriesSnapshot.stream()
-                .map(WorkProjectSeries::getServiceProductCycleSchema)
+                .map(WorkProjectSeries::getWorkProjectSeriesSchema)
                 .map(WorkProjectSeriesSchema::getWorkTaskType)
                 .map(WorkTaskType::getKnowledgeDomain)
                 .collect(Collectors.toSet())

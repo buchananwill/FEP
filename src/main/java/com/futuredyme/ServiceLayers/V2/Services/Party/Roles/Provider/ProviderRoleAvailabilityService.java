@@ -32,7 +32,7 @@ public class ProviderRoleAvailabilityService extends AbstractBiIntersectionServi
     }
 
     @Override
-    protected PatchFromDto<ProviderRoleAvailability, ProviderRoleAvailabilityDto> getPuttingFunction() {
+    protected PatchFromDto<ProviderRoleAvailability, ProviderRoleAvailabilityDto> getPatchingFunction() {
         return (providerRoleAvailability, providerRoleAvailabilityDto) -> {
             providerRoleAvailability.setAvailabilityCode(AvailabilityCode.values()[providerRoleAvailabilityDto.availabilityCode()]);
             return providerRoleAvailability;

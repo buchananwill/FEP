@@ -225,7 +225,7 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     public WorkProjectSeriesSchema shallowCopy() {
         WorkProjectSeriesSchema schema = new WorkProjectSeriesSchema();
         schema.setName(this.getName() + "(Copy)");
-        schema.setWorkProjectBandwidth(getDefaultSchemaBandwidth());
+        schema.setWorkProjectBandwidth(getWorkProjectBandwidth());
         schema.setId(UUID.randomUUID());
         List<DeliveryAllocation> list = deliveryAllocations.stream().map(devAl -> devAl.copyTo(schema)).toList();
         schema.getDeliveryAllocations().addAll(list);
@@ -246,7 +246,7 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
         this.workProjectBandwidth = projectBandwidth;
     }
 
-    public int getDefaultSchemaBandwidth() {
+    public int getWorkProjectBandwidth() {
         return this.workProjectBandwidth;
     }
 

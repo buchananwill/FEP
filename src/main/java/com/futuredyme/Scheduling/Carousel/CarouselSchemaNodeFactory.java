@@ -145,15 +145,27 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         return this;
     }
 
+
     @Override
-    public int getTotalTaskBandwidth() {
-        return taskSources.stream().mapToInt(TaskSource::getTotalTaskBandwidth).sum();
+    public int getTotalTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        return carouselTaskNormalTaskMapMap.get(taskRequest)
+                .entrySet().stream()
+                .map(entry -> entry.getKey().getTotalTaskBandwidth(entry.getValue()))
+                .reduce(Integer::sum)
+                .orElse(0);
+
     }
 
     @Override
-    public int getMaxTaskBandwidth() {
-        return taskSources.stream().mapToInt(TaskSource::getMaxTaskBandwidth).max().orElse(0);
+    public int getMaxTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        return carouselTaskNormalTaskMapMap.get(taskRequest)
+                .entrySet().stream()
+                .map(entry -> entry.getKey().getMaxTaskBandwidth(entry.getValue()))
+                .reduce(Integer::sum)
+                .orElse(0);
     }
+
+
 
     @Override
     public List<WorkProjectSeriesFactory> getNodeLinks() {
@@ -373,7 +385,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         Set<WorkTaskType> localWorkTaskTypeSet = sourceToTypesMap.values().stream().map(Map::keySet).flatMap(Set::stream)
                 .collect(Collectors.toSet());
         List<WorkTaskTypeProviderRoleTypeRequirement> list = localWorkTaskTypeSet.stream().map(WorkTaskType::getWorkTaskTypeProviderRoleTypeRequirements)
-                .flatMap(Set::stream)
+                .flatMap(List::stream)
                 .toList();
         if (list.size() > 1) throw new IllegalArgumentException("Multiple provider role types not yet supported by this operation.");
         Map<WorkTaskType, Long> overallCountMap = new HashMap<>();

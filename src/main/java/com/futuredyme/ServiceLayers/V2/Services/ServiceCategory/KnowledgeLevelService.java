@@ -45,7 +45,7 @@ public class KnowledgeLevelService extends AbstractBaseService<KnowledgeLevel, K
     }
 
     @Override
-    protected PatchFromDto<KnowledgeLevel, KnowledgeLevelDto> getPuttingFunction() {
+    protected PatchFromDto<KnowledgeLevel, KnowledgeLevelDto> getPatchingFunction() {
         return ((knowledgeLevel, knowledgeLevelDto) -> {
             String name = knowledgeLevelDto.getName();
             if (!knowledgeLevel.getName().equals(name))

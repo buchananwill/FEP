@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Metrics;
 
+import com.futuredyme.Dto.Bespoke.Nivo.NivoNetwork;
 import com.futuredyme.Dto.Generic.Secondary.BuildMetricDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudController;
@@ -38,11 +39,11 @@ public class ResourceMetricController {
     }
 
     @GetMapping("/bandwidthGraph")
-    public ResponseEntity<Integer> buildBandwidthGraph(@RequestParam Long providerRoleTypeId) {
+    public ResponseEntity<NivoNetwork> buildBandwidthGraph(@RequestParam Long providerRoleTypeId) {
         return AbstractCrudController.processResponseWithErrorHandling(
                 () -> {
-                    providerRoleResourceMetricService.buildBandwidthGraph(providerRoleTypeId);
-                    return ResponseEntity.ok(200);
+                    return ResponseEntity.ok(providerRoleResourceMetricService.buildBandwidthGraph(providerRoleTypeId));
+
                 },
                 (e) -> {
                     logger.error(e.getMessage() + Arrays.toString(e.getStackTrace()));

@@ -1,5 +1,6 @@
 package com.futuredyme.Scheduling.Build.Jank;
 
+import com.futuredyme.Scheduling.Cache.WorkProjectSeriesCache;
 import org.springframework.transaction.annotation.Transactional;
 
 public interface ScheduleBuilderBean {
@@ -8,4 +9,6 @@ public interface ScheduleBuilderBean {
     Boolean buildTimetableFromDatabase();
 
     void setWorkProjectSeriesSchemaBandwidthLimitSource(WorkTaskTypeBandwidthLimitSource workTaskTypeBandwidthLimitSource);
+
+    WorkProjectSeriesCache getSchedulingCache();
 }

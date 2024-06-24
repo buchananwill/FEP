@@ -43,7 +43,7 @@ public abstract class AbstractBaseWithTypeService<
     }
 
     @Override
-    protected PatchFromDto<Entity, Dto> getPuttingFunction() {
+    protected PatchFromDto<Entity, Dto> getPatchingFunction() {
         return ((entity, dto) -> {
             getPatchWithoutType().apply(entity, dto);
             DtoForType dtoForType = getTypeDtoFromDtoExtractor().apply(dto);

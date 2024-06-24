@@ -37,11 +37,11 @@ public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderR
     @OrderBy(value = "closureAttributes.depth asc")
     private List<ProviderRoleTypeClosure> closuresAsChild = new ArrayList<>();
 
-    @OneToMany(mappedBy = "providerRoleType", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<ProviderRoleTypeWorkTaskTypeSuitability> workTaskTypeProviderRoleTypeSuitabilities = new LinkedHashSet<>();
+    @OneToMany(mappedBy = "providerRoleType", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<ProviderRoleTypeWorkTaskTypeSuitability> workTaskTypeProviderRoleTypeSuitabilities = new ArrayList<>();
 
     @OneToMany(mappedBy = "providerRoleType", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<WorkTaskTypeProviderRoleTypeRequirement> workTaskTypeProviderRoleTypeRequirements = new LinkedHashSet<>();
+    private List<WorkTaskTypeProviderRoleTypeRequirement> workTaskTypeProviderRoleTypeRequirements = new ArrayList<>();
     @OneToMany(mappedBy = "type")
     private Collection<ProviderRole> entities = new ArrayList<>();
 
@@ -111,19 +111,19 @@ public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderR
         this.id = id;
     }
 
-    public Set<WorkTaskTypeProviderRoleTypeRequirement> getWorkTaskTypeProviderRoleTypeRequirements() {
+    public List<WorkTaskTypeProviderRoleTypeRequirement> getWorkTaskTypeProviderRoleTypeRequirements() {
         return workTaskTypeProviderRoleTypeRequirements;
     }
 
-    public void setWorkTaskTypeProviderRoleTypeRequirements(Set<WorkTaskTypeProviderRoleTypeRequirement> workTaskTypeProviderRoleTypeRequirements) {
+    protected void setWorkTaskTypeProviderRoleTypeRequirements(List<WorkTaskTypeProviderRoleTypeRequirement> workTaskTypeProviderRoleTypeRequirements) {
         this.workTaskTypeProviderRoleTypeRequirements = workTaskTypeProviderRoleTypeRequirements;
     }
 
-    public Set<ProviderRoleTypeWorkTaskTypeSuitability> getWorkTaskTypeProviderRoleTypeSuitabilities() {
+    public List<ProviderRoleTypeWorkTaskTypeSuitability> getWorkTaskTypeProviderRoleTypeSuitabilities() {
         return workTaskTypeProviderRoleTypeSuitabilities;
     }
 
-    public void setWorkTaskTypeProviderRoleTypeSuitabilities(Set<ProviderRoleTypeWorkTaskTypeSuitability> workTaskTypeProviderRoleTypeSuitabilities) {
+    protected void setWorkTaskTypeProviderRoleTypeSuitabilities(List<ProviderRoleTypeWorkTaskTypeSuitability> workTaskTypeProviderRoleTypeSuitabilities) {
         this.workTaskTypeProviderRoleTypeSuitabilities = workTaskTypeProviderRoleTypeSuitabilities;
     }
 

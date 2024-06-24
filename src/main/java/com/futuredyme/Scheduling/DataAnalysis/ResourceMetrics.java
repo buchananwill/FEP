@@ -34,7 +34,7 @@ public class ResourceMetrics {
     }
 
     public static int calculateContactBandwidthNeeded(WorkProjectSeriesFactory workProjectSeriesFactory) {
-        return workProjectSeriesFactory.getTotalTaskBandwidth() * workProjectSeriesFactory.getWorkProjectSeriesSchema().getDeliveryAllocationsPerCycle();
+        return workProjectSeriesFactory.getBaselineBandwidth() * workProjectSeriesFactory.getWorkProjectSeriesSchema().getDeliveryAllocationsPerCycle();
     }
 
     @SchedulingLogic.Assumption("Assumes that all Bandwidth Tokens are associated with a single, consistent Span Allocation.")

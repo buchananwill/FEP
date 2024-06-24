@@ -61,7 +61,7 @@ public abstract class AbstractBatchService<Entity extends SelfSerializing<Entity
         List<Entity> allById = repository.findAllById(idToDtoMap.keySet());
         List<Entity> updatedList = new ArrayList<>();
         AbstractBaseService<Entity, Dto, IdClass> entityDtoIdClassAbstractBaseService = getAbstractBaseService();
-        PatchFromDto<Entity, Dto> patchingFunction = entityDtoIdClassAbstractBaseService.getPuttingFunction();
+        PatchFromDto<Entity, Dto> patchingFunction = entityDtoIdClassAbstractBaseService.getPatchingFunction();
         for (Entity nextEntity : allById) {
             Dto dto = idToDtoMap.get(nextEntity.getId());
             Entity apply = patchingFunction.apply(nextEntity, dto);

@@ -43,12 +43,12 @@ public class PersonService extends AbstractBaseService<Person,
     protected Function<PersonDto, Person> getEntityCreationFunction() {
         return (personDto -> {
             Person person = new Person();
-            return getPuttingFunction().apply(person, personDto);
+            return getPatchingFunction().apply(person, personDto);
         });
     }
 
     @Override
-    protected PatchFromDto<Person, PersonDto> getPuttingFunction() {
+    protected PatchFromDto<Person, PersonDto> getPatchingFunction() {
         return ((person, personDto) -> {
             updatePersonalAndFamilyNames(person, personDto);
             updateDateOfBirth(person, personDto);

@@ -69,10 +69,10 @@ public class ProviderRoleTypeWorkTaskTypeSuitability implements
         this.party = party;
         this.providerRoleType = providerRoleType;
         this.workTaskType = workTaskType;
+        this.id = party.getId() * _32_BIT_RANGE + providerRoleType.getId() * _16_BIT_RANGE + workTaskType.getId();
         party.getWorkTaskTypeProviderRoleTypeSuitabilities().add(this);
         providerRoleType.getWorkTaskTypeProviderRoleTypeSuitabilities().add(this);
         workTaskType.getProviderRoleTypeWorkTaskTypeSuitabilities().add(this);
-        this.id = party.getId() * _32_BIT_RANGE + providerRoleType.getId() * _16_BIT_RANGE + workTaskType.getId();
     }
 
     @Override

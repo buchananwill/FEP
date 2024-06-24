@@ -34,7 +34,7 @@ public class InteractionValidationService extends AbstractBaseService<Interactio
     }
 
     @Override
-    protected PatchFromDto<InteractionBasedValidation, InteractionBasedValidationDto> getPuttingFunction() {
+    protected PatchFromDto<InteractionBasedValidation, InteractionBasedValidationDto> getPatchingFunction() {
         return (interactionBasedValidation, interactionBasedValidationDto) -> {
             interactionBasedValidation.setName(interactionBasedValidationDto.getName());
             return interactionBasedValidation;

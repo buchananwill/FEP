@@ -59,7 +59,7 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
     private List<WorkTaskSeriesUnit> workTaskSeriesUnits = new ArrayList<>();
 
     public WorkTaskType getWorkTaskType() {
-        return workTaskType != null ? workTaskType : getWorkProjectSeries().getServiceProductCycleSchema().getWorkTaskType();
+        return workTaskType != null ? workTaskType : getWorkProjectSeries().getWorkProjectSeriesSchema().getWorkTaskType();
     }
 
     public void setWorkTaskType(WorkTaskType workTaskType) {

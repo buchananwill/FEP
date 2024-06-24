@@ -14,14 +14,10 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-
-import static com.futuredyme.ServiceLayers.Utils.MappingFunctions.TRANSIENT_ID_OFFSET;
 
 public abstract class AbstractTriIntersectionService<
         CellEntity extends SelfSerializing<CellEntity, W, Long> & IntersectionEntityRead<RowEntity, ColumnEntity> & IdSettable<Long>, 
@@ -66,7 +62,7 @@ public abstract class AbstractTriIntersectionService<
         Function<Map.Entry<Layer, List<W>>, List<CellEntity>> layerMapper = entry -> getIntersectionHandler().createAndSaveCellEntities(
                 entry.getValue(),
                 getIntersectionMapper(entry.getKey()),
-                (dto, cellEntity) -> getPuttingFunction().apply(dto, cellEntity));
+                (dto, cellEntity) -> getPatchingFunction().apply(dto, cellEntity));
 
         return applyLayerMapper(dtoList, layerMapper);
     }
@@ -87,12 +83,13 @@ public abstract class AbstractTriIntersectionService<
     @Override
     public List<W> updateEntitiesFromDtoListAndSave(List<W> ws) {
         Function<Map.Entry<Layer, List<W>>, List<CellEntity>> layerMapper = entry -> {
-        Map<Boolean, List<W>> isExistingAlreadyMap = entry.getValue().stream().collect(Collectors.partitioningBy(w -> w.getId() < TRANSIENT_ID_OFFSET));
+            Set<Long> existingCellIds = new HashSet<>(getRepository().findAllById(entry.getValue().stream().map(W::getId).toList()).stream().map(CellEntity::getId).toList());
+            Map<Boolean, List<W>> isExistingAlreadyMap = entry.getValue().stream().collect(Collectors.partitioningBy(w -> existingCellIds.contains(w.getId())));
                 return getIntersectionHandler().patchAndCreateEntities(
                 isExistingAlreadyMap,
                 getSaveTransientEntityPredicate(),
                 getIntersectionMapper(entry.getKey()),
-                (entity, dto) -> getPuttingFunction().apply(entity, dto));
+                (entity, dto) -> getPatchingFunction().apply(entity, dto));
 
         };
         return applyLayerMapper(ws, layerMapper).stream().map(CellEntity::convertToDto).toList();

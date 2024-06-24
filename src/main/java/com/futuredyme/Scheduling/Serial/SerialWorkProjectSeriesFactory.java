@@ -91,12 +91,12 @@ public class SerialWorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     }
 
     @Override
-    public int getTotalTaskBandwidth() {
+    public int getTotalTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         return 0;
     }
 
     @Override
-    public int getMaxTaskBandwidth() {
+    public int getMaxTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         return 0;
     }
 

@@ -33,7 +33,7 @@ public class CarouselGroupOptionService extends AbstractBiIntersectionService<Ca
     }
 
     @Override
-    protected PatchFromDto<CarouselGroupOption, CarouselGroupOptionDto> getPuttingFunction() {
+    protected PatchFromDto<CarouselGroupOption, CarouselGroupOptionDto> getPatchingFunction() {
         return (entity, dto) -> entity;
     }
 

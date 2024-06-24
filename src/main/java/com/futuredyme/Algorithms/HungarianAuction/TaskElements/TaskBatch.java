@@ -70,17 +70,23 @@ public class TaskBatch<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>>
         return tasks.size();
     }
 
+    /**
+     * Returns the combined bandwidth of all the tasks in this batch.
+     * */
     public int getTotalTaskBandwidth() {
         return tasks.stream()
-                .map(TaskRequest::getTaskSource)
-                .mapToInt(TaskSource::getTotalTaskBandwidth)
+                .map(tr -> tr.getTaskSource().getTotalTaskBandwidth(tr))
+                .mapToInt(Integer::intValue)
                 .sum();
     }
 
+    /**
+     * Returns the max bandwidth value for any individual source in this batch.
+     * */
     public int getMaxTaskBandwidth() {
         return tasks.stream()
-                .map(TaskRequest::getTaskSource)
-                .mapToInt(TaskSource::getMaxTaskBandwidth)
+                .map(tr -> tr.getTaskSource().getMaxTaskBandwidth(tr))
+                .mapToInt(Integer::intValue)
                 .max()
                 .orElse(0);
     }

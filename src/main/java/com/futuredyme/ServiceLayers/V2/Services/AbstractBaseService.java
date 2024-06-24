@@ -30,10 +30,10 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
     };
     protected abstract Function<Dto, Entity> getEntityCreationFunction();
 
-    protected abstract PatchFromDto<Entity, Dto> getPuttingFunction();
+    protected abstract PatchFromDto<Entity, Dto> getPatchingFunction();
 
     protected Function<Entity, Entity> getCurriedPatchingFunction(Dto dto) {
-        return entity -> getPuttingFunction().apply(entity, dto);
+        return entity -> getPatchingFunction().apply(entity, dto);
     }
 
     protected abstract JpaRepository<Entity, IdClass> getRepository();

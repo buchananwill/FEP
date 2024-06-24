@@ -54,7 +54,7 @@ public class CarouselOrderItemService extends AbstractBiIntersectionService<
     }
 
     @Override
-    protected PatchFromDto<CarouselOrderItem, CarouselOrderItemDto> getPuttingFunction() {
+    protected PatchFromDto<CarouselOrderItem, CarouselOrderItemDto> getPatchingFunction() {
         return ((carouselOrderItem, carouselOrderItemDto) -> {
             carouselOrderItem.setActive(carouselOrderItemDto.getActive());
             Long carouselOptionIdFromDto = carouselOrderItemDto.getCarouselOptionId();
