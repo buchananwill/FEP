@@ -43,18 +43,18 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 public class AllocationData implements AllocationParameters, AllocationLiveData {
 
     private CourseCache courseCache;
-    private WorkProjectSeriesCache lessonCycles;
+    private SchedulingWorkProjectSeriesCache lessonCycles;
     private TimetableQuery timetableQuery;
 
     private final WorkTaskTypeBandwidthLimitSource bandwidthLimitSource;
 
-    public AllocationData(WorkProjectSeriesCache lessonCycles, TimetableQuery timetableQuery, WorkTaskTypeBandwidthLimitSource bandwidthLimitSource) {
+    public AllocationData(SchedulingWorkProjectSeriesCache lessonCycles, TimetableQuery timetableQuery, WorkTaskTypeBandwidthLimitSource bandwidthLimitSource) {
         this.bandwidthLimitSource = bandwidthLimitSource;
         setLessonCycles(lessonCycles);
         setTimetableQuery(timetableQuery);
     }
 
-    public void setLessonCycles(WorkProjectSeriesCache lessonCycles) {
+    public void setLessonCycles(SchedulingWorkProjectSeriesCache lessonCycles) {
         this.lessonCycles = lessonCycles;
     }
 
@@ -73,7 +73,7 @@ public class AllocationData implements AllocationParameters, AllocationLiveData 
     }
 
     @Override
-    public WorkProjectSeriesCache getWorkProjectSeriesCache() {
+    public SchedulingWorkProjectSeriesCache getWorkProjectSeriesCache() {
         return lessonCycles;
     }
 

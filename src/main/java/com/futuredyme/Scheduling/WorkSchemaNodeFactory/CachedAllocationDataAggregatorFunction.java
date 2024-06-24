@@ -55,7 +55,7 @@ public class CachedAllocationDataAggregatorFunction implements AllocationCostFun
         PhaseCostFunction phaseCostFunction = new PhaseCostFunction(() -> workProjectSeriesFactory.getIdealCycleSubspanManager().peekIdealPeriod(), this.allocationData.getTimetableQuery());
         DeltaOverlapCostFunction deltaOverlapCostFunction = new DeltaOverlapCostFunction(workProjectSeriesFactory.workProjectSeries, allocationData.getWorkProjectSeriesCache().getSnapshot(), teachersPerSubject,10D );
         WorkTaskTypeConcurrencyLimitFunction workTaskTypeConcurrencyLimitFunction = allocationData.getWorkProjectSeriesCache().getSnapshot().getWorkTaskTypeConcurrencyLimitFunction(
-                workProjectSeriesFactory.getWorkProjectSeriesSchema().getKnowledgeDomain(),
+                workProjectSeriesFactory.getWorkProjectSeriesSchema().getWorkTaskType(),
                 allocationData.getAbsoluteBandwidthLimit(workProjectSeriesFactory.getWorkProjectSeriesSchema().getWorkTaskType()),
                 workProjectSeriesFactory.getTotalTaskBandwidth(taskRequest));
 

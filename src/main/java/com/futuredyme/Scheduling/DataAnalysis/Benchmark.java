@@ -1,19 +1,20 @@
 package com.futuredyme.Scheduling.DataAnalysis;
 
-import com.futuredyme.Scheduling.Boxes.BoxTools.CycleBoxTessellator;
-import com.futuredyme.Scheduling.Cache.WorkProjectSeriesCache;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.*;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces.WorkConcurrencySnapshot;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Scheduling.Boxes.*;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.Entities.Time.Cycle;
-import com.futuredyme.Entities.Time.CycleSubspan;
-import com.futuredyme.Scheduling.Cache.TimetableQuery;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.Algorithms.Tessellation.TessellationSolver;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
+import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Time.Cycle;
+import com.futuredyme.Entities.Time.CycleSubspan;
+import com.futuredyme.Scheduling.Boxes.BoxTools.CycleBoxTessellator;
+import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
+import com.futuredyme.Scheduling.Cache.TimetableQuery;
+import com.futuredyme.Scheduling.WorkSchemaNodeFactory.CycleTessellatable;
+import com.futuredyme.Scheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces.WorkConcurrencySnapshot;
+import com.futuredyme.Scheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
 import com.futuredyme.Utils.CartesianProduct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,7 +32,7 @@ public class Benchmark {
     private static final Logger logger = LoggerFactory.getLogger(Benchmark.class);
 
 
-    public static void benchmarkFacultySizeEfficiency(TimetableQuery queryEngine, WorkProjectSeriesCache cycleRegistry) {
+    public static void benchmarkFacultySizeEfficiency(TimetableQuery queryEngine, Map<KnowledgeDomain, Set<WorkProjectSeries>> groupedCycles) {
 
 
 
@@ -46,10 +47,7 @@ public class Benchmark {
 
         ArrayList<TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping>> masterTeacherBoxList = new ArrayList<>();
 
-        Map<KnowledgeDomain, Set<WorkProjectSeries>> groupedCycles = cycleRegistry.stream()
-                .collect(Collectors.groupingBy(WorkProjectSeries::getKnowledgeDomain, Collectors.toSet()
-                        )
-                );
+
 
         for (KnowledgeDomain key : groupedCycles.keySet()
         ) {

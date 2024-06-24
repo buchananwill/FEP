@@ -6,21 +6,21 @@ import com.futuredyme.Dto.Bespoke.Nivo.NivoNetwork;
 import com.futuredyme.Dto.Generic.Secondary.BuildMetricDto;
 import com.futuredyme.Dto.Generic.Secondary.QueueTreeNodeDto;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
-import com.futuredyme.LibrarySolvingIdeas.JGraphT.Graphs.BiPartiteGraph;
-import com.futuredyme.LibrarySolvingIdeas.JGraphT.Graphs.WorkTaskTypeProviderBandwidthGraphBuilder;
-import com.futuredyme.Scheduling.DataAnalysis.ProviderRoleSuitabilityClassification;
-import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeBandwidthClassification;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
-import com.futuredyme.Scheduling.Cache.WorkProjectSeriesCache;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
-import com.futuredyme.Scheduling.Cache.TimetableQuery;
-import com.futuredyme.Scheduling.ResourceTestSchedule.ResourceTestQueueBuilder;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;
-
+import com.futuredyme.LibrarySolvingIdeas.JGraphT.Graphs.BiPartiteGraph;
+import com.futuredyme.LibrarySolvingIdeas.JGraphT.Graphs.WorkTaskTypeClassificationGraph;
+import com.futuredyme.LibrarySolvingIdeas.JGraphT.Graphs.WorkTaskTypeProviderBandwidthGraphBuilder;
+import com.futuredyme.Scheduling.Cache.TimetableQuery;
+import com.futuredyme.Scheduling.Cache.WorkTaskTypeGraphBasedCache;
+import com.futuredyme.Scheduling.DataAnalysis.ProviderRoleSuitabilityClassification;
+import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeBandwidthClassification;
+import com.futuredyme.Scheduling.ResourceTestSchedule.ResourceTestQueueBuilder;
+import com.futuredyme.Scheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleAvailabilityService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanGroupService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanService;
@@ -74,7 +74,7 @@ public class ProviderRoleResourceMetricService {
                 workProjectionService,
                 workProjectSeriesSchemaService,
                 timetableQuery,
-                new WorkProjectSeriesCache(),
+                new WorkTaskTypeGraphBasedCache(new WorkTaskTypeClassificationGraph()), // TODO: UN-BREAK THIS!! (Give it a real graph)
                 schedule,
                 providerRoleSuitabilityService,
                 providerRoleAvailabilityService

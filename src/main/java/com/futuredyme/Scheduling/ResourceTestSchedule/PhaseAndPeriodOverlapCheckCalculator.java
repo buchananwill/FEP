@@ -2,14 +2,14 @@ package com.futuredyme.Scheduling.ResourceTestSchedule;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
+import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
+import com.futuredyme.Scheduling.Cache.TimetableQuery;
 import com.futuredyme.Scheduling.WorkSchemaNodeFactory.AllocationCostFunctions.AllocationCostFunction;
 import com.futuredyme.Scheduling.WorkSchemaNodeFactory.AllocationCostFunctions.PhaseCostFunction;
 import com.futuredyme.Scheduling.WorkSchemaNodeFactory.AllocationCostFunctions.SelfOverlapCostFunction;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces.AllocationCostFunctionGenerator;
 import com.futuredyme.Scheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
-import com.futuredyme.Scheduling.Cache.WorkProjectSeriesCache;
+import com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces.AllocationCostFunctionGenerator;
 import com.futuredyme.Scheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
-import com.futuredyme.Scheduling.Cache.TimetableQuery;
 
 import java.util.List;
 
@@ -41,9 +41,9 @@ import java.util.List;
 public class PhaseAndPeriodOverlapCheckCalculator implements AllocationCostFunctionGenerator {
 
     private final TimetableQuery timetableQuery;
-    private final WorkProjectSeriesCache workProjectSeriesCache;
+    private final SchedulingWorkProjectSeriesCache workProjectSeriesCache;
 
-    public PhaseAndPeriodOverlapCheckCalculator(TimetableQuery timetableQuery, WorkProjectSeriesCache workProjectSeriesCache) {
+    public PhaseAndPeriodOverlapCheckCalculator(TimetableQuery timetableQuery, SchedulingWorkProjectSeriesCache workProjectSeriesCache) {
         this.timetableQuery = timetableQuery;
         this.workProjectSeriesCache = workProjectSeriesCache;
     }

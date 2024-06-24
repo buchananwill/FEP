@@ -4,6 +4,7 @@ import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces.WorkConcurrencySnapshot;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
+import com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces.WorkTaskTypeConcurrencySnapshot;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -21,11 +22,11 @@ public class DeltaOverlapCostFunction extends AllocationCostFunction {
     private static final ConcurrentHashMap<Double, Double> scaleFactorLookUpTable = new ConcurrentHashMap<>();
 
     private final WorkProjectSeries workProjectSeries;
-    private final WorkConcurrencySnapshot workConcurrencySnapshot;
+    private final WorkTaskTypeConcurrencySnapshot workConcurrencySnapshot;
     private final Set<WorkProjectSeries> existingExclusionCache;
     private final double scaleFactor;
 
-    public DeltaOverlapCostFunction(WorkProjectSeries workProjectSeries, WorkConcurrencySnapshot workConcurrencySnapshot, Integer providerNumber, Double strengthFactor) {
+    public DeltaOverlapCostFunction(WorkProjectSeries workProjectSeries, WorkTaskTypeConcurrencySnapshot workConcurrencySnapshot, Integer providerNumber, Double strengthFactor) {
         this.workProjectSeries = workProjectSeries;
         this.workConcurrencySnapshot = workConcurrencySnapshot;
         existingExclusionCache = Set.copyOf(getExistingExclusions(workProjectSeries, workConcurrencySnapshot));
@@ -47,7 +48,7 @@ public class DeltaOverlapCostFunction extends AllocationCostFunction {
     private double calculateExclusionIncrease(CycleSubspanGroup prospectiveCycleSubspanGroup) {
 
         Set<WorkProjectSeries> prospectiveOverlaps = workConcurrencySnapshot.getCycleOverlaps(
-                workProjectSeries.getKnowledgeDomain(),
+                workProjectSeries.getWorkTaskType(),
                 prospectiveCycleSubspanGroup
         );
 
@@ -66,11 +67,11 @@ public class DeltaOverlapCostFunction extends AllocationCostFunction {
 
 
 
-    private Collection<WorkProjectSeries> getExistingExclusions(WorkProjectSeries workProjectSeries, WorkConcurrencySnapshot registrySnapshot) {
+    private Collection<WorkProjectSeries> getExistingExclusions(WorkProjectSeries workProjectSeries, WorkTaskTypeConcurrencySnapshot registrySnapshot) {
 
         Collection<WorkProjectSeries> existingExclusions = new HashSet<>();
         workProjectSeries.getWorkTaskSeriesSetView().forEach(lessonTime -> {
-            Set<WorkProjectSeries> exclusions = registrySnapshot.getCycleOverlaps(workProjectSeries.getKnowledgeDomain(), lessonTime.getCycleSubspanGroup());
+            Set<WorkProjectSeries> exclusions = registrySnapshot.getCycleOverlaps(workProjectSeries.getWorkTaskType(), lessonTime.getCycleSubspanGroup());
             existingExclusions.addAll(exclusions);
         });
         return existingExclusions;

@@ -7,13 +7,6 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomainMan
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
-import com.futuredyme.Scheduling.Cache.WorkProjectSeriesCache;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.AllocationCostFunctions.AllocationCostFunction;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.FactoryManagers.DeliveryAllocationTokenManager;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.FactoryManagers.FactoryMetricManager;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.FactoryManagers.IdealCycleSubspanManager;
-import com.futuredyme.Scheduling.Cache.TimetableQuery;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces.AllocationCostFunctionGenerator;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
@@ -25,6 +18,13 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
+import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
+import com.futuredyme.Scheduling.Cache.TimetableQuery;
+import com.futuredyme.Scheduling.WorkSchemaNodeFactory.AllocationCostFunctions.AllocationCostFunction;
+import com.futuredyme.Scheduling.WorkSchemaNodeFactory.FactoryManagers.DeliveryAllocationTokenManager;
+import com.futuredyme.Scheduling.WorkSchemaNodeFactory.FactoryManagers.FactoryMetricManager;
+import com.futuredyme.Scheduling.WorkSchemaNodeFactory.FactoryManagers.IdealCycleSubspanManager;
+import com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces.AllocationCostFunctionGenerator;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -49,14 +49,14 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     protected final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> tokenManager;
     protected final Map<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>, DeliveryAllocation> tokenToDeliveryAllocationMap;
     private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Integer> taskRequestBandwidthMap = new HashMap<>();
-    private final WorkProjectSeriesCache workProjectSeriesCache;
+    private final SchedulingWorkProjectSeriesCache workProjectSeriesCache;
     private final WorkProjectSeriesSchema workProjectSeriesSchema;
     private final IdealCycleSubspanManager idealCycleSubspanManager;
     private final FactoryMetricManager factoryMetricManager;
     private final WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> workerDomainManager;
     private AllocationCostFunctionGenerator allocationCostFunctionGenerator;
     private List<AllocationCostFunction> allocationCostFunctionList;
-    public WorkProjectSeriesFactory(WorkProjectSeriesSchema workProjectSeriesSchema, WorkProjectSeriesCache workProjectSeriesCache, TimetableQuery timetableQuery, @NotNull Schedule schedule) {
+    public WorkProjectSeriesFactory(WorkProjectSeriesSchema workProjectSeriesSchema, SchedulingWorkProjectSeriesCache workProjectSeriesCache, TimetableQuery timetableQuery, @NotNull Schedule schedule) {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
         this.workProjectSeriesCache = workProjectSeriesCache;
         idealCycleSubspanManager = new IdealCycleSubspanManager(timetableQuery);

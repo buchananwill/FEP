@@ -7,14 +7,14 @@ import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.Algorithms.QueueTree.WorkerPoolManager;
 import com.futuredyme.Dto.DataSummaries.DeliveryAllocationProjection;
 import com.futuredyme.Dto.DataSummaries.WorkProjectSeriesProjection;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
-import com.futuredyme.Scheduling.Cache.WorkProjectSeriesCache;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
-import com.futuredyme.Scheduling.Cache.TimetableQuery;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
+import com.futuredyme.Scheduling.Cache.TimetableQuery;
+import com.futuredyme.Scheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleAvailabilityService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectionService;
@@ -32,7 +32,7 @@ public class ResourceTestQueueBuilder implements TaskQueueBuilder<WorkProjectSer
 
     private final TimetableQuery timetableQuery;
 
-    private final WorkProjectSeriesCache workProjectSeriesCache;
+    private final SchedulingWorkProjectSeriesCache workProjectSeriesCache;
 
     private final Schedule schedule;
     private final List<WorkProjectSeriesProjection> workSeriesProjectProjections;
@@ -47,7 +47,7 @@ public class ResourceTestQueueBuilder implements TaskQueueBuilder<WorkProjectSer
             WorkProjectionService workProjectionService,
             WorkProjectSeriesSchemaService workProjectSeriesSchemaService,
             TimetableQuery timetableQuery,
-            WorkProjectSeriesCache workProjectSeriesCache,
+            SchedulingWorkProjectSeriesCache workProjectSeriesCache,
             Schedule schedule,
             ProviderRoleSuitabilityService providerRoleSuitabilityService,
             ProviderRoleAvailabilityService providerRoleAvailabilityService

@@ -4,26 +4,25 @@ import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Algorithms.QueueTree.BuildMetricExtractor;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.Dto.Generic.Primary.CycleDto;
-import com.futuredyme.Scheduling.Build.Boxes.BoxSupplier;
-import com.futuredyme.Scheduling.Build.Boxes.HashMapPartyBoxCache;
-import com.futuredyme.Scheduling.Build.Boxes.PartyBoxCache;
-import com.futuredyme.Scheduling.Build.Boxes.TimetableQueryProducer;
-import com.futuredyme.Scheduling.Build.Process.ProcessBuild;
-import com.futuredyme.Scheduling.Build.TaskBatchQueue.TaskForestQueueBuilder;
-import com.futuredyme.Scheduling.Build.Tasks.AssignmentResolverConcrete;
-import com.futuredyme.Scheduling.Build.TasksWithBoxes.AssignmentForestGrower;
-import com.futuredyme.Scheduling.Build.TasksWithBoxes.TaskSourceBoxCache;
-import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
-import com.futuredyme.Scheduling.Build.Jank.WorkTaskTypeBandwidthLimitSource;
-import com.futuredyme.Scheduling.Build.Boxes.CycleDomainFactory;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
-import com.futuredyme.Scheduling.Cache.WorkProjectSeriesCache;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Time.Cycle;
+import com.futuredyme.LibrarySolvingIdeas.JGraphT.Graphs.WorkTaskTypeClassificationGraph;
+import com.futuredyme.LibrarySolvingIdeas.JGraphT.Graphs.WorkTaskTypeProviderBandwidthGraphBuilder;
+import com.futuredyme.Scheduling.Build.Boxes.*;
+import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
+import com.futuredyme.Scheduling.Build.Jank.WorkTaskTypeBandwidthLimitSource;
+import com.futuredyme.Scheduling.Build.Process.ProcessBuild;
+import com.futuredyme.Scheduling.Build.TaskBatchQueue.TaskForestQueueBuilder;
+import com.futuredyme.Scheduling.Build.Tasks.AssignmentResolverConcrete;
+import com.futuredyme.Scheduling.Build.TasksWithBoxes.AssignmentForestGrower;
+import com.futuredyme.Scheduling.Build.TasksWithBoxes.TaskSourceBoxCache;
+import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
+import com.futuredyme.Scheduling.Cache.WorkTaskTypeGraphBasedCache;
+import com.futuredyme.Scheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleService;
 import org.jetbrains.annotations.NotNull;
@@ -39,20 +38,24 @@ import java.util.Objects;
 public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     public static final String COLON_SEPARATOR = ":";
+    public static final long PROVIDER_ROLE_TYPE_ID = 1L; // TODO make this dynamic!!
     private TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> taskQueueBuilder;
     private final BuildMetricExtractor<WorkProjectSeriesFactory, CycleWorkerGrouping, BuildMetric> metricExtractor;
     private WorkTaskTypeBandwidthLimitSource bandwidthLimitSource;
-    private final WorkProjectSeriesCache workProjectSeriesCache;
+    private final SchedulingWorkProjectSeriesCache workProjectSeriesCache;
     private final CycleService cycleService;
     private final TimetableQueryProducer timetableQueryProducer;
     private final OrganizationService organizationService;
+    private final WorkTaskTypeProviderBandwidthGraphBuilder workTaskTypeProviderBandwidthGraphBuilder;
 
 
-    public ModularScheduleBuilder(CycleService cycleService, TimetableQueryProducer timetableQueryProducer, OrganizationService organizationService) {
+    public ModularScheduleBuilder(CycleService cycleService, TimetableQueryProducer timetableQueryProducer, OrganizationService organizationService, WorkTaskTypeProviderBandwidthGraphBuilder workTaskTypeProviderBandwidthGraphBuilder) {
         this.cycleService = cycleService;
         this.timetableQueryProducer = timetableQueryProducer;
         this.organizationService = organizationService;
-        workProjectSeriesCache = new WorkProjectSeriesCache();
+        this.workTaskTypeProviderBandwidthGraphBuilder = workTaskTypeProviderBandwidthGraphBuilder;
+        WorkTaskTypeClassificationGraph suitabilityBandwidthGraph = workTaskTypeProviderBandwidthGraphBuilder.getSuitabilityBandwidthGraph(PROVIDER_ROLE_TYPE_ID);
+        workProjectSeriesCache = new WorkTaskTypeGraphBasedCache(suitabilityBandwidthGraph);
         metricExtractor = new CycleBuildMetricExtractor();
     }
 
@@ -134,7 +137,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     }
 
     @Override
-    public WorkProjectSeriesCache getSchedulingCache() {
+    public SchedulingWorkProjectSeriesCache getSchedulingCache() {
         return workProjectSeriesCache;
     }
 }
