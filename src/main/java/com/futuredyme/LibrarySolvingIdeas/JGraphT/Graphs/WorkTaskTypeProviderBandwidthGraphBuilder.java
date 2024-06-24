@@ -11,7 +11,6 @@ import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeBandwidthClassificatio
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.ProviderRoleSuitabilityService;
 import org.jetbrains.annotations.NotNull;
-import org.jgrapht.graph.DefaultWeightedEdge;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
@@ -62,10 +61,10 @@ public class WorkTaskTypeProviderBandwidthGraphBuilder {
 
         for (GenericBiPartiteNode<WorkTaskTypeBandwidthClassification, ProviderRoleSuitabilityClassification> nodeA : nodeAList) {
             WorkTaskTypeBandwidthClassification typeAReference = nodeA.getTypeAReference();
-            Set<Party> uSet = typeAReference.getUSet();
+            Set<Party> uSet = typeAReference.getSetOfU();
             for (GenericBiPartiteNode<WorkTaskTypeBandwidthClassification, ProviderRoleSuitabilityClassification> nodeB : nodeBList) {
                 ProviderRoleSuitabilityClassification typeBReference = nodeB.getTypeBReference();
-                Set<Party> tSet = typeBReference.getTSet();
+                Set<Party> tSet = typeBReference.getSetOfT();
                 if (uSet.containsAll(tSet)) {
                     graph.addEdge(nodeA, nodeB);
                 }

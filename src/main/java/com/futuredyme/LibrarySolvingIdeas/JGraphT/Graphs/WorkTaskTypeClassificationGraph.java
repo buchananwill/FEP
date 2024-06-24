@@ -26,10 +26,10 @@ public class WorkTaskTypeClassificationGraph extends BiPartiteGraph<WorkTaskType
     @Override
     public boolean addVertex(BiPartiteNode<WorkTaskTypeBandwidthClassification, ProviderRoleSuitabilityClassification> node) {
         if (node.isTypeA()) {
-            node.getTypeAReference().getTSet().forEach(wtt -> wttToClassificationMap.put(wtt, node.getTypeAReference()));
+            node.getTypeAReference().getSetOfT().forEach(wtt -> wttToClassificationMap.put(wtt, node.getTypeAReference()));
         } else {
             ProviderRoleSuitabilityClassification typeBReference = node.getTypeBReference();
-            typeBReference.getTSet().forEach(party -> partyToClassificationMap.put(party, typeBReference));
+            typeBReference.getSetOfT().forEach(party -> partyToClassificationMap.put(party, typeBReference));
         }
         return super.addVertex(node);
     }

@@ -6,9 +6,32 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 
 import java.util.Set;
 
-public class ProviderRoleSuitabilityClassification extends BandwidthClassification<Party, WorkTaskType, ProviderRoleType> {
+public class ProviderRoleSuitabilityClassification extends AbstractBandwidthClassification<Party, WorkTaskType, ProviderRoleType> {
 
-    public ProviderRoleSuitabilityClassification(Set<Party> tTypeSet, Set<WorkTaskType> uTypeSet, ProviderRoleType referenceType) {
-        super(tTypeSet, uTypeSet, referenceType);
+    @Override
+    public Set<Party> getSetOfT() {
+        return setOfT;
+    }
+
+    @Override
+    public Set<WorkTaskType> getSetOfU() {
+        return setOfU;
+    }
+
+    @Override
+    public ProviderRoleType getClassificationReference() {
+        return classificationReference;
+    }
+
+    private Set<Party> setOfT;
+
+    private Set<WorkTaskType> setOfU;
+
+    private ProviderRoleType classificationReference;
+
+    public ProviderRoleSuitabilityClassification(Set<Party> setOfT, Set<WorkTaskType> setOfU, ProviderRoleType classificationReference) {
+        this.setOfT = setOfT;
+        this.setOfU = setOfU;
+        this.classificationReference = classificationReference;
     }
 }
