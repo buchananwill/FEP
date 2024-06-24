@@ -18,18 +18,16 @@ public class WorkTaskTypeGraphBasedCache implements SchedulingWorkProjectSeriesC
     private final Map<WorkTaskTypeBandwidthClassification, Set<WorkProjectSeries>> bandwidthClassificationWorkProjectSeriesMap = new HashMap<>();
 
     private final Map<WorkTaskTypeBandwidthClassification, Map<CycleSubspan, Set<WorkProjectSeries>>> exclusionCache = new HashMap<>();
-
-    public WorkTaskTypeClassificationGraph getWorkTaskTypeClassificationGraph() {
-        return workTaskTypeClassificationGraph;
-    }
-
     private final WorkTaskTypeClassificationGraph workTaskTypeClassificationGraph;
-
     private WorkTaskTypeConcurrencySnapshot currentSnapshot = null;
 
     public WorkTaskTypeGraphBasedCache(WorkTaskTypeClassificationGraph workTaskTypeClassificationGraph) {
         this.workTaskTypeClassificationGraph = workTaskTypeClassificationGraph;
 
+    }
+
+    public WorkTaskTypeClassificationGraph getWorkTaskTypeClassificationGraph() {
+        return workTaskTypeClassificationGraph;
     }
 
     @Override

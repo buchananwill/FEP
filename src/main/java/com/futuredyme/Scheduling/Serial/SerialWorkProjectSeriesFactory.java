@@ -16,6 +16,7 @@ import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaList;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,6 +40,11 @@ public class SerialWorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     @Override
     public void setWorkTaskTypeBandwidthsForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest, Map<WorkTaskType, Integer> workTaskTypeBandwidthMap) {
 
+    }
+
+    @Override
+    protected TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> processTaskRequestQuery(@Nullable Integer size) {
+        return null;
     }
 
     public SerialWorkProjectSeriesFactory(List<WorkSchemaNodeTaskSource> taskSources, CarouselGroup carouselGroup) {

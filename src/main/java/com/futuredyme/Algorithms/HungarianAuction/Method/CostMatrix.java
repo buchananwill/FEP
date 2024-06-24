@@ -79,6 +79,7 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
         id = matrixCounter.getAndIncrement();
     }
 
+
     private void uncrossAllRowsAndColumns() {
         Arrays.fill(rowsCrossed, false);
         Arrays.fill(columnsCrossed, false);
@@ -100,7 +101,7 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
     /**
      * Part of the <b>Iterate Matrix</b> process.
      * */
-    private CostMatrix(double[][] costsWorkerTask, List<WorkerGrouping<T, W>> workers, List<TaskRequest<T, W>> tasks, boolean[] rowsCrossed, boolean[] columnsCrossed, boolean[][] starredValues, boolean[][] primedValues, int size) {
+    private CostMatrix(double[][] costsWorkerTask, List<WorkerGrouping<T, W>> workers, List<TaskRequest<T, W>> tasks, boolean[] rowsCrossed, boolean[] columnsCrossed, boolean[][] starredValues, boolean[][] primedValues, int size, Map<WorkerGrouping<T,W>, Integer> workerIndexMap, Map<TaskRequest<T,W>, Integer> taskIndexMap) {
         this.id = matrixCounter.getAndIncrement();
         this.costsWorkerTask = costsWorkerTask;
         this.workers = workers;
@@ -110,6 +111,8 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
         this.starredValues = starredValues;
         this.primedValues = primedValues;
         this.size = size;
+        this.workerIndexMap.putAll(workerIndexMap);
+        this.taskIndexMap.putAll(taskIndexMap);
     }
 
     /**
@@ -173,7 +176,9 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
                 this.columnsCrossed.clone(),
                 clonedStarredValues,
                 clonedPrimedValues,
-                this.size
+                this.size,
+                workerIndexMap,
+                taskIndexMap
         );
     }
 

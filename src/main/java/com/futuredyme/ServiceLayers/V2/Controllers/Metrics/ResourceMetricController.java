@@ -8,10 +8,7 @@ import com.futuredyme.ServiceLayers.V2.Services.Metrics.ProviderRoleResourceMetr
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
 
@@ -43,6 +40,21 @@ public class ResourceMetricController {
         return AbstractCrudController.processResponseWithErrorHandling(
                 () -> {
                     return ResponseEntity.ok(providerRoleResourceMetricService.buildBandwidthGraph(providerRoleTypeId));
+
+                },
+                (e) -> {
+                    logger.error(e.getMessage() + Arrays.toString(e.getStackTrace()));
+                    return ResponseEntity.badRequest().build();
+                }
+        );
+    }
+
+    @PostMapping("/doBuild")
+    public ResponseEntity<String> doBuild() {
+        return AbstractCrudController.processResponseWithErrorHandling(
+                () -> {
+                    providerRoleResourceMetricService.buildSchedule();
+                    return ResponseEntity.ok("Success!");
 
                 },
                 (e) -> {

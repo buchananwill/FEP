@@ -14,6 +14,7 @@ import com.futuredyme.Entities.Time.CycleSubspanJoin;
 import com.futuredyme.LibrarySolvingIdeas.JGraphT.Graphs.BiPartiteGraph;
 import com.futuredyme.LibrarySolvingIdeas.JGraphT.Graphs.WorkTaskTypeClassificationGraph;
 import com.futuredyme.LibrarySolvingIdeas.JGraphT.Graphs.WorkTaskTypeProviderBandwidthGraphBuilder;
+import com.futuredyme.Scheduling.Build.Managers.SingletonBuildManager;
 import com.futuredyme.Scheduling.Cache.TimetableQuery;
 import com.futuredyme.Scheduling.Cache.WorkTaskTypeGraphBasedCache;
 import com.futuredyme.Scheduling.DataAnalysis.ProviderRoleSuitabilityClassification;
@@ -56,13 +57,16 @@ public class ProviderRoleResourceMetricService {
 
     private final WorkTaskTypeProviderBandwidthGraphBuilder bandwidthGraphBuilder;
 
-    public ProviderRoleResourceMetricService(WorkProjectionService workProjectionService, WorkProjectSeriesSchemaService workProjectSeriesSchemaService, ProviderRoleSuitabilityService providerRoleSuitabilityService, ProviderRoleAvailabilityService providerRoleAvailabilityService, CycleSubspanGroupService cycleSubspanGroupService, CycleSubspanService cycleSubspanService, AssetRoleSuitabilityService assetRoleSuitabilityService, WorkTaskTypeProviderBandwidthGraphBuilder bandwidthGraphBuilder) {
+    private final SingletonBuildManager singletonBuildManager;
+
+    public ProviderRoleResourceMetricService(WorkProjectionService workProjectionService, WorkProjectSeriesSchemaService workProjectSeriesSchemaService, ProviderRoleSuitabilityService providerRoleSuitabilityService, ProviderRoleAvailabilityService providerRoleAvailabilityService, CycleSubspanGroupService cycleSubspanGroupService, CycleSubspanService cycleSubspanService, AssetRoleSuitabilityService assetRoleSuitabilityService, WorkTaskTypeProviderBandwidthGraphBuilder bandwidthGraphBuilder, SingletonBuildManager singletonBuildManager) {
         this.workProjectionService = workProjectionService;
         this.workProjectSeriesSchemaService = workProjectSeriesSchemaService;
         this.providerRoleSuitabilityService = providerRoleSuitabilityService;
         this.providerRoleAvailabilityService = providerRoleAvailabilityService;
         this.cycleSubspanService = cycleSubspanService;
         this.bandwidthGraphBuilder = bandwidthGraphBuilder;
+        this.singletonBuildManager = singletonBuildManager;
     }
 
     @Transactional()
@@ -98,6 +102,10 @@ public class ProviderRoleResourceMetricService {
 
     private static @NotNull Schedule getNewSchedule() {
         return new Schedule(LocalDateTime.now());
+    }
+
+    public void buildSchedule() {
+        singletonBuildManager.doBuild();
     }
 
     private @NotNull TimetableQuery getTimetableQuery(Long cycleId) {

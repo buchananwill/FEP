@@ -30,6 +30,11 @@ import java.util.Set;
 
 public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSource, Observer {
 
+    protected Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> getWorkTaskTypeBandwidthMap() {
+        return workTaskTypeBandwidthMap;
+    }
+
+    private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> workTaskTypeBandwidthMap = new HashMap<>();
     protected ResourceMonitor resourceMonitor;
     protected NoOverlapDomainBox boxToConstrainCycle;
     private boolean costConstraints = true;
@@ -38,8 +43,6 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
     public Map<WorkTaskType, Integer> getWorkTaskTypeBandwidthMap(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         return workTaskTypeBandwidthMap.get(taskRequest);
     }
-
-    private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> workTaskTypeBandwidthMap = new HashMap<>();
 
     @SchedulingLogic.SchedulingConstraint("Hard: Cannot build incomplete cycles.")
     public abstract List<WorkProjectSeries> build();
@@ -88,14 +91,16 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
         return resourceMonitor;
     }
 
-    public void setDomainConstraint(boolean domainConstraint) {
-        this.domainConstraint = domainConstraint;
-    }
-
     @Override
     public void setResourceMonitor(ResourceMonitor resourceMonitor) {
         this.resourceMonitor = resourceMonitor;
         resourceMonitor.addObserver(this);
+    }
+
+    protected abstract WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> getWorkerDomainManager();
+
+    public void setDomainConstraint(boolean domainConstraint) {
+        this.domainConstraint = domainConstraint;
     }
 
     public boolean isCostConstraints() {
@@ -115,6 +120,8 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
         this.getWorkerDomainManager().update();
     }
 
+    protected abstract EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> getEntryTokenManager();
+
     @Override
     public void setWorkTaskTypeBandwidthsForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest, Map<WorkTaskType, Integer> workTaskTypeBandwidthMap) {
         this.workTaskTypeBandwidthMap.put(taskRequest, workTaskTypeBandwidthMap);
@@ -122,13 +129,17 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
 
     @Override
     public TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> getTaskRequest() {
-        return getEntryTokenManager().getNextUnallocatedTask();
+        return processTaskRequestQuery(null);
     }
 
     @Override
     public TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> getTaskRequest(Integer size) {
-        return getEntryTokenManager().getTaskOfSize(size);
+        return processTaskRequestQuery(size);
     }
+
+
+
+    protected abstract TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> processTaskRequestQuery(@Nullable Integer size);
 
     @Override
     public void receiveWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
@@ -150,10 +161,6 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
     }
 
     protected abstract CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> getCanTessellate();
-
-    protected abstract WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> getWorkerDomainManager();
-
-    protected abstract EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> getEntryTokenManager();
 
     @Override
     public void recallWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {

@@ -46,14 +46,12 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private final CycleService cycleService;
     private final TimetableQueryProducer timetableQueryProducer;
     private final OrganizationService organizationService;
-    private final WorkTaskTypeProviderBandwidthGraphBuilder workTaskTypeProviderBandwidthGraphBuilder;
 
 
     public ModularScheduleBuilder(CycleService cycleService, TimetableQueryProducer timetableQueryProducer, OrganizationService organizationService, WorkTaskTypeProviderBandwidthGraphBuilder workTaskTypeProviderBandwidthGraphBuilder) {
         this.cycleService = cycleService;
         this.timetableQueryProducer = timetableQueryProducer;
         this.organizationService = organizationService;
-        this.workTaskTypeProviderBandwidthGraphBuilder = workTaskTypeProviderBandwidthGraphBuilder;
         WorkTaskTypeClassificationGraph suitabilityBandwidthGraph = workTaskTypeProviderBandwidthGraphBuilder.getSuitabilityBandwidthGraph(PROVIDER_ROLE_TYPE_ID);
         workProjectSeriesCache = new WorkTaskTypeGraphBasedCache(suitabilityBandwidthGraph);
         metricExtractor = new CycleBuildMetricExtractor();

@@ -356,7 +356,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         }
     }
 
-    private TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> processTaskRequestQuery(Integer size) {
+    protected TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> processTaskRequestQuery(Integer size) {
         TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> task;
         if (size == null) {
             task = super.getTaskRequest();

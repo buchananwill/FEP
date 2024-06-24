@@ -46,8 +46,11 @@ public class WorkTaskTypeClassificationGraph extends BiPartiteGraph<WorkTaskType
     }
 
     public LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, Set<ProviderRoleSuitabilityClassification>> getOrderedConnectedComponent(WorkTaskType workTaskType) {
+        LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, Set<ProviderRoleSuitabilityClassification>> emptyHashMap = new LinkedHashMap<>();
         WorkTaskTypeBandwidthClassification classification = getClassification(workTaskType);
+        if (classification == null) return emptyHashMap;
         BiPartiteNode<WorkTaskTypeBandwidthClassification, ProviderRoleSuitabilityClassification> node = getaToNodeMap().get(classification);
+        if (node == null) return emptyHashMap;
         return connectedComponentLayerMap.computeIfAbsent(classification, k -> computeComponentLayersWithRootAs(node));
     }
 

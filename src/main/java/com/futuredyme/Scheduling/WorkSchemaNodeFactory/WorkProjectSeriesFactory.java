@@ -26,6 +26,7 @@ import com.futuredyme.Scheduling.WorkSchemaNodeFactory.FactoryManagers.FactoryMe
 import com.futuredyme.Scheduling.WorkSchemaNodeFactory.FactoryManagers.IdealCycleSubspanManager;
 import com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces.AllocationCostFunctionGenerator;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
@@ -108,15 +109,23 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
      * */
     @Override
     public int getTotalTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        return taskRequestBandwidthMap.get(taskRequest);
+        return taskRequestBandwidthMap.getOrDefault(taskRequest, workProjectSeriesSchema.getWorkProjectBandwidth());
     }
 
     @Override
     public int getMaxTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        return taskRequestBandwidthMap.get(taskRequest);
+        return taskRequestBandwidthMap.getOrDefault(taskRequest, workProjectSeriesSchema.getWorkProjectBandwidth());
     }
 
-
+    @Override
+    protected TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> processTaskRequestQuery(@Nullable Integer size) {
+        var taskRequest = size == null ? getEntryTokenManager().getNextUnallocatedTask() : getEntryTokenManager().getTaskOfSize(size);
+        var workTaskTypeBandwidthMap = getWorkTaskTypeBandwidthMap();
+        workTaskTypeBandwidthMap.put(taskRequest, new HashMap<>());
+        Map<WorkTaskType, Integer> baselineBandwidthMap = workTaskTypeBandwidthMap.get(taskRequest);
+        baselineBandwidthMap.put(workProjectSeriesSchema.getWorkTaskType(), getBaselineBandwidth());
+        return taskRequest;
+    }
 
     @Override
     public List<WorkProjectSeriesFactory> getNodeLinks() {
