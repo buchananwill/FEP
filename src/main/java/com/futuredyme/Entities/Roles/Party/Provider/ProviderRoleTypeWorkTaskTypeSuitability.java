@@ -14,6 +14,9 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
+import static com.futuredyme.ServiceLayers.V2.Services.AbstractTriIntersectionService._16_BIT_RANGE;
+import static com.futuredyme.ServiceLayers.V2.Services.AbstractTriIntersectionService._32_BIT_RANGE;
+
 /**
  * Describes the suitability of a given party to perform a given role type within a given task type.
  * */
@@ -29,7 +32,6 @@ public class ProviderRoleTypeWorkTaskTypeSuitability implements
         IdSettable<Long>
 {
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
     private Long id;
 
@@ -57,6 +59,9 @@ public class ProviderRoleTypeWorkTaskTypeSuitability implements
         return party;
     }
 
+    /**
+     * For HIBERNATE
+     * */
     protected ProviderRoleTypeWorkTaskTypeSuitability() {
     }
 
@@ -67,6 +72,7 @@ public class ProviderRoleTypeWorkTaskTypeSuitability implements
         party.getWorkTaskTypeProviderRoleTypeSuitabilities().add(this);
         providerRoleType.getWorkTaskTypeProviderRoleTypeSuitabilities().add(this);
         workTaskType.getProviderRoleTypeWorkTaskTypeSuitabilities().add(this);
+        this.id = party.getId() * _32_BIT_RANGE + providerRoleType.getId() * _16_BIT_RANGE + workTaskType.getId();
     }
 
     @Override

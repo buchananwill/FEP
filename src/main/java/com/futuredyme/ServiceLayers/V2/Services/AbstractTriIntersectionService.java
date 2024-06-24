@@ -35,7 +35,10 @@ public abstract class AbstractTriIntersectionService<
         > extends AbstractIntersectionService<CellEntity, W, RowEntity, RowIdClass, ColumnEntity, ColumnIdClass> 
         implements TriIntersectionService<CellEntity, W, RowEntity, RowIdClass, ColumnEntity, ColumnIdClass, Layer, LayerIdClass> {
 
-    protected abstract JpaRepository<Layer, LayerIdClass> getLayerRepository(); 
+    public static Long _16_BIT_RANGE = 1L << 16;
+    public static Long _32_BIT_RANGE = 1L << 32;
+
+    protected abstract JpaRepository<Layer, LayerIdClass> getLayerRepository();
     
     protected abstract BiFunction<ColumnEntity, RowEntity, CellEntity> getIntersectionMapper(Layer layerContext);
 

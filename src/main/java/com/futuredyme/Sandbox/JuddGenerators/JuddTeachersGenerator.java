@@ -1,6 +1,7 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
 
+import com.futuredyme.Sandbox.GeneratorsV2.PersonGenerator;
 import com.futuredyme.Scheduling.Build.Jank.CourseCache;
 import com.futuredyme.Entities.Party.Person.PersonNameJoin;
 import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
@@ -31,6 +32,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.futuredyme.ServiceLayers.Hibernate.Create.persistEntityList;
 
@@ -44,6 +46,7 @@ public class JuddTeachersGenerator {
     private OrganizationType department;
     private ProviderRoleType teacher;
     private ProviderRoleType faculty;
+    private final PersonGenerator personGenerator;
 
     public void run() {
 
@@ -64,8 +67,8 @@ public class JuddTeachersGenerator {
 
             juddPresetDepartments.forEach(departmentInitContainer -> {
 
-                persistEntityList(session, departmentInitContainer.getTeachers().stream().map(Person::getPersonNameJoins).flatMap(Collection::stream).map(PersonNameJoin::getPersonName).toList());
-                persistEntityList(session, departmentInitContainer.getTeachers());
+//                persistEntityList(session, departmentInitContainer.getTeachers().stream().map(Person::getPersonNameJoins).flatMap(Collection::stream).map(PersonNameJoin::getPersonName).toList());
+//                persistEntityList(session, departmentInitContainer.getTeachers());
                 persistEntityList(session, departmentInitContainer.getEmploymentRelationships());
                 session.persist(departmentInitContainer.getDepartment());
                 persistEntityList(session, departmentInitContainer.getPartyRoles());
@@ -130,9 +133,10 @@ public class JuddTeachersGenerator {
             AcademicConstants.REGISTRATION, 0
     );
 
-    public JuddTeachersGenerator(SessionFactory sessionFactory) {
+    public JuddTeachersGenerator(SessionFactory sessionFactory, PersonGenerator personGenerator) {
         this.sessionFactory = sessionFactory;
 
+        this.personGenerator = personGenerator;
     }
 
     private DepartmentInitContainer getRandomTeachers(int howMany, KnowledgeDomain knowledgeDomain, Set<WorkTaskType> workTaskTypeSet) {
@@ -147,7 +151,9 @@ public class JuddTeachersGenerator {
         UserRole departmentEmployer = new UserRole(knowledgeDomain.getServiceCategory(), department);
         departmentEmployer.setName(department.getName() + " as employer");
 
-        List<Person> people = Utils.generatePersons(howMany, randomNameGenerator);
+        List<Person> people = Stream.generate(personGenerator).limit(howMany).toList();
+
+//        List<Person> people = Utils.generatePersons(howMany, randomNameGenerator);
 //        people.forEach(p -> p.attachToParent(department)); No longer valid without encapsulating in a PartyNode
 //        department.getMembersOfGroup().addAll(people);
         responseObject.getTeachers().addAll(people);
