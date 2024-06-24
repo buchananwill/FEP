@@ -31,7 +31,7 @@ public class CarouselEntryTokenManager extends GenericEntryTokenManager<WorkProj
             int largestTokenSize = 0;
             for (LinkedList<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> entryTokens : tokenListList) {
                 if (entryTokens.isEmpty())continue;
-                EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping> entryToken = entryTokens.get(0);
+                EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping> entryToken = entryTokens.remove(0);
                 largestTokenSize = Math.max(entryToken.size(), largestTokenSize);
             }
             if (largestTokenSize > 0) {

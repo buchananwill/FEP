@@ -35,7 +35,7 @@ public class WorkSchemaNodeResolver implements WorkSchemaNodeTaskSourceResolver{
         ClosureManager<WorkSchemaNode, WorkSchemaClosure> closureManager = workSchemaNode.getClosureManager();
 
         // If there are no children
-        if (closureManager.hasNoChildren()) {
+        if (closureManager.hasNoChildren() && carouselOption == null) {
             return (workProjectSeriesSchema != null) ?
                     List.of(baseResolverFunction.apply(workSchemaNode.getWorkProjectSeriesSchema())) :
                     new ArrayList<>();
@@ -47,7 +47,16 @@ public class WorkSchemaNodeResolver implements WorkSchemaNodeTaskSourceResolver{
         }
 
         // If CarouselOption is only a base WorkProjectSeriesSchema
-        if (carouselOption != null && carouselOption.getWorkProjectSeriesSchema() != null) return List.of(baseResolverFunction.apply(this.workSchemaNode.getWorkProjectSeriesSchema()));
+        if (carouselOption != null && carouselOption.getWorkProjectSeriesSchema() != null) {
+            double repeatedOptions = Math.ceil(carouselOption.getAssignedCarouselOrderItems().size() / carouselOption.getWorkProjectSeriesSchema().getUserToProviderRatio());
+            List<WorkSchemaNodeTaskSource> sources = new ArrayList<>();
+            for (int i = 0; i < repeatedOptions; i++) {
+                sources.add(
+                        baseResolverFunction.apply(carouselOption.getWorkProjectSeriesSchema())
+                );
+            }
+            return sources;
+        };
 
         // Otherwise, resolve children without bundling
         List<WorkSchemaNodeTaskSource> childTaskSourceList = resolveChildren(baseResolverFunction, false);

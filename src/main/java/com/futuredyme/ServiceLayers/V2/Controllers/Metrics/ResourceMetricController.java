@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Metrics;
 
 import com.futuredyme.Dto.Bespoke.Nivo.NivoNetwork;
-import com.futuredyme.Dto.Generic.Secondary.BuildMetricDto;
+import com.futuredyme.Dto.DataSummaries.WorkTaskTypeProjection;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudController;
 import com.futuredyme.ServiceLayers.V2.Services.Metrics.ProviderRoleResourceMetricService;
@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
+import java.util.List;
 
 @RestController
 @RequestMapping(ApiV2.API_V_2 + "/resourceMetrics")
@@ -24,10 +25,10 @@ public class ResourceMetricController {
         this.providerRoleResourceMetricService = providerRoleResourceMetricService;
     }
 
-    @GetMapping("/providerRoles")
-    public ResponseEntity<BuildMetricDto> getProviderRoleResourceAnalysis(@RequestParam Long cycleId) {
+    @GetMapping("/workTaskTypeProjection")
+    public ResponseEntity<List<WorkTaskTypeProjection>> getWorkTaskTypeProjectionList() {
         return AbstractCrudController.processResponseWithErrorHandling(
-                () -> ResponseEntity.ok(providerRoleResourceMetricService.performProviderRoleTestBuild(cycleId)),
+                () -> ResponseEntity.ok(providerRoleResourceMetricService.generatePreparedBuild()),
                 (e) -> {
                     logger.error(e.getMessage() + Arrays.toString(e.getStackTrace()));
                     return ResponseEntity.badRequest().build();

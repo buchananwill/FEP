@@ -1,27 +1,17 @@
 package com.futuredyme.ServiceLayers.V2.Services.Metrics;
 
-import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
-import com.futuredyme.Algorithms.QueueTree.PreComputedQueueProcessor;
 import com.futuredyme.Dto.Bespoke.Nivo.NivoNetwork;
-import com.futuredyme.Dto.Generic.Secondary.BuildMetricDto;
-import com.futuredyme.Dto.Generic.Secondary.QueueTreeNodeDto;
-import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
-import com.futuredyme.Entities.Calendar.Schedule;
-import com.futuredyme.Entities.Metrics.BuildMetric;
-import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
-import com.futuredyme.Entities.Time.CycleSubspan;
-import com.futuredyme.Entities.Time.CycleSubspanJoin;
+import com.futuredyme.Dto.DataSummaries.WorkTaskTypeProjection;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
+import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.LibrarySolvingIdeas.JGraphT.Graphs.BiPartiteGraph;
-import com.futuredyme.LibrarySolvingIdeas.JGraphT.Graphs.WorkTaskTypeClassificationGraph;
 import com.futuredyme.LibrarySolvingIdeas.JGraphT.Graphs.WorkTaskTypeProviderBandwidthGraphBuilder;
 import com.futuredyme.Scheduling.Build.Managers.SingletonBuildManager;
-import com.futuredyme.Scheduling.Cache.TimetableQuery;
-import com.futuredyme.Scheduling.Cache.WorkTaskTypeGraphBasedCache;
+import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
 import com.futuredyme.Scheduling.DataAnalysis.ProviderRoleSuitabilityClassification;
 import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeBandwidthClassification;
-import com.futuredyme.Scheduling.ResourceTestSchedule.ResourceTestQueueBuilder;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleAvailabilityService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanGroupService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanService;
@@ -30,15 +20,14 @@ import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProj
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.AssetRoleSuitabilityService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.ProviderRoleSuitabilityService;
 import jakarta.transaction.Transactional;
-import org.jetbrains.annotations.NotNull;
 import org.jgrapht.graph.DefaultWeightedEdge;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class ProviderRoleResourceMetricService {
@@ -69,59 +58,34 @@ public class ProviderRoleResourceMetricService {
         this.singletonBuildManager = singletonBuildManager;
     }
 
-    @Transactional()
-    public BuildMetricDto performProviderRoleTestBuild(Long cycleId) {
-        Schedule schedule = getNewSchedule();
-        TimetableQuery timetableQuery = getTimetableQuery(cycleId);
-
-        ResourceTestQueueBuilder resourceTestQueueBuilder = new ResourceTestQueueBuilder(
-                workProjectionService,
-                workProjectSeriesSchemaService,
-                timetableQuery,
-                new WorkTaskTypeGraphBasedCache(new WorkTaskTypeClassificationGraph()), // TODO: UN-BREAK THIS!! (Give it a real graph)
-                schedule,
-                providerRoleSuitabilityService,
-                providerRoleAvailabilityService
-                );
-        CycleBuildMetricExtractor cycleBuildMetricExtractor = new CycleBuildMetricExtractor();
-
-
-        PreComputedQueueProcessor<WorkProjectSeriesFactory, CycleWorkerGrouping, BuildMetric> queueProcessor = new PreComputedQueueProcessor<>(resourceTestQueueBuilder, cycleBuildMetricExtractor);
-        Auction.AuctionState auctionState = queueProcessor.processTaskBatchQueue(5, 600_000);
-        BuildMetric buildMetric = cycleBuildMetricExtractor.getBuildMetric();
-        logger.info(buildMetric.toString());
-
-        return new BuildMetricDto(
-                buildMetric.getId(),
-                auctionState.name(),
-                buildMetric.getTotalAllocationLoops(),
-                Optional.ofNullable(buildMetric.getSchedule()).map(Schedule::getId).orElse(null),
-                buildMetric.getQueueTreeNodes().stream().map(QueueTreeNodeDto::extract).toList()
-        );
-    }
-
-    private static @NotNull Schedule getNewSchedule() {
-        return new Schedule(LocalDateTime.now());
-    }
-
     public void buildSchedule() {
         singletonBuildManager.doBuild();
     }
 
-    private @NotNull TimetableQuery getTimetableQuery(Long cycleId) {
-        List<CycleSubspan> entitiesFromDtoExampleList = cycleSubspanService.getEntitiesFromDtoExampleList(List.of(new CycleSubspanDto(null, null, cycleId, null, null)));
-        List<CycleSubspanJoin> cycleSubspanJoins = entitiesFromDtoExampleList.stream().map(CycleSubspan::getCycleSubspanJoins)
-                .flatMap(List::stream)
-                .distinct()
-                .toList();
-
-        return new TimetableQuery(cycleSubspanJoins);
-    }
 
     @Transactional
     public NivoNetwork buildBandwidthGraph(Long providerRoleTypeId) {
         BiPartiteGraph<WorkTaskTypeBandwidthClassification, ProviderRoleSuitabilityClassification, DefaultWeightedEdge> suitabilityBandwidthGraph = bandwidthGraphBuilder.getSuitabilityBandwidthGraph(providerRoleTypeId);
         return NivoNetwork.fromBipartiteGraph(suitabilityBandwidthGraph, (wttClass -> String.format("WorkTaskTypeClassification: %s", wttClass.hashCode())), (providerClass -> String.format("ProviderClassification: %s", providerClass.hashCode())));
+    }
+
+    public List<WorkTaskTypeProjection> generatePreparedBuild() {
+        SchedulingWorkProjectSeriesCache schedulingWorkProjectSeriesCache = singletonBuildManager.mockBuild();
+        Map<WorkTaskType, Integer> totalWorkTaskTypeVolumeMap = schedulingWorkProjectSeriesCache.getWorkProjectSeriesSet()
+                .stream()
+                .map(WorkProjectSeries::getWorkProjectSeriesSchema)
+                .map(WorkProjectSeriesSchema::getDeliveryAllocations)
+                .flatMap(List::stream)
+                .collect(Collectors.groupingBy(DeliveryAllocation::getWorkTaskType))
+                .entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> entry.getValue().stream()
+                                .map(DeliveryAllocation::getVolume)
+                                .reduce(Integer::sum)
+                                .orElse(0)
+                ));
+        return totalWorkTaskTypeVolumeMap.entrySet().stream().map(WorkTaskTypeProjection::extract).toList();
     }
 
 

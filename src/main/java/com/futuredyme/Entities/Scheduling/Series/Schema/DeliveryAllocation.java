@@ -154,6 +154,10 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
         return DeliveryAllocationDto.extract(this);
     }
 
+    public Integer getVolume() {
+        return getAllocationArea().getArea() * getWorkProjectSeriesSchema().getWorkProjectBandwidth();
+    }
+
     public static class DtoBuilder {
         private WorkProjectSeriesSchema workProjectSeriesSchema;
         private Integer size = null;

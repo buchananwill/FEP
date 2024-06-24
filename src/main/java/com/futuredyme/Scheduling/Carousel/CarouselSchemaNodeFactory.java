@@ -7,6 +7,8 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.Algorithms.Tessellation.Observer;
 import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.WorkSchemaNodeFactory.*;
 import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeBandwidthGraphAnalysis;
@@ -359,11 +361,11 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     protected TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> processTaskRequestQuery(Integer size) {
         TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> task;
         if (size == null) {
-            task = super.getTaskRequest();
+            task = getEntryTokenManager().getNextUnallocatedTask();
         } else {
             if (!this.hasTokensOfSize(size))
                 throw new IllegalArgumentException("No tokens of this size: " + size);
-            task = super.getTaskRequest(size);
+            task = getEntryTokenManager().getTaskOfSize(size);
         }
         recordMatchingTaskRequests(task);
         updateWorkTaskTypeGraphComponents(task);
@@ -394,8 +396,8 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
                     .filter(Objects::nonNull)
                     .forEach(longFound -> overallCountMap.merge(workTaskType, longFound, Long::sum));
         }
-
-        WorkTaskTypeBandwidthGraphAnalysis workTaskTypeBandwidthGraphAnalysis = new WorkTaskTypeBandwidthGraphAnalysis(localWorkTaskTypeSet, list.get(0).getProviderRoleType());
+        ProviderRoleType providerTypeHack = getProviderTypeHack(localWorkTaskTypeSet);
+        WorkTaskTypeBandwidthGraphAnalysis workTaskTypeBandwidthGraphAnalysis = new WorkTaskTypeBandwidthGraphAnalysis(localWorkTaskTypeSet, providerTypeHack);
         Map<Set<WorkTaskType>, List<WorkTaskType>> componentToTypeListMap = localWorkTaskTypeSet.stream().collect(Collectors.groupingBy(workTaskTypeBandwidthGraphAnalysis::getWorkTaskTypeSet));
         Map<Set<WorkTaskType>, Long> overallBandwidthPerComponentMap = new HashMap<>();
         for (Map.Entry<Set<WorkTaskType>, List<WorkTaskType>> setListEntry : componentToTypeListMap.entrySet()) {
@@ -416,6 +418,15 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         }
 
 
+    }
+
+    // TODO Add requirements to the WorkTaskTypes so they hve embedded data about what provider roles types they need.
+    private ProviderRoleType getProviderTypeHack(Set<WorkTaskType> localWorkTaskTypeSet) {
+        return localWorkTaskTypeSet.stream().map(WorkTaskType::getProviderRoleTypeWorkTaskTypeSuitabilities)
+                .flatMap(Collection::stream)
+                .map(ProviderRoleTypeWorkTaskTypeSuitability::getEntityC)
+                .findAny()
+                .orElseThrow();
     }
 
     protected void initTaskBatchForwardsQueue() {

@@ -42,6 +42,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> taskQueueBuilder;
     private final BuildMetricExtractor<WorkProjectSeriesFactory, CycleWorkerGrouping, BuildMetric> metricExtractor;
     private WorkTaskTypeBandwidthLimitSource bandwidthLimitSource;
+
     private final SchedulingWorkProjectSeriesCache workProjectSeriesCache;
     private final CycleService cycleService;
     private final TimetableQueryProducer timetableQueryProducer;
@@ -58,7 +59,9 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     }
 
 
-    private void createTaskQueue() {
+    @Override
+    public void createTaskQueue() {
+        if (taskQueueBuilder != null) return;
         Cycle cycle = hackToUseTheFirstAvailableCycle();
         Schedule schedule = new Schedule(cycle);
         AssignmentResolverConcrete assignmentResolverConcrete = new AssignmentResolverConcrete(

@@ -5,6 +5,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 public interface ScheduleBuilderBean {
 
+    void createTaskQueue();
+
     /**
      * TODO: Could we add a parameter here for the ProviderRoleType??
      * */
