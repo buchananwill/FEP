@@ -7,8 +7,6 @@ import java.util.Objects;
  * */
 public abstract class AbstractBandwidthClassification<T,U,V> implements BandwidthClassification<T, U, V> {
 
-
-
     @Override
     public int hashCode() {
         return Objects.hash(getSetOfT(), getClassificationReference());

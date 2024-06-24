@@ -2,11 +2,9 @@ package com.futuredyme.LibrarySolvingIdeas.JGraphT.Graphs;
 
 import com.futuredyme.LibrarySolvingIdeas.JGraphT.Nodes.BiPartiteNode;
 import org.jgrapht.graph.SimpleWeightedGraph;
+import org.jgrapht.traverse.BreadthFirstIterator;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
@@ -68,5 +66,31 @@ public class BiPartiteGraph<A,B, E> extends SimpleWeightedGraph<BiPartiteNode<A,
     }
 
 
+    protected LinkedHashMap<Set<A>, Set<B>> computeComponentLayersWithRootAs(BiPartiteNode<A, B> node) {
+        boolean currentType = node.isTypeA();
+        int currentDepth = 0;
+        Set<A> leftSet = new HashSet<>();
+        Set<B> rightSet = new HashSet<>();
+        if (!currentType) throw new IllegalArgumentException("Must start at WorkTaskType classification node.");
+        BreadthFirstIterator<BiPartiteNode<A, B>, E> iterator = new BreadthFirstIterator<>(this);
+        LinkedHashMap<Set<A>, Set<B>> responseMap = new LinkedHashMap<>();
+
+        while (iterator.hasNext()) {
+            BiPartiteNode<A, B> next = iterator.next();
+            int nextDepth = iterator.getDepth(next);
+            if (nextDepth != currentDepth && nextDepth % 2 == 0) {
+                responseMap.put(leftSet, rightSet);
+                leftSet = new HashSet<>();
+                rightSet = new HashSet<>();
+            }
+            if (nextDepth % 2 == 0) {
+                leftSet.add(next.getTypeAReference());
+            } else {
+                rightSet.add(next.getTypeBReference());
+            }
+        }
+        if (!responseMap.containsKey(leftSet)) responseMap.put(leftSet, rightSet);
+        return responseMap;
+    }
 
 }

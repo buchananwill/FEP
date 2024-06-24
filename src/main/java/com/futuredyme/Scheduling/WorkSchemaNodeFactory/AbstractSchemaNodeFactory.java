@@ -34,6 +34,11 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
     protected NoOverlapDomainBox boxToConstrainCycle;
     private boolean costConstraints = true;
     private boolean domainConstraint = true;
+
+    public Map<WorkTaskType, Integer> getWorkTaskTypeBandwidthMap(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        return workTaskTypeBandwidthMap.get(taskRequest);
+    }
+
     private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> workTaskTypeBandwidthMap = new HashMap<>();
 
     @SchedulingLogic.SchedulingConstraint("Hard: Cannot build incomplete cycles.")

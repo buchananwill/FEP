@@ -6,7 +6,6 @@ import com.futuredyme.LibrarySolvingIdeas.JGraphT.Nodes.BiPartiteNode;
 import com.futuredyme.Scheduling.DataAnalysis.ProviderRoleSuitabilityClassification;
 import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeBandwidthClassification;
 import org.jgrapht.graph.DefaultWeightedEdge;
-import org.jgrapht.traverse.BreadthFirstIterator;
 
 import java.util.*;
 
@@ -50,33 +49,6 @@ public class WorkTaskTypeClassificationGraph extends BiPartiteGraph<WorkTaskType
         WorkTaskTypeBandwidthClassification classification = getClassification(workTaskType);
         BiPartiteNode<WorkTaskTypeBandwidthClassification, ProviderRoleSuitabilityClassification> node = getaToNodeMap().get(classification);
         return connectedComponentLayerMap.computeIfAbsent(classification, k -> computeComponentLayersWithRootAs(node));
-    }
-
-    private LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, Set<ProviderRoleSuitabilityClassification>> computeComponentLayersWithRootAs(BiPartiteNode<WorkTaskTypeBandwidthClassification, ProviderRoleSuitabilityClassification> node) {
-        boolean currentType = node.isTypeA();
-        int currentDepth = 0;
-        Set<WorkTaskTypeBandwidthClassification> leftSet = new HashSet<>();
-        Set<ProviderRoleSuitabilityClassification> rightSet = new HashSet<>();
-        if (!currentType) throw new IllegalArgumentException("Must start at WorkTaskType classification node.");
-        BreadthFirstIterator<BiPartiteNode<WorkTaskTypeBandwidthClassification, ProviderRoleSuitabilityClassification>, DefaultWeightedEdge> iterator = new BreadthFirstIterator<>(this);
-        LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, Set<ProviderRoleSuitabilityClassification>> responseMap = new LinkedHashMap<>();
-
-        while (iterator.hasNext()) {
-            BiPartiteNode<WorkTaskTypeBandwidthClassification, ProviderRoleSuitabilityClassification> next = iterator.next();
-            int nextDepth = iterator.getDepth(next);
-            if (nextDepth != currentDepth && nextDepth % 2 == 0) {
-                responseMap.put(leftSet, rightSet);
-                leftSet = new HashSet<>();
-                rightSet = new HashSet<>();
-            }
-            if (nextDepth % 2 == 0) {
-                leftSet.add(next.getTypeAReference());
-            } else {
-                rightSet.add(next.getTypeBReference());
-            }
-        }
-        if (!responseMap.containsKey(leftSet)) responseMap.put(leftSet, rightSet);
-        return responseMap;
     }
 
 
