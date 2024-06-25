@@ -30,7 +30,7 @@ public abstract class AbstractBandwidthClassification<T,U,V> implements Bandwidt
         return getSetOfU().size();
     }
 
-    public static <Members, MembersDto, MetaType, MetaTypeDto> ClassificationDto<MembersDto, MetaTypeDto> convertToClassificationDto(BandwidthClassification<Members, ?, MetaType> classification, Function<Members, MembersDto> membersDtoFunction, MetaType metaType, Function<MetaType, MetaTypeDto> metaTypeDtoFunction, Supplier<Long> idSupplier, String type, Class<MembersDto> dtoClass) {
+    public static <Members, MembersDto, MetaType, MetaTypeDto> ClassificationDto<MembersDto, MetaTypeDto> convertToClassificationDto(BandwidthClassification<Members, ?, MetaType> classification, Function<Members, MembersDto> membersDtoFunction, MetaType metaType, Function<MetaType, MetaTypeDto> metaTypeDtoFunction, Supplier<Long> idSupplier, String type) {
         List<MembersDto> membersDtoList = classification.getSetOfT().stream().map(membersDtoFunction).toList();
         MetaTypeDto metaTypeDto = metaTypeDtoFunction.apply(metaType);
         return new ClassificationDto<>(
@@ -39,8 +39,7 @@ public abstract class AbstractBandwidthClassification<T,U,V> implements Bandwidt
                 type,
                 metaTypeDto,
                 membersDtoList,
-                classification.getBandwidthOfU(),
-                dtoClass
+                classification.getBandwidthOfU()
         );
     }
 

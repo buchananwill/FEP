@@ -10,8 +10,7 @@ public record ClassificationDto<T, U> (
         String type,
         U metaType,
         List<T> members,
-        Integer bandwidth,
-        Class<T> tClass
+        Integer bandwidth
 ) implements LongIdentifiable {
 
     @Override

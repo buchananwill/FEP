@@ -1,16 +1,11 @@
 package com.futuredyme.ServiceLayers.V2.Services.Metrics;
 
-import com.futuredyme.Dto.Bespoke.Nivo.NivoNetwork;
 import com.futuredyme.Dto.DataSummaries.ClassificationDto;
 import com.futuredyme.Dto.DataSummaries.WorkTaskTypeProjection;
-import com.futuredyme.Dto.Generic.Graph.ClosureDto;
-import com.futuredyme.Dto.Generic.Graph.DataNodeDto;
-import com.futuredyme.Dto.Generic.Graph.GraphDto;
+import com.futuredyme.Dto.Generic.Graph.*;
 import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleDto;
 import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
-import com.futuredyme.Entities.Interfaces.LongIdentifiable;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
@@ -75,7 +70,7 @@ public class ProviderRoleResourceMetricService {
 
 
     @Transactional
-    public GraphDto<? extends ClassificationDto<? extends LongIdentifiable,? extends LongIdentifiable>> buildBandwidthGraph(Long providerRoleTypeId) {
+    public BlankNodeGraph buildBandwidthGraph(Long providerRoleTypeId) {
         WorkTaskTypeClassificationGraph suitabilityBandwidthGraph = bandwidthGraphBuilder.getSuitabilityBandwidthGraph(providerRoleTypeId);
         List<BiPartiteNode<WorkTaskTypeBandwidthClassification, ProviderRoleSuitabilityClassification>> biPartiteNodes = new ArrayList<>(suitabilityBandwidthGraph.vertexSet());
         Map<WorkTaskTypeBandwidthClassification, DataNodeDto<ClassificationDto<WorkTaskTypeDto, ProviderRoleTypeDto>>> wttNodeMap = new HashMap<>();
@@ -92,8 +87,7 @@ public class ProviderRoleResourceMetricService {
                         typeAReference.getClassificationReference(),
                         ProviderRoleType::convertToDto,
                         () -> id,
-                        "workTaskType",
-                        WorkTaskTypeDto.class
+                        "workTaskType"
                 );
                 DataNodeDto<ClassificationDto<WorkTaskTypeDto, ProviderRoleTypeDto>> classificationDtoDataNodeDto = new DataNodeDto<>(
                         workTaskTypeClassifDto,
@@ -109,8 +103,7 @@ public class ProviderRoleResourceMetricService {
                         typeBReference.getClassificationReference(),
                         ProviderRoleType::convertToDto,
                         () -> id,
-                        "providerRole",
-                        ProviderRoleDto.class
+                        "providerRole"
                 );
                 DataNodeDto<ClassificationDto<ProviderRoleDto, ProviderRoleTypeDto>> classificationDtoDataNodeDto = new DataNodeDto<>(
                         providerRoleClassification,
@@ -139,12 +132,12 @@ public class ProviderRoleResourceMetricService {
             closureDtoList.add(apply);
         }
 
-        List<DataNodeDto<? extends ClassificationDto<? extends LongIdentifiable,ProviderRoleTypeDto>>> finalDtoList = new ArrayList<>();
+        List<NodeDto> finalDtoList = new ArrayList<>();
         finalDtoList.addAll(wttNodeMap.values());
         finalDtoList.addAll(partyNodeMap.values());
 
-        return new GraphDto<ClassificationDto<LongIdentifiable,LongIdentifiable>>(finalDtoList, closureDtoList);
-
+        BlankNodeGraph blankNodeGraph = new BlankNodeGraph(finalDtoList, closureDtoList);
+        return blankNodeGraph;
 
     }
 
