@@ -1,6 +1,11 @@
 package com.futuredyme.Scheduling.DataAnalysis;
 
+import com.futuredyme.Dto.DataSummaries.ClassificationDto;
+
+import java.util.List;
 import java.util.Objects;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * Groups together all the instances of T that have exactly matching set of instances of U suitable to perform the given V
@@ -20,10 +25,23 @@ public abstract class AbstractBandwidthClassification<T,U,V> implements Bandwidt
     }
 
 
-
     @Override
     public int getBandwidthOfU() {
         return getSetOfU().size();
+    }
+
+    public static <Members, MembersDto, MetaType, MetaTypeDto> ClassificationDto<MembersDto, MetaTypeDto> convertToClassificationDto(BandwidthClassification<Members, ?, MetaType> classification, Function<Members, MembersDto> membersDtoFunction, MetaType metaType, Function<MetaType, MetaTypeDto> metaTypeDtoFunction, Supplier<Long> idSupplier, String type, Class<MembersDto> dtoClass) {
+        List<MembersDto> membersDtoList = classification.getSetOfT().stream().map(membersDtoFunction).toList();
+        MetaTypeDto metaTypeDto = metaTypeDtoFunction.apply(metaType);
+        return new ClassificationDto<>(
+                classification.hashCode(),
+                idSupplier.get(),
+                type,
+                metaTypeDto,
+                membersDtoList,
+                classification.getBandwidthOfU(),
+                dtoClass
+        );
     }
 
 }
