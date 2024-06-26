@@ -18,10 +18,8 @@ import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeProviderRoleTypeRequirement;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import org.jetbrains.annotations.NotNull;
 
@@ -49,8 +47,6 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
                     FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>
                     >
             > flexibleTaskRequestMap = new HashMap<>();
-    private final Map<KnowledgeDomain, Set<WorkProjectSeriesFactory>> knowledgeDomainSetMap = new HashMap<>(); // TODO: This field doesn't seem to serve any purpose currently?
-    private final Map<KnowledgeDomain, WorkTaskTypeBandwidthToken> knowledgeDomainBandwidthTokenMap = new HashMap<>();
     private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>>> carouselTaskNormalTaskMapMap = new HashMap<>();
     private final Set<Observer> observers = new HashSet<>();
     private final TreeSet<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchTreeSet;

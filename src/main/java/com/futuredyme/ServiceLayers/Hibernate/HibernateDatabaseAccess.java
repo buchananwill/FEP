@@ -39,7 +39,6 @@ import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleTypeClosure;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Entities.Scheduling.Series.Schema.*;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
@@ -115,7 +114,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(IntegerScalarProduct.class)
                 .addAnnotatedClass(KnowledgeDomain.class)
                 .addAnnotatedClass(KnowledgeLevel.class)
-                .addAnnotatedClass(WorkTaskTypeBandwidthToken.class)
                 .addAnnotatedClass(OutcomeBasedValidation.class)
                 .addAnnotatedClass(Party.class)
                 .addAnnotatedClass(PartyGraph.class)

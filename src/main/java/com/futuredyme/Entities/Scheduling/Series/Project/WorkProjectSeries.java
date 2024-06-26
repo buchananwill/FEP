@@ -17,11 +17,9 @@ import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
-import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDate;
 import java.util.*;
-import java.util.function.Function;
 import java.util.stream.Stream;
 
 
@@ -29,8 +27,7 @@ import java.util.stream.Stream;
         name = WorkProjectSeries.GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "workProjectSeriesSchema", subgraph = "workProjectSeriesSchema.subgraph"),
-                @NamedAttributeNode(value = "workTaskTypeBandwidthToken", subgraph = "categoryBandwidthRecord.subgraph")
+                @NamedAttributeNode(value = "workProjectSeriesSchema", subgraph = "workProjectSeriesSchema.subgraph")
         },
         subgraphs = {
                 @NamedSubgraph(
@@ -61,12 +58,6 @@ import java.util.stream.Stream;
                         }
                 ),
                 @NamedSubgraph(
-                        name = "categoryBandwidthRecord.subgraph",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "value")
-                        }
-                ),
-                @NamedSubgraph(
                         name = "serviceCategory.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "name")
@@ -89,7 +80,6 @@ public class WorkProjectSeries {
     @ManyToOne(optional = false)
     @JoinColumn(name = "schedule_id", nullable = false)
     private Schedule schedule;
-
     @OneToOne(cascade = {CascadeType.ALL}, fetch = FetchType.LAZY)
     @JoinColumn(name = "party_proxy")
     private PartyProxy partyProxy = new PartyProxy();
@@ -101,8 +91,6 @@ public class WorkProjectSeries {
     @JoinColumn(name = "work_project_series_schema", nullable = false)
     private WorkProjectSeriesSchema workProjectSeriesSchema;
     private boolean completedStatus = false;
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
-    private WorkTaskTypeBandwidthToken workTaskTypeBandwidthToken;
     @OneToOne(cascade = {CascadeType.ALL}, fetch = FetchType.LAZY)
     private ProviderRole providerRoleProxy;
     @OneToMany(mappedBy = "workProjectSeries", cascade = {CascadeType.REMOVE}, orphanRemoval = true)
@@ -164,36 +152,12 @@ public class WorkProjectSeries {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
     }
 
-    public WorkProjectSeries deepCopyThisCycle() {
-        WorkProjectSeries workProjectSeriesCopy = new WorkProjectSeries(this.getWorkProjectSeriesSchema(), schedule);
-        this.workTaskSeries.stream()
-                .map(copyWorkTaskSeries(workProjectSeriesCopy))
-                .forEach(workProjectSeriesCopy.getWorkTaskSeries()::add);
-        workProjectSeriesCopy.cycleSubspanCache = null;
-        workProjectSeriesCopy.setWorkTaskTypeBandwidthToken(this.getWorkTaskTypeBandwidthToken());
-        workProjectSeriesCopy.setCompletedStatus(this.completedStatus);
-        return workProjectSeriesCopy;
-    }
-
-    @NotNull
-    private static Function<WorkTaskSeries, WorkTaskSeries> copyWorkTaskSeries(WorkProjectSeries workProjectSeriesCopy) {
-        return workTaskSeries -> new WorkTaskSeries(workTaskSeries.getCycleSubSpanGroup(), workProjectSeriesCopy.getProviderPartyRoleProxy(), workProjectSeriesCopy);
-    }
-
-    public WorkTaskTypeBandwidthToken getWorkTaskTypeBandwidthToken() {
-        return this.workTaskTypeBandwidthToken;
-    }
-
     public ProviderRole getProviderPartyRoleProxy() {
         return providerRoleProxy;
     }
 
-    public void setWorkTaskTypeBandwidthToken(WorkTaskTypeBandwidthToken workTaskTypeBandwidthToken) {
-        this.workTaskTypeBandwidthToken = workTaskTypeBandwidthToken;
-    }
 
-
-    public List<WorkProjectSeriesEnrollment> getServiceProductCycleEnrollments() {
+    public List<WorkProjectSeriesEnrollment> getWorkProjectSeriesEnrollments() {
         return workProjectSeriesEnrollments;
     }
 

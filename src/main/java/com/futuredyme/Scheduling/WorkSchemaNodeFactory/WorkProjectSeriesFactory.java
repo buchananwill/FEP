@@ -12,7 +12,6 @@ import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
@@ -72,27 +71,14 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         List<Integer> entryTokenSizeList = tokenManager.peekUnusedTokenQueue().stream().map(EntryToken::size).toList();
         idealCycleSubspanManager.acquireIdealCycleSubspans(entryTokenSizeList, workProjectSeries.getKnowledgeDomain());
 
-        initializeBandwidthToken(workProjectSeriesSchema);
+
 
         cycleTessellatable = new CycleTessellatable(workProjectSeries);
         factoryMetricManager = new FactoryMetricManager(this.workProjectSeries);
         workerDomainManager = new WorkerDomainManager<>(this);
     }
 
-    private void initializeBandwidthToken(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        setWorkTaskTypeBandwidthToken(new WorkTaskTypeBandwidthToken(
-                        UUID.randomUUID(),
-                        workProjectSeriesSchema.getWorkProjectBandwidth(),
-                        workProjectSeriesSchema.getWorkTaskType()
-                )
-        );
-    }
-
     ;
-
-    public void setWorkTaskTypeBandwidthToken(WorkTaskTypeBandwidthToken providerBandwidth) {
-        this.workProjectSeries.setWorkTaskTypeBandwidthToken(providerBandwidth);
-    }
 
     public void linkWorkProjectSeriesMetrics(BuildMetric buildMetric) {
         this.factoryMetricManager.linkWorkProjectSeriesMetrics(buildMetric);
@@ -260,10 +246,6 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
 
     public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
         return workProjectSeriesSchema;
-    }
-
-    public WorkTaskTypeBandwidthToken getCategoryBandwidthToken() {
-        return this.workProjectSeries.getWorkTaskTypeBandwidthToken();
     }
 
     public WorkTaskType getWorkTaskType(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {

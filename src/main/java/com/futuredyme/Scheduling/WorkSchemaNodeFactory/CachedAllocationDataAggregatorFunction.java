@@ -6,7 +6,6 @@ import com.futuredyme.Scheduling.Cache.BandwidthGraphConcurrencyCostFunction;
 import com.futuredyme.Scheduling.WorkSchemaNodeFactory.AllocationCostFunctions.AllocationCostFunction;
 import com.futuredyme.Scheduling.WorkSchemaNodeFactory.AllocationCostFunctions.DeltaOverlapCostFunction;
 import com.futuredyme.Scheduling.WorkSchemaNodeFactory.AllocationCostFunctions.PhaseCostFunction;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.AllocationCostFunctions.WorkTaskTypeConcurrencyLimitFunction;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces.AllocationCostFunctionGenerator;
 
@@ -55,7 +54,6 @@ public class CachedAllocationDataAggregatorFunction implements AllocationCostFun
 
         PhaseCostFunction phaseCostFunction = new PhaseCostFunction(() -> workProjectSeriesFactory.getIdealCycleSubspanManager().peekIdealPeriod(), this.allocationData.getTimetableQuery());
         DeltaOverlapCostFunction deltaOverlapCostFunction = new DeltaOverlapCostFunction(workProjectSeriesFactory.workProjectSeries, allocationData.getWorkProjectSeriesCache().getSnapshot(), teachersPerSubject,10D );
-//        WorkTaskTypeConcurrencyLimitFunction workTaskTypeConcurrencyLimitFunction = getWorkTaskTypeConcurrencyLimitFunction(workProjectSeriesFactory, taskRequest);
         BandwidthGraphConcurrencyCostFunction bandwidthGraphConcurrencyCostFunction = new BandwidthGraphConcurrencyCostFunction(workProjectSeriesFactory, allocationData.getWorkProjectSeriesCache().getSnapshot(), taskRequest);
 
 
@@ -67,10 +65,4 @@ public class CachedAllocationDataAggregatorFunction implements AllocationCostFun
         );
     }
 
-    private WorkTaskTypeConcurrencyLimitFunction getWorkTaskTypeConcurrencyLimitFunction(WorkProjectSeriesFactory workProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        return allocationData.getWorkProjectSeriesCache().getSnapshot().getWorkTaskTypeConcurrencyLimitFunction(
-                workProjectSeriesFactory.getWorkProjectSeriesSchema().getWorkTaskType(),
-                allocationData.getAbsoluteBandwidthLimit(workProjectSeriesFactory.getWorkProjectSeriesSchema().getWorkTaskType()),
-                workProjectSeriesFactory.getTotalTaskBandwidth(taskRequest));
-    }
 }

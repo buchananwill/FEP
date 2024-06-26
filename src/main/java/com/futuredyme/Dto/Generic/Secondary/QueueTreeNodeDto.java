@@ -1,6 +1,5 @@
 package com.futuredyme.Dto.Generic.Secondary;
 
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
@@ -70,9 +69,8 @@ public record QueueTreeNodeDto(
                 new StringIntegerTuple(
                         knowledgeDomainListEntry.getKey().getName(),
                         knowledgeDomainListEntry.getValue().stream().map(WorkProjectSeriesNodeLink::getWorkProjectSeries)
-                                .map(WorkProjectSeries::getWorkTaskTypeBandwidthToken)
-                                .distinct()
-                                .mapToInt(WorkTaskTypeBandwidthToken::getValue)
+                                .map(WorkProjectSeries::getWorkProjectSeriesSchema)
+                                .mapToInt(WorkProjectSeriesSchema::getWorkProjectBandwidth)
                                 .map(integer -> integer * taskSize).sum()
                 )
         ).toList();

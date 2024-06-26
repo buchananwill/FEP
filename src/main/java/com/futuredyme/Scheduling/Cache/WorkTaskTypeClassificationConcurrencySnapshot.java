@@ -3,14 +3,12 @@ package com.futuredyme.Scheduling.Cache;
 import com.futuredyme.DataStructures.BiMap;
 import com.futuredyme.DataStructures.HashBiMap;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.LibrarySolvingIdeas.JGraphT.Graphs.WorkTaskTypeClassificationGraph;
 import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeBandwidthClassification;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.AllocationCostFunctions.WorkTaskTypeConcurrencyLimitFunction;
 import com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces.WorkTaskTypeConcurrencySnapshot;
 
 import java.util.*;
@@ -21,7 +19,6 @@ public class WorkTaskTypeClassificationConcurrencySnapshot implements WorkTaskTy
     private final Map<WorkTaskTypeBandwidthClassification, Map<CycleSubspan, Set<WorkProjectSeries>>> exclusionCacheSnapshot;
     private final Map<WorkTaskTypeBandwidthClassification, Map<CycleSubspanGroup, Set<WorkProjectSeries>>> workTaskTypeBandwidthClassificationMapHashMap = new HashMap<>();
     private final WorkTaskTypeGraphBasedCache workTaskTypeGraphBasedCache;
-    private final Map<WorkTaskTypeBandwidthClassification, Map<Integer, Map<Integer, WorkTaskTypeConcurrencyLimitFunction>>> concurrencyLimitTriMap = new HashMap<>();
     private final BiMap<LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, List<Integer>>, CycleSubspanGroup, Double> traversalQueryCacheMap = new HashBiMap<>();
 
     public WorkTaskTypeClassificationConcurrencySnapshot(
@@ -33,46 +30,6 @@ public class WorkTaskTypeClassificationConcurrencySnapshot implements WorkTaskTy
         this.classificationSetMap = classificationSetMap;
         this.exclusionCacheSnapshot = exclusionCacheSnapshot;
         this.workTaskTypeGraphBasedCache = workTaskTypeGraphBasedCache;
-    }
-
-    @Override
-    public WorkTaskTypeConcurrencyLimitFunction getWorkTaskTypeConcurrencyLimitFunction(WorkTaskType workTaskType, int limit, int bandwidth) {
-        Map<Integer, Map<Integer, WorkTaskTypeConcurrencyLimitFunction>> knowledgeDomainMapValue = getWorkTaskTypeBandwidthClassificationMapValue(concurrencyLimitTriMap, workTaskTypeGraphBasedCache.getClassification(workTaskType));
-        Map<Integer, WorkTaskTypeConcurrencyLimitFunction> limitMapValue = getLimitMapValue(knowledgeDomainMapValue, limit);
-        return getBandwidthValue(limitMapValue, workTaskType, limit, bandwidth);
-    }
-
-    private Map<Integer, Map<Integer, WorkTaskTypeConcurrencyLimitFunction>> getWorkTaskTypeBandwidthClassificationMapValue(Map<WorkTaskTypeBandwidthClassification, Map<Integer, Map<Integer, WorkTaskTypeConcurrencyLimitFunction>>> concurrencyLimitTriMap, WorkTaskTypeBandwidthClassification classification) {
-        return concurrencyLimitTriMap.computeIfAbsent(classification, k -> new HashMap<>());
-    }
-
-    private Map<Integer, WorkTaskTypeConcurrencyLimitFunction> getLimitMapValue(Map<Integer, Map<Integer, WorkTaskTypeConcurrencyLimitFunction>> limitMap, int limit) {
-        return limitMap.computeIfAbsent(limit, k -> new HashMap<>());
-    }
-
-    private WorkTaskTypeConcurrencyLimitFunction getBandwidthValue(Map<Integer, WorkTaskTypeConcurrencyLimitFunction> bandwidthMap, WorkTaskType workTaskType, int limit, int bandwidth) {
-        return bandwidthMap.computeIfAbsent(bandwidth, k -> new WorkTaskTypeConcurrencyLimitFunction(this, workTaskType, limit, bandwidth));
-    }
-
-    @Override
-    public int getPeakConcurrencyAcrossCycleSubspanGroup(WorkTaskType workTaskType, CycleSubspanGroup cycleSubSpanGroup) {
-        Optional<Integer> maxConcurrency = cycleSubSpanGroup.streamPeriods()
-                .map(timetablePeriod -> this.getConcurrency(workTaskType, timetablePeriod))
-                .max(Comparator.naturalOrder());
-        return maxConcurrency.orElse(0);
-    }
-
-    @Override
-    public int getConcurrency(WorkTaskType workTaskType, CycleSubspan cycleSubSpan) {
-        Set<WorkTaskTypeBandwidthToken> tokenSet = new HashSet<>();
-        Set<WorkProjectSeries> workProjectSeriesSet = getWorkProjectSeriesSet(workTaskType);
-        for (WorkProjectSeries lessonCycle : workProjectSeriesSet) {
-
-            if (lessonCycle.getCycleSubspansCache().contains(cycleSubSpan)) {
-                tokenSet.add(lessonCycle.getWorkTaskTypeBandwidthToken());
-            }
-        }
-        return tokenSet.stream().mapToInt(WorkTaskTypeBandwidthToken::getValue).sum();
     }
 
     @Override

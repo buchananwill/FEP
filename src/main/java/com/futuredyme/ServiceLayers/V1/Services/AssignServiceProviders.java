@@ -6,7 +6,6 @@ import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.Scheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.WorkSchemaNodeFactory.CycleTessellatable;
 import com.futuredyme.Scheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Scheduling.Cache.TimetableQuery;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;
@@ -94,23 +93,10 @@ public class AssignServiceProviders {
 
                 if (nextSubjectSet == null || nextSubjectSet.isEmpty()) continue;
 
-                Set<WorkTaskTypeBandwidthToken> tokenSet = new HashSet<>();
+
 
                 List<WorkProjectSeries> cyclesList = new ArrayList<>(nextSubjectSet);
-                List<WorkProjectSeries> workProjectSeriesList = nextSubjectSet.stream()
-                        .filter(lessonCycle -> lessonCycle.getWorkTaskTypeBandwidthToken().getValue() > 0)
-                        .toList();
-                for (WorkProjectSeries workProjectSeries : workProjectSeriesList
-                ) {
-                    WorkTaskTypeBandwidthToken workTaskTypeBandwidthToken = workProjectSeries.getWorkTaskTypeBandwidthToken();
-                    if (!tokenSet.contains(workTaskTypeBandwidthToken)) {
-                        float requiredTeachersNumber = workTaskTypeBandwidthToken.getValue();
-                        for (int teacher = 1; teacher < requiredTeachersNumber; teacher++) {
-                            cyclesList.add(workProjectSeries.deepCopyThisCycle());
-                        }
-                        tokenSet.add(workTaskTypeBandwidthToken);
-                    }
-                }
+
                 System.out.println("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(WorkProjectSeries::getSize).sum());
                 List<CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping>> nextUntessellatedList = new ArrayList<>();
                         cyclesList.stream()

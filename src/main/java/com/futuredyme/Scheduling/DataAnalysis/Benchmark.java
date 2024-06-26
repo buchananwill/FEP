@@ -4,7 +4,6 @@ import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.Algorithms.Tessellation.TessellationSolver;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspan;
@@ -58,23 +57,11 @@ public class Benchmark {
 
             Set<WorkProjectSeries> nextSubjectSet = groupedCycles.get(key);
 
-            Set<WorkTaskTypeBandwidthToken> tokenSet = new HashSet<>();
+
 
             List<WorkProjectSeries> cyclesList = new ArrayList<>(nextSubjectSet);
-            List<WorkProjectSeries> workProjectSeriesSet = nextSubjectSet.stream()
-                    .filter(lessonCycle -> lessonCycle.getWorkTaskTypeBandwidthToken().getValue() > 0)
-                    .toList();
-            for (WorkProjectSeries workProjectSeries : workProjectSeriesSet
-            ) {
-                WorkTaskTypeBandwidthToken workTaskTypeBandwidthToken = workProjectSeries.getWorkTaskTypeBandwidthToken();
-                if (!tokenSet.contains(workTaskTypeBandwidthToken)) {
-                float requiredTeachersNumber = workTaskTypeBandwidthToken.getValue();
-                for (int teacher = 1; teacher < requiredTeachersNumber; teacher++) {
-                    cyclesList.add(workProjectSeries.deepCopyThisCycle()); // Was shallow copying causing the duplicate key clash?
-                }
-                tokenSet.add(workTaskTypeBandwidthToken);
-                }
-            }
+
+
             logger.info("Number of periods in " + cyclesList.size() + " " + key + " cycles: " + cyclesList.stream().mapToInt(WorkProjectSeries::getSize).sum());
             List<CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping>> nextUntessellatedList = new ArrayList<>();
             cyclesList.stream().map(CycleTessellatable::new).forEach(nextUntessellatedList::add);

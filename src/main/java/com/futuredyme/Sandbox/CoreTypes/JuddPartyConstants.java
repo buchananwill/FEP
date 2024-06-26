@@ -1,7 +1,5 @@
 package com.futuredyme.Sandbox.CoreTypes;
 
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.AllocationCostFunctions.WorkTaskTypeConcurrencyLimitFunction;
-
 import java.util.Map;
 
 public class JuddPartyConstants {
@@ -34,9 +32,6 @@ public class JuddPartyConstants {
         teachersPerSubjectMap.put(AcademicConstants.RS, 5);
     }
 
-    /**
-     * Used by {@link WorkTaskTypeConcurrencyLimitFunction}
-     */
     public static void compileRoomsPerSubjectMap(Map<String, Integer> roomsPerSubjectMap) {
         roomsPerSubjectMap.put(AcademicConstants.ART, 4); // 3
         roomsPerSubjectMap.put(AcademicConstants.BIOLOGY, 5); // 5
