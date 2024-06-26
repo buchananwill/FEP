@@ -180,7 +180,11 @@ public class ProviderRoleResourceMetricService {
                 // Add the newly connected providers into the bandwidth
                 for (ProviderRoleSuitabilityClassification providerRoleSuitabilityClassification : value) {
                     Set<Party> setOfT = providerRoleSuitabilityClassification.getSetOfT();
-                    accumulatedComponentTaskBandwidth += setOfT.size();
+                    long countRelevantAvailabilities = setOfT.stream().map(Party::getProviderRoleAvailabilities)
+                            .flatMap(Collection::stream)
+                            .filter(availability -> availability.getProviderRole().getType().equals(providerRoleSuitabilityClassification.getClassificationReference()))
+                            .count();
+                    accumulatedComponentTaskBandwidth += (int) countRelevantAvailabilities;
                 }
                 List<Long> wttClassIdList = key.stream().map(getWttClassificationId).toList();
                 List<Long> providerClassIdList = value.stream().map(getProviderRoleClassificationId).toList();
