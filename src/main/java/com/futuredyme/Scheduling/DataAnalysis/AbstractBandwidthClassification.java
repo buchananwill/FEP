@@ -8,7 +8,8 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
- * Groups together all the instances of T that have exactly matching set of instances of U suitable to perform the given V
+ * Groups together all the instances of T that have exactly matching set of instances of U suitable to perform the given V. <br>
+ * Equals and HashCode depend on ONLY the <strong>set of T elements</strong> classified as matching, and the <strong>classification reference</strong>.
  * */
 public abstract class AbstractBandwidthClassification<T,U,V> implements BandwidthClassification<T, U, V> {
 
