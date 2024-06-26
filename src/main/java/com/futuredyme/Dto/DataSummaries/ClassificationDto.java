@@ -4,12 +4,13 @@ import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 
 import java.util.List;
 
-public record ClassificationDto<T, U> (
+public record ClassificationDto (
         Integer hashcode, // all lower case avoids conflict??
         Long id,
         String type,
-        U metaType,
-        List<T> members,
+        List<Long> memberIdList,
+        String classificationReferenceType,
+        Long classificationReferenceId,
         Integer bandwidth
 ) implements LongIdentifiable {
 
