@@ -1,4 +1,4 @@
-package com.futuredyme.Entities.Physical.Asset;
+package com.futuredyme.Entities.Asset;
 
 import com.futuredyme.Entities.Closures.Closure;
 import jakarta.persistence.*;

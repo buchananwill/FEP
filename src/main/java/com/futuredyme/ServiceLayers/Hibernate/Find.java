@@ -5,7 +5,7 @@ import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Person.Person;
 import com.futuredyme.Entities.Party.Person.PersonName;
 import com.futuredyme.Entities.Party.Person.PersonNameJoin;
-import com.futuredyme.Entities.Physical.Asset.AssetType;
+import com.futuredyme.Entities.Asset.AssetType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;

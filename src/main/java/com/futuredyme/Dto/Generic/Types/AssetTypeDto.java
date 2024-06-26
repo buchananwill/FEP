@@ -1,15 +1,14 @@
 package com.futuredyme.Dto.Generic.Types;
 
-import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Interfaces.TypeDto;
-import com.futuredyme.Entities.Physical.Asset.AssetType;
+import com.futuredyme.Entities.Asset.AssetType;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
 import java.util.Objects;
 
 /**
- * DTO for {@link com.futuredyme.Entities.Physical.Asset.AssetType}
+ * DTO for {@link AssetType}
  */
 @GenerateZodSchema
 public class AssetTypeDto implements Serializable, TypeDto<AssetType, AssetTypeDto> {

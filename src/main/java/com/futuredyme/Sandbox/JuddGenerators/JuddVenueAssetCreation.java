@@ -2,8 +2,8 @@ package com.futuredyme.Sandbox.JuddGenerators;
 
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
-import com.futuredyme.Entities.Physical.Asset.Asset;
-import com.futuredyme.Entities.Physical.Asset.AssetType;
+import com.futuredyme.Entities.Asset.Asset;
+import com.futuredyme.Entities.Asset.AssetType;
 import com.futuredyme.Entities.Closures.Closure;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;

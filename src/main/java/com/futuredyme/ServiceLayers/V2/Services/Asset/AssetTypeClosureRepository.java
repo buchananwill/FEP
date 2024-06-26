@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services.Asset;
 
-import com.futuredyme.Entities.Physical.Asset.AssetTypeClosure;
+import com.futuredyme.Entities.Asset.AssetTypeClosure;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 

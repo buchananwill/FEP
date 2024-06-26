@@ -1,4 +1,4 @@
-package com.futuredyme.Entities.Physical.Asset;
+package com.futuredyme.Entities.Asset;
 
 import com.futuredyme.Dto.Generic.Types.AssetTypeDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;

@@ -1,8 +1,8 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Asset;
 
 import com.futuredyme.Dto.Generic.Secondary.AssetDto;
-import com.futuredyme.Entities.Physical.Asset.Asset;
-import com.futuredyme.Entities.Physical.Asset.AssetClosure;
+import com.futuredyme.Entities.Asset.Asset;
+import com.futuredyme.Entities.Asset.AssetClosure;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForGraphs;
 import com.futuredyme.ServiceLayers.V2.Interfaces.GraphService;

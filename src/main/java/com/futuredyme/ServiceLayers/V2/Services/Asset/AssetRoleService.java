@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Services.Asset;
 
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
-import com.futuredyme.Entities.Physical.Asset.Asset;
+import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Dto.Generic.Secondary.AssetRoleDto;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;

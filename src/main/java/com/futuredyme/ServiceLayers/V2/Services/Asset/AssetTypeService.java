@@ -1,9 +1,9 @@
 package com.futuredyme.ServiceLayers.V2.Services.Asset;
 
 import com.futuredyme.Dto.Generic.Types.AssetTypeDto;
-import com.futuredyme.Entities.Physical.Asset.Asset;
-import com.futuredyme.Entities.Physical.Asset.AssetType;
-import com.futuredyme.Entities.Physical.Asset.AssetTypeRepository;
+import com.futuredyme.Entities.Asset.Asset;
+import com.futuredyme.Entities.Asset.AssetType;
+import com.futuredyme.Entities.Asset.AssetTypeRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractTypeService;
 import org.springframework.data.jpa.domain.Specification;

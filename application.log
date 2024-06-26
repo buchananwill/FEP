@@ -25,7 +25,7 @@
 2024-06-23T14:13:24.089+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
 2024-06-23T14:13:24.089+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
 2024-06-23T14:13:24.089+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
-2024-06-23T14:13:24.089+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T14:13:24.089+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetTypeClosure
 2024-06-23T14:13:24.090+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
 2024-06-23T14:13:24.090+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
 2024-06-23T14:13:24.090+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
@@ -43,7 +43,7 @@
 2024-06-23T14:13:24.094+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
 2024-06-23T14:13:24.094+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
 2024-06-23T14:13:24.094+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
-2024-06-23T14:13:24.094+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T14:13:24.094+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetClosure
 2024-06-23T14:13:24.094+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
 2024-06-23T14:13:24.095+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
 2024-06-23T14:13:24.095+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeClosure
@@ -65,7 +65,7 @@
 2024-06-23T14:13:24.097+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.PartyProxy
 2024-06-23T14:13:24.097+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
 2024-06-23T14:13:24.097+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
-2024-06-23T14:13:24.097+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T14:13:24.097+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetType
 2024-06-23T14:13:24.097+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
 2024-06-23T14:13:24.098+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
 2024-06-23T14:13:24.098+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
@@ -80,7 +80,7 @@
 2024-06-23T14:13:24.099+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
 2024-06-23T14:13:24.099+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
 2024-06-23T14:13:24.099+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
-2024-06-23T14:13:24.099+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T14:13:24.099+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.Asset
 2024-06-23T14:13:25.536+01:00 ERROR 18636 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
 2024-06-23T14:13:25.553+01:00  INFO 18636 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
 2024-06-23T14:13:25.810+01:00  WARN 18636 --- [main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "
@@ -221,7 +221,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:13:27.885+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
 2024-06-23T14:13:27.885+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
 2024-06-23T14:13:27.885+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
-2024-06-23T14:13:27.885+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T14:13:27.885+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetTypeClosure
 2024-06-23T14:13:27.885+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
 2024-06-23T14:13:27.885+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
 2024-06-23T14:13:27.885+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
@@ -239,7 +239,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:13:27.886+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
 2024-06-23T14:13:27.886+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
 2024-06-23T14:13:27.886+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
-2024-06-23T14:13:27.887+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T14:13:27.887+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetClosure
 2024-06-23T14:13:27.887+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
 2024-06-23T14:13:27.887+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric
 2024-06-23T14:13:27.887+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
@@ -262,7 +262,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:13:27.889+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
 2024-06-23T14:13:27.889+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
 2024-06-23T14:13:27.889+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
-2024-06-23T14:13:27.889+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T14:13:27.889+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetType
 2024-06-23T14:13:27.889+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
 2024-06-23T14:13:27.889+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
 2024-06-23T14:13:27.889+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType
@@ -276,7 +276,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:13:27.890+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
 2024-06-23T14:13:27.890+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
 2024-06-23T14:13:27.890+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
-2024-06-23T14:13:27.890+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T14:13:27.890+01:00  INFO 18636 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.Asset
 2024-06-23T14:13:28.400+01:00 ERROR 18636 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
 2024-06-23T14:13:28.409+01:00  INFO 18636 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
 2024-06-23T14:13:28.434+01:00  WARN 18636 --- [main] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "
@@ -560,7 +560,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:14:29.688+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
 2024-06-23T14:14:29.688+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
 2024-06-23T14:14:29.688+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
-2024-06-23T14:14:29.689+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T14:14:29.689+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetTypeClosure
 2024-06-23T14:14:29.689+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
 2024-06-23T14:14:29.689+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
 2024-06-23T14:14:29.689+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
@@ -578,7 +578,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:14:29.692+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
 2024-06-23T14:14:29.692+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
 2024-06-23T14:14:29.692+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
-2024-06-23T14:14:29.693+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T14:14:29.693+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetClosure
 2024-06-23T14:14:29.693+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
 2024-06-23T14:14:29.693+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
 2024-06-23T14:14:29.693+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeClosure
@@ -600,7 +600,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:14:29.695+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.PartyProxy
 2024-06-23T14:14:29.695+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
 2024-06-23T14:14:29.695+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
-2024-06-23T14:14:29.695+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T14:14:29.695+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetType
 2024-06-23T14:14:29.695+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
 2024-06-23T14:14:29.696+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
 2024-06-23T14:14:29.696+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
@@ -615,7 +615,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:14:29.697+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
 2024-06-23T14:14:29.697+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
 2024-06-23T14:14:29.697+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
-2024-06-23T14:14:29.697+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T14:14:29.697+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.Asset
 2024-06-23T14:14:31.065+01:00 ERROR 6632 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
 2024-06-23T14:14:31.081+01:00  INFO 6632 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
 2024-06-23T14:14:31.309+01:00  WARN 6632 --- [main] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Warning Code: 0, SQLState: 00000
@@ -659,7 +659,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:14:33.240+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
 2024-06-23T14:14:33.240+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
 2024-06-23T14:14:33.241+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
-2024-06-23T14:14:33.241+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T14:14:33.241+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetTypeClosure
 2024-06-23T14:14:33.241+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
 2024-06-23T14:14:33.241+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
 2024-06-23T14:14:33.241+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
@@ -677,7 +677,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:14:33.242+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
 2024-06-23T14:14:33.242+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
 2024-06-23T14:14:33.242+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
-2024-06-23T14:14:33.242+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T14:14:33.242+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetClosure
 2024-06-23T14:14:33.242+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
 2024-06-23T14:14:33.243+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric
 2024-06-23T14:14:33.243+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
@@ -700,7 +700,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:14:33.244+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
 2024-06-23T14:14:33.244+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
 2024-06-23T14:14:33.244+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
-2024-06-23T14:14:33.244+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T14:14:33.244+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetType
 2024-06-23T14:14:33.244+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
 2024-06-23T14:14:33.244+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
 2024-06-23T14:14:33.244+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType
@@ -714,7 +714,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:14:33.245+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
 2024-06-23T14:14:33.245+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
 2024-06-23T14:14:33.245+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
-2024-06-23T14:14:33.245+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T14:14:33.245+01:00  INFO 6632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.Asset
 2024-06-23T14:14:33.771+01:00 ERROR 6632 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
 2024-06-23T14:14:33.782+01:00  INFO 6632 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
 2024-06-23T14:14:35.402+01:00  INFO 6632 --- [main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
@@ -779,7 +779,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:16:50.856+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
 2024-06-23T14:16:50.856+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
 2024-06-23T14:16:50.856+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
-2024-06-23T14:16:50.857+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T14:16:50.857+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetTypeClosure
 2024-06-23T14:16:50.857+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
 2024-06-23T14:16:50.857+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
 2024-06-23T14:16:50.857+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
@@ -797,7 +797,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:16:50.861+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
 2024-06-23T14:16:50.861+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
 2024-06-23T14:16:50.861+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
-2024-06-23T14:16:50.861+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T14:16:50.861+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetClosure
 2024-06-23T14:16:50.861+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
 2024-06-23T14:16:50.861+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
 2024-06-23T14:16:50.861+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeClosure
@@ -819,7 +819,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:16:50.863+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.PartyProxy
 2024-06-23T14:16:50.863+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
 2024-06-23T14:16:50.863+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
-2024-06-23T14:16:50.863+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T14:16:50.863+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetType
 2024-06-23T14:16:50.863+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
 2024-06-23T14:16:50.864+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
 2024-06-23T14:16:50.864+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
@@ -834,7 +834,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:16:50.865+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
 2024-06-23T14:16:50.865+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
 2024-06-23T14:16:50.865+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
-2024-06-23T14:16:50.865+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T14:16:50.865+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.Asset
 2024-06-23T14:16:52.228+01:00 ERROR 10316 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
 2024-06-23T14:16:52.245+01:00  INFO 10316 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
 2024-06-23T14:16:53.870+01:00  INFO 10316 --- [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
@@ -856,7 +856,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:16:54.241+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
 2024-06-23T14:16:54.241+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
 2024-06-23T14:16:54.241+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
-2024-06-23T14:16:54.241+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T14:16:54.241+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetTypeClosure
 2024-06-23T14:16:54.241+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
 2024-06-23T14:16:54.242+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
 2024-06-23T14:16:54.242+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
@@ -874,7 +874,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:16:54.243+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
 2024-06-23T14:16:54.243+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
 2024-06-23T14:16:54.243+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
-2024-06-23T14:16:54.243+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T14:16:54.243+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetClosure
 2024-06-23T14:16:54.243+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
 2024-06-23T14:16:54.243+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric
 2024-06-23T14:16:54.243+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
@@ -897,7 +897,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:16:54.245+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
 2024-06-23T14:16:54.245+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
 2024-06-23T14:16:54.245+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
-2024-06-23T14:16:54.245+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T14:16:54.245+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetType
 2024-06-23T14:16:54.245+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
 2024-06-23T14:16:54.245+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
 2024-06-23T14:16:54.245+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType
@@ -911,7 +911,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:16:54.246+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
 2024-06-23T14:16:54.246+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
 2024-06-23T14:16:54.246+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
-2024-06-23T14:16:54.246+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T14:16:54.246+01:00  INFO 10316 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.Asset
 2024-06-23T14:16:54.753+01:00 ERROR 10316 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
 2024-06-23T14:16:54.763+01:00  INFO 10316 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
 2024-06-23T14:16:56.356+01:00  INFO 10316 --- [main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
@@ -951,7 +951,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:30:22.124+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
 2024-06-23T14:30:22.124+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
 2024-06-23T14:30:22.124+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
-2024-06-23T14:30:22.124+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T14:30:22.124+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetTypeClosure
 2024-06-23T14:30:22.125+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
 2024-06-23T14:30:22.125+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
 2024-06-23T14:30:22.125+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
@@ -969,7 +969,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:30:22.129+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
 2024-06-23T14:30:22.129+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
 2024-06-23T14:30:22.129+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
-2024-06-23T14:30:22.129+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T14:30:22.129+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetClosure
 2024-06-23T14:30:22.129+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
 2024-06-23T14:30:22.129+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
 2024-06-23T14:30:22.129+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeClosure
@@ -991,7 +991,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:30:22.131+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.PartyProxy
 2024-06-23T14:30:22.132+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
 2024-06-23T14:30:22.132+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
-2024-06-23T14:30:22.132+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T14:30:22.132+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetType
 2024-06-23T14:30:22.132+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
 2024-06-23T14:30:22.132+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
 2024-06-23T14:30:22.132+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
@@ -1006,7 +1006,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:30:22.133+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
 2024-06-23T14:30:22.133+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
 2024-06-23T14:30:22.133+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
-2024-06-23T14:30:22.134+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T14:30:22.134+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.Asset
 2024-06-23T14:30:23.494+01:00 ERROR 10560 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
 2024-06-23T14:30:23.511+01:00  INFO 10560 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
 2024-06-23T14:30:25.063+01:00  INFO 10560 --- [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
@@ -1028,7 +1028,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:30:25.424+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
 2024-06-23T14:30:25.424+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
 2024-06-23T14:30:25.424+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
-2024-06-23T14:30:25.424+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T14:30:25.424+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetTypeClosure
 2024-06-23T14:30:25.425+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
 2024-06-23T14:30:25.425+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
 2024-06-23T14:30:25.425+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
@@ -1046,7 +1046,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:30:25.426+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
 2024-06-23T14:30:25.426+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
 2024-06-23T14:30:25.426+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
-2024-06-23T14:30:25.426+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T14:30:25.426+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetClosure
 2024-06-23T14:30:25.426+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
 2024-06-23T14:30:25.426+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric
 2024-06-23T14:30:25.426+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
@@ -1069,7 +1069,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:30:25.428+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
 2024-06-23T14:30:25.428+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
 2024-06-23T14:30:25.428+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
-2024-06-23T14:30:25.428+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T14:30:25.428+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetType
 2024-06-23T14:30:25.428+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
 2024-06-23T14:30:25.428+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
 2024-06-23T14:30:25.428+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType
@@ -1083,7 +1083,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:30:25.429+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
 2024-06-23T14:30:25.429+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
 2024-06-23T14:30:25.429+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
-2024-06-23T14:30:25.429+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T14:30:25.429+01:00  INFO 10560 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.Asset
 2024-06-23T14:30:25.966+01:00 ERROR 10560 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
 2024-06-23T14:30:25.977+01:00  INFO 10560 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
 2024-06-23T14:30:27.563+01:00  INFO 10560 --- [main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
@@ -1150,7 +1150,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:35:43.818+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
 2024-06-23T14:35:43.818+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
 2024-06-23T14:35:43.818+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
-2024-06-23T14:35:43.818+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T14:35:43.818+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetTypeClosure
 2024-06-23T14:35:43.818+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
 2024-06-23T14:35:43.819+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
 2024-06-23T14:35:43.819+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
@@ -1168,7 +1168,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:35:43.822+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
 2024-06-23T14:35:43.822+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
 2024-06-23T14:35:43.822+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
-2024-06-23T14:35:43.822+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T14:35:43.822+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetClosure
 2024-06-23T14:35:43.822+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
 2024-06-23T14:35:43.822+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
 2024-06-23T14:35:43.823+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeClosure
@@ -1190,7 +1190,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:35:43.824+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.PartyProxy
 2024-06-23T14:35:43.825+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
 2024-06-23T14:35:43.825+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
-2024-06-23T14:35:43.825+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T14:35:43.825+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetType
 2024-06-23T14:35:43.825+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
 2024-06-23T14:35:43.825+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
 2024-06-23T14:35:43.825+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
@@ -1205,7 +1205,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:35:43.826+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
 2024-06-23T14:35:43.827+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
 2024-06-23T14:35:43.827+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
-2024-06-23T14:35:43.827+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T14:35:43.827+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.Asset
 2024-06-23T14:35:45.209+01:00 ERROR 19648 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
 2024-06-23T14:35:45.226+01:00  INFO 19648 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
 2024-06-23T14:35:46.776+01:00  INFO 19648 --- [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
@@ -1227,7 +1227,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:35:47.133+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
 2024-06-23T14:35:47.133+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
 2024-06-23T14:35:47.133+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
-2024-06-23T14:35:47.133+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T14:35:47.133+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetTypeClosure
 2024-06-23T14:35:47.133+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
 2024-06-23T14:35:47.133+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
 2024-06-23T14:35:47.134+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
@@ -1245,7 +1245,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:35:47.134+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
 2024-06-23T14:35:47.134+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
 2024-06-23T14:35:47.135+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
-2024-06-23T14:35:47.135+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T14:35:47.135+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetClosure
 2024-06-23T14:35:47.135+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
 2024-06-23T14:35:47.135+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric
 2024-06-23T14:35:47.135+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
@@ -1268,7 +1268,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:35:47.137+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
 2024-06-23T14:35:47.137+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
 2024-06-23T14:35:47.137+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
-2024-06-23T14:35:47.137+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T14:35:47.137+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetType
 2024-06-23T14:35:47.137+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
 2024-06-23T14:35:47.137+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
 2024-06-23T14:35:47.137+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType
@@ -1282,7 +1282,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:35:47.138+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
 2024-06-23T14:35:47.138+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
 2024-06-23T14:35:47.138+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
-2024-06-23T14:35:47.138+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T14:35:47.138+01:00  INFO 19648 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.Asset
 2024-06-23T14:35:47.652+01:00 ERROR 19648 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
 2024-06-23T14:35:47.662+01:00  INFO 19648 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
 2024-06-23T14:35:49.245+01:00  INFO 19648 --- [main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
@@ -1363,7 +1363,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:53:44.856+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
 2024-06-23T14:53:44.857+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
 2024-06-23T14:53:44.857+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
-2024-06-23T14:53:44.857+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T14:53:44.857+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetTypeClosure
 2024-06-23T14:53:44.857+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
 2024-06-23T14:53:44.857+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
 2024-06-23T14:53:44.858+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
@@ -1381,7 +1381,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:53:44.861+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
 2024-06-23T14:53:44.861+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
 2024-06-23T14:53:44.861+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
-2024-06-23T14:53:44.861+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T14:53:44.861+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetClosure
 2024-06-23T14:53:44.861+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
 2024-06-23T14:53:44.861+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
 2024-06-23T14:53:44.862+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeClosure
@@ -1403,7 +1403,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:53:44.863+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.PartyProxy
 2024-06-23T14:53:44.863+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
 2024-06-23T14:53:44.864+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
-2024-06-23T14:53:44.864+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T14:53:44.864+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetType
 2024-06-23T14:53:44.864+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
 2024-06-23T14:53:44.864+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
 2024-06-23T14:53:44.864+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
@@ -1418,7 +1418,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:53:44.865+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
 2024-06-23T14:53:44.865+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
 2024-06-23T14:53:44.865+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
-2024-06-23T14:53:44.865+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T14:53:44.865+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.Asset
 2024-06-23T14:53:46.114+01:00 ERROR 22632 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
 2024-06-23T14:53:46.128+01:00  INFO 22632 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
 2024-06-23T14:53:46.348+01:00  WARN 22632 --- [main] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Warning Code: 0, SQLState: 00000
@@ -1462,7 +1462,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:53:47.948+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
 2024-06-23T14:53:47.948+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
 2024-06-23T14:53:47.948+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
-2024-06-23T14:53:47.948+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T14:53:47.948+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetTypeClosure
 2024-06-23T14:53:47.949+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
 2024-06-23T14:53:47.949+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
 2024-06-23T14:53:47.949+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
@@ -1480,7 +1480,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:53:47.950+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
 2024-06-23T14:53:47.950+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
 2024-06-23T14:53:47.950+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
-2024-06-23T14:53:47.950+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T14:53:47.950+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetClosure
 2024-06-23T14:53:47.950+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
 2024-06-23T14:53:47.951+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric
 2024-06-23T14:53:47.951+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
@@ -1503,7 +1503,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:53:47.952+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
 2024-06-23T14:53:47.952+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
 2024-06-23T14:53:47.952+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
-2024-06-23T14:53:47.952+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T14:53:47.952+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetType
 2024-06-23T14:53:47.952+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
 2024-06-23T14:53:47.952+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
 2024-06-23T14:53:47.952+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType
@@ -1517,7 +1517,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:53:47.953+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
 2024-06-23T14:53:47.953+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
 2024-06-23T14:53:47.953+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
-2024-06-23T14:53:47.953+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T14:53:47.953+01:00  INFO 22632 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.Asset
 2024-06-23T14:53:48.460+01:00 ERROR 22632 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
 2024-06-23T14:53:48.467+01:00  INFO 22632 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
 2024-06-23T14:53:50.010+01:00  INFO 22632 --- [main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
@@ -1582,7 +1582,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:56:09.000+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
 2024-06-23T14:56:09.000+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
 2024-06-23T14:56:09.000+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
-2024-06-23T14:56:09.000+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T14:56:09.000+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetTypeClosure
 2024-06-23T14:56:09.000+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
 2024-06-23T14:56:09.000+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
 2024-06-23T14:56:09.001+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
@@ -1600,7 +1600,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:56:09.004+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
 2024-06-23T14:56:09.004+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
 2024-06-23T14:56:09.004+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
-2024-06-23T14:56:09.004+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T14:56:09.004+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetClosure
 2024-06-23T14:56:09.004+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
 2024-06-23T14:56:09.004+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
 2024-06-23T14:56:09.004+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeClosure
@@ -1622,7 +1622,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:56:09.006+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.PartyProxy
 2024-06-23T14:56:09.006+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
 2024-06-23T14:56:09.007+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
-2024-06-23T14:56:09.007+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T14:56:09.007+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetType
 2024-06-23T14:56:09.007+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
 2024-06-23T14:56:09.007+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
 2024-06-23T14:56:09.007+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
@@ -1637,7 +1637,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:56:09.008+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
 2024-06-23T14:56:09.008+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
 2024-06-23T14:56:09.008+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
-2024-06-23T14:56:09.009+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T14:56:09.009+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.Asset
 2024-06-23T14:56:10.352+01:00 ERROR 5132 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
 2024-06-23T14:56:10.369+01:00  INFO 5132 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
 2024-06-23T14:56:11.929+01:00  INFO 5132 --- [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
@@ -1659,7 +1659,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:56:12.298+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
 2024-06-23T14:56:12.298+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
 2024-06-23T14:56:12.298+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
-2024-06-23T14:56:12.298+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T14:56:12.298+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetTypeClosure
 2024-06-23T14:56:12.298+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
 2024-06-23T14:56:12.298+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
 2024-06-23T14:56:12.298+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
@@ -1677,7 +1677,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:56:12.299+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
 2024-06-23T14:56:12.299+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
 2024-06-23T14:56:12.299+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
-2024-06-23T14:56:12.300+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T14:56:12.300+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetClosure
 2024-06-23T14:56:12.300+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
 2024-06-23T14:56:12.300+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric
 2024-06-23T14:56:12.300+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
@@ -1700,7 +1700,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:56:12.302+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
 2024-06-23T14:56:12.302+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
 2024-06-23T14:56:12.302+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
-2024-06-23T14:56:12.302+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T14:56:12.302+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetType
 2024-06-23T14:56:12.302+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
 2024-06-23T14:56:12.302+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
 2024-06-23T14:56:12.302+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType
@@ -1714,7 +1714,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T14:56:12.303+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
 2024-06-23T14:56:12.303+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
 2024-06-23T14:56:12.303+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
-2024-06-23T14:56:12.303+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T14:56:12.303+01:00  INFO 5132 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.Asset
 2024-06-23T14:56:12.820+01:00 ERROR 5132 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
 2024-06-23T14:56:12.831+01:00  INFO 5132 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
 2024-06-23T14:56:14.430+01:00  INFO 5132 --- [main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
@@ -1783,7 +1783,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:02:04.129+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
 2024-06-23T15:02:04.129+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
 2024-06-23T15:02:04.130+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
-2024-06-23T15:02:04.130+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T15:02:04.130+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetTypeClosure
 2024-06-23T15:02:04.130+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
 2024-06-23T15:02:04.130+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
 2024-06-23T15:02:04.131+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
@@ -1801,7 +1801,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:02:04.134+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
 2024-06-23T15:02:04.134+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
 2024-06-23T15:02:04.134+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
-2024-06-23T15:02:04.134+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T15:02:04.134+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetClosure
 2024-06-23T15:02:04.134+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
 2024-06-23T15:02:04.134+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
 2024-06-23T15:02:04.135+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeClosure
@@ -1823,7 +1823,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:02:04.136+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.PartyProxy
 2024-06-23T15:02:04.137+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
 2024-06-23T15:02:04.137+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
-2024-06-23T15:02:04.137+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T15:02:04.137+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetType
 2024-06-23T15:02:04.137+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
 2024-06-23T15:02:04.137+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
 2024-06-23T15:02:04.137+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
@@ -1838,7 +1838,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:02:04.138+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
 2024-06-23T15:02:04.138+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
 2024-06-23T15:02:04.138+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
-2024-06-23T15:02:04.139+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T15:02:04.139+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.Asset
 2024-06-23T15:02:05.472+01:00 ERROR 15204 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
 2024-06-23T15:02:05.488+01:00  INFO 15204 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
 2024-06-23T15:02:07.024+01:00  INFO 15204 --- [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
@@ -1860,7 +1860,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:02:07.391+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
 2024-06-23T15:02:07.391+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
 2024-06-23T15:02:07.392+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
-2024-06-23T15:02:07.392+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T15:02:07.392+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetTypeClosure
 2024-06-23T15:02:07.392+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
 2024-06-23T15:02:07.392+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
 2024-06-23T15:02:07.392+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
@@ -1878,7 +1878,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:02:07.393+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
 2024-06-23T15:02:07.393+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
 2024-06-23T15:02:07.393+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
-2024-06-23T15:02:07.393+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T15:02:07.393+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetClosure
 2024-06-23T15:02:07.393+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
 2024-06-23T15:02:07.393+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric
 2024-06-23T15:02:07.394+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
@@ -1901,7 +1901,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:02:07.395+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
 2024-06-23T15:02:07.395+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
 2024-06-23T15:02:07.395+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
-2024-06-23T15:02:07.395+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T15:02:07.395+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetType
 2024-06-23T15:02:07.395+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
 2024-06-23T15:02:07.395+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
 2024-06-23T15:02:07.395+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType
@@ -1915,7 +1915,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:02:07.396+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
 2024-06-23T15:02:07.396+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
 2024-06-23T15:02:07.396+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
-2024-06-23T15:02:07.396+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T15:02:07.396+01:00  INFO 15204 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.Asset
 2024-06-23T15:02:07.907+01:00 ERROR 15204 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
 2024-06-23T15:02:07.917+01:00  INFO 15204 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
 2024-06-23T15:02:09.485+01:00  INFO 15204 --- [main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
@@ -1980,7 +1980,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:02:58.323+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
 2024-06-23T15:02:58.323+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
 2024-06-23T15:02:58.323+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
-2024-06-23T15:02:58.323+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T15:02:58.323+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetTypeClosure
 2024-06-23T15:02:58.324+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
 2024-06-23T15:02:58.324+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
 2024-06-23T15:02:58.324+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
@@ -1998,7 +1998,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:02:58.328+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
 2024-06-23T15:02:58.328+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
 2024-06-23T15:02:58.328+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
-2024-06-23T15:02:58.328+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T15:02:58.328+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetClosure
 2024-06-23T15:02:58.328+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
 2024-06-23T15:02:58.328+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
 2024-06-23T15:02:58.328+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeClosure
@@ -2020,7 +2020,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:02:58.330+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.PartyProxy
 2024-06-23T15:02:58.330+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
 2024-06-23T15:02:58.330+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
-2024-06-23T15:02:58.330+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T15:02:58.330+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetType
 2024-06-23T15:02:58.330+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
 2024-06-23T15:02:58.331+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
 2024-06-23T15:02:58.331+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
@@ -2035,7 +2035,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:02:58.332+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
 2024-06-23T15:02:58.332+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
 2024-06-23T15:02:58.332+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
-2024-06-23T15:02:58.332+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T15:02:58.332+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.Asset
 2024-06-23T15:02:59.701+01:00 ERROR 11988 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
 2024-06-23T15:02:59.717+01:00  INFO 11988 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
 2024-06-23T15:03:01.260+01:00  INFO 11988 --- [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
@@ -2057,7 +2057,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:03:01.623+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
 2024-06-23T15:03:01.623+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
 2024-06-23T15:03:01.623+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
-2024-06-23T15:03:01.623+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T15:03:01.623+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetTypeClosure
 2024-06-23T15:03:01.623+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
 2024-06-23T15:03:01.623+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
 2024-06-23T15:03:01.623+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
@@ -2075,7 +2075,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:03:01.624+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
 2024-06-23T15:03:01.624+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
 2024-06-23T15:03:01.624+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
-2024-06-23T15:03:01.624+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T15:03:01.624+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetClosure
 2024-06-23T15:03:01.624+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
 2024-06-23T15:03:01.624+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric
 2024-06-23T15:03:01.624+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
@@ -2098,7 +2098,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:03:01.626+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
 2024-06-23T15:03:01.626+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
 2024-06-23T15:03:01.626+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
-2024-06-23T15:03:01.626+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T15:03:01.626+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetType
 2024-06-23T15:03:01.626+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
 2024-06-23T15:03:01.626+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
 2024-06-23T15:03:01.626+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType
@@ -2112,7 +2112,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:03:01.627+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
 2024-06-23T15:03:01.627+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
 2024-06-23T15:03:01.627+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
-2024-06-23T15:03:01.627+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T15:03:01.627+01:00  INFO 11988 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.Asset
 2024-06-23T15:03:02.142+01:00 ERROR 11988 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
 2024-06-23T15:03:02.152+01:00  INFO 11988 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
 2024-06-23T15:03:03.755+01:00  INFO 11988 --- [main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
@@ -2158,7 +2158,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:05:56.183+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
 2024-06-23T15:05:56.183+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
 2024-06-23T15:05:56.183+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
-2024-06-23T15:05:56.183+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T15:05:56.183+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetTypeClosure
 2024-06-23T15:05:56.183+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
 2024-06-23T15:05:56.184+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
 2024-06-23T15:05:56.184+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
@@ -2176,7 +2176,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:05:56.187+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
 2024-06-23T15:05:56.187+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
 2024-06-23T15:05:56.187+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
-2024-06-23T15:05:56.188+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T15:05:56.188+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetClosure
 2024-06-23T15:05:56.188+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
 2024-06-23T15:05:56.188+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
 2024-06-23T15:05:56.188+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeClosure
@@ -2198,7 +2198,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:05:56.190+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.PartyProxy
 2024-06-23T15:05:56.190+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
 2024-06-23T15:05:56.190+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
-2024-06-23T15:05:56.190+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T15:05:56.190+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetType
 2024-06-23T15:05:56.190+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
 2024-06-23T15:05:56.190+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
 2024-06-23T15:05:56.190+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
@@ -2213,7 +2213,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:05:56.191+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
 2024-06-23T15:05:56.191+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
 2024-06-23T15:05:56.192+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
-2024-06-23T15:05:56.192+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T15:05:56.192+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.Asset
 2024-06-23T15:05:57.516+01:00 ERROR 30344 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
 2024-06-23T15:05:57.532+01:00  INFO 30344 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
 2024-06-23T15:05:59.081+01:00  INFO 30344 --- [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
@@ -2235,7 +2235,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:05:59.448+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
 2024-06-23T15:05:59.448+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
 2024-06-23T15:05:59.448+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
-2024-06-23T15:05:59.448+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T15:05:59.448+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetTypeClosure
 2024-06-23T15:05:59.448+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
 2024-06-23T15:05:59.448+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
 2024-06-23T15:05:59.448+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
@@ -2253,7 +2253,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:05:59.449+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
 2024-06-23T15:05:59.449+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
 2024-06-23T15:05:59.449+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
-2024-06-23T15:05:59.449+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T15:05:59.449+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetClosure
 2024-06-23T15:05:59.449+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
 2024-06-23T15:05:59.449+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric
 2024-06-23T15:05:59.449+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
@@ -2276,7 +2276,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:05:59.451+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
 2024-06-23T15:05:59.451+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
 2024-06-23T15:05:59.451+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
-2024-06-23T15:05:59.451+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T15:05:59.451+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetType
 2024-06-23T15:05:59.451+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
 2024-06-23T15:05:59.451+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
 2024-06-23T15:05:59.451+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType
@@ -2290,7 +2290,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:05:59.452+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
 2024-06-23T15:05:59.452+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
 2024-06-23T15:05:59.452+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
-2024-06-23T15:05:59.452+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T15:05:59.452+01:00  INFO 30344 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.Asset
 2024-06-23T15:05:59.967+01:00 ERROR 30344 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
 2024-06-23T15:05:59.977+01:00  INFO 30344 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
 2024-06-23T15:06:01.536+01:00  INFO 30344 --- [main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
@@ -2358,7 +2358,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:12:19.876+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
 2024-06-23T15:12:19.877+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
 2024-06-23T15:12:19.877+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
-2024-06-23T15:12:19.877+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T15:12:19.877+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetTypeClosure
 2024-06-23T15:12:19.877+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
 2024-06-23T15:12:19.877+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
 2024-06-23T15:12:19.877+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
@@ -2376,7 +2376,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:12:19.880+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
 2024-06-23T15:12:19.880+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
 2024-06-23T15:12:19.880+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
-2024-06-23T15:12:19.881+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T15:12:19.881+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetClosure
 2024-06-23T15:12:19.881+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
 2024-06-23T15:12:19.881+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
 2024-06-23T15:12:19.881+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Asset.AssetRoleTypeClosure
@@ -2398,7 +2398,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:12:19.882+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.PartyProxy
 2024-06-23T15:12:19.883+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
 2024-06-23T15:12:19.883+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
-2024-06-23T15:12:19.883+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T15:12:19.883+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetType
 2024-06-23T15:12:19.883+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
 2024-06-23T15:12:19.883+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
 2024-06-23T15:12:19.883+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
@@ -2413,7 +2413,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:12:19.884+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
 2024-06-23T15:12:19.884+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
 2024-06-23T15:12:19.885+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
-2024-06-23T15:12:19.885+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T15:12:19.885+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.Asset
 2024-06-23T15:12:21.159+01:00 ERROR 2240 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
 2024-06-23T15:12:21.173+01:00  INFO 2240 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
 2024-06-23T15:12:22.699+01:00  INFO 2240 --- [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
@@ -2435,7 +2435,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:12:22.948+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselGroup
 2024-06-23T15:12:22.948+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Schedule
 2024-06-23T15:12:22.948+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization
-2024-06-23T15:12:22.948+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetTypeClosure
+2024-06-23T15:12:22.948+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetTypeClosure
 2024-06-23T15:12:22.949+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.Carousel
 2024-06-23T15:12:22.949+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure
 2024-06-23T15:12:22.949+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment
@@ -2453,7 +2453,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:12:22.950+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit
 2024-06-23T15:12:22.950+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability
 2024-06-23T15:12:22.950+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkTaskTypeBandwidthToken
-2024-06-23T15:12:22.950+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetClosure
+2024-06-23T15:12:22.950+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetClosure
 2024-06-23T15:12:22.950+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.Event
 2024-06-23T15:12:22.950+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric
 2024-06-23T15:12:22.950+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure
@@ -2476,7 +2476,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:12:22.952+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Calendar.EventReason
 2024-06-23T15:12:22.952+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask
 2024-06-23T15:12:22.952+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.CarouselScheduling.CarouselOrder
-2024-06-23T15:12:22.952+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.AssetType
+2024-06-23T15:12:22.952+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.AssetType
 2024-06-23T15:12:22.952+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Time.CycleSubspan
 2024-06-23T15:12:22.952+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Party.Person.PersonNameJoin
 2024-06-23T15:12:22.953+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType
@@ -2490,7 +2490,7 @@ Caused by: org.postgresql.util.PSQLException: ERROR: column "cycle_id" reference
 2024-06-23T15:12:22.953+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode
 2024-06-23T15:12:22.953+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType
 2024-06-23T15:12:22.953+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment
-2024-06-23T15:12:22.954+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Physical.Asset.Asset
+2024-06-23T15:12:22.954+01:00  INFO 2240 --- [main] o.h.e.c.i.m.AuditMetadataGenerator       : Adding properties for entity: com.futuredyme.Entities.Asset.Asset
 2024-06-23T15:12:23.459+01:00 ERROR 2240 --- [main] o.h.metamodel.internal.MetadataContext   : HHH015007: Illegal argument on static metamodel field injection : org.hibernate.envers.DefaultRevisionEntity_#class_; expected type :  org.hibernate.metamodel.model.domain.internal.EntityTypeImpl; encountered type : jakarta.persistence.metamodel.MappedSuperclassType
 2024-06-23T15:12:23.466+01:00  INFO 2240 --- [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
 2024-06-23T15:12:25.024+01:00  INFO 2240 --- [main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.

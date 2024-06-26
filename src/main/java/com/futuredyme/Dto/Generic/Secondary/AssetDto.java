@@ -2,9 +2,9 @@ package com.futuredyme.Dto.Generic.Secondary;
 
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Party.Party;
-import com.futuredyme.Entities.Physical.Asset.Asset;
-import com.futuredyme.Entities.Physical.Asset.AssetClosure;
-import com.futuredyme.Entities.Physical.Asset.AssetType;
+import com.futuredyme.Entities.Asset.Asset;
+import com.futuredyme.Entities.Asset.AssetClosure;
+import com.futuredyme.Entities.Asset.AssetType;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import org.javatozod.GenerateZodSchema;
