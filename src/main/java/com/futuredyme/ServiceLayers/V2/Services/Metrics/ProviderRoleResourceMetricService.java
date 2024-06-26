@@ -12,6 +12,7 @@ import com.futuredyme.LibrarySolvingIdeas.JGraphT.Graphs.WorkTaskTypeProviderBan
 import com.futuredyme.LibrarySolvingIdeas.JGraphT.Nodes.BiPartiteNode;
 import com.futuredyme.Scheduling.Build.Managers.SingletonBuildManager;
 import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
+import com.futuredyme.Scheduling.DataAnalysis.BandwidthClassification;
 import com.futuredyme.Scheduling.DataAnalysis.ProviderRoleSuitabilityClassification;
 import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeBandwidthClassification;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleAvailabilityService;
@@ -100,28 +101,28 @@ public class ProviderRoleResourceMetricService {
 
     }
 
-    private static void splitGraphIntoNodeTypeDtoMaps(List<BiPartiteNode<WorkTaskTypeBandwidthClassification, ProviderRoleSuitabilityClassification>> biPartiteNodes, Map<WorkTaskTypeBandwidthClassification, DataNodeDto<ClassificationDto>> wttNodeMap, Map<ProviderRoleSuitabilityClassification, DataNodeDto<ClassificationDto>> partyNodeMap, String typeA, String typeB, String classificationReference) {
+    private static <A extends BandwidthClassification<?,?,?>, B extends BandwidthClassification<?,?,?>> void splitGraphIntoNodeTypeDtoMaps(List<BiPartiteNode<A, B>> biPartiteNodes, Map<A, DataNodeDto<ClassificationDto>> wttNodeMap, Map<B, DataNodeDto<ClassificationDto>> partyNodeMap, String typeA, String typeB, String classificationReference) {
         for (int i = 0; i < biPartiteNodes.size(); i++) {
-            BiPartiteNode<WorkTaskTypeBandwidthClassification, ProviderRoleSuitabilityClassification> node = biPartiteNodes.get(i);
+            BiPartiteNode<A, B> node = biPartiteNodes.get(i);
             Long id = (long) i;
             if (node.isTypeA()) {
-                WorkTaskTypeBandwidthClassification typeAReference = node.getTypeAReference();
-                ClassificationDto workTaskTypeClassifDto = typeAReference.convertToClassificationDto(
+                A typeAReference = node.getTypeAReference();
+                ClassificationDto classificationDtoA = typeAReference.convertToClassificationDto(
                         () -> id, typeA, classificationReference
                 );
                 DataNodeDto<ClassificationDto> classificationDtoDataNodeDto = new DataNodeDto<>(
-                        workTaskTypeClassifDto,
+                        classificationDtoA,
                         id,
                         0
                 );
                 wttNodeMap.put(typeAReference, classificationDtoDataNodeDto);
             } else {
-                ProviderRoleSuitabilityClassification typeBReference = node.getTypeBReference();
-                ClassificationDto providerRoleClassification = typeBReference.convertToClassificationDto(
+                B typeBReference = node.getTypeBReference();
+                ClassificationDto classificationDtoB = typeBReference.convertToClassificationDto(
                         () -> id, typeB, classificationReference
                 );
                 DataNodeDto<ClassificationDto> classificationDtoDataNodeDto = new DataNodeDto<>(
-                        providerRoleClassification,
+                        classificationDtoB,
                         id,
                         1
                 );

@@ -31,6 +31,7 @@ public abstract class AbstractBandwidthClassification<T extends LongIdentifiable
         return getSetOfU().size();
     }
 
+    @Override
     public ClassificationDto convertToClassificationDto(Supplier<Long> idSupplier, String type, String classificationReference) {
         List<Long> memberIdList = getSetOfT().stream().map(T::getId).toList();
         Long referenceTypeId = getClassificationReference().getId();
