@@ -66,7 +66,7 @@ public class BiPartiteGraph<A,B, E> extends SimpleWeightedGraph<BiPartiteNode<A,
     }
 
 
-    protected LinkedHashMap<Set<A>, Set<B>> computeComponentLayersWithRootAs(BiPartiteNode<A, B> node) {
+    protected LinkedHashMap<Set<A>, Set<B>> computeConnectedComponentLayersWithRootAs(BiPartiteNode<A, B> node) {
         boolean currentType = node.isTypeA();
         int currentDepth = 0;
         Set<A> leftSet = new HashSet<>();
@@ -74,12 +74,13 @@ public class BiPartiteGraph<A,B, E> extends SimpleWeightedGraph<BiPartiteNode<A,
         if (!currentType) throw new IllegalArgumentException("Must start at WorkTaskType classification node.");
         BreadthFirstIterator<BiPartiteNode<A, B>, E> iterator = new BreadthFirstIterator<>(this);
         LinkedHashMap<Set<A>, Set<B>> responseMap = new LinkedHashMap<>();
-
-        while (iterator.hasNext()) {
+        boolean continueSearch = true;
+        while (iterator.hasNext() && continueSearch) {
             BiPartiteNode<A, B> next = iterator.next();
             int nextDepth = iterator.getDepth(next);
             if (nextDepth != currentDepth && nextDepth % 2 == 0) {
                 responseMap.put(leftSet, rightSet);
+                continueSearch = !rightSet.isEmpty();
                 leftSet = new HashSet<>();
                 rightSet = new HashSet<>();
             }

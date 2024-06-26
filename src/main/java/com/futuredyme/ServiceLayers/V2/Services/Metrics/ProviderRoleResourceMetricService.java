@@ -87,6 +87,7 @@ public class ProviderRoleResourceMetricService {
         Function<WorkTaskTypeBandwidthClassification, Long> getWttClassificationId = wttClass -> wttNodeMap.get(wttClass).data().getId();
         Function<ProviderRoleSuitabilityClassification, Long> getProviderRoleClassificationId = providerRoleSuitabilityClassification -> partyNodeMap.get(providerRoleSuitabilityClassification).data().getId();
         Map<WorkTaskTypeBandwidthClassification, BandwidthValidationTraversal> validationTraversalMap = new HashMap<>();
+
         for (WorkTaskTypeBandwidthClassification rootClassification : wttNodeMap.keySet()) {
             Long rootClassificationId = getWttClassificationId.apply(rootClassification);
             LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, Set<ProviderRoleSuitabilityClassification>> orderedConnectedComponent = breadthFirstLayerMap.get(rootClassification);
@@ -121,8 +122,9 @@ public class ProviderRoleResourceMetricService {
             }
             validationTraversalMap.put(rootClassification, new BandwidthValidationTraversal(rootClassificationId, layersList));
         }
+
         Map<Long, BandwidthValidationTraversal> classificationIdToTraversalMap = validationTraversalMap.values().stream().collect(Collectors.toMap(
-                BandwidthValidationTraversal::rootClassificationId,
+                BandwidthValidationTraversal::id,
                 Function.identity()
         ));
 
