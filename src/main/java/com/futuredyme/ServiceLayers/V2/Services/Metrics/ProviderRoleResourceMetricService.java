@@ -86,6 +86,78 @@ public class ProviderRoleResourceMetricService {
         Map<WorkTaskType, Integer> workTaskTypeVolumeMap = getWorkTaskTypeVolumeMap();
         Function<WorkTaskTypeBandwidthClassification, Long> getWttClassificationId = wttClass -> wttNodeMap.get(wttClass).data().getId();
         Function<ProviderRoleSuitabilityClassification, Long> getProviderRoleClassificationId = providerRoleSuitabilityClassification -> partyNodeMap.get(providerRoleSuitabilityClassification).data().getId();
+        Map<WorkTaskTypeBandwidthClassification, BandwidthValidationTraversal> validationTraversalMap = createValidationTraersalMap(wttNodeMap, getWttClassificationId, breadthFirstLayerMap, workTaskTypeVolumeMap, getProviderRoleClassificationId);
+
+        Map<Long, BandwidthValidationTraversal> classificationIdToTraversalMap = validationTraversalMap.values().stream().collect(Collectors.toMap(
+                BandwidthValidationTraversal::id,
+                Function.identity()
+        ));
+
+
+        List<ClosureDto> closureDtoList = getClosureDtoList(suitabilityBandwidthGraph, wttNodeMap, partyNodeMap);
+
+        List<NodeDto> finalDtoList = new ArrayList<>();
+        finalDtoList.addAll(wttNodeMap.values());
+        finalDtoList.addAll(partyNodeMap.values());
+
+        BlankNodeGraph blankNodeGraph = new BlankNodeGraph(finalDtoList, closureDtoList);
+        return new ProjectionClassificationValidationGraph(blankNodeGraph, classificationIdToTraversalMap);
+
+    }
+
+    private static <A extends BandwidthClassification<?,?,?>, B extends BandwidthClassification<?,?,?>> void splitGraphIntoNodeTypeDtoMaps(List<BiPartiteNode<A, B>> biPartiteNodes, Map<A, DataNodeDto<ClassificationDto>> wttNodeMap, Map<B, DataNodeDto<ClassificationDto>> partyNodeMap, String typeA, String typeB, String classificationReference) {
+        for (int i = 0; i < biPartiteNodes.size(); i++) {
+            BiPartiteNode<A, B> node = biPartiteNodes.get(i);
+            Long id = (long) i;
+            if (node.isTypeA()) {
+                A typeAReference = node.getTypeAReference();
+                ClassificationDto classificationDtoA = typeAReference.convertToClassificationDto(
+                        () -> id, typeA, classificationReference
+                );
+                DataNodeDto<ClassificationDto> classificationDtoDataNodeDto = new DataNodeDto<>(
+                        classificationDtoA,
+                        id,
+                        0
+                );
+                wttNodeMap.put(typeAReference, classificationDtoDataNodeDto);
+            } else {
+                B typeBReference = node.getTypeBReference();
+                ClassificationDto classificationDtoB = typeBReference.convertToClassificationDto(
+                        () -> id, typeB, classificationReference
+                );
+                DataNodeDto<ClassificationDto> classificationDtoDataNodeDto = new DataNodeDto<>(
+                        classificationDtoB,
+                        id,
+                        1
+                );
+                partyNodeMap.put(typeBReference, classificationDtoDataNodeDto);
+            }
+        }
+    }
+
+    private @NotNull Map<WorkTaskType, Integer> getWorkTaskTypeVolumeMap() {
+        SchedulingWorkProjectSeriesCache schedulingWorkProjectSeriesCache = singletonBuildManager.mockBuild();
+        return schedulingWorkProjectSeriesCache.getWorkProjectSeriesSet()
+                .stream()
+                .map(WorkProjectSeries::getWorkProjectSeriesSchema)
+                .map(WorkProjectSeriesSchema::getDeliveryAllocations)
+                .flatMap(List::stream)
+                .collect(Collectors.groupingBy(DeliveryAllocation::getWorkTaskType))
+                .entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> entry.getValue().stream()
+                                .map(DeliveryAllocation::getVolume)
+                                .reduce(Integer::sum)
+                                .orElse(0)
+                ));
+    }
+
+    private static @NotNull Map<WorkTaskTypeBandwidthClassification, BandwidthValidationTraversal> createValidationTraersalMap(Map<WorkTaskTypeBandwidthClassification, DataNodeDto<ClassificationDto>> wttNodeMap, Function<WorkTaskTypeBandwidthClassification, Long> getWttClassificationId, Map<WorkTaskTypeBandwidthClassification, LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, Set<ProviderRoleSuitabilityClassification>>> breadthFirstLayerMap, Map<WorkTaskType, Integer> workTaskTypeVolumeMap, Function<ProviderRoleSuitabilityClassification, Long> getProviderRoleClassificationId) {
+        /* 1. Expect a traversal for every node.
+        * 2. Expect the root of every traversal to be the only member of the first layer's leftHandSide list.
+        * */
+
         Map<WorkTaskTypeBandwidthClassification, BandwidthValidationTraversal> validationTraversalMap = new HashMap<>();
 
         for (WorkTaskTypeBandwidthClassification rootClassification : wttNodeMap.keySet()) {
@@ -123,69 +195,32 @@ public class ProviderRoleResourceMetricService {
             validationTraversalMap.put(rootClassification, new BandwidthValidationTraversal(rootClassificationId, layersList));
         }
 
-        Map<Long, BandwidthValidationTraversal> classificationIdToTraversalMap = validationTraversalMap.values().stream().collect(Collectors.toMap(
-                BandwidthValidationTraversal::id,
-                Function.identity()
-        ));
-
-
-        List<ClosureDto> closureDtoList = getClosureDtoList(suitabilityBandwidthGraph, wttNodeMap, partyNodeMap);
-
-        List<NodeDto> finalDtoList = new ArrayList<>();
-        finalDtoList.addAll(wttNodeMap.values());
-        finalDtoList.addAll(partyNodeMap.values());
-
-        BlankNodeGraph blankNodeGraph = new BlankNodeGraph(finalDtoList, closureDtoList);
-        return new ProjectionClassificationValidationGraph(blankNodeGraph, classificationIdToTraversalMap);
-
-    }
-
-    private @NotNull Map<WorkTaskType, Integer> getWorkTaskTypeVolumeMap() {
-        SchedulingWorkProjectSeriesCache schedulingWorkProjectSeriesCache = singletonBuildManager.mockBuild();
-        return schedulingWorkProjectSeriesCache.getWorkProjectSeriesSet()
-                .stream()
-                .map(WorkProjectSeries::getWorkProjectSeriesSchema)
-                .map(WorkProjectSeriesSchema::getDeliveryAllocations)
-                .flatMap(List::stream)
-                .collect(Collectors.groupingBy(DeliveryAllocation::getWorkTaskType))
-                .entrySet().stream()
-                .collect(Collectors.toMap(
-                        Map.Entry::getKey,
-                        entry -> entry.getValue().stream()
-                                .map(DeliveryAllocation::getVolume)
-                                .reduce(Integer::sum)
-                                .orElse(0)
-                ));
-    }
-
-    private static <A extends BandwidthClassification<?,?,?>, B extends BandwidthClassification<?,?,?>> void splitGraphIntoNodeTypeDtoMaps(List<BiPartiteNode<A, B>> biPartiteNodes, Map<A, DataNodeDto<ClassificationDto>> wttNodeMap, Map<B, DataNodeDto<ClassificationDto>> partyNodeMap, String typeA, String typeB, String classificationReference) {
-        for (int i = 0; i < biPartiteNodes.size(); i++) {
-            BiPartiteNode<A, B> node = biPartiteNodes.get(i);
-            Long id = (long) i;
-            if (node.isTypeA()) {
-                A typeAReference = node.getTypeAReference();
-                ClassificationDto classificationDtoA = typeAReference.convertToClassificationDto(
-                        () -> id, typeA, classificationReference
-                );
-                DataNodeDto<ClassificationDto> classificationDtoDataNodeDto = new DataNodeDto<>(
-                        classificationDtoA,
-                        id,
-                        0
-                );
-                wttNodeMap.put(typeAReference, classificationDtoDataNodeDto);
-            } else {
-                B typeBReference = node.getTypeBReference();
-                ClassificationDto classificationDtoB = typeBReference.convertToClassificationDto(
-                        () -> id, typeB, classificationReference
-                );
-                DataNodeDto<ClassificationDto> classificationDtoDataNodeDto = new DataNodeDto<>(
-                        classificationDtoB,
-                        id,
-                        1
-                );
-                partyNodeMap.put(typeBReference, classificationDtoDataNodeDto);
-            }
+        if (validationTraversalMap.size() != wttNodeMap.size()) {
+            throw new IllegalStateException("Incorrect number of traversals computed.");
         }
+
+        boolean rootIsCorrectForEveryTraversal = validationTraversalMap.entrySet().stream().allMatch(entry -> {
+            Long wttClassId = getWttClassificationId.apply(entry.getKey());
+            if (!entry.getValue().id().equals(wttClassId)) {
+                return false;
+            }
+            return entry.getValue().layers().stream().allMatch(layer -> {
+                if (layer.rootClassificationId().equals(wttClassId)) return true;
+                return false;
+            });
+        });
+
+        if (!rootIsCorrectForEveryTraversal) {
+            throw new IllegalStateException("Incorrect root found!");
+        }
+
+        List<Integer> layerCountList = validationTraversalMap.values().stream().map(BandwidthValidationTraversal::layers)
+                .map(List::size)
+                .toList();
+
+        System.out.println(layerCountList);
+
+        return validationTraversalMap;
     }
 
     private static @NotNull List<ClosureDto> getClosureDtoList(WorkTaskTypeClassificationGraph suitabilityBandwidthGraph, Map<WorkTaskTypeBandwidthClassification, DataNodeDto<ClassificationDto>> wttNodeMap, Map<ProviderRoleSuitabilityClassification, DataNodeDto<ClassificationDto>> partyNodeMap) {
