@@ -1,6 +1,10 @@
 package com.futuredyme.ServiceLayers.Hibernate;
 
 
+import com.futuredyme.Entities.Asset.Asset;
+import com.futuredyme.Entities.Asset.AssetClosure;
+import com.futuredyme.Entities.Asset.AssetType;
+import com.futuredyme.Entities.Asset.AssetTypeClosure;
 import com.futuredyme.Entities.Calendar.*;
 import com.futuredyme.Entities.CarouselScheduling.*;
 import com.futuredyme.Entities.Closures.ForceGraphAttributes;
@@ -21,14 +25,6 @@ import com.futuredyme.Entities.Party.PartyProxy;
 import com.futuredyme.Entities.Party.Person.Person;
 import com.futuredyme.Entities.Party.Person.PersonName;
 import com.futuredyme.Entities.Party.Person.PersonNameJoin;
-import com.futuredyme.Entities.Asset.Asset;
-import com.futuredyme.Entities.Asset.AssetClosure;
-import com.futuredyme.Entities.Asset.AssetType;
-import com.futuredyme.Entities.Asset.AssetTypeClosure;
-import com.futuredyme.Entities.Physical.Product.Product;
-import com.futuredyme.Entities.Physical.Product.ProductClosure;
-import com.futuredyme.Entities.Physical.Product.ProductType;
-import com.futuredyme.Entities.Physical.Product.Vector;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeClosure;
@@ -129,7 +125,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(PartyNodeRelationship.class)
                 .addAnnotatedClass(PartyNodeRelationshipType.class)
                 .addAnnotatedClass(PartyRoleRelationship.class)
-                .addAnnotatedClass(Vector.class)
                 .addAnnotatedClass(Person.class)
                 .addAnnotatedClass(PersonName.class)
                 .addAnnotatedClass(PersonNameJoin.class)
@@ -137,9 +132,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(ProviderRoleType.class)
                 .addAnnotatedClass(ProviderRoleTypeClosure.class)
                 .addAnnotatedClass(ProviderRoleAvailability.class)
-                .addAnnotatedClass(Product.class)
-                .addAnnotatedClass(ProductClosure.class)
-                .addAnnotatedClass(ProductType.class)
                 .addAnnotatedClass(Organization.class)
                 .addAnnotatedClass(OrganizationRelationship.class)
                 .addAnnotatedClass(OrganizationType.class)
