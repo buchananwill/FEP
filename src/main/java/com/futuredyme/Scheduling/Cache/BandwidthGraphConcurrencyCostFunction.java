@@ -33,7 +33,7 @@ public class BandwidthGraphConcurrencyCostFunction extends AllocationCostFunctio
 
     private void prepareLayeredTraversal() {
         WorkTaskTypeClassificationGraph bandwidthClassificationGraph = snapshot.getBandwidthClassificationGraph();
-        LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, Set<ProviderRoleSuitabilityClassification>> orderedConnectedComponent = bandwidthClassificationGraph.getOrderedConnectedComponent(workProjectSeriesFactory.getWorkTaskType(taskRequest));
+        LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, Set<ProviderRoleSuitabilityClassification>> orderedConnectedComponent = bandwidthClassificationGraph.getBreadthFirstConnectedComponent(workProjectSeriesFactory.getWorkTaskType(taskRequest));
         Map<WorkTaskType, Integer> workTaskTypeBandwidthMap = workProjectSeriesFactory.getWorkTaskTypeBandwidthMap(taskRequest);
         int currentDelta = 0;
         int currentLimit = 0;

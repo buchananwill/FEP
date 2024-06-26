@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.V2.Controllers.Metrics;
 
 import com.futuredyme.Dto.Bespoke.Nivo.NivoNetwork;
 import com.futuredyme.Dto.DataSummaries.ClassificationDto;
+import com.futuredyme.Dto.DataSummaries.ProjectionClassificationValidationGraph;
 import com.futuredyme.Dto.DataSummaries.WorkTaskTypeProjection;
 import com.futuredyme.Dto.Generic.Graph.BlankNodeGraph;
 import com.futuredyme.Dto.Generic.Graph.GraphDto;
@@ -41,7 +42,7 @@ public class ResourceMetricController {
     }
 
     @GetMapping("/bandwidthGraph")
-    public ResponseEntity<BlankNodeGraph> buildBandwidthGraph(@RequestParam Long providerRoleTypeId) {
+    public ResponseEntity<ProjectionClassificationValidationGraph> buildBandwidthGraph(@RequestParam Long providerRoleTypeId) {
         return AbstractCrudController.processResponseWithErrorHandling(
                 () -> {
                     return ResponseEntity.ok(providerRoleResourceMetricService.buildBandwidthGraph(providerRoleTypeId));
