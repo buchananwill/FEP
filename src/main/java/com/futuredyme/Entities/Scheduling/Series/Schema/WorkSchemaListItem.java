@@ -5,6 +5,7 @@ import org.hibernate.envers.Audited;
 
 @Entity
 @Audited
+@Table(name = "work_schema_list_item")
 public class WorkSchemaListItem {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)

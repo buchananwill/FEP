@@ -11,6 +11,7 @@ import java.util.UUID;
 
 @Entity
 @Audited
+@Table(name = "work_schema_list")
 public class WorkSchemaList {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)

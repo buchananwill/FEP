@@ -9,6 +9,7 @@ import java.util.List;
 
 @Entity
 @Audited
+@Table(name = "provider_role_type_closure")
 public class ProviderRoleTypeClosure implements Closure<ProviderRoleType, ProviderRoleTypeClosure> {
 
     private ClosureAttributes closureAttributes = new ClosureAttributes();

@@ -30,10 +30,11 @@ public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderR
     private Long id;
 
 
-    @OneToMany(mappedBy = "parent")
+    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL)
     @OrderBy(value = "closureAttributes.depth asc")
     private List<ProviderRoleTypeClosure> closuresAsParent = new ArrayList<>();
-    @OneToMany(mappedBy = "child")
+
+    @OneToMany(mappedBy = "child", cascade = CascadeType.ALL)
     @OrderBy(value = "closureAttributes.depth asc")
     private List<ProviderRoleTypeClosure> closuresAsChild = new ArrayList<>();
 
