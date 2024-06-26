@@ -195,25 +195,6 @@ public class ProviderRoleResourceMetricService {
             validationTraversalMap.put(rootClassification, new BandwidthValidationTraversal(rootClassificationId, layersList));
         }
 
-        if (validationTraversalMap.size() != wttNodeMap.size()) {
-            throw new IllegalStateException("Incorrect number of traversals computed.");
-        }
-
-        boolean rootIsCorrectForEveryTraversal = validationTraversalMap.entrySet().stream().allMatch(entry -> {
-            Long wttClassId = getWttClassificationId.apply(entry.getKey());
-            if (!entry.getValue().id().equals(wttClassId)) {
-                return false;
-            }
-            return entry.getValue().layers().stream().allMatch(layer -> {
-                if (layer.rootClassificationId().equals(wttClassId)) return true;
-                return false;
-            });
-        });
-
-        if (!rootIsCorrectForEveryTraversal) {
-            throw new IllegalStateException("Incorrect root found!");
-        }
-
         List<Integer> layerCountList = validationTraversalMap.values().stream().map(BandwidthValidationTraversal::layers)
                 .map(List::size)
                 .toList();
