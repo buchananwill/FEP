@@ -12,6 +12,7 @@ import com.futuredyme.Algorithms.Tessellation.Observer;
 import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
@@ -31,15 +32,20 @@ import java.util.Set;
 
 public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSource {
 
-    protected Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> getWorkTaskTypeBandwidthMap() {
-        return workTaskTypeBandwidthMap;
-    }
-
     private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> workTaskTypeBandwidthMap = new HashMap<>();
+    private final WorkSchemaNode workSchemaNode;
     protected ResourceMonitor resourceMonitor;
     protected NoOverlapDomainBox boxToConstrainCycle;
     private boolean costConstraints = true;
     private boolean domainConstraint = true;
+
+    protected AbstractSchemaNodeFactory(WorkSchemaNode workSchemaNode) {
+        this.workSchemaNode = workSchemaNode;
+    }
+
+    protected Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> getWorkTaskTypeBandwidthMap() {
+        return workTaskTypeBandwidthMap;
+    }
 
     public Map<WorkTaskType, Integer> getWorkTaskTypeBandwidthMap(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         return workTaskTypeBandwidthMap.get(taskRequest);
@@ -138,10 +144,6 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
         return processTaskRequestQuery(size);
     }
 
-
-
-    protected abstract TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> processTaskRequestQuery(@Nullable Integer size);
-
     @Override
     public void receiveWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         assignWorkerInBox(workerGrouping, getCanTessellate());
@@ -188,4 +190,10 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
         return getWorkerDomainManager().getUnusedDomains();
     }
 
+    protected abstract TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> processTaskRequestQuery(@Nullable Integer size);
+
+    @Override
+    public WorkSchemaNode getWorkSchemaNode() {
+        return workSchemaNode;
+    }
 }

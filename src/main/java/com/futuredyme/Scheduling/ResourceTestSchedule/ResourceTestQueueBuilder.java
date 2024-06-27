@@ -118,7 +118,7 @@ public class ResourceTestQueueBuilder implements TaskQueueBuilder<WorkProjectSer
         for (WorkProjectSeriesSchema workProjectSeriesSchema : seriesSchemaList) {
             WorkProjectSeriesProjection workProjectSeriesProjection = schemaIidToProjectionMap.get(workProjectSeriesSchema.getId());
             for (int i = 0; i < workProjectSeriesProjection.getMultiplier(); i++) {
-                workProjectSeriesFactoryList.add(new WorkProjectSeriesFactory(workProjectSeriesSchema, workProjectSeriesCache, timetableQuery, schedule));
+                workProjectSeriesFactoryList.add(new WorkProjectSeriesFactory(workProjectSeriesSchema, workProjectSeriesCache, timetableQuery, schedule, workSchemaNode));
             }
         }
 

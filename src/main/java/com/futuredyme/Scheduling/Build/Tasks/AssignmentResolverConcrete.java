@@ -3,6 +3,7 @@ package com.futuredyme.Scheduling.Build.Tasks;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Scheduling.Build.Boxes.TimetableQueryProducer;
 import com.futuredyme.Scheduling.Build.Jank.WorkTaskTypeBandwidthLimitSource;
 import com.futuredyme.Scheduling.Cache.AllocationData;
@@ -38,8 +39,8 @@ public class AssignmentResolverConcrete implements AssignmentResolver {
         return workSchemaNodeAssignment.getWorkSchemaNode().resolve(this::createFactory, true);
     }
 
-    private WorkProjectSeriesFactory createFactory(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        WorkProjectSeriesFactory workProjectSeriesFactory = new WorkProjectSeriesFactory(workProjectSeriesSchema, workProjectSeriesCache, timetableQuery, schedule);
+    private WorkProjectSeriesFactory createFactory(WorkProjectSeriesSchema workProjectSeriesSchema, WorkSchemaNode workSchemaNode) {
+        WorkProjectSeriesFactory workProjectSeriesFactory = new WorkProjectSeriesFactory(workProjectSeriesSchema, workProjectSeriesCache, timetableQuery, schedule, workSchemaNode);
         workProjectSeriesFactory.setAllocationCostFunctionGenerator(this.costFunctionGenerator);
         return workProjectSeriesFactory;
     }

@@ -10,6 +10,7 @@ import com.futuredyme.Algorithms.Tessellation.Observer;
 import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeBandwidthGraphAnalysis;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleTessellatable;
@@ -61,7 +62,8 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     private final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> entryTokenManager;
     private Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchForwardsQueue = null;
 
-    public CarouselSchemaNodeFactory(Set<WorkSchemaNodeTaskSource> taskSources, Carousel carousel) {
+    public CarouselSchemaNodeFactory(Set<WorkSchemaNodeTaskSource> taskSources, Carousel carousel, WorkSchemaNode workSchemaNode) {
+        super(workSchemaNode);
         this.carousel = carousel;
         this.taskSources = taskSources;
         taskBatchTreeSet = new TreeSet<>(TaskBatch.getComparator());

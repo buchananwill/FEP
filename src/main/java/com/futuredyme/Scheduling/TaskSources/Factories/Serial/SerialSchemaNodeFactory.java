@@ -6,13 +6,12 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomainManager;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
-import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaList;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaListItem;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
@@ -41,35 +40,23 @@ import java.util.stream.Stream;
  */
 public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
 
-    private final Map<WorkSchemaNodeTaskSource, WorkSchemaListItem> listItemTaskSources;
-    private final AggregateCycleTessellatable aggregateCycleTessellatable = new AggregateCycleTessellatable(this::getEntryTokenManager);
+
     private final Map<WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping>, Deque<WorkSchemaNodeTaskSource>> workerGroupingToTaskSourceMap = new HashMap<>();
     private final Deque<WorkSchemaNodeTaskSource> taskSourceDeque = new ArrayDeque<>();
-    private final CarouselGroup carouselGroup;
-    private final WorkSchemaList workSchemaList;
-    private final Map<WorkSchemaNodeTaskSource, Carousel> sourceToCarouselMap;
+    private final Set<WorkSchemaNodeTaskSource> taskSourceSet;
     private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, WorkSchemaNodeTaskSource> taskRequestToSourceMap = new HashMap<>();
-    private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>,TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskRequestToInnerRequestMap = new HashMap<>();
+    private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskRequestToInnerRequestMap = new HashMap<>();
     private final SerialDomainManager serialDomainManager = new SerialDomainManager(this);
     private final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> entryTokenManager;
+    private final AggregateCycleTessellatable aggregateCycleTessellatable = new AggregateCycleTessellatable(this::getEntryTokenManager);
     private final TreeSet<WorkSchemaNodeTaskSource> taskSourceTreeSet = new TreeSet<>(getTaskSourceComparator());
 
-    public SerialSchemaNodeFactory(Map<WorkSchemaNodeTaskSource, WorkSchemaListItem> sourceToListItemMap, WorkSchemaList workSchemaList) {
-        this.listItemTaskSources = sourceToListItemMap;
-        this.workSchemaList = workSchemaList;
-        this.carouselGroup = null;
-        this.sourceToCarouselMap = null;
-        entryTokenManager = new AggregatingEntryTokenManager(this, sourceToListItemMap.keySet());
-        taskSourceTreeSet.addAll(sourceToListItemMap.keySet());
-    }
+    public SerialSchemaNodeFactory(List<WorkSchemaNodeTaskSource> workSchemaNodeTaskSources, WorkSchemaNode workSchemaNode) {
+        super(workSchemaNode);
+        this.taskSourceSet = new HashSet<>(workSchemaNodeTaskSources);
 
-    public SerialSchemaNodeFactory(Map<WorkSchemaNodeTaskSource, Carousel> sourceToCarouselMap, CarouselGroup carouselGroup) {
-        this.sourceToCarouselMap = sourceToCarouselMap;
-        this.listItemTaskSources = null;
-        this.workSchemaList = null;
-        this.carouselGroup = carouselGroup;
-        entryTokenManager = new AggregatingEntryTokenManager(this, sourceToCarouselMap.keySet());
-        taskSourceTreeSet.addAll(sourceToCarouselMap.keySet());
+        entryTokenManager = new AggregatingEntryTokenManager(this, taskSourceSet);
+        taskSourceTreeSet.addAll(taskSourceSet);
     }
 
     private Comparator<WorkSchemaNodeTaskSource> getTaskSourceComparator() {
@@ -82,31 +69,26 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
 
             int releasedTaskVolume1 = getReleasedTaskTokenVolume(source1);
             int releasedTaskVolume2 = getReleasedTaskTokenVolume(source2);
+            WorkSchemaNode workSchemaNode1 = source1.getWorkSchemaNode();
+            WorkSchemaNode workSchemaNode2 = source2.getWorkSchemaNode();
 
-            if (listItemTaskSources != null) {
-                WorkSchemaListItem workSchemaListItem1 = listItemTaskSources.get(source1);
-                WorkSchemaListItem workSchemaListItem2 = listItemTaskSources.get(source2);
+            Float priority1 = workSchemaNode1.getPriority();
+            Float priority2 = workSchemaNode2.getPriority();
+            int priorityComparison = priority1.compareTo(priority2) * -1;
 
-                Float priority1 = workSchemaListItem1.getPriority();
-                Float priority2 = workSchemaListItem2.getPriority();
-                int priorityComparison = priority1.compareTo(priority2) * -1;
+            float dominanceTaskVolume1 = releasedTaskVolume1 / workSchemaNode1.getDominanceFactor();
+            float dominanceTaskVolume2 = releasedTaskVolume2 / workSchemaNode2.getDominanceFactor();
 
-                float dominanceTaskVolume1 = releasedTaskVolume1 / workSchemaListItem1.getDominanceFactor();
-                float dominanceTaskVolume2 = releasedTaskVolume2 / workSchemaListItem2.getDominanceFactor();
+            int dominanceComparison = Float.compare(dominanceTaskVolume1, dominanceTaskVolume2);
 
-                int dominanceComparison = Float.compare(dominanceTaskVolume1, dominanceTaskVolume2);
+            if (dominanceComparison == 0 && priorityComparison == 0) {
+                return  source1.hashCode() - source2.hashCode();
+            }
 
-                if (priorityComparison == 0) return dominanceComparison;
-                if (priorityComparison < 0) return dominanceComparison;
-                else return dominanceComparison * -1;
-            } else if (sourceToCarouselMap != null) {
-                Carousel carousel1 = sourceToCarouselMap.get(source1);
-                Carousel carousel2 = sourceToCarouselMap.get(source2);
-                int ordinalComparison = carousel1.getCarouselOrdinal().compareTo(carousel2.getCarouselOrdinal());
-                int taskVolumeComparison = Integer.compare(releasedTaskVolume1, releasedTaskVolume2);
-                if (taskVolumeComparison == 0) return ordinalComparison;
-                else return taskVolumeComparison;
-            } else throw new IllegalStateException("Cannot perform comparison without either SchemaListItem or Carousel reference map");
+            if (priorityComparison == 0) return dominanceComparison;
+            if (priorityComparison < 0) return dominanceComparison;
+            else return dominanceComparison * -1;
+
         };
     }
 
@@ -153,9 +135,7 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
     }
 
     protected @NotNull Set<WorkSchemaNodeTaskSource> getWorkSchemaNodeTaskSources() {
-        return listItemTaskSources != null ? listItemTaskSources.keySet()
-                : sourceToCarouselMap != null ? sourceToCarouselMap.keySet()
-                : new HashSet<>();
+        return taskSourceSet;
     }
 
     protected static <T> Stream<T> coalesceSourceStream(Set<WorkSchemaNodeTaskSource> sourceSet, Function<WorkSchemaNodeTaskSource, Collection<T>> tPath) {
@@ -180,14 +160,16 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
     @Override
     public void setAllocationCostFunctionGenerator(AllocationCostFunctionGenerator allocationCostFunctionGenerator) {
         getWorkSchemaNodeTaskSources().forEach(source -> {
-            if (source instanceof AbstractSchemaNodeFactory concreteChild) concreteChild.setAllocationCostFunctionGenerator(allocationCostFunctionGenerator);
+            if (source instanceof AbstractSchemaNodeFactory concreteChild)
+                concreteChild.setAllocationCostFunctionGenerator(allocationCostFunctionGenerator);
         });
     }
 
     @Override
     public Set<WorkProjectSeriesNodeLink> establishQueueTreeNodeLink(CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode) {
         return coalesceSourceStream(getWorkSchemaNodeTaskSources(), source -> {
-            if (source instanceof AbstractSchemaNodeFactory concreteChild) return concreteChild.establishQueueTreeNodeLink(cycleSubspanGroup, queueTreeNode);
+            if (source instanceof AbstractSchemaNodeFactory concreteChild)
+                return concreteChild.establishQueueTreeNodeLink(cycleSubspanGroup, queueTreeNode);
             else return new HashSet<>();
         }).collect(Collectors.toSet());
     }
@@ -208,8 +190,14 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
     }
 
     @Override
+    protected CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> getCanTessellate() {
+        return aggregateCycleTessellatable;
+    }
+
+    @Override
     protected TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> processTaskRequestQuery(@Nullable Integer size) {
-        if (taskSourceTreeSet.isEmpty()) throw new IllegalStateException("Cannot process task queries with an empty tree set");
+        if (taskSourceTreeSet.isEmpty())
+            throw new IllegalStateException("Cannot process task queries with an empty tree set");
         TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> nextRequest = size == null ? entryTokenManager.getNextUnallocatedTask() : entryTokenManager.getTaskOfSize(size);
         WorkSchemaNodeTaskSource nextChildSource = null;
         TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> nextChildRequest = null;
@@ -224,11 +212,6 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
         taskRequestToSourceMap.put(nextChildRequest, nextChildSource);
         taskSourceTreeSet.add(nextChildSource);
         return nextRequest;
-    }
-
-    @Override
-    protected CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> getCanTessellate() {
-        return aggregateCycleTessellatable;
     }
 
     protected Map<WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping>, Deque<WorkSchemaNodeTaskSource>> getWorkerGroupingToTaskSourceMap() {

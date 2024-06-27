@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -77,12 +78,45 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     @JoinColumn(name = "carousel_option_id")
     private CarouselOption carouselOption;
 
+    @Column(name = "allow_bundle", nullable = false)
+    private Boolean allowBundle = true;
+
+    @Column(name = "priority", nullable = false)
+    private Float priority = 1F;
+
+    @Column(name = "dominance_factor", nullable = false)
+    private Float dominanceFactor = 1F;
+
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL)
     private List<WorkSchemaClosure> closuresAsParent = new ArrayList<>();
     @OneToMany(mappedBy = "child", cascade = CascadeType.ALL)
     private List<WorkSchemaClosure> closuresAsChild = new ArrayList<>();
     @OneToMany(mappedBy = "workSchemaNode", fetch = FetchType.LAZY)
     private List<WorkSchemaNodeAssignment> workSchemaNodeAssignment = new ArrayList<>();
+
+    public Float getDominanceFactor() {
+        return dominanceFactor;
+    }
+
+    public void setDominanceFactor(Float dominanceFactor) {
+        this.dominanceFactor = dominanceFactor;
+    }
+
+    public Float getPriority() {
+        return priority;
+    }
+
+    public void setPriority(Float priority) {
+        this.priority = priority;
+    }
+
+    public Boolean getAllowBundle() {
+        return allowBundle;
+    }
+
+    public void setAllowBundle(Boolean allowBundle) {
+        this.allowBundle = allowBundle;
+    }
 
     /**
      * For HIBERNATE
@@ -210,7 +244,6 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
 
     public WorkSchemaNodeTypes currentConnection() {
         return carousel != null ? WorkSchemaNodeTypes.CAROUSEL :
-                workSchemaList != null ? WorkSchemaNodeTypes.SERIAL :
                         workProjectSeriesSchema != null ? WorkSchemaNodeTypes.LEAF :
                                 carouselGroup != null ? WorkSchemaNodeTypes.CAROUSEL_GROUP :
                                         carouselOption != null ? WorkSchemaNodeTypes.CAROUSEL_OPTION :
@@ -230,7 +263,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
         validateSingleNodeResolutionPath(WorkSchemaNodeTypes.LEAF);
         if (getClosuresAsParent().size() > 1)
-            throw new IllegalArgumentException("WorkProjectSeriesSchema must be assigned to a leaf WorkSchemaNode.");
+            throw new IllegalArgumentException("WorkProjectSeriesSchema must be assigned to an open WorkSchemaNode with no children.");
         this.workProjectSeriesSchema = workProjectSeriesSchema;
     }
 
@@ -268,9 +301,9 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     }
 
     @Override
-    public List<WorkSchemaNodeTaskSource> resolve(Function<WorkProjectSeriesSchema, WorkSchemaNodeTaskSource> resolverFunction, boolean allowBundle) {
+    public List<WorkSchemaNodeTaskSource> resolve(BiFunction<WorkProjectSeriesSchema, WorkSchemaNode, WorkSchemaNodeTaskSource> resolverFunction, boolean allowBundle) {
         WorkSchemaNodeResolver workSchemaNodeResolver = new WorkSchemaNodeResolver(this);
-        return workSchemaNodeResolver.resolve(resolverFunction, allowBundle);
+        return workSchemaNodeResolver.resolve(resolverFunction, allowBundle && getAllowBundle());
     }
 
     @Override
@@ -280,7 +313,6 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         Long knowledgeDomainId = knowledgeDomain != null ? knowledgeDomain.getId() : null;
         UUID carouselId = carousel != null ? carousel.getId() : null;
         UUID carouselGroupId = carouselGroup != null ? carouselGroup.getId() : null;
-        UUID workSchemaListId = workSchemaList != null ? workSchemaList.getId() : null;
         Long carouselOptionId = carouselOption != null ? carouselOption.getId() : null;
         List<Long> workSchemaNodeAssignmentIds = workSchemaNodeAssignment.stream()
                 .map(WorkSchemaNodeAssignment::getId)
@@ -294,7 +326,6 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
                 .withKnowledgeDomainId(knowledgeDomainId)
                 .withCarouselId(carouselId)
                 .withCarouselGroupId(carouselGroupId)
-                .withWorkSchemaListId(workSchemaListId)
                 .withWorkSchemaNodeAssignmentIds(workSchemaNodeAssignmentIds)
                 .withCarouselOptionId(carouselOptionId)
                 .build();
