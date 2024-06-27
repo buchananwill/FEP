@@ -12,7 +12,7 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeRepos
 import com.futuredyme.ServiceLayers.Repositories.OrganizationRepository;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNodeAssignmentService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeAssignmentService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;

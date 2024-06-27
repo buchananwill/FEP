@@ -1,0 +1,110 @@
+package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode;
+
+import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
+import com.futuredyme.Entities.Interfaces.PatchFromDto;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeRepository;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
+import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselGroupService;
+import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselOptionService;
+import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselService;
+import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.KnowledgeDomainService;
+import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.KnowledgeLevelService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
+import org.jetbrains.annotations.NotNull;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.stereotype.Service;
+
+import java.util.function.Function;
+
+@Service
+public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, WorkSchemaNodeDto, Long> {
+
+    private final WorkProjectSeriesSchemaService workProjectSeriesSchemaService;
+
+    private final CarouselGroupService carouselGroupService;
+
+    private final CarouselOptionService carouselOptionService;
+
+    private final KnowledgeDomainService knowledgeDomainService;
+
+    private final KnowledgeLevelService knowledgeLevelService;
+
+    private final CarouselService carouselService;
+
+    private final WorkSchemaNodeRepository workSchemaNodeRepository;
+
+    public WorkSchemaNodeService(WorkProjectSeriesSchemaService workProjectSeriesSchemaService, CarouselGroupService carouselGroupService, CarouselOptionService carouselOptionService, KnowledgeDomainService knowledgeDomainService, KnowledgeLevelService knowledgeLevelService, CarouselService carouselService, WorkSchemaNodeRepository workSchemaNodeRepository) {
+        this.workProjectSeriesSchemaService = workProjectSeriesSchemaService;
+        this.carouselGroupService = carouselGroupService;
+        this.carouselOptionService = carouselOptionService;
+        this.knowledgeDomainService = knowledgeDomainService;
+        this.knowledgeLevelService = knowledgeLevelService;
+        this.carouselService = carouselService;
+        this.workSchemaNodeRepository = workSchemaNodeRepository;
+    }
+
+
+    @Override
+    protected Function<WorkSchemaNodeDto, WorkSchemaNode> getEntityCreationFunction() {
+        return (dto) -> {
+            Function<WorkSchemaNodeDto, WorkSchemaNode> factory = getWorkSchemaNodeDtoWorkSchemaNodeFunction(dto);
+            WorkSchemaNode workSchemaNode = factory.apply(dto);
+
+            if (workSchemaNode == null) throw new IllegalArgumentException("Dto did not supply a suitable constructor argument for a WorkSchemaNode");
+
+            getPatchingFunction().apply(workSchemaNode, dto);
+
+            return workSchemaNode;
+        };
+    }
+
+    private @NotNull Function<WorkSchemaNodeDto, WorkSchemaNode> getWorkSchemaNodeDtoWorkSchemaNodeFunction(WorkSchemaNodeDto dto) {
+        Function<WorkSchemaNodeDto, WorkSchemaNode> factory =
+                dto.getWorkProjectSeriesSchemaId() != null ? new WorkSchemaNodeFactory<>(WorkSchemaNodeDto::getWorkProjectSeriesSchemaId, workProjectSeriesSchemaService::getEntityById, WorkSchemaNode::new)
+                        : dto.getCarouselGroupId() != null ? new WorkSchemaNodeFactory<>(WorkSchemaNodeDto::getCarouselGroupId, carouselGroupService::getEntityById, WorkSchemaNode::new)
+                        : dto.getCarouselId() != null ? new WorkSchemaNodeFactory<>(WorkSchemaNodeDto::getCarouselId, carouselService::getEntityById, WorkSchemaNode::new)
+                        : dto.getCarouselOptionId() != null ? new WorkSchemaNodeFactory<>(WorkSchemaNodeDto::getCarouselOptionId, carouselOptionService::getEntityById, WorkSchemaNode::new)
+                        : dto.getName() != null ? new WorkSchemaNodeFactory<>(WorkSchemaNodeDto::getName, Function.identity(), WorkSchemaNode::new)
+                        : null;
+        if (factory == null)
+            throw new IllegalArgumentException("Dto did not supply a suitable constructor argument for a WorkSchemaNode");
+        return factory;
+    }
+
+    private record WorkSchemaNodeFactory<T, U>(Function<WorkSchemaNodeDto, T> dtoTFunction,
+                                               Function<T, U> dtoParameterToConstructorParameter,
+                                               Function<U, WorkSchemaNode> uWorkSchemaNodeFunction) implements Function<WorkSchemaNodeDto, WorkSchemaNode> {
+
+        @Override
+            public WorkSchemaNode apply(WorkSchemaNodeDto workSchemaNodeDto) {
+                return dtoTFunction
+                        .andThen(dtoParameterToConstructorParameter)
+                        .andThen(uWorkSchemaNodeFunction)
+                        .apply(workSchemaNodeDto);
+            }
+        }
+
+    @Override
+    protected PatchFromDto<WorkSchemaNode, WorkSchemaNodeDto> getPatchingFunction() {
+        return ((workSchemaNode, dto) -> {
+            if (dto.getPriority() != null) workSchemaNode.setPriority(dto.getPriority());
+            if (dto.getAllowBundle() != null) workSchemaNode.setAllowBundle(dto.getAllowBundle());
+            if (dto.getDominanceFactor() != null) workSchemaNode.setDominanceFactor(dto.getDominanceFactor());
+            if (dto.getKnowledgeDomainId() != null) workSchemaNode.setKnowledgeDomain(knowledgeDomainService.getEntityById(dto.getKnowledgeDomainId()));
+            if (dto.getKnowledgeLevelId() != null) workSchemaNode.setKnowledgeLevel(knowledgeLevelService.getEntityById(dto.getKnowledgeLevelId()));
+            return workSchemaNode;
+        });
+    }
+
+    @Override
+    protected JpaRepository<WorkSchemaNode, Long> getRepository() {
+        return this.workSchemaNodeRepository;
+    }
+
+    @Override
+    protected JpaSpecificationExecutor<WorkSchemaNode> getSpecificationExecutor() {
+        return this.workSchemaNodeRepository;
+    }
+}

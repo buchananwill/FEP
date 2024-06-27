@@ -1,7 +1,8 @@
-package com.futuredyme.Dto;
+package com.futuredyme.Dto.Generic.Tertiary;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
+import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.UUID;
 /**
  * DTO for {@link WorkSchemaNode}
  */
+@GenerateZodSchema
 public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNode, WorkSchemaNodeDto, Long> {
     private final UUID workProjectSeriesSchemaId;
     private final Long id;
@@ -19,12 +21,17 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
     private final Long knowledgeDomainId;
     private final UUID carouselId;
     private final UUID carouselGroupId;
-    private final UUID workSchemaListId;
     private final List<Long> workSchemaNodeAssignmentIds;
     private final Long carouselOptionId;
+    private final Boolean allowBundle;
+    private final Float priority;
+    private final Float dominanceFactor;
 
-    public WorkSchemaNodeDto(UUID workProjectSeriesSchemaId, Long id, String name, Long knowledgeLevelId, Long knowledgeDomainId, UUID carouselId, UUID carouselGroupId, UUID workSchemaListId, List<Long> workSchemaNodeAssignmentIds,
-                             Long carouselOptionId) {
+    public WorkSchemaNodeDto(UUID workProjectSeriesSchemaId, Long id, String name, Long knowledgeLevelId, Long knowledgeDomainId, UUID carouselId, UUID carouselGroupId, List<Long> workSchemaNodeAssignmentIds,
+                             Long carouselOptionId,
+                             Boolean allowBundle,
+                             Float priority,
+                             Float dominanceFactor) {
         this.workProjectSeriesSchemaId = workProjectSeriesSchemaId;
         this.id = id;
         this.name = name;
@@ -32,13 +39,11 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
         this.knowledgeDomainId = knowledgeDomainId;
         this.carouselId = carouselId;
         this.carouselGroupId = carouselGroupId;
-        this.workSchemaListId = workSchemaListId;
         this.workSchemaNodeAssignmentIds = workSchemaNodeAssignmentIds;
         this.carouselOptionId = carouselOptionId;
-    }
-
-    public static WorkSchemaNodeDto extract(WorkSchemaNode workSchemaNode) {
-        return null;
+        this.allowBundle = allowBundle;
+        this.priority = priority;
+        this.dominanceFactor = dominanceFactor;
     }
 
     private WorkSchemaNodeDto(Builder builder) {
@@ -49,9 +54,11 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
         this.knowledgeDomainId = builder.knowledgeDomainId;
         this.carouselId = builder.carouselId;
         this.carouselGroupId = builder.carouselGroupId;
-        this.workSchemaListId = builder.workSchemaListId;
         this.workSchemaNodeAssignmentIds = builder.workSchemaNodeAssignmentIds;
         this.carouselOptionId = builder.carouselOptionId;
+        this.allowBundle = builder.allowBundle;
+        this.priority = builder.priority;
+        this.dominanceFactor = builder.dominanceFactor;
     }
 
     public static class Builder {
@@ -63,11 +70,28 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
         private Long knowledgeDomainId;
         private UUID carouselId;
         private UUID carouselGroupId;
-        private UUID workSchemaListId;
         private List<Long> workSchemaNodeAssignmentIds;
+        private Boolean allowBundle;
+        private Float priority;
+        private Float dominanceFactor;
 
         public Builder withWorkProjectSeriesSchemaId(UUID workProjectSeriesSchemaId) {
             this.workProjectSeriesSchemaId = workProjectSeriesSchemaId;
+            return this;
+        }
+
+        public Builder withAllowBundle(Boolean allowBundle) {
+            this.allowBundle = allowBundle;
+            return this;
+        }
+
+        public Builder withPriority(Float priority) {
+            this.priority = priority;
+            return this;
+        }
+
+        public Builder withDominanceFactor(Float dominanceFactor) {
+            this.dominanceFactor = dominanceFactor;
             return this;
         }
 
@@ -102,11 +126,6 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
 
         public Builder withCarouselGroupId(UUID carouselGroupId) {
             this.carouselGroupId = carouselGroupId;
-            return this;
-        }
-
-        public Builder withWorkSchemaListId(UUID workSchemaListId) {
-            this.workSchemaListId = workSchemaListId;
             return this;
         }
 
@@ -149,10 +168,6 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
         return carouselGroupId;
     }
 
-    public UUID getWorkSchemaListId() {
-        return workSchemaListId;
-    }
-
     public List<Long> getWorkSchemaNodeAssignmentIds() {
         return workSchemaNodeAssignmentIds;
     }
@@ -169,13 +184,12 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
                 Objects.equals(this.knowledgeDomainId, entity.knowledgeDomainId) &&
                 Objects.equals(this.carouselId, entity.carouselId) &&
                 Objects.equals(this.carouselGroupId, entity.carouselGroupId) &&
-                Objects.equals(this.workSchemaListId, entity.workSchemaListId) &&
                 Objects.equals(this.workSchemaNodeAssignmentIds, entity.workSchemaNodeAssignmentIds);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(workProjectSeriesSchemaId, id, name, knowledgeLevelId, knowledgeDomainId, carouselId, carouselGroupId, workSchemaListId, workSchemaNodeAssignmentIds);
+        return Objects.hash(workProjectSeriesSchemaId, id, name, knowledgeLevelId, knowledgeDomainId, carouselId, carouselGroupId, workSchemaNodeAssignmentIds);
     }
 
     @Override
@@ -188,7 +202,6 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
                 "knowledgeDomainId = " + knowledgeDomainId + ", " +
                 "carouselId = " + carouselId + ", " +
                 "carouselGroupId = " + carouselGroupId + ", " +
-                "workSchemaListId = " + workSchemaListId + ", " +
                 "workSchemaNodeAssignmentIds = " + workSchemaNodeAssignmentIds + ")";
     }
 
@@ -199,5 +212,17 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
 
     public Long getCarouselOptionId() {
         return carouselOptionId;
+    }
+
+    public Boolean getAllowBundle() {
+        return allowBundle;
+    }
+
+    public Float getPriority() {
+        return priority;
+    }
+
+    public Float getDominanceFactor() {
+        return dominanceFactor;
     }
 }
