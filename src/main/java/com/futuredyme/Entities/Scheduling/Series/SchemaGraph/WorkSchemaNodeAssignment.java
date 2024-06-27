@@ -1,11 +1,10 @@
-package com.futuredyme.Entities.Scheduling.Series.Bundle;
+package com.futuredyme.Entities.Scheduling.Series.SchemaGraph;
 
 import com.futuredyme.Dto.Generic.Tertiary.WorkNodeAssignmentDto;
 import com.futuredyme.Entities.Interfaces.IdSettable;
 import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Organization.Organization;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import jakarta.annotation.Nullable;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;

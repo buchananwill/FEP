@@ -1,8 +1,7 @@
 package com.futuredyme.Dto.Bespoke.Nivo;
 
-import com.futuredyme.LibrarySolvingIdeas.JGraphT.Graphs.BiPartiteGraph;
-import com.futuredyme.LibrarySolvingIdeas.JGraphT.Nodes.BiPartiteNode;
-import com.futuredyme.LibrarySolvingIdeas.JGraphT.Nodes.GenericBiPartiteNode;
+import com.futuredyme.JGraphT.Graphs.BiPartiteGraph;
+import com.futuredyme.JGraphT.Nodes.BiPartiteNode;
 
 import java.util.List;
 import java.util.function.Function;

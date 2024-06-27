@@ -1,11 +1,11 @@
-package com.futuredyme.LibrarySolvingIdeas.JGraphT.Graphs;
+package com.futuredyme.JGraphT.Graphs;
 
 import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleTypeWorkTaskTypeSuitabilityDto;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.LibrarySolvingIdeas.JGraphT.Nodes.GenericBiPartiteNode;
+import com.futuredyme.JGraphT.Nodes.GenericBiPartiteNode;
 import com.futuredyme.Scheduling.DataAnalysis.ProviderRoleSuitabilityClassification;
 import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeBandwidthClassification;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleTypeService;

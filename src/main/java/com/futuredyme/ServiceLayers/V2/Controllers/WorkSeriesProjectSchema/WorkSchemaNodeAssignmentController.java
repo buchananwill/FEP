@@ -3,7 +3,7 @@ package com.futuredyme.ServiceLayers.V2.Controllers.WorkSeriesProjectSchema;
 import com.futuredyme.Dto.Generic.Tertiary.WorkNodeAssignmentDto;
 import com.futuredyme.Dto.Generic.Utility.LongLongTuple;
 import com.futuredyme.Entities.Party.Organization.Organization;
-import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForBiIntersections;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BiIntersectionService;

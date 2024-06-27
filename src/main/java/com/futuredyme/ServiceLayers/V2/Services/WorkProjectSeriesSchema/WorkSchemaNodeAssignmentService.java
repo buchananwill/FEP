@@ -6,6 +6,7 @@ import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeRepository;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationRepository;
 
@@ -26,7 +27,7 @@ import java.util.stream.Collectors;
 
 @Service
 public class WorkSchemaNodeAssignmentService extends AbstractBiIntersectionService<
-        com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment, WorkNodeAssignmentDto, Organization,
+        WorkSchemaNodeAssignment, WorkNodeAssignmentDto, Organization,
         Long,
         WorkSchemaNode,
         Long> {
@@ -47,7 +48,7 @@ public class WorkSchemaNodeAssignmentService extends AbstractBiIntersectionServi
     }
 
     @Override
-    protected PatchFromDto<com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment, WorkNodeAssignmentDto> getPatchingFunction() {
+    protected PatchFromDto<WorkSchemaNodeAssignment, WorkNodeAssignmentDto> getPatchingFunction() {
         return ((workSeriesBundleAssignment, workSchemaNodeBundleAssignment) -> {
             WorkSchemaNode currentAssignment = workSeriesBundleAssignment.getWorkSchemaNode();
             WorkSchemaNode assignmentReferencedByDto;
@@ -65,24 +66,24 @@ public class WorkSchemaNodeAssignmentService extends AbstractBiIntersectionServi
     }
 
     @Override
-    protected JpaRepository<com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment, Long> getRepository() {
+    protected JpaRepository<WorkSchemaNodeAssignment, Long> getRepository() {
         return workSchemaNodeAssignmentRepository;
     }
 
     @Override
-    protected JpaSpecificationExecutor<com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment> getSpecificationExecutor() {
+    protected JpaSpecificationExecutor<WorkSchemaNodeAssignment> getSpecificationExecutor() {
         return workSchemaNodeAssignmentRepository;
     }
 
     @Override
-    protected Specification<com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment> createSpecFromDto(WorkNodeAssignmentDto workSeriesBundleAssignmentDto) {
+    protected Specification<WorkSchemaNodeAssignment> createSpecFromDto(WorkNodeAssignmentDto workSeriesBundleAssignmentDto) {
         return super.createSpecFromDto(workSeriesBundleAssignmentDto);
     }
 
 
     @Override
-    protected BiFunction<WorkSchemaNode, Organization, com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment> getIntersectionMapper() {
-        return ((workSeriesSchemaBundle, organization) -> new com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment(organization, workSeriesSchemaBundle));
+    protected BiFunction<WorkSchemaNode, Organization, WorkSchemaNodeAssignment> getIntersectionMapper() {
+        return ((workSeriesSchemaBundle, organization) -> new WorkSchemaNodeAssignment(organization, workSeriesSchemaBundle));
     }
 
     @Override
@@ -121,11 +122,11 @@ public class WorkSchemaNodeAssignmentService extends AbstractBiIntersectionServi
         List<Long> workSchemaNodeIdList = assignmentList.stream().map(LongLongTuple::longTwo).toList();
 
         Map<Long, WorkSchemaNode> nodeIdToNodeMap = MappingFunctions.mapIdsToEntities(workSchemaNodeRepository.findAllById(workSchemaNodeIdList));
-        Map<Long, com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment> organizationIdToAssignmentMap = workSchemaNodeAssignmentRepository.findByOrganization_IdIn(organizationIdList).stream().collect(Collectors.toMap(
+        Map<Long, WorkSchemaNodeAssignment> organizationIdToAssignmentMap = workSchemaNodeAssignmentRepository.findByOrganization_IdIn(organizationIdList).stream().collect(Collectors.toMap(
                 bundleAssignment -> bundleAssignment.getOrganization().getId(),
                 Function.identity()
         ));
-        List<com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment> postedAssignments = new ArrayList<>();
+        List<WorkSchemaNodeAssignment> postedAssignments = new ArrayList<>();
         for (LongLongTuple bundleIdOrganizationIdTuple : assignmentList) {
             WorkSchemaNode workSeriesSchemaBundle = nodeIdToNodeMap.get(bundleIdOrganizationIdTuple.longTwo());
             Optional.ofNullable(organizationIdToAssignmentMap.get(bundleIdOrganizationIdTuple.longOne()))
@@ -145,10 +146,10 @@ public class WorkSchemaNodeAssignmentService extends AbstractBiIntersectionServi
             if (!organizationIdSet.contains(l)) continue;
             Organization organization = partyMap.get(l);
             WorkSchemaNode schemaBundle = nodeIdToNodeMap.get(tuple.longTwo());
-            com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment workSchemaNodeAssignment = new com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment(organization, schemaBundle);
+            WorkSchemaNodeAssignment workSchemaNodeAssignment = new WorkSchemaNodeAssignment(organization, schemaBundle);
             postedAssignments.add(workSchemaNodeAssignment);
         }
-        List<com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment> bundleAssignments = workSchemaNodeAssignmentRepository.saveAllAndFlush(postedAssignments);
+        List<WorkSchemaNodeAssignment> bundleAssignments = workSchemaNodeAssignmentRepository.saveAllAndFlush(postedAssignments);
         return bundleAssignments.stream().map(WorkNodeAssignmentDto::extract).toList();
 
     }

@@ -36,7 +36,7 @@ import com.futuredyme.Entities.Roles.Party.Role;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleTypeClosure;
-import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
 import com.futuredyme.Entities.Scheduling.Series.Schema.*;

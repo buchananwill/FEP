@@ -1,7 +1,7 @@
 package com.futuredyme.Scheduling.Build.Tasks;
 
 import com.futuredyme.Entities.Calendar.Schedule;
-import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Scheduling.Build.Boxes.TimetableQueryProducer;

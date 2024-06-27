@@ -1,8 +1,8 @@
-package com.futuredyme.LibrarySolvingIdeas.JGraphT.Graphs;
+package com.futuredyme.JGraphT.Graphs;
 
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.LibrarySolvingIdeas.JGraphT.Nodes.BiPartiteNode;
+import com.futuredyme.JGraphT.Nodes.BiPartiteNode;
 import com.futuredyme.Scheduling.DataAnalysis.ProviderRoleSuitabilityClassification;
 import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeBandwidthClassification;
 import org.jgrapht.graph.DefaultWeightedEdge;

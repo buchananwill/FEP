@@ -10,7 +10,7 @@ import com.futuredyme.Dto.Generic.Tertiary.CarouselOptionDto;
 import com.futuredyme.Dto.Generic.Tertiary.CarouselOrderItemDto;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem;
-import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
@@ -91,7 +91,7 @@ public class WorkProjectionService {
             Optional.ofNullable(workSeriesBundleItemsOrNull).ifPresent(listMap -> {
                 listMap.forEach((key, value) -> {
                     WorkSchemaNodeDto workSchemaNodeDto = key.convertToDto();
-                    List<Long> longList = value.stream().map(com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment::getId).toList();
+                    List<Long> longList = value.stream().map(WorkSchemaNodeAssignment::getId).toList();
                     bundleItemDtoToLongList.put(workSchemaNodeDto, longList);
                 });
             });

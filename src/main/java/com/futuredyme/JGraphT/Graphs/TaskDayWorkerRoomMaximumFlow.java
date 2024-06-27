@@ -1,8 +1,8 @@
-package com.futuredyme.LibrarySolvingIdeas.JGraphT.Graphs;
+package com.futuredyme.JGraphT.Graphs;
 
 import com.futuredyme.DataStructures.BiMap;
 import com.futuredyme.DataStructures.HashBiMap;
-import com.futuredyme.LibrarySolvingIdeas.JGraphT.Nodes.ReferenceNode;
+import com.futuredyme.JGraphT.Nodes.ReferenceNode;
 import org.jgrapht.Graph;
 import org.jgrapht.graph.DefaultDirectedWeightedGraph;
 import org.jgrapht.graph.DefaultWeightedEdge;

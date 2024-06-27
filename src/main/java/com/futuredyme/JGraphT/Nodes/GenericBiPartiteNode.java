@@ -1,4 +1,4 @@
-package com.futuredyme.LibrarySolvingIdeas.JGraphT.Nodes;
+package com.futuredyme.JGraphT.Nodes;
 
 public class GenericBiPartiteNode<A, B> implements BiPartiteNode<A, B> {
 

@@ -1,4 +1,4 @@
-package com.futuredyme.LibrarySolvingIdeas.JGraphT.Nodes;
+package com.futuredyme.JGraphT.Nodes;
 
 public enum ReferenceCount {
     SINGLE, DOUBLE, TRIPLE, QUADRUPLE

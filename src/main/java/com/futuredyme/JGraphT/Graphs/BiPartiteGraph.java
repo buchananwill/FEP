@@ -1,6 +1,6 @@
-package com.futuredyme.LibrarySolvingIdeas.JGraphT.Graphs;
+package com.futuredyme.JGraphT.Graphs;
 
-import com.futuredyme.LibrarySolvingIdeas.JGraphT.Nodes.BiPartiteNode;
+import com.futuredyme.JGraphT.Nodes.BiPartiteNode;
 import org.jgrapht.graph.SimpleWeightedGraph;
 import org.jgrapht.traverse.BreadthFirstIterator;
 

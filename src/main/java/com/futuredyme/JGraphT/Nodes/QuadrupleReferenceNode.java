@@ -1,4 +1,4 @@
-package com.futuredyme.LibrarySolvingIdeas.JGraphT.Nodes;
+package com.futuredyme.JGraphT.Nodes;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
