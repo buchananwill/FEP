@@ -75,7 +75,6 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
         return boxToConstrainCycle.getDomains(workerGrouping);
     }
 
-    ;
 
     @Override
     public boolean isDomainConstrained() {

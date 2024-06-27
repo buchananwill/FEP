@@ -3,6 +3,7 @@ package com.futuredyme.Scheduling.TaskSources.Factories.Serial;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryTokenManager;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomainManager;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
@@ -14,6 +15,7 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaList;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
+import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.AbstractSchemaNodeFactory;
 import com.futuredyme.Scheduling.TaskSources.Factories.Carousel.AggregatingEntryTokenManager;
@@ -26,6 +28,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -41,10 +44,10 @@ import java.util.stream.Stream;
 public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
 
 
-    private final Map<WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping>, Deque<WorkSchemaNodeTaskSource>> workerGroupingToTaskSourceMap = new HashMap<>();
-    private final Deque<WorkSchemaNodeTaskSource> taskSourceDeque = new ArrayDeque<>();
+    private final Map<WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping>, Deque<WorkSchemaNodeTaskSource>> workerGroupingToTaskSourceDequeMap = new HashMap<>();
+    private final Deque<WorkSchemaNodeTaskSource> taskSourceDeque = new ArrayDeque<>(); // TODO For this to work, the ordered of tasks released by this class must be preserved in the outside queue. IS IT?
     private final Set<WorkSchemaNodeTaskSource> taskSourceSet;
-    private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, WorkSchemaNodeTaskSource> taskRequestToSourceMap = new HashMap<>();
+    private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, WorkSchemaNodeTaskSource> innerRequestToSourceMap = new HashMap<>();
     private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskRequestToInnerRequestMap = new HashMap<>();
     private final SerialDomainManager serialDomainManager = new SerialDomainManager(this);
     private final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> entryTokenManager;
@@ -102,18 +105,43 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
 
     @Override
     public List<WorkTaskType> getWorkTaskTypesForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        return getTaskSource(taskRequest).getWorkTaskTypesForRequest(taskRequest);
+        return new DelegateFunction<>(WorkSchemaNodeTaskSource::getWorkTaskTypesForRequest).delegateRequestToInnerSource(taskRequest);
     }
 
-    private WorkSchemaNodeTaskSource getTaskSource(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        return taskRequestToSourceMap.get(taskRequest);
+    private TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> getInnerRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        return taskRequestToInnerRequestMap.get(taskRequest);
+    }
+
+    private WorkSchemaNodeTaskSource getWorkSchemaNodeTaskSource(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> innerRequest) {
+        return innerRequestToSourceMap.get(innerRequest);
     }
 
     @Override
     public double offerFee(CycleWorkerGrouping workerGrouping, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        if (workerGroupingToTaskSourceMap.containsKey(workerGrouping)) return Double.POSITIVE_INFINITY;
+        if (workerGroupingToTaskSourceDequeMap.containsKey(workerGrouping)) return Double.POSITIVE_INFINITY;
+        return new DelegateFunction<>((source, request) -> source.offerFee(workerGrouping, request)).delegateRequestToInnerSource(taskRequest);
+    }
 
-        return getTaskSource(taskRequest).offerFee(workerGrouping, taskRequest);
+    @Override
+    public void receiveWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        new DelegateFunction<>((source, request) -> {
+            source.receiveWorkerGrouping(workerGrouping, request);
+            return true;
+        }).delegateRequestToInnerSource(taskRequest);
+        aggregateCycleTessellatable.getAssignedWorkers().addAll(workerGrouping.getWorkers());
+        taskSourceDeque.addLast(taskSourceDeque.pollFirst());
+        super.receiveWorkerGrouping(workerGrouping, taskRequest);
+    }
+
+    @Override
+    public void recallWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        new DelegateFunction<>((source, request) -> {
+            source.recallWorkerGrouping(workerGrouping, request);
+            return true;
+        });
+        aggregateCycleTessellatable.getAssignedWorkers().removeAll(workerGrouping.getWorkers());
+        taskSourceDeque.addFirst(taskSourceDeque.pollLast());
+        super.recallWorkerGrouping(workerGrouping, taskRequest);
     }
 
     @Override
@@ -122,13 +150,19 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
     }
 
     @Override
+    public void setBoxToConstrainCycle(NoOverlapDomainBox boxToConstrainCycle) {
+        taskSourceTreeSet.forEach(source -> source.setBoxToConstrainCycle(boxToConstrainCycle));
+        super.setBoxToConstrainCycle(boxToConstrainCycle);
+    }
+
+    @Override
     public int getTotalTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        return getTaskSource(taskRequest).getTotalTaskBandwidth(taskRequest);
+        return new DelegateFunction<>(TaskSource::getTotalTaskBandwidth).delegateRequestToInnerSource(taskRequest);
     }
 
     @Override
     public int getMaxTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        return getTaskSource(taskRequest).getMaxTaskBandwidth(taskRequest);
+        return new DelegateFunction<>(TaskSource::getMaxTaskBandwidth).delegateRequestToInnerSource(taskRequest);
     }
 
     @Override
@@ -190,7 +224,10 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
 
     @Override
     public void setWorkTaskTypeBandwidthsForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest, Map<WorkTaskType, Integer> workTaskTypeBandwidthMap) {
-        taskRequestToSourceMap.get(taskRequest).setWorkTaskTypeBandwidthsForRequest(taskRequest, workTaskTypeBandwidthMap);
+        new DelegateFunction<>((source, request) -> {
+            source.setWorkTaskTypeBandwidthsForRequest(request, workTaskTypeBandwidthMap);
+            return true;
+        }).delegateRequestToInnerSource(taskRequest);
     }
 
     @Override
@@ -213,16 +250,34 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
         taskSourceTreeSet.remove(nextChildSource);
         nextChildRequest = size == null ? nextChildSource.getTaskRequest() : nextChildSource.getTaskRequest(size);
         taskRequestToInnerRequestMap.put(nextRequest, nextChildRequest);
-        taskRequestToSourceMap.put(nextChildRequest, nextChildSource);
+        innerRequestToSourceMap.put(nextChildRequest, nextChildSource);
         taskSourceTreeSet.add(nextChildSource);
+        taskSourceDeque.addLast(nextChildSource);
         return nextRequest;
     }
 
     protected Map<WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping>, Deque<WorkSchemaNodeTaskSource>> getWorkerGroupingToTaskSourceMap() {
-        return workerGroupingToTaskSourceMap;
+        return workerGroupingToTaskSourceDequeMap;
     }
 
     protected Deque<WorkSchemaNodeTaskSource> getTaskSourceDeque() {
         return taskSourceDeque;
     }
+
+    private class DelegateFunction<T> {
+
+        private final BiFunction<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, T> delegatedFunction;
+
+        private DelegateFunction(BiFunction<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, T> delegatedFunction) {
+            this.delegatedFunction = delegatedFunction;
+        }
+
+        private T delegateRequestToInnerSource(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+            TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> innerRequest = getInnerRequest(taskRequest);
+            WorkSchemaNodeTaskSource workSchemaNodeTaskSource = getWorkSchemaNodeTaskSource(innerRequest);
+            return delegatedFunction.apply(workSchemaNodeTaskSource, innerRequest);
+        }
+    }
+
+
 }
