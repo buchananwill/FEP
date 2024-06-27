@@ -11,7 +11,6 @@ import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchemaList;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
@@ -37,8 +36,8 @@ import java.util.stream.Stream;
  * Where the {@link CarouselSchemaNodeFactory} allocates all its source in a parallel stack,
  * the SerialSchemaNodeFactory allocates all its sources in a linear manner. <br>
  * <ul>
- *     <li>{@link WorkSchemaList} allows the items to be given arbitrary priority for order and ratio of allocation.</li>
- *     <li><{@link CarouselGroup} uses the Carousel Ordinal for priority, and equal allocation ratio./li>
+ *     <li><{@link CarouselGroup} uses the Carousel Ordinal for priority, and equal allocation ratio.</li>
+ *     <li>The priority and dominance ratio can be set arbitrarily on each {@link WorkSchemaNode}</li>
  * </ul>
  */
 public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {

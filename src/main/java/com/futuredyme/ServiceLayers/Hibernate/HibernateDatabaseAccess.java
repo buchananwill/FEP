@@ -165,8 +165,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(WorkTaskUtilization.class)
                 .addAnnotatedClass(WorkSchemaNode.class)
                 .addAnnotatedClass(WorkSchemaClosure.class)
-                .addAnnotatedClass(WorkSchemaList.class)
-                .addAnnotatedClass(WorkSchemaListItem.class)
                 // PostgreSQL
                 .setProperty("hibernate.connection.url", DATABASE_URL)
                 // Credentials

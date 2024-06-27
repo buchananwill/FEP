@@ -60,12 +60,12 @@ public class WorkSchemaNodeResolver implements WorkSchemaNodeTaskSourceResolver{
         List<WorkSchemaNodeTaskSource> childTaskSourceList = resolveChildren(baseResolverFunction, false);
 
 
-        // Handle various cases of carousel, carouselGroup, and workSchemaList
+        // Handle various cases of carousel, carouselGroup
         if (carousel != null) {
-            return List.of(new CarouselSchemaNodeFactory(new HashSet<>(childTaskSourceList), carousel, workSchemaNode));
+            return List.of(new CarouselSchemaNodeFactory(new HashSet<>(childTaskSourceList), workSchemaNode));
         }
         if (carouselOption != null) {
-            return List.of(new CarouselSchemaNodeFactory(new HashSet<>(childTaskSourceList), null, workSchemaNode)); // TODO this technically works, but do we need a better way to handle returning something more complex from a CarouselOption
+            return List.of(new CarouselSchemaNodeFactory(new HashSet<>(childTaskSourceList), workSchemaNode)); // TODO this technically works, but do we need a better way to handle returning something more complex from a CarouselOption
         }
 
         return List.of(new SerialSchemaNodeFactory(childTaskSourceList, workSchemaNode));

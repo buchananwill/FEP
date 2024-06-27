@@ -106,11 +106,6 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
 
 
     @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.REMOVE, orphanRemoval = true)
-    private Set<WorkSchemaListItem> workSchemaListItems = new LinkedHashSet<>();
-
-    @OneToOne(mappedBy = "workProjectSeriesSchema", orphanRemoval = true)
-    private WorkSchemaList workSchemaList;
-    @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Collection<WorkSchemaNode> workSchemaNodes = new ArrayList<>();
 
     public WorkProjectSeriesSchema(UUID id, String name, String shortCode, WorkTaskType workTaskType, int workProjectBandwidth, float userToProviderRatio) {
@@ -146,22 +141,6 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
      * Constructor for Hibernate
      * */
     protected WorkProjectSeriesSchema() {
-    }
-
-    public WorkSchemaList getWorkSchemaList() {
-        return workSchemaList;
-    }
-
-    public void setWorkSchemaList(WorkSchemaList workSchemaList) {
-        this.workSchemaList = workSchemaList;
-    }
-
-    public Set<WorkSchemaListItem> getWorkSchemaListItems() {
-        return workSchemaListItems;
-    }
-
-    public void setWorkSchemaListItems(Set<WorkSchemaListItem> workSchemaListItems) {
-        this.workSchemaListItems = workSchemaListItems;
     }
 
     public List<CarouselGroupOption> getCarouselGroupOptions() {

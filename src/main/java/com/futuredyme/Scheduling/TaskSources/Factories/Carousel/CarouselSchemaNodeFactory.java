@@ -2,7 +2,6 @@ package com.futuredyme.Scheduling.TaskSources.Factories.Carousel;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.*;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.GenericWorkerDomainManager;
-import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomainManager;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
@@ -13,7 +12,6 @@ import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskType
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeBandwidthGraphAnalysis;
-import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleTessellatable;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.FlexibleEntryToken;
 import com.futuredyme.Scheduling.TaskSources.Factories.AbstractSchemaNodeFactory;
@@ -21,7 +19,6 @@ import com.futuredyme.Scheduling.TaskSources.Factories.Managers.AggregateCycleTe
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
-import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
@@ -44,7 +41,6 @@ import java.util.stream.Collectors;
 public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory implements ResourceMonitor  {
 
     private final AggregateCycleTessellatable tessellatable = new AggregateCycleTessellatable(this::getEntryTokenManager);
-    private final Carousel carousel;
     private final Set<WorkSchemaNodeTaskSource> taskSources;
     private final CarouselFactoryFeeManager carouselFactoryFeeManager = new CarouselFactoryFeeManager(this);
     private final Map<
@@ -62,9 +58,8 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     private final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> entryTokenManager;
     private Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchForwardsQueue = null;
 
-    public CarouselSchemaNodeFactory(Set<WorkSchemaNodeTaskSource> taskSources, Carousel carousel, WorkSchemaNode workSchemaNode) {
+    public CarouselSchemaNodeFactory(Set<WorkSchemaNodeTaskSource> taskSources, WorkSchemaNode workSchemaNode) {
         super(workSchemaNode);
-        this.carousel = carousel;
         this.taskSources = taskSources;
         taskBatchTreeSet = new TreeSet<>(TaskBatch.getComparator());
         workerDomainManager = new GenericWorkerDomainManager<>(this);
@@ -123,13 +118,8 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     @Override
     public String toString() {
         return "CarouselFactory{" +
-                getCarousel().getId() +
-                "; " + getCarousel().getCarouselGroup().getKnowledgeLevel().toString() +
-                "}";
-    }
 
-    public Carousel getCarousel() {
-        return carousel;
+                "}";
     }
 
     @Override
@@ -366,6 +356,9 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         return task;
     }
 
+    /**
+     * TODO replace this code with the JGraphT implementation used elsewhere?
+     * */
     private void updateWorkTaskTypeGraphComponents(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> task) {
         Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskRequestMap = carouselTaskNormalTaskMapMap.get(task);
         Map<WorkSchemaNodeTaskSource, Map<WorkTaskType, Long>> sourceToTypesMap = new HashMap<>();
