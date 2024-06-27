@@ -26,7 +26,6 @@ import java.util.stream.Collectors;
 @Entity
 @Check(constraints = "((work_project_series_schema_id IS NOT NULL)::int + " +
         "(carousel_group_id IS NOT NULL)::int + " +
-        "(work_schema_list_id IS NOT NULL)::int + " +
         "(carousel_id IS NOT NULL)::int + " +
         "(carousel_option_id IS NOT NULL)::int)" +
         " <= 1")
@@ -132,7 +131,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
      */
     public WorkSchemaNode(Carousel carousel) {
         this.carousel = carousel;
-        setPriority((float) carousel.getCarouselOrdinal());
+        if (carousel.getCarouselOrdinal() != null) setPriority((float) carousel.getCarouselOrdinal());
         closureManager.addRecursiveRelationship();
     }
 
