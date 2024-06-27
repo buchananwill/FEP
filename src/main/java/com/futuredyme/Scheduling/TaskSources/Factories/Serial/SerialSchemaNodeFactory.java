@@ -93,7 +93,11 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
     }
 
     private int getReleasedTaskTokenVolume(WorkSchemaNodeTaskSource workSchemaNodeTaskSource) {
-        return 1; // todo implement!
+        return taskRequestToInnerRequestMap.values()
+                .stream().filter(request -> request.getTaskSource().equals(workSchemaNodeTaskSource))
+                .map(TaskRequest::getEntryTokenSize)
+                .reduce(Integer::sum)
+                .orElse(0);
     }
 
     @Override
