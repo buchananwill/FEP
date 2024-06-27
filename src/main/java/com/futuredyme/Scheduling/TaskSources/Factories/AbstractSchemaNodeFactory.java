@@ -25,13 +25,14 @@ import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSource {
 
+    private final static AtomicInteger factoryIdCounter = new AtomicInteger();
+
+    private final Integer id = factoryIdCounter.incrementAndGet();
     private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> workTaskTypeBandwidthMap = new HashMap<>();
     private final WorkSchemaNode workSchemaNode;
     protected ResourceMonitor resourceMonitor;
@@ -163,6 +164,18 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
     }
 
     protected abstract CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> getCanTessellate();
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof AbstractSchemaNodeFactory that)) return false;
+        return Objects.equals(id, that.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(id);
+    }
 
     @Override
     public void recallWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {

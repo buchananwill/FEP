@@ -43,8 +43,6 @@ import java.util.stream.Stream;
  */
 public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
 
-
-    private final Map<WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping>, Deque<WorkSchemaNodeTaskSource>> workerGroupingToTaskSourceDequeMap = new HashMap<>();
     private final Deque<WorkSchemaNodeTaskSource> taskSourceDeque = new ArrayDeque<>(); // TODO For this to work, the ordered of tasks released by this class must be preserved in the outside queue. IS IT?
     private final Set<WorkSchemaNodeTaskSource> taskSourceSet;
     private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, WorkSchemaNodeTaskSource> innerRequestToSourceMap = new HashMap<>();
@@ -118,7 +116,7 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
 
     @Override
     public double offerFee(CycleWorkerGrouping workerGrouping, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        if (workerGroupingToTaskSourceDequeMap.containsKey(workerGrouping)) return Double.POSITIVE_INFINITY;
+        if (aggregateCycleTessellatable.getAssignedWorkers().stream().anyMatch(worker -> workerGrouping.getWorkers().contains(worker))) return Double.POSITIVE_INFINITY;
         return new DelegateFunction<>((source, request) -> source.offerFee(workerGrouping, request)).delegateRequestToInnerSource(taskRequest);
     }
 
@@ -240,8 +238,8 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
         if (taskSourceTreeSet.isEmpty())
             throw new IllegalStateException("Cannot process task queries with an empty tree set");
         TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> nextRequest = size == null ? entryTokenManager.getNextUnallocatedTask() : entryTokenManager.getTaskOfSize(size);
-        WorkSchemaNodeTaskSource nextChildSource = null;
-        TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> nextChildRequest = null;
+        WorkSchemaNodeTaskSource nextChildSource;
+        TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> nextChildRequest;
         if (size == null) {
             nextChildSource = Optional.ofNullable(taskSourceTreeSet.first()).orElseThrow();
         } else {
@@ -254,10 +252,6 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
         taskSourceTreeSet.add(nextChildSource);
         taskSourceDeque.addLast(nextChildSource);
         return nextRequest;
-    }
-
-    protected Map<WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping>, Deque<WorkSchemaNodeTaskSource>> getWorkerGroupingToTaskSourceMap() {
-        return workerGroupingToTaskSourceDequeMap;
     }
 
     protected Deque<WorkSchemaNodeTaskSource> getTaskSourceDeque() {
