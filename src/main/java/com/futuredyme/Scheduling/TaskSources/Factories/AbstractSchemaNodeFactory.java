@@ -1,4 +1,4 @@
-package com.futuredyme.Scheduling.WorkSchemaNodeFactory;
+package com.futuredyme.Scheduling.TaskSources.Factories;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryTokenManager;
@@ -13,8 +13,9 @@ import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces.AllocationCostFunctionGenerator;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces.WorkSchemaNodeTaskSource;
+import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
+import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
@@ -28,7 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSource, Observer {
+public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSource {
 
     protected Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> getWorkTaskTypeBandwidthMap() {
         return workTaskTypeBandwidthMap;

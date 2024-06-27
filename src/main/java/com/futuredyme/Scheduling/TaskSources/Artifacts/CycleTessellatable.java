@@ -1,8 +1,9 @@
-package com.futuredyme.Scheduling.WorkSchemaNodeFactory;
+package com.futuredyme.Scheduling.TaskSources.Artifacts;
 
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 
 import java.util.*;
 

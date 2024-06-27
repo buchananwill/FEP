@@ -1,4 +1,4 @@
-package com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces;
+package com.futuredyme.Scheduling.TaskSources.Interfaces;
 
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;

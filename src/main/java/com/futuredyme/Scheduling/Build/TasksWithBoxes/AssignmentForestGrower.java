@@ -3,7 +3,7 @@ package com.futuredyme.Scheduling.Build.TasksWithBoxes;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.Build.Boxes.PartyBoxCache;
 import com.futuredyme.Scheduling.Build.Tasks.AssignmentResolverConcrete;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces.WorkSchemaNodeTaskSource;
+import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Scheduling.Series.Bundle.WorkSchemaNodeAssignment;
 

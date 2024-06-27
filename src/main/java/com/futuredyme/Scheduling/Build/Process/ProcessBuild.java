@@ -4,8 +4,8 @@ import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Algorithms.QueueTree.BuildMetricExtractor;
 import com.futuredyme.Algorithms.QueueTree.PreComputedQueueProcessor;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 
 public class ProcessBuild {

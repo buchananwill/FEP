@@ -8,10 +8,10 @@ import com.futuredyme.Scheduling.Build.Jank.WorkTaskTypeBandwidthLimitSource;
 import com.futuredyme.Scheduling.Cache.AllocationData;
 import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
 import com.futuredyme.Scheduling.Cache.TimetableQuery;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.CachedAllocationDataAggregatorFunction;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces.AllocationCostFunctionGenerator;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces.WorkSchemaNodeTaskSource;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.CostFunctions.CachedDataGenerator;
+import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
+import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -29,7 +29,7 @@ public class AssignmentResolverConcrete implements AssignmentResolver {
         this.workProjectSeriesCache = workProjectSeriesCache;
         this.schedule = schedule;
         timetableQuery = timetableQueryProducer.apply(schedule.getCycle().getId());
-        costFunctionGenerator = new CachedAllocationDataAggregatorFunction(new AllocationData(workProjectSeriesCache, timetableQuery, bandwidthLimitSource ));
+        costFunctionGenerator = new CachedDataGenerator(new AllocationData(workProjectSeriesCache, timetableQuery, bandwidthLimitSource ));
     }
 
 

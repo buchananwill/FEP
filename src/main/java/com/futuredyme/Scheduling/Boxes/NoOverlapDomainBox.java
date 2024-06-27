@@ -2,8 +2,8 @@ package com.futuredyme.Scheduling.Boxes;
 
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.Tessellation.Observer;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;

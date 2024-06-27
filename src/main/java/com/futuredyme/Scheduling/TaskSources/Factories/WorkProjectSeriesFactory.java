@@ -1,8 +1,9 @@
-package com.futuredyme.Scheduling.WorkSchemaNodeFactory;
+package com.futuredyme.Scheduling.TaskSources.Factories;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryTokenManager;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.GenericWorkerDomainManager;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomainManager;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
@@ -19,11 +20,13 @@ import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
 import com.futuredyme.Scheduling.Cache.TimetableQuery;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.AllocationCostFunctions.AllocationCostFunction;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.FactoryManagers.DeliveryAllocationTokenManager;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.FactoryManagers.FactoryMetricManager;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.FactoryManagers.IdealCycleSubspanManager;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces.AllocationCostFunctionGenerator;
+import com.futuredyme.Scheduling.TaskSources.CostFunctions.AllocationCostFunction;
+import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleTessellatable;
+import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.TaskSources.Factories.Managers.DeliveryAllocationTokenManager;
+import com.futuredyme.Scheduling.TaskSources.Factories.Managers.FactoryMetricManager;
+import com.futuredyme.Scheduling.TaskSources.Factories.Managers.IdealCycleSubspanManager;
+import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -75,7 +78,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
 
         cycleTessellatable = new CycleTessellatable(workProjectSeries);
         factoryMetricManager = new FactoryMetricManager(this.workProjectSeries);
-        workerDomainManager = new WorkerDomainManager<>(this);
+        workerDomainManager = new GenericWorkerDomainManager<>(this);
     }
 
     ;
@@ -145,7 +148,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         return Objects.equals(workProjectSeries, workProjectSeriesFactory.getWorkProjectSeries());
     }
 
-    protected WorkProjectSeries getWorkProjectSeries() {
+    public WorkProjectSeries getWorkProjectSeries() {
         return workProjectSeries;
     }
 

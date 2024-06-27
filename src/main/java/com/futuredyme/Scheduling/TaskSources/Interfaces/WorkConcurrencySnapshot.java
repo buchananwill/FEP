@@ -1,4 +1,4 @@
-package com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces;
+package com.futuredyme.Scheduling.TaskSources.Interfaces;
 
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;

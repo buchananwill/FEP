@@ -1,11 +1,12 @@
-package com.futuredyme.Scheduling.Carousel;
+package com.futuredyme.Scheduling.TaskSources.Factories.Carousel;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryTokenManager;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces.WorkSchemaNodeTaskSource;
+import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.TaskSources.Artifacts.FlexibleEntryToken;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;
@@ -14,11 +15,11 @@ import java.time.LocalTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class CarouselFactoryFeeHandler {
+public class CarouselFactoryFeeManager {
 
     private final CarouselSchemaNodeFactory carouselSchemaNodeFactory;
 
-    public CarouselFactoryFeeHandler(CarouselSchemaNodeFactory carouselSchemaNodeFactory) {
+    public CarouselFactoryFeeManager(CarouselSchemaNodeFactory carouselSchemaNodeFactory) {
         this.carouselSchemaNodeFactory = carouselSchemaNodeFactory;
     }
 

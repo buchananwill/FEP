@@ -1,15 +1,16 @@
-package com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces;
+package com.futuredyme.Scheduling.TaskSources.Interfaces;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.DomainConstrainedTaskSource;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
+import com.futuredyme.Algorithms.Tessellation.Observer;
+import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 
 import java.util.List;
 import java.util.Map;
 
-public interface WorkSchemaNodeTaskSource extends DomainConstrainedTaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping> {
+public interface WorkSchemaNodeTaskSource extends DomainConstrainedTaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, Observer {
 
     /**
      * Must preserve each distinct instance of a WorkTaskType from this task.

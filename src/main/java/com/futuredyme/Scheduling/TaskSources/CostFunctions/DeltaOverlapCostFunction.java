@@ -1,10 +1,9 @@
-package com.futuredyme.Scheduling.WorkSchemaNodeFactory.AllocationCostFunctions;
+package com.futuredyme.Scheduling.TaskSources.CostFunctions;
 
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces.WorkConcurrencySnapshot;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces.WorkTaskTypeConcurrencySnapshot;
+import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;

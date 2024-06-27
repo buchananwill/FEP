@@ -1,6 +1,7 @@
-package com.futuredyme.Scheduling.Carousel;
+package com.futuredyme.Scheduling.TaskSources.Factories.Carousel;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.*;
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.GenericWorkerDomainManager;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomainManager;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
@@ -10,10 +11,15 @@ import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.*;
 import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeBandwidthGraphAnalysis;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces.AllocationCostFunctionGenerator;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces.WorkSchemaNodeTaskSource;
+import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleTessellatable;
+import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.TaskSources.Artifacts.FlexibleEntryToken;
+import com.futuredyme.Scheduling.TaskSources.Factories.AbstractSchemaNodeFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.Managers.AggregateCycleTessellatable;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
+import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
@@ -34,12 +40,12 @@ import java.util.stream.Collectors;
  * 3. Sum the existing bandwidths for each source.
  * 4. Update each source with the aggregate bandwidth for that WTT component.
  * */
-public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory implements ResourceMonitor, CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping>  {
+public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory implements ResourceMonitor  {
 
-    private final Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> assignedWorkers = new HashSet<>();
+    private final AggregateCycleTessellatable tessellatable = new AggregateCycleTessellatable(this::getEntryTokenManager);
     private final Carousel carousel;
     private final Set<WorkSchemaNodeTaskSource> taskSources;
-    private final CarouselFactoryFeeHandler carouselFactoryFeeHandler = new CarouselFactoryFeeHandler(this);
+    private final CarouselFactoryFeeManager carouselFactoryFeeManager = new CarouselFactoryFeeManager(this);
     private final Map<
             TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>,
             Map<
@@ -59,8 +65,8 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         this.carousel = carousel;
         this.taskSources = taskSources;
         taskBatchTreeSet = new TreeSet<>(TaskBatch.getComparator());
-        workerDomainManager = new WorkerDomainManager<>(this);
-        entryTokenManager = new CarouselEntryTokenManager(this, taskSources);
+        workerDomainManager = new GenericWorkerDomainManager<>(this);
+        entryTokenManager = new AggregatingEntryTokenManager(this, taskSources);
     }
 
     protected Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkSchemaNodeTaskSource, FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>>> getFlexibleTaskRequestMap() {
@@ -135,7 +141,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
 
     @Override
     public double offerFee(CycleWorkerGrouping cycleWorkerGrouping, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-      return carouselFactoryFeeHandler.offerFee(cycleWorkerGrouping, taskRequest);
+      return carouselFactoryFeeManager.offerFee(cycleWorkerGrouping, taskRequest);
     }
 
     @Override
@@ -220,7 +226,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
                 workProjectSeriesFactory.receiveWorkerGrouping(workerGrouping, taskRequest);
             }
         }
-        assignedWorkers.addAll(workerGrouping.getWorkers());
+        tessellatable.getAssignedWorkers().addAll(workerGrouping.getWorkers());
     }
 
     @Override
@@ -250,12 +256,12 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
             }
         }
         super.recallWorkerGrouping(workerGrouping, taskRequest);
-        assignedWorkers.removeAll(workerGrouping.getWorkers());
+        tessellatable.getAssignedWorkers().removeAll(workerGrouping.getWorkers());
     }
 
     @Override
     protected CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> getCanTessellate() {
-        return this;
+        return tessellatable;
     }
 
     @Override
@@ -272,16 +278,6 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     public void update() {
         // Move token manager in so the abstract factory can do this?
         notifyFullStack();
-    }
-
-    @Override
-    public TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> getTaskRequest() {
-        return processTaskRequestQuery(null);
-    }
-
-    @Override
-    public TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> getTaskRequest(Integer size) {
-        return processTaskRequestQuery(size);
     }
 
     private void recordMatchingTaskRequests(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
@@ -433,26 +429,8 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         return new HashSet<>(getNodeLinks());
     }
 
-    @Override
-    public Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> getShape() {
-        return Set.copyOf(assignedWorkers);
-    }
 
-    @Override
-    public int getSize() {
-        return assignedWorkers.size();
-    }
 
-    @Override
-    public boolean getCompletedStatus() {
-        return getEntryTokenManager().hasNoPendingTokens() && getEntryTokenManager().peekUnusedTokenQueue().isEmpty();
-    }
-
-    @Override
-    public boolean overlaps(CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> otherTessellatable) {
-        Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> shape = otherTessellatable.getShape();
-        return getShape().stream().anyMatch(shape::contains);
-    }
 
     @Override
     public Set<WorkProjectSeriesNodeLink> establishQueueTreeNodeLink(CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode) {

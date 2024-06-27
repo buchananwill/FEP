@@ -1,6 +1,7 @@
 package com.futuredyme.Entities.Scheduling.Series.Schema;
 
 import jakarta.persistence.*;
+import jakarta.validation.Valid;
 import org.hibernate.envers.Audited;
 
 @Entity
@@ -30,15 +31,26 @@ public class WorkSchemaListItem {
         return dominanceFactor;
     }
 
+    /**
+     * Used as a divisor for calculating effective task volume for ranking - CANNOT BE <= 0.
+     * */
     public void setDominanceFactor(Float dominanceFactor) {
+        if (dominanceFactor <= 0) throw new IllegalArgumentException("Dominance factor must be > 0");
         this.dominanceFactor = dominanceFactor;
     }
 
+    /**
+     * Priority is ranked in DESCENDING order (0 is lowest priority)
+     * */
     public Float getPriority() {
         return priority;
     }
 
+    /**
+     * Must be >= 0
+     * */
     public void setPriority(Float priority) {
+        if (priority < 0) throw new IllegalArgumentException("Lowest accepted priority is 0");
         this.priority = priority;
     }
 

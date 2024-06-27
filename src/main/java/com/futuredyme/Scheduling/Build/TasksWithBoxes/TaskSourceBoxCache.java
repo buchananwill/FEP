@@ -1,7 +1,7 @@
 package com.futuredyme.Scheduling.Build.TasksWithBoxes;
 
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces.WorkSchemaNodeTaskSource;
+import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 
 import java.util.List;
 

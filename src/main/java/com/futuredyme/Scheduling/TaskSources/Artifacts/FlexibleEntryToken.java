@@ -1,4 +1,4 @@
-package com.futuredyme.Scheduling.Carousel;
+package com.futuredyme.Scheduling.TaskSources.Artifacts;
 
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;

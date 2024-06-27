@@ -1,4 +1,4 @@
-package com.futuredyme.Scheduling.WorkSchemaNodeFactory.AllocationCostFunctions;
+package com.futuredyme.Scheduling.TaskSources.CostFunctions;
 
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 

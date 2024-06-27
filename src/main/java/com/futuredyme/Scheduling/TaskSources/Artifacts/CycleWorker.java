@@ -1,10 +1,11 @@
-package com.futuredyme.Scheduling.WorkSchemaNodeFactory;
+package com.futuredyme.Scheduling.TaskSources.Artifacts;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskCost;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 
 import java.util.Objects;
 

@@ -1,4 +1,4 @@
-package com.futuredyme.Scheduling.WorkSchemaNodeFactory.FactoryManagers;
+package com.futuredyme.Scheduling.TaskSources.Factories.Managers;
 
 import com.futuredyme.Scheduling.Cache.TimetableQuery;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;

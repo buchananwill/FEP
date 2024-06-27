@@ -1,8 +1,8 @@
 package com.futuredyme.Entities.Scheduling.Series.SchemaGraph;
 
-import com.futuredyme.Scheduling.Carousel.CarouselSchemaNodeFactory;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces.WorkSchemaNodeTaskSource;
-import com.futuredyme.Scheduling.Serial.SerialWorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.Carousel.CarouselSchemaNodeFactory;
+import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
+import com.futuredyme.Scheduling.TaskSources.Factories.Serial.SerialSchemaNodeFactory;
 import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
@@ -67,10 +67,10 @@ public class WorkSchemaNodeResolver implements WorkSchemaNodeTaskSourceResolver{
             return List.of(new CarouselSchemaNodeFactory(new HashSet<>(childTaskSourceList), carousel));
         }
         if (carouselGroup != null) {
-            return List.of(new SerialWorkProjectSeriesFactory(childTaskSourceList, carouselGroup));
+            return List.of(new SerialSchemaNodeFactory(childTaskSourceList, carouselGroup));
         }
         if (workSchemaList != null) {
-            return List.of(new SerialWorkProjectSeriesFactory(childTaskSourceList, workSchemaList));
+            return List.of(new SerialSchemaNodeFactory(childTaskSourceList, workSchemaList));
         }
         if (carouselOption != null) {
             return List.of(new CarouselSchemaNodeFactory(new HashSet<>(childTaskSourceList), null)); // TODO this technically works, but do we need a better way to handle returning something more complex from a CarouselOption

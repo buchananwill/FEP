@@ -1,13 +1,11 @@
-package com.futuredyme.Scheduling.WorkSchemaNodeFactory;
+package com.futuredyme.Scheduling.TaskSources.CostFunctions;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Scheduling.Cache.AllocationData;
-import com.futuredyme.Scheduling.Cache.BandwidthGraphConcurrencyCostFunction;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.AllocationCostFunctions.AllocationCostFunction;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.AllocationCostFunctions.DeltaOverlapCostFunction;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.AllocationCostFunctions.PhaseCostFunction;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces.AllocationCostFunctionGenerator;
+import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
 
 import java.util.List;
 
@@ -36,11 +34,11 @@ import java.util.List;
 /** Requires constructing with a concrete data source to supply to the cost functions.
  * Applies the specific CycleFactory injected to the active set of CostFunctions and returns the list.
  * */
-public class CachedAllocationDataAggregatorFunction implements AllocationCostFunctionGenerator {
+public class CachedDataGenerator implements AllocationCostFunctionGenerator {
 
     private final AllocationData allocationData;
 
-    public CachedAllocationDataAggregatorFunction(AllocationData registriesWithAllocationData) {
+    public CachedDataGenerator(AllocationData registriesWithAllocationData) {
         this.allocationData = registriesWithAllocationData;
     }
 
@@ -53,7 +51,7 @@ public class CachedAllocationDataAggregatorFunction implements AllocationCostFun
         int teachersPerSubject = allocationData.getAbsoluteBandwidthLimit(workProjectSeriesFactory.getWorkTaskType(taskRequest));
 
         PhaseCostFunction phaseCostFunction = new PhaseCostFunction(() -> workProjectSeriesFactory.getIdealCycleSubspanManager().peekIdealPeriod(), this.allocationData.getTimetableQuery());
-        DeltaOverlapCostFunction deltaOverlapCostFunction = new DeltaOverlapCostFunction(workProjectSeriesFactory.workProjectSeries, allocationData.getWorkProjectSeriesCache().getSnapshot(), teachersPerSubject,10D );
+        DeltaOverlapCostFunction deltaOverlapCostFunction = new DeltaOverlapCostFunction(workProjectSeriesFactory.getWorkProjectSeries(), allocationData.getWorkProjectSeriesCache().getSnapshot(), teachersPerSubject,10D );
         BandwidthGraphConcurrencyCostFunction bandwidthGraphConcurrencyCostFunction = new BandwidthGraphConcurrencyCostFunction(workProjectSeriesFactory, allocationData.getWorkProjectSeriesCache().getSnapshot(), taskRequest);
 
 

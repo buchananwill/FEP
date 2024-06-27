@@ -4,12 +4,12 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
 import com.futuredyme.Scheduling.Cache.TimetableQuery;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.AllocationCostFunctions.AllocationCostFunction;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.AllocationCostFunctions.PhaseCostFunction;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.AllocationCostFunctions.SelfOverlapCostFunction;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces.AllocationCostFunctionGenerator;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.CostFunctions.AllocationCostFunction;
+import com.futuredyme.Scheduling.TaskSources.CostFunctions.PhaseCostFunction;
+import com.futuredyme.Scheduling.TaskSources.CostFunctions.SelfOverlapCostFunction;
+import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 
 import java.util.List;
 

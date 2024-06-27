@@ -1,19 +1,19 @@
-package com.futuredyme.Scheduling.Carousel;
+package com.futuredyme.Scheduling.TaskSources.Factories.Carousel;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.GenericEntryTokenManager;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.CycleWorkerGrouping;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.WorkProjectSeriesFactory;
-import com.futuredyme.Scheduling.WorkSchemaNodeFactory.Interfaces.WorkSchemaNodeTaskSource;
+import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
 
-public class CarouselEntryTokenManager extends GenericEntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> {
-    public CarouselEntryTokenManager(TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping> taskSource, Set<WorkSchemaNodeTaskSource> taskSources) {
+public class AggregatingEntryTokenManager extends GenericEntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> {
+    public AggregatingEntryTokenManager(TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping> taskSource, Set<WorkSchemaNodeTaskSource> taskSources) {
         super(taskSource);
         initEntryTokens(taskSources);
     }
