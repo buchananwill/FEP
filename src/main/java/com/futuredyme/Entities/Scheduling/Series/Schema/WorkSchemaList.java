@@ -1,11 +1,9 @@
 package com.futuredyme.Entities.Scheduling.Series.Schema;
 
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -25,8 +23,6 @@ public class WorkSchemaList {
     @OneToOne(orphanRemoval = true, cascade = CascadeType.ALL)
     @JoinColumn(name = "work_project_series_schema_id")
     private WorkProjectSeriesSchema workProjectSeriesSchema;
-    @OneToMany(mappedBy = "workSchemaList")
-    private Collection<WorkSchemaNode> workSchemaNode = new ArrayList<>();
 
     /**
      * For HIBERNATE
@@ -58,11 +54,4 @@ public class WorkSchemaList {
         return id;
     }
 
-    public Collection<WorkSchemaNode> getWorkSchemaNode() {
-        return workSchemaNode;
-    }
-
-    public void setWorkSchemaNode(Collection<WorkSchemaNode> workSchemaNode) {
-        this.workSchemaNode = workSchemaNode;
-    }
 }
