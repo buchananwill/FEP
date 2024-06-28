@@ -202,8 +202,13 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
     }
 
     @Override
-    public Set<N> getChildren(int i) {
-        return getChild().getClosuresAsParent().stream().filter(c -> c.getDepth().equals(i)).map(Closure::getChild).collect(Collectors.toSet());
+    public Set<N> getChildren(int depth) {
+        return getChild().getClosuresAsParent().stream().filter(c -> c.getDepth().equals(depth)).map(Closure::getChild).collect(Collectors.toSet());
+    }
+
+    @Override
+    public Set<N> getParents(int depth) {
+        return getChild().getClosuresAsChild().stream().filter(c -> c.getDepth().equals(depth)).map(Closure::getParent).collect(Collectors.toSet());
     }
 
     public boolean hasNoChildren() {

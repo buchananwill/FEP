@@ -36,4 +36,6 @@ public interface ClosureManagerInterface<N extends ClosureNode<N, C>, C extends 
     Set<N> getAllNodes();
 
     Set<N> getChildren(int i);
+
+    Set<N> getParents(int i);
 }

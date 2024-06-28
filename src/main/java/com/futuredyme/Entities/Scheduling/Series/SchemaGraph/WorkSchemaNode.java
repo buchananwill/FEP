@@ -1,7 +1,6 @@
 package com.futuredyme.Entities.Scheduling.Series.SchemaGraph;
 
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
-import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
@@ -11,17 +10,17 @@ import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Check;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.BiFunction;
 import java.util.stream.Collectors;
+
+import static com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeTypes.*;
 
 @Entity
 @Check(constraints = "((work_project_series_schema_id IS NOT NULL)::int + " +
@@ -206,31 +205,60 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     }
 
     public void setCarouselGroup(CarouselGroup carouselGroup) {
-        validateSingleNodeResolutionPath(WorkSchemaNodeTypes.CAROUSEL_GROUP);
+        validateProposedResolutionPath(CAROUSEL_GROUP);
         this.carouselGroup = carouselGroup;
     }
 
-    private void validateSingleNodeResolutionPath(WorkSchemaNodeTypes proposedType) {
-        WorkSchemaNodeTypes currentConnection = currentConnection();
-        if (currentConnection != WorkSchemaNodeTypes.OPEN)
-            throw new IllegalArgumentException(String.format("WorkSchemaNode is already connected to a resolution path: %s. Cannot accept %s", currentConnection.name(), proposedType.name()));
+    private void validateProposedResolutionPath(WorkSchemaNodeTypes proposedType) {
+        WorkSchemaNodeTypes currentResolutionType = getResolutionMode();
+        if (currentResolutionType != WorkSchemaNodeTypes.OPEN)
+            throw new IllegalArgumentException(String.format("WorkSchemaNode is already connected to a resolution path: %s. Cannot accept %s", currentResolutionType.name(), proposedType.name()));
+        boolean canAcceptChild = canBecomeChildAs(proposedType);
+        if (!canAcceptChild)
+            throw new IllegalArgumentException(String.format("Resolution type %s is not permitted by existing parents", proposedType.name()));
     }
 
-    public WorkSchemaNodeTypes currentConnection() {
-        return carousel != null ? WorkSchemaNodeTypes.CAROUSEL :
-                        workProjectSeriesSchema != null ? WorkSchemaNodeTypes.LEAF :
-                                carouselGroup != null ? WorkSchemaNodeTypes.CAROUSEL_GROUP :
-                                        carouselOption != null ? WorkSchemaNodeTypes.CAROUSEL_OPTION :
-                                                WorkSchemaNodeTypes.OPEN;
+    public boolean canBecomeChildAs(WorkSchemaNodeTypes proposedType) {
+        Set<WorkSchemaNode> parents = getClosureManager().getParents(1);
+        if (parents.isEmpty()) return true;
+        return parents.stream().allMatch(parent -> getPermittedChildTypes().contains(proposedType));
+    }
+
+    public Set<WorkSchemaNodeTypes> getPermittedChildTypes() {
+        WorkSchemaNodeTypes resolutionMode = getResolutionMode();
+        return switch (resolutionMode) {
+            case OPEN -> getClosuresAsChild()
+                    .stream()
+                    .sorted(Comparator.comparing(WorkSchemaClosure::getDepth))
+                    .map(WorkSchemaClosure::getParent)
+                    .filter(n -> !n.getResolutionMode().equals(OPEN))
+                    .findFirst()
+                    .map(WorkSchemaNode::getPermittedChildTypes)
+                    .orElse(Set.of(OPEN, CAROUSEL_GROUP, CAROUSEL, CAROUSEL_OPTION, LEAF)); // In theory, OPEN should permitted the types of its next highest parent, since it doesn't directly change the resolution behaviour.
+            case CAROUSEL_GROUP -> Set.of(CAROUSEL); // Must have Carousel children
+            case CAROUSEL -> Set.of(CAROUSEL_OPTION); // Must have CarouselOption children
+            case CAROUSEL_OPTION ->
+                    Set.of(CAROUSEL_GROUP, LEAF, OPEN, SERIAL); // The requirement of CarouselOption is that its children can operate in Serial Mode. This allows the possibility of placing a Serial mode CarouselGroup into a CarouselOption
+            case SERIAL -> Set.of(LEAF, CAROUSEL, OPEN);
+            case LEAF -> Set.of();
+        };
+    }
+
+    public WorkSchemaNodeTypes getResolutionMode() {
+        return workProjectSeriesSchema != null ? LEAF :
+                carousel != null ? CAROUSEL :
+                        carouselOption != null ? CAROUSEL_OPTION :
+                                carouselGroup != null ? (allowBundle ? CAROUSEL_GROUP : SERIAL) :
+                                        allowBundle ? OPEN : SERIAL;
     }
 
     public void setCarousel(Carousel carousel) {
-        validateSingleNodeResolutionPath(WorkSchemaNodeTypes.CAROUSEL);
+        validateProposedResolutionPath(CAROUSEL);
         this.carousel = carousel;
     }
 
     public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        validateSingleNodeResolutionPath(WorkSchemaNodeTypes.LEAF);
+        validateProposedResolutionPath(WorkSchemaNodeTypes.LEAF);
         if (getClosuresAsParent().size() > 1)
             throw new IllegalArgumentException("WorkProjectSeriesSchema must be assigned to an open WorkSchemaNode with no children.");
         this.workProjectSeriesSchema = workProjectSeriesSchema;
