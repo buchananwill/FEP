@@ -256,13 +256,13 @@ public class DtoParser {
 
     public String extractGenericFieldTypeName(Field field, Set<String> extraImport) {
         String genericTypeName = field.getGenericType().getTypeName();
-        String simpleFieldTypeName = extractTypeNameAfterLastDot(genericTypeName);
         String fieldTypeWithinBrackets = extractTypeNameWithinAngleBrackets(genericTypeName);
+        String simpleFieldTypeName = extractTypeNameAfterLastDot(fieldTypeWithinBrackets);
 
         if (simpleFieldTypeName.toLowerCase().contains("list")) {
             throw new IllegalArgumentException(String.format("Recursive Lists not currently supported: %s", simpleFieldTypeName));
         } else {
-            return getNonCollectionFieldType(extraImport, fieldTypeWithinBrackets);
+            return getNonCollectionFieldType(extraImport, simpleFieldTypeName);
         }
     }
 
@@ -275,9 +275,10 @@ public class DtoParser {
     }
 
     private String extractTypeNameWithinAngleBrackets(String genericTypeName) {
+        int firstAngleBracketIndex = genericTypeName.indexOf("<");
         int lastAngleBracketIndex = genericTypeName.lastIndexOf(">");
-        if (lastAngleBracketIndex != -1) {
-            return genericTypeName.substring(0, lastAngleBracketIndex);
+        if (firstAngleBracketIndex != -1 && lastAngleBracketIndex != -1) {
+            return genericTypeName.substring(firstAngleBracketIndex+1, lastAngleBracketIndex);
         }
         throw new IllegalArgumentException(String.format("Could not find type name within angle brackets in: %s", genericTypeName));
     }

@@ -11,13 +11,18 @@ import java.io.IOException;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.*;
+import java.util.stream.Collectors;
+
+import static com.futuredyme.ServiceLayers.V2.FrontEndGeneration.ActionTemplates.API_BARREL_EXPORT;
+import static com.futuredyme.ServiceLayers.V2.FrontEndGeneration.ActionTemplates.WILDCARD_IMPORT_TEMPLATE;
 
 public class TsActionFileGenerator {
 
     public static final String JAVA_UTIL_UUID = "java.util.UUID";
     private static final Map<String, List<Set<String>>> entityNameToStringSetMap = new HashMap<>();
     private static final String output_dest = System.getenv("ACTION_DEST_FOLDER");
-    private static final String entityNamesMap = System.getenv("ENTITY_NAMES_MAP");
+    private static final String entityNamesMap = System.getenv("ENTITY_CLASS_MAP");
+    private static final String clientApi = System.getenv("CLIENT_API");
     private static final String BASE_PACKAGE = "com.futuredyme.ServiceLayers.V2";
     private static final Set<String> batchControllerDerivatives = Set.of(
             AbstractCrudBatchController.class.getTypeName(),
@@ -43,10 +48,11 @@ public class TsActionFileGenerator {
     }
 
     public static void generateTsFileContent(Collection<Class<?>> classes) {
-
+        Set<String> actionEndpointClassNames = new HashSet<>();
 
         for (Class<?> clazz : classes) {
             String classNameWithoutParameters = getClassNameWithoutParameters(clazz);
+
             boolean batch = batchControllerDerivatives.contains(classNameWithoutParameters);
             boolean collection = classNameWithoutParameters.equals(AbstractCrudControllerForCollections.class.getTypeName());
             boolean intersection = classNameWithoutParameters.equals(AbstractCrudControllerForBiIntersections.class.getTypeName());
@@ -84,7 +90,10 @@ public class TsActionFileGenerator {
                         dtoName = getStringOfType(actualTypeArguments[1]); // Extract dto name
                         if (intersection || graphs) {
                             idType = "number";
-                        } else {
+                        } else if (collection) {
+                            idType = "string";
+                        }
+                        else {
                             idType = getIdType(actualTypeArguments[2]);
                         } // extract ID type.
                     }
@@ -117,9 +126,24 @@ public class TsActionFileGenerator {
                 );
                 if (withType)
                     cacheComposedFunctionCall(typeForEntity, batch, false, false, dtoForType, "number", fullPath+"/types", typeForT, typeForU, false, typeForV, triIntersection);
+                actionEndpointClassNames.add(entityName);
 
             }
         }
+
+        writeBarrelExportFile(actionEndpointClassNames);
+    }
+
+    private static void writeBarrelExportFile(Set<String> actionEndpointClassNames) {
+        String wildcardImports = actionEndpointClassNames.stream()
+                .map(nextClassName -> String.format(WILDCARD_IMPORT_TEMPLATE, nextClassName, nextClassName))
+                .collect(Collectors.joining());
+        String propertyNameList = actionEndpointClassNames.stream()
+                .map(str -> str + ",\n")
+                .collect(Collectors.joining());
+        String apiExport = String.format(API_BARREL_EXPORT, propertyNameList);
+        String fullContent = wildcardImports + apiExport;
+        writeFile(new HashSet<>(), Set.of(fullContent), new HashSet<>(), clientApi);
     }
 
     private static void writeFiles() {
@@ -132,7 +156,7 @@ public class TsActionFileGenerator {
             declaredEntityProperties.add(String.format(ActionTemplates.PROPERTY_DECLARATION, nameInCamelCase, entityName));
         }
         String declarationsJoined = declaredEntityProperties.stream().reduce((joined, next) -> joined + ", \n" + next).orElse("");
-        String entityNameMap = String.format(ActionTemplates.ENTITY_NAMES_MAP, declarationsJoined);
+        String entityNameMap = String.format(ActionTemplates.ENTITY_CLASS_MAP, declarationsJoined);
         writeFile(new HashSet<>(), Set.of(entityNameMap), new HashSet<>(), entityNamesMap);
     }
 

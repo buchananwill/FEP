@@ -1,9 +1,11 @@
 package com.futuredyme.Dto.DataSummaries;
 
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
+import org.javatozod.GenerateZodSchema;
 
 import java.util.List;
 
+@GenerateZodSchema
 public record ClassificationDto (
         Integer hashcode, // all lower case avoids conflict??
         Long id,

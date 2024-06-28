@@ -152,18 +152,27 @@ public static final String EXPORTS_FOOTER = """
                 
         """;
 
-public static final String ENTITY_NAMES_MAP = """
-        import { StringMap } from '../contexts/string-map-context/string-map-reducer';
-                
-        export const EntityNamesMap = {
+public static final String ENTITY_CLASS_MAP = """
+        export const EntityClassMap = {
           %s
         } as const;
+        
+        export type EntityClass = (typeof EntityClassMap)[keyof typeof EntityClassMap];
         """;
 
 public static final String PROPERTY_DECLARATION = " %1$s: '%2$s'";
 
+public static final String WILDCARD_IMPORT_TEMPLATE = """
+        import * as %s from './generated-actions/%s';
+        """;
 
+public static final String API_BARREL_EXPORT = """
+        export const Api = {
+        %s
+        } as const;
+        """;
 }
+
 
 
 

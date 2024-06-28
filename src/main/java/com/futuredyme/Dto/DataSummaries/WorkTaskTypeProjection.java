@@ -1,9 +1,11 @@
 package com.futuredyme.Dto.DataSummaries;
 
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import org.javatozod.GenerateZodSchema;
 
 import java.util.Map;
 
+@GenerateZodSchema
 public record WorkTaskTypeProjection(
         Long id,
         Integer totalTaskVolume

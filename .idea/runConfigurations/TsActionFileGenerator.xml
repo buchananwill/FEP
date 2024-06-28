@@ -1,11 +1,14 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="TsActionFileGenerator" type="Application" factoryName="Application" nameIsGenerated="true">
+    <option name="ALTERNATIVE_JRE_PATH" value="17" />
+    <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="true" />
     <envs>
-      <env name="ACTION_DEST_FOLDER" value="D:\Coding\javascript\fep-nextjs-dashboard-0.0.1\app\api\READ-ONLY-generated-actions" />
-      <env name="ENTITY_NAMES_MAP" value="D:\Coding\javascript\fep-nextjs-dashboard-0.0.1\app\api\entity-names-map.ts" />
+      <env name="ACTION_DEST_FOLDER" value="D:\Coding\fep-dashboard-1.0.0\src\api\generated-actions" />
+      <env name="ENTITY_CLASS_MAP" value="D:\Coding\fep-dashboard-1.0.0\src\api\entity-class-map.ts" />
+      <env name="CLIENT_API" value="D:\Coding\fep-dashboard-1.0.0\src\api\clientApi.ts" />
     </envs>
     <option name="MAIN_CLASS_NAME" value="com.futuredyme.ServiceLayers.V2.FrontEndGeneration.TsActionFileGenerator" />
-    <module name="FutureEducationParadigm.main" />
+    <module name="com.futuredyme.FutureEducationParadigm.main" />
     <extension name="coverage">
       <pattern>
         <option name="PATTERN" value="com.futuredyme.ServiceLayers.V2.FrontEndGeneration.*" />
