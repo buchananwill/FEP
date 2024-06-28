@@ -305,6 +305,9 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
                 .withCarouselGroupId(carouselGroupId)
                 .withWorkSchemaNodeAssignmentIds(workSchemaNodeAssignmentIds)
                 .withCarouselOptionId(carouselOptionId)
+                .withAllowBundle(allowBundle)
+                .withDominanceFactor(dominanceFactor)
+                .withPriority(priority)
                 .build();
     }
 }

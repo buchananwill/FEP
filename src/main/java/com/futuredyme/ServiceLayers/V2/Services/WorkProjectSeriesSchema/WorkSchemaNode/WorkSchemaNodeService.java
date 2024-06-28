@@ -89,6 +89,7 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
     @Override
     protected PatchFromDto<WorkSchemaNode, WorkSchemaNodeDto> getPatchingFunction() {
         return ((workSchemaNode, dto) -> {
+            if (dto.getName() != null) workSchemaNode.setName(dto.getName());
             if (dto.getPriority() != null) workSchemaNode.setPriority(dto.getPriority());
             if (dto.getAllowBundle() != null) workSchemaNode.setAllowBundle(dto.getAllowBundle());
             if (dto.getDominanceFactor() != null) workSchemaNode.setDominanceFactor(dto.getDominanceFactor());
