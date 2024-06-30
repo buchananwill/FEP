@@ -24,28 +24,28 @@ public class WorkSchemaNodeResolver implements WorkSchemaNodeTaskSourceResolver{
 
 
     @Override
-    public List<WorkSchemaNodeTaskSource> resolve(BiFunction<WorkProjectSeriesSchema, WorkSchemaNode, WorkSchemaNodeTaskSource> baseResolverFunction, boolean allowBundle) {
-        Carousel carousel = workSchemaNode.getCarousel();
+    public List<WorkSchemaNodeTaskSource> resolve(BiFunction<WorkProjectSeriesSchema, WorkSchemaNode, WorkSchemaNodeTaskSource> baseResolverFunction, boolean allowBundleParent) {
+
+        Boolean allowBundleHereOrChildren = workSchemaNode.getAllowBundle();
+        boolean allowBundleHere = allowBundleParent && allowBundleHereOrChildren;
+
+        boolean preferCarousel = workSchemaNode.isPreferCarousel();
         CarouselGroup carouselGroup = workSchemaNode.getCarouselGroup();
         CarouselOption carouselOption = workSchemaNode.getCarouselOption();
         WorkProjectSeriesSchema workProjectSeriesSchema = workSchemaNode.getWorkProjectSeriesSchema();
         ClosureManager<WorkSchemaNode, WorkSchemaClosure> closureManager = workSchemaNode.getClosureManager();
 
-        // If there are no children
-        if (closureManager.hasNoChildren() && carouselOption == null) {
-            return (workProjectSeriesSchema != null) ?
-                    List.of(baseResolverFunction.apply(workSchemaNode.getWorkProjectSeriesSchema(), workSchemaNode)) :
-                    new ArrayList<>();
+        /*
+            LEAF RETURN PATHS:
+        */
+
+        // If there is a workProjectSeriesSchema, return singleton list.
+        if (workProjectSeriesSchema != null) {
+            return List.of(baseResolverFunction.apply(workSchemaNode.getWorkProjectSeriesSchema(), workSchemaNode));
         }
 
-        // If bundling is allowed and carouselGroup is not null
-        if (allowBundle && (carousel == null && carouselOption == null)) {
-            return resolveChildren(baseResolverFunction, true);
-        }
-
-
-        // If CarouselOption is only a base WorkProjectSeriesSchema
-        if (carouselOption != null && carouselOption.getWorkProjectSeriesSchema() != null) {
+        // If CarouselOption is not null
+        if (carouselOption != null) {
             double repeatedOptions = Math.ceil(carouselOption.getAssignedCarouselOrderItems().size() / carouselOption.getWorkProjectSeriesSchema().getUserToProviderRatio());
             List<WorkSchemaNodeTaskSource> sources = new ArrayList<>();
             for (int i = 0; i < repeatedOptions; i++) {
@@ -54,28 +54,24 @@ public class WorkSchemaNodeResolver implements WorkSchemaNodeTaskSourceResolver{
                 );
             }
             return sources;
-        };
+        }
 
         // Otherwise, resolve children without bundling
-        List<WorkSchemaNodeTaskSource> childTaskSourceList = resolveChildren(baseResolverFunction, false);
+        List<WorkSchemaNodeTaskSource> childTaskSourceList = resolveChildren(baseResolverFunction, allowBundleHereOrChildren);
 
-
-        // Handle various cases of carousel, carouselGroup
-        if (carousel != null) {
+        if (allowBundleHere || childTaskSourceList.size() <= 1) {
+            return childTaskSourceList;
+        } else if (preferCarousel) {
             return List.of(new CarouselSchemaNodeFactory(new HashSet<>(childTaskSourceList), workSchemaNode));
+        } else {
+            return List.of(new SerialSchemaNodeFactory(childTaskSourceList, workSchemaNode));
         }
-        if (carouselOption != null) {
-            return List.of(new CarouselSchemaNodeFactory(new HashSet<>(childTaskSourceList), workSchemaNode)); // TODO this technically works, but do we need a better way to handle returning something more complex from a CarouselOption
-        }
-
-        return List.of(new SerialSchemaNodeFactory(childTaskSourceList, workSchemaNode));
-
 
     }
 
-    private List<WorkSchemaNodeTaskSource> resolveChildren(BiFunction<WorkProjectSeriesSchema, WorkSchemaNode, WorkSchemaNodeTaskSource> resolverFunction, boolean allowBundle) {
+    private List<WorkSchemaNodeTaskSource> resolveChildren(BiFunction<WorkProjectSeriesSchema, WorkSchemaNode, WorkSchemaNodeTaskSource> resolverFunction, boolean allowBundleParent) {
         return workSchemaNode.getClosureManager().getChildren(1).stream()
-                .map(child -> child.resolve(resolverFunction, allowBundle))
+                .map(child -> child.resolve(resolverFunction, allowBundleParent))
                 .flatMap(List::stream)
                 .toList();
     }

@@ -6,6 +6,7 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
@@ -118,6 +119,7 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
         this.carousel = carousel;
     }
 
+    @NotNull
     public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
         return workProjectSeriesSchema;
     }

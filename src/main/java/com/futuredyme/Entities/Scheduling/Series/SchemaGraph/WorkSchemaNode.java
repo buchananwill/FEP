@@ -72,6 +72,9 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     @Column(name = "allow_bundle", nullable = false)
     private Boolean allowBundle = true;
 
+    @Column(name = "prefer_carousel", nullable = false)
+    private Boolean preferCarousel = false;
+
     @Column(name = "priority", nullable = false)
     private Float priority = 1F;
 
@@ -132,6 +135,10 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         this.carousel = carousel;
         if (carousel.getCarouselOrdinal() != null) setPriority((float) carousel.getCarouselOrdinal());
         closureManager.addRecursiveRelationship();
+    }
+
+    public Boolean getPreferCarousel() {
+        return preferCarousel;
     }
 
     public Float getDominanceFactor() {
@@ -209,6 +216,30 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         this.carouselGroup = carouselGroup;
     }
 
+    public void setCarousel(Carousel carousel) {
+        validateProposedResolutionPath(CAROUSEL);
+        this.carousel = carousel;
+    }
+
+    public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
+        validateProposedResolutionPath(WorkSchemaNodeTypes.LEAF);
+        if (getClosuresAsParent().size() > 1)
+            throw new IllegalArgumentException("WorkProjectSeriesSchema must be assigned to an open WorkSchemaNode with no children.");
+        this.workProjectSeriesSchema = workProjectSeriesSchema;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public boolean isPreferCarousel() {
+        return carousel != null || preferCarousel;
+    }
+
+    public void setPreferCarousel(Boolean preferCarousel) {
+        this.preferCarousel = preferCarousel;
+    }
+
     private void validateProposedResolutionPath(WorkSchemaNodeTypes proposedType) {
         WorkSchemaNodeTypes currentResolutionType = getResolutionMode();
         if (currentResolutionType != WorkSchemaNodeTypes.OPEN)
@@ -252,18 +283,6 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
                                         allowBundle ? OPEN : SERIAL;
     }
 
-    public void setCarousel(Carousel carousel) {
-        validateProposedResolutionPath(CAROUSEL);
-        this.carousel = carousel;
-    }
-
-    public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        validateProposedResolutionPath(WorkSchemaNodeTypes.LEAF);
-        if (getClosuresAsParent().size() > 1)
-            throw new IllegalArgumentException("WorkProjectSeriesSchema must be assigned to an open WorkSchemaNode with no children.");
-        this.workProjectSeriesSchema = workProjectSeriesSchema;
-    }
-
     public List<WorkSchemaClosure> getClosuresAsParent() {
         return closuresAsParent;
     }
@@ -275,10 +294,6 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     @Override
     public ClosureManager<WorkSchemaNode, WorkSchemaClosure> getClosureManager() {
         return this.closureManager;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
     }
 
     public String getName() {
@@ -300,11 +315,11 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     @Override
     public List<WorkSchemaNodeTaskSource> resolve(BiFunction<WorkProjectSeriesSchema, WorkSchemaNode, WorkSchemaNodeTaskSource> resolverFunction, boolean allowBundle) {
         WorkSchemaNodeResolver workSchemaNodeResolver = new WorkSchemaNodeResolver(this);
-        return workSchemaNodeResolver.resolve(resolverFunction, allowBundle && getAllowBundle());
+        return workSchemaNodeResolver.resolve(resolverFunction, allowBundle);
     }
 
     public Boolean getAllowBundle() {
-        return allowBundle;
+        return allowBundle && carousel == null;
     }
 
     public void setAllowBundle(Boolean allowBundle) {
