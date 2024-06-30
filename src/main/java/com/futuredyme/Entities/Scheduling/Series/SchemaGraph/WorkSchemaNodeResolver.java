@@ -56,6 +56,10 @@ public class WorkSchemaNodeResolver implements WorkSchemaNodeTaskSourceResolver{
             return sources;
         }
 
+        /*
+             BRANCH RETURN PATHS:
+        */
+
         // Otherwise, resolve children with propagated bundle permission.
         List<WorkSchemaNodeTaskSource> childTaskSourceList = resolveChildren(baseResolverFunction, allowBundleHereOrChildren);
 
