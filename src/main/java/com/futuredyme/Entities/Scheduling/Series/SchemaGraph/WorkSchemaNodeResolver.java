@@ -1,9 +1,6 @@
 package com.futuredyme.Entities.Scheduling.Series.SchemaGraph;
 
-import com.futuredyme.Entities.CarouselScheduling.Carousel;
-import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
-import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Scheduling.TaskSources.Factories.Carousel.CarouselSchemaNodeFactory;
 import com.futuredyme.Scheduling.TaskSources.Factories.Serial.SerialSchemaNodeFactory;
@@ -30,10 +27,8 @@ public class WorkSchemaNodeResolver implements WorkSchemaNodeTaskSourceResolver{
         boolean allowBundleHere = allowBundleParent && allowBundleHereOrChildren;
 
         boolean preferCarousel = workSchemaNode.isPreferCarousel();
-        CarouselGroup carouselGroup = workSchemaNode.getCarouselGroup();
         CarouselOption carouselOption = workSchemaNode.getCarouselOption();
         WorkProjectSeriesSchema workProjectSeriesSchema = workSchemaNode.getWorkProjectSeriesSchema();
-        ClosureManager<WorkSchemaNode, WorkSchemaClosure> closureManager = workSchemaNode.getClosureManager();
 
         /*
             LEAF RETURN PATHS:
