@@ -56,7 +56,7 @@ public class WorkSchemaNodeResolver implements WorkSchemaNodeTaskSourceResolver{
             return sources;
         }
 
-        // Otherwise, resolve children without bundling
+        // Otherwise, resolve children with propagated bundle permission.
         List<WorkSchemaNodeTaskSource> childTaskSourceList = resolveChildren(baseResolverFunction, allowBundleHereOrChildren);
 
         if (allowBundleHere || childTaskSourceList.size() <= 1) {
