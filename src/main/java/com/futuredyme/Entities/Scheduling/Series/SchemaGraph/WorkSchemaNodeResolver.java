@@ -21,11 +21,10 @@ public class WorkSchemaNodeResolver implements WorkSchemaNodeTaskSourceResolver{
 
 
     @Override
-    public List<WorkSchemaNodeTaskSource> resolve(BiFunction<WorkProjectSeriesSchema, WorkSchemaNode, WorkSchemaNodeTaskSource> baseResolverFunction, boolean allowBundleParent) {
+    public List<WorkSchemaNodeTaskSource> resolve(BiFunction<WorkProjectSeriesSchema, WorkSchemaNode, WorkSchemaNodeTaskSource> baseResolverFunction) {
 
-        Boolean allowBundleHere = workSchemaNode.getAllowBundle();
-        boolean useBundle = allowBundleParent && allowBundleHere;
-        boolean allowBundleChildren = workSchemaNode.getResolutionMode() == WorkSchemaNodeTypes.OPEN ? allowBundleParent && allowBundleHere : allowBundleHere; // If this node has an OPEN mode, pass through the parent's restriction.
+        boolean useBundle = workSchemaNode.resolveAllowBundleRollup();
+//        boolean allowBundleChildren = workSchemaNode.getResolutionMode() == WorkSchemaNodeTypes.OPEN ? allowBundleParent && allowBundleHere : allowBundleHere; // If this node has an OPEN mode, pass through the parent's restriction.
 
         boolean preferCarousel = workSchemaNode.isPreferCarousel();
         CarouselOption carouselOption = workSchemaNode.getCarouselOption();
@@ -57,7 +56,7 @@ public class WorkSchemaNodeResolver implements WorkSchemaNodeTaskSourceResolver{
         */
 
         // Otherwise, resolve children with propagated bundle permission.
-        List<WorkSchemaNodeTaskSource> childTaskSourceList = resolveChildren(baseResolverFunction, allowBundleChildren);
+        List<WorkSchemaNodeTaskSource> childTaskSourceList = resolveChildren(baseResolverFunction);
 
         if (useBundle || childTaskSourceList.size() <= 1) {
             return childTaskSourceList;
@@ -69,9 +68,9 @@ public class WorkSchemaNodeResolver implements WorkSchemaNodeTaskSourceResolver{
 
     }
 
-    private List<WorkSchemaNodeTaskSource> resolveChildren(BiFunction<WorkProjectSeriesSchema, WorkSchemaNode, WorkSchemaNodeTaskSource> resolverFunction, boolean allowBundleChildren) {
+    private List<WorkSchemaNodeTaskSource> resolveChildren(BiFunction<WorkProjectSeriesSchema, WorkSchemaNode, WorkSchemaNodeTaskSource> resolverFunction) {
         return workSchemaNode.getClosureManager().getChildren(1).stream()
-                .map(child -> child.resolve(resolverFunction, allowBundleChildren))
+                .map(child -> child.resolve(resolverFunction))
                 .flatMap(List::stream)
                 .toList();
     }

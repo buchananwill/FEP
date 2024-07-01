@@ -36,7 +36,7 @@ public class AssignmentResolverConcrete implements AssignmentResolver {
 
     @Override
     public List<WorkSchemaNodeTaskSource> apply(WorkSchemaNodeAssignment workSchemaNodeAssignment) {
-        return workSchemaNodeAssignment.getWorkSchemaNode().resolve(this::createFactory, true);
+        return workSchemaNodeAssignment.getWorkSchemaNode().resolve(this::createFactory);
     }
 
     private WorkProjectSeriesFactory createFactory(WorkProjectSeriesSchema workProjectSeriesSchema, WorkSchemaNode workSchemaNode) {

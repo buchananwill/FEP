@@ -320,17 +320,29 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     }
 
     @Override
-    public List<WorkSchemaNodeTaskSource> resolve(BiFunction<WorkProjectSeriesSchema, WorkSchemaNode, WorkSchemaNodeTaskSource> resolverFunction, boolean allowBundle) {
+    public List<WorkSchemaNodeTaskSource> resolve(BiFunction<WorkProjectSeriesSchema, WorkSchemaNode, WorkSchemaNodeTaskSource> resolverFunction) {
         WorkSchemaNodeResolver workSchemaNodeResolver = new WorkSchemaNodeResolver(this);
-        return workSchemaNodeResolver.resolve(resolverFunction, allowBundle);
+        return workSchemaNodeResolver.resolve(resolverFunction);
+    }
+
+    private List<Object> getSingletonCoercionReferences() {
+        ArrayList<Object> objects = new ArrayList<>();
+        objects.add(carousel);
+        objects.add(carouselOption);
+        objects.add(workProjectSeriesSchema);
+        return objects;
     }
 
     public Boolean getAllowBundle() {
-        return allowBundle && carousel == null;
+        return allowBundle && getSingletonCoercionReferences().stream().allMatch(Objects::isNull);
     }
 
     public void setAllowBundle(Boolean allowBundle) {
         this.allowBundle = allowBundle;
+    }
+
+    public boolean resolveAllowBundleRollup() {
+        return getAllowBundle() && closureManager.getParents(1).stream().allMatch(WorkSchemaNode::getAllowBundle);
     }
 
     @Override
