@@ -342,7 +342,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     }
 
     public boolean resolveAllowBundleRollup() {
-        return getAllowBundle() && closureManager.getParents(1).stream().allMatch(WorkSchemaNode::getAllowBundle);
+        return getAllowBundle() && closureManager.getParents(1).stream().allMatch(WorkSchemaNode::resolveAllowBundleRollup);
     }
 
     @Override
