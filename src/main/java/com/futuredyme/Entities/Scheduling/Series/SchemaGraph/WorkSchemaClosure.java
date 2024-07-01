@@ -1,5 +1,8 @@
 package com.futuredyme.Entities.Scheduling.Series.SchemaGraph;
 
+import com.futuredyme.Entities.CarouselScheduling.Carousel;
+import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
+import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
 import com.futuredyme.Entities.Closures.Closure;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import jakarta.persistence.*;
@@ -46,7 +49,21 @@ public class WorkSchemaClosure implements Closure<WorkSchemaNode, WorkSchemaClos
 
     public static boolean validateHierarchy(WorkSchemaNode parent, WorkSchemaNode child) {
         WorkSchemaNodeTypes childResolutionMode = child.getResolutionMode();
-        return parent.getPermittedChildTypes().contains(childResolutionMode);
+        boolean typeValidation = parent.getPermittedChildTypes().contains(childResolutionMode);
+        if (!typeValidation) return false;
+
+        // Explicit CarouselGroup and Carousel entities are only allowed to attach to their own explicit children.
+        CarouselGroup carouselGroup = parent.getCarouselGroup();
+        if (carouselGroup != null) {
+            Carousel carousel = child.getCarousel();
+            return carousel != null && carousel.getCarouselGroup().equals(carouselGroup);
+        }
+        Carousel carousel = parent.getCarousel();
+        if (carousel != null) {
+            CarouselOption carouselOption = child.getCarouselOption();
+            return carouselOption != null && carouselOption.getCarousel().equals(carousel);
+        }
+        return true;
     }
 
     @Override
