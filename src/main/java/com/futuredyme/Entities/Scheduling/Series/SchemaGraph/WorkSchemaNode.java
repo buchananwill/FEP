@@ -278,16 +278,16 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
                     .orElse(Set.of(OPEN, CAROUSEL_GROUP, CAROUSEL, CAROUSEL_OPTION, LEAF)); // In theory, OPEN should permit the types of its next highest parent, since it doesn't directly change the resolution behaviour.
             case CAROUSEL_GROUP -> Set.of(CAROUSEL); // Must have Carousel children because really CarouselGroup is convenience placement for assigning an entire set of auto-Carousels.
             case CAROUSEL -> Set.of(OPEN, CAROUSEL_GROUP, SERIAL, LEAF, CAROUSEL_OPTION); // Can have anything except another Carousel, but CarouselGroup will be forced into serial mode.
-            case SERIAL -> Set.of(OPEN, CAROUSEL, LEAF); // Can have any general types except another Serial (or CarouselGroup which uses Serial when Bundle is not allowed).
+            case SERIAL -> Set.of(OPEN, CAROUSEL, LEAF, SERIAL); // Can have any general, including another Serial (which is how CarouselGroup resolves when Bundle is not allowed).
         };
     }
 
     public WorkSchemaNodeTypes getResolutionMode() {
         return workProjectSeriesSchema != null ? LEAF :
-                carousel != null || (!allowBundle && isPreferCarousel()) ? CAROUSEL :
+                carousel != null || (!resolveAllowBundleRollup() && isPreferCarousel()) ? CAROUSEL :
                         carouselOption != null ? CAROUSEL_OPTION :
-                                carouselGroup != null ? (allowBundle ? CAROUSEL_GROUP : SERIAL) :
-                                        allowBundle ? OPEN : SERIAL;
+                                carouselGroup != null ? (resolveAllowBundleRollup() ? CAROUSEL_GROUP : SERIAL) :
+                                        resolveAllowBundleRollup() ? OPEN : SERIAL;
     }
 
     public List<WorkSchemaClosure> getClosuresAsParent() {
