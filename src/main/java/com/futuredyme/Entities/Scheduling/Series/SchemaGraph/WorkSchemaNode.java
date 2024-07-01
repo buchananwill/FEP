@@ -102,6 +102,11 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         closureManager.addRecursiveRelationship();
     }
 
+    public WorkSchemaNode(Boolean allowBundle) {
+        this.allowBundle = allowBundle;
+        closureManager.addRecursiveRelationship();
+    }
+
     /**
      * CarouselOption node
      */
@@ -266,7 +271,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         WorkSchemaNodeTypes resolutionMode = getResolutionMode();
         return switch (resolutionMode) {
             case CAROUSEL_OPTION ->
-                    Set.of(); // CarouselOption is strictly used in the context of an auto-Carousel.
+                    Set.of(); // CarouselOption cannot have additional children.
             case LEAF -> Set.of();
             case OPEN -> getClosuresAsChild()
                     .stream()
@@ -278,7 +283,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
                     .orElse(Set.of(OPEN, CAROUSEL_GROUP, CAROUSEL, CAROUSEL_OPTION, LEAF)); // In theory, OPEN should permit the types of its next highest parent, since it doesn't directly change the resolution behaviour.
             case CAROUSEL_GROUP -> Set.of(CAROUSEL); // Must have Carousel children because really CarouselGroup is convenience placement for assigning an entire set of auto-Carousels.
             case CAROUSEL -> Set.of(OPEN, CAROUSEL_GROUP, SERIAL, LEAF, CAROUSEL_OPTION); // Can have anything except another Carousel, but CarouselGroup will be forced into serial mode.
-            case SERIAL -> Set.of(OPEN, CAROUSEL, LEAF, SERIAL); // Can have any general, including another Serial (which is how CarouselGroup resolves when Bundle is not allowed).
+            case SERIAL -> Set.of(OPEN, CAROUSEL, LEAF, SERIAL, CAROUSEL_GROUP); // Can have any general, including another Serial (which is how CarouselGroup resolves when Bundle is not allowed, BUT CarouselGroup will resolve as CarouselGroup until actually attached.).
         };
     }
 

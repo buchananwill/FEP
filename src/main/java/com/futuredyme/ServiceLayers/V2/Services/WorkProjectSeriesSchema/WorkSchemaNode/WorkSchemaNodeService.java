@@ -85,9 +85,9 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
                         : dto.getCarouselId() != null ? new WorkSchemaNodeFactory<>(WorkSchemaNodeDto::getCarouselId, carouselService::getEntityById, WorkSchemaNode::new)
                         : dto.getCarouselOptionId() != null ? new WorkSchemaNodeFactory<>(WorkSchemaNodeDto::getCarouselOptionId, carouselOptionService::getEntityById, WorkSchemaNode::new)
                         : dto.getName() != null ? new WorkSchemaNodeFactory<>(WorkSchemaNodeDto::getName, Function.identity(), WorkSchemaNode::new)
-                        : null;
-        if (factory == null)
-            throw new IllegalArgumentException("Dto did not supply a suitable constructor argument for a WorkSchemaNode");
+                        : new WorkSchemaNodeFactory<>(lambdaDto -> true, Function.identity(), WorkSchemaNode::new); // Fallback using the default of allowBundle = true
+//        if (factory == null)
+//            throw new IllegalArgumentException("Dto did not supply a suitable constructor argument for a WorkSchemaNode");
         return factory;
     }
 

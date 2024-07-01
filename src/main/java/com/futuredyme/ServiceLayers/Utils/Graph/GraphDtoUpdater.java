@@ -86,6 +86,8 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W,
         // Carry out the node and link deletions.
         closureRepository.deleteAll(setOfClosuresForDeletion);
         nodeRepository.deleteAll(nodesForDeletion);
+        closureRepository.flush();
+        nodeRepository.flush();
 
         // Re-attach the surviving child nodes according to the DTO copies
         Set<Long> parentIdsToReattachTo = survivingClosuresForReattachment.stream().map(ClosureDto::getSource).collect(Collectors.toSet());
