@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSch
 
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
@@ -16,6 +17,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
 import java.util.function.Function;
 
 @Service
@@ -92,9 +94,16 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
             if (dto.getName() != null) workSchemaNode.setName(dto.getName());
             if (dto.getPriority() != null) workSchemaNode.setPriority(dto.getPriority());
             if (dto.getAllowBundle() != null) workSchemaNode.setAllowBundle(dto.getAllowBundle());
+            if (dto.getPreferCarousel() != null) workSchemaNode.setPreferCarousel(dto.getPreferCarousel());
             if (dto.getDominanceFactor() != null) workSchemaNode.setDominanceFactor(dto.getDominanceFactor());
             if (dto.getKnowledgeDomainId() != null) workSchemaNode.setKnowledgeDomain(knowledgeDomainService.getEntityById(dto.getKnowledgeDomainId()));
             if (dto.getKnowledgeLevelId() != null) workSchemaNode.setKnowledgeLevel(knowledgeLevelService.getEntityById(dto.getKnowledgeLevelId()));
+            if (dto.getWorkProjectSeriesSchemaId() == null) {
+                workSchemaNode.setWorkProjectSeriesSchema(null);
+            } else if (Optional.ofNullable(workSchemaNode.getWorkProjectSeriesSchema()).map(WorkProjectSeriesSchema::getId).map(entityId -> !entityId.equals(dto.getWorkProjectSeriesSchemaId())).orElse(false)) {
+                WorkProjectSeriesSchema entityById = workProjectSeriesSchemaService.getEntityById(dto.getWorkProjectSeriesSchemaId());
+                workSchemaNode.setWorkProjectSeriesSchema(entityById);
+            }
             return workSchemaNode;
         });
     }

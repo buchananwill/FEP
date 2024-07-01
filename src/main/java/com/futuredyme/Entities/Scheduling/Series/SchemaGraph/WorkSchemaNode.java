@@ -222,10 +222,17 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     }
 
     public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
+        if (workProjectSeriesSchema != null) {
         validateProposedResolutionPath(WorkSchemaNodeTypes.LEAF);
         if (getClosuresAsParent().size() > 1)
             throw new IllegalArgumentException("WorkProjectSeriesSchema must be assigned to an open WorkSchemaNode with no children.");
+        } else if (this.getWorkProjectSeriesSchema() != null) {
+            getWorkProjectSeriesSchema().getWorkSchemaNodes().remove(this);
+        }
         this.workProjectSeriesSchema = workProjectSeriesSchema;
+        if (this.workProjectSeriesSchema != null) {
+            this.workProjectSeriesSchema.getWorkSchemaNodes().add(this);
+        }
     }
 
     public void setId(Long id) {
@@ -233,7 +240,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     }
 
     public boolean isPreferCarousel() {
-        return carousel != null || preferCarousel;
+        return carousel != null || preferCarousel || getClosureManager().getParents(1).stream().anyMatch(workSchemaNode -> workSchemaNode.getResolutionMode().equals(CAROUSEL_GROUP));
     }
 
     public void setPreferCarousel(Boolean preferCarousel) {
@@ -242,7 +249,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
 
     private void validateProposedResolutionPath(WorkSchemaNodeTypes proposedType) {
         WorkSchemaNodeTypes currentResolutionType = getResolutionMode();
-        if (currentResolutionType != WorkSchemaNodeTypes.OPEN)
+        if (currentResolutionType != WorkSchemaNodeTypes.OPEN && currentResolutionType != proposedType)
             throw new IllegalArgumentException(String.format("WorkSchemaNode is already connected to a resolution path: %s. Cannot accept %s", currentResolutionType.name(), proposedType.name()));
         boolean canAcceptChild = canBecomeChildAs(proposedType);
         if (!canAcceptChild)
@@ -252,12 +259,15 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     public boolean canBecomeChildAs(WorkSchemaNodeTypes proposedType) {
         Set<WorkSchemaNode> parents = getClosureManager().getParents(1);
         if (parents.isEmpty()) return true;
-        return parents.stream().allMatch(parent -> getPermittedChildTypes().contains(proposedType));
+        return parents.stream().allMatch(parent -> parent.getPermittedChildTypes().contains(proposedType));
     }
 
     public Set<WorkSchemaNodeTypes> getPermittedChildTypes() {
         WorkSchemaNodeTypes resolutionMode = getResolutionMode();
         return switch (resolutionMode) {
+            case CAROUSEL_OPTION ->
+                    Set.of(); // CarouselOption is strictly used in the context of an auto-Carousel.
+            case LEAF -> Set.of();
             case OPEN -> getClosuresAsChild()
                     .stream()
                     .sorted(Comparator.comparing(WorkSchemaClosure::getDepth))
@@ -265,19 +275,16 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
                     .filter(n -> !n.getResolutionMode().equals(OPEN))
                     .findFirst()
                     .map(WorkSchemaNode::getPermittedChildTypes)
-                    .orElse(Set.of(OPEN, CAROUSEL_GROUP, CAROUSEL, CAROUSEL_OPTION, LEAF)); // In theory, OPEN should permitted the types of its next highest parent, since it doesn't directly change the resolution behaviour.
-            case CAROUSEL_GROUP -> Set.of(CAROUSEL); // Must have Carousel children
-            case CAROUSEL -> Set.of(CAROUSEL_OPTION); // Must have CarouselOption children
-            case CAROUSEL_OPTION ->
-                    Set.of(CAROUSEL_GROUP, LEAF, OPEN, SERIAL); // The requirement of CarouselOption is that its children can operate in Serial Mode. This allows the possibility of placing a Serial mode CarouselGroup into a CarouselOption
-            case SERIAL -> Set.of(LEAF, CAROUSEL, OPEN);
-            case LEAF -> Set.of();
+                    .orElse(Set.of(OPEN, CAROUSEL_GROUP, CAROUSEL, CAROUSEL_OPTION, LEAF)); // In theory, OPEN should permit the types of its next highest parent, since it doesn't directly change the resolution behaviour.
+            case CAROUSEL_GROUP -> Set.of(CAROUSEL); // Must have Carousel children because really CarouselGroup is convenience placement for assigning an entire set of auto-Carousels.
+            case CAROUSEL -> Set.of(OPEN, CAROUSEL_GROUP, SERIAL, LEAF, CAROUSEL_OPTION); // Can have anything except another Carousel, but CarouselGroup will be forced into serial mode.
+            case SERIAL -> Set.of(OPEN, CAROUSEL, LEAF); // Can have any general types except another Serial (or CarouselGroup which uses Serial when Bundle is not allowed).
         };
     }
 
     public WorkSchemaNodeTypes getResolutionMode() {
         return workProjectSeriesSchema != null ? LEAF :
-                carousel != null ? CAROUSEL :
+                carousel != null || (!allowBundle && isPreferCarousel()) ? CAROUSEL :
                         carouselOption != null ? CAROUSEL_OPTION :
                                 carouselGroup != null ? (allowBundle ? CAROUSEL_GROUP : SERIAL) :
                                         allowBundle ? OPEN : SERIAL;
@@ -331,8 +338,8 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         UUID workProjectSeriesSchemaId = workProjectSeriesSchema != null ? workProjectSeriesSchema.getId() : null;
         Long knowledgeLevelId = knowledgeLevel != null ? knowledgeLevel.getId() : null;
         Long knowledgeDomainId = knowledgeDomain != null ? knowledgeDomain.getId() : null;
-        UUID carouselId = carousel != null ? carousel.getId() : null;
         UUID carouselGroupId = carouselGroup != null ? carouselGroup.getId() : null;
+        UUID carouselId = carousel != null ? carousel.getId() : null;
         Long carouselOptionId = carouselOption != null ? carouselOption.getId() : null;
         List<Long> workSchemaNodeAssignmentIds = workSchemaNodeAssignment.stream()
                 .map(WorkSchemaNodeAssignment::getId)
@@ -342,15 +349,17 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
                 .withWorkProjectSeriesSchemaId(workProjectSeriesSchemaId)
                 .withId(id)
                 .withName(name)
+                .withAllowBundle(allowBundle)
+                .withDominanceFactor(dominanceFactor)
+                .withPriority(priority)
+                .withPreferCarousel(preferCarousel)
+                .withResolutionMode(getResolutionMode().name())
                 .withKnowledgeLevelId(knowledgeLevelId)
                 .withKnowledgeDomainId(knowledgeDomainId)
                 .withCarouselId(carouselId)
                 .withCarouselGroupId(carouselGroupId)
                 .withWorkSchemaNodeAssignmentIds(workSchemaNodeAssignmentIds)
                 .withCarouselOptionId(carouselOptionId)
-                .withAllowBundle(allowBundle)
-                .withDominanceFactor(dominanceFactor)
-                .withPriority(priority)
                 .build();
     }
 }

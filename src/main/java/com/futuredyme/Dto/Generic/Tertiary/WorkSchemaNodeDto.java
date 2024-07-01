@@ -14,24 +14,27 @@ import java.util.UUID;
  */
 @GenerateZodSchema
 public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNode, WorkSchemaNodeDto, Long> {
-    private final UUID workProjectSeriesSchemaId;
-    private final Long id;
-    private final String name;
-    private final Long knowledgeLevelId;
-    private final Long knowledgeDomainId;
-    private final UUID carouselId;
-    private final UUID carouselGroupId;
+    private final Boolean allowBundle;
+    private final Boolean preferCarousel;
+    private final Float dominanceFactor;
+    private final Float priority;
     private final List<Long> workSchemaNodeAssignmentIds;
     private final Long carouselOptionId;
-    private final Boolean allowBundle;
-    private final Float priority;
-    private final Float dominanceFactor;
+    private final Long id;
+    private final Long knowledgeDomainId;
+    private final Long knowledgeLevelId;
+    private final String name;
+    private final UUID carouselGroupId;
+    private final UUID carouselId;
+    private final UUID workProjectSeriesSchemaId;
+    private final String resolutionMode;
 
     public WorkSchemaNodeDto(UUID workProjectSeriesSchemaId, Long id, String name, Long knowledgeLevelId, Long knowledgeDomainId, UUID carouselId, UUID carouselGroupId, List<Long> workSchemaNodeAssignmentIds,
                              Long carouselOptionId,
                              Boolean allowBundle,
                              Float priority,
-                             Float dominanceFactor) {
+                             Float dominanceFactor,
+                             Boolean preferCarousel, String resolutionMode) {
         this.workProjectSeriesSchemaId = workProjectSeriesSchemaId;
         this.id = id;
         this.name = name;
@@ -44,6 +47,8 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
         this.allowBundle = allowBundle;
         this.priority = priority;
         this.dominanceFactor = dominanceFactor;
+        this.preferCarousel = preferCarousel;
+        this.resolutionMode = resolutionMode;
     }
 
     private WorkSchemaNodeDto(Builder builder) {
@@ -59,10 +64,107 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
         this.allowBundle = builder.allowBundle;
         this.priority = builder.priority;
         this.dominanceFactor = builder.dominanceFactor;
+        this.preferCarousel = builder.preferCarousel;
+        this.resolutionMode = builder.resolutionMode;
+    }
+
+    public String getResolutionMode() {
+        return resolutionMode;
+    }
+
+    public UUID getWorkProjectSeriesSchemaId() {
+        return workProjectSeriesSchemaId;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public Long getKnowledgeLevelId() {
+        return knowledgeLevelId;
+    }
+
+    public Long getKnowledgeDomainId() {
+        return knowledgeDomainId;
+    }
+
+    public UUID getCarouselId() {
+        return carouselId;
+    }
+
+    public UUID getCarouselGroupId() {
+        return carouselGroupId;
+    }
+
+    public List<Long> getWorkSchemaNodeAssignmentIds() {
+        return workSchemaNodeAssignmentIds;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(workProjectSeriesSchemaId, id, name, knowledgeLevelId, knowledgeDomainId, carouselId, carouselGroupId, workSchemaNodeAssignmentIds);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        WorkSchemaNodeDto entity = (WorkSchemaNodeDto) o;
+        return Objects.equals(this.workProjectSeriesSchemaId, entity.workProjectSeriesSchemaId) &&
+                Objects.equals(this.id, entity.id) &&
+                Objects.equals(this.name, entity.name) &&
+                Objects.equals(this.knowledgeLevelId, entity.knowledgeLevelId) &&
+                Objects.equals(this.knowledgeDomainId, entity.knowledgeDomainId) &&
+                Objects.equals(this.carouselId, entity.carouselId) &&
+                Objects.equals(this.carouselGroupId, entity.carouselGroupId) &&
+                Objects.equals(this.workSchemaNodeAssignmentIds, entity.workSchemaNodeAssignmentIds);
+    }
+
+    @Override
+    public String toString() {
+        return getClass().getSimpleName() + "(" +
+                "workProjectSeriesSchemaId = " + workProjectSeriesSchemaId + ", " +
+                "id = " + id + ", " +
+                "name = " + name + ", " +
+                "knowledgeLevelId = " + knowledgeLevelId + ", " +
+                "knowledgeDomainId = " + knowledgeDomainId + ", " +
+                "carouselId = " + carouselId + ", " +
+                "carouselGroupId = " + carouselGroupId + ", " +
+                "workSchemaNodeAssignmentIds = " + workSchemaNodeAssignmentIds + ")";
+    }
+
+    @Override
+    public WorkSchemaNodeDto unWrapDto() {
+        return this;
+    }
+
+    public Long getCarouselOptionId() {
+        return carouselOptionId;
+    }
+
+    public Boolean getAllowBundle() {
+        return allowBundle;
+    }
+
+    public Float getPriority() {
+        return priority;
+    }
+
+    public Float getDominanceFactor() {
+        return dominanceFactor;
+    }
+
+    public Boolean getPreferCarousel() {
+        return preferCarousel;
     }
 
     public static class Builder {
-        public Long carouselOptionId;
+        public String resolutionMode;
+        private Long carouselOptionId;
         private UUID workProjectSeriesSchemaId;
         private Long id;
         private String name;
@@ -74,6 +176,7 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
         private Boolean allowBundle;
         private Float priority;
         private Float dominanceFactor;
+        private Boolean preferCarousel;
 
         public Builder withWorkProjectSeriesSchemaId(UUID workProjectSeriesSchemaId) {
             this.workProjectSeriesSchemaId = workProjectSeriesSchemaId;
@@ -134,95 +237,18 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
             return this;
         }
 
+        public Builder withPreferCarousel(Boolean preferCarousel) {
+            this.preferCarousel = preferCarousel;
+            return this;
+        }
+        public Builder withResolutionMode(String resolutionMode) {
+            this.resolutionMode = resolutionMode;
+            return this;
+        }
+
+
         public WorkSchemaNodeDto build() {
             return new WorkSchemaNodeDto(this);
         }
-    }
-
-
-    public UUID getWorkProjectSeriesSchemaId() {
-        return workProjectSeriesSchemaId;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public Long getKnowledgeLevelId() {
-        return knowledgeLevelId;
-    }
-
-    public Long getKnowledgeDomainId() {
-        return knowledgeDomainId;
-    }
-
-    public UUID getCarouselId() {
-        return carouselId;
-    }
-
-    public UUID getCarouselGroupId() {
-        return carouselGroupId;
-    }
-
-    public List<Long> getWorkSchemaNodeAssignmentIds() {
-        return workSchemaNodeAssignmentIds;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        WorkSchemaNodeDto entity = (WorkSchemaNodeDto) o;
-        return Objects.equals(this.workProjectSeriesSchemaId, entity.workProjectSeriesSchemaId) &&
-                Objects.equals(this.id, entity.id) &&
-                Objects.equals(this.name, entity.name) &&
-                Objects.equals(this.knowledgeLevelId, entity.knowledgeLevelId) &&
-                Objects.equals(this.knowledgeDomainId, entity.knowledgeDomainId) &&
-                Objects.equals(this.carouselId, entity.carouselId) &&
-                Objects.equals(this.carouselGroupId, entity.carouselGroupId) &&
-                Objects.equals(this.workSchemaNodeAssignmentIds, entity.workSchemaNodeAssignmentIds);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(workProjectSeriesSchemaId, id, name, knowledgeLevelId, knowledgeDomainId, carouselId, carouselGroupId, workSchemaNodeAssignmentIds);
-    }
-
-    @Override
-    public String toString() {
-        return getClass().getSimpleName() + "(" +
-                "workProjectSeriesSchemaId = " + workProjectSeriesSchemaId + ", " +
-                "id = " + id + ", " +
-                "name = " + name + ", " +
-                "knowledgeLevelId = " + knowledgeLevelId + ", " +
-                "knowledgeDomainId = " + knowledgeDomainId + ", " +
-                "carouselId = " + carouselId + ", " +
-                "carouselGroupId = " + carouselGroupId + ", " +
-                "workSchemaNodeAssignmentIds = " + workSchemaNodeAssignmentIds + ")";
-    }
-
-    @Override
-    public WorkSchemaNodeDto unWrapDto() {
-        return this;
-    }
-
-    public Long getCarouselOptionId() {
-        return carouselOptionId;
-    }
-
-    public Boolean getAllowBundle() {
-        return allowBundle;
-    }
-
-    public Float getPriority() {
-        return priority;
-    }
-
-    public Float getDominanceFactor() {
-        return dominanceFactor;
     }
 }

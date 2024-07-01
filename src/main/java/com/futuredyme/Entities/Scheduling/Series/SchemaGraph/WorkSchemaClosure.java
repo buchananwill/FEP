@@ -6,6 +6,9 @@ import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
 import java.util.List;
+import java.util.Set;
+
+import static com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeTypes.*;
 
 @Entity
 @Table(name = "work_schema_closure", uniqueConstraints = {
@@ -36,8 +39,14 @@ public class WorkSchemaClosure implements Closure<WorkSchemaNode, WorkSchemaClos
     }
 
     public WorkSchemaClosure(WorkSchemaNode parent, WorkSchemaNode child) {
+        if (!validateHierarchy(parent, child)) throw new IllegalArgumentException(String.format("Hierarchy of %s above %s not permitted.", parent.getResolutionMode(), child.getResolutionMode()));
         this.parent = parent;
         this.child = child;
+    }
+
+    public static boolean validateHierarchy(WorkSchemaNode parent, WorkSchemaNode child) {
+        WorkSchemaNodeTypes childResolutionMode = child.getResolutionMode();
+        return parent.getPermittedChildTypes().contains(childResolutionMode);
     }
 
     @Override
