@@ -89,6 +89,13 @@ public abstract class AbstractCrudControllerForGraphs<
         }
     }
 
+    @GetMapping("/graphs/rootNodeList")
+    public ResponseEntity<List<Dto>> getRootNodeList() {
+        return processWithDefaultExceptionHandling(
+                () -> ResponseEntity.ok(getGraphService().getDtoListOfRootNodes()),
+                getLogger()
+        );
+    }
 
 
 }

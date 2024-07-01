@@ -4,6 +4,7 @@ import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeClosure;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleTypeClosureRepository;
+import com.futuredyme.ServiceLayers.Utils.Graph.GenericClosureService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractGraphService;
@@ -24,6 +25,21 @@ public class ProviderRoleTypeGraphService extends AbstractGraphService<
         this.providerRoleTypeService = providerRoleTypeService;
         this.providerRoleTypeBatchService = providerRoleTypeBatchService;
         this.providerRoleTypeClosureRepository = providerRoleTypeClosureRepository;
+    }
+
+    @Override
+    protected GenericClosureService<ProviderRoleType> getGenericClosureService() {
+        return null;
+    }
+
+    @Override
+    protected Class<ProviderRoleType> getEntityClass() {
+        return null;
+    }
+
+    @Override
+    protected Class<ProviderRoleTypeClosure> getEntityClosureClass() {
+        return null;
     }
 
     @Override

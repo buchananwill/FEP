@@ -8,10 +8,15 @@ import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeService;
+import org.apache.coyote.Response;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @RequestMapping(ApiV2.API_V_2 + "/workSchemaNode")
@@ -41,5 +46,13 @@ public class WorkSchemaNodeController extends AbstractCrudBatchController<WorkSc
     @Override
     protected BaseService<WorkSchemaNode, WorkSchemaNodeDto, Long> getBaseService() {
         return workSchemaNodeService;
+    }
+
+    @GetMapping("/rootNodesWithNoAssignments")
+    public ResponseEntity<List<WorkSchemaNodeDto>> getRootNodesWithNoAssignments() {
+        return processResponseWithDefaultErrorHandling(
+                () -> ResponseEntity.ok(workSchemaNodeService.getDtoListWithSelfParentAndNoAssignment()),
+                getLogger()
+        );
     }
 }

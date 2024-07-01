@@ -20,6 +20,8 @@ public interface GraphService<Entity extends SelfSerializing<Entity, Dto, Long> 
     @Transactional
     GraphDto<Dto> putGraphDto(GraphDtoPutRequestBody<Dto> graphDtoPutRequestBody);
 
+    List<Dto> getDtoListOfRootNodes();
+
     @Transactional(readOnly = true)
     GraphDto<Dto> getGraphByRootId(Long id);
 

@@ -7,6 +7,7 @@ import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Dto.Generic.Graph.GraphDto;
 import com.futuredyme.Dto.Generic.Secondary.OrganizationDto;
+import com.futuredyme.ServiceLayers.Utils.Graph.GraphDtoBuilder;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;

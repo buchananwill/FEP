@@ -4,6 +4,7 @@ import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.ServiceLayers.Repositories.WorkSchemaClosureRepository;
+import com.futuredyme.ServiceLayers.Utils.Graph.GenericClosureService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractGraphService;
@@ -24,6 +25,21 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
         this.workSchemaClosureRepository = workSchemaClosureRepository;
         this.workSchemaNodeService = workSchemaNodeService;
         this.workSchemaNodeBatchService = workSchemaNodeBatchService;
+    }
+
+    @Override
+    protected GenericClosureService<WorkSchemaNode> getGenericClosureService() {
+        return null;
+    }
+
+    @Override
+    protected Class<WorkSchemaNode> getEntityClass() {
+        return null;
+    }
+
+    @Override
+    protected Class<WorkSchemaClosure> getEntityClosureClass() {
+        return null;
     }
 
     @Override

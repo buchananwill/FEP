@@ -12,11 +12,14 @@ import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselService;
 import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.KnowledgeDomainService;
 import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.KnowledgeLevelService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
+
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
@@ -45,6 +48,19 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
         this.knowledgeLevelService = knowledgeLevelService;
         this.carouselService = carouselService;
         this.workSchemaNodeRepository = workSchemaNodeRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public List<WorkSchemaNode> getEntitiesWithSelfParentAndNoAssignment() {
+        return workSchemaNodeRepository.findNodesWithOneParentAndExactAssignmentCount(0);
+    }
+
+    @Transactional(readOnly = true)
+    public List<WorkSchemaNodeDto> getDtoListWithSelfParentAndNoAssignment() {
+        return getEntitiesWithSelfParentAndNoAssignment()
+                .stream()
+                .map(WorkSchemaNode::convertToDto)
+                .toList();
     }
 
 

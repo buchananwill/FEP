@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.Utils;
+package com.futuredyme.ServiceLayers.Utils.Graph;
 
 import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
@@ -10,6 +10,7 @@ import com.futuredyme.Dto.Generic.Graph.DataNodeDto;
 import com.futuredyme.Dto.Generic.Graph.GraphDto;
 import com.futuredyme.Dto.Generic.Graph.GraphDtoPutRequestBody;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;

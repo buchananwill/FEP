@@ -6,6 +6,7 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeClosure;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeClosureRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
+import com.futuredyme.ServiceLayers.Utils.Graph.GenericClosureService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractGraphService;
@@ -29,6 +30,21 @@ public class WorkTaskTypeGraphService extends AbstractGraphService<WorkTaskType,
         this.workTaskTypeService = workTaskTypeService;
         this.workTaskTypeBatchService = workTaskTypeBatchService;
         this.workTaskTypeClosureRepository = workTaskTypeClosureRepository;
+    }
+
+    @Override
+    protected GenericClosureService<WorkTaskType> getGenericClosureService() {
+        return null;
+    }
+
+    @Override
+    protected Class<WorkTaskType> getEntityClass() {
+        return null;
+    }
+
+    @Override
+    protected Class<WorkTaskTypeClosure> getEntityClosureClass() {
+        return null;
     }
 
     @Override

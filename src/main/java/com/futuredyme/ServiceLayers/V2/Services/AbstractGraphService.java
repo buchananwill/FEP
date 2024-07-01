@@ -6,9 +6,10 @@ import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Closures.Closure;
 import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.ServiceLayers.Utils.Graph.GenericClosureService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.GraphService;
-import com.futuredyme.ServiceLayers.Utils.GraphDtoBuilder;
-import com.futuredyme.ServiceLayers.Utils.GraphDtoUpdater;
+import com.futuredyme.ServiceLayers.Utils.Graph.GraphDtoBuilder;
+import com.futuredyme.ServiceLayers.Utils.Graph.GraphDtoUpdater;
 import jakarta.persistence.EntityNotFoundException;
 import org.jetbrains.annotations.Nullable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -24,6 +25,19 @@ public abstract class AbstractGraphService<
         Entity extends SelfSerializing<Entity, Dto, Long> & ClosureNode<Entity, EntityClosure>,
         Dto extends DtoWrapper<Entity, Dto, Long>,
         EntityClosure extends Closure<Entity, EntityClosure>> implements GraphService<Entity, Dto, EntityClosure> {
+
+    protected abstract GenericClosureService<Entity> getGenericClosureService();
+
+    protected abstract Class<Entity> getEntityClass();
+    protected abstract Class<EntityClosure> getEntityClosureClass();
+
+    @Override
+    public List<Dto> getDtoListOfRootNodes() {
+        return getGenericClosureService().findNodesWithOneParent(getEntityClass(), getEntityClosureClass())
+                .stream()
+                .map(Entity::convertToDto)
+                .toList();
+    }
 
     @Override
     public GraphDto<Dto> getGraphByRootId(Long id) {

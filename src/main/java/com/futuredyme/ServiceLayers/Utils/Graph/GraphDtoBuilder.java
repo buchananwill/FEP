@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.Utils;
+package com.futuredyme.ServiceLayers.Utils.Graph;
 
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Closures.Closure;

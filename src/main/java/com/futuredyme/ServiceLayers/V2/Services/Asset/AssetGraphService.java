@@ -4,6 +4,7 @@ import com.futuredyme.Dto.Generic.Secondary.AssetDto;
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Asset.AssetClosure;
 import com.futuredyme.ServiceLayers.Repositories.AssetClosureRepository;
+import com.futuredyme.ServiceLayers.Utils.Graph.GenericClosureService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractGraphService;
@@ -23,6 +24,21 @@ public class AssetGraphService extends AbstractGraphService<Asset, AssetDto, Ass
         this.assetService = assetService;
         this.assetBatchService = assetBatchService;
         this.assetClosureRepository = assetClosureRepository;
+    }
+
+    @Override
+    protected GenericClosureService<Asset> getGenericClosureService() {
+        return null;
+    }
+
+    @Override
+    protected Class<Asset> getEntityClass() {
+        return null;
+    }
+
+    @Override
+    protected Class<AssetClosure> getEntityClosureClass() {
+        return null;
     }
 
     @Override

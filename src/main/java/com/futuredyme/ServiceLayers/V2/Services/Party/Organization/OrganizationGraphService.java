@@ -6,6 +6,7 @@ import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationRelationshipRepository;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationTypeRepository;
+import com.futuredyme.ServiceLayers.Utils.Graph.GenericClosureService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractGraphService;
@@ -20,13 +21,31 @@ public class OrganizationGraphService extends AbstractGraphService<Organization,
 
     private final OrganizationService organizationService;
 
+    private final GenericClosureService<Organization> genericClosureService;
+
     private final OrganizationBatchService organizationBatchService;
 
     private final OrganizationRelationshipRepository organizationRelationshipRepository;
 
-    public OrganizationGraphService(OrganizationService organizationService, OrganizationBatchService organizationBatchService, OrganizationTypeRepository organizationTypeRepository, OrganizationRelationshipRepository organizationRelationshipRepository) {
+    @Override
+    protected Class<Organization> getEntityClass() {
+        return Organization.class;
+    }
+
+    @Override
+    protected Class<OrganizationRelationship> getEntityClosureClass() {
+        return OrganizationRelationship.class;
+    }
+
+    @Override
+    protected GenericClosureService<Organization> getGenericClosureService() {
+        return genericClosureService;
+    }
+
+    public OrganizationGraphService(OrganizationService organizationService, OrganizationBatchService organizationBatchService, OrganizationTypeRepository organizationTypeRepository, GenericClosureService<Organization> genericClosureService, OrganizationRelationshipRepository organizationRelationshipRepository) {
         this.organizationService = organizationService;
         this.organizationBatchService = organizationBatchService;
+        this.genericClosureService = genericClosureService;
         this.organizationRelationshipRepository = organizationRelationshipRepository;
     }
 
