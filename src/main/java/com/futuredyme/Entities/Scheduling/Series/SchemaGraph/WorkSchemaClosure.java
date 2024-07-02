@@ -48,6 +48,7 @@ public class WorkSchemaClosure implements Closure<WorkSchemaNode, WorkSchemaClos
     }
 
     public static boolean validateHierarchy(WorkSchemaNode parent, WorkSchemaNode child) {
+        if (parent.equals(child)) return true;
         WorkSchemaNodeTypes childResolutionMode = child.getResolutionMode();
         boolean typeValidation = parent.getPermittedChildTypes().contains(childResolutionMode);
         if (!typeValidation) return false;
