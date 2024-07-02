@@ -33,7 +33,8 @@ public class AssetRoleType implements LongIdentifiable, ClosureNode<AssetRoleTyp
     @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth asc")
     private List<AssetRoleTypeClosure> closuresAsChild = new ArrayList<>();
-    @OneToMany(mappedBy = "assetRoleType", orphanRemoval = true)
+
+    @OneToMany(mappedBy = "assetRoleType", orphanRemoval = true, cascade = CascadeType.REMOVE)
     private List<AssetRoleTypeWorkTaskTypeSuitability> assetRoleWorkTaskSuitabilities = new ArrayList<>();
 
     @OneToMany(mappedBy = "assetRoleType", cascade = CascadeType.ALL, orphanRemoval = true)

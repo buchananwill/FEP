@@ -116,7 +116,7 @@ public class WorkTaskType implements
     @OneToMany(mappedBy = "workTaskType")
     private Collection<TaskSequenceSchemaItem> taskSequenceSchemaItems;
 
-    @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<AssetRoleTypeWorkTaskTypeSuitability> assetRoleTypeWorkTaskTypeSuitabilities = new ArrayList<>();
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Collection<ProviderRoleTypeWorkTaskTypeSuitability> providerRoleTypeWorkTaskTypeSuitabilities = new ArrayList<>();

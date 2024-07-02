@@ -1,14 +1,15 @@
 package com.futuredyme.Entities.Roles.Asset;
 
+import com.futuredyme.Dto.Generic.Tertiary.AssetRoleWorkTaskSuitabilityDto;
+import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Interfaces.IdSettable;
 import com.futuredyme.Entities.Interfaces.RatingEntity;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.TriIntersectionEntityRead;
-import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Dto.Generic.Tertiary.AssetRoleWorkTaskSuitabilityDto;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
@@ -48,14 +49,14 @@ public class AssetRoleTypeWorkTaskTypeSuitability implements
     protected AssetRoleTypeWorkTaskTypeSuitability() {
     }
 
-    public AssetRoleTypeWorkTaskTypeSuitability(Asset asset, AssetRoleType assetRoleType, WorkTaskType workTaskType) {
+    public AssetRoleTypeWorkTaskTypeSuitability(@NotNull Asset asset, @NotNull AssetRoleType assetRoleType, @NotNull WorkTaskType workTaskType) {
         this.assetRoleType = assetRoleType;
         this.workTaskType = workTaskType;
         this.asset = asset;
+        this.id = asset.getId() * _32_BIT_RANGE + assetRoleType.getId() * _16_BIT_RANGE + workTaskType.getId();
         assetRoleType.getAssetRoleWorkTaskSuitabilities().add(this);
         workTaskType.getAssetRoleTypeWorkTaskTypeSuitabilities().add(this);
-        asset.getAssetRoleWorkTaskSuitabilities().add(this);
-        this.id = asset.getId() * _32_BIT_RANGE + assetRoleType.getId() * _16_BIT_RANGE + workTaskType.getId();
+        asset.getAssetRoleTypeWorkTaskTypeSuitabilities().add(this);
     }
 
     @Override

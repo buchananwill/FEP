@@ -9,6 +9,7 @@ import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -61,7 +62,7 @@ public class RoleSuitabilityGenerator<BaseEntity, RoleEntity, RoleSuitabilityEnt
         // Set up lists
         List<RoleSuitabilityEntity> suitabilityList = new ArrayList<>(); // List of referenced entity 1
         List<RoleEntity> roleEntities = new ArrayList<>(); // List of wrapper/dependent entity/bi-intersection entity 2
-
+        List<BaseEntity> baseEntityList = new ArrayList<>();
 
 
 
@@ -69,15 +70,18 @@ public class RoleSuitabilityGenerator<BaseEntity, RoleEntity, RoleSuitabilityEnt
         for (int i = 0; i < howMany; i++) {
             // Converts counter to base entities
             BaseEntity baseEntity = baseEntityCreatorFunction.apply(i);
+            baseEntityList.add(baseEntity);
+            roleEntities.add(roleEntityFunction.apply(baseEntity));
+        }
+        List<RoleEntity> roleEntitiesSaved = roleRepository.saveAll(roleEntities);
 
+        for (BaseEntity baseEntity : baseEntityList) {
             Function<WorkTaskType, RoleSuitabilityEntity> suitabilityFunction = curriedRoleTypeFunction.apply(baseEntity);
             entitiesFromDtoExampleList.stream().map(suitabilityFunction).forEach(suitabilityList::add);
-            roleEntities.add(roleEntityFunction.apply(baseEntity));
         }
 
         // Save roles and suitabilities
         roleSuitabilityRepository.saveAll(suitabilityList);
-        List<RoleEntity> roleEntitiesSaved = roleRepository.saveAll(roleEntities);
 
         // GENERIC POST CREATION WORK
         postCreationRoleConsumer.accept(roleEntitiesSaved);

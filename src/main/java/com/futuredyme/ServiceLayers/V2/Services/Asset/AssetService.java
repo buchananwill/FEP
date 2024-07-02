@@ -7,7 +7,6 @@ import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Asset.AssetRepository;
 import com.futuredyme.Entities.Asset.AssetType;
-import com.futuredyme.Sandbox.GeneratorsV2.AssetRoleGenerator;
 import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
@@ -27,7 +26,7 @@ public class AssetService extends AbstractBaseWithTypeService<Asset, AssetDto, L
 
     private final PartyRepository partyRepository;
 
-    public AssetService(AssetTypeService assetTypeService, AssetRepository assetRepository, PartyRepository partyRepository, AssetRoleGenerator assetRoleGenerator) {
+    public AssetService(AssetTypeService assetTypeService, AssetRepository assetRepository, PartyRepository partyRepository) {
         this.assetTypeService = assetTypeService;
         this.assetRepository = assetRepository;
         this.partyRepository = partyRepository;

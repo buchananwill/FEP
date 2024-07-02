@@ -1,6 +1,7 @@
 package com.futuredyme.Sandbox.GeneratorsV2;
 
 
+import com.futuredyme.Dto.Generic.Secondary.AssetDto;
 import com.futuredyme.Dto.Generic.Types.AssetRoleTypeDto;
 import com.futuredyme.Dto.Generic.Types.AssetTypeDto;
 import com.futuredyme.Entities.Asset.Asset;
@@ -14,6 +15,7 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetRoleRepository;
 import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetRoleTypeService;
+import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetService;
 import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.KnowledgeDomainService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
@@ -34,8 +36,9 @@ public class AssetRoleGenerator {
     private final AssetTypeService assetTypeService;
     private final KnowledgeDomainService knowledgeDomainService;
     private final WorkTaskTypeService workTaskTypeService;
+    private final AssetService assetService;
 
-    public AssetRoleGenerator(AssetRoleTypeService assetRoleTypeService, KnowledgeDomainService knowledgeDomainService, AssetRoleRepository assetRoleRepository, AssetRoleWorkTaskSuitabilityRepository assetRoleTypeWorkTaskTypeSuitabilityRepository1, AssetRepository assetRepository, AssetTypeService assetTypeService, WorkTaskTypeService workTaskTypeService) {
+    public AssetRoleGenerator(AssetRoleTypeService assetRoleTypeService, KnowledgeDomainService knowledgeDomainService, AssetRoleRepository assetRoleRepository, AssetRoleWorkTaskSuitabilityRepository assetRoleTypeWorkTaskTypeSuitabilityRepository1, AssetRepository assetRepository, AssetTypeService assetTypeService, WorkTaskTypeService workTaskTypeService, AssetService assetService) {
         this.assetRoleTypeService = assetRoleTypeService;
         this.knowledgeDomainService = knowledgeDomainService;
         this.assetRoleRepository = assetRoleRepository;
@@ -43,6 +46,7 @@ public class AssetRoleGenerator {
         this.assetRepository = assetRepository;
         this.assetTypeService = assetTypeService;
         this.workTaskTypeService = workTaskTypeService;
+        this.assetService = assetService;
     }
 
     public List<AssetRole> generateRoles(Integer howMany, Long knowledgeDomainId, String assetRoleTypeName, Boolean isMoveable, String assetTypeName) {
@@ -51,8 +55,8 @@ public class AssetRoleGenerator {
         KnowledgeDomain knowledgeDomain = knowledgeDomainService.getEntityById(knowledgeDomainId);
         AssetType assetType = assetTypeService.getOrCreateEntity(new AssetTypeDto(null, assetTypeName, isMoveable));
         Function<Integer, Asset> integerAssetFunction = (Integer i) -> {
-            Asset asset = new Asset(knowledgeDomain.getName() + " " + assetTypeName + " " +  i, assetType);
-            return assetRepository.save(asset);
+            AssetDto assetDto = new AssetDto(null, knowledgeDomain.getName() + " " + assetTypeName + " " +  i, assetType.getId(), assetType.getName(), assetType.getMoveable(), null, 0);
+            return assetService.getOrCreateEntity(assetDto);
         };
 
         AssetRoleType namedRoleType = assetRoleTypeService.getOrCreateEntity(new AssetRoleTypeDto(null, assetRoleTypeName));
@@ -63,7 +67,8 @@ public class AssetRoleGenerator {
         RoleSuitabilityGenerator<Asset, AssetRole, AssetRoleTypeWorkTaskTypeSuitability> roleSuitabilityGenerator = getRoleGenerator(namedRoleType, roleFromAsset, integerAssetFunction);
 
 
-        return roleSuitabilityGenerator.generateRoles(howMany, knowledgeDomainId);
+        List<AssetRole> assetRoles = roleSuitabilityGenerator.generateRoles(howMany, knowledgeDomainId);
+        return assetRoles;
     }
 
     @NotNull

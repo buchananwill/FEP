@@ -42,7 +42,6 @@ public class WorkSchemaClosure implements Closure<WorkSchemaNode, WorkSchemaClos
     }
 
     public WorkSchemaClosure(WorkSchemaNode parent, WorkSchemaNode child) {
-        if (!validateHierarchy(parent, child)) throw new IllegalArgumentException(String.format("Hierarchy of %s above %s not permitted.", parent.getResolutionMode(), child.getResolutionMode()));
         this.parent = parent;
         this.child = child;
     }
@@ -94,6 +93,8 @@ public class WorkSchemaClosure implements Closure<WorkSchemaNode, WorkSchemaClos
 
     @Override
     public void setDepth(Integer depth) {
+        // Direct relationships must be validated.
+        if (depth.equals(1) && !validateHierarchy(parent, child)) throw new IllegalArgumentException(String.format("Hierarchy of %s above %s not permitted.", parent.getResolutionMode(), child.getResolutionMode()));
         this.depth = depth;
     }
 

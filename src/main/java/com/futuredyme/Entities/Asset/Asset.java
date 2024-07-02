@@ -54,8 +54,8 @@ public class Asset implements
     @OrderBy("depth ASC")
     private List<AssetClosure> closuresAsChild = new ArrayList<>();
 
-    @OneToMany(mappedBy = "asset", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<AssetRoleTypeWorkTaskTypeSuitability> assetRoleWorkTaskSuitabilities = new ArrayList<>();
+    @OneToMany(mappedBy = "asset", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<AssetRoleTypeWorkTaskTypeSuitability> assetRoleTypeWorkTaskTypeSuitabilities = new ArrayList<>();
     @OneToMany(mappedBy = "asset")
     private Collection<AssetRole> assetRoles = new ArrayList<>();
 
@@ -80,12 +80,12 @@ public class Asset implements
         this.type.getEntities().add(this);
     }
 
-    public List<AssetRoleTypeWorkTaskTypeSuitability> getAssetRoleWorkTaskSuitabilities() {
-        return assetRoleWorkTaskSuitabilities;
+    public List<AssetRoleTypeWorkTaskTypeSuitability> getAssetRoleTypeWorkTaskTypeSuitabilities() {
+        return assetRoleTypeWorkTaskTypeSuitabilities;
     }
 
-    public void setAssetRoleWorkTaskSuitabilities(List<AssetRoleTypeWorkTaskTypeSuitability> assetRoleWorkTaskSuitabilities) {
-        this.assetRoleWorkTaskSuitabilities = assetRoleWorkTaskSuitabilities;
+    public void setAssetRoleTypeWorkTaskTypeSuitabilities(List<AssetRoleTypeWorkTaskTypeSuitability> assetRoleTypeWorkTaskTypeSuitabilities) {
+        this.assetRoleTypeWorkTaskTypeSuitabilities = assetRoleTypeWorkTaskTypeSuitabilities;
     }
 
     public String getAssetCode() {
