@@ -21,25 +21,28 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
 
     private final WorkSchemaNodeBatchService workSchemaNodeBatchService;
 
-    public WorkSchemaNodeGraphService(WorkSchemaClosureRepository workSchemaClosureRepository, WorkSchemaNodeService workSchemaNodeService, WorkSchemaNodeBatchService workSchemaNodeBatchService) {
+    private final GenericClosureService<WorkSchemaNode> workSchemaNodeGenericClosureService;
+
+    public WorkSchemaNodeGraphService(WorkSchemaClosureRepository workSchemaClosureRepository, WorkSchemaNodeService workSchemaNodeService, WorkSchemaNodeBatchService workSchemaNodeBatchService, GenericClosureService<WorkSchemaNode> workSchemaNodeGenericClosureService) {
         this.workSchemaClosureRepository = workSchemaClosureRepository;
         this.workSchemaNodeService = workSchemaNodeService;
         this.workSchemaNodeBatchService = workSchemaNodeBatchService;
+        this.workSchemaNodeGenericClosureService = workSchemaNodeGenericClosureService;
     }
 
     @Override
     protected GenericClosureService<WorkSchemaNode> getGenericClosureService() {
-        return null;
+        return workSchemaNodeGenericClosureService;
     }
 
     @Override
     protected Class<WorkSchemaNode> getEntityClass() {
-        return null;
+        return WorkSchemaNode.class;
     }
 
     @Override
     protected Class<WorkSchemaClosure> getEntityClosureClass() {
-        return null;
+        return WorkSchemaClosure.class;
     }
 
     @Override

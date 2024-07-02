@@ -72,7 +72,7 @@ public class ActionTemplates {
      * </ol>
      */
 
-    public static final String G_EXPORTS = "getGraph, getGraphByNodeList, getGraphByRootId, putGraph";
+    public static final String G_EXPORTS = "getGraph, getGraphByNodeList, getGraphByRootId, putGraph, getRootNodeList";
     public static final String GRAPHS = """
                        
             const {

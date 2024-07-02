@@ -116,7 +116,7 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
             if (dto.getKnowledgeLevelId() != null) workSchemaNode.setKnowledgeLevel(knowledgeLevelService.getEntityById(dto.getKnowledgeLevelId()));
             if (dto.getWorkProjectSeriesSchemaId() == null) {
                 workSchemaNode.setWorkProjectSeriesSchema(null);
-            } else if (Optional.ofNullable(workSchemaNode.getWorkProjectSeriesSchema()).map(WorkProjectSeriesSchema::getId).map(entityId -> !entityId.equals(dto.getWorkProjectSeriesSchemaId())).orElse(false)) {
+            } else if (Optional.ofNullable(workSchemaNode.getWorkProjectSeriesSchema()).map(WorkProjectSeriesSchema::getId).map(entityId -> !entityId.equals(dto.getWorkProjectSeriesSchemaId())).orElse(true)) {
                 WorkProjectSeriesSchema entityById = workProjectSeriesSchemaService.getEntityById(dto.getWorkProjectSeriesSchemaId());
                 workSchemaNode.setWorkProjectSeriesSchema(entityById);
             }

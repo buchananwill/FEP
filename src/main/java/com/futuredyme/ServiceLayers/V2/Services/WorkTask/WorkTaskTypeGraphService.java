@@ -26,25 +26,28 @@ public class WorkTaskTypeGraphService extends AbstractGraphService<WorkTaskType,
 
     private final WorkTaskTypeClosureRepository workTaskTypeClosureRepository;
 
-    public WorkTaskTypeGraphService(WorkTaskTypeService workTaskTypeService, WorkTaskTypeBatchService workTaskTypeBatchService, WorkTaskTypeClosureRepository workTaskTypeClosureRepository) {
+    private final GenericClosureService<WorkTaskType> workTaskTypeGenericClosureService;
+
+    public WorkTaskTypeGraphService(WorkTaskTypeService workTaskTypeService, WorkTaskTypeBatchService workTaskTypeBatchService, WorkTaskTypeClosureRepository workTaskTypeClosureRepository, GenericClosureService<WorkTaskType> workTaskTypeGenericClosureService) {
         this.workTaskTypeService = workTaskTypeService;
         this.workTaskTypeBatchService = workTaskTypeBatchService;
         this.workTaskTypeClosureRepository = workTaskTypeClosureRepository;
+        this.workTaskTypeGenericClosureService = workTaskTypeGenericClosureService;
     }
 
     @Override
     protected GenericClosureService<WorkTaskType> getGenericClosureService() {
-        return null;
+        return workTaskTypeGenericClosureService;
     }
 
     @Override
     protected Class<WorkTaskType> getEntityClass() {
-        return null;
+        return WorkTaskType.class;
     }
 
     @Override
     protected Class<WorkTaskTypeClosure> getEntityClosureClass() {
-        return null;
+        return WorkTaskTypeClosure.class;
     }
 
     @Override

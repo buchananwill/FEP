@@ -20,25 +20,28 @@ public class OrganizationTypeGraphService extends AbstractGraphService<Organizat
 
     private final OrganizationTypeBatchService organizationTypeBatchService;
 
-    public OrganizationTypeGraphService(OrganizationTypeClosureRepository organizationTypeClosureRepository, OrganizationTypeService organizationTypeService, OrganizationTypeBatchService organizationTypeBatchService) {
+    private final GenericClosureService<OrganizationType> organizationTypeGenericClosureService;
+
+    public OrganizationTypeGraphService(OrganizationTypeClosureRepository organizationTypeClosureRepository, OrganizationTypeService organizationTypeService, OrganizationTypeBatchService organizationTypeBatchService, GenericClosureService<OrganizationType> organizationTypeGenericClosureService) {
         this.organizationTypeClosureRepository = organizationTypeClosureRepository;
         this.organizationTypeService = organizationTypeService;
         this.organizationTypeBatchService = organizationTypeBatchService;
+        this.organizationTypeGenericClosureService = organizationTypeGenericClosureService;
     }
 
     @Override
     protected GenericClosureService<OrganizationType> getGenericClosureService() {
-        return null;
+        return organizationTypeGenericClosureService;
     }
 
     @Override
     protected Class<OrganizationType> getEntityClass() {
-        return null;
+        return OrganizationType.class;
     }
 
     @Override
     protected Class<OrganizationTypeClosure> getEntityClosureClass() {
-        return null;
+        return OrganizationTypeClosure.class;
     }
 
     @Override
