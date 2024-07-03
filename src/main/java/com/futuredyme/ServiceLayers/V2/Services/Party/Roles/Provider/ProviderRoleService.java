@@ -11,8 +11,10 @@ import com.futuredyme.Sandbox.GeneratorsV2.ProviderRoleGenerator;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeDomainRepository;
 import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleRepository;
+import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
@@ -86,6 +88,20 @@ public class ProviderRoleService extends AbstractBaseWithTypeService<
     @Override
     protected TypeService<ProviderRole, ProviderRoleType, ProviderRoleTypeDto> getTypeService() {
         return providerRoleTypeService;
+    }
+
+    @Override
+    protected Specification<ProviderRole> createSpecFromDto(ProviderRoleDto providerRoleDto) {
+        Long roleTypeId = providerRoleDto.type() != null ? providerRoleDto.type().getId() : null;
+        String roleTypeName = providerRoleDto.type() != null ? providerRoleDto.type().getName() : null;
+        Long knowledgeDomainId = providerRoleDto.knowledgeDomainId();
+        String knowledgedDomainName = providerRoleDto.knowledgeDomainName();
+        Specification<ProviderRole> specPartyId = SpecificationUtils.createSpecification(root -> root.get("party").get("id"), providerRoleDto.partyId());
+        Specification<ProviderRole> specRoleTypeId = SpecificationUtils.createSpecification(root -> root.get("type").get("id"), roleTypeId);
+        Specification<ProviderRole> specRoleTypeName = SpecificationUtils.createSpecification(root -> root.get("type").get("name"), roleTypeName);
+        Specification<ProviderRole> specKnowledgeDomainId = SpecificationUtils.createSpecification(root -> root.get("knowledgeDomain").get("id"), knowledgeDomainId);
+        Specification<ProviderRole> specKnowledgeDomainName = SpecificationUtils.createSpecification(root -> root.get("knowledgeDomain").get("name"), knowledgedDomainName);
+        return specPartyId.and(specRoleTypeId).and(specRoleTypeName).and(specKnowledgeDomainId).and(specKnowledgeDomainName);
     }
 
     @Override

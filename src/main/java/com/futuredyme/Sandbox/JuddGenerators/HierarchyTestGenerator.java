@@ -3,12 +3,13 @@ package com.futuredyme.Sandbox.JuddGenerators;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Poi.Xssf.XssfReadWrite;
+import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.ServiceLayers.Hibernate.Find;
 import org.hibernate.Session;
 import org.jetbrains.annotations.NotNull;
@@ -131,7 +132,7 @@ public class HierarchyTestGenerator implements Consumer<Session> {
                             session.persist(computedRootNode);
                             return computedRootNode;
                         });
-                        addToBundle(workProjectSeriesSchema, workSchemaRootNode);
+                        addToBundle(workProjectSeriesSchema, workSchemaRootNode, session);
                     }
                 }
 
@@ -178,15 +179,31 @@ public class HierarchyTestGenerator implements Consumer<Session> {
 
     }
 
-    private static void addToBundle(WorkProjectSeriesSchema workProjectSeriesSchema, WorkSchemaNode workSchemaRootNode) {
+    private static void addToBundle(WorkProjectSeriesSchema workProjectSeriesSchema, WorkSchemaNode workSchemaRootNode, Session session) {
         if (workProjectSeriesSchema == null) {
             throw new IllegalArgumentException("Schema is null");
         }
         if (workProjectSeriesSchema.getId() == null) {
             throw new IllegalArgumentException(("schema ID is null"));
         }
-        WorkSchemaNode workSchemaNode = new WorkSchemaNode(workProjectSeriesSchema);
-        workSchemaNode.getClosureManager().attachToParent(workSchemaRootNode);
+        Integer levelOrdinal = workProjectSeriesSchema.getWorkTaskType().getKnowledgeLevel().getLevelOrdinal();
+        if (workProjectSeriesSchema.getWorkTaskType().getKnowledgeDomain().getName().equals(AcademicConstants.MATHS) && Set.of(8, 9, 10, 11).contains(levelOrdinal)) {
+            WorkSchemaNode intermediateNode = new WorkSchemaNode("Maths Sets Year " + levelOrdinal);
+            intermediateNode.setPreferCarousel(true);
+            intermediateNode.setAllowBundle(false);
+            session.persist(intermediateNode);
+            int depth = levelOrdinal == 9 ? 7 : levelOrdinal == 8 ? 3 : 6;
+            for (int setNum = 0; setNum < depth; setNum++) {
+                WorkSchemaNode workSchemaNode = new WorkSchemaNode(workProjectSeriesSchema);
+                workSchemaNode.setName(String.format("Year %s Maths Set %s", levelOrdinal, setNum+1));
+                session.persist(workSchemaNode);
+                workSchemaNode.getClosureManager().attachToParent(intermediateNode);
+            }
+            intermediateNode.getClosureManager().attachToParent(workSchemaRootNode);
+        } else {
+            WorkSchemaNode workSchemaNode = new WorkSchemaNode(workProjectSeriesSchema);
+            workSchemaNode.getClosureManager().attachToParent(workSchemaRootNode);
+        }
     }
 
     @NotNull

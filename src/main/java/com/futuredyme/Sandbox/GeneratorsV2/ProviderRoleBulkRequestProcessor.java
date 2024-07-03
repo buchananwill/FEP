@@ -20,6 +20,7 @@ import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.ProviderRol
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -57,6 +58,7 @@ public class ProviderRoleBulkRequestProcessor {
         this.providerRoleAvailabilityRepository = providerRoleAvailabilityRepository;
     }
 
+    @Transactional
     public List<ProviderRole> handleBulkRequest(BulkRepeatPostRequest<ProviderRolePostRequest> bulkPostRequest) {
         Consumer<List<ProviderRole>> postCreationConsumer = getPostCreationConsumer();
         List<ProviderRole> list = postRequestProcessor.processBulkRequest(bulkPostRequest).stream()
@@ -114,7 +116,7 @@ public class ProviderRoleBulkRequestProcessor {
                     availabilityList.add(new ProviderRoleAvailability(providerRole, cycleSubspan, AvailabilityCode.TRUE));
                 }
             }
-            providerRoleAvailabilityRepository.saveAll(availabilityList);
+            providerRoleAvailabilityRepository.saveAllAndFlush(availabilityList);
         };
     }
 }

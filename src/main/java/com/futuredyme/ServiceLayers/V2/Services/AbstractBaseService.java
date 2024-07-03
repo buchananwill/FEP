@@ -23,6 +23,7 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
         Dto extends DtoWrapper<Entity, Dto, IdClass>,
         IdClass> implements BaseService<Entity, Dto, IdClass> {
 
+    public static final String NOT_IMPLEMENTED = "Not implemented";
     protected Function<Root<Entity>, Path<IdClass>> ID_PATH_FUNCTION = root -> root.get("id");
 
     protected Function<Dto, Entity> getEntityCreateAndSaveFunction() {
@@ -41,7 +42,7 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
     protected abstract JpaSpecificationExecutor<Entity> getSpecificationExecutor();
 
     protected Specification<Entity> createSpecFromDto(Dto dto) {
-        throw new IllegalArgumentException("Not implemented");
+        throw new IllegalArgumentException(NOT_IMPLEMENTED);
     };
 
 
@@ -75,9 +76,19 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
         Optional<Entity> byIdPresent = Optional.ofNullable(dto.getId())
                 .map(id -> getRepository().findById(id))
                 .flatMap(optional -> optional);
-
-        return byIdPresent.orElseGet(() -> getEntityCreateAndSaveFunction().apply(dto));
-
+        if (byIdPresent.isEmpty()) {
+            try {
+                List<Entity> entitiesFromDtoExampleList = getEntitiesFromDtoExampleList(List.of(dto));
+                if (entitiesFromDtoExampleList.size() == 1) return entitiesFromDtoExampleList.get(0);
+                if (entitiesFromDtoExampleList.size() > 1) throw new IllegalArgumentException("Ambiguous search criteria - unable to find singleton entity to return");
+            } catch (IllegalArgumentException notImplemented) {
+                // If the error wasn't the default not-implemented error, we re-throw it.
+                if (!notImplemented.getMessage().equals(NOT_IMPLEMENTED)) {
+                    throw new IllegalArgumentException(notImplemented.getMessage());
+                }
+            }
+            return getEntityCreateAndSaveFunction().apply(dto);
+        } else return byIdPresent.get();
     }
 
     @Override

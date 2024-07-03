@@ -4,12 +4,7 @@ public class AcademicConstants {
 
     public static final String ACADEMIC_YEAR = "Academic Year";
     public static final String CAROUSEL_WORK_TASK_TYPE = "Carousel";
-    public static final String EDUCATION_TYPE_NAME = "Education";
     public static final String ACADEMIC_SUBJECT = "Academic Subject";
-    public static final String PASTORAL_CARE_SERVICE_ROLE_TYPE = "Pastoral Care";
-    public static final String STUDENT_SUPPORT_CATEGORY_NAME = "Student Support";
-    public static final String LESSON_SERVICE_PRODUCT_TYPE_NAME = "Lesson";
-    public static final String SECONDARY_SCHOOL = "Secondary School";
     public static final String TEACHING = "Teaching";
     public static final String PASTORAL_SUPPORT = "Pastoral Support";
 
@@ -99,15 +94,12 @@ public class AcademicConstants {
             RS,
             REGISTRATION
     };
-    public static final String EDUCATIONAL_CATEGORY_TYPE = "Educational";
     public static final String EARLY_YEARS = "Early Years";
     public static final String PRIMARY = "Primary";
     public static final String SECONDARY = "Secondary";
     public static final String FURTHER = "Further";
     public static final String HIGHER = "Higher";
     public static final String SUPPORT_LEVEL = "Support Level";
-    public static final String TUTOR_GROUP = "Tutor Group";
-    public static final String SECONDARY_SCHOOL_TEACHING = "Secondary School Teaching";
     public static final String SUPPORT_TYPE = "Support Type";
     public static final String ACADEMIC = "Academic";
     public static final String PSHE = "PSHE";
@@ -118,8 +110,6 @@ public class AcademicConstants {
     public static final int LOWER_SCHOOL_TUTOR_GROUP_SIZE = 30;
     public static final int ELECTIVES_TUTOR_GROUP_SIZE = 25;
     public static final String GENERAL = "General";
-    public static final String SERVICEREQUIREMENT_TABLE_NAME = "service_requirement";
-    public static final String SERVICEREQUIREMENT_COLUMN_ID_NAME = "id";
     public static final String PERSONNAMEJOIN_TABLE_NAME = "person_name_join";
     public static final String SERVICEPRODUCTCYCLEMETRIC_COLUMN_ID_NAME = "id";
     public static final String SERVICEPRODUCTCYCLEMETRIC_COLUMN_INFINITYCOSTCOUNT_NAME = "infinity_cost_count";

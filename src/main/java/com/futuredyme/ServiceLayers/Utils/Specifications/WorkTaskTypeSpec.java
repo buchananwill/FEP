@@ -25,4 +25,8 @@ public class WorkTaskTypeSpec {
     public static Specification<WorkTaskType> hasKnowledgeDomainName(String knowledgeDomainName) {
         return createSpecification(root -> root.get("knowledgeDomain").get("name"), knowledgeDomainName);
     }
+
+    public static Specification<WorkTaskType> hasName(String name) {
+        return createSpecification(root -> root.get("name"), name);
+    }
 }
