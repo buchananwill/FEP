@@ -78,7 +78,6 @@ public class AssetRoleService extends AbstractBaseWithTypeService<AssetRole, Ass
 
     private List<AssetRole> generateAssetRoles(Integer howMany, Long knowledgeDomainId, String providerRoleTypeName, Boolean isMoveable, String assetTypeName) {
         List<AssetRole> assetRoles = assetRoleGenerator.generateRoles(howMany, knowledgeDomainId, providerRoleTypeName, isMoveable, assetTypeName);
-//        assetRoleRepository.flush();
         return assetRoles;
     }
 

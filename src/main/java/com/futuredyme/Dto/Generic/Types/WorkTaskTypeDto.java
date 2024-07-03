@@ -20,8 +20,7 @@ import java.util.Optional;
 @JsonIgnoreProperties(ignoreUnknown = true)
 @GenerateZodSchema
 public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType, WorkTaskTypeDto> {
-    @Serial
-    private static final long serialVersionUID = 0L;
+
     private final String name;
     private final Long id;
     private final Long serviceCategoryId;
@@ -39,7 +38,7 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
                 workTaskType.getServiceCategory().getId(),
                 workTaskType.getKnowledgeDomain().getName(),
                 workTaskType.getKnowledgeDomain().getId(),
-                Optional.ofNullable(workTaskType.getKnowledgeLevel()).map(KnowledgeLevel::getName).orElse(""),
+                Optional.ofNullable(workTaskType.getKnowledgeLevel()).map(KnowledgeLevel::getName).orElse(null),
                 Optional.ofNullable(workTaskType.getKnowledgeLevel()).map(KnowledgeLevel::getLevelOrdinal).orElse(null),
                 Optional.ofNullable(workTaskType.getKnowledgeLevel()).map(KnowledgeLevel::getId).orElse(null),
                 Optional.ofNullable(workTaskType.getDeliveryValidationType()).map(ValidationType::getName).orElse(null),

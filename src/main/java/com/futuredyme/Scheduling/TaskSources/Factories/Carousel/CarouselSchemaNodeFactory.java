@@ -413,7 +413,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
                 .flatMap(Collection::stream)
                 .map(ProviderRoleTypeWorkTaskTypeSuitability::getEntityC)
                 .findAny()
-                .orElseThrow();
+                .orElseThrow(() -> new IllegalArgumentException(localWorkTaskTypeSet.stream().map(WorkTaskType::getName).collect(Collectors.joining(", "))));
     }
 
     protected void initTaskBatchForwardsQueue() {

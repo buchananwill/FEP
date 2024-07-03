@@ -1,7 +1,12 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Demo;
 
+import com.futuredyme.Dto.Bespoke.InitRequests.BulkRepeatPostRequest;
+import com.futuredyme.Dto.Bespoke.InitRequests.ProviderRolePostRequest;
+import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleDto;
 import com.futuredyme.Dto.Generic.Tertiary.UserRoleDto;
+import com.futuredyme.Sandbox.GeneratorsV2.GeneratorService;
 import com.futuredyme.Sandbox.GeneratorsV2.JuddStudentsGeneratorV2;
+import com.futuredyme.Sandbox.GeneratorsV2.ProviderRoleBulkRequestProcessor;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,9 +23,12 @@ public class GeneratorController {
 
     private final JuddStudentsGeneratorV2 juddStudentsGeneratorV2;
 
+    private final GeneratorService generatorService;
+
     private static final Logger logger = LoggerFactory.getLogger(GeneratorController.class);
-    public GeneratorController(JuddStudentsGeneratorV2 juddStudentsGeneratorV2) {
+    public GeneratorController(JuddStudentsGeneratorV2 juddStudentsGeneratorV2, GeneratorService generatorService) {
         this.juddStudentsGeneratorV2 = juddStudentsGeneratorV2;
+        this.generatorService = generatorService;
     }
 
     @PostMapping("/studentsWithCarouselOrders")
@@ -37,6 +45,17 @@ public class GeneratorController {
             return ResponseEntity.internalServerError().build();
         }
     }
+
+    @PostMapping("/providerRoles")
+    public ResponseEntity<List<ProviderRoleDto>> generateProviderRoles(@RequestBody BulkRepeatPostRequest<ProviderRolePostRequest> request) {
+        try {
+            return ResponseEntity.ok(generatorService.generateProviderRoles(request));
+        } catch (Exception e) {
+            logger.error(e.getMessage() + Arrays.toString(e.getStackTrace()));
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
 
 
 

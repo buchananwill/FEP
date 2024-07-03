@@ -21,4 +21,8 @@ public class WorkTaskTypeSpec {
     public static Specification<WorkTaskType> hasValidationTypeId(Long id) {
         return createSpecification(root -> root.get("validationType").get("id"), id);
     }
+
+    public static Specification<WorkTaskType> hasKnowledgeDomainName(String knowledgeDomainName) {
+        return createSpecification(root -> root.get("knowledgeDomain").get("name"), knowledgeDomainName);
+    }
 }

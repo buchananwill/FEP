@@ -40,10 +40,12 @@ import java.util.*;
 public class ProviderRole extends Role implements PartyRole<ProviderRole>, EntityWithType<ProviderRole, ProviderRoleType, ProviderRoleTypeDto>, SelfSerializing<ProviderRole, ProviderRoleDto, Long> {
 
     public static final String CAMEL_CASE = "providerRole";
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "knowledge_domain_id", nullable = false)
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "knowledge_domain_id")
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private KnowledgeDomain knowledgeDomain;
+
     @OneToMany(mappedBy = "fromPartyRole")
     private Collection<PartyRoleRelationship> partyRoleRelationships = new HashSet<>();
     @ManyToOne(fetch = FetchType.LAZY)
@@ -57,6 +59,13 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole>, Entit
     @ManyToOne
     @JoinColumn(name = "type_id")
     private ProviderRoleType type;
+
+    public ProviderRole(Party party) {
+        setParty(party);
+        setStartDate(LocalDateTime.now());
+        getCalendars().add(new Calendar(this));
+        party.getProviderRoles().add(this);
+    }
 
     public ProviderRole(KnowledgeDomain knowledgeDomain, Party party) {
         setKnowledgeDomain(knowledgeDomain);

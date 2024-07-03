@@ -27,8 +27,8 @@ public record ProviderRoleDto(
         Party party = providerRole.getParty();
         String partyName = party.getName();
         Long partyId = party.getId();
-        Long knowledgeDomainId = providerRole.getKnowledgeDomain().getId();
-        String knowledgeDomainName = providerRole.getKnowledgeDomain().getName();
+        Long knowledgeDomainId = providerRole.getKnowledgeDomain() != null ? providerRole.getKnowledgeDomain().getId() : null;
+        String knowledgeDomainName = providerRole.getKnowledgeDomain() != null ? providerRole.getKnowledgeDomain().getName() : null;
         ProviderRoleTypeDto providerRoleTypeDto = providerRole.getType().convertToDto();
 
         return new ProviderRoleDto(

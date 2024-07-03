@@ -85,6 +85,7 @@ public class WorkTaskTypeService extends AbstractTypeService<
         return spec.and(WorkTaskTypeSpec.hasServiceCategoryId(workTaskTypeDto.getServiceCategoryId()))
                 .and(WorkTaskTypeSpec.hasKnowledgeLevelOrdinal(workTaskTypeDto.getKnowledgeLevelLevelOrdinal()))
                 .and(WorkTaskTypeSpec.hasKnowledgeDomainId(workTaskTypeDto.getKnowledgeDomainId()))
+                .and(WorkTaskTypeSpec.hasKnowledgeDomainName(workTaskTypeDto.getKnowledgeDomainName()))
                 .and(WorkTaskTypeSpec.hasValidationTypeId(workTaskTypeDto.getDeliveryValidationTypeId()));
     }
 

@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -90,9 +91,13 @@ public class ProviderRoleService extends AbstractBaseWithTypeService<
     @Override
     protected BiFunction<ProviderRoleType, ProviderRoleDto, ProviderRole> getCreateEntityWithTypeAndDtoFunction() {
         return ((providerRoleType, providerRoleDto) -> {
-            KnowledgeDomain knowledgeDomain = knowledgeDomainRepository.findById(providerRoleDto.knowledgeDomainId()).orElseThrow();
+            Optional<KnowledgeDomain> knowledgeDomainOptional = Optional.ofNullable(providerRoleDto.knowledgeDomainId())
+                    .map(knowledgeDomainRepository::findById)
+                    .flatMap(optional -> optional);
             Party party = partyRepository.findById(providerRoleDto.partyId()).orElseThrow();
-            return new ProviderRole(knowledgeDomain, party);
+            ProviderRole providerRole = knowledgeDomainOptional.map(knowledgeDomain -> new ProviderRole(knowledgeDomain, party)).orElseGet(() -> new ProviderRole(party));
+            providerRole.setType(providerRoleType);
+            return providerRole;
         });
     }
 
