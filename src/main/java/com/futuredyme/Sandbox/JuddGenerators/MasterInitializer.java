@@ -60,7 +60,7 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
         runInit(this.initializeWorkTaskTypes); // 3
         this.juddCoursePresets.run(); // 4
         this.juddTimetableConstants.run(); // 5
-        this.juddTeachersGenerator.run(); // 6
+//        this.juddTeachersGenerator.run(); // 6
         this.juddVenueAssetCreation.run(); // 7
         this.juddStudentsGenerator.run(); // 8
         runInit(this.hierarchyTestGenerator); // 9
