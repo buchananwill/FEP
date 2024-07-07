@@ -1,6 +1,6 @@
 package com.futuredyme.Dto.Generic.Secondary;
 
-import com.futuredyme.Dto.Generic.Tertiary.WorkNodeAssignmentDto;
+import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeAssignmentDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
@@ -20,7 +20,7 @@ public class OrganizationDto implements Serializable, DtoWrapper<Organization, O
     private final Long id;
     private final String name;
     private final OrganizationTypeDto type;
-    private final WorkNodeAssignmentDto workSeriesBundleAssignment;
+    private final WorkSchemaNodeAssignmentDto workSeriesBundleAssignment;
 
     @Override
     public OrganizationDto unWrapDto() {
@@ -28,7 +28,7 @@ public class OrganizationDto implements Serializable, DtoWrapper<Organization, O
     }
 
     public OrganizationDto(Long id, String name, OrganizationTypeDto type,
-                           WorkNodeAssignmentDto workSeriesBundleAssignment) {
+                           WorkSchemaNodeAssignmentDto workSeriesBundleAssignment) {
         this.id = id;
         this.name = name;
         this.type = type;
@@ -88,7 +88,7 @@ public class OrganizationDto implements Serializable, DtoWrapper<Organization, O
                 "organizationType = " + type + ")";
     }
 
-    public WorkNodeAssignmentDto getWorkSeriesBundleAssignment() {
+    public WorkSchemaNodeAssignmentDto getWorkSeriesBundleAssignment() {
         return workSeriesBundleAssignment;
     }
 }

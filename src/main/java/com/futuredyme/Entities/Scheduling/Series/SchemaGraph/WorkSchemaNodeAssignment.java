@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.Scheduling.Series.SchemaGraph;
 
-import com.futuredyme.Dto.Generic.Tertiary.WorkNodeAssignmentDto;
+import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeAssignmentDto;
 import com.futuredyme.Entities.Interfaces.IdSettable;
 import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
@@ -12,7 +12,7 @@ import org.hibernate.envers.Audited;
 @Entity
 @Table(name = "work_schema_node_assignment")
 @Audited
-public class WorkSchemaNodeAssignment implements IntersectionEntityRead<Organization, WorkSchemaNode>, SelfSerializing<WorkSchemaNodeAssignment, WorkNodeAssignmentDto, Long>, IdSettable<Long> {
+public class WorkSchemaNodeAssignment implements IntersectionEntityRead<Organization, WorkSchemaNode>, SelfSerializing<WorkSchemaNodeAssignment, WorkSchemaNodeAssignmentDto, Long>, IdSettable<Long> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -77,7 +77,7 @@ public class WorkSchemaNodeAssignment implements IntersectionEntityRead<Organiza
     }
 
     @Override
-    public WorkNodeAssignmentDto convertToDto() {
-        return WorkNodeAssignmentDto.extract(this);
+    public WorkSchemaNodeAssignmentDto convertToDto() {
+        return WorkSchemaNodeAssignmentDto.extract(this);
     }
 }

@@ -33,12 +33,6 @@ public class WorkSchemaNodeResolver implements WorkSchemaNodeTaskSourceResolver{
         /*
             LEAF RETURN PATHS:
         */
-
-        // If there is a workProjectSeriesSchema, return singleton list.
-        if (workProjectSeriesSchema != null) {
-            return List.of(baseResolverFunction.apply(workSchemaNode.getWorkProjectSeriesSchema(), workSchemaNode));
-        }
-
         // If CarouselOption is not null
         if (carouselOption != null) {
             double repeatedOptions = Math.ceil(carouselOption.getAssignedCarouselOrderItems().size() / carouselOption.getWorkProjectSeriesSchema().getUserToProviderRatio());
@@ -49,6 +43,11 @@ public class WorkSchemaNodeResolver implements WorkSchemaNodeTaskSourceResolver{
                 );
             }
             return sources;
+        }
+
+        // If there is a workProjectSeriesSchema, return singleton list.
+        if (workProjectSeriesSchema != null) {
+            return List.of(baseResolverFunction.apply(workSchemaNode.getWorkProjectSeriesSchema(), workSchemaNode));
         }
 
         /*

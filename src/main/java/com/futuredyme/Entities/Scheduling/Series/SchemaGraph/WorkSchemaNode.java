@@ -287,12 +287,34 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         };
     }
 
-    public WorkSchemaNodeTypes getResolutionMode() {
-        return workProjectSeriesSchema != null ? LEAF :
-                carousel != null || (!resolveAllowBundleRollup() && isPreferCarousel()) ? CAROUSEL :
-                        carouselOption != null ? CAROUSEL_OPTION :
-                                carouselGroup != null ? (resolveAllowBundleRollup() ? CAROUSEL_GROUP : SERIAL) :
-                                        resolveAllowBundleRollup() ? OPEN : SERIAL;
+    @Override
+    public WorkSchemaNodeDto convertToDto() {
+        UUID workProjectSeriesSchemaId = workProjectSeriesSchema != null ? workProjectSeriesSchema.getId() : carouselOption != null ? carouselOption.getWorkProjectSeriesSchema().getId() : null;
+        Long knowledgeLevelId = knowledgeLevel != null ? knowledgeLevel.getId() : null;
+        Long knowledgeDomainId = knowledgeDomain != null ? knowledgeDomain.getId() : null;
+        UUID carouselGroupId = carouselGroup != null ? carouselGroup.getId() : null;
+        UUID carouselId = carousel != null ? carousel.getId() : null;
+        Long carouselOptionId = carouselOption != null ? carouselOption.getId() : null;
+        List<Long> workSchemaNodeAssignmentIds = workSchemaNodeAssignment.stream()
+                .map(WorkSchemaNodeAssignment::getId)
+                .collect(Collectors.toList());
+
+        return new WorkSchemaNodeDto.Builder()
+                .withWorkProjectSeriesSchemaId(workProjectSeriesSchemaId)
+                .withId(id)
+                .withName(name)
+                .withAllowBundle(allowBundle)
+                .withDominanceFactor(dominanceFactor)
+                .withPriority(priority)
+                .withPreferCarousel(preferCarousel)
+                .withResolutionMode(getResolutionMode().name())
+                .withKnowledgeLevelId(knowledgeLevelId)
+                .withKnowledgeDomainId(knowledgeDomainId)
+                .withCarouselId(carouselId)
+                .withCarouselGroupId(carouselGroupId)
+                .withWorkSchemaNodeAssignmentIds(workSchemaNodeAssignmentIds)
+                .withCarouselOptionId(carouselOptionId)
+                .build();
     }
 
     public List<WorkSchemaClosure> getClosuresAsParent() {
@@ -350,33 +372,11 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         return getAllowBundle() && closureManager.getParents(1).stream().allMatch(WorkSchemaNode::resolveAllowBundleRollup);
     }
 
-    @Override
-    public WorkSchemaNodeDto convertToDto() {
-        UUID workProjectSeriesSchemaId = workProjectSeriesSchema != null ? workProjectSeriesSchema.getId() : null;
-        Long knowledgeLevelId = knowledgeLevel != null ? knowledgeLevel.getId() : null;
-        Long knowledgeDomainId = knowledgeDomain != null ? knowledgeDomain.getId() : null;
-        UUID carouselGroupId = carouselGroup != null ? carouselGroup.getId() : null;
-        UUID carouselId = carousel != null ? carousel.getId() : null;
-        Long carouselOptionId = carouselOption != null ? carouselOption.getId() : null;
-        List<Long> workSchemaNodeAssignmentIds = workSchemaNodeAssignment.stream()
-                .map(WorkSchemaNodeAssignment::getId)
-                .collect(Collectors.toList());
-
-        return new WorkSchemaNodeDto.Builder()
-                .withWorkProjectSeriesSchemaId(workProjectSeriesSchemaId)
-                .withId(id)
-                .withName(name)
-                .withAllowBundle(allowBundle)
-                .withDominanceFactor(dominanceFactor)
-                .withPriority(priority)
-                .withPreferCarousel(preferCarousel)
-                .withResolutionMode(getResolutionMode().name())
-                .withKnowledgeLevelId(knowledgeLevelId)
-                .withKnowledgeDomainId(knowledgeDomainId)
-                .withCarouselId(carouselId)
-                .withCarouselGroupId(carouselGroupId)
-                .withWorkSchemaNodeAssignmentIds(workSchemaNodeAssignmentIds)
-                .withCarouselOptionId(carouselOptionId)
-                .build();
+    public WorkSchemaNodeTypes getResolutionMode() {
+        return carouselOption != null ? CAROUSEL_OPTION :
+                workProjectSeriesSchema != null ? LEAF :
+                carousel != null || (!resolveAllowBundleRollup() && isPreferCarousel()) ? CAROUSEL :
+                                carouselGroup != null ? (resolveAllowBundleRollup() ? CAROUSEL_GROUP : SERIAL) :
+                                        resolveAllowBundleRollup() ? OPEN : SERIAL;
     }
 }

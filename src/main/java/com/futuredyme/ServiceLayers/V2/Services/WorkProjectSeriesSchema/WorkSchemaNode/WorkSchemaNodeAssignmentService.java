@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode;
 
-import com.futuredyme.Dto.Generic.Tertiary.WorkNodeAssignmentDto;
+import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeAssignmentDto;
 import com.futuredyme.Dto.Generic.Utility.LongLongTuple;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
 
 @Service
 public class WorkSchemaNodeAssignmentService extends AbstractBiIntersectionService<
-        WorkSchemaNodeAssignment, WorkNodeAssignmentDto, Organization,
+        WorkSchemaNodeAssignment, WorkSchemaNodeAssignmentDto, Organization,
         Long,
         WorkSchemaNode,
         Long> {
@@ -48,7 +48,7 @@ public class WorkSchemaNodeAssignmentService extends AbstractBiIntersectionServi
     }
 
     @Override
-    protected PatchFromDto<WorkSchemaNodeAssignment, WorkNodeAssignmentDto> getPatchingFunction() {
+    protected PatchFromDto<WorkSchemaNodeAssignment, WorkSchemaNodeAssignmentDto> getPatchingFunction() {
         return ((workSeriesBundleAssignment, workSchemaNodeBundleAssignment) -> {
             WorkSchemaNode currentAssignment = workSeriesBundleAssignment.getWorkSchemaNode();
             WorkSchemaNode assignmentReferencedByDto;
@@ -76,7 +76,7 @@ public class WorkSchemaNodeAssignmentService extends AbstractBiIntersectionServi
     }
 
     @Override
-    protected Specification<WorkSchemaNodeAssignment> createSpecFromDto(WorkNodeAssignmentDto workSeriesBundleAssignmentDto) {
+    protected Specification<WorkSchemaNodeAssignment> createSpecFromDto(WorkSchemaNodeAssignmentDto workSeriesBundleAssignmentDto) {
         return super.createSpecFromDto(workSeriesBundleAssignmentDto);
     }
 
@@ -97,7 +97,7 @@ public class WorkSchemaNodeAssignmentService extends AbstractBiIntersectionServi
     }
 
     @Override
-    protected Predicate<WorkNodeAssignmentDto> getSaveTransientEntityPredicate() {
+    protected Predicate<WorkSchemaNodeAssignmentDto> getSaveTransientEntityPredicate() {
         return workSeriesBundleAssignmentDto -> workSeriesBundleAssignmentDto.getWorkSchemaNodeId() != null;
     }
 
@@ -115,7 +115,7 @@ public class WorkSchemaNodeAssignmentService extends AbstractBiIntersectionServi
      * This is a generalizable logic pattern. Write a type-generic method taking functional parameters if necessary.
      * */
     @Transactional
-    public List<WorkNodeAssignmentDto> postAssignments(List<LongLongTuple> assignmentList) {
+    public List<WorkSchemaNodeAssignmentDto> postAssignments(List<LongLongTuple> assignmentList) {
 
         Set<Long> organizationIdSet = assignmentList.stream().map(LongLongTuple::longOne).collect(Collectors.toCollection(HashSet::new));
         List<Long> organizationIdList = new ArrayList<>(organizationIdSet);
@@ -150,7 +150,7 @@ public class WorkSchemaNodeAssignmentService extends AbstractBiIntersectionServi
             postedAssignments.add(workSchemaNodeAssignment);
         }
         List<WorkSchemaNodeAssignment> bundleAssignments = workSchemaNodeAssignmentRepository.saveAllAndFlush(postedAssignments);
-        return bundleAssignments.stream().map(WorkNodeAssignmentDto::extract).toList();
+        return bundleAssignments.stream().map(WorkSchemaNodeAssignmentDto::extract).toList();
 
     }
 

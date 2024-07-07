@@ -14,20 +14,20 @@ import java.util.Optional;
  * DTO for {@link WorkSchemaNodeAssignment}
  */
 @GenerateZodSchema
-public class WorkNodeAssignmentDto implements Serializable, DtoWrapper<WorkSchemaNodeAssignment, WorkNodeAssignmentDto, Long>, IntersectionDto<Long, Long> {
+public class WorkSchemaNodeAssignmentDto implements Serializable, DtoWrapper<WorkSchemaNodeAssignment, WorkSchemaNodeAssignmentDto, Long>, IntersectionDto<Long, Long> {
     private final Long id;
     private final Long organizationId;
     private final Long workSchemaNodeId;
 
-    public WorkNodeAssignmentDto(Long id, Long organizationId, Long workSchemaNodeId) {
+    public WorkSchemaNodeAssignmentDto(Long id, Long organizationId, Long workSchemaNodeId) {
         this.id = id;
         this.organizationId = organizationId;
         this.workSchemaNodeId = workSchemaNodeId;
     }
 
-    public static WorkNodeAssignmentDto extract(WorkSchemaNodeAssignment workSchemaNodeAssignment) {
+    public static WorkSchemaNodeAssignmentDto extract(WorkSchemaNodeAssignment workSchemaNodeAssignment) {
 
-        return new WorkNodeAssignmentDto(
+        return new WorkSchemaNodeAssignmentDto(
                 workSchemaNodeAssignment.getId(),
                 workSchemaNodeAssignment.getOrganization().getId(),
                 Optional.of(workSchemaNodeAssignment.getWorkSchemaNode()).map(WorkSchemaNode::getId).orElse(null)
@@ -55,7 +55,7 @@ public class WorkNodeAssignmentDto implements Serializable, DtoWrapper<WorkSchem
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        WorkNodeAssignmentDto entity = (WorkNodeAssignmentDto) o;
+        WorkSchemaNodeAssignmentDto entity = (WorkSchemaNodeAssignmentDto) o;
         return Objects.equals(this.id, entity.id) &&
                 Objects.equals(this.organizationId, entity.organizationId) &&
                 Objects.equals(this.workSchemaNodeId, entity.workSchemaNodeId);
@@ -70,7 +70,7 @@ public class WorkNodeAssignmentDto implements Serializable, DtoWrapper<WorkSchem
     }
 
     @Override
-    public WorkNodeAssignmentDto unWrapDto() {
+    public WorkSchemaNodeAssignmentDto unWrapDto() {
         return this;
     }
 
