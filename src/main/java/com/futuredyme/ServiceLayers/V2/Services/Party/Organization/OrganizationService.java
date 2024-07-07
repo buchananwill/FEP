@@ -65,7 +65,7 @@ public class OrganizationService extends AbstractBaseWithTypeService<
         return (type, dto) -> {
             Organization organization = new Organization(dto.getName(), type);
             // If present, the assignment entity must be instantiated even if the assignment itself is null.
-            Optional.ofNullable(dto.getWorkSeriesBundleAssignment())
+            Optional.ofNullable(dto.getWorkSchemaNodeAssignment())
                     .ifPresent(assignmentDto -> {
                         WorkSchemaNode workSeriesSchemaBundle = Optional.ofNullable(assignmentDto.getWorkSchemaNodeId())
                                 .flatMap(workSchemaNodeRepository::findById).orElse(null);
@@ -105,7 +105,7 @@ public class OrganizationService extends AbstractBaseWithTypeService<
 
     private void updateAssignment(Organization organization, OrganizationDto organizationDto) {
         // The WorkSeriesBundleAssignmentDto is now nested, so the updating must be handled here if present.
-        Optional.ofNullable(organizationDto.getWorkSeriesBundleAssignment()).ifPresent(
+        Optional.ofNullable(organizationDto.getWorkSchemaNodeAssignment()).ifPresent(
                 workSeriesBundleAssignmentDto -> {
                     Optional<Long> s = Optional.ofNullable(workSeriesBundleAssignmentDto.getWorkSchemaNodeId());
                     if (s.isPresent()) {

@@ -30,7 +30,7 @@ public class WorkSchemaNodeAssignmentDto implements Serializable, DtoWrapper<Wor
         return new WorkSchemaNodeAssignmentDto(
                 workSchemaNodeAssignment.getId(),
                 workSchemaNodeAssignment.getOrganization().getId(),
-                Optional.of(workSchemaNodeAssignment.getWorkSchemaNode()).map(WorkSchemaNode::getId).orElse(null)
+                Optional.ofNullable(workSchemaNodeAssignment.getWorkSchemaNode()).map(WorkSchemaNode::getId).orElse(null)
         );
     }
 

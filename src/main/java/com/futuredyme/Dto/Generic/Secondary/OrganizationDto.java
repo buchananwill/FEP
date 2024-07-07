@@ -20,7 +20,7 @@ public class OrganizationDto implements Serializable, DtoWrapper<Organization, O
     private final Long id;
     private final String name;
     private final OrganizationTypeDto type;
-    private final WorkSchemaNodeAssignmentDto workSeriesBundleAssignment;
+    private final WorkSchemaNodeAssignmentDto workSchemaNodeAssignment;
 
     @Override
     public OrganizationDto unWrapDto() {
@@ -28,11 +28,11 @@ public class OrganizationDto implements Serializable, DtoWrapper<Organization, O
     }
 
     public OrganizationDto(Long id, String name, OrganizationTypeDto type,
-                           WorkSchemaNodeAssignmentDto workSeriesBundleAssignment) {
+                           WorkSchemaNodeAssignmentDto workSchemaNodeAssignment) {
         this.id = id;
         this.name = name;
         this.type = type;
-        this.workSeriesBundleAssignment = workSeriesBundleAssignment;
+        this.workSchemaNodeAssignment = workSchemaNodeAssignment;
     }
 
     public static OrganizationDto extract(Organization organization) {
@@ -88,7 +88,7 @@ public class OrganizationDto implements Serializable, DtoWrapper<Organization, O
                 "organizationType = " + type + ")";
     }
 
-    public WorkSchemaNodeAssignmentDto getWorkSeriesBundleAssignment() {
-        return workSeriesBundleAssignment;
+    public WorkSchemaNodeAssignmentDto getWorkSchemaNodeAssignment() {
+        return workSchemaNodeAssignment;
     }
 }

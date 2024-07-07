@@ -117,9 +117,9 @@ public class WorkSchemaNodeAssignmentService extends AbstractBiIntersectionServi
     @Transactional
     public List<WorkSchemaNodeAssignmentDto> postAssignments(List<LongLongTuple> assignmentList) {
 
-        Set<Long> organizationIdSet = assignmentList.stream().map(LongLongTuple::longOne).collect(Collectors.toCollection(HashSet::new));
+        Set<Long> organizationIdSet = assignmentList.stream().map(LongLongTuple::longTwo).collect(Collectors.toCollection(HashSet::new));
         List<Long> organizationIdList = new ArrayList<>(organizationIdSet);
-        List<Long> workSchemaNodeIdList = assignmentList.stream().map(LongLongTuple::longTwo).toList();
+        List<Long> workSchemaNodeIdList = assignmentList.stream().map(LongLongTuple::longOne).toList();
 
         Map<Long, WorkSchemaNode> nodeIdToNodeMap = MappingFunctions.mapIdsToEntities(workSchemaNodeRepository.findAllById(workSchemaNodeIdList));
         Map<Long, WorkSchemaNodeAssignment> organizationIdToAssignmentMap = workSchemaNodeAssignmentRepository.findByOrganization_IdIn(organizationIdList).stream().collect(Collectors.toMap(
@@ -127,12 +127,14 @@ public class WorkSchemaNodeAssignmentService extends AbstractBiIntersectionServi
                 Function.identity()
         ));
         List<WorkSchemaNodeAssignment> postedAssignments = new ArrayList<>();
-        for (LongLongTuple bundleIdOrganizationIdTuple : assignmentList) {
-            WorkSchemaNode workSeriesSchemaBundle = nodeIdToNodeMap.get(bundleIdOrganizationIdTuple.longTwo());
-            Optional.ofNullable(organizationIdToAssignmentMap.get(bundleIdOrganizationIdTuple.longOne()))
+        for (LongLongTuple workSchemaNodeIdOrganizationIdTuple : assignmentList) {
+            Long workSchemaNodeId = workSchemaNodeIdOrganizationIdTuple.longOne();
+            Long organizationId = workSchemaNodeIdOrganizationIdTuple.longTwo();
+            WorkSchemaNode workSeriesSchemaBundle = nodeIdToNodeMap.get(workSchemaNodeId);
+            Optional.ofNullable(organizationIdToAssignmentMap.get(organizationId))
                     .ifPresent(assignment -> {
                         assignment.setWorkSchemaNode(workSeriesSchemaBundle);
-                        organizationIdSet.remove(bundleIdOrganizationIdTuple.longOne());
+                        organizationIdSet.remove(organizationId);
                         postedAssignments.add(assignment);
                     });
         }
@@ -142,10 +144,11 @@ public class WorkSchemaNodeAssignmentService extends AbstractBiIntersectionServi
                 Function.identity()
         ));
         for (LongLongTuple tuple : assignmentList) {
-            Long l = tuple.longOne();
-            if (!organizationIdSet.contains(l)) continue;
-            Organization organization = partyMap.get(l);
-            WorkSchemaNode schemaBundle = nodeIdToNodeMap.get(tuple.longTwo());
+            Long workSchemaNodeId = tuple.longOne();
+            Long organizationId = tuple.longTwo();
+            if (!organizationIdSet.contains(organizationId)) continue;
+            Organization organization = partyMap.get(organizationId);
+            WorkSchemaNode schemaBundle = nodeIdToNodeMap.get(workSchemaNodeId);
             WorkSchemaNodeAssignment workSchemaNodeAssignment = new WorkSchemaNodeAssignment(organization, schemaBundle);
             postedAssignments.add(workSchemaNodeAssignment);
         }
