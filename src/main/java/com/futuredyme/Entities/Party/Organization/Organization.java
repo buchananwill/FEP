@@ -7,6 +7,7 @@ import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Dto.Generic.Secondary.OrganizationDto;
 import com.futuredyme.Entities.Party.Party;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -41,6 +42,17 @@ public class Organization extends Party implements ClosureNode<Organization, Org
     @ManyToOne(fetch = FetchType.LAZY)
     @NotAudited
     private OrganizationType type;
+
+    @OneToMany(mappedBy = "organization", orphanRemoval = true)
+    private List<WorkProjectSeriesAssignment> workProjectSeriesAssignments = new ArrayList<>();
+
+    public List<WorkProjectSeriesAssignment> getWorkProjectSeriesAssignments() {
+        return workProjectSeriesAssignments;
+    }
+
+    public void setWorkProjectSeriesAssignments(List<WorkProjectSeriesAssignment> workProjectSeriesAssignments) {
+        this.workProjectSeriesAssignments = workProjectSeriesAssignments;
+    }
 
     /**
      * For HIBERNATE only.

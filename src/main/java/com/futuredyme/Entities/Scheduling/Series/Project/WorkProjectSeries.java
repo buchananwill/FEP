@@ -101,6 +101,10 @@ public class WorkProjectSeries {
     @Transient
     private List<CycleSubspan> cycleSubspanCache = null;
 
+    @OneToOne(orphanRemoval = true)
+    @JoinColumn(name = "work_project_series_assignment_id", unique = true)
+    private WorkProjectSeriesAssignment workProjectSeriesAssignment;
+
     public WorkProjectSeries(WorkProjectSeriesSchema workProjectSeriesSchema, Schedule schedule) {
         if (workProjectSeriesSchema == null) {
             throw new IllegalArgumentException("Schema must be provided.");
@@ -116,6 +120,20 @@ public class WorkProjectSeries {
 
     protected WorkProjectSeries() {
         // for Hibernate
+    }
+
+    public WorkProjectSeriesAssignment getWorkProjectSeriesAssignment() {
+        return workProjectSeriesAssignment;
+    }
+
+    public void setWorkProjectSeriesAssignment(WorkProjectSeriesAssignment workProjectSeriesAssignment) {
+        validateAssignment(workProjectSeriesAssignment);
+        this.workProjectSeriesAssignment = workProjectSeriesAssignment;
+    }
+
+    private void validateAssignment(WorkProjectSeriesAssignment workProjectSeriesAssignment) {
+        WorkProjectSeriesSchema workProjectSeriesSchemaSourceNode = workProjectSeriesAssignment.getSourceNode().getWorkProjectSeriesSchema();
+        if (!workProjectSeriesSchemaSourceNode.equals(getWorkProjectSeriesSchema())) throw new IllegalArgumentException("Source Node Schema of assignment must match schema for this WorkProjectSeries");
     }
 
     public Schedule getSchedule() {
@@ -143,11 +161,6 @@ public class WorkProjectSeries {
         this.partyProxy = partyProxy;
     }
 
-
-    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
-        return this.workProjectSeriesSchema;
-    }
-
     protected void setServiceProductCycleSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
     }
@@ -156,13 +169,8 @@ public class WorkProjectSeries {
         return providerRoleProxy;
     }
 
-
     public List<WorkProjectSeriesEnrollment> getWorkProjectSeriesEnrollments() {
         return workProjectSeriesEnrollments;
-    }
-
-    public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        this.workProjectSeriesSchema = workProjectSeriesSchema;
     }
 
     public Stream<CycleSubspan> stream() {
@@ -257,5 +265,13 @@ public class WorkProjectSeries {
 
     public WorkTaskType getWorkTaskType() {
         return getWorkProjectSeriesSchema().getWorkTaskType();
+    }
+
+    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
+        return this.workProjectSeriesSchema;
+    }
+
+    public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
+        this.workProjectSeriesSchema = workProjectSeriesSchema;
     }
 }

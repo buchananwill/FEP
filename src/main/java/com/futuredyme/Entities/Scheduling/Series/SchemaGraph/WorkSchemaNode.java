@@ -7,6 +7,7 @@ import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
@@ -87,6 +88,17 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     private List<WorkSchemaClosure> closuresAsChild = new ArrayList<>();
     @OneToMany(mappedBy = "workSchemaNode", fetch = FetchType.LAZY)
     private List<WorkSchemaNodeAssignment> workSchemaNodeAssignment = new ArrayList<>();
+
+    @OneToMany(mappedBy = "sourceNode", orphanRemoval = true)
+    private List<WorkProjectSeriesAssignment> workProjectSeriesAssignments = new ArrayList<>();
+
+    public List<WorkProjectSeriesAssignment> getWorkProjectSeriesAssignments() {
+        return workProjectSeriesAssignments;
+    }
+
+    public void setWorkProjectSeriesAssignments(List<WorkProjectSeriesAssignment> workProjectSeriesAssignments) {
+        this.workProjectSeriesAssignments = workProjectSeriesAssignments;
+    }
 
     /**
      * For HIBERNATE

@@ -2,7 +2,7 @@
 <project version="4">
   <component name="JpaBuddyIdeaProjectConfig" newRepositoryParent="org.springframework.data.jpa.repository.JpaRepository">
     <option name="defaultUnitInitialized" value="true" />
-    <option name="newEntityIdStrategy" />
+    <option name="newEntityIdStrategy" value="Auto" />
     <option name="newEntityIdType" value="Long" />
     <option name="renamerInitialized" value="true" />
   </component>
