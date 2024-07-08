@@ -31,9 +31,9 @@ public class ResourceMetricController {
     }
 
     @GetMapping("/workTaskTypeProjection")
-    public ResponseEntity<List<WorkTaskTypeProjection>> getWorkTaskTypeProjectionList() {
+    public ResponseEntity<List<WorkTaskTypeProjection>> getWorkTaskTypeProjectionList(@RequestParam Long cycleId) {
         return AbstractCrudController.processResponseWithErrorHandling(
-                () -> ResponseEntity.ok(providerRoleResourceMetricService.generatePreparedBuild()),
+                () -> ResponseEntity.ok(providerRoleResourceMetricService.generatePreparedBuild(cycleId)),
                 (e) -> {
                     logger.error(e.getMessage() + Arrays.toString(e.getStackTrace()));
                     return ResponseEntity.badRequest().build();
@@ -42,10 +42,10 @@ public class ResourceMetricController {
     }
 
     @GetMapping("/bandwidthGraph")
-    public ResponseEntity<ProjectionClassificationValidationGraph> buildBandwidthGraph(@RequestParam Long providerRoleTypeId) {
+    public ResponseEntity<ProjectionClassificationValidationGraph> buildBandwidthGraph(@RequestParam Long providerRoleTypeId, @RequestParam Long cycleId) {
         return AbstractCrudController.processResponseWithErrorHandling(
                 () -> {
-                    return ResponseEntity.ok(providerRoleResourceMetricService.buildBandwidthGraph(providerRoleTypeId));
+                    return ResponseEntity.ok(providerRoleResourceMetricService.buildBandwidthGraph(cycleId, providerRoleTypeId));
 
                 },
                 (e) -> {
@@ -56,10 +56,10 @@ public class ResourceMetricController {
     }
 
     @PostMapping("/doBuild")
-    public ResponseEntity<String> doBuild() {
+    public ResponseEntity<String> doBuild(@RequestParam Long cycleId) {
         return AbstractCrudController.processResponseWithErrorHandling(
                 () -> {
-                    providerRoleResourceMetricService.buildSchedule();
+                    providerRoleResourceMetricService.buildSchedule(cycleId);
                     return ResponseEntity.ok("Success!");
 
                 },

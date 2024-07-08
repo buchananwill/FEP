@@ -1,17 +1,18 @@
 package com.futuredyme.Scheduling.Build.Jank;
 
+import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
 import org.springframework.transaction.annotation.Transactional;
 
 public interface ScheduleBuilderBean {
 
-    void createTaskQueue();
+    void createTaskQueue(Long cycleId);
 
     /**
      * TODO: Could we add a parameter here for the ProviderRoleType??
      * */
     @Transactional(timeout = 1200)
-    Boolean buildTimetableFromDatabase();
+    Boolean buildTimetableFromDatabase(Long cycleId);
 
     void setWorkProjectSeriesSchemaBandwidthLimitSource(WorkTaskTypeBandwidthLimitSource workTaskTypeBandwidthLimitSource);
 

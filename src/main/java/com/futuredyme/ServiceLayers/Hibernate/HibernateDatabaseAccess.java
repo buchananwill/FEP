@@ -36,6 +36,7 @@ import com.futuredyme.Entities.Roles.Party.Role;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleTypeClosure;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
@@ -54,6 +55,7 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAssetRoleTypeRequirement;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeClosure;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeProviderRoleTypeRequirement;
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.*;
 import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
@@ -138,6 +140,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(WorkTaskSeries.class)
                 .addAnnotatedClass(ServiceCategory.class)
                 .addAnnotatedClass(WorkProjectSeries.class)
+                .addAnnotatedClass(WorkProjectSeriesAssignment.class)
                 .addAnnotatedClass(WorkSchemaNodeAssignment.class)
                 .addAnnotatedClass(WorkSchemaNodeAssignment.class)
                 .addAnnotatedClass(WorkProjectSeriesEnrollment.class)
@@ -165,6 +168,15 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(WorkTaskUtilization.class)
                 .addAnnotatedClass(WorkSchemaNode.class)
                 .addAnnotatedClass(WorkSchemaClosure.class)
+                .addAnnotatedClass(FeasibilityReport.class)
+                .addAnnotatedClass(NodeAssignmentCycleSubspanGroupFeasibility.class)
+                .addAnnotatedClass(NodeAssignmentFeasibility.class)
+                .addAnnotatedClass(NodeCycleFeasibility.class)
+                .addAnnotatedClass(NodeCycleSubspanGroupFeasibility.class)
+                .addAnnotatedClass(TaskTypeClassification.class)
+                .addAnnotatedClass(TaskTypeClassificationFeasibility.class)
+                .addAnnotatedClass(TaskTypeClassificationItem.class)
+                .addAnnotatedClass(TtClassificationCsgFeasibility.class)
                 // PostgreSQL
                 .setProperty("hibernate.connection.url", DATABASE_URL)
                 // Credentials

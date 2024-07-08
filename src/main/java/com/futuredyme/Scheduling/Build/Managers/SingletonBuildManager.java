@@ -21,17 +21,17 @@ public class SingletonBuildManager {
     }
 
     @Transactional
-    public void doBuild() {
+    public void doBuild(Long cycleId) {
         ScheduleBuilderBean builderBean = this.applicationContext.getBean(ScheduleBuilderBean.class);
         builderBean.setWorkProjectSeriesSchemaBandwidthLimitSource(new BandwidthLimitFromKnowledgeDomainStringMap(knowledgeDomainLimitReference.getInitialLimitMap(), 10));
-        Boolean outcome = builderBean.buildTimetableFromDatabase();
+        Boolean outcome = builderBean.buildTimetableFromDatabase(cycleId);
         System.out.println(outcome);
 
     }
     @Transactional
-    public SchedulingWorkProjectSeriesCache mockBuild() {
+    public SchedulingWorkProjectSeriesCache mockBuild(Long cycleId) {
         ScheduleBuilderBean builderBean = this.applicationContext.getBean(ScheduleBuilderBean.class);
-        builderBean.createTaskQueue();
+        builderBean.createTaskQueue(cycleId);
         return builderBean.getSchedulingCache();
     }
 }

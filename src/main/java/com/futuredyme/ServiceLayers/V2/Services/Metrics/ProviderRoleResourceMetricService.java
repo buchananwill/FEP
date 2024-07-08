@@ -65,13 +65,13 @@ public class ProviderRoleResourceMetricService {
         this.singletonBuildManager = singletonBuildManager;
     }
 
-    public void buildSchedule() {
-        singletonBuildManager.doBuild();
+    public void buildSchedule(Long cycleId) {
+        singletonBuildManager.doBuild(cycleId);
     }
 
 
     @Transactional
-    public ProjectionClassificationValidationGraph buildBandwidthGraph(Long providerRoleTypeId) {
+    public ProjectionClassificationValidationGraph buildBandwidthGraph(Long cycleId, Long providerRoleTypeId) {
         WorkTaskTypeClassificationGraph suitabilityBandwidthGraph = bandwidthGraphBuilder.getSuitabilityBandwidthGraph(providerRoleTypeId);
         List<BiPartiteNode<WorkTaskTypeBandwidthClassification, ProviderRoleSuitabilityClassification>> biPartiteNodes = new ArrayList<>(suitabilityBandwidthGraph.vertexSet());
         Map<WorkTaskTypeBandwidthClassification, DataNodeDto<ClassificationDto>> wttNodeMap = new HashMap<>();
@@ -83,10 +83,10 @@ public class ProviderRoleResourceMetricService {
                         Function.identity(),
                         suitabilityBandwidthGraph::getBreadthFirstConnectedComponent
                 ));
-        Map<WorkTaskType, Integer> workTaskTypeVolumeMap = getWorkTaskTypeVolumeMap();
+        Map<WorkTaskType, Integer> workTaskTypeVolumeMap = getWorkTaskTypeVolumeMap(cycleId);
         Function<WorkTaskTypeBandwidthClassification, Long> getWttClassificationId = wttClass -> wttNodeMap.get(wttClass).data().getId();
         Function<ProviderRoleSuitabilityClassification, Long> getProviderRoleClassificationId = providerRoleSuitabilityClassification -> partyNodeMap.get(providerRoleSuitabilityClassification).data().getId();
-        Map<WorkTaskTypeBandwidthClassification, BandwidthValidationTraversal> validationTraversalMap = createValidationTraersalMap(wttNodeMap, getWttClassificationId, breadthFirstLayerMap, workTaskTypeVolumeMap, getProviderRoleClassificationId);
+        Map<WorkTaskTypeBandwidthClassification, BandwidthValidationTraversal> validationTraversalMap = createValidationTraversalMap(wttNodeMap, getWttClassificationId, breadthFirstLayerMap, workTaskTypeVolumeMap, getProviderRoleClassificationId);
 
         Map<Long, BandwidthValidationTraversal> classificationIdToTraversalMap = validationTraversalMap.values().stream().collect(Collectors.toMap(
                 BandwidthValidationTraversal::id,
@@ -135,8 +135,8 @@ public class ProviderRoleResourceMetricService {
         }
     }
 
-    private @NotNull Map<WorkTaskType, Integer> getWorkTaskTypeVolumeMap() {
-        SchedulingWorkProjectSeriesCache schedulingWorkProjectSeriesCache = singletonBuildManager.mockBuild();
+    private @NotNull Map<WorkTaskType, Integer> getWorkTaskTypeVolumeMap(Long cycleId) {
+        SchedulingWorkProjectSeriesCache schedulingWorkProjectSeriesCache = singletonBuildManager.mockBuild(cycleId);
         return schedulingWorkProjectSeriesCache.getWorkProjectSeriesSet()
                 .stream()
                 .map(WorkProjectSeries::getWorkProjectSeriesSchema)
@@ -153,10 +153,7 @@ public class ProviderRoleResourceMetricService {
                 ));
     }
 
-    private static @NotNull Map<WorkTaskTypeBandwidthClassification, BandwidthValidationTraversal> createValidationTraersalMap(Map<WorkTaskTypeBandwidthClassification, DataNodeDto<ClassificationDto>> wttNodeMap, Function<WorkTaskTypeBandwidthClassification, Long> getWttClassificationId, Map<WorkTaskTypeBandwidthClassification, LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, Set<ProviderRoleSuitabilityClassification>>> breadthFirstLayerMap, Map<WorkTaskType, Integer> workTaskTypeVolumeMap, Function<ProviderRoleSuitabilityClassification, Long> getProviderRoleClassificationId) {
-        /* 1. Expect a traversal for every node.
-        * 2. Expect the root of every traversal to be the only member of the first layer's leftHandSide list.
-        * */
+    private static @NotNull Map<WorkTaskTypeBandwidthClassification, BandwidthValidationTraversal> createValidationTraversalMap(Map<WorkTaskTypeBandwidthClassification, DataNodeDto<ClassificationDto>> wttNodeMap, Function<WorkTaskTypeBandwidthClassification, Long> getWttClassificationId, Map<WorkTaskTypeBandwidthClassification, LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, Set<ProviderRoleSuitabilityClassification>>> breadthFirstLayerMap, Map<WorkTaskType, Integer> workTaskTypeVolumeMap, Function<ProviderRoleSuitabilityClassification, Long> getProviderRoleClassificationId) {
 
         Map<WorkTaskTypeBandwidthClassification, BandwidthValidationTraversal> validationTraversalMap = new HashMap<>();
 
@@ -230,8 +227,8 @@ public class ProviderRoleResourceMetricService {
         return closureDtoList;
     }
 
-    public List<WorkTaskTypeProjection> generatePreparedBuild() {
-        Map<WorkTaskType, Integer> totalWorkTaskTypeVolumeMap = getWorkTaskTypeVolumeMap();
+    public List<WorkTaskTypeProjection> generatePreparedBuild(Long cycleId) {
+        Map<WorkTaskType, Integer> totalWorkTaskTypeVolumeMap = getWorkTaskTypeVolumeMap(cycleId);
         return totalWorkTaskTypeVolumeMap.entrySet().stream().map(WorkTaskTypeProjection::extract).toList();
     }
 

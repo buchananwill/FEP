@@ -60,9 +60,9 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
 
     @Override
-    public void createTaskQueue() {
+    public void createTaskQueue(Long cycleId) {
         if (taskQueueBuilder != null) return;
-        Cycle cycle = hackToUseTheFirstAvailableCycle();
+        Cycle cycle = getCycle(cycleId);
         Schedule schedule = new Schedule(cycle);
         AssignmentResolverConcrete assignmentResolverConcrete = new AssignmentResolverConcrete(
                 workProjectSeriesCache,
@@ -86,11 +86,8 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     }
 
-    private Cycle hackToUseTheFirstAvailableCycle() {
-        List<CycleDto> dtoList = cycleService.getDtoList();
-        if (dtoList.isEmpty()) throw new IllegalStateException("Cannot build without a cycle");
-        Long id = dtoList.get(0).getId();
-        return cycleService.getEntityById(id);
+    private Cycle getCycle(Long cycleId) {
+        return cycleService.getEntityById(cycleId);
     }
 
     private int compareBoxRoots(Organization organization1, Organization organization2) {
@@ -126,8 +123,8 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     }
 
     @Override
-    public Boolean buildTimetableFromDatabase() {
-        createTaskQueue();
+    public Boolean buildTimetableFromDatabase(Long cycleId) {
+        createTaskQueue(cycleId);
         ProcessBuild processBuild = new ProcessBuild(taskQueueBuilder, metricExtractor);
         return processBuild.doBuild(5, 60_000) == Auction.AuctionState.SUCCESS;
     }

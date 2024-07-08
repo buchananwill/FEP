@@ -3,9 +3,11 @@ package com.futuredyme.Entities.Scheduling.Series.Project;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 @Entity
 @Table(name = "work_project_series_assignment")
+@Audited
 public class WorkProjectSeriesAssignment {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
