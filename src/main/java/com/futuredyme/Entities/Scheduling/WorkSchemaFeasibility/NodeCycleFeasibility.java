@@ -7,7 +7,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "work_schema_node_cycle_feasibility")
+@Table(name = "node_cycle_feasibility", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_node_cycle_feasibility", columnNames = {"work_schema_node_id", "feasibility_report_id"})
+})
 public class NodeCycleFeasibility {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -22,11 +24,24 @@ public class NodeCycleFeasibility {
     @JoinColumn(name = "feasibility_report_id", nullable = false)
     private FeasibilityReport feasibilityReport;
 
-    @Column(name = "cycle_subspan_residual", nullable = false)
-    private Integer cycleSubspanResidual;
+    @Column(name = "cycle_subspan_requirement", nullable = false)
+    private Integer cycleSubspansRequirement;
 
     @OneToMany(mappedBy = "nodeCycleFeasibility", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
-    private List<NodeCycleSubspanGroupFeasibility> workSchemaNodeCycleSubspanGroupFeasibilities = new ArrayList<>();
+    private List<NodeCycleSubspanGroupRequirement> workSchemaNodeCycleSubspanGroupFeasibilities = new ArrayList<>();
+
+    protected NodeCycleFeasibility() {
+    }
+
+    public NodeCycleFeasibility(WorkSchemaNode workSchemaNode, FeasibilityReport feasibilityReport) {
+        this.workSchemaNode = workSchemaNode;
+        this.feasibilityReport = feasibilityReport;
+        feasibilityReport.getNodeCycleFeasibilities().add(this);
+    }
+
+    public Integer getCycleSubspanResidual() {
+        return feasibilityReport.getCycleSubspanCountSnapshot() - cycleSubspansRequirement;
+    }
 
     public FeasibilityReport getFeasibilityReport() {
         return feasibilityReport;
@@ -36,20 +51,20 @@ public class NodeCycleFeasibility {
         this.feasibilityReport = feasibilityReport;
     }
 
-    public List<NodeCycleSubspanGroupFeasibility> getWorkSchemaNodeCycleSubspanGroupFeasibilities() {
+    public List<NodeCycleSubspanGroupRequirement> getNodeCycleSubspanGroupFeasibilities() {
         return workSchemaNodeCycleSubspanGroupFeasibilities;
     }
 
-    public void setWorkSchemaNodeCycleSubspanGroupFeasibilities(List<NodeCycleSubspanGroupFeasibility> workSchemaNodeCycleSubspanGroupFeasibilities) {
+    public void setWorkSchemaNodeCycleSubspanGroupFeasibilities(List<NodeCycleSubspanGroupRequirement> workSchemaNodeCycleSubspanGroupFeasibilities) {
         this.workSchemaNodeCycleSubspanGroupFeasibilities = workSchemaNodeCycleSubspanGroupFeasibilities;
     }
 
-    public Integer getCycleSubspanResidual() {
-        return cycleSubspanResidual;
+    public Integer getCycleSubspansRequirement() {
+        return cycleSubspansRequirement;
     }
 
-    public void setCycleSubspanResidual(Integer cycleSubspanResidual) {
-        this.cycleSubspanResidual = cycleSubspanResidual;
+    public void setCycleSubspansRequirement(Integer cycleSubspansRequirement) {
+        this.cycleSubspansRequirement = cycleSubspansRequirement;
     }
 
     public WorkSchemaNode getWorkSchemaNode() {

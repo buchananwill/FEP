@@ -4,6 +4,8 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.DomainConstrained
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.Tessellation.Observer;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.NodeCycleFeasibility;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
@@ -21,5 +23,7 @@ public interface WorkSchemaNodeTaskSource extends DomainConstrainedTaskSource<Wo
     void setWorkTaskTypeBandwidthsForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest, Map<WorkTaskType, Integer> workTaskTypeBandwidthMap);
 
     WorkSchemaNode getWorkSchemaNode();
+
+    NodeCycleFeasibility joinFeasibilityReport(FeasibilityReport feasibilityReport);
 
 }

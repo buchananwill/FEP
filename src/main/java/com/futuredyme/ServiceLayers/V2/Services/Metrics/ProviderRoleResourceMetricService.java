@@ -13,17 +13,15 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.JGraphT.Graphs.WorkTaskTypeClassificationGraph;
 import com.futuredyme.JGraphT.Graphs.WorkTaskTypeProviderBandwidthGraphBuilder;
 import com.futuredyme.JGraphT.Nodes.BiPartiteNode;
+import com.futuredyme.Scheduling.Build.Managers.BuildDataQueries;
 import com.futuredyme.Scheduling.Build.Managers.SingletonBuildManager;
-import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
 import com.futuredyme.Scheduling.DataAnalysis.BandwidthClassification;
 import com.futuredyme.Scheduling.DataAnalysis.ProviderRoleSuitabilityClassification;
 import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeBandwidthClassification;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleAvailabilityService;
-import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanGroupService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectionService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.AssetRoleSuitabilityService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.ProviderRoleSuitabilityService;
 import jakarta.transaction.Transactional;
 import org.jetbrains.annotations.NotNull;
@@ -55,7 +53,7 @@ public class ProviderRoleResourceMetricService {
 
     private final SingletonBuildManager singletonBuildManager;
 
-    public ProviderRoleResourceMetricService(WorkProjectionService workProjectionService, WorkProjectSeriesSchemaService workProjectSeriesSchemaService, ProviderRoleSuitabilityService providerRoleSuitabilityService, ProviderRoleAvailabilityService providerRoleAvailabilityService, CycleSubspanGroupService cycleSubspanGroupService, CycleSubspanService cycleSubspanService, AssetRoleSuitabilityService assetRoleSuitabilityService, WorkTaskTypeProviderBandwidthGraphBuilder bandwidthGraphBuilder, SingletonBuildManager singletonBuildManager) {
+    public ProviderRoleResourceMetricService(WorkProjectionService workProjectionService, WorkProjectSeriesSchemaService workProjectSeriesSchemaService, ProviderRoleSuitabilityService providerRoleSuitabilityService, ProviderRoleAvailabilityService providerRoleAvailabilityService, CycleSubspanService cycleSubspanService, WorkTaskTypeProviderBandwidthGraphBuilder bandwidthGraphBuilder, SingletonBuildManager singletonBuildManager) {
         this.workProjectionService = workProjectionService;
         this.workProjectSeriesSchemaService = workProjectSeriesSchemaService;
         this.providerRoleSuitabilityService = providerRoleSuitabilityService;
@@ -136,8 +134,9 @@ public class ProviderRoleResourceMetricService {
     }
 
     private @NotNull Map<WorkTaskType, Integer> getWorkTaskTypeVolumeMap(Long cycleId) {
-        SchedulingWorkProjectSeriesCache schedulingWorkProjectSeriesCache = singletonBuildManager.mockBuild(cycleId);
-        return schedulingWorkProjectSeriesCache.getWorkProjectSeriesSet()
+        BuildDataQueries buildDataQueries = singletonBuildManager.mockBuild(cycleId);
+
+        return buildDataQueries.getWorkProjectSeriesSet()
                 .stream()
                 .map(WorkProjectSeries::getWorkProjectSeriesSchema)
                 .map(WorkProjectSeriesSchema::getDeliveryAllocations)

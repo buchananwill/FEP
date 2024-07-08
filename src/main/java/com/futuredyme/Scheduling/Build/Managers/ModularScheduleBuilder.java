@@ -3,11 +3,11 @@ package com.futuredyme.Scheduling.Build.Managers;
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Algorithms.QueueTree.BuildMetricExtractor;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
-import com.futuredyme.Dto.Generic.Primary.CycleDto;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Entities.Party.Organization.Organization;
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.JGraphT.Graphs.WorkTaskTypeClassificationGraph;
 import com.futuredyme.JGraphT.Graphs.WorkTaskTypeProviderBandwidthGraphBuilder;
@@ -47,6 +47,12 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private final CycleService cycleService;
     private final TimetableQueryProducer timetableQueryProducer;
     private final OrganizationService organizationService;
+    private AssignmentForestGrower assignmentForestGrower;
+    private Cycle cycle;
+    private Schedule schedule;
+    private FeasibilityReport feasibilityReport;
+    private AssignmentResolverConcrete assignmentResolverConcrete;
+    private PartyBoxCache partyBoxCache;
 
 
     public ModularScheduleBuilder(CycleService cycleService, TimetableQueryProducer timetableQueryProducer, OrganizationService organizationService, WorkTaskTypeProviderBandwidthGraphBuilder workTaskTypeProviderBandwidthGraphBuilder) {
@@ -62,22 +68,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     @Override
     public void createTaskQueue(Long cycleId) {
         if (taskQueueBuilder != null) return;
-        Cycle cycle = getCycle(cycleId);
-        Schedule schedule = new Schedule(cycle);
-        AssignmentResolverConcrete assignmentResolverConcrete = new AssignmentResolverConcrete(
-                workProjectSeriesCache,
-                schedule,
-                timetableQueryProducer,
-                bandwidthLimitSource
-        );
-        PartyBoxCache partyBoxCache = new HashMapPartyBoxCache(new BoxSupplier(new CycleDomainFactory(timetableQueryProducer.apply(cycle.getId()))));
-        AssignmentForestGrower assignmentForestGrower = new AssignmentForestGrower(partyBoxCache, assignmentResolverConcrete);
-        TaskSourceBoxCache taskBoxSourceCache = assignmentForestGrower.getTaskSourceBoxCache();
-        List<Organization> rootOrganizations = organizationService.findRootOrganizations();
-        rootOrganizations.stream()
-                .map(Organization::getWorkSchemaNodeAssignment)
-                .filter(Objects::nonNull)
-                .forEach(assignmentForestGrower::growForest);
+        TaskSourceBoxCache taskBoxSourceCache = getTaskSourceBoxCache(cycleId);
 
         taskQueueBuilder = new TaskForestQueueBuilder(
                 taskBoxSourceCache,
@@ -86,8 +77,58 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     }
 
+    @Override
+    public TaskSourceBoxCache getTaskSourceBoxCache(Long cycleId) {
+        Cycle cycle = getCycle(cycleId);
+        AssignmentResolverConcrete assignmentResolverConcrete = getAssignmentResolverConcrete(cycle);
+        PartyBoxCache partyBoxCache = getPartyBoxCache();
+        AssignmentForestGrower assignmentForestGrower = getAssignmentForestGrower(partyBoxCache, assignmentResolverConcrete);
+        TaskSourceBoxCache taskBoxSourceCache = assignmentForestGrower.getTaskSourceBoxCache();
+        List<Organization> rootOrganizations = organizationService.findRootOrganizations();
+        rootOrganizations.stream()
+                .map(Organization::getWorkSchemaNodeAssignment)
+                .filter(Objects::nonNull)
+                .forEach(assignmentForestGrower::growForest);
+        return taskBoxSourceCache;
+    }
+
+    private @NotNull Schedule getSchedule(Cycle cycle) {
+        if (this.schedule == null) this.schedule = new Schedule(cycle);
+        return schedule;
+    }
+
+    private AssignmentForestGrower getAssignmentForestGrower(PartyBoxCache partyBoxCache, AssignmentResolverConcrete assignmentResolverConcrete) {
+        if (assignmentForestGrower == null) assignmentForestGrower = new AssignmentForestGrower(partyBoxCache, assignmentResolverConcrete);
+        return assignmentForestGrower;
+    }
+
+    private @NotNull PartyBoxCache getPartyBoxCache() {
+        if (partyBoxCache == null) partyBoxCache = new HashMapPartyBoxCache(new BoxSupplier(new CycleDomainFactory(timetableQueryProducer.apply(cycle.getId()))));
+        return partyBoxCache;
+    }
+
+    private @NotNull AssignmentResolverConcrete getAssignmentResolverConcrete(Cycle cycle) {
+        if (assignmentResolverConcrete == null) assignmentResolverConcrete = new AssignmentResolverConcrete(
+                workProjectSeriesCache,
+                getSchedule(cycle),
+                timetableQueryProducer,
+                bandwidthLimitSource
+        );
+        return assignmentResolverConcrete;
+    }
+
+    /**
+     * TODO create safeguards so this cannot be called before a cycle has been set via the createTaskQueue
+     * */
+    @Override
+    public FeasibilityReport getFeasibilityReport() {
+        if (feasibilityReport == null) feasibilityReport = new FeasibilityReport(cycle);
+        return feasibilityReport;
+    }
+
     private Cycle getCycle(Long cycleId) {
-        return cycleService.getEntityById(cycleId);
+        this.cycle = cycleService.getEntityById(cycleId);
+        return cycle;
     }
 
     private int compareBoxRoots(Organization organization1, Organization organization2) {
@@ -137,5 +178,10 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     @Override
     public SchedulingWorkProjectSeriesCache getSchedulingCache() {
         return workProjectSeriesCache;
+    }
+
+    @Override
+    public TaskSourceBoxCache getTaskSourceBoxCache() {
+        return assignmentForestGrower.getTaskSourceBoxCache();
     }
 }

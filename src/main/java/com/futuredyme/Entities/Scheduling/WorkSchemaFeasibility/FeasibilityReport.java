@@ -1,16 +1,16 @@
 package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility;
 
+import com.futuredyme.Dto.DataSummaries.FeasibilityReportDto;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Time.Cycle;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
+import java.util.*;
 
 @Entity
 @Table(name = "feasibility_report")
-public class FeasibilityReport {
+public class FeasibilityReport implements SelfSerializing<FeasibilityReport, FeasibilityReportDto, Long> {
 
     @Column(name = "creation_time", nullable = false)
     private LocalDateTime creationTime;
@@ -30,8 +30,39 @@ public class FeasibilityReport {
     @JoinColumn(name = "cycle_id", nullable = false)
     private Cycle cycle;
 
+    @Column(name = "cycle_subspan_count_snapshot", nullable = false)
+    private Integer cycleSubspanCountSnapshot;
+
     @OneToMany(mappedBy = "feasibilityReport")
     private List<TaskTypeClassificationFeasibility> taskTypeClassificationFeasibility = new ArrayList<>();
+
+    @OneToMany(mappedBy = "feasibilityReport", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
+    private List<CycleSubspanGroupSnapshot> cycleSubspanGroupSnapshots = new ArrayList<>();
+
+    public FeasibilityReport(Cycle cycle) {
+        this.cycle = cycle;
+        this.cycleSubspanCountSnapshot = cycle.getCycleSubSpans().size();
+        this.creationTime = LocalDateTime.now();
+    }
+
+    /**
+     * HIBERNATE
+     * */
+    protected FeasibilityReport() {
+    }
+
+    public List<CycleSubspanGroupSnapshot> getCycleSubspanGroupSnapshots() {
+        return cycleSubspanGroupSnapshots;
+    }
+
+
+    public Integer getCycleSubspanCountSnapshot() {
+        return cycleSubspanCountSnapshot;
+    }
+
+    public void setCycleSubspanCountSnapshot(Integer cycleSubspanCountSnapshot) {
+        this.cycleSubspanCountSnapshot = cycleSubspanCountSnapshot;
+    }
 
     public LocalDateTime getCreationTime() {
         return creationTime;
@@ -77,4 +108,16 @@ public class FeasibilityReport {
         return taskTypeClassificationFeasibility;
     }
 
+    @Override
+    public FeasibilityReportDto convertToDto() {
+        return new FeasibilityReportDto(
+                getCreationTime(),
+                getId(),
+                getCycle().getId(),
+                getCycleSubspanCountSnapshot(),
+                getCycleSubspanGroupSnapshots().stream().
+                        map(CycleSubspanGroupSnapshot::convertToDto)
+                        .toList()
+        );
+    }
 }

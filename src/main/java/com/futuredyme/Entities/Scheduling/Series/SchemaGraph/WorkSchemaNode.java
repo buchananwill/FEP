@@ -26,9 +26,10 @@ import static com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNo
 @Entity
 @Check(constraints = "((work_project_series_schema_id IS NOT NULL)::int + " +
         "(carousel_group_id IS NOT NULL)::int + " +
-        "(carousel_id IS NOT NULL)::int + " +
-        "(carousel_option_id IS NOT NULL)::int)" +
+        "(carousel_id IS NOT NULL)::int) " +
         " <= 1")
+@Check(constraints = "(carousel_option_id IS NOT NULL)::int <= " +
+        "(work_project_series_schema_id IS NOT NULL)::int ")
 @Audited
 @Table(name = "work_schema_node")
 public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClosure>, WorkSchemaNodeTaskSourceResolver, SelfSerializing<WorkSchemaNode, WorkSchemaNodeDto, Long> {
@@ -92,14 +93,6 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     @OneToMany(mappedBy = "sourceNode", orphanRemoval = true)
     private List<WorkProjectSeriesAssignment> workProjectSeriesAssignments = new ArrayList<>();
 
-    public List<WorkProjectSeriesAssignment> getWorkProjectSeriesAssignments() {
-        return workProjectSeriesAssignments;
-    }
-
-    public void setWorkProjectSeriesAssignments(List<WorkProjectSeriesAssignment> workProjectSeriesAssignments) {
-        this.workProjectSeriesAssignments = workProjectSeriesAssignments;
-    }
-
     /**
      * For HIBERNATE
      * */
@@ -152,6 +145,14 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         this.carousel = carousel;
         if (carousel.getCarouselOrdinal() != null) setPriority((float) carousel.getCarouselOrdinal());
         closureManager.addRecursiveRelationship();
+    }
+
+    public List<WorkProjectSeriesAssignment> getWorkProjectSeriesAssignments() {
+        return workProjectSeriesAssignments;
+    }
+
+    public void setWorkProjectSeriesAssignments(List<WorkProjectSeriesAssignment> workProjectSeriesAssignments) {
+        this.workProjectSeriesAssignments = workProjectSeriesAssignments;
     }
 
     public Boolean getPreferCarousel() {
@@ -240,7 +241,8 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
 
     public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
         if (workProjectSeriesSchema != null) {
-        validateProposedResolutionPath(WorkSchemaNodeTypes.LEAF);
+            var proposedType = carouselOption == null ? LEAF : CAROUSEL_OPTION;
+            validateProposedResolutionPath(proposedType);
         if (getClosuresAsParent().size() > 1)
             throw new IllegalArgumentException("WorkProjectSeriesSchema must be assigned to an open WorkSchemaNode with no children.");
         } else if (this.getWorkProjectSeriesSchema() != null) {

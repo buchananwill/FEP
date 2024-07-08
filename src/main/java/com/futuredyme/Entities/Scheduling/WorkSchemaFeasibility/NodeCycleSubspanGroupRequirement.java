@@ -4,10 +4,10 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.IntegerScalarProduct;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "work_schema_node_cycle_subspan_group_feasibility", uniqueConstraints = {
+@Table(name = "node_cycle_subspan_group_feasibility", uniqueConstraints = {
         @UniqueConstraint(name = "uc_work_schema_node_cycle_subspan_group_feasibility", columnNames = {"work_schema_node_cycle_feasibility_id", "size"})
 })
-public class NodeCycleSubspanGroupFeasibility {
+public class NodeCycleSubspanGroupRequirement {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(name = "id", nullable = false)
@@ -18,11 +18,30 @@ public class NodeCycleSubspanGroupFeasibility {
             @AttributeOverride(name = "dimensionX", column = @Column(name = "count")),
             @AttributeOverride(name = "dimensionY", column = @Column(name = "size"))
     })
-    private IntegerScalarProduct residual;
+    private IntegerScalarProduct requirement;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "work_schema_node_cycle_feasibility_id", nullable = false)
     private NodeCycleFeasibility nodeCycleFeasibility;
+
+    protected NodeCycleSubspanGroupRequirement() {
+    }
+
+    public NodeCycleSubspanGroupRequirement(NodeCycleFeasibility nodeCycleFeasibility, IntegerScalarProduct requirement) {
+        this.nodeCycleFeasibility = nodeCycleFeasibility;
+        this.requirement = requirement;
+        nodeCycleFeasibility.getNodeCycleSubspanGroupFeasibilities().add(this);
+    }
+
+    public Integer getCycleSubspanGroupResidual() {
+        return nodeCycleFeasibility.getFeasibilityReport().getCycleSubspanGroupSnapshots()
+                .stream()
+                .filter(group -> group.getAvailableAllocationArea().getDimensionY().equals(getRequirement().getDimensionY()))
+                .findFirst()
+                .map(CycleSubspanGroupSnapshot::getAvailableAllocationArea)
+                .map(IntegerScalarProduct::getDimensionX)
+                .orElse(0) - requirement.getDimensionX();
+    }
 
     public NodeCycleFeasibility getWorkSchemaNodeCycleFeasibility() {
         return nodeCycleFeasibility;
@@ -32,12 +51,12 @@ public class NodeCycleSubspanGroupFeasibility {
         this.nodeCycleFeasibility = nodeCycleFeasibility;
     }
 
-    public IntegerScalarProduct getResidual() {
-        return residual;
+    public IntegerScalarProduct getRequirement() {
+        return requirement;
     }
 
-    public void setResidual(IntegerScalarProduct residual) {
-        this.residual = residual;
+    public void setRequirement(IntegerScalarProduct requirement) {
+        this.requirement = requirement;
     }
 
     public Long getId() {

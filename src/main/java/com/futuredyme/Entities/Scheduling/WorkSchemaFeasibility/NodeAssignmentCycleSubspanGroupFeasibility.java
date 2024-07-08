@@ -24,6 +24,18 @@ public class NodeAssignmentCycleSubspanGroupFeasibility {
     })
     private IntegerScalarProduct residual;
 
+    /**
+     * Hibernate
+     * */
+    protected NodeAssignmentCycleSubspanGroupFeasibility() {
+    }
+
+    public NodeAssignmentCycleSubspanGroupFeasibility(NodeAssignmentFeasibility nodeAssignmentFeasibility, IntegerScalarProduct residual) {
+        this.nodeAssignmentFeasibility = nodeAssignmentFeasibility;
+        this.residual = residual;
+        nodeAssignmentFeasibility.getAssignmentCycleSubspanGroupFeasibilities().add(this);
+    }
+
     public NodeAssignmentFeasibility getAssignmentFeasibility() {
         return nodeAssignmentFeasibility;
     }

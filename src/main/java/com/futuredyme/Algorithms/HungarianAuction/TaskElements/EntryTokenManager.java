@@ -8,6 +8,9 @@ import java.util.List;
 public interface EntryTokenManager<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
     void addAll(@NotNull List<EntryToken<T, W>> entryTokenList);
 
+    /**
+     * Once the TaskBatchQueue has been compiled, this will return an empty list.
+     * */
     List<EntryToken<T, W>> peekUnusedTokenQueue();
 
     boolean hasNoPendingTokens();

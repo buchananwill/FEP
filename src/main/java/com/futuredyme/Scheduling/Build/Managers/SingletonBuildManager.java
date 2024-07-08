@@ -3,7 +3,6 @@ package com.futuredyme.Scheduling.Build.Managers;
 import com.futuredyme.Sandbox.CoreTypes.KnowledgeDomainLimitReference;
 import com.futuredyme.Scheduling.Build.Jank.BandwidthLimitFromKnowledgeDomainStringMap;
 import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
-import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
 import jakarta.transaction.Transactional;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
@@ -29,9 +28,9 @@ public class SingletonBuildManager {
 
     }
     @Transactional
-    public SchedulingWorkProjectSeriesCache mockBuild(Long cycleId) {
+    public BuildDataQueries mockBuild(Long cycleId) {
         ScheduleBuilderBean builderBean = this.applicationContext.getBean(ScheduleBuilderBean.class);
-        builderBean.createTaskQueue(cycleId);
-        return builderBean.getSchedulingCache();
+        builderBean.getTaskSourceBoxCache(cycleId);
+        return new ScheduleBuilderBeanDataQueries(builderBean);
     }
 }

@@ -8,11 +8,12 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomainManager;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
-import com.futuredyme.Algorithms.Tessellation.Observer;
 import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.NodeCycleFeasibility;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
@@ -207,5 +208,14 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
     @Override
     public WorkSchemaNode getWorkSchemaNode() {
         return workSchemaNode;
+    }
+
+    @Override
+    public NodeCycleFeasibility joinFeasibilityReport(FeasibilityReport feasibilityReport) {
+        return feasibilityReport.getNodeCycleFeasibilities().stream()
+                .filter(ncf -> ncf.getWorkSchemaNode().equals(this.workSchemaNode))
+                .findFirst()
+                .orElseGet(new TaskSourceFeasibilityReportBuilder(this, feasibilityReport));
+
     }
 }

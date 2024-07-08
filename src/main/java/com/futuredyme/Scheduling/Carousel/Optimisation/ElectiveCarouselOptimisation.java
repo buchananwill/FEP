@@ -132,7 +132,7 @@ public class ElectiveCarouselOptimisation {
                 .map(Carousel::getCarouselOptions)
                 .flatMap(List::stream)
                 .toList();
-//        persistEntityList(session, carousels);
+        persistEntityList(session, carousels);
         persistEntityList(session, carouselOptionList);
 
         List<CarouselOrderItem> activeItems = carouselOrders.stream().map(CarouselOrder::getOrderItems)

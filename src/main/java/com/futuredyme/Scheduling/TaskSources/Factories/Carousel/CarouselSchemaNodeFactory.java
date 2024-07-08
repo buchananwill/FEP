@@ -10,6 +10,8 @@ import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.NodeCycleFeasibility;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeBandwidthGraphAnalysis;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
@@ -72,10 +74,6 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
 
     protected Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>>> getCarouselTaskNormalTaskMapMap() {
         return carouselTaskNormalTaskMapMap;
-    }
-
-    protected Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> getTaskBatchBackwardsQueue() {
-        return taskBatchBackwardsQueue;
     }
 
     protected Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> getTaskBatchForwardsQueue() {
@@ -169,8 +167,6 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
                 .map(TaskSource::getNodeLinks)
                 .flatMap(List::stream)
                 .toList();
-//        cycleFactoriesList.add(this);
-//        return cycleFactoriesList;
     }
 
     @Override
@@ -194,7 +190,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         super.receiveWorkerGrouping(workerGrouping, taskRequest);
         CycleWorkerGrouping cycleWorkerGrouping = workerGrouping.unboxWorkerGrouping(taskRequest);
 
-        TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> taskBatch = taskBatchForwardsQueue.poll();
+        TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> taskBatch = taskBatchForwardsQueue.pollFirst();
         taskBatchBackwardsQueue.push(taskBatch);
 
         Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> cycleFactoryEntryTokenMap = carouselTaskNormalTaskMapMap.get(taskRequest);
@@ -356,6 +352,14 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         return task;
     }
 
+    @Override
+    public NodeCycleFeasibility joinFeasibilityReport(FeasibilityReport feasibilityReport) {
+        List<NodeCycleFeasibility> list = taskSources.stream()
+                .map(source -> source.joinFeasibilityReport(feasibilityReport))
+                .toList();
+        return super.joinFeasibilityReport(feasibilityReport);
+    }
+
     /**
      * TODO replace this code with the JGraphT implementation used elsewhere?
      * */
@@ -417,7 +421,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     }
 
     protected void initTaskBatchForwardsQueue() {
-        taskBatchForwardsQueue= new ArrayDeque<>(taskBatchTreeSet);
+        taskBatchForwardsQueue = new ArrayDeque<>(taskBatchTreeSet);
     }
 
     public Set<WorkProjectSeriesFactory> getFactories() {

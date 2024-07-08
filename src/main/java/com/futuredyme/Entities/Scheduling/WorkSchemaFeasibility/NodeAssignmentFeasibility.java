@@ -7,15 +7,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "work_schema_node_assignment_feasibility")
+@Table(name = "node_assignment_feasibility")
 public class NodeAssignmentFeasibility {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(name = "id", nullable = false)
     private Long id;
 
-    @Column(name = "cycle_subspan_residual", nullable = false)
-    private Integer cycleSubspanResidual;
+    @Column(name = "cycle_subspan_requirement", nullable = false)
+    private Integer cycleSubspanRequirement;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "feasibility_report_id", nullable = false)
@@ -27,6 +27,15 @@ public class NodeAssignmentFeasibility {
 
     @OneToMany(mappedBy = "nodeAssignmentFeasibility", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
     private List<NodeAssignmentCycleSubspanGroupFeasibility> assignmentCycleSubspanGroupFeasibilities = new ArrayList<>();
+
+    public NodeAssignmentFeasibility(WorkSchemaNodeAssignment workSchemaNodeAssignment, FeasibilityReport feasibilityReport) {
+        this.workSchemaNodeAssignment = workSchemaNodeAssignment;
+        this.feasibilityReport = feasibilityReport;
+        this.feasibilityReport.getNodeAssignmentFeasibilities().add(this);
+    }
+
+    protected NodeAssignmentFeasibility() {
+    }
 
     public FeasibilityReport getFeasibilityReport() {
         return feasibilityReport;
@@ -44,12 +53,12 @@ public class NodeAssignmentFeasibility {
         this.assignmentCycleSubspanGroupFeasibilities = assignmentCycleSubspanGroupFeasibilities;
     }
 
-    public Integer getCycleSubspanResidual() {
-        return cycleSubspanResidual;
+    public Integer getCycleSubspanRequirement() {
+        return cycleSubspanRequirement;
     }
 
-    public void setCycleSubspanResidual(Integer cycleSubspanResidual) {
-        this.cycleSubspanResidual = cycleSubspanResidual;
+    public void setCycleSubspanRequirement(Integer cycleSubspanResidual) {
+        this.cycleSubspanRequirement = cycleSubspanResidual;
     }
 
     public WorkSchemaNodeAssignment getWorkSchemaNodeAssignment() {

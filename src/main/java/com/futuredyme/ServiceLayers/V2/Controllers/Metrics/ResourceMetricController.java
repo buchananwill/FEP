@@ -1,14 +1,11 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Metrics;
 
-import com.futuredyme.Dto.Bespoke.Nivo.NivoNetwork;
-import com.futuredyme.Dto.DataSummaries.ClassificationDto;
 import com.futuredyme.Dto.DataSummaries.ProjectionClassificationValidationGraph;
 import com.futuredyme.Dto.DataSummaries.WorkTaskTypeProjection;
-import com.futuredyme.Dto.Generic.Graph.BlankNodeGraph;
-import com.futuredyme.Dto.Generic.Graph.GraphDto;
-import com.futuredyme.Entities.Interfaces.LongIdentifiable;
+import com.futuredyme.Dto.DataSummaries.FeasibilityReportDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudController;
+import com.futuredyme.ServiceLayers.V2.Services.Metrics.FeasibilityReportService;
 import com.futuredyme.ServiceLayers.V2.Services.Metrics.ProviderRoleResourceMetricService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,8 +23,11 @@ public class ResourceMetricController {
 
     private final ProviderRoleResourceMetricService providerRoleResourceMetricService;
 
-    public ResourceMetricController(ProviderRoleResourceMetricService providerRoleResourceMetricService) {
+    private final FeasibilityReportService feasibilityReportService;
+
+    public ResourceMetricController(ProviderRoleResourceMetricService providerRoleResourceMetricService, FeasibilityReportService feasibilityReportService) {
         this.providerRoleResourceMetricService = providerRoleResourceMetricService;
+        this.feasibilityReportService = feasibilityReportService;
     }
 
     @GetMapping("/workTaskTypeProjection")
@@ -65,6 +65,17 @@ public class ResourceMetricController {
                 },
                 (e) -> {
                     logger.error(e.getMessage() + Arrays.toString(e.getStackTrace()));
+                    return ResponseEntity.badRequest().build();
+                }
+        );
+    }
+
+    @PostMapping("/feasibilityReport")
+    public ResponseEntity<FeasibilityReportDto> createFeasibilityReport(@RequestParam Long cycleId) {
+        return AbstractCrudController.processResponseWithErrorHandling(
+                () -> ResponseEntity.ok(feasibilityReportService.produceFeasibilityReport(cycleId)),
+                (e) -> {
+                    logger.error("{}{}", e.getMessage(), Arrays.toString(e.getStackTrace()));
                     return ResponseEntity.badRequest().build();
                 }
         );
