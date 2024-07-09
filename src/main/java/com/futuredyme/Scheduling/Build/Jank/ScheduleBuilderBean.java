@@ -1,6 +1,5 @@
 package com.futuredyme.Scheduling.Build.Jank;
 
-import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.Scheduling.Build.TasksWithBoxes.TaskSourceBoxCache;
 import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
@@ -12,7 +11,7 @@ public interface ScheduleBuilderBean {
 
     TaskSourceBoxCache getTaskSourceBoxCache(Long cycleId);
 
-    FeasibilityReport getFeasibilityReport();
+    FeasibilityReport getFeasibilityReport(Long cycleId);
 
     /**
      * TODO: Could we add a parameter here for the ProviderRoleType??

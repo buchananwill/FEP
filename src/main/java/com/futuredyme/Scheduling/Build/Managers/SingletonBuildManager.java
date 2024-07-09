@@ -30,7 +30,6 @@ public class SingletonBuildManager {
     @Transactional
     public BuildDataQueries mockBuild(Long cycleId) {
         ScheduleBuilderBean builderBean = this.applicationContext.getBean(ScheduleBuilderBean.class);
-        builderBean.getTaskSourceBoxCache(cycleId);
         return new ScheduleBuilderBeanDataQueries(builderBean);
     }
 }

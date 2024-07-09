@@ -39,7 +39,7 @@ public class FeasibilityReportService {
     @Transactional
     public FeasibilityReportDto produceFeasibilityReport(Long cycleId) {
         BuildDataQueries buildDataQueries = singletonBuildManager.mockBuild(cycleId);
-        FeasibilityReport savedReport = feasibilityReportRepository.saveAndFlush(buildDataQueries.getFeasibilityReport());
+        FeasibilityReport savedReport = feasibilityReportRepository.saveAndFlush(buildDataQueries.getFeasibilityReport(cycleId));
         List<NodeCycleFeasibility> nodeCycleFeasibilities = compileNodeSchemaFeasibilities(buildDataQueries, savedReport);
         compileAssignmentFeasibilities(nodeCycleFeasibilities, buildDataQueries, savedReport);
 

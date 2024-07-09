@@ -121,13 +121,13 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
      * TODO create safeguards so this cannot be called before a cycle has been set via the createTaskQueue
      * */
     @Override
-    public FeasibilityReport getFeasibilityReport() {
-        if (feasibilityReport == null) feasibilityReport = new FeasibilityReport(cycle);
+    public FeasibilityReport getFeasibilityReport(Long cycleId) {
+        if (feasibilityReport == null) feasibilityReport = new FeasibilityReport(getCycle(cycleId));
         return feasibilityReport;
     }
 
     private Cycle getCycle(Long cycleId) {
-        this.cycle = cycleService.getEntityById(cycleId);
+        if (this.cycle == null) this.cycle = cycleService.getEntityById(cycleId);
         return cycle;
     }
 

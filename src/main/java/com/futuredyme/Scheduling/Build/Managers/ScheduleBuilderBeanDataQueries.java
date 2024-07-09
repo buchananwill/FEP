@@ -33,7 +33,8 @@ public class ScheduleBuilderBeanDataQueries implements BuildDataQueries{
     }
 
     @Override
-    public FeasibilityReport getFeasibilityReport() {
-        return scheduleBuilderBean.getFeasibilityReport();
+    public FeasibilityReport getFeasibilityReport(Long cycleId) {
+
+        return scheduleBuilderBean.getFeasibilityReport(cycleId);
     }
 }
