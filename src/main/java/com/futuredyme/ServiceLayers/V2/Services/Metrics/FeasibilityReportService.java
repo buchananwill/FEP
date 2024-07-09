@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services.Metrics;
 
-import com.futuredyme.Dto.DataSummaries.FeasibilityReportDto;
+import com.futuredyme.Dto.DataSummaries.Feasibility.FeasibilityReportDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.Entities.Party.Party;

@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification;
 
+import com.futuredyme.Dto.DataSummaries.Feasibility.TaskTypeClassificationItemDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import jakarta.persistence.*;
 
@@ -52,6 +53,14 @@ public class TaskTypeClassificationItem {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public TaskTypeClassificationItemDto convertToDto() {
+        return new TaskTypeClassificationItemDto(
+                getId(),
+                getTaskTypeClassification().getId(),
+                getWorkTaskType().getId()
+        );
     }
 
 }

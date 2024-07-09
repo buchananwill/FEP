@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility;
 
-import com.futuredyme.Dto.DataSummaries.FeasibilityReportDto;
+import com.futuredyme.Dto.DataSummaries.Feasibility.FeasibilityReportDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.TaskTypeClassification;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.TaskTypeClassificationFeasibility;
@@ -46,20 +46,6 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
     @OneToMany(mappedBy = "feasibilityReport", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
     private List<TaskTypeClassification> taskTypeClassifications = new ArrayList<>();
 
-    public List<TaskTypeClassification> getTaskTypeClassifications() {
-        return taskTypeClassifications;
-    }
-
-    public void setTaskTypeClassifications(List<TaskTypeClassification> taskTypeClassifications) {
-        this.taskTypeClassifications = taskTypeClassifications;
-    }
-
-    public List<CycleSubspanGroupSnapshot> getCycleSubspanGroupSnapshots() {
-        return cycleSubspanGroupSnapshots;
-    }
-
-
-
     public FeasibilityReport(Cycle cycle) {
         this.cycle = cycle;
         this.cycleSubspanCountSnapshot = cycle.getCycleSubSpans().size();
@@ -73,31 +59,12 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
     protected FeasibilityReport() {
     }
 
-
-
-
-    public Integer getCycleSubspanCountSnapshot() {
-        return cycleSubspanCountSnapshot;
+    public List<TaskTypeClassification> getTaskTypeClassifications() {
+        return taskTypeClassifications;
     }
 
-    public void setCycleSubspanCountSnapshot(Integer cycleSubspanCountSnapshot) {
-        this.cycleSubspanCountSnapshot = cycleSubspanCountSnapshot;
-    }
-
-    public LocalDateTime getCreationTime() {
-        return creationTime;
-    }
-
-    public void setCreationTime(LocalDateTime creationTime) {
-        this.creationTime = creationTime;
-    }
-
-    public Cycle getCycle() {
-        return cycle;
-    }
-
-    public void setCycle(Cycle cycle) {
-        this.cycle = cycle;
+    public void setTaskTypeClassifications(List<TaskTypeClassification> taskTypeClassifications) {
+        this.taskTypeClassifications = taskTypeClassifications;
     }
 
     public List<NodeCycleFeasibility> getNodeCycleFeasibilities() {
@@ -116,14 +83,6 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
         this.nodeAssignmentFeasibilities = nodeAssignmentFeasibilities;
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     public List<TaskTypeClassificationFeasibility> getTaskTypeClassificationFeasibility() {
         return taskTypeClassificationFeasibility;
     }
@@ -139,5 +98,41 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
                         map(CycleSubspanGroupSnapshot::convertToDto)
                         .toList()
         );
+    }
+
+    public LocalDateTime getCreationTime() {
+        return creationTime;
+    }
+
+    public void setCreationTime(LocalDateTime creationTime) {
+        this.creationTime = creationTime;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public Cycle getCycle() {
+        return cycle;
+    }
+
+    public Integer getCycleSubspanCountSnapshot() {
+        return cycleSubspanCountSnapshot;
+    }
+
+    public List<CycleSubspanGroupSnapshot> getCycleSubspanGroupSnapshots() {
+        return cycleSubspanGroupSnapshots;
+    }
+
+    public void setCycleSubspanCountSnapshot(Integer cycleSubspanCountSnapshot) {
+        this.cycleSubspanCountSnapshot = cycleSubspanCountSnapshot;
+    }
+
+    public void setCycle(Cycle cycle) {
+        this.cycle = cycle;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 }

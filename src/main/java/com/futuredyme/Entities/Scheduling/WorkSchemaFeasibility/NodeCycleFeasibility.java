@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility;
 
+import com.futuredyme.Dto.DataSummaries.Feasibility.NodeCycleFeasibilityDto;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import jakarta.persistence.*;
 
@@ -28,7 +29,7 @@ public class NodeCycleFeasibility {
     private Integer cycleSubspansRequirement;
 
     @OneToMany(mappedBy = "nodeCycleFeasibility", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
-    private List<CycleSubspanGroupSnapshot> workSchemaNodeCycleSubspanGroupFeasibilities = new ArrayList<>();
+    private List<CycleSubspanGroupSnapshot> cycleSubspanGroupRequirements = new ArrayList<>();
 
     protected NodeCycleFeasibility() {
     }
@@ -52,11 +53,11 @@ public class NodeCycleFeasibility {
     }
 
     public List<CycleSubspanGroupSnapshot> getCycleSubspanGroupRequirements() {
-        return workSchemaNodeCycleSubspanGroupFeasibilities;
+        return cycleSubspanGroupRequirements;
     }
 
-    public void setWorkSchemaNodeCycleSubspanGroupFeasibilities(List<CycleSubspanGroupSnapshot> workSchemaNodeCycleSubspanGroupFeasibilities) {
-        this.workSchemaNodeCycleSubspanGroupFeasibilities = workSchemaNodeCycleSubspanGroupFeasibilities;
+    public void setCycleSubspanGroupRequirements(List<CycleSubspanGroupSnapshot> cycleSubspanGroupRequirements) {
+        this.cycleSubspanGroupRequirements = cycleSubspanGroupRequirements;
     }
 
     public Integer getCycleSubspansRequirement() {
@@ -81,6 +82,16 @@ public class NodeCycleFeasibility {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public NodeCycleFeasibilityDto convertToDto() {
+        return new NodeCycleFeasibilityDto(
+                getId(),
+                getWorkSchemaNode().getId(),
+                getFeasibilityReport().getId(),
+                getCycleSubspansRequirement(),
+                getCycleSubspanGroupRequirements().stream().map(CycleSubspanGroupSnapshot::convertToDto).toList()
+        );
     }
 
 }

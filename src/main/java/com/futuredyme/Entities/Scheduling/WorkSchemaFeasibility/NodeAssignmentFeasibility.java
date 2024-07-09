@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility;
 
+import com.futuredyme.Dto.DataSummaries.Feasibility.NodeAssignmentFeasibilityDto;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import jakarta.persistence.*;
 
@@ -75,6 +76,16 @@ public class NodeAssignmentFeasibility {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public NodeAssignmentFeasibilityDto convertToDto() {
+        return new NodeAssignmentFeasibilityDto(
+                getId(),
+                getCycleSubspanRequirement(),
+                getFeasibilityReport().getId(),
+                getWorkSchemaNodeAssignment().getId(),
+                getCycleSubspanGroupRequirements().stream().map(CycleSubspanGroupSnapshot::convertToDto).toList()
+        );
     }
 
 }

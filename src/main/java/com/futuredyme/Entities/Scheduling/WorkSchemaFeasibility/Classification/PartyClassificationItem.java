@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification;
 
+import com.futuredyme.Dto.DataSummaries.Feasibility.PartyClassificationItemDto;
 import com.futuredyme.Entities.Party.Party;
 import jakarta.persistence.*;
 
@@ -52,4 +53,11 @@ public class PartyClassificationItem {
         this.id = id;
     }
 
+    public PartyClassificationItemDto convertToDto() {
+        return new PartyClassificationItemDto(
+                getId(),
+                getTaskTypeClassification().getId(),
+                getParty().getId()
+        );
+    }
 }

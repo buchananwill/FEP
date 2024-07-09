@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification;
 
+import com.futuredyme.Dto.DataSummaries.Feasibility.AssetClassificationItemDto;
 import com.futuredyme.Entities.Asset.Asset;
 import jakarta.persistence.*;
 
@@ -51,4 +52,11 @@ public class AssetClassificationItem {
         this.id = id;
     }
 
+    public AssetClassificationItemDto convertToDto() {
+        return new AssetClassificationItemDto(
+                getId(),
+                getTaskTypeClassification().getId(),
+                getAsset().getId()
+        );
+    }
 }

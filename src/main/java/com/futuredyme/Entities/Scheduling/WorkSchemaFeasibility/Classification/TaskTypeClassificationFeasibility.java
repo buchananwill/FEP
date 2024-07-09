@@ -1,9 +1,11 @@
 package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification;
 
+import com.futuredyme.Dto.DataSummaries.Feasibility.TaskTypeClassificationFeasibilityDto;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 @Entity
@@ -65,6 +67,15 @@ public class TaskTypeClassificationFeasibility {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public TaskTypeClassificationFeasibilityDto convertToDto() {
+        return new TaskTypeClassificationFeasibilityDto(
+                getId(),
+                getFeasibilityReport().getId(),
+                getRootTaskTypeClassification().convertToDto(),
+                getBandwidthFeasibilityLayers().stream().sorted(Comparator.comparing(BandwidthFeasibilityLayer::getLayerOrdinal)).map(BandwidthFeasibilityLayer::convertToDto).toList()
+        );
     }
 
 }

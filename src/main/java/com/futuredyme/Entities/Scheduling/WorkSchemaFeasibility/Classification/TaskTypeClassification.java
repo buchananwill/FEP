@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification;
 
+import com.futuredyme.Dto.DataSummaries.Feasibility.TaskTypeClassificationDto;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
@@ -165,5 +166,19 @@ public class TaskTypeClassification {
 
     public void setTaskTypeClassificationFeasibility(Collection<TaskTypeClassificationFeasibility> taskTypeClassificationFeasibility) {
         this.taskTypeClassificationFeasibility = taskTypeClassificationFeasibility;
+    }
+
+    public TaskTypeClassificationDto convertToDto() {
+        return new TaskTypeClassificationDto(
+                getId(),
+                getProviderRoleType() != null ? getProviderRoleType().convertToDto() : null,
+                getAssetRoleType() != null ? getAssetRoleType().convertToDto() : null,
+                getCycleSubspanTotal(),
+                getFeasibilityReport().getId(),
+                getTaskTypeClassificationItems().stream().map(TaskTypeClassificationItem::convertToDto).toList(),
+                getPartyClassificationItems().stream().map(PartyClassificationItem::convertToDto).toList(),
+                getAssetClassificationItems().stream().map(AssetClassificationItem::convertToDto).toList(),
+                getClassificationType()
+        );
     }
 }

@@ -1,10 +1,12 @@
 package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification;
 
+import com.futuredyme.Dto.DataSummaries.Feasibility.BandwidthFeasibilityLayerItemDto;
 import jakarta.persistence.*;
 
 @Entity
 @Table(name = "bandwidth_feasibility_layer_item")
 public class BandwidthFeasibilityLayerItem {
+
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, optional = false)
     @JoinColumn(name = "bandwidth_feasibility_layer_id", nullable = false)
     private BandwidthFeasibilityLayer bandwidthFeasibilityLayer;
@@ -22,6 +24,9 @@ public class BandwidthFeasibilityLayerItem {
         this.bandwidthFeasibilityLayer = bandwidthFeasibilityLayer;
         this.taskTypeClassification = taskTypeClassification;
         bandwidthFeasibilityLayer.getBandwidthFeasibilityLayerItems().add(this);
+    }
+
+    protected BandwidthFeasibilityLayerItem() {
     }
 
     public TaskTypeClassification getTaskTypeClassification() {
@@ -46,6 +51,13 @@ public class BandwidthFeasibilityLayerItem {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public BandwidthFeasibilityLayerItemDto convertToDto() {
+        return new BandwidthFeasibilityLayerItemDto(
+                getId(), getBandwidthFeasibilityLayer().getId(),
+             getTaskTypeClassification().getId()
+        );
     }
 
 }

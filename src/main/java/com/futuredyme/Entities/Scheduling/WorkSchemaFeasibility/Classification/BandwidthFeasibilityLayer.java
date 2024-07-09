@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification;
 
+import com.futuredyme.Dto.DataSummaries.Feasibility.BandwidthFeasibilityLayerDto;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
@@ -38,10 +39,6 @@ public class BandwidthFeasibilityLayer {
         return bandwidthFeasibilityLayerItems;
     }
 
-    public void setBandwidthFeasibilityLayerItems(List<BandwidthFeasibilityLayerItem> bandwidthFeasibilityLayerItems) {
-        this.bandwidthFeasibilityLayerItems = bandwidthFeasibilityLayerItems;
-    }
-
     public Integer getLayerOrdinal() {
         return layerOrdinal;
     }
@@ -54,16 +51,21 @@ public class BandwidthFeasibilityLayer {
         return taskTypeClassificationFeasibility;
     }
 
-    public void setTaskTypeClassificationFeasibility(TaskTypeClassificationFeasibility taskTypeClassificationFeasibility) {
-        this.taskTypeClassificationFeasibility = taskTypeClassificationFeasibility;
-    }
-
     public Long getId() {
         return id;
     }
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public BandwidthFeasibilityLayerDto convertToDto() {
+        return new BandwidthFeasibilityLayerDto(
+                getId(),
+                getTaskTypeClassificationFeasibility().getId(),
+                getLayerOrdinal(),
+                getBandwidthFeasibilityLayerItems().stream().map(BandwidthFeasibilityLayerItem::convertToDto).toList()
+        );
     }
 
 }
