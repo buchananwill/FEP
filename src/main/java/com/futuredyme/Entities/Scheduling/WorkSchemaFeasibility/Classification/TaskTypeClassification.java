@@ -71,6 +71,7 @@ public class TaskTypeClassification {
         setClassificationType(ClassificationType.PARTY_TO_WORK_TASK_TYPE);
         providerRoleSuitabilityClassification.getSetOfU().forEach(this::createClassificationItem);
         providerRoleSuitabilityClassification.getSetOfT().forEach(this::createClassificationItem);
+        setProviderRoleType(providerRoleSuitabilityClassification.getClassificationReference());
     }
 
     public TaskTypeClassification() {

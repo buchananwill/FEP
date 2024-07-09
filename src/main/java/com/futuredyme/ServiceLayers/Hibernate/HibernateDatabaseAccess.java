@@ -89,6 +89,7 @@ public class HibernateDatabaseAccess {
         return new Configuration()
                 // Add the annotated classes here
                 .addAnnotatedClass(Asset.class)
+                .addAnnotatedClass(AssetClassificationItem.class)
                 .addAnnotatedClass(AssetClosure.class)
                 .addAnnotatedClass(AssetRole.class)
                 .addAnnotatedClass(AssetRoleType.class)
@@ -129,6 +130,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(OrganizationTypeClosure.class)
                 .addAnnotatedClass(OutcomeBasedValidation.class)
                 .addAnnotatedClass(Party.class)
+                .addAnnotatedClass(PartyClassificationItem.class)
                 .addAnnotatedClass(PartyGraph.class)
                 .addAnnotatedClass(PartyNode.class)
                 .addAnnotatedClass(PartyNodeRelationship.class)

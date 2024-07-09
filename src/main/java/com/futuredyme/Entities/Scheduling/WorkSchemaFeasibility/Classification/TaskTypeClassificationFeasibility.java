@@ -22,7 +22,7 @@ public class TaskTypeClassificationFeasibility {
     @JoinColumn(name = "root_task_type_classification_id", nullable = false)
     private TaskTypeClassification rootTaskTypeClassification;
 
-    @OneToMany(mappedBy = "taskTypeClassificationFeasibility", orphanRemoval = true)
+    @OneToMany(mappedBy = "taskTypeClassificationFeasibility", orphanRemoval = true, cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
     @OrderBy("layerOrdinal asc")
     private List<BandwidthFeasibilityLayer> bandwidthFeasibilityLayers = new ArrayList<>();
 

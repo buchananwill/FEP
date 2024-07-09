@@ -22,15 +22,16 @@ public class BandwidthFeasibilityLayer {
     @Column(name = "id", nullable = false)
     private Long id;
 
-    @OneToMany(mappedBy = "bandwidthFeasibilityLayer", orphanRemoval = true)
+    @OneToMany(mappedBy = "bandwidthFeasibilityLayer", orphanRemoval = true, cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
     private List<BandwidthFeasibilityLayerItem> bandwidthFeasibilityLayerItems = new ArrayList<>();
 
-    public BandwidthFeasibilityLayer() {
+    protected BandwidthFeasibilityLayer() {
     }
 
     public BandwidthFeasibilityLayer(TaskTypeClassificationFeasibility taskTypeClassificationFeasibility, Integer layerOrdinal) {
         this.taskTypeClassificationFeasibility = taskTypeClassificationFeasibility;
         this.layerOrdinal = layerOrdinal;
+        taskTypeClassificationFeasibility.getBandwidthFeasibilityLayers().add(this);
     }
 
     public List<BandwidthFeasibilityLayerItem> getBandwidthFeasibilityLayerItems() {
