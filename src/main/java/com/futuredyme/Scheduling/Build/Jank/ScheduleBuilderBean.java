@@ -24,5 +24,4 @@ public interface ScheduleBuilderBean {
     SchedulingWorkProjectSeriesCache getSchedulingCache();
 
 
-    TaskSourceBoxCache getTaskSourceBoxCache();
 }

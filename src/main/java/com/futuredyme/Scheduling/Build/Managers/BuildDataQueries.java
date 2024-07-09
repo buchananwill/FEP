@@ -13,5 +13,5 @@ public interface BuildDataQueries {
     List<NoOverlapDomainBox> getNoOverlapDomainBoxList();
     List<WorkSchemaNodeTaskSource> getTaskSourceList(NoOverlapDomainBox noOverlapDomainBox);
 
-    FeasibilityReport getFeasibilityReport(Long cycleId);
+    FeasibilityReport getFeasibilityReport();
 }

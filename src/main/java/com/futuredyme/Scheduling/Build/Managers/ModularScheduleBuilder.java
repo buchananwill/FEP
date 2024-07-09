@@ -53,6 +53,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private FeasibilityReport feasibilityReport;
     private AssignmentResolverConcrete assignmentResolverConcrete;
     private PartyBoxCache partyBoxCache;
+    private TaskSourceBoxCache taskBoxSourceCache;
 
 
     public ModularScheduleBuilder(CycleService cycleService, TimetableQueryProducer timetableQueryProducer, OrganizationService organizationService, WorkTaskTypeProviderBandwidthGraphBuilder workTaskTypeProviderBandwidthGraphBuilder) {
@@ -79,16 +80,18 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     @Override
     public TaskSourceBoxCache getTaskSourceBoxCache(Long cycleId) {
-        Cycle cycle = getCycle(cycleId);
-        AssignmentResolverConcrete assignmentResolverConcrete = getAssignmentResolverConcrete(cycle);
-        PartyBoxCache partyBoxCache = getPartyBoxCache();
-        AssignmentForestGrower assignmentForestGrower = getAssignmentForestGrower(partyBoxCache, assignmentResolverConcrete);
-        TaskSourceBoxCache taskBoxSourceCache = assignmentForestGrower.getTaskSourceBoxCache();
-        List<Organization> rootOrganizations = organizationService.findRootOrganizations();
-        rootOrganizations.stream()
-                .map(Organization::getWorkSchemaNodeAssignment)
-                .filter(Objects::nonNull)
-                .forEach(assignmentForestGrower::growForest);
+        if (taskBoxSourceCache == null) {
+            Cycle cycle = getCycle(cycleId);
+            AssignmentResolverConcrete assignmentResolverConcrete = getAssignmentResolverConcrete(cycle);
+            PartyBoxCache partyBoxCache = getPartyBoxCache();
+            AssignmentForestGrower assignmentForestGrower = getAssignmentForestGrower(partyBoxCache, assignmentResolverConcrete);
+            taskBoxSourceCache = assignmentForestGrower.getTaskSourceBoxCache();
+            List<Organization> rootOrganizations = organizationService.findRootOrganizations();
+            rootOrganizations.stream()
+                    .map(Organization::getWorkSchemaNodeAssignment)
+                    .filter(Objects::nonNull)
+                    .forEach(assignmentForestGrower::growForest);
+        }
         return taskBoxSourceCache;
     }
 
@@ -180,8 +183,4 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         return workProjectSeriesCache;
     }
 
-    @Override
-    public TaskSourceBoxCache getTaskSourceBoxCache() {
-        return assignmentForestGrower.getTaskSourceBoxCache();
-    }
 }

@@ -12,28 +12,30 @@ import java.util.Set;
 public class ScheduleBuilderBeanDataQueries implements BuildDataQueries{
 
     private final ScheduleBuilderBean scheduleBuilderBean;
+    private final Long cycleId;
 
     @Override
     public Set<WorkProjectSeries> getWorkProjectSeriesSet() {
         return scheduleBuilderBean.getSchedulingCache().getWorkProjectSeriesSet();
     }
 
-    public ScheduleBuilderBeanDataQueries(ScheduleBuilderBean scheduleBuilderBean) {
+    public ScheduleBuilderBeanDataQueries(ScheduleBuilderBean scheduleBuilderBean, Long cycleId) {
         this.scheduleBuilderBean = scheduleBuilderBean;
+        this.cycleId = cycleId;
     }
 
     @Override
     public List<NoOverlapDomainBox> getNoOverlapDomainBoxList() {
-        return scheduleBuilderBean.getTaskSourceBoxCache().getBoxList();
+        return scheduleBuilderBean.getTaskSourceBoxCache(cycleId).getBoxList();
     }
 
     @Override
     public List<WorkSchemaNodeTaskSource> getTaskSourceList(NoOverlapDomainBox noOverlapDomainBox) {
-        return scheduleBuilderBean.getTaskSourceBoxCache().getTaskSourceList(noOverlapDomainBox);
+        return scheduleBuilderBean.getTaskSourceBoxCache(cycleId).getTaskSourceList(noOverlapDomainBox);
     }
 
     @Override
-    public FeasibilityReport getFeasibilityReport(Long cycleId) {
+    public FeasibilityReport getFeasibilityReport() {
 
         return scheduleBuilderBean.getFeasibilityReport(cycleId);
     }
