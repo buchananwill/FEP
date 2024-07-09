@@ -1,4 +1,4 @@
-package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility;
+package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification;
 
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import jakarta.persistence.*;
@@ -20,6 +20,15 @@ public class TaskTypeClassificationItem {
     @ManyToOne(optional = false)
     @JoinColumn(name = "work_task_type_id", nullable = false)
     private WorkTaskType workTaskType;
+
+    public TaskTypeClassificationItem(TaskTypeClassification taskTypeClassification, WorkTaskType workTaskType) {
+        this.taskTypeClassification = taskTypeClassification;
+        this.workTaskType = workTaskType;
+        taskTypeClassification.getTaskTypeClassificationItems().add(this);
+    }
+
+    protected TaskTypeClassificationItem() {
+    }
 
     public TaskTypeClassification getTaskTypeClassification() {
         return taskTypeClassification;

@@ -1,7 +1,6 @@
 package com.futuredyme.Dto.DataSummaries;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.CycleSubspanGroupSnapshotDto;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 
 import java.io.Serializable;

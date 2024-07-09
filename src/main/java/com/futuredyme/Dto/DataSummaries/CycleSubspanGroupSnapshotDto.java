@@ -1,4 +1,6 @@
-package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility;
+package com.futuredyme.Dto.DataSummaries;
+
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.CycleSubspanGroupSnapshot;
 
 import java.io.Serializable;
 

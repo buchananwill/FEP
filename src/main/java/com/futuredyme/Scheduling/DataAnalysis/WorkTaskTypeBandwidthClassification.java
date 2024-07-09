@@ -6,6 +6,7 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 
 import java.util.Set;
 
+
 public class WorkTaskTypeBandwidthClassification extends AbstractBandwidthClassification<WorkTaskType, Party, ProviderRoleType> {
     private final Set<WorkTaskType> setOfT;
     private final Set<Party> setOfU;

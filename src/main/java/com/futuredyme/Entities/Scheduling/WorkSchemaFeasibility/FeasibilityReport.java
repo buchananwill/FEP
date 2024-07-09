@@ -2,6 +2,7 @@ package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility;
 
 import com.futuredyme.Dto.DataSummaries.FeasibilityReportDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.TaskTypeClassificationFeasibility;
 import com.futuredyme.Entities.Time.Cycle;
 import jakarta.persistence.*;
 

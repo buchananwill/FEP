@@ -32,6 +32,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.*;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 @Service
@@ -75,7 +76,7 @@ public class ProviderRoleResourceMetricService {
         Map<WorkTaskTypeBandwidthClassification, DataNodeDto<ClassificationDto>> wttNodeMap = new HashMap<>();
         Map<ProviderRoleSuitabilityClassification, DataNodeDto<ClassificationDto>> partyNodeMap = new HashMap<>();
 
-        splitGraphIntoNodeTypeDtoMaps(biPartiteNodes, wttNodeMap, partyNodeMap, "workTaskType", "providerRole", "providerRoleType");
+        splitGraphIntoNodeTypeDtoMaps(biPartiteNodes, wttNodeMap, partyNodeMap, "workTaskType", "providerRole", "providerRoleType", null);
         Map<WorkTaskTypeBandwidthClassification, LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, Set<ProviderRoleSuitabilityClassification>>> breadthFirstLayerMap = wttNodeMap.keySet().stream()
                 .collect(Collectors.toMap(
                         Function.identity(),
@@ -103,14 +104,15 @@ public class ProviderRoleResourceMetricService {
 
     }
 
-    private static <A extends BandwidthClassification<?,?,?>, B extends BandwidthClassification<?,?,?>> void splitGraphIntoNodeTypeDtoMaps(List<BiPartiteNode<A, B>> biPartiteNodes, Map<A, DataNodeDto<ClassificationDto>> wttNodeMap, Map<B, DataNodeDto<ClassificationDto>> partyNodeMap, String typeA, String typeB, String classificationReference) {
+    private static <A extends BandwidthClassification<?,?,?>, B extends BandwidthClassification<?,?,?>> void splitGraphIntoNodeTypeDtoMaps(List<BiPartiteNode<A, B>> biPartiteNodes, Map<A, DataNodeDto<ClassificationDto>> wttNodeMap, Map<B, DataNodeDto<ClassificationDto>> partyNodeMap, String typeA, String typeB, String classificationReference, Function<BiPartiteNode<A, B>, Long> idGetter) {
         for (int i = 0; i < biPartiteNodes.size(); i++) {
             BiPartiteNode<A, B> node = biPartiteNodes.get(i);
             Long id = (long) i;
+            Supplier<Long> idSupplier = idGetter != null ? () -> idGetter.apply(node) : () -> id;
             if (node.isTypeA()) {
                 A typeAReference = node.getTypeAReference();
                 ClassificationDto classificationDtoA = typeAReference.convertToClassificationDto(
-                        () -> id, typeA, classificationReference
+                        idSupplier, typeA, classificationReference
                 );
                 DataNodeDto<ClassificationDto> classificationDtoDataNodeDto = new DataNodeDto<>(
                         classificationDtoA,
@@ -121,7 +123,7 @@ public class ProviderRoleResourceMetricService {
             } else {
                 B typeBReference = node.getTypeBReference();
                 ClassificationDto classificationDtoB = typeBReference.convertToClassificationDto(
-                        () -> id, typeB, classificationReference
+                        idSupplier, typeB, classificationReference
                 );
                 DataNodeDto<ClassificationDto> classificationDtoDataNodeDto = new DataNodeDto<>(
                         classificationDtoB,

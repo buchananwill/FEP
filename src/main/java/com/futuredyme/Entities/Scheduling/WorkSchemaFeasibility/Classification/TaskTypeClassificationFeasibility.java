@@ -1,9 +1,7 @@
-package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility;
+package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification;
 
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import jakarta.persistence.*;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
 @Table(name = "task_type_classification_feasibility")
@@ -23,17 +21,6 @@ public class TaskTypeClassificationFeasibility {
 
     @Column(name = "cycle_subspan_residual", nullable = false)
     private Integer cycleSubspanRequirement;
-
-    @OneToMany(mappedBy = "taskTypeClassificationFeasibility", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
-    private List<TtClassificationCsgFeasibility> ttClassificationCsgFeasibilities = new ArrayList<>();
-
-    public List<TtClassificationCsgFeasibility> getTtClassificationCsgFeasibilities() {
-        return ttClassificationCsgFeasibilities;
-    }
-
-    public void setTtClassificationCsgFeasibilities(List<TtClassificationCsgFeasibility> ttClassificationCsgFeasibilities) {
-        this.ttClassificationCsgFeasibilities = ttClassificationCsgFeasibilities;
-    }
 
 
     public Integer getCycleSubspanRequirement() {

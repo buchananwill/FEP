@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility;
 
+import com.futuredyme.Dto.DataSummaries.CycleSubspanGroupSnapshotDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.IntegerScalarProduct;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Check;

@@ -11,6 +11,9 @@ import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.Build.Managers.BuildDataQueries;
 import com.futuredyme.Scheduling.Build.Managers.SingletonBuildManager;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
+import com.futuredyme.ServiceLayers.Repositories.FeasibilityReportRepository;
+import com.futuredyme.ServiceLayers.Repositories.NodeAssignmentFeasibilityRepository;
+import com.futuredyme.ServiceLayers.Repositories.NodeCycleFeasibilityRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
