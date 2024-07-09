@@ -2,13 +2,20 @@ package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility;
 
 import com.futuredyme.Entities.Scheduling.Series.Schema.IntegerScalarProduct;
 import jakarta.persistence.*;
+import org.hibernate.annotations.Check;
 
 import static com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.CsgSnapshotRelationships.*;
 
 @Entity
 @Table(name = "node_cycle_subspan_group_feasibility", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_work_schema_node_cycle_subspan_group_feasibility", columnNames = {"work_schema_node_cycle_feasibility_id", "size"})
+        @UniqueConstraint(name = "uc_node_cycle_size_constraint", columnNames = {"node_cycle_feasibility_id", "size"}),
+        @UniqueConstraint(name = "uc_node_assignment_size_constraint", columnNames = {"node_assignment_feasibility_id", "size"}),
+        @UniqueConstraint(name = "uc_feasibility_report_size_constraint", columnNames = {"feasibility_report_id", "size"})
 })
+@Check(constraints = "((node_cycle_feasibility_id IS NOT NULL)::int + " +
+        "(node_assignment_feasibility_id IS NOT NULL)::int + " +
+        "(feasibility_report_id IS NOT NULL)::int) " +
+        " = 1")
 public class CycleSubspanGroupSnapshot {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -23,7 +30,7 @@ public class CycleSubspanGroupSnapshot {
     private IntegerScalarProduct allocationArea;
 
     @ManyToOne()
-    @JoinColumn(name = "work_schema_node_cycle_feasibility_id")
+    @JoinColumn(name = "node_cycle_feasibility_id")
     private NodeCycleFeasibility nodeCycleFeasibility;
 
     @ManyToOne
