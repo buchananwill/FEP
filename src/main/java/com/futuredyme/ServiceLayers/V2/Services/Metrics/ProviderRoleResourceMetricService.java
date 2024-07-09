@@ -138,20 +138,7 @@ public class ProviderRoleResourceMetricService {
     private @NotNull Map<WorkTaskType, Integer> getWorkTaskTypeVolumeMap(Long cycleId) {
         BuildDataQueries buildDataQueries = singletonBuildManager.mockBuild(cycleId);
 
-        return buildDataQueries.getWorkProjectSeriesSet()
-                .stream()
-                .map(WorkProjectSeries::getWorkProjectSeriesSchema)
-                .map(WorkProjectSeriesSchema::getDeliveryAllocations)
-                .flatMap(List::stream)
-                .collect(Collectors.groupingBy(DeliveryAllocation::getWorkTaskType))
-                .entrySet().stream()
-                .collect(Collectors.toMap(
-                        Map.Entry::getKey,
-                        entry -> entry.getValue().stream()
-                                .map(DeliveryAllocation::getVolume)
-                                .reduce(Integer::sum)
-                                .orElse(0)
-                ));
+        return buildDataQueries.getWorkTaskTypeVolumeMap();
     }
 
     private static @NotNull Map<WorkTaskTypeBandwidthClassification, BandwidthValidationTraversal> createValidationTraversalMap(Map<WorkTaskTypeBandwidthClassification, DataNodeDto<ClassificationDto>> wttNodeMap, Function<WorkTaskTypeBandwidthClassification, Long> getWttClassificationId, Map<WorkTaskTypeBandwidthClassification, LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, Set<ProviderRoleSuitabilityClassification>>> breadthFirstLayerMap, Map<WorkTaskType, Integer> workTaskTypeVolumeMap, Function<ProviderRoleSuitabilityClassification, Long> getProviderRoleClassificationId) {

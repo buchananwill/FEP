@@ -1,11 +1,14 @@
 package com.futuredyme.Scheduling.Build.Jank;
 
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
+import com.futuredyme.JGraphT.Graphs.WorkTaskTypeClassificationGraph;
 import com.futuredyme.Scheduling.Build.TasksWithBoxes.TaskSourceBoxCache;
 import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
 import org.springframework.transaction.annotation.Transactional;
 
 public interface ScheduleBuilderBean {
+
+    WorkTaskTypeClassificationGraph getSuitabilityBandwidthGraph();
 
     void createTaskQueue(Long cycleId);
 

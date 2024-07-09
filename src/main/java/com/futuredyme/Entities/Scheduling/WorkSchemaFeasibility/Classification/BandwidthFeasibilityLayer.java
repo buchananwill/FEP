@@ -1,0 +1,68 @@
+package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification;
+
+import jakarta.persistence.*;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "bandwidth_feasibility_layer", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_bandwidth_feasibility_layer", columnNames = {"task_type_classification_feasibility_id", "layer_ordinal"})
+})
+public class BandwidthFeasibilityLayer {
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, optional = false)
+    @JoinColumn(name = "task_type_classification_feasibility_id", nullable = false)
+    private TaskTypeClassificationFeasibility taskTypeClassificationFeasibility;
+
+    @Column(name = "layer_ordinal", nullable = false)
+    private Integer layerOrdinal;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    @Column(name = "id", nullable = false)
+    private Long id;
+
+    @OneToMany(mappedBy = "bandwidthFeasibilityLayer", orphanRemoval = true)
+    private List<BandwidthFeasibilityLayerItem> bandwidthFeasibilityLayerItems = new ArrayList<>();
+
+    public BandwidthFeasibilityLayer() {
+    }
+
+    public BandwidthFeasibilityLayer(TaskTypeClassificationFeasibility taskTypeClassificationFeasibility, Integer layerOrdinal) {
+        this.taskTypeClassificationFeasibility = taskTypeClassificationFeasibility;
+        this.layerOrdinal = layerOrdinal;
+    }
+
+    public List<BandwidthFeasibilityLayerItem> getBandwidthFeasibilityLayerItems() {
+        return bandwidthFeasibilityLayerItems;
+    }
+
+    public void setBandwidthFeasibilityLayerItems(List<BandwidthFeasibilityLayerItem> bandwidthFeasibilityLayerItems) {
+        this.bandwidthFeasibilityLayerItems = bandwidthFeasibilityLayerItems;
+    }
+
+    public Integer getLayerOrdinal() {
+        return layerOrdinal;
+    }
+
+    public void setLayerOrdinal(Integer layerOrdinal) {
+        this.layerOrdinal = layerOrdinal;
+    }
+
+    public TaskTypeClassificationFeasibility getTaskTypeClassificationFeasibility() {
+        return taskTypeClassificationFeasibility;
+    }
+
+    public void setTaskTypeClassificationFeasibility(TaskTypeClassificationFeasibility taskTypeClassificationFeasibility) {
+        this.taskTypeClassificationFeasibility = taskTypeClassificationFeasibility;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+}

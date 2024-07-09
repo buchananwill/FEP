@@ -58,9 +58,7 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAssetRoleTypeReq
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeClosure;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeProviderRoleTypeRequirement;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.*;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.TaskTypeClassification;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.TaskTypeClassificationFeasibility;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.TaskTypeClassificationItem;
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.*;
 import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
@@ -98,6 +96,8 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(AssetRoleTypeWorkTaskTypeSuitability.class)
                 .addAnnotatedClass(AssetType.class)
                 .addAnnotatedClass(AssetTypeClosure.class)
+                .addAnnotatedClass(BandwidthFeasibilityLayer.class)
+                .addAnnotatedClass(BandwidthFeasibilityLayerItem.class)
                 .addAnnotatedClass(BuildMetric.class)
                 .addAnnotatedClass(Calendar.class)
                 .addAnnotatedClass(Carousel.class)

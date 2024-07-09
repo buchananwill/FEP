@@ -3,6 +3,9 @@ package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Table(name = "task_type_classification_feasibility")
 public class TaskTypeClassificationFeasibility {
@@ -16,27 +19,36 @@ public class TaskTypeClassificationFeasibility {
     private FeasibilityReport feasibilityReport;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "task_type_classification_id", nullable = false)
-    private TaskTypeClassification taskTypeClassification;
+    @JoinColumn(name = "root_task_type_classification_id", nullable = false)
+    private TaskTypeClassification rootTaskTypeClassification;
 
-    @Column(name = "cycle_subspan_residual", nullable = false)
-    private Integer cycleSubspanRequirement;
+    @OneToMany(mappedBy = "taskTypeClassificationFeasibility", orphanRemoval = true)
+    @OrderBy("layerOrdinal asc")
+    private List<BandwidthFeasibilityLayer> bandwidthFeasibilityLayers = new ArrayList<>();
 
-
-    public Integer getCycleSubspanRequirement() {
-        return cycleSubspanRequirement;
+    public TaskTypeClassificationFeasibility(FeasibilityReport feasibilityReport, TaskTypeClassification rootTaskTypeClassification) {
+        this.feasibilityReport = feasibilityReport;
+        this.rootTaskTypeClassification = rootTaskTypeClassification;
     }
 
-    public void setCycleSubspanRequirement(Integer cycleSubspanRequirement) {
-        this.cycleSubspanRequirement = cycleSubspanRequirement;
+    public TaskTypeClassificationFeasibility() {
     }
 
-    public TaskTypeClassification getTaskTypeClassification() {
-        return taskTypeClassification;
+    public List<BandwidthFeasibilityLayer> getBandwidthFeasibilityLayers() {
+        return bandwidthFeasibilityLayers;
     }
 
-    public void setTaskTypeClassification(TaskTypeClassification taskTypeClassification) {
-        this.taskTypeClassification = taskTypeClassification;
+    public void setBandwidthFeasibilityLayers(List<BandwidthFeasibilityLayer> bandwidthFeasibilityLayers) {
+        this.bandwidthFeasibilityLayers = bandwidthFeasibilityLayers;
+    }
+
+
+    public TaskTypeClassification getRootTaskTypeClassification() {
+        return rootTaskTypeClassification;
+    }
+
+    public void setRootTaskTypeClassification(TaskTypeClassification rootTaskTypeClassification) {
+        this.rootTaskTypeClassification = rootTaskTypeClassification;
     }
 
     public FeasibilityReport getFeasibilityReport() {

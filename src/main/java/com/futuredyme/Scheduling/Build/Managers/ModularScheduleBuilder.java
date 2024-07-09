@@ -39,14 +39,14 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     public static final String COLON_SEPARATOR = ":";
     public static final long PROVIDER_ROLE_TYPE_ID = 1L; // TODO make this dynamic!!
-    private TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> taskQueueBuilder;
+    private final WorkTaskTypeClassificationGraph suitabilityBandwidthGraph;
     private final BuildMetricExtractor<WorkProjectSeriesFactory, CycleWorkerGrouping, BuildMetric> metricExtractor;
-    private WorkTaskTypeBandwidthLimitSource bandwidthLimitSource;
-
     private final SchedulingWorkProjectSeriesCache workProjectSeriesCache;
     private final CycleService cycleService;
     private final TimetableQueryProducer timetableQueryProducer;
     private final OrganizationService organizationService;
+    private TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> taskQueueBuilder;
+    private WorkTaskTypeBandwidthLimitSource bandwidthLimitSource;
     private AssignmentForestGrower assignmentForestGrower;
     private Cycle cycle;
     private Schedule schedule;
@@ -55,14 +55,18 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private PartyBoxCache partyBoxCache;
     private TaskSourceBoxCache taskBoxSourceCache;
 
-
     public ModularScheduleBuilder(CycleService cycleService, TimetableQueryProducer timetableQueryProducer, OrganizationService organizationService, WorkTaskTypeProviderBandwidthGraphBuilder workTaskTypeProviderBandwidthGraphBuilder) {
         this.cycleService = cycleService;
         this.timetableQueryProducer = timetableQueryProducer;
         this.organizationService = organizationService;
-        WorkTaskTypeClassificationGraph suitabilityBandwidthGraph = workTaskTypeProviderBandwidthGraphBuilder.getSuitabilityBandwidthGraph(PROVIDER_ROLE_TYPE_ID);
+        suitabilityBandwidthGraph = workTaskTypeProviderBandwidthGraphBuilder.getSuitabilityBandwidthGraph(PROVIDER_ROLE_TYPE_ID);
         workProjectSeriesCache = new WorkTaskTypeGraphBasedCache(suitabilityBandwidthGraph);
         metricExtractor = new CycleBuildMetricExtractor();
+    }
+
+    @Override
+    public WorkTaskTypeClassificationGraph getSuitabilityBandwidthGraph() {
+        return suitabilityBandwidthGraph;
     }
 
 

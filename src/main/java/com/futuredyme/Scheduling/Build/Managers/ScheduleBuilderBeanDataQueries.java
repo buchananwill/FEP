@@ -1,13 +1,20 @@
 package com.futuredyme.Scheduling.Build.Managers;
 
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
+import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
+import com.futuredyme.JGraphT.Graphs.WorkTaskTypeClassificationGraph;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
+import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeBandwidthClassification;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 public class ScheduleBuilderBeanDataQueries implements BuildDataQueries{
 
@@ -38,5 +45,33 @@ public class ScheduleBuilderBeanDataQueries implements BuildDataQueries{
     public FeasibilityReport getFeasibilityReport() {
 
         return scheduleBuilderBean.getFeasibilityReport(cycleId);
+    }
+
+    @Override
+    public WorkTaskTypeClassificationGraph getBandwidthGraph() {
+        return scheduleBuilderBean.getSuitabilityBandwidthGraph();
+    }
+
+    @Override
+    public Map<WorkTaskType, Integer> getWorkTaskTypeVolumeMap() {
+        return scheduleBuilderBean.getSchedulingCache().getWorkProjectSeriesSet()
+                .stream()
+                .map(WorkProjectSeries::getWorkProjectSeriesSchema)
+                .map(WorkProjectSeriesSchema::getDeliveryAllocations)
+                .flatMap(List::stream)
+                .collect(Collectors.groupingBy(DeliveryAllocation::getWorkTaskType))
+                .entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> entry.getValue().stream()
+                                .map(DeliveryAllocation::getVolume)
+                                .reduce(Integer::sum)
+                                .orElse(0)
+                ));
+    }
+
+    @Override
+    public Set<WorkTaskTypeBandwidthClassification> getClassificationSet() {
+        return scheduleBuilderBean.getSchedulingCache().getAllClassifications();
     }
 }

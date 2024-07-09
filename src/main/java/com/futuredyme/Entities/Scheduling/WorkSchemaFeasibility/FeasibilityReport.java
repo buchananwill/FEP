@@ -2,6 +2,7 @@ package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility;
 
 import com.futuredyme.Dto.DataSummaries.FeasibilityReportDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.TaskTypeClassification;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.TaskTypeClassificationFeasibility;
 import com.futuredyme.Entities.Time.Cycle;
 import jakarta.persistence.*;
@@ -41,6 +42,17 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
 
     @OneToMany(mappedBy = "feasibilityReport", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
     private List<CycleSubspanGroupSnapshot> cycleSubspanGroupSnapshots = new ArrayList<>();
+
+    @OneToMany(mappedBy = "feasibilityReport", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
+    private List<TaskTypeClassification> taskTypeClassifications = new ArrayList<>();
+
+    public List<TaskTypeClassification> getTaskTypeClassifications() {
+        return taskTypeClassifications;
+    }
+
+    public void setTaskTypeClassifications(List<TaskTypeClassification> taskTypeClassifications) {
+        this.taskTypeClassifications = taskTypeClassifications;
+    }
 
     public List<CycleSubspanGroupSnapshot> getCycleSubspanGroupSnapshots() {
         return cycleSubspanGroupSnapshots;
