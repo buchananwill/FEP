@@ -36,13 +36,15 @@ import com.futuredyme.Entities.Roles.Party.Role;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleTypeClosure;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
-import com.futuredyme.Entities.Scheduling.Series.Schema.*;
+import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
+import com.futuredyme.Entities.Scheduling.Series.Schema.IntegerScalarProduct;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
@@ -104,7 +106,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(Cycle.class)
                 .addAnnotatedClass(CycleSubspan.class)
                 .addAnnotatedClass(CycleSubspanGroup.class)
-                .addAnnotatedClass(CycleSubspanGroupSnapshot.class)
                 .addAnnotatedClass(CycleSubspanJoin.class)
                 .addAnnotatedClass(DeliveryAllocation.class)
                 .addAnnotatedClass(Event.class)
@@ -116,10 +117,9 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(InteractionBasedValidation.class)
                 .addAnnotatedClass(KnowledgeDomain.class)
                 .addAnnotatedClass(KnowledgeLevel.class)
-                .addAnnotatedClass(NodeAssignmentCycleSubspanGroupFeasibility.class)
                 .addAnnotatedClass(NodeAssignmentFeasibility.class)
                 .addAnnotatedClass(NodeCycleFeasibility.class)
-                .addAnnotatedClass(NodeCycleSubspanGroupRequirement.class)
+                .addAnnotatedClass(CycleSubspanGroupSnapshot.class)
                 .addAnnotatedClass(Organization.class)
                 .addAnnotatedClass(OrganizationRelationship.class)
                 .addAnnotatedClass(OrganizationType.class)

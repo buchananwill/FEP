@@ -3,8 +3,12 @@ package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility;
 import com.futuredyme.Entities.Scheduling.Series.Schema.IntegerScalarProduct;
 import jakarta.persistence.*;
 
+import static com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.CsgSnapshotRelationships.*;
+
 @Entity
-@Table(name = "cycle_subspan_group_snapshot")
+@Table(name = "node_cycle_subspan_group_feasibility", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_work_schema_node_cycle_subspan_group_feasibility", columnNames = {"work_schema_node_cycle_feasibility_id", "size"})
+})
 public class CycleSubspanGroupSnapshot {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -16,26 +20,39 @@ public class CycleSubspanGroupSnapshot {
             @AttributeOverride(name = "dimensionX", column = @Column(name = "count")),
             @AttributeOverride(name = "dimensionY", column = @Column(name = "size"))
     })
-    private IntegerScalarProduct availableAllocationArea;
+    private IntegerScalarProduct allocationArea;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "feasibility_report_id", nullable = false)
+    @ManyToOne()
+    @JoinColumn(name = "work_schema_node_cycle_feasibility_id")
+    private NodeCycleFeasibility nodeCycleFeasibility;
+
+    @ManyToOne
+    @JoinColumn(name = "node_assignment_feasibility_id")
+    private NodeAssignmentFeasibility nodeAssignmentFeasibility;
+
+    @ManyToOne
+    @JoinColumn(name = "feasibility_report_id")
     private FeasibilityReport feasibilityReport;
-
-    public CycleSubspanGroupSnapshot(FeasibilityReport feasibilityReport, IntegerScalarProduct availableAllocationArea) {
-        this.feasibilityReport = feasibilityReport;
-        this.availableAllocationArea = availableAllocationArea;
-        feasibilityReport.getCycleSubspanGroupSnapshots().add(this);
-    }
 
     protected CycleSubspanGroupSnapshot() {
     }
 
-    public Integer getCount() {
-        return getAvailableAllocationArea().getDimensionX();
+    public CycleSubspanGroupSnapshot(IntegerScalarProduct allocationArea, NodeCycleFeasibility nodeCycleFeasibility) {
+        this.nodeCycleFeasibility = nodeCycleFeasibility;
+        this.allocationArea = allocationArea;
+        nodeCycleFeasibility.getCycleSubspanGroupRequirements().add(this);
     }
-    public Integer getSize() {
-        return getAvailableAllocationArea().getDimensionY();
+
+    public CycleSubspanGroupSnapshot(IntegerScalarProduct allocationArea, NodeAssignmentFeasibility nodeAssignmentFeasibility) {
+        this.allocationArea = allocationArea;
+        this.nodeAssignmentFeasibility = nodeAssignmentFeasibility;
+        nodeAssignmentFeasibility.getCycleSubspanGroupRequirements().add(this);
+    }
+
+    public CycleSubspanGroupSnapshot(IntegerScalarProduct allocationArea, FeasibilityReport feasibilityReport) {
+        this.allocationArea = allocationArea;
+        this.feasibilityReport = feasibilityReport;
+        feasibilityReport.getCycleSubspanGroupSnapshots().add(this);
     }
 
     public FeasibilityReport getFeasibilityReport() {
@@ -46,12 +63,38 @@ public class CycleSubspanGroupSnapshot {
         this.feasibilityReport = feasibilityReport;
     }
 
-    public IntegerScalarProduct getAvailableAllocationArea() {
-        return availableAllocationArea;
+    public NodeAssignmentFeasibility getNodeAssignmentFeasibility() {
+        return nodeAssignmentFeasibility;
     }
 
-    public void setAvailableAllocationArea(IntegerScalarProduct availableAllocationArea) {
-        this.availableAllocationArea = availableAllocationArea;
+    public void setNodeAssignmentFeasibility(NodeAssignmentFeasibility nodeAssignmentFeasibility) {
+        this.nodeAssignmentFeasibility = nodeAssignmentFeasibility;
+    }
+
+    public Integer getCycleSubspanGroupResidual() {
+        return nodeCycleFeasibility.getFeasibilityReport().getCycleSubspanGroupSnapshots()
+                .stream()
+                .filter(group -> group.getAllocationArea().getDimensionY().equals(getAllocationArea().getDimensionY()))
+                .findFirst()
+                .map(CycleSubspanGroupSnapshot::getAllocationArea)
+                .map(IntegerScalarProduct::getDimensionX)
+                .orElse(0) - allocationArea.getDimensionX();
+    }
+
+    public IntegerScalarProduct getAllocationArea() {
+        return allocationArea;
+    }
+
+    public void setAllocationArea(IntegerScalarProduct allocationArea) {
+        this.allocationArea = allocationArea;
+    }
+
+    public NodeCycleFeasibility getWorkSchemaNodeCycleFeasibility() {
+        return nodeCycleFeasibility;
+    }
+
+    public void setWorkSchemaNodeCycleFeasibility(NodeCycleFeasibility nodeCycleFeasibility) {
+        this.nodeCycleFeasibility = nodeCycleFeasibility;
     }
 
     public Long getId() {
@@ -63,6 +106,32 @@ public class CycleSubspanGroupSnapshot {
     }
 
     public CycleSubspanGroupSnapshotDto convertToDto() {
-        return new CycleSubspanGroupSnapshotDto(getId(), getAvailableAllocationArea().getDimensionX(), getAvailableAllocationArea().getDimensionY(), getFeasibilityReport().getId());
+        return new CycleSubspanGroupSnapshotDto(
+                getId(),
+                this.getCount(),
+                this.getSize(),
+                this.getOwnerId(),
+                this.getOwnerType().name()
+        );
+    }
+
+    private Long getOwnerId() {
+        return feasibilityReport != null ? feasibilityReport.getId() :
+                nodeCycleFeasibility != null ? nodeCycleFeasibility.getId() :
+                        nodeAssignmentFeasibility.getId();
+    }
+
+    private CsgSnapshotRelationships getOwnerType() {
+        return feasibilityReport != null ? FEASIBILITY_REPORT :
+                nodeCycleFeasibility != null ? NODE_CYCLE_FEASIBILITY :
+                        NODE_ASSIGNMENT_FEASIBILITY;
+    }
+
+    private Integer getSize() {
+        return getAllocationArea().getDimensionY();
+    }
+
+    private Integer getCount() {
+        return getAllocationArea().getDimensionX();
     }
 }

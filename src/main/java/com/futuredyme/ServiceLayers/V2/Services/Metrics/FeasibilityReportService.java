@@ -86,13 +86,13 @@ public class FeasibilityReportService {
                         .orElse(0);
                 localCycleSubspanRequirementMap.put(owner, totalCycleSubspanRequirementThisBox);
 
-                List<NodeCycleSubspanGroupRequirement> groupFeasibilitiesThisBox = list.stream()
-                        .map(NodeCycleFeasibility::getNodeCycleSubspanGroupFeasibilities)
+                List<CycleSubspanGroupSnapshot> groupFeasibilitiesThisBox = list.stream()
+                        .map(NodeCycleFeasibility::getCycleSubspanGroupRequirements)
                         .flatMap(List::stream).toList();
-                groupFeasibilitiesThisBox.stream().collect(Collectors.groupingBy(nodeCycleSubspanGroupFeasibility -> nodeCycleSubspanGroupFeasibility.getRequirement().getDimensionY()))
+                groupFeasibilitiesThisBox.stream().collect(Collectors.groupingBy(nodeCycleSubspanGroupFeasibility -> nodeCycleSubspanGroupFeasibility.getAllocationArea().getDimensionY()))
                         .forEach((size, listOfCounts) -> {
                             Integer totalCount = listOfCounts.stream()
-                                    .map(group -> group.getRequirement().getDimensionX())
+                                    .map(group -> group.getAllocationArea().getDimensionX())
                                     .reduce(Integer::sum)
                                     .orElse(0);
                             IntegerScalarProduct integerScalarProduct = new IntegerScalarProduct(totalCount, size);
@@ -115,7 +115,7 @@ public class FeasibilityReportService {
                             return new IntegerScalarProduct(totalCountIncludingInherited, entry.getKey());
                         }).toList();
                 nodeAssignmentFeasibility.setCycleSubspanRequirement(totalCycleSubspanRequirementIncludedInherited);
-                fullGroupAreaRequirementList.forEach(area -> new NodeAssignmentCycleSubspanGroupFeasibility(nodeAssignmentFeasibility, area));
+                fullGroupAreaRequirementList.forEach(area -> new CycleSubspanGroupSnapshot(area, nodeAssignmentFeasibility));
                 feasibilityMap.put(owner, nodeAssignmentFeasibility);
             }
             nodeAssignmentFeasibilityRepository.saveAllAndFlush(feasibilityMap.values());

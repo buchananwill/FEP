@@ -26,7 +26,15 @@ public class NodeAssignmentFeasibility {
     private WorkSchemaNodeAssignment workSchemaNodeAssignment;
 
     @OneToMany(mappedBy = "nodeAssignmentFeasibility", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
-    private List<NodeAssignmentCycleSubspanGroupFeasibility> assignmentCycleSubspanGroupFeasibilities = new ArrayList<>();
+    private List<CycleSubspanGroupSnapshot> cycleSubspanGroupSnapshots = new ArrayList<>();
+
+    public List<CycleSubspanGroupSnapshot> getCycleSubspanGroupRequirements() {
+        return cycleSubspanGroupSnapshots;
+    }
+
+    public void setNodeCycleSubspanGroupRequirements(List<CycleSubspanGroupSnapshot> cycleSubspanGroupSnapshots) {
+        this.cycleSubspanGroupSnapshots = cycleSubspanGroupSnapshots;
+    }
 
     public NodeAssignmentFeasibility(WorkSchemaNodeAssignment workSchemaNodeAssignment, FeasibilityReport feasibilityReport) {
         this.workSchemaNodeAssignment = workSchemaNodeAssignment;
@@ -43,14 +51,6 @@ public class NodeAssignmentFeasibility {
 
     public void setFeasibilityReport(FeasibilityReport feasibilityReport) {
         this.feasibilityReport = feasibilityReport;
-    }
-
-    public List<NodeAssignmentCycleSubspanGroupFeasibility> getAssignmentCycleSubspanGroupFeasibilities() {
-        return assignmentCycleSubspanGroupFeasibilities;
-    }
-
-    public void setAssignmentCycleSubspanGroupFeasibilities(List<NodeAssignmentCycleSubspanGroupFeasibility> assignmentCycleSubspanGroupFeasibilities) {
-        this.assignmentCycleSubspanGroupFeasibilities = assignmentCycleSubspanGroupFeasibilities;
     }
 
     public Integer getCycleSubspanRequirement() {

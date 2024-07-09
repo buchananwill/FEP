@@ -28,7 +28,7 @@ public class NodeCycleFeasibility {
     private Integer cycleSubspansRequirement;
 
     @OneToMany(mappedBy = "nodeCycleFeasibility", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
-    private List<NodeCycleSubspanGroupRequirement> workSchemaNodeCycleSubspanGroupFeasibilities = new ArrayList<>();
+    private List<CycleSubspanGroupSnapshot> workSchemaNodeCycleSubspanGroupFeasibilities = new ArrayList<>();
 
     protected NodeCycleFeasibility() {
     }
@@ -51,11 +51,11 @@ public class NodeCycleFeasibility {
         this.feasibilityReport = feasibilityReport;
     }
 
-    public List<NodeCycleSubspanGroupRequirement> getNodeCycleSubspanGroupFeasibilities() {
+    public List<CycleSubspanGroupSnapshot> getCycleSubspanGroupRequirements() {
         return workSchemaNodeCycleSubspanGroupFeasibilities;
     }
 
-    public void setWorkSchemaNodeCycleSubspanGroupFeasibilities(List<NodeCycleSubspanGroupRequirement> workSchemaNodeCycleSubspanGroupFeasibilities) {
+    public void setWorkSchemaNodeCycleSubspanGroupFeasibilities(List<CycleSubspanGroupSnapshot> workSchemaNodeCycleSubspanGroupFeasibilities) {
         this.workSchemaNodeCycleSubspanGroupFeasibilities = workSchemaNodeCycleSubspanGroupFeasibilities;
     }
 

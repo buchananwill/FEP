@@ -22,7 +22,7 @@ public class TaskTypeClassificationFeasibility {
     private TaskTypeClassification taskTypeClassification;
 
     @Column(name = "cycle_subspan_residual", nullable = false)
-    private Integer cycleSubspanResidual;
+    private Integer cycleSubspanRequirement;
 
     @OneToMany(mappedBy = "taskTypeClassificationFeasibility", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
     private List<TtClassificationCsgFeasibility> ttClassificationCsgFeasibilities = new ArrayList<>();
@@ -36,12 +36,12 @@ public class TaskTypeClassificationFeasibility {
     }
 
 
-    public Integer getCycleSubspanResidual() {
-        return cycleSubspanResidual;
+    public Integer getCycleSubspanRequirement() {
+        return cycleSubspanRequirement;
     }
 
-    public void setCycleSubspanResidual(Integer cycleSubspanResidual) {
-        this.cycleSubspanResidual = cycleSubspanResidual;
+    public void setCycleSubspanRequirement(Integer cycleSubspanRequirement) {
+        this.cycleSubspanRequirement = cycleSubspanRequirement;
     }
 
     public TaskTypeClassification getTaskTypeClassification() {

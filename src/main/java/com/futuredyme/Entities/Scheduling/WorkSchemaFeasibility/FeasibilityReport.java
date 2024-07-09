@@ -36,14 +36,22 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
     @OneToMany(mappedBy = "feasibilityReport")
     private List<TaskTypeClassificationFeasibility> taskTypeClassificationFeasibility = new ArrayList<>();
 
+
+
     @OneToMany(mappedBy = "feasibilityReport", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
     private List<CycleSubspanGroupSnapshot> cycleSubspanGroupSnapshots = new ArrayList<>();
+
+    public List<CycleSubspanGroupSnapshot> getCycleSubspanGroupSnapshots() {
+        return cycleSubspanGroupSnapshots;
+    }
+
+
 
     public FeasibilityReport(Cycle cycle) {
         this.cycle = cycle;
         this.cycleSubspanCountSnapshot = cycle.getCycleSubSpans().size();
         this.creationTime = LocalDateTime.now();
-        cycle.getCycleSubspanGroupSnapshotSet(this);
+        cycle.getCycleSubspanGroupSnapshotList(this);
     }
 
     /**
@@ -52,9 +60,7 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
     protected FeasibilityReport() {
     }
 
-    public List<CycleSubspanGroupSnapshot> getCycleSubspanGroupSnapshots() {
-        return cycleSubspanGroupSnapshots;
-    }
+
 
 
     public Integer getCycleSubspanCountSnapshot() {

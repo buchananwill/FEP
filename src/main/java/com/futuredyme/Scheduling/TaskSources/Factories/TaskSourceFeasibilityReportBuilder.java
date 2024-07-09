@@ -4,7 +4,7 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Entities.Scheduling.Series.Schema.IntegerScalarProduct;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.NodeCycleFeasibility;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.NodeCycleSubspanGroupRequirement;
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.CycleSubspanGroupSnapshot;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 
 import java.util.List;
@@ -28,10 +28,10 @@ public class TaskSourceFeasibilityReportBuilder implements Supplier<NodeCycleFea
         List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> entryTokens = abstractSchemaNodeFactory.getEntryTokenManager().peekUnusedTokenQueue();
         Integer cycleSubspansRequired = entryTokens.stream().map(EntryToken::size).reduce(Integer::sum).orElse(0);
         nodeCycleFeasibility.setCycleSubspansRequirement(cycleSubspansRequired);
-        List<NodeCycleSubspanGroupRequirement> list = entryTokens.stream()
+        List<CycleSubspanGroupSnapshot> list = entryTokens.stream()
                 .collect(Collectors.groupingBy(EntryToken::size))
                 .entrySet().stream()
-                .map(entry -> new NodeCycleSubspanGroupRequirement(nodeCycleFeasibility, new IntegerScalarProduct(entry.getValue().size(), entry.getKey())))
+                .map(entry -> new CycleSubspanGroupSnapshot(new IntegerScalarProduct(entry.getValue().size(), entry.getKey()), nodeCycleFeasibility))
                 .toList();
         return nodeCycleFeasibility;
     }

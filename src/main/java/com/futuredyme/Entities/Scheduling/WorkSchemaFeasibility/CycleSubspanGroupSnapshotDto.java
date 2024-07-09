@@ -7,5 +7,5 @@ import java.io.Serializable;
  */
 public record CycleSubspanGroupSnapshotDto(Long id, Integer availableAllocationAreaDimensionX,
                                            Integer availableAllocationAreaDimensionY,
-                                           Long feasibilityReportId) implements Serializable {
+                                           Long ownerId, String ownerType) implements Serializable {
 }

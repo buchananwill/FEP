@@ -3,7 +3,6 @@ package com.futuredyme.Entities.Time;
 import com.futuredyme.Dto.Generic.Primary.CycleDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.IntegerScalarProduct;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.CycleSubspanGroupSnapshot;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.CycleSubspanGroupSnapshotDto;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.Scheduling.Cache.CycleModel;
 import com.futuredyme.Entities.Calendar.Schedule;
@@ -204,11 +203,11 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
         this.maxGroupSize = maxGroupSize;
     }
 
-    public List<CycleSubspanGroupSnapshot> getCycleSubspanGroupSnapshotSet(FeasibilityReport feasibilityReport) {
+    public List<CycleSubspanGroupSnapshot> getCycleSubspanGroupSnapshotList(FeasibilityReport feasibilityReport) {
         return new HashSet<>(getValidCycleSubspanGroups()).stream()
                 .collect(Collectors.groupingBy(CycleSubspanGroup::getSize))
                 .entrySet().stream()
-                .map(entry -> new CycleSubspanGroupSnapshot(feasibilityReport, new IntegerScalarProduct(entry.getValue().size(), entry.getKey())))
+                .map(entry -> new CycleSubspanGroupSnapshot(new IntegerScalarProduct(entry.getValue().size(), entry.getKey()), feasibilityReport))
                 .toList();
 
     }
