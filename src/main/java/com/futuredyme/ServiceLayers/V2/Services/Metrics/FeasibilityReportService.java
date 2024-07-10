@@ -102,7 +102,9 @@ public class FeasibilityReportService {
             }
 
         }
-        newParentNodeList.sort(Comparator.comparingInt(ncf -> ncf.getWorkSchemaNode().getClosuresAsChild().size()));
+        Comparator<NodeCycleFeasibility> childClosureComparator = Comparator.comparingInt(ncf -> ncf.getWorkSchemaNode().getClosuresAsChild().size());
+
+        newParentNodeList.sort(childClosureComparator.reversed());
 
         for (NodeCycleFeasibility parentReport : newParentNodeList) {
             WorkSchemaNode workSchemaNode = parentReport.getWorkSchemaNode();
