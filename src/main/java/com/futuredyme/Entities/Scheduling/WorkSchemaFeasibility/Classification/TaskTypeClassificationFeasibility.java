@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification;
 
+import com.futuredyme.Dto.DataSummaries.Feasibility.BandwidthFeasibilityLayerDto;
 import com.futuredyme.Dto.DataSummaries.Feasibility.TaskTypeClassificationFeasibilityDto;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import jakarta.persistence.*;
@@ -7,6 +8,8 @@ import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "task_type_classification_feasibility")
@@ -69,13 +72,40 @@ public class TaskTypeClassificationFeasibility {
         this.id = id;
     }
 
+    // Todo add a transient field that is activated in this method and used to cache the residual values to avoid repeating the calculations.
     public TaskTypeClassificationFeasibilityDto convertToDto() {
+        List<BandwidthFeasibilityLayerDto> layerList = getBandwidthFeasibilityLayers().stream().sorted(Comparator.comparing(BandwidthFeasibilityLayer::getLayerOrdinal)).map(BandwidthFeasibilityLayer::convertToDto).toList();
         return new TaskTypeClassificationFeasibilityDto(
                 getId(),
                 getFeasibilityReport().getId(),
                 getRootTaskTypeClassification().convertToDto(),
-                getBandwidthFeasibilityLayers().stream().sorted(Comparator.comparing(BandwidthFeasibilityLayer::getLayerOrdinal)).map(BandwidthFeasibilityLayer::convertToDto).toList()
+                layerList,
+                layerList.stream().allMatch(layer -> layer.residual() >= 0)
         );
     }
 
+    public int getResidualForLayer(Integer layerOrdinal) {
+        if (layerOrdinal >= getBandwidthFeasibilityLayers().size()) throw new IllegalArgumentException(String.format("Layer ordinal %s exceeds number of layers present: %s.", layerOrdinal, getBandwidthFeasibilityLayers().size()));
+        int layerParity = getLayerParity(layerOrdinal);
+        int cutoffLayer = Math.min(layerOrdinal + 2 - layerParity, getBandwidthFeasibilityLayers().size());
+        Map<Boolean, List<BandwidthFeasibilityLayer>> collect = getBandwidthFeasibilityLayers().subList(0, cutoffLayer)
+                .stream()
+                .collect(Collectors.partitioningBy(bfl -> getLayerParity(bfl.getLayerOrdinal()) == 0));
+        Map<Boolean, Integer> requirementsTrueAvailableFalseMap = collect.entrySet()
+                .stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> entry.getValue().stream()
+                                .map(BandwidthFeasibilityLayer::sumLayerCycleSubspans)
+                                .reduce(Integer::sum)
+                                .orElse(0)
+                ));
+        return requirementsTrueAvailableFalseMap.get(false) - requirementsTrueAvailableFalseMap.get(true);
+
+
+    }
+
+    private int getLayerParity(Integer layerOrdinal) {
+        return layerOrdinal % 2;
+    }
 }

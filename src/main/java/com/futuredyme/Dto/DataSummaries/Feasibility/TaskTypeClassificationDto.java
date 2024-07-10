@@ -27,6 +27,6 @@ public record TaskTypeClassificationDto(
 
         List<AssetClassificationItemDto> assetClassificationItems,
 
-        ClassificationType classificationType
+        String classificationType
 ) implements Serializable {
 }

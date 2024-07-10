@@ -178,7 +178,7 @@ public class TaskTypeClassification {
                 getTaskTypeClassificationItems().stream().map(TaskTypeClassificationItem::convertToDto).toList(),
                 getPartyClassificationItems().stream().map(PartyClassificationItem::convertToDto).toList(),
                 getAssetClassificationItems().stream().map(AssetClassificationItem::convertToDto).toList(),
-                getClassificationType()
+                getClassificationType().name()
         );
     }
 }

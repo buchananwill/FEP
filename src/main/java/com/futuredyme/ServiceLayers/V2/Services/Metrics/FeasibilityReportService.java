@@ -1,12 +1,14 @@
 package com.futuredyme.ServiceLayers.V2.Services.Metrics;
 
 import com.futuredyme.Dto.DataSummaries.Feasibility.FeasibilityReportDto;
+import com.futuredyme.Dto.DataSummaries.Feasibility.FeasibilityReportFullDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Series.Schema.IntegerScalarProduct;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeTypes;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.*;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.*;
@@ -62,6 +64,11 @@ public class FeasibilityReportService {
         return savedReport.convertToDto();
     }
 
+    @Transactional(readOnly = true)
+    public FeasibilityReportFullDto getFullFeasibilityReport(Long feasibilityReportId) {
+        return feasibilityReportRepository.findById(feasibilityReportId).orElseThrow().convertToFullDto();
+    }
+
     private List<NodeCycleFeasibility> compileNodeSchemaFeasibilities(BuildDataQueries buildDataQueries, FeasibilityReport savedReport) {
         List<NoOverlapDomainBox> noOverlapDomainBoxList = buildDataQueries.getNoOverlapDomainBoxList();
         Map<WorkSchemaNode, NodeCycleFeasibility> nodeNodeCycleFeasibilityMap = new HashMap<>();
@@ -74,6 +81,50 @@ public class FeasibilityReportService {
             list.forEach(feasibility -> nodeNodeCycleFeasibilityMap.put(feasibility.getWorkSchemaNode(), feasibility));
         }
         List<NodeCycleFeasibility> nodeCycleFeasibilities = savedReport.getNodeCycleFeasibilities();
+        nodeCycleFeasibilities.forEach(report -> nodeNodeCycleFeasibilityMap.putIfAbsent(report.getWorkSchemaNode(), report));
+        List<NodeCycleFeasibility> newParentNodeList = new ArrayList<>();
+
+        // make a deque, so we can add new nodes and check if they have parents still waiting to be added.
+        Deque<NodeCycleFeasibility> cycleFeasibilities = new ArrayDeque<>(nodeCycleFeasibilities);
+        // Loop until the deque is empty
+        while (!cycleFeasibilities.isEmpty()) {
+            NodeCycleFeasibility nodeCycleFeasibility = cycleFeasibilities.poll();
+            Optional<WorkSchemaNode> first = nodeCycleFeasibility.getWorkSchemaNode().getClosureManager().getParents(1).stream().findFirst();
+            if (first.isPresent()) {
+                WorkSchemaNode parentNode = first.get();
+                NodeCycleFeasibility parentReport = nodeNodeCycleFeasibilityMap.computeIfAbsent(parentNode, k -> {
+                    NodeCycleFeasibility newReport = new NodeCycleFeasibility(parentNode, savedReport);
+                    cycleFeasibilities.addLast(newReport);
+                    newParentNodeList.add(newReport);
+                    return newReport;
+                });
+                nodeCycleFeasibility.setParent(parentReport);
+            }
+
+        }
+        newParentNodeList.sort(Comparator.comparingInt(ncf -> ncf.getWorkSchemaNode().getClosuresAsChild().size()));
+
+        for (NodeCycleFeasibility parentReport : newParentNodeList) {
+            WorkSchemaNode workSchemaNode = parentReport.getWorkSchemaNode();
+            WorkSchemaNodeTypes resolutionMode = workSchemaNode.getResolutionMode();
+            if (!Set.of(WorkSchemaNodeTypes.CAROUSEL_GROUP, WorkSchemaNodeTypes.OPEN).contains(resolutionMode)) throw new IllegalArgumentException(String.format("Unexpected node state: all non-open nodes should resolve to a distinct task source. Found: %s", resolutionMode.name()));
+            List<NodeCycleFeasibility> childReportList = parentReport.getChildren();
+            childReportList.stream().map(NodeCycleFeasibility::getCycleSubspanGroupRequirements)
+                    .flatMap(List::stream)
+                    .map(CycleSubspanGroupSnapshot::getAllocationArea)
+                    .collect(Collectors.groupingBy(IntegerScalarProduct::getDimensionY))
+                    .forEach((size, listOfAreas) -> {
+                        Integer totalCount = listOfAreas.stream().map(IntegerScalarProduct::getDimensionX).reduce(Integer::sum).orElse(0);
+                        new CycleSubspanGroupSnapshot(new IntegerScalarProduct(totalCount, size), parentReport);
+                    });
+            Integer totalCycleSubspanRequirement = childReportList.stream()
+                    .map(NodeCycleFeasibility::getCycleSubspansRequirement)
+                    .reduce(Integer::sum)
+                    .orElse(0);
+            parentReport.setCycleSubspansRequirement(totalCycleSubspanRequirement);
+
+        }
+
         return nodeCycleFeasibilityRepository.saveAllAndFlush(nodeCycleFeasibilities);
     }
 

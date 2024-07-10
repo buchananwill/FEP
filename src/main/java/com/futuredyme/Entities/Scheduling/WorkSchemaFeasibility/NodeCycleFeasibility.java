@@ -2,9 +2,11 @@ package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility;
 
 import com.futuredyme.Dto.DataSummaries.Feasibility.NodeCycleFeasibilityDto;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 @Entity
@@ -21,15 +23,22 @@ public class NodeCycleFeasibility {
     @JoinColumn(name = "work_schema_node_id", nullable = false)
     private WorkSchemaNode workSchemaNode;
 
+    @ManyToOne
+    @JoinColumn(name = "parent_id")
+    private NodeCycleFeasibility parent;
+
     @ManyToOne(optional = false)
     @JoinColumn(name = "feasibility_report_id", nullable = false)
     private FeasibilityReport feasibilityReport;
 
     @Column(name = "cycle_subspan_requirement", nullable = false)
-    private Integer cycleSubspansRequirement;
+    private Integer cycleSubspansRequirement = 0;
 
     @OneToMany(mappedBy = "nodeCycleFeasibility", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
     private List<CycleSubspanGroupSnapshot> cycleSubspanGroupRequirements = new ArrayList<>();
+
+    @OneToMany(mappedBy = "parent", cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
+    private List<NodeCycleFeasibility> children = new ArrayList<>();
 
     protected NodeCycleFeasibility() {
     }
@@ -40,8 +49,34 @@ public class NodeCycleFeasibility {
         feasibilityReport.getNodeCycleFeasibilities().add(this);
     }
 
-    public Integer getCycleSubspanResidual() {
-        return feasibilityReport.getCycleSubspanCountSnapshot() - cycleSubspansRequirement;
+    public NodeCycleFeasibility getParent() {
+        return parent;
+    }
+
+    public void setParent(NodeCycleFeasibility parent) {
+        this.parent = parent;
+        parent.getChildren().add(this);
+    }
+
+    public NodeCycleFeasibilityDto convertToDto() {
+        return new NodeCycleFeasibilityDto(
+                getId(),
+                getWorkSchemaNode().getId(),
+                getFeasibilityReport().getId(),
+                getCycleSubspansRequirement(),
+                getCycleSubspanGroupRequirements().stream().map(CycleSubspanGroupSnapshot::convertToDto).toList(),
+                getCycleSubspanResidual(),
+                getPasses(),
+                MappingFunctions.listToOtherList(getChildren(), NodeCycleFeasibility::convertToDto)
+        );
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public WorkSchemaNode getWorkSchemaNode() {
+        return workSchemaNode;
     }
 
     public FeasibilityReport getFeasibilityReport() {
@@ -52,46 +87,45 @@ public class NodeCycleFeasibility {
         this.feasibilityReport = feasibilityReport;
     }
 
+    public Integer getCycleSubspansRequirement() {
+        return cycleSubspansRequirement;
+    }
+
     public List<CycleSubspanGroupSnapshot> getCycleSubspanGroupRequirements() {
         return cycleSubspanGroupRequirements;
+    }
+
+    public Integer getCycleSubspanResidual() {
+        return feasibilityReport.getCycleSubspanCountSnapshot() - cycleSubspansRequirement;
+    }
+
+    public boolean getPasses() {
+        return getCycleSubspanResidual() > 0
+                && getCycleSubspanGroupRequirements()
+                .stream()
+                .map(CycleSubspanGroupSnapshot::getResidual)
+                .allMatch(residual -> residual >= 0);
     }
 
     public void setCycleSubspanGroupRequirements(List<CycleSubspanGroupSnapshot> cycleSubspanGroupRequirements) {
         this.cycleSubspanGroupRequirements = cycleSubspanGroupRequirements;
     }
 
-    public Integer getCycleSubspansRequirement() {
-        return cycleSubspansRequirement;
-    }
-
     public void setCycleSubspansRequirement(Integer cycleSubspansRequirement) {
         this.cycleSubspansRequirement = cycleSubspansRequirement;
-    }
-
-    public WorkSchemaNode getWorkSchemaNode() {
-        return workSchemaNode;
     }
 
     public void setWorkSchemaNode(WorkSchemaNode workSchemaNode) {
         this.workSchemaNode = workSchemaNode;
     }
 
-    public Long getId() {
-        return id;
-    }
-
     public void setId(Long id) {
         this.id = id;
     }
 
-    public NodeCycleFeasibilityDto convertToDto() {
-        return new NodeCycleFeasibilityDto(
-                getId(),
-                getWorkSchemaNode().getId(),
-                getFeasibilityReport().getId(),
-                getCycleSubspansRequirement(),
-                getCycleSubspanGroupRequirements().stream().map(CycleSubspanGroupSnapshot::convertToDto).toList()
-        );
+    public List<NodeCycleFeasibility> getChildren() {
+        return children;
     }
+
 
 }

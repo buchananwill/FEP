@@ -58,4 +58,8 @@ public class MappingFunctions {
         entityList.sort(Comparator.comparingInt(e -> dtoList.indexOf(ids.get(e.getId()))));
         return entityList;
     }
+
+    public static <T,U> List<U> listToOtherList(List<T> tList, Function<T,U> convertToDto) {
+        return tList.stream().map(convertToDto).toList();
+    }
 }

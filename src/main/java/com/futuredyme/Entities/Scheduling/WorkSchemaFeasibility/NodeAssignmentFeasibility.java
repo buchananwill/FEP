@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility;
 
+import com.futuredyme.Dto.DataSummaries.Feasibility.CycleSubspanGroupSnapshotDto;
 import com.futuredyme.Dto.DataSummaries.Feasibility.NodeAssignmentFeasibilityDto;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import jakarta.persistence.*;
@@ -79,12 +80,15 @@ public class NodeAssignmentFeasibility {
     }
 
     public NodeAssignmentFeasibilityDto convertToDto() {
+        List<CycleSubspanGroupSnapshotDto> groupSnapshotDtos = getCycleSubspanGroupRequirements().stream().map(CycleSubspanGroupSnapshot::convertToDto).toList();
         return new NodeAssignmentFeasibilityDto(
                 getId(),
                 getCycleSubspanRequirement(),
+                getFeasibilityReport().getCycleSubspanCountSnapshot() - getCycleSubspanRequirement(),
                 getFeasibilityReport().getId(),
                 getWorkSchemaNodeAssignment().getId(),
-                getCycleSubspanGroupRequirements().stream().map(CycleSubspanGroupSnapshot::convertToDto).toList()
+                groupSnapshotDtos,
+                groupSnapshotDtos.stream().allMatch(dto -> dto.residual() >= 0)
         );
     }
 

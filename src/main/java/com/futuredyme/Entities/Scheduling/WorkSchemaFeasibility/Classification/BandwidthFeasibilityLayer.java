@@ -60,12 +60,22 @@ public class BandwidthFeasibilityLayer {
     }
 
     public BandwidthFeasibilityLayerDto convertToDto() {
+        int residualForLayer = getTaskTypeClassificationFeasibility().getResidualForLayer(getLayerOrdinal());
         return new BandwidthFeasibilityLayerDto(
                 getId(),
                 getTaskTypeClassificationFeasibility().getId(),
                 getLayerOrdinal(),
-                getBandwidthFeasibilityLayerItems().stream().map(BandwidthFeasibilityLayerItem::convertToDto).toList()
+                getBandwidthFeasibilityLayerItems().stream().map(BandwidthFeasibilityLayerItem::convertToDto).toList(),
+                residualForLayer,
+                residualForLayer >= 0
         );
     }
 
+    public int sumLayerCycleSubspans() {
+        return getBandwidthFeasibilityLayerItems().stream()
+                .map(BandwidthFeasibilityLayerItem::getTaskTypeClassification)
+                .map(TaskTypeClassification::getCycleSubspanTotal)
+                .reduce(Integer::sum)
+                .orElse(0);
+    }
 }

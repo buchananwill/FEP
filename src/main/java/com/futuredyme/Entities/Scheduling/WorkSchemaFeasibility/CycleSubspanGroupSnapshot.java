@@ -5,6 +5,8 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.IntegerScalarProduct;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Check;
 
+import java.util.List;
+
 import static com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.CsgSnapshotRelationships.*;
 
 @Entity
@@ -97,7 +99,7 @@ public class CycleSubspanGroupSnapshot {
         this.allocationArea = allocationArea;
     }
 
-    public NodeCycleFeasibility getWorkSchemaNodeCycleFeasibility() {
+    public NodeCycleFeasibility getNodeCycleFeasibility() {
         return nodeCycleFeasibility;
     }
 
@@ -119,8 +121,30 @@ public class CycleSubspanGroupSnapshot {
                 this.getCount(),
                 this.getSize(),
                 this.getOwnerId(),
-                this.getOwnerType().name()
+                this.getOwnerType().name(),
+                getResidual()
         );
+    }
+
+    public int getResidual() {
+        switch (getOwnerType()) {
+            case NODE_CYCLE_FEASIBILITY -> {
+                return checkAgainstThisList(getNodeCycleFeasibility().getFeasibilityReport().getCycleSubspanGroupSnapshots());
+            }
+            case NODE_ASSIGNMENT_FEASIBILITY -> {
+                return checkAgainstThisList(getNodeAssignmentFeasibility().getFeasibilityReport().getCycleSubspanGroupSnapshots());
+            }
+        }
+        return 0;
+    }
+
+    private int checkAgainstThisList(List<CycleSubspanGroupSnapshot> comparisonList) {
+        return comparisonList.stream()
+                .filter(snapshot -> snapshot.getAllocationArea().getDimensionY().equals(getAllocationArea().getDimensionY()))
+                .findFirst()
+                .map(snapshot -> snapshot.getAllocationArea().getDimensionX())
+                .orElse(0)
+                - getAllocationArea().getDimensionX();
     }
 
     private Long getOwnerId() {

@@ -3,6 +3,7 @@ package com.futuredyme.ServiceLayers.V2.Controllers.Metrics;
 import com.futuredyme.Dto.DataSummaries.ProjectionClassificationValidationGraph;
 import com.futuredyme.Dto.DataSummaries.WorkTaskTypeProjection;
 import com.futuredyme.Dto.DataSummaries.Feasibility.FeasibilityReportDto;
+import com.futuredyme.Dto.DataSummaries.Feasibility.FeasibilityReportFullDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudController;
 import com.futuredyme.ServiceLayers.V2.Services.Metrics.FeasibilityReportService;
@@ -74,6 +75,16 @@ public class ResourceMetricController {
     public ResponseEntity<FeasibilityReportDto> createFeasibilityReport(@RequestParam Long cycleId) {
         return AbstractCrudController.processResponseWithErrorHandling(
                 () -> ResponseEntity.ok(feasibilityReportService.produceFeasibilityReport(cycleId)),
+                (e) -> {
+                    logger.error("{}{}", e.getMessage(), Arrays.toString(e.getStackTrace()));
+                    return ResponseEntity.badRequest().build();
+                }
+        );
+    }
+    @GetMapping("/feasibilityReport/{feasibilityReportId}")
+    public ResponseEntity<FeasibilityReportFullDto> getFeasibilityReport(@PathVariable Long feasibilityReportId) {
+        return AbstractCrudController.processResponseWithErrorHandling(
+                () -> ResponseEntity.ok(feasibilityReportService.getFullFeasibilityReport(feasibilityReportId)),
                 (e) -> {
                     logger.error("{}{}", e.getMessage(), Arrays.toString(e.getStackTrace()));
                     return ResponseEntity.badRequest().build();
