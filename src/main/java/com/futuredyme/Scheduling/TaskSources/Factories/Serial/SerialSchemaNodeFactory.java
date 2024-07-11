@@ -59,6 +59,19 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
 
         entryTokenManager = new AggregatingEntryTokenManager(this, taskSourceSet);
         taskSourceTreeSet.addAll(taskSourceSet);
+        shareWorkTaskTypeMapWithDescendants(taskSourceSet, getTaskRequestToWorkTaskTypeBandwidthMap());
+    }
+
+    @Override
+    public void setWorkTaskTypeBandwidthMap(Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> workTaskTypeBandwidthMap) {
+        super.setWorkTaskTypeBandwidthMap(workTaskTypeBandwidthMap);
+        shareWorkTaskTypeMapWithDescendants(taskSourceSet, workTaskTypeBandwidthMap);
+    }
+
+    private void shareWorkTaskTypeMapWithDescendants(Set<WorkSchemaNodeTaskSource> taskSources, Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> workTaskTypeBandwidthMap) {
+        for (WorkSchemaNodeTaskSource taskSource : taskSources) {
+            taskSource.setWorkTaskTypeBandwidthMap(workTaskTypeBandwidthMap);
+        }
     }
 
     @Override

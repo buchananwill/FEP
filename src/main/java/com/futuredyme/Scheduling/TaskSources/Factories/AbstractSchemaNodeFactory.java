@@ -34,7 +34,13 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
     private final static AtomicInteger factoryIdCounter = new AtomicInteger();
 
     private final Integer id = factoryIdCounter.incrementAndGet();
-    private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> workTaskTypeBandwidthMap = new HashMap<>();
+
+    @Override
+    public void setWorkTaskTypeBandwidthMap(Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> workTaskTypeBandwidthMap) {
+        this.workTaskTypeBandwidthMap = workTaskTypeBandwidthMap;
+    }
+
+    private Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> workTaskTypeBandwidthMap = new HashMap<>();
     private final WorkSchemaNode workSchemaNode;
     protected ResourceMonitor resourceMonitor;
     protected NoOverlapDomainBox boxToConstrainCycle;
@@ -45,11 +51,11 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
         this.workSchemaNode = workSchemaNode;
     }
 
-    protected Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> getWorkTaskTypeBandwidthMap() {
+    protected Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> getTaskRequestToWorkTaskTypeBandwidthMap() {
         return workTaskTypeBandwidthMap;
     }
 
-    public Map<WorkTaskType, Integer> getWorkTaskTypeBandwidthMap(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+    public Map<WorkTaskType, Integer> getTaskRequestToWorkTaskTypeBandwidthMap(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         return workTaskTypeBandwidthMap.get(taskRequest);
     }
 

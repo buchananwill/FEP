@@ -28,7 +28,6 @@ import com.futuredyme.Scheduling.TaskSources.Factories.Managers.DeliveryAllocati
 import com.futuredyme.Scheduling.TaskSources.Factories.Managers.FactoryMetricManager;
 import com.futuredyme.Scheduling.TaskSources.Factories.Managers.IdealCycleSubspanManager;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
-import org.apache.poi.sl.draw.geom.GuideIf;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -101,7 +100,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
      * */
     @Override
     public int getTotalTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        return Optional.ofNullable(getWorkTaskTypeBandwidthMap(taskRequest))
+        return Optional.ofNullable(getTaskRequestToWorkTaskTypeBandwidthMap(taskRequest))
                 .map(map -> map.get(workProjectSeriesSchema.getWorkTaskType()))
                 .orElse(
                         workProjectSeriesSchema.getWorkProjectBandwidth()
@@ -110,7 +109,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
 
     @Override
     public int getMaxTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        return Optional.ofNullable(getWorkTaskTypeBandwidthMap(taskRequest))
+        return Optional.ofNullable(getTaskRequestToWorkTaskTypeBandwidthMap(taskRequest))
                 .map(map -> map.get(workProjectSeriesSchema.getWorkTaskType()))
                 .orElse(
                         workProjectSeriesSchema.getWorkProjectBandwidth()
@@ -120,8 +119,14 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     @Override
     protected TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> processTaskRequestQuery(@Nullable Integer size) {
         var taskRequest = size == null ? getEntryTokenManager().getNextUnallocatedTask() : getEntryTokenManager().getTaskOfSize(size);
-        var workTaskTypeBandwidthMap = getWorkTaskTypeBandwidthMap();
+        var workTaskTypeBandwidthMap = getTaskRequestToWorkTaskTypeBandwidthMap();
+        HashSet<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskRequests = new HashSet<>(workTaskTypeBandwidthMap.keySet());
+        int sizeBefore = workTaskTypeBandwidthMap.size();
         Map<WorkTaskType, Integer> baselineBandwidthMap = workTaskTypeBandwidthMap.computeIfAbsent(taskRequest, k -> new HashMap<>());
+        int sizeAfter = workTaskTypeBandwidthMap.size();
+        if (sizeBefore == sizeAfter) {
+            throw new IllegalStateException("Why didn't the map increase in size?");
+        }
         int baselineBandwidth = getBaselineBandwidth();
         baselineBandwidthMap.compute(workProjectSeriesSchema.getWorkTaskType(), (k, v) -> v == null ? baselineBandwidth : v + baselineBandwidth);
         return taskRequest;

@@ -27,9 +27,9 @@ public class FlexibleEntryToken<T extends TaskSource<T,W>, W extends WorkerGroup
 
     private final TaskRequest<T,W> taskRequest;
 
-    public FlexibleEntryToken(int sizeOfThisToken, TaskRequest<T, W> taskRequest) {
+    public FlexibleEntryToken(int sizeOfThisToken, TaskRequest<T, W> originalRequest) {
         super(sizeOfThisToken);
-        this.taskRequest = taskRequest;
+        this.taskRequest = originalRequest;
     }
 
     public void addOptimalMapping(CycleSubspanGroup cycleSubspanGroup, CycleSubspanGroup optimalGroup) {

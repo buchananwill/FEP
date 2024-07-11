@@ -62,7 +62,7 @@ public class TaskRequest<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(id * 31);
     }
 
 

@@ -1,11 +1,9 @@
 package com.futuredyme.Scheduling.TaskSources.CostFunctions;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
-import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.JGraphT.Graphs.WorkTaskTypeClassificationGraph;
-import com.futuredyme.Scheduling.DataAnalysis.ProviderRoleSuitabilityClassification;
 import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeBandwidthClassification;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
@@ -33,7 +31,7 @@ public class BandwidthGraphConcurrencyCostFunction extends AllocationCostFunctio
     private void prepareLayeredTraversal() {
         WorkTaskTypeClassificationGraph bandwidthClassificationGraph = snapshot.getBandwidthClassificationGraph();
         WorkTaskType workTaskTypeThisRequest = workProjectSeriesFactory.getWorkTaskType(taskRequest);
-        Map<WorkTaskType, Integer> workTaskTypeBandwidthMap = workProjectSeriesFactory.getWorkTaskTypeBandwidthMap(taskRequest);
+        Map<WorkTaskType, Integer> workTaskTypeBandwidthMap = workProjectSeriesFactory.getTaskRequestToWorkTaskTypeBandwidthMap(taskRequest);
 
         concurrencyDeltaAndLimitMap = bandwidthClassificationGraph.computeConcurrencyDeltaAndLimitMap(workTaskTypeThisRequest, workTaskTypeBandwidthMap);
     }

@@ -44,7 +44,7 @@ public class CarouselFactoryFeeManager {
 
         boolean checkForFlexi = cycleFactoryFlexibleEntryTokenMap !=null && !cycleFactoryFlexibleEntryTokenMap.isEmpty();
 
-        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> cycleFactoryEntryTokenMap = carouselSchemaNodeFactory.getCarouselTaskNormalTaskMapMap().get(taskRequestFromToken);
+        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> cycleFactoryEntryTokenMap = carouselSchemaNodeFactory.getOuterTaskToMiddleWareTaskMap().get(taskRequestFromToken);
 
         Set<WorkSchemaNodeTaskSource> cycleFactories = cycleFactoryEntryTokenMap.keySet();
 
