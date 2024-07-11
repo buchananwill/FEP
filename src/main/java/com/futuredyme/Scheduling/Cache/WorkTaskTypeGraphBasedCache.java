@@ -17,7 +17,7 @@ public class WorkTaskTypeGraphBasedCache implements SchedulingWorkProjectSeriesC
 
     private final Map<WorkTaskTypeBandwidthClassification, Set<WorkProjectSeries>> bandwidthClassificationWorkProjectSeriesMap = new HashMap<>();
 
-    private final Map<WorkTaskTypeBandwidthClassification, Map<CycleSubspan, Set<WorkProjectSeries>>> exclusionCache = new HashMap<>();
+    private final Map<WorkTaskTypeBandwidthClassification, Map<CycleSubspan, Set<WorkProjectSeries>>> cycleSubspanAllocationCache = new HashMap<>();
     private final WorkTaskTypeClassificationGraph workTaskTypeClassificationGraph;
     private WorkTaskTypeConcurrencySnapshot currentSnapshot = null;
 
@@ -54,7 +54,7 @@ public class WorkTaskTypeGraphBasedCache implements SchedulingWorkProjectSeriesC
         if (stateChange) {
             currentSnapshot = null;
             WorkTaskTypeBandwidthClassification classification = workTaskTypeClassificationGraph.getClassification(workProjectSeries.getWorkTaskType());
-            exclusionCache.remove(classification);
+            cycleSubspanAllocationCache.remove(classification);
         }
     }
 
@@ -63,7 +63,7 @@ public class WorkTaskTypeGraphBasedCache implements SchedulingWorkProjectSeriesC
         boolean stateChange = workProjectSeries.addTaskSeries(cycleSubSpanGroup);
         if (stateChange) {
             currentSnapshot = null;
-            exclusionCache.remove(getClassification(workProjectSeries));
+            cycleSubspanAllocationCache.remove(getClassification(workProjectSeries));
         }
         return stateChange;
     }
@@ -89,9 +89,9 @@ public class WorkTaskTypeGraphBasedCache implements SchedulingWorkProjectSeriesC
 
     private void buildSnapshot() {
         Map<WorkTaskTypeBandwidthClassification, Map<CycleSubspan, Set<WorkProjectSeries>>> updatedExclusionCache = new HashMap<>();
-        Set<WorkTaskTypeBandwidthClassification> existingSubjectCaches = exclusionCache.keySet();
+        Set<WorkTaskTypeBandwidthClassification> existingSubjectCaches = cycleSubspanAllocationCache.keySet();
         for (WorkTaskTypeBandwidthClassification classification : existingSubjectCaches) {
-            updatedExclusionCache.put(classification, this.exclusionCache.get(classification));
+            updatedExclusionCache.put(classification, this.cycleSubspanAllocationCache.get(classification));
         }
         Set<WorkProjectSeries> cyclesNeedingUpdating = getWorkProjectSeriesSet().stream()
                 .filter(workProjectSeries -> !existingSubjectCaches.contains(getClassification(workProjectSeries)))
@@ -104,7 +104,7 @@ public class WorkTaskTypeGraphBasedCache implements SchedulingWorkProjectSeriesC
         Set<WorkTaskTypeBandwidthClassification> updatedSubjects = new HashSet<>(updatedExclusionCache.keySet());
         updatedSubjects.removeAll(existingSubjectCaches);
         for (WorkTaskTypeBandwidthClassification updatedSubject : updatedSubjects) {
-            this.exclusionCache.put(updatedSubject, updatedExclusionCache.get(updatedSubject));
+            this.cycleSubspanAllocationCache.put(updatedSubject, updatedExclusionCache.get(updatedSubject));
         }
 
         currentSnapshot = new WorkTaskTypeClassificationConcurrencySnapshot(

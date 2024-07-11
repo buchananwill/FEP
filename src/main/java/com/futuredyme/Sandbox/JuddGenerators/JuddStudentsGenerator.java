@@ -1,18 +1,17 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
-import com.futuredyme.Scheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
 import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrder;
-import com.futuredyme.Entities.Party.Graph.PartyNode;
 import com.futuredyme.Entities.Closures.Closure;
-import com.futuredyme.Entities.Party.Person.PersonNameJoin;
-import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
+import com.futuredyme.Entities.Party.Graph.PartyNode;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Party.Person.Person;
+import com.futuredyme.Entities.Party.Person.PersonNameJoin;
+import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
@@ -29,13 +28,14 @@ import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
 import com.futuredyme.Sandbox.RandomElectiveSubjects;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.Sandbox.Utils;
+import com.futuredyme.Scheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
 import com.futuredyme.ServiceLayers.Hibernate.Find;
-import com.futuredyme.ServiceLayers.V1.Services.StudentService;
 import com.futuredyme.ServiceLayers.Utils.Graph.GraphDtoUpdater;
 import org.hibernate.HibernateException;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
+import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
@@ -374,9 +374,15 @@ public class JuddStudentsGenerator {
 
     private Set<Person> getPersonsInCohort(int cohortYearGroupInt) {
         Organization organization = yearGroupCohortMap.get(cohortYearGroupInt);
-        return partyNodeMap.get(organization).getClosuresAsParent().stream().map(Closure::getChild).map(PartyNode::getParty).map(StudentService.convertPartyToPersonOrNull()).collect(Collectors.toSet());
+        return partyNodeMap.get(organization).getClosuresAsParent().stream().map(Closure::getChild).map(PartyNode::getParty).map(JuddStudentsGenerator.convertPartyToPersonOrNull()).collect(Collectors.toSet());
     }
 
-
+    @NotNull
+    private static Function<Party, Person> convertPartyToPersonOrNull() {
+        return party -> {
+            if (party instanceof Person person) return person;
+            else return null;
+        };
+    }
 
 }

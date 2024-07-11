@@ -1,18 +1,19 @@
 package com.futuredyme.Scheduling.Carousel.Optimisation;
 
-import com.futuredyme.Scheduling.Carousel.Matrix.CarouselElement;
-import com.futuredyme.Scheduling.Carousel.Matrix.CarouselMatrix;
-import com.futuredyme.Scheduling.Carousel.Matrix.GraphAffinityCarouselMatrix;
 import com.futuredyme.Entities.CarouselScheduling.*;
+import com.futuredyme.Entities.Party.Graph.PartyNode;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeClosure;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
+import com.futuredyme.Scheduling.Carousel.Matrix.CarouselElement;
+import com.futuredyme.Scheduling.Carousel.Matrix.CarouselMatrix;
+import com.futuredyme.Scheduling.Carousel.Matrix.GraphAffinityCarouselMatrix;
 import com.futuredyme.ServiceLayers.Hibernate.Find;
-import com.futuredyme.ServiceLayers.V1.Services.StudentService;
 import org.hibernate.Session;
+import org.hibernate.query.SelectionQuery;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -20,6 +21,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.futuredyme.ServiceLayers.Hibernate.Create.persistEntityList;
+import static com.futuredyme.ServiceLayers.V1.Utils.getUserRoleEntityGraph;
 
 public class ElectiveCarouselOptimisation {
     public static CarouselMatrix<WorkProjectSeriesSchema> convertElectiveRankingsToMatrix(List<CarouselOrder> carouselOrderList, CarouselGroup carouselGroup) {
@@ -107,7 +109,7 @@ public class ElectiveCarouselOptimisation {
         if (first.isEmpty()) return;
         KnowledgeLevel knowledgeLevel = first.get();
 
-        List<UserRole> yearGroupsByServiceProductTypeSet = StudentService.getUserRolesByYearGroupCohort(session, yearGroupCohortInt);
+        List<UserRole> yearGroupsByServiceProductTypeSet = ElectiveCarouselOptimisation.getUserRolesByYearGroupCohort(session, yearGroupCohortInt);
 
         Set<Long> idSet = yearGroupsByServiceProductTypeSet.stream().map(UserRole::getId).collect(Collectors.toSet());
 
@@ -148,6 +150,23 @@ public class ElectiveCarouselOptimisation {
 
             carouselManipulation.balanceCarousels();
 
+    }
+
+    public static List<UserRole> getUserRolesByYearGroupCohort(Session session, Integer yearGroupCohortInt) {
+        PartyNode organizationNode = session.createSelectionQuery("from PartyNode pn join " +
+                        "Organization o on pn.party = o " +
+                        "where o.name = :yearGroupCohort", PartyNode.class)
+                .setParameter("yearGroupCohort", String.format("Entry Year %s", yearGroupCohortInt))
+                .uniqueResult();
+
+        SelectionQuery<UserRole> userRoles = session.createSelectionQuery("from UserRole ur " +
+                        "join Person p on ur.party = p " +
+                        "join PartyNode pn on pn.party = p " +
+                        "join PartyNodeRelationship pr on pr.child = pn " +
+                        "where pr.parent = :parentNode", UserRole.class)
+                .setParameter("parentNode", organizationNode);
+
+        return getUserRoleEntityGraph(userRoles, session).getResultList();
     }
 
 

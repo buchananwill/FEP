@@ -1,26 +1,19 @@
 package com.futuredyme.ServiceLayers.V1.Services;
 
-import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Dto.Bespoke.*;
 import com.futuredyme.ServiceLayers.Hibernate.Find;
-import com.futuredyme.Dto.Generic.Parameterized.CellDataAndMetaData;
-import com.futuredyme.Dto.Generic.Parameterized.TabularDTO;
-import com.futuredyme.Utils.StringUtils;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
-import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 
-import java.time.DayOfWeek;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -32,29 +25,6 @@ public class ScheduleService {
 
     public ScheduleService(SessionFactory sessionFactory) {
         this.sessionFactory = sessionFactory;
-    }
-
-    public List<LessonCycleDTO> getAllLessonCycles(Long scheduleId) {
-        List<LessonCycleDTO> responseList = new ArrayList<>();
-        sessionFactory.inTransaction(session -> {
-            List<WorkTaskSeriesUnit> serviceProductDeliveriesByScheduleId = Find.findServiceProductDeliveriesByScheduleId(session, scheduleId);
-
-            Map<WorkProjectSeries, List<WorkTaskSeriesUnit>> serviceProductSeriesListMap = serviceProductDeliveriesByScheduleId.stream().collect(Collectors.groupingBy(serviceProductDelivery -> serviceProductDelivery.getWorkTaskSeries().getWorkProjectSeries()));
-
-            List<WorkProjectSeries> workProjectSeriessById = Find.findServiceProductCyclesById(session, serviceProductSeriesListMap.keySet().stream().map(WorkProjectSeries::getId).collect(Collectors.toSet()));
-
-            Map<WorkProjectSeries, UUID> serviceProductSeriesToSchemaUUIDMap = workProjectSeriessById.stream().collect(Collectors.toMap(
-                    item -> item,
-                    item -> item.getWorkProjectSeriesSchema().getId()
-            ));
-
-            Map<UUID, List<DeliveryAllocation>> deliveryAllocationsByServiceProductCycleSchemaIds = Find.findDeliveryAllocationsByServiceProductCycleSchemaIds(session, new HashSet<>(serviceProductSeriesToSchemaUUIDMap.values()));
-
-            workProjectSeriessById.stream().map(serviceProductSeries -> LessonCycleDTO.extractLessonCycleDTOWithMaps(serviceProductSeries, serviceProductSeriesListMap, serviceProductSeriesToSchemaUUIDMap, deliveryAllocationsByServiceProductCycleSchemaIds)).forEach(responseList::add);
-
-        });
-        responseList.sort(Comparator.comparing(LessonCycleDTO::name));
-        return responseList;
     }
 
 
@@ -146,16 +116,6 @@ public class ScheduleService {
         return updatedLessonCycles;
     }
 
-    private static CycleSubspanGroup getCycleSubspanGroup(Map<Integer, List<CycleSubspanJoin>> groupIdToJoinsMap, int sizeOfGroup) {
-        Map.Entry<Integer, List<CycleSubspanJoin>> integerListEntry = groupIdToJoinsMap.entrySet().stream().filter(csjEntry -> csjEntry.getValue().size() == sizeOfGroup).findFirst().orElseThrow();
-        return integerListEntry.getValue().get(0).getCycleSubspanGroup();
-    }
-
-    @NotNull
-    private static Map<UUID, List<CycleSubspanJoin>> getCycleSubspanGroupIdListMap(List<CycleSubspanJoin> cycleSubspanJoinList) {
-        return cycleSubspanJoinList.stream().collect(Collectors.groupingBy(csj -> csj.getCycleSubspanGroup().getId()));
-    }
-
     private static List<WorkTaskSeriesUnit> replaceAllDeliveries(List<WorkTaskSeries> workTaskSeriesList, CycleSubspanGroup cycleSubspanGroup) {
         List<WorkTaskSeriesUnit> updatedDeliveries = new ArrayList<>();
         for (WorkTaskSeries workTaskSeries : workTaskSeriesList) {
@@ -165,143 +125,5 @@ public class ScheduleService {
         return updatedDeliveries;
     }
 
-    private void clearAllDeliveries(List<WorkTaskSeries> workTaskSeriesList, Session session) {
-        workTaskSeriesList.stream().map(WorkTaskSeries::clearDeliveries).flatMap(Set::stream).forEach(session::remove);
-        session.flush();
-    }
 
-    public TabularDTO<String, PeriodDTO> getAllPeriodsInCycle() {
-        List<CellDataAndMetaData<PeriodDTO>> responseList = new ArrayList<>();
-        TabularDTO<String, PeriodDTO> responseObject = new TabularDTO<>(0, 0, new ArrayList<>(), new ArrayList<>());
-        Transaction tx = null;
-        try (Session session = sessionFactory.openSession();) {
-            tx = session.beginTransaction();
-            List<CycleSubspan> fromCycleSubspan = session.createSelectionQuery("from CycleSubspan ", CycleSubspan.class)
-                    .getResultList();
-            tx.commit();
-
-            if (fromCycleSubspan.isEmpty()) return responseObject;
-            List<CycleSubspan> toSort = new ArrayList<>(fromCycleSubspan);
-            toSort.sort(Comparator.naturalOrder());
-            int row = 0;
-            int maxRow = 0;
-            int col = 0;
-            int currentDay = toSort.get(0).getZeroIndexedCycleDay();
-            List<String> headerData = new ArrayList<>();
-            headerData.add(toSort.get(0).getDayOfWeek().toString() + " (" + col + ")");
-            for (CycleSubspan cycleSubSpan : toSort) {
-                if (cycleSubSpan.getZeroIndexedCycleDay() != currentDay) {
-                    maxRow = Math.max(maxRow, row);
-                    col++;
-                    row = 0;
-                    currentDay = cycleSubSpan.getZeroIndexedCycleDay();
-                    headerData.add(cycleSubSpan.getDayOfWeek().toString() + " (" + col + ")");
-                }
-                PeriodDTO periodDTO = new PeriodDTO(cycleSubSpan.getId())
-                        .setDayOfCycle(cycleSubSpan.getZeroIndexedCycleDay())
-                        .setCycleLengthInDays(cycleSubSpan.getParentCycle().getCycleLengthInDays())
-                        .setStartTime(cycleSubSpan.getStartTime())
-                        .setEndTime(cycleSubSpan.getEndTime())
-                        .setDayOfWeek(cycleSubSpan.getDayOfWeek().toString())
-                        .setDescription("P" + (row+1));
-                responseList.add(new CellDataAndMetaData<>(periodDTO, row, col));
-                    row++;
-            }
-
-            responseObject = new TabularDTO<>(maxRow, headerData.size(), headerData, responseList);
-
-
-        } catch (Exception e) {
-            if (tx != null) tx.rollback();
-            throw new RuntimeException(e);
-        }
-        return responseObject;
-    }
-
-
-    public ScheduleInstance getScheduleInstance(Long userRoleId) {
-        Session session = sessionFactory.openSession();
-
-        ScheduleInstance scheduleInstance = null;
-        try {
-            List<String> cellContentList = session.createSelectionQuery(
-                            "select sptn " +
-                                    " from WorkProjectSeries as wps " +
-                                    "join wps.workTaskSeries as wts " +
-                                    "join wps.workProjectSeriesSchema as spcs " +
-                                    "join spcs.workTaskType.name as sptn " +
-                                    "join wts.cycleSubSpanGroup as csg " +
-                                    "join CycleSubspanJoin as csj on csj.cycleSubspanGroup = csg " +
-                                    "join csj.cycleSubspan as css " +
-                                    "join wps.workProjectSeriesEnrollments as esur " +
-                                    "where esur.userRole.id = :id " +
-                                    "order by css.id", String.class)
-                    .setParameter("id", userRoleId)
-                    .getResultList();
-
-            List<ScheduleCellDTO> scheduleCellDTOList = cellContentList.stream().map(subjectName -> {
-                ScheduleCellDTO scheduleCellDTO = new ScheduleCellDTO();
-                scheduleCellDTO.setPrincipalValue(StringUtils.toTitleCase(subjectName));
-                scheduleCellDTO.setLeftBottom("Te.");
-                scheduleCellDTO.setRightBottom("Rm.");
-                return scheduleCellDTO;
-            }).toList();
-
-            List<String> headerCells = new ArrayList<>();
-            headerCells.add("Period");
-            for (int i = 0; i < 10; i++) {
-                int dayValue = i % 5 + 1;
-                headerCells.add(DayOfWeek.of(dayValue).toString());
-            }
-            scheduleInstance = new ScheduleInstance();
-            scheduleInstance.setHeaderLabels(headerCells);
-            List<List<ScheduleCellDTO>> tableRows = scheduleInstance.getTableRows();
-            for (int i = 0; i < 6; i++) {
-                List<ScheduleCellDTO> scheduleCellDTOS = getRowOfCells(i, scheduleCellDTOList);
-                tableRows.add(scheduleCellDTOS);
-            }
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        } finally {
-        session.close();
-
-        }
-
-        return scheduleInstance;
-
-    }
-
-    @NotNull
-    private static List<ScheduleCellDTO> getRowOfCells(int rowIndex, List<ScheduleCellDTO> scheduleCellDTOList) {
-        List<ScheduleCellDTO> scheduleCellDTOS = new ArrayList<>();
-        ScheduleCellDTO rowLabelCell = new ScheduleCellDTO();
-        rowLabelCell.setPrincipalValue(String.valueOf(rowIndex +1));
-        rowLabelCell.setLeftBottom("Te.");
-        rowLabelCell.setRightBottom("Rm.");
-        scheduleCellDTOS.add(rowLabelCell);
-        for (int j = 0; j < 10; j++) {
-            ScheduleCellDTO scheduleCellDTO = scheduleCellDTOList.get(rowIndex + j * 6);
-            scheduleCellDTOS.add(scheduleCellDTO);
-        }
-        return scheduleCellDTOS;
-    }
-
-    public List<Long> getListOfScheduleIds() {
-        List<Long> responseList = new ArrayList<>();
-        try (Session session = sessionFactory.openSession()) {
-            session.createSelectionQuery("from Schedule ", Schedule.class)
-                    .getResultList()
-                    .forEach(schedule -> responseList.add(schedule.getId()));
-        }
-        return responseList;
-    }
-
-    public List<LessonEnrollmentDTO> getServiceProductEnrollments(Integer scheduleId, Integer studentId) {
-        List<LessonEnrollmentDTO> responseList = new ArrayList<>();
-        try (Session session = sessionFactory.openSession()) {
-            List<WorkTaskSeriesUnitEnrollment> workTaskSeriesUnitEnrollments = Find.findServiceProductEnrollmentsByScheduleIdAndUserRoleId(session, scheduleId, studentId);
-            workTaskSeriesUnitEnrollments.stream().map(LessonEnrollmentDTO::extract).forEach(responseList::add);
-        }
-        return responseList;
-    }
 }
