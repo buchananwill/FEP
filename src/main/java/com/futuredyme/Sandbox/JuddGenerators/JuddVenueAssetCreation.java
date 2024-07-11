@@ -224,7 +224,6 @@ public class JuddVenueAssetCreation {
         Consumer<Asset> addToBuilding = curryGraphBuilding(building);
         floorList.forEach(addToBuilding);
         return building;
-//        List<Asset> list = floorList.stream().map(Asset::getAllClosures).flatMap(Collection::stream).map(AssetClosure::getNodes).flatMap(List::stream).distinct().toList();
     }
 
 

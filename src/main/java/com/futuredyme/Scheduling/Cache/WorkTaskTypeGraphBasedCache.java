@@ -69,11 +69,6 @@ public class WorkTaskTypeGraphBasedCache implements SchedulingWorkProjectSeriesC
     }
 
     @Override
-    public Stream<WorkProjectSeries> stream(){
-        return getWorkProjectSeriesSet().stream();
-    }
-
-    @Override
     public Set<WorkProjectSeries> getWorkProjectSeriesSet() {
         return new HashSet<>(bandwidthClassificationWorkProjectSeriesMap.values().stream().flatMap(Set::stream).toList());
     }

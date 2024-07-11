@@ -16,8 +16,6 @@ public interface SchedulingWorkProjectSeriesCache {
 
     boolean addCycleSubspanGroupToSeries(CycleSubspanGroup cycleSubSpanGroup, WorkProjectSeries workProjectSeries);
 
-    Stream<WorkProjectSeries> stream();
-
     Set<WorkProjectSeries> getWorkProjectSeriesSet();
 
     WorkTaskTypeConcurrencySnapshot getSnapshot();
