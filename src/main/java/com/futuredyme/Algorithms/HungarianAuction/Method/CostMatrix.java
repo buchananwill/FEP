@@ -29,7 +29,7 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
     private static final double NO_ASSIGNMENTS_MADE = -1;
     private final int id;
     private final double[][] costsWorkerTask;
-    private final List<int[]> zeroLocations = new ArrayList<>();
+//    private final List<int[]> zeroLocations = new ArrayList<>();
     private final List<WorkerGrouping<T,W>> workers;
     private final Map<WorkerGrouping<T,W>, Integer> workerIndexMap = new HashMap<>();
     private final List<TaskRequest<T,W>> tasks;
@@ -194,12 +194,12 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
 
         normaliseDimension(Dimension.TASK);
         normaliseDimension(Dimension.WORKER);
-        cacheZeroLocations();
+//        cacheZeroLocations();
     }
-
     /**
-     * Part of <b>Loop 2</b>
+     * Part of <b>Loop 2</b> *** Removed temporarily to check performance effect.
      * */
+/*
     private void cacheZeroLocations() {
         for (int workerRow = 0; workerRow < size; workerRow++) {
             for (int taskColumn = 0; taskColumn < size; taskColumn++) {
@@ -209,7 +209,7 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
             }
         }
     }
-
+*/
     /**
      * Part of the <b>Init Matrix</b> process.
      * */
@@ -245,9 +245,9 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
      * */
     @Override
     public boolean applyMinimumCrossings() {
-        if (zeroLocations.isEmpty()) {
-            cacheZeroLocations();
-        }
+//        if (zeroLocations.isEmpty()) {
+//            cacheZeroLocations();
+//        }
         uncrossAllRowsAndColumns();
         starSingleZeroColumns();
 
@@ -290,8 +290,24 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
      * <p style="padding: 4px">The original method can be found in previous versions.</p>
      * */
     private void starSingleZeroColumns() {
-        int[][] ints = new int[this.size][];
 
+        for (int column = 0; column < size; column++) {
+            int zeroCountThisColumn = 0;
+            int zeroRow = -1;
+            int row = 0;
+            while (row < size && zeroCountThisColumn < 2) {
+                if (costsWorkerTask[row][column] == 0) {
+                    zeroCountThisColumn++;
+                    zeroRow = row;
+                }
+                row++;
+            }
+            if (row == size && zeroCountThisColumn == 1 && checkForStarInRow(zeroRow) == NEGATIVE_SEARCH_RESULT) {
+                starredValues[zeroRow][column] = true;
+            }
+        }
+/* Not sure if this code is faster than the version above.
+        int[][] ints = new int[this.size][];
         zeroLocations.forEach(zero -> {
             int columnIndex = zero[COLUMN_INDEX];
             if (ints[columnIndex] == null) {
@@ -311,7 +327,7 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
                 starredValues[rowIndex][columnIndex] = true;
             }
         }
-
+*/
     }
 
     /**
@@ -490,7 +506,7 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
      * */
     @Override
     public boolean modifyCostsByLowestUncrossedValue() {
-        zeroLocations.clear();
+//        zeroLocations.clear();
         double lowestUncrossedValue = Double.MAX_VALUE;
         for (int worker = 0; worker < this.size; worker++) {
             for (int task = 0; task < this.size; task++) {
@@ -509,9 +525,9 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
                 anyFiniteValuesUncrossed = anyFiniteValuesUncrossed || crossingsCoefficient != 0;
                 double modifiedValue = costsWorkerTask[worker][task] + (crossingsCoefficient * lowestUncrossedValue);
                 costsWorkerTask[worker][task] = modifiedValue; // MODIFICATION
-                if (modifiedValue == 0) {
-                    zeroLocations.add(new int[]{worker, task});
-                }
+//                if (modifiedValue == 0) {
+//                    zeroLocations.add(new int[]{worker, task});
+//                }
             }
         }
 
@@ -532,7 +548,7 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
      * */
     @Override
     public void overrideAssignmentCost(Assignment<T,W> invalidAssignment, double cost) {
-        zeroLocations.clear();
+//        zeroLocations.clear();
         int taskIndex = taskIndexMap.get(invalidAssignment.task()); // tasks.indexOf(invalidAssignment.task());
         int workerIndex = workerIndexMap.get(invalidAssignment.workerGrouping()); // workers.indexOf(invalidAssignment.workerGrouping());
         if (taskIndex < 0 || workerIndex < 0)
