@@ -28,6 +28,7 @@ import com.futuredyme.Scheduling.TaskSources.Factories.Managers.DeliveryAllocati
 import com.futuredyme.Scheduling.TaskSources.Factories.Managers.FactoryMetricManager;
 import com.futuredyme.Scheduling.TaskSources.Factories.Managers.IdealCycleSubspanManager;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
+import org.apache.poi.sl.draw.geom.GuideIf;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -52,7 +53,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     protected final CycleTessellatable cycleTessellatable;
     protected final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> tokenManager;
     protected final Map<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>, DeliveryAllocation> tokenToDeliveryAllocationMap;
-    private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Integer> taskRequestBandwidthMap = new HashMap<>();
+//    private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Integer> taskRequestBandwidthMap = new HashMap<>();
     private final SchedulingWorkProjectSeriesCache workProjectSeriesCache;
     private final WorkProjectSeriesSchema workProjectSeriesSchema;
     private final IdealCycleSubspanManager idealCycleSubspanManager;
@@ -100,12 +101,20 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
      * */
     @Override
     public int getTotalTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        return taskRequestBandwidthMap.getOrDefault(taskRequest, workProjectSeriesSchema.getWorkProjectBandwidth());
+        return Optional.ofNullable(getWorkTaskTypeBandwidthMap(taskRequest))
+                .map(map -> map.get(workProjectSeriesSchema.getWorkTaskType()))
+                .orElse(
+                        workProjectSeriesSchema.getWorkProjectBandwidth()
+                );
     }
 
     @Override
     public int getMaxTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        return taskRequestBandwidthMap.getOrDefault(taskRequest, workProjectSeriesSchema.getWorkProjectBandwidth());
+        return Optional.ofNullable(getWorkTaskTypeBandwidthMap(taskRequest))
+                .map(map -> map.get(workProjectSeriesSchema.getWorkTaskType()))
+                .orElse(
+                        workProjectSeriesSchema.getWorkProjectBandwidth()
+                );
     }
 
     @Override
@@ -272,10 +281,10 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         return List.of(workProjectSeriesSchema.getWorkTaskType());
     }
 
-    @Override
-    public void setWorkTaskTypeBandwidthsForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest, Map<WorkTaskType, Integer> workTaskTypeBandwidthMap) {
-        taskRequestBandwidthMap.put(taskRequest, workTaskTypeBandwidthMap.get(workProjectSeriesSchema.getWorkTaskType()));
-    }
+//    @Override
+//    public void setWorkTaskTypeBandwidthsForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest, Map<WorkTaskType, Integer> workTaskTypeBandwidthMap) {
+//        taskRequestBandwidthMap.put(taskRequest, workTaskTypeBandwidthMap.get(workProjectSeriesSchema.getWorkTaskType()));
+//    }
 
     public int getBaselineBandwidth() {
         return getWorkProjectSeriesSchema().getWorkProjectBandwidth();
