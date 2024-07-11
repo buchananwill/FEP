@@ -1,5 +1,7 @@
 package com.futuredyme.JGraphT.Graphs;
 
+import com.futuredyme.DataStructures.BiMap;
+import com.futuredyme.DataStructures.HashBiMap;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.JGraphT.Nodes.BiPartiteNode;
@@ -13,6 +15,11 @@ public class WorkTaskTypeClassificationGraph extends BiPartiteGraph<WorkTaskType
 
     private final Map<WorkTaskType, WorkTaskTypeBandwidthClassification> wttToClassificationMap = new HashMap<>();
     private final Map<Party, ProviderRoleSuitabilityClassification> partyToClassificationMap = new HashMap<>();
+    private final BiMap<
+            Map<WorkTaskType, Integer>, // TaskRequest dependent bandwidth map
+            LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, Set<ProviderRoleSuitabilityClassification>>, // Connected Component Layer Map
+            LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, List<Integer>> // Output: concurrencyDeltaAndLimitMap.
+            > concurrencyDeltaAndLimitQueryCache = new HashBiMap<>();
     private final Map<WorkTaskTypeBandwidthClassification, LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, Set<ProviderRoleSuitabilityClassification>>> connectedComponentLayerMap = new HashMap<>();
 
     public WorkTaskTypeClassificationGraph(Class<? extends DefaultWeightedEdge> edgeClass) {
@@ -58,4 +65,35 @@ public class WorkTaskTypeClassificationGraph extends BiPartiteGraph<WorkTaskType
     }
 
 
+    public LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, List<Integer>> computeConcurrencyDeltaAndLimitMap(WorkTaskType workTaskTypeThisRequest, Map<WorkTaskType, Integer> workTaskTypeBandwidthMap) {
+        LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, Set<ProviderRoleSuitabilityClassification>> breadthFirstConnectedComponent = getBreadthFirstConnectedComponent(workTaskTypeThisRequest);
+        if (concurrencyDeltaAndLimitQueryCache.containsKey(workTaskTypeBandwidthMap, breadthFirstConnectedComponent)) {
+            return concurrencyDeltaAndLimitQueryCache.get(workTaskTypeBandwidthMap, breadthFirstConnectedComponent);
+        }
+
+        LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, List<Integer>> concurrencyDeltaAndLimitMap = new LinkedHashMap<>();
+
+        int currentDelta = 0;
+        int currentLimit = 0;
+        for (Map.Entry<Set<WorkTaskTypeBandwidthClassification>, Set<ProviderRoleSuitabilityClassification>> setSetEntry : breadthFirstConnectedComponent.entrySet()) {
+            Set<WorkTaskTypeBandwidthClassification> key = setSetEntry.getKey();
+            Set<ProviderRoleSuitabilityClassification> value = setSetEntry.getValue();
+            for (WorkTaskTypeBandwidthClassification classification : key) {
+                Set<WorkTaskType> setOfT = classification.getSetOfT();
+                for (WorkTaskType workTaskType : setOfT) {
+                    Integer orDefault = workTaskTypeBandwidthMap.getOrDefault(workTaskType, 0);
+                    currentDelta += orDefault;
+                }
+            }
+            for (ProviderRoleSuitabilityClassification providerRoleSuitabilityClassification : value) {
+                Set<Party> setOfT = providerRoleSuitabilityClassification.getSetOfT();
+                currentLimit += setOfT.size();
+            }
+            concurrencyDeltaAndLimitMap.put(key, List.of(currentDelta, currentLimit));
+        }
+
+        concurrencyDeltaAndLimitQueryCache.put(workTaskTypeBandwidthMap, breadthFirstConnectedComponent, concurrencyDeltaAndLimitMap);
+
+        return concurrencyDeltaAndLimitMap;
+    }
 }
