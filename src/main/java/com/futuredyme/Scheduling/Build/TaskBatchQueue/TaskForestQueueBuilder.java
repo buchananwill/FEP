@@ -25,35 +25,28 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
     private FactoryWorkerPoolManager factoryWorkerPoolManager;
 
 
-    public TaskForestQueueBuilder(TaskSourceBoxCache taskSourceBoxCache, Comparator<Organization> boxOwnerRootComparator) {
+    public TaskForestQueueBuilder(TaskSourceBoxCache taskSourceBoxCache, Comparator<Organization> boxOwnerComparator) {
         this.taskSourceBoxCache = taskSourceBoxCache;
-        this.boxOwnerRootComparator = boxOwnerRootComparator;
+        this.boxOwnerRootComparator = boxOwnerComparator;
         taskBatchSortedSet = initializeTaskBatchTreeSet();
         taskSourceBoxCache.getBoxList().forEach(this::retrieveSourceListAndQueueBatches);
     }
 
     private @NotNull Set<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> initializeTaskBatchTreeSet() {
         final Set<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchSortedSet;
-        Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> nesting = Comparator.comparing(TaskBatch::getDegreeOfNesting);
-        Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> rootOfForestComparator = (batch1, batch2) -> boxOwnerRootComparator.compare(
-                taskBatchBoxMap.get(batch1).getOwner().getClosureManager().findLocalRoot(),
-                taskBatchBoxMap.get(batch2).getOwner().getClosureManager().findLocalRoot()
+
+        Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> ownerComparator = (batch1, batch2) -> boxOwnerRootComparator.compare(
+                taskBatchBoxMap.get(batch1).getOwner(),
+                taskBatchBoxMap.get(batch2).getOwner()
         );
-        Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> boxID = (batch1, batch2) -> {
-            TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> box1 = taskBatchBoxMap.get(batch1);
-            TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> box2 = taskBatchBoxMap.get(batch2);
-            if (box1!=null && box2 != null)
-                return box1.getId() - box2.getId();
-            else return 0;
-        };
 
         Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchComparator = TaskBatch.getComparator();
 
+
         taskBatchSortedSet = new TreeSet<>(
-                rootOfForestComparator.reversed() // Least nesting first - i.e. the root of the allocation tree. #1
-                .thenComparing(boxID)
+                ownerComparator
                 .thenComparing(taskBatchComparator)
-        ); // #3
+        );
         return taskBatchSortedSet;
     }
 
@@ -81,7 +74,6 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
                 return;
             }
 
-
             // Acquiring data to set up a new auction.
             List<WorkSchemaNodeTaskSource> factoriesMatchingThisTokenSize = factoriesForBox.stream()
                     .filter(cycleFactory -> cycleFactory.hasTokensOfSize(currentTokenSize))
@@ -89,8 +81,8 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
 
             List<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskRequestList = new ArrayList<>();
 
-            for (WorkSchemaNodeTaskSource workProjectSeriesFactory : factoriesMatchingThisTokenSize) {
-                TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskOfSize = workProjectSeriesFactory.getTaskRequest(currentTokenSize);
+            for (WorkSchemaNodeTaskSource taskSource : factoriesMatchingThisTokenSize) {
+                TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskOfSize = taskSource.getTaskRequest(currentTokenSize);
                 taskRequestList.add(taskOfSize);
             }
 

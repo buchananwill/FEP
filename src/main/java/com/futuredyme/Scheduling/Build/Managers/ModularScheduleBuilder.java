@@ -144,16 +144,20 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private Comparator<Organization> getOwnerComparator() {
         Comparator<Organization> rootComparator = getRootComparator();
         Comparator<Organization> comparingTotalAllocation = getComparingTotalAllocationAsc();
-        Comparator<Organization> leastDescendantsComparator = getMostDescendantsComparator();
-        return rootComparator.thenComparing(
-                leastDescendantsComparator.reversed()
-        ).thenComparing(comparingTotalAllocation);
+        Comparator<Organization> mostDescendantsComparator = getMostDescendantsComparator();
+        return (org1, org2) -> {
+            if (org1.equals(org2)) return 0;
+            else return rootComparator.thenComparing(
+                mostDescendantsComparator
+            ).thenComparing(comparingTotalAllocation).compare(org1, org2);
+        };
 
     }
 
     private Comparator<Organization> getRootComparator() {
         Comparator<Organization> comparingTotalAllocation = getComparingTotalAllocationAsc();
         Comparator<Organization> mostDescendantsComparator = getMostDescendantsComparator();
+        Comparator<Organization> nameComparator = this::compareBoxNames;
         return (org1, org2) -> {
             Organization parent1 = org1.getClosuresAsChild().stream().max(Comparator.comparing(OrganizationRelationship::getDepth))
                     .map(OrganizationRelationship::getParent)
@@ -164,6 +168,8 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
             if (parent1.equals(parent2)) return 0;
             return comparingTotalAllocation.reversed()
                     .thenComparing(mostDescendantsComparator)
+                    .thenComparing(nameComparator)
+                    .thenComparing(Organization::hashCode)
                     .compare(org1, org2);
         };
     }
@@ -177,14 +183,22 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         return Comparator.comparing(organization -> {
             NoOverlapDomainBox box = partyBoxCache.getBox(organization);
             List<WorkSchemaNodeTaskSource> taskSourceList = taskBoxSourceCache.getTaskSourceList(box);
-            return taskSourceList.stream()
-                    .map(WorkSchemaNodeTaskSource::getTotalExpectedAllocationVolume)
-                    .reduce(Integer::sum)
-                    .orElse(0);
+            boolean seen = false;
+            Integer acc = null;
+            for (WorkSchemaNodeTaskSource workSchemaNodeTaskSource : taskSourceList) {
+                Integer totalExpectedAllocationVolume = workSchemaNodeTaskSource.getTotalExpectedAllocationVolume();
+                if (!seen) {
+                    seen = true;
+                    acc = totalExpectedAllocationVolume;
+                } else {
+                    acc = acc + totalExpectedAllocationVolume;
+                }
+            }
+            return seen ? acc : 0;
         });
     }
 
-    private int compareBoxRoots(Organization organization1, Organization organization2) {
+    private int compareBoxNames(Organization organization1, Organization organization2) {
         Comparator<String> initialIntOrOtherwiseAlphabetical = getStringComparator();
         Organization localRoot1 = organization1.getClosureManager().findLocalRoot();
         Organization localRoot2 = organization2.getClosureManager().findLocalRoot();

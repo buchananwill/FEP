@@ -121,9 +121,9 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     protected TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> processTaskRequestQuery(@Nullable Integer size) {
         var taskRequest = size == null ? getEntryTokenManager().getNextUnallocatedTask() : getEntryTokenManager().getTaskOfSize(size);
         var workTaskTypeBandwidthMap = getWorkTaskTypeBandwidthMap();
-        workTaskTypeBandwidthMap.put(taskRequest, new HashMap<>());
-        Map<WorkTaskType, Integer> baselineBandwidthMap = workTaskTypeBandwidthMap.get(taskRequest);
-        baselineBandwidthMap.put(workProjectSeriesSchema.getWorkTaskType(), getBaselineBandwidth());
+        Map<WorkTaskType, Integer> baselineBandwidthMap = workTaskTypeBandwidthMap.computeIfAbsent(taskRequest, k -> new HashMap<>());
+        int baselineBandwidth = getBaselineBandwidth();
+        baselineBandwidthMap.compute(workProjectSeriesSchema.getWorkTaskType(), (k, v) -> v == null ? baselineBandwidth : v + baselineBandwidth);
         return taskRequest;
     }
 
