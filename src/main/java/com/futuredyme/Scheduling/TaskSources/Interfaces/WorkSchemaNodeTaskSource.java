@@ -26,4 +26,5 @@ public interface WorkSchemaNodeTaskSource extends DomainConstrainedTaskSource<Wo
 
     WorkSchemaNodeFeasibility joinFeasibilityReport(FeasibilityReport feasibilityReport);
 
+    int getTotalExpectedAllocationVolume();
 }

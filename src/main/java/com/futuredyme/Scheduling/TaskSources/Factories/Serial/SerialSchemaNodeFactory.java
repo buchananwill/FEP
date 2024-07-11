@@ -61,6 +61,14 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
         taskSourceTreeSet.addAll(taskSourceSet);
     }
 
+    @Override
+    public int getTotalExpectedAllocationVolume() {
+        return taskSourceSet.stream()
+                .map(WorkSchemaNodeTaskSource::getTotalExpectedAllocationVolume)
+                .reduce(Integer::sum)
+                .orElse(0);
+    }
+
     private Comparator<WorkSchemaNodeTaskSource> getTaskSourceComparator() {
         return (source1, source2) -> {
             if (source1.equals(source2)) return 0;

@@ -26,4 +26,6 @@ public interface EntryTokenManager<T extends TaskSource<T,W>, W extends WorkerGr
     void undoCompletedToken(@org.jetbrains.annotations.NotNull TaskRequest<T, W> taskRequest);
 
     TaskRequest<T, W> getTaskRequestFromToken(EntryToken<T, W> cycleFactoryEntryToken);
+
+    int getTotalExpectedAllocation();
 }

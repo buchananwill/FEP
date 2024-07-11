@@ -281,10 +281,6 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         return List.of(workProjectSeriesSchema.getWorkTaskType());
     }
 
-//    @Override
-//    public void setWorkTaskTypeBandwidthsForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest, Map<WorkTaskType, Integer> workTaskTypeBandwidthMap) {
-//        taskRequestBandwidthMap.put(taskRequest, workTaskTypeBandwidthMap.get(workProjectSeriesSchema.getWorkTaskType()));
-//    }
 
     public int getBaselineBandwidth() {
         return getWorkProjectSeriesSchema().getWorkProjectBandwidth();

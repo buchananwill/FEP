@@ -360,6 +360,14 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         return super.joinFeasibilityReport(feasibilityReport);
     }
 
+    @Override
+    public int getTotalExpectedAllocationVolume() {
+        return taskSources.stream()
+                .map(WorkSchemaNodeTaskSource::getTotalExpectedAllocationVolume)
+                .reduce(Integer::sum)
+                .orElse(0);
+    }
+
     /**
      * TODO replace this code with the JGraphT implementation used elsewhere?
      * */

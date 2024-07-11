@@ -79,4 +79,16 @@ public class GenericEntryTokenManager<T extends TaskSource<T,W>, W extends Worke
     public TaskRequest<T, W> getTaskRequestFromToken(EntryToken<T, W> cycleFactoryEntryToken) {
         return tokenTaskRequestLinkedHashMap.get(cycleFactoryEntryToken);
     }
+
+    @Override
+    public int getTotalExpectedAllocation() {
+        Set<EntryToken<T,W>> tokenSet = new HashSet<>();
+        tokenSet.addAll(entryTokenPriorityQueue);
+        tokenSet.addAll(tokenTaskRequestLinkedHashMap.keySet());
+        tokenSet.addAll(completedAllocationTokens);
+        return tokenSet.stream()
+                .mapToInt(EntryToken::size)
+                .reduce(Integer::sum)
+                .orElse(0);
+    }
 }

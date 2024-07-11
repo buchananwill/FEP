@@ -46,21 +46,14 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
                 return box1.getId() - box2.getId();
             else return 0;
         };
-        Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskLength = Comparator.comparing(TaskBatch::getTaskSize);
-        Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> size = Comparator.comparing(TaskBatch::getBatchSize);
-        Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> totalBandwidth = Comparator.comparing(TaskBatch::getTotalTaskBandwidth);
-        Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> maxSingleTaskBandwidth = Comparator.comparing(TaskBatch::getMaxTaskBandwidth);
-        Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> batchID = Comparator.comparing(TaskBatch::hashCode);
+
+        Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchComparator = TaskBatch.getComparator();
 
         taskBatchSortedSet = new TreeSet<>(
                 rootOfForestComparator.reversed() // Least nesting first - i.e. the root of the allocation tree. #1
-                .thenComparing(nesting) // #2
-                .thenComparing(boxID) // #3
-                .thenComparing(taskLength.reversed())  // Largest task lengths first. #4
-                .thenComparing(maxSingleTaskBandwidth.reversed()) // Biggest single bandwidth task.
-                .thenComparing(size) // Batches with fewest tasks first, to keep the combinations suppressed. #5
-                .thenComparing(totalBandwidth.reversed()) // Bigger bandwidth first. #6
-                .thenComparing(batchID)); // Tie breaker #7
+                .thenComparing(boxID)
+                .thenComparing(taskBatchComparator)
+        ); // #3
         return taskBatchSortedSet;
     }
 

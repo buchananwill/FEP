@@ -393,4 +393,8 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
                                 carouselGroup != null ? (resolveAllowBundleRollup() ? CAROUSEL_GROUP : SERIAL) :
                                         resolveAllowBundleRollup() ? OPEN : SERIAL;
     }
+
+    public int getTotalAllocation() {
+        return 0;
+    }
 }

@@ -218,4 +218,9 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
                 .orElseGet(new TaskSourceFeasibilityReportBuilder(this, feasibilityReport));
 
     }
+
+    @Override
+    public int getTotalExpectedAllocationVolume() {
+        return getEntryTokenManager().getTotalExpectedAllocation();
+    }
 }

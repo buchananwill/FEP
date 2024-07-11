@@ -16,6 +16,10 @@ public class TaskBatch<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>>
     private final int degreeOfNesting;
     private final int taskSize;
 
+    public int getId() {
+        return id;
+    }
+
     private final int id;
     private Set<Assignment<T,W>> outcomes;
 
@@ -48,7 +52,7 @@ public class TaskBatch<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>>
         Comparator<TaskBatch<T,W>> taskLength = Comparator.comparing(TaskBatch::getTaskSize);
         Comparator<TaskBatch<T,W>> size = Comparator.comparing(TaskBatch::getBatchSize);
         Comparator<TaskBatch<T,W>> bandwidth = Comparator.comparing(TaskBatch::getTotalTaskBandwidth);
-        Comparator<TaskBatch<T,W>> taskID = Comparator.comparing(TaskBatch::hashCode);
+        Comparator<TaskBatch<T,W>> taskID = Comparator.comparing(TaskBatch::getId);
 
         return nesting // Least nesting first - i.e. the root of the allocation tree.
                 .thenComparing(taskLength.reversed())  // Largest task lengths first.

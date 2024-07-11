@@ -7,10 +7,12 @@ import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Entities.Party.Organization.Organization;
+import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.JGraphT.Graphs.WorkTaskTypeClassificationGraph;
 import com.futuredyme.JGraphT.Graphs.WorkTaskTypeProviderBandwidthGraphBuilder;
+import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.Build.Boxes.*;
 import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
 import com.futuredyme.Scheduling.Build.Jank.WorkTaskTypeBandwidthLimitSource;
@@ -23,6 +25,7 @@ import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
 import com.futuredyme.Scheduling.Cache.WorkTaskTypeGraphBasedCache;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleService;
 import org.jetbrains.annotations.NotNull;
@@ -77,7 +80,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
         taskQueueBuilder = new TaskForestQueueBuilder(
                 taskBoxSourceCache,
-                this::compareBoxRoots
+                getOwnerComparator()
         );
 
     }
@@ -136,6 +139,49 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private Cycle getCycle(Long cycleId) {
         if (this.cycle == null) this.cycle = cycleService.getEntityById(cycleId);
         return cycle;
+    }
+
+    private Comparator<Organization> getOwnerComparator() {
+        Comparator<Organization> rootComparator = getRootComparator();
+        Comparator<Organization> comparingTotalAllocation = getComparingTotalAllocationAsc();
+        Comparator<Organization> leastDescendantsComparator = getMostDescendantsComparator();
+        return rootComparator.thenComparing(
+                leastDescendantsComparator.reversed()
+        ).thenComparing(comparingTotalAllocation);
+
+    }
+
+    private Comparator<Organization> getRootComparator() {
+        Comparator<Organization> comparingTotalAllocation = getComparingTotalAllocationAsc();
+        Comparator<Organization> mostDescendantsComparator = getMostDescendantsComparator();
+        return (org1, org2) -> {
+            Organization parent1 = org1.getClosuresAsChild().stream().max(Comparator.comparing(OrganizationRelationship::getDepth))
+                    .map(OrganizationRelationship::getParent)
+                    .orElseThrow();
+            Organization parent2 = org2.getClosuresAsChild().stream().max(Comparator.comparing(OrganizationRelationship::getDepth))
+                    .map(OrganizationRelationship::getParent)
+                    .orElseThrow();
+            if (parent1.equals(parent2)) return 0;
+            return comparingTotalAllocation.reversed()
+                    .thenComparing(mostDescendantsComparator)
+                    .compare(org1, org2);
+        };
+    }
+
+    private static Comparator<Organization> getMostDescendantsComparator() {
+        Comparator<Organization> comparing = Comparator.comparing(organization -> organization.getClosuresAsParent().size());
+        return comparing.reversed();
+    }
+
+    private Comparator<Organization> getComparingTotalAllocationAsc() {
+        return Comparator.comparing(organization -> {
+            NoOverlapDomainBox box = partyBoxCache.getBox(organization);
+            List<WorkSchemaNodeTaskSource> taskSourceList = taskBoxSourceCache.getTaskSourceList(box);
+            return taskSourceList.stream()
+                    .map(WorkSchemaNodeTaskSource::getTotalExpectedAllocationVolume)
+                    .reduce(Integer::sum)
+                    .orElse(0);
+        });
     }
 
     private int compareBoxRoots(Organization organization1, Organization organization2) {
