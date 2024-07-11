@@ -83,12 +83,16 @@ public class WorkTaskType implements
     @Transient
     private final ClosureManager<WorkTaskType, WorkTaskTypeClosure> closureManager = new ClosureManager<>(this, WorkTaskTypeClosure::new);
 
+    @Transient
+    Integer cachedHashcode = null;
+
     @Basic
     @Column(name = "name", unique = true)
     String name;
     @Id
     @GeneratedValue
     private Long id;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @NotAudited
     @JoinColumn(name = "knowledge_domain_id")
@@ -201,7 +205,9 @@ public class WorkTaskType implements
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        if (cachedHashcode == null)
+            cachedHashcode = Objects.hash(id);
+        return cachedHashcode;
     }
 
     @Override

@@ -13,9 +13,12 @@ import java.util.function.Supplier;
  * */
 public abstract class AbstractBandwidthClassification<T extends LongIdentifiable,U,V extends LongIdentifiable> implements BandwidthClassification<T, U, V> {
 
+    private Integer cachedHashcode = null;
+
     @Override
     public int hashCode() {
-        return Objects.hash(getSetOfT(), getClassificationReference());
+        if (cachedHashcode == null) cachedHashcode = Objects.hash(getSetOfT(), getClassificationReference());
+        return cachedHashcode;
     }
 
     @Override

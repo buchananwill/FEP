@@ -17,6 +17,23 @@ import java.util.*;
 @Audited
 public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderRoleTypeClosure>, TypeFor<ProviderRole, ProviderRoleType, ProviderRoleTypeDto>{
 
+    @Transient
+    private Integer cachedHashcode = null;
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof ProviderRoleType that)) return false;
+        return Objects.equals(id, that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        if (cachedHashcode == null)
+            cachedHashcode = Objects.hashCode(id);
+        return cachedHashcode;
+    }
+
     public static final String CAMEL_CASE = "providerRoleType";
     @Transient
     private final ClosureManager<ProviderRoleType, ProviderRoleTypeClosure> closureManager = new ClosureManager<>(this, ProviderRoleTypeClosure::new);
