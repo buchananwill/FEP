@@ -17,16 +17,11 @@ public record TaskTypeClassificationDto(
         Long id,
         ProviderRoleTypeDto providerRoleType,
         AssetRoleTypeDto assetRoleType,
-
         Integer cycleSubspanTotal,
         Long feasibilityReportId,
-
         List<TaskTypeClassificationItemDto> taskTypeClassificationItems,
-
         List<PartyClassificationItemDto> partyClassificationItems,
-
         List<AssetClassificationItemDto> assetClassificationItems,
-
-        String classificationType
-) implements Serializable {
+        String classificationType,
+        String name) implements Serializable {
 }

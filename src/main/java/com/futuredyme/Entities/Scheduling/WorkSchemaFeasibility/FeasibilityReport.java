@@ -103,16 +103,19 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
     public FullReportDto convertToFullDto() {
         List<NestedReportItemReportItem<?>> children = new ArrayList<>();
 
-        List<NodeAssignmentFeasibilityDto> nodeAssignmentFeasibilityDtoList = MappingFunctions.listToOtherList(getNodeAssignmentFeasibilities(), NodeAssignmentFeasibility::convertToDto);
-        children.add(new NodeAssignmentFeasibilitySummaryDto(nodeAssignmentFeasibilityDtoList.stream().allMatch(NodeAssignmentFeasibilityDto::passes),
-                nodeAssignmentFeasibilityDtoList));
-
+        // 1. WorkSchemaNode feasibility
         List<WorkSchemaNodeFeasibilityDto> workSchemaNodeFeasibilityDtoList = MappingFunctions.listToOtherList(getNodeCycleFeasibilities().stream().filter(ncf -> ncf.getParent() == null).toList(), WorkSchemaNodeFeasibility::convertToDto);
         children.add(new WorkSchemaNodeFeasibilitySummaryDto(
                 workSchemaNodeFeasibilityDtoList.stream().allMatch(WorkSchemaNodeFeasibilityDto::passes),
                 workSchemaNodeFeasibilityDtoList
         ));
 
+        // 2. Assignment Feasibility
+        List<NodeAssignmentFeasibilityDto> nodeAssignmentFeasibilityDtoList = MappingFunctions.listToOtherList(getNodeAssignmentFeasibilities(), NodeAssignmentFeasibility::convertToDto);
+        children.add(new NodeAssignmentFeasibilitySummaryDto(nodeAssignmentFeasibilityDtoList.stream().allMatch(NodeAssignmentFeasibilityDto::passes),
+                nodeAssignmentFeasibilityDtoList));
+
+        // 3. TaskTypeClassification feasibility
         List<TaskTypeFeasibilityDto> typeClassificationFeasibilityDtoList = MappingFunctions.listToOtherList(getTaskTypeClassificationFeasibilities(), TaskTypeFeasibility::convertToDto);
         children.add(new TaskTypeFeasibilitySummaryDto(
                 typeClassificationFeasibilityDtoList.stream().allMatch(TaskTypeFeasibilityDto::passes),

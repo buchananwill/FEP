@@ -1,6 +1,7 @@
 package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification;
 
 import com.futuredyme.Dto.DataSummaries.Feasibility.TaskTypeClassificationDto;
+import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
@@ -14,6 +15,10 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import static com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.ClassificationType.ASSET_TO_WORK_TASK_TYPE;
+import static com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.ClassificationType.PARTY_TO_WORK_TASK_TYPE;
 
 @Entity
 @Table(name = "task_type_classification")
@@ -22,6 +27,9 @@ public class TaskTypeClassification {
     @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(name = "id", nullable = false)
     private Long id;
+
+    @Column(name = "name", length = 50)
+    private String name;
 
     @ManyToOne
     @JoinColumn(name = "provider_role_type_id")
@@ -52,6 +60,14 @@ public class TaskTypeClassification {
     private ClassificationType classificationType;
     @OneToMany(mappedBy = "rootTaskTypeClassification")
     private Collection<TaskTypeFeasibility> taskTypeFeasibility;
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
 
     public TaskTypeClassification(WorkTaskTypeBandwidthClassification workTaskTypeBandwidthClassification) {
         setClassificationType(ClassificationType.WORK_TASK_TYPE_TO_PARTY);
@@ -169,6 +185,12 @@ public class TaskTypeClassification {
     }
 
     public TaskTypeClassificationDto convertToDto() {
+        ClassificationType currentType = getClassificationType();
+        String name = getName() != null ? getName() :
+                currentType == ASSET_TO_WORK_TASK_TYPE ? generateConcatNameAssets(getAssetClassificationItems()) :
+                        currentType == PARTY_TO_WORK_TASK_TYPE ? generateConcatNameParties(getPartyClassificationItems()) :
+                                generateConcatNameTaskTypes(getTaskTypeClassificationItems());
+
         return new TaskTypeClassificationDto(
                 getId(),
                 getProviderRoleType() != null ? getProviderRoleType().convertToDto() : null,
@@ -178,7 +200,33 @@ public class TaskTypeClassification {
                 getTaskTypeClassificationItems().stream().map(TaskTypeClassificationItem::convertToDto).toList(),
                 getPartyClassificationItems().stream().map(PartyClassificationItem::convertToDto).toList(),
                 getAssetClassificationItems().stream().map(AssetClassificationItem::convertToDto).toList(),
-                getClassificationType().name()
+                currentType.name(),
+                name
         );
+    }
+
+    private String generateConcatNameTaskTypes(List<TaskTypeClassificationItem> taskTypeClassificationItems) {
+        return joinAndTruncate(
+                taskTypeClassificationItems.stream()
+                        .map(TaskTypeClassificationItem::getWorkTaskType)
+                        .map(WorkTaskType::getName));
+    }
+
+    private String generateConcatNameParties(List<PartyClassificationItem> partyClassificationItems) {
+        return joinAndTruncate(partyClassificationItems.stream()
+                .map(PartyClassificationItem::getParty)
+                .map(Party::getName));
+    }
+
+    private String generateConcatNameAssets(List<AssetClassificationItem> assetClassificationItems) {
+        return joinAndTruncate(assetClassificationItems.stream()
+                .map(AssetClassificationItem::getAsset)
+                .map(Asset::getName));
+
+    }
+
+    private static String joinAndTruncate(Stream<String> stringStream) {
+        String result = stringStream.collect(Collectors.joining(", "));
+        return result.length() > 50 ? result.substring(0, 47) + "..." : result;
     }
 }
