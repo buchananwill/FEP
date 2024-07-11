@@ -23,11 +23,11 @@ public class ProviderRoleSuitabilityClassification extends AbstractBandwidthClas
         return classificationReference;
     }
 
-    private Set<Party> setOfT;
+    private final Set<Party> setOfT;
 
-    private Set<WorkTaskType> setOfU;
+    private final Set<WorkTaskType> setOfU;
 
-    private ProviderRoleType classificationReference;
+    private final ProviderRoleType classificationReference;
 
     public ProviderRoleSuitabilityClassification(Set<Party> setOfT, Set<WorkTaskType> setOfU, ProviderRoleType classificationReference) {
         this.setOfT = setOfT;

@@ -76,7 +76,8 @@ public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends Work
         while (!forwardsQueue.isEmpty()) {
             if (loopCounter++ % 20 == 0) {
                 System.out.println("Next batch: " + backwardsQueue.size());
-//                loopCounter = 0;
+                if (loopCounter % 1000 == 0)
+                    System.out.println(loopCounter);
             }
             queueProgress.add(backwardsQueue.size());
             assert forwardsQueue.size() + backwardsQueue.size() == startingQueueSize;

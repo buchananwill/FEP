@@ -155,8 +155,13 @@ public class HashBiMap<K1, K2, V> implements BiMap<K1, K2, V> {
         if (key1 == null || key2 == null) {
             return false;
         }
-
-        return Optional.ofNullable(internalMapRowColumn.get(key1)).map(k2VMap -> k2VMap.containsKey(key2)).orElse(false);
+        if (internalMapRowColumn.isEmpty()) return false;
+        if (internalMapRowColumn.containsKey(key1)) {
+            Map<K2, V> k2VMap = internalMapRowColumn.get(key1);
+            if (k2VMap.containsKey(key2)) return true;
+        }
+        return false;
+//        return Optional.ofNullable(internalMapRowColumn.get(key1)).map(k2VMap -> k2VMap.containsKey(key2)).orElse(false);
     }
 
     @Override

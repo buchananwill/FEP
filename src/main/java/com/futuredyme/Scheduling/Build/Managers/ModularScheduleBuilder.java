@@ -174,7 +174,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     public Boolean buildTimetableFromDatabase(Long cycleId) {
         createTaskQueue(cycleId);
         ProcessBuild processBuild = new ProcessBuild(taskQueueBuilder, metricExtractor);
-        return processBuild.doBuild(5, 60_000) == Auction.AuctionState.SUCCESS;
+        return processBuild.doBuild(5, 20_000) == Auction.AuctionState.SUCCESS;
     }
 
     @Override
