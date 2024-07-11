@@ -53,8 +53,7 @@ public class WorkTaskTypeGraphBasedCache implements SchedulingWorkProjectSeriesC
         boolean stateChange = workProjectSeries.removeWorkTaskSeries(cycleSubSpanGroup);
         if (stateChange) {
             currentSnapshot = null;
-            WorkTaskTypeBandwidthClassification classification = workTaskTypeClassificationGraph.getClassification(workProjectSeries.getWorkTaskType());
-            cycleSubspanAllocationCache.remove(classification);
+            cycleSubspanAllocationCache.remove(getClassification(workProjectSeries));
         }
     }
 
