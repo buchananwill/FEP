@@ -14,7 +14,6 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
-import com.futuredyme.Entities.Time.CycleSubspanJoin;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -80,26 +79,33 @@ public class WorkProjectSeries {
     @ManyToOne(optional = false)
     @JoinColumn(name = "schedule_id", nullable = false)
     private Schedule schedule;
+
     @OneToOne(cascade = {CascadeType.ALL}, fetch = FetchType.LAZY)
     @JoinColumn(name = "party_proxy")
     private PartyProxy partyProxy = new PartyProxy();
+
     @OneToMany(cascade = {CascadeType.ALL}, mappedBy = "workProjectSeries", fetch = FetchType.LAZY)
     private Set<WorkTaskSeries> workTaskSeries = new HashSet<>();
+
     @OneToMany(mappedBy = "workProjectSeries", fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
     private List<WorkProjectSeriesEnrollment> workProjectSeriesEnrollments = new ArrayList<>();
     @ManyToOne(fetch = FetchType.LAZY)
+
     @JoinColumn(name = "work_project_series_schema", nullable = false)
     private WorkProjectSeriesSchema workProjectSeriesSchema;
     private boolean completedStatus = false;
+
     @OneToOne(cascade = {CascadeType.ALL}, fetch = FetchType.LAZY)
     private ProviderRole providerRoleProxy;
+
     @OneToMany(mappedBy = "workProjectSeries", cascade = {CascadeType.REMOVE}, orphanRemoval = true)
     private Set<WorkProjectSeriesNodeLink> workProjectSeriesNodeLinks = new HashSet<>();
+
     @OneToMany(mappedBy = "workProjectSeries", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Set<WorkProjectSeriesMetric> workProjectSeriesMetric = new HashSet<>();
 
     @Transient
-    private List<CycleSubspan> cycleSubspanCache = null;
+    private final CycleSubspanManager cycleSubspanManager = new CycleSubspanManager(this);
 
     @OneToOne(orphanRemoval = true)
     @JoinColumn(name = "work_project_series_assignment_id", unique = true)
@@ -178,35 +184,19 @@ public class WorkProjectSeries {
     }
 
     public boolean addTaskSeries(CycleSubspanGroup cycleSubSpanGroup) {
-        Set<CycleSubspan> allPeriodsCurrent = new HashSet<>(getCycleSubspansCache());
-        for (CycleSubspanJoin cycleSubspanJoin : cycleSubSpanGroup.getCycleSubspanJoins()) {
-            if (allPeriodsCurrent.contains(cycleSubspanJoin.getCycleSubspan())) return false;
-        }
-        this.workTaskSeries.add(new WorkTaskSeries(cycleSubSpanGroup, providerRoleProxy, this));
-        cycleSubspanCache = null;
-        return true;
+        return cycleSubspanManager.addTaskSeries(cycleSubSpanGroup);
     }
 
-    public List<CycleSubspan> getCycleSubspansCache() {
-        if (this.cycleSubspanCache == null) {
-            this.cycleSubspanCache = workTaskSeries.stream()
-                    .map(WorkTaskSeries::getCycleSubspans)
-                    .flatMap(Collection::stream)
-                    .toList();
-        }
-        return cycleSubspanCache;
+    public Set<CycleSubspan> getCycleSubspanSetCache() {
+        return cycleSubspanManager.getCycleSubspanSetCache();
     }
 
     public boolean removeWorkTaskSeries(CycleSubspanGroup cycleSubSpanGroup) {
-        boolean removed = this.workTaskSeries.removeIf(workTaskSeries -> workTaskSeries.getCycleSubspanGroup().equals(cycleSubSpanGroup));
-        if (removed) {
-            cycleSubspanCache = null;
-        }
-        return removed;
+        return cycleSubspanManager.removeTaskSeries(cycleSubSpanGroup);
     }
 
     public int getSize() {
-        return getCycleSubspansCache().size();
+        return getCycleSubspanSetCache().size();
     }
 
     public boolean getCompletedStatus() {
@@ -247,7 +237,7 @@ public class WorkProjectSeries {
         return "LessonCycle{" + workProjectSeriesSchema + getId();
     }
 
-    public void addServiceUser(UserRole userRole) {
+    public void addUser(UserRole userRole) {
         workTaskSeries.stream()
                 .map(WorkTaskSeries::getProviderRole)
                 .distinct()

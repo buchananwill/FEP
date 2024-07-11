@@ -127,7 +127,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     @SchedulingLogic.SchedulingConstraint("Hard: Cannot build incomplete cycles.")
     public List<WorkProjectSeries> build() {
         if (!this.workProjectSeries.getCompletedStatus()) {
-            if (workProjectSeriesSchema.getDeliveryAllocationsPerCycle() != workProjectSeries.getCycleSubspansCache().size())
+            if (workProjectSeriesSchema.getDeliveryAllocationsPerCycle() != workProjectSeries.getCycleSubspanSetCache().size())
                 throw new IllegalStateException(
                         "Cannot build " +
                                 this.workProjectSeries +
@@ -258,7 +258,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     }
 
     public boolean checkForSelfOverlap(CycleSubspanGroup cycleSubspanGroup) {
-        Set<CycleSubspan> cycleSubspansCache = new HashSet<>(this.workProjectSeries.getCycleSubspansCache());
+        Set<CycleSubspan> cycleSubspansCache = this.workProjectSeries.getCycleSubspanSetCache();
         Set<CycleSubspan> cycleSubSpans = cycleSubspanGroup.getCycleSubSpans();
         for (CycleSubspan cycleSubSpan : cycleSubSpans) {
             if (cycleSubspansCache.contains(cycleSubSpan))

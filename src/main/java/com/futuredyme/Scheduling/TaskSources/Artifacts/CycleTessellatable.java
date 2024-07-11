@@ -35,13 +35,13 @@ public class CycleTessellatable implements CanTessellate<WorkProjectSeriesFactor
     @Override
     public Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> getShape() {
         Set<CycleWorker> cycleWorkers = new HashSet<>();
-        workProjectSeries.getCycleSubspansCache().stream().map(CycleWorker::new).forEach(cycleWorkers::add);
+        workProjectSeries.getCycleSubspanSetCache().stream().map(CycleWorker::new).forEach(cycleWorkers::add);
         return new HashSet<>(cycleWorkers);
     }
 
     @Override
     public int getSize() {
-        return workProjectSeries.getCycleSubspansCache().size();
+        return workProjectSeries.getCycleSubspanSetCache().size();
     }
 
     @Override
