@@ -80,15 +80,16 @@ public class NodeAssignmentFeasibility {
     }
 
     public NodeAssignmentFeasibilityDto convertToDto() {
+        int residual = getFeasibilityReport().getCycleSubspanCountSnapshot() - getCycleSubspanRequirement();
         List<CycleSubspanGroupSnapshotDto> groupSnapshotDtos = getCycleSubspanGroupRequirements().stream().map(CycleSubspanGroupSnapshot::convertToDto).toList();
         return new NodeAssignmentFeasibilityDto(
                 getId(),
                 getCycleSubspanRequirement(),
-                getFeasibilityReport().getCycleSubspanCountSnapshot() - getCycleSubspanRequirement(),
+                residual,
                 getFeasibilityReport().getId(),
                 getWorkSchemaNodeAssignment().getId(),
                 groupSnapshotDtos,
-                groupSnapshotDtos.stream().allMatch(dto -> dto.residual() >= 0)
+                groupSnapshotDtos.stream().allMatch(dto -> dto.residual() >= 0) && residual >=0
         );
     }
 

@@ -4,11 +4,9 @@ import com.futuredyme.Dto.DataSummaries.Feasibility.Interfaces.*;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import org.javatozod.GenerateZodSchema;
 
-import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * DTO for {@link FeasibilityReport}
@@ -19,6 +17,16 @@ public record FullReportDto(LocalDateTime creationTime, Long id, List<NestedRepo
                             List<CycleSubspanGroupSnapshotDto> cycleSubspanGroupSnapshotDtoList,
                             List<TaskTypeClassificationDto> taskTypeClassifications,
                             boolean passes) implements Serializable, BaseReportItemDto, HasCycleSubspanGroupSnapshotList, NestedReportItemReportItem<NestedReportItemReportItem<?>> {
+
+    @Override
+    public Long getId() {
+        return this.id();
+    }
+
+    @Override
+    public boolean getPasses() {
+        return this.passes();
+    }
 
     @Override
     public String getItemType() {

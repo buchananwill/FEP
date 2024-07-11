@@ -8,7 +8,6 @@ import org.javatozod.GenerateZodSchema;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * DTO for {@link BandwidthFeasibilityLayer}
@@ -20,6 +19,16 @@ public record BandwidthFeasibilityLayerDto(Long id, Long taskTypeClassificationF
                                            boolean passes) implements Serializable, BaseReportItemDto, HasResidual {
     @Serial
     private static final long serialVersionUID = 0L;
+
+    @Override
+    public Long getId() {
+        return this.id();
+    }
+
+    @Override
+    public boolean getPasses() {
+        return this.passes();
+    }
 
     /**
      *

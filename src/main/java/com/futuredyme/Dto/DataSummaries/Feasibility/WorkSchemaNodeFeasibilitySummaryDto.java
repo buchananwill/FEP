@@ -7,7 +7,6 @@ import org.javatozod.GenerateZodSchema;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.List;
-import java.util.Objects;
 
 @GenerateZodSchema
 public record WorkSchemaNodeFeasibilitySummaryDto(boolean passes,
@@ -16,8 +15,8 @@ public record WorkSchemaNodeFeasibilitySummaryDto(boolean passes,
     private static final long serialVersionUID = 0L;
 
     @Override
-    public Long id() {
-        return 0L;
+    public boolean getPasses() {
+        return this.passes();
     }
 
     @Override
