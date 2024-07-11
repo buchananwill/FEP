@@ -105,4 +105,9 @@ public abstract class Party implements Nameable, LongIdentifiable {
         return providerRoleAvailability;
     }
 
+    public Optional<ProviderRole> getProviderRole(ProviderRoleType classificationReference) {
+        return getProviderRoles().stream()
+                .filter(pr -> pr.getType().equals(classificationReference))
+                .findFirst();
+    }
 }

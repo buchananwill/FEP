@@ -253,11 +253,11 @@ public class FeasibilityReportService {
         partyEntityMap.values().forEach(ttc -> {
             ttc.setFeasibilityReport(savedReport);
             ProviderRoleSuitabilityClassification providerRoleSuitabilityClassification = ttc.getProviderRoleSuitabilityClassification();
-            Predicate<ProviderRoleAvailability> providerRoleTypePredicate = ProviderRoleAvailability.getProviderRoleTypePredicate(providerRoleSuitabilityClassification.getClassificationReference());
             Set<Party> setOfT = providerRoleSuitabilityClassification.getSetOfT();
                 int countRelevantAvailabilities = setOfT.stream()
-                        .map(party -> party.getProviderRoleAvailabilities(providerRoleTypePredicate))
-                        .mapToInt(Collection::size)
+                        .map(party -> party.getProviderRole(providerRoleSuitabilityClassification.getClassificationReference()))
+                        .filter(Optional::isPresent)
+                        .mapToInt(pr -> pr.get().getMaximumAllocationPerCycle(savedReport.getCycle()))
                         .sum();
                 ttc.setCycleSubspanTotal(countRelevantAvailabilities);
         });
