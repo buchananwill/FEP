@@ -5,6 +5,7 @@ import com.futuredyme.Dto.DataSummaries.Feasibility.FullReportDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.Entities.Party.Party;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability;
 import com.futuredyme.Entities.Scheduling.Series.Schema.IntegerScalarProduct;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
@@ -27,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 @Service
@@ -160,6 +162,8 @@ public class FeasibilityReportService {
                 Organization owner = nextBox.getOwner();
                 WorkSchemaNodeAssignment workSchemaNodeAssignment = owner.getWorkSchemaNodeAssignment();
                 NodeAssignmentFeasibility nodeAssignmentFeasibility = new NodeAssignmentFeasibility(workSchemaNodeAssignment, savedReport);
+
+                // 1.
                 List<WorkSchemaNodeFeasibility> list = buildDataQueries.getTaskSourceList(nextBox).stream()
                         .map(WorkSchemaNodeTaskSource::getWorkSchemaNode)
                         .map(nodeToFeasibilityMap::get)
@@ -169,6 +173,8 @@ public class FeasibilityReportService {
                         .map(WorkSchemaNodeFeasibility::getCycleSubspansRequirement)
                         .reduce(Integer::sum)
                         .orElse(0);
+
+                // 2.
                 localCycleSubspanRequirementMap.put(owner, totalCycleSubspanRequirementThisBox);
 
                 List<CycleSubspanGroupSnapshot> groupFeasibilitiesThisBox = list.stream()
@@ -183,11 +189,15 @@ public class FeasibilityReportService {
                             IntegerScalarProduct integerScalarProduct = new IntegerScalarProduct(totalCount, size);
                             localGroupRequirementMap.computeIfAbsent(owner, k -> new ArrayList<>()).add(integerScalarProduct);
                         });
+
+                // 3.
                 List<Organization> parentList = owner.getClosuresAsChild().stream().map(OrganizationRelationship::getParent).toList();
                 Integer totalCycleSubspanRequirementIncludedInherited = parentList.stream()
                         .map(org -> localCycleSubspanRequirementMap.getOrDefault(org, 0))
                         .reduce(Integer::sum)
                         .orElse(0);
+
+                // 4.
                 List<IntegerScalarProduct> fullGroupAreaRequirementList = parentList.stream().map(org -> localGroupRequirementMap.getOrDefault(org, new ArrayList<>()))
                         .flatMap(List::stream)
                         .collect(Collectors.groupingBy(IntegerScalarProduct::getDimensionY))
@@ -243,12 +253,13 @@ public class FeasibilityReportService {
         partyEntityMap.values().forEach(ttc -> {
             ttc.setFeasibilityReport(savedReport);
             ProviderRoleSuitabilityClassification providerRoleSuitabilityClassification = ttc.getProviderRoleSuitabilityClassification();
-                Set<Party> setOfT = providerRoleSuitabilityClassification.getSetOfT();
-                long countRelevantAvailabilities = setOfT.stream().map(Party::getProviderRoleAvailabilities)
-                        .flatMap(Collection::stream)
-                        .filter(availability -> availability.getProviderRole().getType().equals(providerRoleSuitabilityClassification.getClassificationReference()))
-                        .count();
-                ttc.setCycleSubspanTotal((int) countRelevantAvailabilities);
+            Predicate<ProviderRoleAvailability> providerRoleTypePredicate = ProviderRoleAvailability.getProviderRoleTypePredicate(providerRoleSuitabilityClassification.getClassificationReference());
+            Set<Party> setOfT = providerRoleSuitabilityClassification.getSetOfT();
+                int countRelevantAvailabilities = setOfT.stream()
+                        .map(party -> party.getProviderRoleAvailabilities(providerRoleTypePredicate))
+                        .mapToInt(Collection::size)
+                        .sum();
+                ttc.setCycleSubspanTotal(countRelevantAvailabilities);
         });
 
         taskTypeClassificationRepository.saveAllAndFlush(workTaskTypeEntityMap.values());

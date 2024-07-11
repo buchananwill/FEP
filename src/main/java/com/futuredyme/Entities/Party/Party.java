@@ -3,6 +3,7 @@ package com.futuredyme.Entities.Party;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Party.Graph.PartyNode;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
@@ -12,6 +13,7 @@ import org.hibernate.envers.Audited;
 
 import java.time.LocalDate;
 import java.util.*;
+import java.util.function.Predicate;
 
 
 @Entity
@@ -37,6 +39,18 @@ public abstract class Party implements Nameable, LongIdentifiable {
     private Collection<ProviderRoleAvailability> providerRoleAvailability = new ArrayList<>();
     @OneToMany(mappedBy = "party", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<ProviderRoleTypeWorkTaskTypeSuitability> workTaskTypeProviderRoleTypeSuitabilities = new ArrayList<>();
+
+    public List<ProviderRoleAvailability> getProviderRoleAvailabilities(Predicate<ProviderRoleAvailability> providerRoleTypePredicate) {
+        return getProviderRoleAvailabilities()
+                .stream()
+                .filter(providerRoleTypePredicate)
+                .toList();
+    }
+
+    public List<ProviderRoleAvailability> getProviderRoleAvailabilities(ProviderRoleType providerRoleType) {
+        Predicate<ProviderRoleAvailability> predicate = ProviderRoleAvailability.getProviderRoleTypePredicate(providerRoleType);
+        return getProviderRoleAvailabilities(predicate);
+    }
 
     public List<ProviderRoleTypeWorkTaskTypeSuitability> getWorkTaskTypeProviderRoleTypeSuitabilities() {
         return workTaskTypeProviderRoleTypeSuitabilities;

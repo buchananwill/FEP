@@ -11,10 +11,13 @@ import com.futuredyme.Entities.Roles.Party.PartyRole;
 import com.futuredyme.Entities.Roles.Party.Role;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Time.Cycle;
+import com.futuredyme.Entities.Time.CycleSubspan;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -40,6 +43,7 @@ import java.util.*;
 public class ProviderRole extends Role implements PartyRole<ProviderRole>, EntityWithType<ProviderRole, ProviderRoleType, ProviderRoleTypeDto>, SelfSerializing<ProviderRole, ProviderRoleDto, Long> {
 
     public static final String CAMEL_CASE = "providerRole";
+    public static final int SECONDS_IN_AN_HOUR = 3_600;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "knowledge_domain_id")
@@ -51,6 +55,10 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole>, Entit
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "party_id", nullable = false)
     private Party party;
+
+    @Column(name = "maximum_weekly_hours", nullable = false)
+    private Float maximumWeeklyHours = 48F;
+
     @OneToMany(mappedBy = "providerRole")
     private Collection<WorkTaskSeries> workTaskSeries = new ArrayList<>();
     @OneToMany(mappedBy = "providerRole", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -59,6 +67,32 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole>, Entit
     @ManyToOne
     @JoinColumn(name = "type_id")
     private ProviderRoleType type;
+
+    public Float getMaximumWeeklyHours() {
+        return maximumWeeklyHours;
+    }
+
+    public Integer getMaximumAllocationPerCycle(Cycle cycle) {
+        List<CycleSubspan> sortableList = new LinkedList<>(cycle.getCycleSubSpans());
+        sortableList.sort(Comparator.comparing(CycleSubspan::getDuration));
+        int count = 0;
+        Duration maxDuration = Duration.ofSeconds(Math.round(getMaximumWeeklyHours() * SECONDS_IN_AN_HOUR));
+        Duration totalDuration = Duration.ZERO;
+        while (!sortableList.isEmpty() && isLessThan(totalDuration, maxDuration)) {
+            CycleSubspan remove = sortableList.remove(0);
+            totalDuration = totalDuration.plus(remove.getDuration());
+            if (isLessThan(totalDuration, maxDuration)) count++;
+        }
+        return count;
+    }
+
+    private static boolean isLessThan(Duration totalDuration, Duration maxDuration) {
+        return totalDuration.compareTo(maxDuration) < 0;
+    }
+
+    public void setMaximumWeeklyHours(Float maximumWeeklyHours) {
+        this.maximumWeeklyHours = maximumWeeklyHours;
+    }
 
     public ProviderRole(Party party) {
         setParty(party);

@@ -11,6 +11,8 @@ import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleAvailabilityDto;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
+import java.util.function.Predicate;
+
 @Entity
 @Table(name = "role_availability", uniqueConstraints = {
         @UniqueConstraint(name = "uc_provider_availability", columnNames = {"party_id", "cycle_subspan_id"})
@@ -42,6 +44,10 @@ public class ProviderRoleAvailability implements
      * Hibernate ONLY
      * */
     protected ProviderRoleAvailability() {
+    }
+
+    public static Predicate<ProviderRoleAvailability> getProviderRoleTypePredicate(ProviderRoleType providerRoleType) {
+        return (providerRoleAvailability -> providerRoleAvailability.getProviderRole().getType().equals(providerRoleType));
     }
 
     public ProviderRoleAvailability(ProviderRole providerRole, CycleSubspan cycleSubspan, AvailabilityCode availabilityCode) {
