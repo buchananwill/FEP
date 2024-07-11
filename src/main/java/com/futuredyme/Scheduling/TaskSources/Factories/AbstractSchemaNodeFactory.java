@@ -13,7 +13,7 @@ import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.NodeCycleFeasibility;
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.WorkSchemaNodeFeasibility;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
@@ -211,7 +211,7 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
     }
 
     @Override
-    public NodeCycleFeasibility joinFeasibilityReport(FeasibilityReport feasibilityReport) {
+    public WorkSchemaNodeFeasibility joinFeasibilityReport(FeasibilityReport feasibilityReport) {
         return feasibilityReport.getNodeCycleFeasibilities().stream()
                 .filter(ncf -> ncf.getWorkSchemaNode().equals(this.workSchemaNode))
                 .findFirst()

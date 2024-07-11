@@ -13,7 +13,7 @@ import java.util.List;
 public class BandwidthFeasibilityLayer {
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, optional = false)
     @JoinColumn(name = "task_type_classification_feasibility_id", nullable = false)
-    private TaskTypeClassificationFeasibility taskTypeClassificationFeasibility;
+    private TaskTypeFeasibility taskTypeFeasibility;
 
     @Column(name = "layer_ordinal", nullable = false)
     private Integer layerOrdinal;
@@ -29,10 +29,10 @@ public class BandwidthFeasibilityLayer {
     protected BandwidthFeasibilityLayer() {
     }
 
-    public BandwidthFeasibilityLayer(TaskTypeClassificationFeasibility taskTypeClassificationFeasibility, Integer layerOrdinal) {
-        this.taskTypeClassificationFeasibility = taskTypeClassificationFeasibility;
+    public BandwidthFeasibilityLayer(TaskTypeFeasibility taskTypeFeasibility, Integer layerOrdinal) {
+        this.taskTypeFeasibility = taskTypeFeasibility;
         this.layerOrdinal = layerOrdinal;
-        taskTypeClassificationFeasibility.getBandwidthFeasibilityLayers().add(this);
+        taskTypeFeasibility.getBandwidthFeasibilityLayers().add(this);
     }
 
     public List<BandwidthFeasibilityLayerItem> getBandwidthFeasibilityLayerItems() {
@@ -47,8 +47,8 @@ public class BandwidthFeasibilityLayer {
         this.layerOrdinal = layerOrdinal;
     }
 
-    public TaskTypeClassificationFeasibility getTaskTypeClassificationFeasibility() {
-        return taskTypeClassificationFeasibility;
+    public TaskTypeFeasibility getTaskTypeClassificationFeasibility() {
+        return taskTypeFeasibility;
     }
 
     public Long getId() {

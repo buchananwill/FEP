@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Services.Metrics;
 
 import com.futuredyme.Dto.DataSummaries.Feasibility.FeasibilityReportDto;
-import com.futuredyme.Dto.DataSummaries.Feasibility.FeasibilityReportFullDto;
+import com.futuredyme.Dto.DataSummaries.Feasibility.FullReportDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.Entities.Party.Party;
@@ -57,7 +57,7 @@ public class FeasibilityReportService {
     public FeasibilityReportDto produceFeasibilityReport(Long cycleId) {
         BuildDataQueries buildDataQueries = singletonBuildManager.mockBuild(cycleId);
         FeasibilityReport savedReport = feasibilityReportRepository.saveAndFlush(buildDataQueries.getFeasibilityReport());
-        List<NodeCycleFeasibility> nodeCycleFeasibilities = compileNodeSchemaFeasibilities(buildDataQueries, savedReport);
+        List<WorkSchemaNodeFeasibility> nodeCycleFeasibilities = compileNodeSchemaFeasibilities(buildDataQueries, savedReport);
         compileAssignmentFeasibilities(nodeCycleFeasibilities, buildDataQueries, savedReport);
         compileClassificationFeasibilities(buildDataQueries, savedReport);
 
@@ -65,53 +65,54 @@ public class FeasibilityReportService {
     }
 
     @Transactional(readOnly = true)
-    public FeasibilityReportFullDto getFullFeasibilityReport(Long feasibilityReportId) {
-        return feasibilityReportRepository.findById(feasibilityReportId).orElseThrow().convertToFullDto();
+    public FullReportDto getFullFeasibilityReport(Long feasibilityReportId) {
+        FullReportDto fullReportDto = feasibilityReportRepository.findById(feasibilityReportId).orElseThrow().convertToFullDto();
+        return fullReportDto;
     }
 
-    private List<NodeCycleFeasibility> compileNodeSchemaFeasibilities(BuildDataQueries buildDataQueries, FeasibilityReport savedReport) {
+    private List<WorkSchemaNodeFeasibility> compileNodeSchemaFeasibilities(BuildDataQueries buildDataQueries, FeasibilityReport savedReport) {
         List<NoOverlapDomainBox> noOverlapDomainBoxList = buildDataQueries.getNoOverlapDomainBoxList();
-        Map<WorkSchemaNode, NodeCycleFeasibility> nodeNodeCycleFeasibilityMap = new HashMap<>();
+        Map<WorkSchemaNode, WorkSchemaNodeFeasibility> nodeNodeCycleFeasibilityMap = new HashMap<>();
         for (NoOverlapDomainBox noOverlapDomainBox : noOverlapDomainBoxList) {
             List<WorkSchemaNodeTaskSource> taskSourceList = buildDataQueries.getTaskSourceList(noOverlapDomainBox);
-            List<NodeCycleFeasibility> list = taskSourceList.stream()
+            List<WorkSchemaNodeFeasibility> list = taskSourceList.stream()
                     .filter(source -> !nodeNodeCycleFeasibilityMap.containsKey(source.getWorkSchemaNode()))
                     .map(source -> source.joinFeasibilityReport(savedReport))
                     .toList();
             list.forEach(feasibility -> nodeNodeCycleFeasibilityMap.put(feasibility.getWorkSchemaNode(), feasibility));
         }
-        List<NodeCycleFeasibility> nodeCycleFeasibilities = savedReport.getNodeCycleFeasibilities();
+        List<WorkSchemaNodeFeasibility> nodeCycleFeasibilities = savedReport.getNodeCycleFeasibilities();
         nodeCycleFeasibilities.forEach(report -> nodeNodeCycleFeasibilityMap.putIfAbsent(report.getWorkSchemaNode(), report));
-        List<NodeCycleFeasibility> newParentNodeList = new ArrayList<>();
+        List<WorkSchemaNodeFeasibility> newParentNodeList = new ArrayList<>();
 
         // make a deque, so we can add new nodes and check if they have parents still waiting to be added.
-        Deque<NodeCycleFeasibility> cycleFeasibilities = new ArrayDeque<>(nodeCycleFeasibilities);
+        Deque<WorkSchemaNodeFeasibility> cycleFeasibilities = new ArrayDeque<>(nodeCycleFeasibilities);
         // Loop until the deque is empty
         while (!cycleFeasibilities.isEmpty()) {
-            NodeCycleFeasibility nodeCycleFeasibility = cycleFeasibilities.poll();
-            Optional<WorkSchemaNode> first = nodeCycleFeasibility.getWorkSchemaNode().getClosureManager().getParents(1).stream().findFirst();
+            WorkSchemaNodeFeasibility workSchemaNodeFeasibility = cycleFeasibilities.poll();
+            Optional<WorkSchemaNode> first = workSchemaNodeFeasibility.getWorkSchemaNode().getClosureManager().getParents(1).stream().findFirst();
             if (first.isPresent()) {
                 WorkSchemaNode parentNode = first.get();
-                NodeCycleFeasibility parentReport = nodeNodeCycleFeasibilityMap.computeIfAbsent(parentNode, k -> {
-                    NodeCycleFeasibility newReport = new NodeCycleFeasibility(parentNode, savedReport);
+                WorkSchemaNodeFeasibility parentReport = nodeNodeCycleFeasibilityMap.computeIfAbsent(parentNode, k -> {
+                    WorkSchemaNodeFeasibility newReport = new WorkSchemaNodeFeasibility(parentNode, savedReport);
                     cycleFeasibilities.addLast(newReport);
                     newParentNodeList.add(newReport);
                     return newReport;
                 });
-                nodeCycleFeasibility.setParent(parentReport);
+                workSchemaNodeFeasibility.setParent(parentReport);
             }
 
         }
-        Comparator<NodeCycleFeasibility> childClosureComparator = Comparator.comparingInt(ncf -> ncf.getWorkSchemaNode().getClosuresAsChild().size());
+        Comparator<WorkSchemaNodeFeasibility> childClosureComparator = Comparator.comparingInt(ncf -> ncf.getWorkSchemaNode().getClosuresAsChild().size());
 
         newParentNodeList.sort(childClosureComparator.reversed());
 
-        for (NodeCycleFeasibility parentReport : newParentNodeList) {
+        for (WorkSchemaNodeFeasibility parentReport : newParentNodeList) {
             WorkSchemaNode workSchemaNode = parentReport.getWorkSchemaNode();
             WorkSchemaNodeTypes resolutionMode = workSchemaNode.getResolutionMode();
             if (!Set.of(WorkSchemaNodeTypes.CAROUSEL_GROUP, WorkSchemaNodeTypes.OPEN).contains(resolutionMode)) throw new IllegalArgumentException(String.format("Unexpected node state: all non-open nodes should resolve to a distinct task source. Found: %s", resolutionMode.name()));
-            List<NodeCycleFeasibility> childReportList = parentReport.getChildren();
-            childReportList.stream().map(NodeCycleFeasibility::getCycleSubspanGroupRequirements)
+            List<WorkSchemaNodeFeasibility> childReportList = parentReport.getChildren();
+            childReportList.stream().map(WorkSchemaNodeFeasibility::getCycleSubspanGroupRequirements)
                     .flatMap(List::stream)
                     .map(CycleSubspanGroupSnapshot::getAllocationArea)
                     .collect(Collectors.groupingBy(IntegerScalarProduct::getDimensionY))
@@ -120,7 +121,7 @@ public class FeasibilityReportService {
                         new CycleSubspanGroupSnapshot(new IntegerScalarProduct(totalCount, size), parentReport);
                     });
             Integer totalCycleSubspanRequirement = childReportList.stream()
-                    .map(NodeCycleFeasibility::getCycleSubspansRequirement)
+                    .map(WorkSchemaNodeFeasibility::getCycleSubspansRequirement)
                     .reduce(Integer::sum)
                     .orElse(0);
             parentReport.setCycleSubspansRequirement(totalCycleSubspanRequirement);
@@ -130,9 +131,9 @@ public class FeasibilityReportService {
         return nodeCycleFeasibilityRepository.saveAllAndFlush(nodeCycleFeasibilities);
     }
 
-    private void compileAssignmentFeasibilities(List<NodeCycleFeasibility> nodeCycleFeasibilities, BuildDataQueries buildDataQueries, FeasibilityReport savedReport) {
-        Map<WorkSchemaNode, NodeCycleFeasibility> nodeToFeasibilityMap = nodeCycleFeasibilities.stream().collect(Collectors.toMap(
-                NodeCycleFeasibility::getWorkSchemaNode,
+    private void compileAssignmentFeasibilities(List<WorkSchemaNodeFeasibility> nodeCycleFeasibilities, BuildDataQueries buildDataQueries, FeasibilityReport savedReport) {
+        Map<WorkSchemaNode, WorkSchemaNodeFeasibility> nodeToFeasibilityMap = nodeCycleFeasibilities.stream().collect(Collectors.toMap(
+                WorkSchemaNodeFeasibility::getWorkSchemaNode,
                 Function.identity()
         ));
 
@@ -159,19 +160,19 @@ public class FeasibilityReportService {
                 Organization owner = nextBox.getOwner();
                 WorkSchemaNodeAssignment workSchemaNodeAssignment = owner.getWorkSchemaNodeAssignment();
                 NodeAssignmentFeasibility nodeAssignmentFeasibility = new NodeAssignmentFeasibility(workSchemaNodeAssignment, savedReport);
-                List<NodeCycleFeasibility> list = buildDataQueries.getTaskSourceList(nextBox).stream()
+                List<WorkSchemaNodeFeasibility> list = buildDataQueries.getTaskSourceList(nextBox).stream()
                         .map(WorkSchemaNodeTaskSource::getWorkSchemaNode)
                         .map(nodeToFeasibilityMap::get)
                         .toList();
 
                 Integer totalCycleSubspanRequirementThisBox = list.stream()
-                        .map(NodeCycleFeasibility::getCycleSubspansRequirement)
+                        .map(WorkSchemaNodeFeasibility::getCycleSubspansRequirement)
                         .reduce(Integer::sum)
                         .orElse(0);
                 localCycleSubspanRequirementMap.put(owner, totalCycleSubspanRequirementThisBox);
 
                 List<CycleSubspanGroupSnapshot> groupFeasibilitiesThisBox = list.stream()
-                        .map(NodeCycleFeasibility::getCycleSubspanGroupRequirements)
+                        .map(WorkSchemaNodeFeasibility::getCycleSubspanGroupRequirements)
                         .flatMap(List::stream).toList();
                 groupFeasibilitiesThisBox.stream().collect(Collectors.groupingBy(nodeCycleSubspanGroupFeasibility -> nodeCycleSubspanGroupFeasibility.getAllocationArea().getDimensionY()))
                         .forEach((size, listOfCounts) -> {
@@ -258,31 +259,31 @@ public class FeasibilityReportService {
                 bandwidthGraph::getBreadthFirstConnectedComponent
         ));
 
-        Map<WorkTaskTypeBandwidthClassification, TaskTypeClassificationFeasibility> feasibilityTraversalMap = createFeasibilityTraversalMap(workTaskTypeEntityMap, graphComponentTraversals, partyEntityMap, savedReport);
+        Map<WorkTaskTypeBandwidthClassification, TaskTypeFeasibility> feasibilityTraversalMap = createFeasibilityTraversalMap(workTaskTypeEntityMap, graphComponentTraversals, partyEntityMap, savedReport);
         taskTypeClassificationFeasibilityRepository.saveAllAndFlush(feasibilityTraversalMap.values());
 
     }
 
-    private @NotNull Map<WorkTaskTypeBandwidthClassification, TaskTypeClassificationFeasibility> createFeasibilityTraversalMap(Map<WorkTaskTypeBandwidthClassification, TaskTypeClassification> wttClassificationMap, Map<WorkTaskTypeBandwidthClassification, LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, Set<ProviderRoleSuitabilityClassification>>> breadthFirstLayerMap, Map<ProviderRoleSuitabilityClassification, TaskTypeClassification> partyClassificationMap, FeasibilityReport feasibilityReport) {
+    private @NotNull Map<WorkTaskTypeBandwidthClassification, TaskTypeFeasibility> createFeasibilityTraversalMap(Map<WorkTaskTypeBandwidthClassification, TaskTypeClassification> wttClassificationMap, Map<WorkTaskTypeBandwidthClassification, LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, Set<ProviderRoleSuitabilityClassification>>> breadthFirstLayerMap, Map<ProviderRoleSuitabilityClassification, TaskTypeClassification> partyClassificationMap, FeasibilityReport feasibilityReport) {
 
-        Map<WorkTaskTypeBandwidthClassification, TaskTypeClassificationFeasibility> validationTraversalMap = new HashMap<>();
+        Map<WorkTaskTypeBandwidthClassification, TaskTypeFeasibility> validationTraversalMap = new HashMap<>();
 
         for (WorkTaskTypeBandwidthClassification rootClassification : wttClassificationMap.keySet()) {
             TaskTypeClassification rootTaskTypeClassification = wttClassificationMap.get(rootClassification);
-            TaskTypeClassificationFeasibility taskTypeClassificationFeasibility = new TaskTypeClassificationFeasibility(feasibilityReport, rootTaskTypeClassification);
-            validationTraversalMap.put(rootClassification, taskTypeClassificationFeasibility);
+            TaskTypeFeasibility taskTypeFeasibility = new TaskTypeFeasibility(feasibilityReport, rootTaskTypeClassification);
+            validationTraversalMap.put(rootClassification, taskTypeFeasibility);
             LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, Set<ProviderRoleSuitabilityClassification>> orderedConnectedComponent = breadthFirstLayerMap.get(rootClassification);
             int currentLayer = 0;
             for (Map.Entry<Set<WorkTaskTypeBandwidthClassification>, Set<ProviderRoleSuitabilityClassification>> setSetEntry : orderedConnectedComponent.entrySet()) {
                 Set<WorkTaskTypeBandwidthClassification> key = setSetEntry.getKey();
-                BandwidthFeasibilityLayer feasibilityLayerA = new BandwidthFeasibilityLayer(taskTypeClassificationFeasibility, currentLayer);
+                BandwidthFeasibilityLayer feasibilityLayerA = new BandwidthFeasibilityLayer(taskTypeFeasibility, currentLayer);
                 for (WorkTaskTypeBandwidthClassification classification : key) {
                     TaskTypeClassification taskTypeClassificationItem = wttClassificationMap.get(classification);
                     new BandwidthFeasibilityLayerItem(feasibilityLayerA, taskTypeClassificationItem);
                 }
                 currentLayer++;
 
-                BandwidthFeasibilityLayer feasibilityLayerB = new BandwidthFeasibilityLayer(taskTypeClassificationFeasibility, currentLayer);
+                BandwidthFeasibilityLayer feasibilityLayerB = new BandwidthFeasibilityLayer(taskTypeFeasibility, currentLayer);
                 Set<ProviderRoleSuitabilityClassification> value = setSetEntry.getValue();
                 for (ProviderRoleSuitabilityClassification providerRoleSuitabilityClassification : value) {
                     TaskTypeClassification taskTypeClassification = partyClassificationMap.get(providerRoleSuitabilityClassification);

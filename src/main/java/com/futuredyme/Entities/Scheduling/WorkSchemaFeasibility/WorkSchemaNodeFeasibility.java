@@ -1,19 +1,18 @@
 package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility;
 
-import com.futuredyme.Dto.DataSummaries.Feasibility.NodeCycleFeasibilityDto;
+import com.futuredyme.Dto.DataSummaries.Feasibility.WorkSchemaNodeFeasibilityDto;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 
 @Entity
 @Table(name = "node_cycle_feasibility", uniqueConstraints = {
         @UniqueConstraint(name = "uc_node_cycle_feasibility", columnNames = {"work_schema_node_id", "feasibility_report_id"})
 })
-public class NodeCycleFeasibility {
+public class WorkSchemaNodeFeasibility {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(name = "id", nullable = false)
@@ -25,7 +24,7 @@ public class NodeCycleFeasibility {
 
     @ManyToOne
     @JoinColumn(name = "parent_id")
-    private NodeCycleFeasibility parent;
+    private WorkSchemaNodeFeasibility parent;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "feasibility_report_id", nullable = false)
@@ -34,32 +33,32 @@ public class NodeCycleFeasibility {
     @Column(name = "cycle_subspan_requirement", nullable = false)
     private Integer cycleSubspansRequirement = 0;
 
-    @OneToMany(mappedBy = "nodeCycleFeasibility", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
+    @OneToMany(mappedBy = "workSchemaNodeFeasibility", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
     private List<CycleSubspanGroupSnapshot> cycleSubspanGroupRequirements = new ArrayList<>();
 
     @OneToMany(mappedBy = "parent", cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
-    private List<NodeCycleFeasibility> children = new ArrayList<>();
+    private List<WorkSchemaNodeFeasibility> children = new ArrayList<>();
 
-    protected NodeCycleFeasibility() {
+    protected WorkSchemaNodeFeasibility() {
     }
 
-    public NodeCycleFeasibility(WorkSchemaNode workSchemaNode, FeasibilityReport feasibilityReport) {
+    public WorkSchemaNodeFeasibility(WorkSchemaNode workSchemaNode, FeasibilityReport feasibilityReport) {
         this.workSchemaNode = workSchemaNode;
         this.feasibilityReport = feasibilityReport;
         feasibilityReport.getNodeCycleFeasibilities().add(this);
     }
 
-    public NodeCycleFeasibility getParent() {
+    public WorkSchemaNodeFeasibility getParent() {
         return parent;
     }
 
-    public void setParent(NodeCycleFeasibility parent) {
+    public void setParent(WorkSchemaNodeFeasibility parent) {
         this.parent = parent;
         parent.getChildren().add(this);
     }
 
-    public NodeCycleFeasibilityDto convertToDto() {
-        return new NodeCycleFeasibilityDto(
+    public WorkSchemaNodeFeasibilityDto convertToDto() {
+        return new WorkSchemaNodeFeasibilityDto(
                 getId(),
                 getWorkSchemaNode().getId(),
                 getFeasibilityReport().getId(),
@@ -67,7 +66,7 @@ public class NodeCycleFeasibility {
                 getCycleSubspanGroupRequirements().stream().map(CycleSubspanGroupSnapshot::convertToDto).toList(),
                 getCycleSubspanResidual(),
                 getPasses(),
-                MappingFunctions.listToOtherList(getChildren(), NodeCycleFeasibility::convertToDto)
+                MappingFunctions.listToOtherList(getChildren(), WorkSchemaNodeFeasibility::convertToDto)
         );
     }
 
@@ -123,7 +122,7 @@ public class NodeCycleFeasibility {
         this.id = id;
     }
 
-    public List<NodeCycleFeasibility> getChildren() {
+    public List<WorkSchemaNodeFeasibility> getChildren() {
         return children;
     }
 

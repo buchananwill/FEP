@@ -3,7 +3,7 @@ package com.futuredyme.Scheduling.TaskSources.Factories;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Entities.Scheduling.Series.Schema.IntegerScalarProduct;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.NodeCycleFeasibility;
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.WorkSchemaNodeFeasibility;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.CycleSubspanGroupSnapshot;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 
@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
-public class TaskSourceFeasibilityReportBuilder implements Supplier<NodeCycleFeasibility> {
+public class TaskSourceFeasibilityReportBuilder implements Supplier<WorkSchemaNodeFeasibility> {
 
     private final AbstractSchemaNodeFactory abstractSchemaNodeFactory;
 
@@ -23,17 +23,17 @@ public class TaskSourceFeasibilityReportBuilder implements Supplier<NodeCycleFea
     }
 
     @Override
-    public NodeCycleFeasibility get() {
-        NodeCycleFeasibility nodeCycleFeasibility = new NodeCycleFeasibility(abstractSchemaNodeFactory.getWorkSchemaNode(), feasibilityReport);
+    public WorkSchemaNodeFeasibility get() {
+        WorkSchemaNodeFeasibility workSchemaNodeFeasibility = new WorkSchemaNodeFeasibility(abstractSchemaNodeFactory.getWorkSchemaNode(), feasibilityReport);
         List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> entryTokens = abstractSchemaNodeFactory.getEntryTokenManager().peekUnusedTokenQueue();
         Integer cycleSubspansRequired = entryTokens.stream().map(EntryToken::size).reduce(Integer::sum).orElse(0);
-        nodeCycleFeasibility.setCycleSubspansRequirement(cycleSubspansRequired);
+        workSchemaNodeFeasibility.setCycleSubspansRequirement(cycleSubspansRequired);
         List<CycleSubspanGroupSnapshot> list = entryTokens.stream()
                 .collect(Collectors.groupingBy(EntryToken::size))
                 .entrySet().stream()
-                .map(entry -> new CycleSubspanGroupSnapshot(new IntegerScalarProduct(entry.getValue().size(), entry.getKey()), nodeCycleFeasibility))
+                .map(entry -> new CycleSubspanGroupSnapshot(new IntegerScalarProduct(entry.getValue().size(), entry.getKey()), workSchemaNodeFeasibility))
                 .toList();
-        return nodeCycleFeasibility;
+        return workSchemaNodeFeasibility;
     }
 
 }

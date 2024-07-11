@@ -34,7 +34,7 @@ public class CycleSubspanGroupSnapshot {
 
     @ManyToOne()
     @JoinColumn(name = "node_cycle_feasibility_id")
-    private NodeCycleFeasibility nodeCycleFeasibility;
+    private WorkSchemaNodeFeasibility workSchemaNodeFeasibility;
 
     @ManyToOne
     @JoinColumn(name = "node_assignment_feasibility_id")
@@ -47,10 +47,10 @@ public class CycleSubspanGroupSnapshot {
     protected CycleSubspanGroupSnapshot() {
     }
 
-    public CycleSubspanGroupSnapshot(IntegerScalarProduct allocationArea, NodeCycleFeasibility nodeCycleFeasibility) {
-        this.nodeCycleFeasibility = nodeCycleFeasibility;
+    public CycleSubspanGroupSnapshot(IntegerScalarProduct allocationArea, WorkSchemaNodeFeasibility workSchemaNodeFeasibility) {
+        this.workSchemaNodeFeasibility = workSchemaNodeFeasibility;
         this.allocationArea = allocationArea;
-        nodeCycleFeasibility.getCycleSubspanGroupRequirements().add(this);
+        workSchemaNodeFeasibility.getCycleSubspanGroupRequirements().add(this);
     }
 
     public CycleSubspanGroupSnapshot(IntegerScalarProduct allocationArea, NodeAssignmentFeasibility nodeAssignmentFeasibility) {
@@ -82,7 +82,7 @@ public class CycleSubspanGroupSnapshot {
     }
 
     public Integer getCycleSubspanGroupResidual() {
-        return nodeCycleFeasibility.getFeasibilityReport().getCycleSubspanGroupSnapshots()
+        return workSchemaNodeFeasibility.getFeasibilityReport().getCycleSubspanGroupSnapshots()
                 .stream()
                 .filter(group -> group.getAllocationArea().getDimensionY().equals(getAllocationArea().getDimensionY()))
                 .findFirst()
@@ -99,12 +99,12 @@ public class CycleSubspanGroupSnapshot {
         this.allocationArea = allocationArea;
     }
 
-    public NodeCycleFeasibility getNodeCycleFeasibility() {
-        return nodeCycleFeasibility;
+    public WorkSchemaNodeFeasibility getNodeCycleFeasibility() {
+        return workSchemaNodeFeasibility;
     }
 
-    public void setWorkSchemaNodeCycleFeasibility(NodeCycleFeasibility nodeCycleFeasibility) {
-        this.nodeCycleFeasibility = nodeCycleFeasibility;
+    public void setWorkSchemaNodeCycleFeasibility(WorkSchemaNodeFeasibility workSchemaNodeFeasibility) {
+        this.workSchemaNodeFeasibility = workSchemaNodeFeasibility;
     }
 
     public Long getId() {
@@ -149,13 +149,13 @@ public class CycleSubspanGroupSnapshot {
 
     private Long getOwnerId() {
         return feasibilityReport != null ? feasibilityReport.getId() :
-                nodeCycleFeasibility != null ? nodeCycleFeasibility.getId() :
+                workSchemaNodeFeasibility != null ? workSchemaNodeFeasibility.getId() :
                         nodeAssignmentFeasibility.getId();
     }
 
     private CsgSnapshotRelationships getOwnerType() {
         return feasibilityReport != null ? FEASIBILITY_REPORT :
-                nodeCycleFeasibility != null ? NODE_CYCLE_FEASIBILITY :
+                workSchemaNodeFeasibility != null ? NODE_CYCLE_FEASIBILITY :
                         NODE_ASSIGNMENT_FEASIBILITY;
     }
 

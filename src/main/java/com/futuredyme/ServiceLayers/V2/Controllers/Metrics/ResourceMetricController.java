@@ -3,7 +3,7 @@ package com.futuredyme.ServiceLayers.V2.Controllers.Metrics;
 import com.futuredyme.Dto.DataSummaries.ProjectionClassificationValidationGraph;
 import com.futuredyme.Dto.DataSummaries.WorkTaskTypeProjection;
 import com.futuredyme.Dto.DataSummaries.Feasibility.FeasibilityReportDto;
-import com.futuredyme.Dto.DataSummaries.Feasibility.FeasibilityReportFullDto;
+import com.futuredyme.Dto.DataSummaries.Feasibility.FullReportDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudController;
 import com.futuredyme.ServiceLayers.V2.Services.Metrics.FeasibilityReportService;
@@ -82,7 +82,7 @@ public class ResourceMetricController {
         );
     }
     @GetMapping("/feasibilityReport/{feasibilityReportId}")
-    public ResponseEntity<FeasibilityReportFullDto> getFeasibilityReport(@PathVariable Long feasibilityReportId) {
+    public ResponseEntity<FullReportDto> getFeasibilityReport(@PathVariable Long feasibilityReportId) {
         return AbstractCrudController.processResponseWithErrorHandling(
                 () -> ResponseEntity.ok(feasibilityReportService.getFullFeasibilityReport(feasibilityReportId)),
                 (e) -> {

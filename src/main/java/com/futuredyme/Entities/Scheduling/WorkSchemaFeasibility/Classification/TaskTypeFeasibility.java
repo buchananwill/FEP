@@ -1,7 +1,7 @@
 package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification;
 
 import com.futuredyme.Dto.DataSummaries.Feasibility.BandwidthFeasibilityLayerDto;
-import com.futuredyme.Dto.DataSummaries.Feasibility.TaskTypeClassificationFeasibilityDto;
+import com.futuredyme.Dto.DataSummaries.Feasibility.TaskTypeFeasibilityDto;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import jakarta.persistence.*;
 
@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "task_type_classification_feasibility")
-public class TaskTypeClassificationFeasibility {
+public class TaskTypeFeasibility {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(name = "id", nullable = false)
@@ -27,16 +27,16 @@ public class TaskTypeClassificationFeasibility {
     @JoinColumn(name = "root_task_type_classification_id", nullable = false)
     private TaskTypeClassification rootTaskTypeClassification;
 
-    @OneToMany(mappedBy = "taskTypeClassificationFeasibility", orphanRemoval = true, cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
+    @OneToMany(mappedBy = "taskTypeFeasibility", orphanRemoval = true, cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
     @OrderBy("layerOrdinal asc")
     private List<BandwidthFeasibilityLayer> bandwidthFeasibilityLayers = new ArrayList<>();
 
-    public TaskTypeClassificationFeasibility(FeasibilityReport feasibilityReport, TaskTypeClassification rootTaskTypeClassification) {
+    public TaskTypeFeasibility(FeasibilityReport feasibilityReport, TaskTypeClassification rootTaskTypeClassification) {
         this.feasibilityReport = feasibilityReport;
         this.rootTaskTypeClassification = rootTaskTypeClassification;
     }
 
-    public TaskTypeClassificationFeasibility() {
+    public TaskTypeFeasibility() {
     }
 
     public List<BandwidthFeasibilityLayer> getBandwidthFeasibilityLayers() {
@@ -73,9 +73,9 @@ public class TaskTypeClassificationFeasibility {
     }
 
     // Todo add a transient field that is activated in this method and used to cache the residual values to avoid repeating the calculations.
-    public TaskTypeClassificationFeasibilityDto convertToDto() {
+    public TaskTypeFeasibilityDto convertToDto() {
         List<BandwidthFeasibilityLayerDto> layerList = getBandwidthFeasibilityLayers().stream().sorted(Comparator.comparing(BandwidthFeasibilityLayer::getLayerOrdinal)).map(BandwidthFeasibilityLayer::convertToDto).toList();
-        return new TaskTypeClassificationFeasibilityDto(
+        return new TaskTypeFeasibilityDto(
                 getId(),
                 getFeasibilityReport().getId(),
                 getRootTaskTypeClassification().convertToDto(),

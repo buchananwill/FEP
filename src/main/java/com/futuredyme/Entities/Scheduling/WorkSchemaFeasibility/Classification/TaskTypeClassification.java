@@ -51,7 +51,7 @@ public class TaskTypeClassification {
     @Column(name = "classification_type", nullable = false)
     private ClassificationType classificationType;
     @OneToMany(mappedBy = "rootTaskTypeClassification")
-    private Collection<TaskTypeClassificationFeasibility> taskTypeClassificationFeasibility;
+    private Collection<TaskTypeFeasibility> taskTypeFeasibility;
 
     public TaskTypeClassification(WorkTaskTypeBandwidthClassification workTaskTypeBandwidthClassification) {
         setClassificationType(ClassificationType.WORK_TASK_TYPE_TO_PARTY);
@@ -160,12 +160,12 @@ public class TaskTypeClassification {
         this.cycleSubspanTotal = cycleSubspanTotal;
     }
 
-    public Collection<TaskTypeClassificationFeasibility> getTaskTypeClassificationFeasibility() {
-        return taskTypeClassificationFeasibility;
+    public Collection<TaskTypeFeasibility> getTaskTypeClassificationFeasibility() {
+        return taskTypeFeasibility;
     }
 
-    public void setTaskTypeClassificationFeasibility(Collection<TaskTypeClassificationFeasibility> taskTypeClassificationFeasibility) {
-        this.taskTypeClassificationFeasibility = taskTypeClassificationFeasibility;
+    public void setTaskTypeClassificationFeasibility(Collection<TaskTypeFeasibility> taskTypeFeasibility) {
+        this.taskTypeFeasibility = taskTypeFeasibility;
     }
 
     public TaskTypeClassificationDto convertToDto() {
