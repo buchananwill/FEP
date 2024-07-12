@@ -6,7 +6,7 @@ import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.TypeFor;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAssetRoleTypeRequirement;
+import com.futuredyme.Entities.Scheduling.Work.Type.ResourceRequirementItem;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -37,8 +37,16 @@ public class AssetRoleType implements LongIdentifiable, ClosureNode<AssetRoleTyp
     @OneToMany(mappedBy = "assetRoleType", orphanRemoval = true, cascade = CascadeType.REMOVE)
     private List<AssetRoleTypeWorkTaskTypeSuitability> assetRoleWorkTaskSuitabilities = new ArrayList<>();
 
-    @OneToMany(mappedBy = "assetRoleType", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<WorkTaskTypeAssetRoleTypeRequirement> workTaskTypeAssetRoleTypeRequirements = new LinkedHashSet<>();
+    @OneToMany(mappedBy = "assetRoleType", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<ResourceRequirementItem> resourceRequirementItems = new ArrayList<>();
+
+    public List<ResourceRequirementItem> getResourceRequirementItems() {
+        return resourceRequirementItems;
+    }
+
+    public void setResourceRequirementItems(List<ResourceRequirementItem> resourceRequirementItems) {
+        this.resourceRequirementItems = resourceRequirementItems;
+    }
 
     protected AssetRoleType() {
     }
@@ -46,14 +54,6 @@ public class AssetRoleType implements LongIdentifiable, ClosureNode<AssetRoleTyp
     public AssetRoleType(String name) {
         this.name = name;
         closureManager.addRecursiveRelationship();
-    }
-
-    public Set<WorkTaskTypeAssetRoleTypeRequirement> getWorkTaskTypeAssetRoleTypeRequirements() {
-        return workTaskTypeAssetRoleTypeRequirements;
-    }
-
-    public void setWorkTaskTypeAssetRoleTypeRequirements(Set<WorkTaskTypeAssetRoleTypeRequirement> workTaskTypeAssetRoleTypeRequirements) {
-        this.workTaskTypeAssetRoleTypeRequirements = workTaskTypeAssetRoleTypeRequirements;
     }
 
     public List<AssetRoleTypeWorkTaskTypeSuitability> getAssetRoleWorkTaskSuitabilities() {

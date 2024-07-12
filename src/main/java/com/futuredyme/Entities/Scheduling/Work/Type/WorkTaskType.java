@@ -109,6 +109,11 @@ public class WorkTaskType implements
     private Integer durationInCycleSubspans = 1;
     @Column(name = "duration_in_minutes")
     private Integer durationInMinutes;
+
+    @ManyToOne
+    @JoinColumn(name = "work_task_type_resource_requirement_id")
+    private WorkTaskTypeResourceRequirement workTaskTypeResourceRequirement;
+
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @OrderBy("depth asc")
     private List<WorkTaskTypeClosure> closuresAsParent = new ArrayList<>();
@@ -125,18 +130,11 @@ public class WorkTaskType implements
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Collection<ProviderRoleTypeWorkTaskTypeSuitability> providerRoleTypeWorkTaskTypeSuitabilities = new ArrayList<>();
 
-    @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<WorkTaskTypeProviderRoleTypeRequirement> workTaskTypeProviderRoleTypeRequirements = new ArrayList<>();
-
-    @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<WorkTaskTypeAssetRoleTypeRequirement> workTaskTypeAssetRoleTypeRequirements = new ArrayList<>();
-
     @OneToMany(mappedBy = "type")
     private Collection<WorkTask> entities = new ArrayList<>();
 
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkTaskSeries> workTaskSeries = new LinkedHashSet<>();
-
 
     /**
      * For <strong>Hibernate</strong>.
@@ -155,6 +153,14 @@ public class WorkTaskType implements
         if (validationType != null) validationType.getWorkTaskTypes().add(this);
     }
 
+    public WorkTaskTypeResourceRequirement getWorkTaskTypeResourceRequirement() {
+        return workTaskTypeResourceRequirement;
+    }
+
+    public void setWorkTaskTypeResourceRequirement(WorkTaskTypeResourceRequirement workTaskTypeResourceRequirement) {
+        this.workTaskTypeResourceRequirement = workTaskTypeResourceRequirement;
+    }
+
     public Set<WorkTaskSeries> getWorkTaskSeries() {
         return workTaskSeries;
     }
@@ -163,21 +169,6 @@ public class WorkTaskType implements
         this.workTaskSeries = workTaskSeries;
     }
 
-    public List<WorkTaskTypeAssetRoleTypeRequirement> getWorkTaskTypeAssetRoleTypeRequirements() {
-        return workTaskTypeAssetRoleTypeRequirements;
-    }
-
-    protected void setWorkTaskTypeAssetRoleTypeRequirements(List<WorkTaskTypeAssetRoleTypeRequirement> workTaskTypeAssetRoleTypeRequirements) {
-        this.workTaskTypeAssetRoleTypeRequirements = workTaskTypeAssetRoleTypeRequirements;
-    }
-
-    public List<WorkTaskTypeProviderRoleTypeRequirement> getWorkTaskTypeProviderRoleTypeRequirements() {
-        return workTaskTypeProviderRoleTypeRequirements;
-    }
-
-    public void setWorkTaskTypeProviderRoleTypeRequirements(List<WorkTaskTypeProviderRoleTypeRequirement> workTaskTypeProviderRoleTypeRequirements) {
-        this.workTaskTypeProviderRoleTypeRequirements = workTaskTypeProviderRoleTypeRequirements;
-    }
 
     public List<AssetRoleTypeWorkTaskTypeSuitability> getAssetRoleTypeWorkTaskTypeSuitabilities() {
         return assetRoleTypeWorkTaskTypeSuitabilities;

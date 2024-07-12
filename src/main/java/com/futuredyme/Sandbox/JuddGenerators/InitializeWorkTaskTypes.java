@@ -1,8 +1,9 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
+import com.futuredyme.Entities.Scheduling.Work.Type.ResourceRequirementItem;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeProviderRoleTypeRequirement;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
 import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
@@ -42,7 +43,9 @@ public class InitializeWorkTaskTypes implements Consumer<Session> {
         ServiceCategory secondaryServiceCategory = Find.findUniquelyNamedEntityByName(session, SECONDARY, ServiceCategory.class);
         ValidationType attendance = Find.findUniquelyNamedEntityByName(session, ServiceConstants.ATTENDANCE, ValidationType.class);
         ProviderRoleType teacherRoleType = Find.findUniquelyNamedEntityByName(session, PartyAndRoleTypes.TEACHER_PROVIDER_ROLE_TYPE_NAME, ProviderRoleType.class);
-
+        WorkTaskTypeResourceRequirement workTaskTypeResourceRequirement = new WorkTaskTypeResourceRequirement();
+        session.persist(workTaskTypeResourceRequirement);
+        session.persist(new ResourceRequirementItem(workTaskTypeResourceRequirement, teacherRoleType));
 
         WorkTaskType secondaryTeaching = new WorkTaskType(TEACHING, knowledgeDomainMap.get(GENERAL), knowledgeLevelMap.get(SECONDARY), attendance);
 
@@ -80,7 +83,7 @@ public class InitializeWorkTaskTypes implements Consumer<Session> {
 
         }
         for (WorkTaskType workTaskType : workTaskTypes) {
-            new WorkTaskTypeProviderRoleTypeRequirement(workTaskType, teacherRoleType);
+            workTaskType.setWorkTaskTypeResourceRequirement(workTaskTypeResourceRequirement);
         }
 
 

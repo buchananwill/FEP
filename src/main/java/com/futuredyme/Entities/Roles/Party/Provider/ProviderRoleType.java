@@ -1,14 +1,12 @@
 package com.futuredyme.Entities.Roles.Party.Provider;
 
 import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
-import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.TypeFor;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeProviderRoleTypeRequirement;
+import com.futuredyme.Entities.Scheduling.Work.Type.ResourceRequirementItem;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
-import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.*;
 
@@ -19,6 +17,9 @@ public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderR
 
     @Transient
     private Integer cachedHashcode = null;
+
+    @OneToMany(mappedBy = "providerRoleType", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<ResourceRequirementItem> resourceRequirementItems = new ArrayList<>();
 
     @Override
     public boolean equals(Object o) {
@@ -58,10 +59,16 @@ public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderR
     @OneToMany(mappedBy = "providerRoleType", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<ProviderRoleTypeWorkTaskTypeSuitability> workTaskTypeProviderRoleTypeSuitabilities = new ArrayList<>();
 
-    @OneToMany(mappedBy = "providerRoleType", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<WorkTaskTypeProviderRoleTypeRequirement> workTaskTypeProviderRoleTypeRequirements = new ArrayList<>();
     @OneToMany(mappedBy = "type")
     private Collection<ProviderRole> entities = new ArrayList<>();
+
+    public List<ResourceRequirementItem> getResourceRequirementItems() {
+        return resourceRequirementItems;
+    }
+
+    public void setResourceRequirementItems(List<ResourceRequirementItem> resourceRequirementItems) {
+        this.resourceRequirementItems = resourceRequirementItems;
+    }
 
     /**
      * HIBERNATE ONLY
@@ -127,14 +134,6 @@ public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderR
 
     public void setId(Long id) {
         this.id = id;
-    }
-
-    public List<WorkTaskTypeProviderRoleTypeRequirement> getWorkTaskTypeProviderRoleTypeRequirements() {
-        return workTaskTypeProviderRoleTypeRequirements;
-    }
-
-    protected void setWorkTaskTypeProviderRoleTypeRequirements(List<WorkTaskTypeProviderRoleTypeRequirement> workTaskTypeProviderRoleTypeRequirements) {
-        this.workTaskTypeProviderRoleTypeRequirements = workTaskTypeProviderRoleTypeRequirements;
     }
 
     public List<ProviderRoleTypeWorkTaskTypeSuitability> getWorkTaskTypeProviderRoleTypeSuitabilities() {
