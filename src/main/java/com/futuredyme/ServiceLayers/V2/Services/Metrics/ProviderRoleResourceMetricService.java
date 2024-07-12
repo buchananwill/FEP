@@ -6,9 +6,6 @@ import com.futuredyme.Dto.Generic.Graph.ClosureDto;
 import com.futuredyme.Dto.Generic.Graph.DataNodeDto;
 import com.futuredyme.Dto.Generic.Graph.NodeDto;
 import com.futuredyme.Entities.Party.Party;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.JGraphT.Graphs.WorkTaskTypeClassificationGraph;
 import com.futuredyme.JGraphT.Graphs.WorkTaskTypeProviderBandwidthGraphBuilder;
@@ -21,7 +18,6 @@ import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeBandwidthClassificatio
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleAvailabilityService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectionService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.ProviderRoleSuitabilityService;
 import jakarta.transaction.Transactional;
 import org.jetbrains.annotations.NotNull;
@@ -40,8 +36,6 @@ public class ProviderRoleResourceMetricService {
 
     private static final Logger logger = LoggerFactory.getLogger(ProviderRoleResourceMetricService.class);
 
-    private final WorkProjectionService workProjectionService;
-
     private final WorkProjectSeriesSchemaService workProjectSeriesSchemaService;
 
     private final ProviderRoleSuitabilityService providerRoleSuitabilityService;
@@ -54,8 +48,7 @@ public class ProviderRoleResourceMetricService {
 
     private final SingletonBuildManager singletonBuildManager;
 
-    public ProviderRoleResourceMetricService(WorkProjectionService workProjectionService, WorkProjectSeriesSchemaService workProjectSeriesSchemaService, ProviderRoleSuitabilityService providerRoleSuitabilityService, ProviderRoleAvailabilityService providerRoleAvailabilityService, CycleSubspanService cycleSubspanService, WorkTaskTypeProviderBandwidthGraphBuilder bandwidthGraphBuilder, SingletonBuildManager singletonBuildManager) {
-        this.workProjectionService = workProjectionService;
+    public ProviderRoleResourceMetricService(WorkProjectSeriesSchemaService workProjectSeriesSchemaService, ProviderRoleSuitabilityService providerRoleSuitabilityService, ProviderRoleAvailabilityService providerRoleAvailabilityService, CycleSubspanService cycleSubspanService, WorkTaskTypeProviderBandwidthGraphBuilder bandwidthGraphBuilder, SingletonBuildManager singletonBuildManager) {
         this.workProjectSeriesSchemaService = workProjectSeriesSchemaService;
         this.providerRoleSuitabilityService = providerRoleSuitabilityService;
         this.providerRoleAvailabilityService = providerRoleAvailabilityService;
