@@ -327,11 +327,6 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
                 Map.Entry::getValue
         ));
         outerTaskToMiddleWareTaskMap.put(taskRequest, taskSourceTaskRequestMap);
-//        if (!getTaskRequestToWorkTaskTypeBandwidthMap().keySet().containsAll(taskSourceTaskRequestMap.values())) {
-//            HashSet<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskRequests = new HashSet<>(taskSourceTaskRequestMap.values());
-//            taskRequests.removeAll(getTaskRequestToWorkTaskTypeBandwidthMap().keySet());
-//            throw new IllegalStateException("Somebody didn't add their task...");
-//        }
 
     }
 
@@ -373,7 +368,6 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         }
         recordMatchingTaskRequests(task);
         aggregateTaskRequestBandwidths(task);
-//        updateWorkTaskTypeGraphComponents(task);
         return task;
     }
 
@@ -405,11 +399,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         // Then replace everyone's map with the aggregate map.
         for (WorkSchemaNodeTaskSource value : workSchemaNodeTaskSourceTaskRequestMap.keySet()) {
             TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest = middlewareToOriginalRequestFunction.apply(value);
-            Map<WorkTaskType, Integer> workTaskTypeIntegerMap = taskRequestToBandwidthMap.put(taskRequest, aggregateMap);
-//            ArrayList<WorkTaskType> workTaskTypes = new ArrayList<>(workTaskTypeIntegerMap.keySet());
-//            for (WorkTaskType workTaskType : workTaskTypes) {
-//                workTaskTypeIntegerMap.put(workTaskType, aggregateMap.get(workTaskType));
-//            }
+            taskRequestToBandwidthMap.put(taskRequest, aggregateMap);
         }
     }
 
@@ -429,79 +419,6 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
                 .orElse(0);
     }
 
-    /**
-     * TODO replace this code with the JGraphT implementation used elsewhere?
-     * I think this whole method might be redundant. If everyone shares the worktasktype/requests map, everyone can contribute their baseline bandwidth.
-     * */
-    /*
-    private void updateWorkTaskTypeGraphComponents(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> task) {
-        // WHAT IS THIS METHOD SUPPOSED TO DO?
-
-        // GET THE INNER REQUESTS
-        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> innerRequestMap = carouselTaskNormalTaskMapMap.get(task);
-
-        // FIGURE OUT THE BASELINE BANDWIDTH FOR EACH SOURCE AND WORK TASK TYPE BY AGGREGATING WORK TASK TYPES
-        Map<WorkSchemaNodeTaskSource, Map<WorkTaskType, Long>> sourceToTypesMap = new HashMap<>();
-        for (Map.Entry<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> workSchemaNodeTaskSourceTaskRequestEntry : innerRequestMap.entrySet()) {
-            WorkSchemaNodeTaskSource source = workSchemaNodeTaskSourceTaskRequestEntry.getKey();
-            TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> request = workSchemaNodeTaskSourceTaskRequestEntry.getValue();
-            Map<WorkTaskType, Long> collect = source.getWorkTaskTypesForRequest(request).stream().collect(Collectors.groupingBy(
-                    k -> k,
-                    Collectors.counting()
-            ));
-            sourceToTypesMap.put(source, collect);
-        }
-
-        // SUMMARY OF THE LOCAL WORK TASK TYPES
-        Set<WorkTaskType> localWorkTaskTypeSet = sourceToTypesMap.values().stream().map(Map::keySet).flatMap(Set::stream)
-                .collect(Collectors.toSet());
-        List<WorkTaskTypeProviderRoleTypeRequirement> list = localWorkTaskTypeSet.stream().map(WorkTaskType::getWorkTaskTypeProviderRoleTypeRequirements)
-                .flatMap(List::stream)
-                .toList();
-        if (list.size() > 1) throw new IllegalArgumentException("Multiple provider role types not yet supported by this operation.");
-        Map<WorkTaskType, Long> overallCountMap = new HashMap<>();
-        for (WorkTaskType workTaskType : localWorkTaskTypeSet) {
-            sourceToTypesMap.values().stream().map(map -> map.get(workTaskType))
-                    .filter(Objects::nonNull)
-                    .forEach(longFound -> overallCountMap.merge(workTaskType, longFound, Long::sum));
-        }
-        ProviderRoleType providerTypeHack = getProviderTypeHack(localWorkTaskTypeSet);
-
-        // PERFORMS ITS OWN GRAPH ANALYSIS TO CREATE GRAPH COMPONENTS.
-        WorkTaskTypeBandwidthGraphAnalysis workTaskTypeBandwidthGraphAnalysis = new WorkTaskTypeBandwidthGraphAnalysis(localWorkTaskTypeSet, providerTypeHack);
-        Map<Set<WorkTaskType>, List<WorkTaskType>> componentToTypeListMap = localWorkTaskTypeSet.stream().collect(Collectors.groupingBy(workTaskTypeBandwidthGraphAnalysis::getWorkTaskTypeSet));
-        Map<Set<WorkTaskType>, Long> overallBandwidthPerComponentMap = new HashMap<>();
-        for (Map.Entry<Set<WorkTaskType>, List<WorkTaskType>> setListEntry : componentToTypeListMap.entrySet()) {
-            Set<WorkTaskType> workTaskTypeSet = setListEntry.getKey();
-            List<WorkTaskType> listOfLocalMembers = setListEntry.getValue();
-            Long localTotalThisComponent = listOfLocalMembers.stream().map(overallCountMap::get).reduce(Long::sum).orElse(0L);
-            overallBandwidthPerComponentMap.put(workTaskTypeSet, localTotalThisComponent);
-        }
-
-        // SUMS THE CONNECTABLE BANDWIDTHS
-        Map<WorkTaskType, Integer> bandwidthPerWorkTaskTypeMap = localWorkTaskTypeSet.stream().collect(Collectors.toMap(
-                workTaskType -> workTaskType,
-                workTaskType -> (overallBandwidthPerComponentMap.get(workTaskTypeBandwidthGraphAnalysis.getWorkTaskTypeSet(workTaskType))).intValue()
-        ));
-
-        // UPDATES THE SOURCES
-        for (Map.Entry<WorkSchemaNodeTaskSource, Map<WorkTaskType, Long>> workSchemaNodeTaskSourceMapEntry : sourceToTypesMap.entrySet()) {
-            WorkSchemaNodeTaskSource nodeForUpdatingWorkTaskTypeBandwidth = workSchemaNodeTaskSourceMapEntry.getKey();
-           nodeForUpdatingWorkTaskTypeBandwidth.setWorkTaskTypeBandwidthsForRequest(innerRequestMap.get(nodeForUpdatingWorkTaskTypeBandwidth), bandwidthPerWorkTaskTypeMap);
-        }
-
-
-    }
-
-    // TODO Add requirements to the WorkTaskTypes so they hve embedded data about what provider roles types they need.
-    private ProviderRoleType getProviderTypeHack(Set<WorkTaskType> localWorkTaskTypeSet) {
-        return localWorkTaskTypeSet.stream().map(WorkTaskType::getProviderRoleTypeWorkTaskTypeSuitabilities)
-                .flatMap(Collection::stream)
-                .map(ProviderRoleTypeWorkTaskTypeSuitability::getEntityC)
-                .findAny()
-                .orElseThrow(() -> new IllegalArgumentException(localWorkTaskTypeSet.stream().map(WorkTaskType::getName).collect(Collectors.joining(", "))));
-    }
-*/
     protected void initTaskBatchForwardsQueue() {
         taskBatchForwardsQueue = new ArrayDeque<>(taskBatchTreeSet);
     }
@@ -509,11 +426,6 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     public Set<WorkProjectSeriesFactory> getFactories() {
         return new HashSet<>(getNodeLinks());
     }
-
-
-
-
-
 
     @Override
     public Set<WorkProjectSeriesNodeLink> establishQueueTreeNodeLink(CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode) {
