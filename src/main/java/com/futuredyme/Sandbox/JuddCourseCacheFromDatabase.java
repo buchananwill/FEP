@@ -52,8 +52,6 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
     }
 
     private static String extractCourseName(WorkProjectSeriesSchema course) {
-        if (course.getWorkTaskType().getName().contains(AcademicConstants.CAROUSEL_WORK_TASK_TYPE))
-            return course.getName();
         String subjectName = course.getWorkTaskType().getKnowledgeDomain().getName();
         if (!subjectName.equalsIgnoreCase(AcademicConstants.MATHS)) return subjectName;
         else if (course.getName().contains(AcademicConstants.FURTHER_MATHS_1))
@@ -93,7 +91,7 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
         HashSet<WorkProjectSeriesSchema> optionalCourses = new HashSet<>(yearSubjectCourseMap.get(knowledgeLevel).values());
         Set<WorkProjectSeriesSchema> obligatoryCourses = getObligatoryCourses(knowledgeLevel);
         if (obligatoryCourses != null) optionalCourses.removeAll(obligatoryCourses);
-        Set<String> neverOptional = Set.of(AcademicConstants.GAMES, AcademicConstants.REGISTRATION, AcademicConstants.FORM_PERIOD, PE, CAROUSEL_WORK_TASK_TYPE, GENERAL);
+        Set<String> neverOptional = Set.of(AcademicConstants.GAMES, AcademicConstants.REGISTRATION, AcademicConstants.FORM_PERIOD, PE, GENERAL);
         if (knowledgeLevel.getLevelOrdinal() < 12) {
             neverOptional = new HashSet<>(neverOptional);
             neverOptional.add(PRIVATE_STUDY);
@@ -144,7 +142,6 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
     // TODO find better heuristics to arrived within these constraints.
     @Override
     public int getAbsoluteBandwidthLimit(WorkTaskType workTaskType) {
-        if (workTaskType.getName().equals(AcademicConstants.CAROUSEL_WORK_TASK_TYPE)) return 30;
         String subjectName = workTaskType.getKnowledgeDomain().getName();
         return  Optional.ofNullable(roomsPerSubjectMap.get(subjectName)).orElse(10);
 

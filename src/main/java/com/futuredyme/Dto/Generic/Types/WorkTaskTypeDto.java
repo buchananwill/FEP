@@ -74,23 +74,6 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
         );
     }
 
-    public static WorkTaskTypeDto createCarouselWorkTaskTypeDto(KnowledgeLevel knowledgeLevel, KnowledgeDomain knowledgeDomain) {
-        String name = String.format("%s %s %s", AcademicConstants.CAROUSEL_WORK_TASK_TYPE, knowledgeLevel.getServiceCategory().getKnowledgeLevelDescriptor(), knowledgeLevel.getLevelOrdinal());
-        return new WorkTaskTypeDto(
-                name,
-                null,
-                knowledgeLevel.getServiceCategory().getId(),
-                knowledgeDomain.getName(),
-                knowledgeDomain.getId(),
-                knowledgeLevel.getName(),
-                knowledgeLevel.getLevelOrdinal(),
-                knowledgeLevel.getId(),
-                null,
-                null
-
-        );
-    }
-
     @Override
     public WorkTaskTypeDto unWrapDto() {
         return this;

@@ -39,7 +39,6 @@ public class Benchmark {
                 FORM_PERIOD,
                 LEARNING_DEVELOPMENT,
                 REGISTRATION,
-                CAROUSEL_WORK_TASK_TYPE,
                 GENERAL
         );
 

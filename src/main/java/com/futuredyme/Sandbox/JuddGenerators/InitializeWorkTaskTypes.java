@@ -45,14 +45,7 @@ public class InitializeWorkTaskTypes implements Consumer<Session> {
         List<WorkTaskType> workTaskTypes = new ArrayList<>();
         workTaskTypes.add(secondaryTeaching);
 
-
-        WorkTaskType carouselMasterType = new WorkTaskType(CAROUSEL_WORK_TASK_TYPE, knowledgeDomainMap.get(GENERAL), knowledgeLevelMap.get(SECONDARY), attendance);
-
-        session.persist(carouselMasterType);
-        carouselMasterType.attachToParent(secondaryTeaching);
-
         Map<KnowledgeDomain, WorkTaskType> subjectBaseTypeMap = new HashMap<>();
-
 
         for (KnowledgeLevel knowledgeLevel : knowledgeLevelMap.values()) {
             if (!knowledgeLevel.getServiceCategory().equals(secondaryServiceCategory)) continue;
@@ -81,14 +74,6 @@ public class InitializeWorkTaskTypes implements Consumer<Session> {
                 }
             }
 
-            WorkTaskType carouselWorkTaskType = new WorkTaskType(String.format("via %s: %s", AcademicConstants.CAROUSEL_WORK_TASK_TYPE, knowledgeLevel.getName())
-                    , knowledgeDomainMap.get(GENERAL), knowledgeLevel, attendance
-            );
-
-
-            session.persist(carouselWorkTaskType);
-
-            carouselWorkTaskType.attachToParent(carouselMasterType);
         }
 
 

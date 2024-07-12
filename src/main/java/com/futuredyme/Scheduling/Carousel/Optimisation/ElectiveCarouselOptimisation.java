@@ -117,19 +117,8 @@ public class ElectiveCarouselOptimisation {
         CarouselMatrix<WorkProjectSeriesSchema> carouselMatrix = convertElectiveRankingsToMatrix(carouselOrders, carouselGroup);
         List<Carousel> carousels = carouselGroup.getCarousels();
 
-
-        WorkTaskType workTaskTypeByName = Find.findWorkTaskTypeByName(session, AcademicConstants.CAROUSEL_WORK_TASK_TYPE);
-
-        List<WorkProjectSeriesSchema> schemaList = workTaskTypeByName.getClosuresAsParent().stream().map(WorkTaskTypeClosure::getChild).filter(wtt -> wtt.getKnowledgeLevel() != null && wtt.getKnowledgeLevel().equals(knowledgeLevel))
-                .findFirst()
-                .map(WorkTaskType::getWorkProjectSeriesSchemas)
-                .stream().flatMap(Collection::stream)
-                .toList();
-
-
         assignElectivesToCarousels(carouselMatrix, carouselOrders, carousels);
 
-        persistEntityList(session, schemaList);
         List<CarouselOption> carouselOptionList = carousels.stream()
                 .map(Carousel::getCarouselOptions)
                 .flatMap(List::stream)

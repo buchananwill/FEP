@@ -2,28 +2,18 @@ package com.futuredyme.ServiceLayers.V2.Services.Carousel;
 
 import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
 import com.futuredyme.Dto.Generic.Secondary.CarouselLeanDto;
-import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Generic.Tertiary.CarouselGroupOptionDto;
-import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Entities.CarouselScheduling.Carousel;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
-import com.futuredyme.ServiceLayers.Repositories.CarouselRepository;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
-import com.futuredyme.ServiceLayers.Repositories.CarouselGroupOptionRepository;
-import com.futuredyme.ServiceLayers.Repositories.CarouselGroupRepository;
-import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
-import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
+import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.KnowledgeDomainService;
 import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.KnowledgeLevelService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
-import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -33,8 +23,6 @@ import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-
-import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.CAROUSEL_WORK_TASK_TYPE;
 
 @Service
 public class CarouselGroupService extends AbstractCollectionBatchService<
@@ -91,12 +79,7 @@ public class CarouselGroupService extends AbstractCollectionBatchService<
             carouselGroup.setName(dto.getName());
             dto.getCarousels().forEach(carouselLeanDto -> {
                 UUID carouselId = Optional.ofNullable(carouselLeanDto.getId()).orElse(UUID.randomUUID());
-                Carousel carousel = new Carousel(carouselId, carouselGroup);
-                KnowledgeLevel knowledgeLevel = carouselGroup.getKnowledgeLevel();
-                WorkTaskType workTaskType = getCarouselWorkTaskType(knowledgeLevel);
-                WorkProjectSeriesSchema workProjectSeriesSchema = new WorkProjectSeriesSchema(workTaskType);
-                workProjectSeriesSchema.setName(generateCarouselName(carouselGroup));
-//                carousel.setWorkProjectSeriesSchema(workProjectSeriesSchema);
+                new Carousel(carouselId, carouselGroup);
             });
             List<Carousel> carousels = carouselGroup.getCarousels();
             if (!carousels.isEmpty()) carouselRepository.saveAll(carousels);
@@ -104,12 +87,6 @@ public class CarouselGroupService extends AbstractCollectionBatchService<
             return carouselGroup;
         };
     }
-
-    @NotNull
-    private static String generateCarouselName(CarouselGroup carouselGroup) {
-        return String.format("%s %s - %s", CAROUSEL_WORK_TASK_TYPE, carouselGroup.getCarousels().size(), carouselGroup.getName());
-    }
-
 
     @Override
     protected JpaSpecificationExecutor<CarouselGroup> getSpecificationExecutor() {
@@ -175,9 +152,4 @@ public class CarouselGroupService extends AbstractCollectionBatchService<
         });
     }
 
-    private WorkTaskType getCarouselWorkTaskType(KnowledgeLevel knowledgeLevel) {
-        KnowledgeDomain carouselDomain = knowledgeDomainService.getOrCreateEntity(new KnowledgeDomainDto(null, knowledgeLevel.getServiceCategory().getId(), null, CAROUSEL_WORK_TASK_TYPE));
-        WorkTaskTypeDto carouselWorkTaskTypeDto = WorkTaskTypeDto.createCarouselWorkTaskTypeDto(knowledgeLevel, carouselDomain);
-        return workTaskTypeService.getOrCreateEntity(carouselWorkTaskTypeDto);
-    }
 }
