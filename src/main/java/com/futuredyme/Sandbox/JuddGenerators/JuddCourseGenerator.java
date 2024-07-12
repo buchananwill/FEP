@@ -1,6 +1,5 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
-import com.futuredyme.Scheduling.Build.Jank.CourseCache;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
@@ -29,7 +28,7 @@ import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.*;
 
 @Component
 @Profile("init-judd")
-public class JuddCourseGenerator implements CourseCache {
+public class JuddCourseGenerator {
 
     public static final String OPTIONS_SHORT_CODE_CONVERTOR = System.getenv("OPTIONS_SHORT_CODE_CONVERTOR");
 
@@ -303,27 +302,6 @@ public class JuddCourseGenerator implements CourseCache {
         allCourses.addAll(workProjectSeriesSchemaList);
     }
 
-    private void createCarouselCourse(WorkTaskType carouselWorkTaskType) {
-        KnowledgeLevel knowledgeLevel = carouselWorkTaskType.getKnowledgeLevel();
-        int tutorGroupSize = AcademicConstants.ELECTIVES_TUTOR_GROUP_SIZE;
-        if (knowledgeLevel.getLevelOrdinal().equals(AcademicConstants.YEAR_9)) {
-            tutorGroupSize = AcademicConstants.LOWER_SCHOOL_TUTOR_GROUP_SIZE;
-        }
-        Integer levelOrdinal = carouselWorkTaskType.getKnowledgeLevel().getLevelOrdinal();
-        int requiredSchemas = levelOrdinal <= 10 ? 5 : 4;
-        List<Integer> carouselLessonAllocation = this.getCarouselLessonAllocation(knowledgeLevel);
-        if (!carouselLessonAllocation.isEmpty()) {
-            for (int i = 0; i < requiredSchemas; i++) {
-                WorkProjectSeriesSchema carouselCourse = new WorkProjectSeriesSchema(carouselWorkTaskType);
-                carouselCourse.setUserToProviderRatio(tutorGroupSize);
-                carouselCourse.addDeliveryAllocations(carouselLessonAllocation);
-                carouselCourse.constructSchemaName();
-                carouselCourse.setName(carouselCourse.getName() + " " + i);
-                carouselMap.add(carouselCourse);
-            }
-        }
-    }
-
     public KnowledgeDomain getKnowledgeDomain(String subjectName) {
         return nameToSubjectMap.get(subjectName);
     }
@@ -429,15 +407,7 @@ public class JuddCourseGenerator implements CourseCache {
         };
     }
 
-    @Override
-    public WorkProjectSeriesSchema getCourse(KnowledgeLevel knowledgeLevel, String subjectName) {
-        Integer levelOrdinal = knowledgeLevel.getLevelOrdinal();
 
-        return yearSubjectCourseMap.get(levelOrdinal).get(subjectName);
-
-    }
-
-    @Override
     public Set<WorkProjectSeriesSchema> getObligatoryCourses(KnowledgeLevel knowledgeLevel) {
         Integer levelOrdinal = knowledgeLevel.getLevelOrdinal();
 
@@ -450,13 +420,7 @@ public class JuddCourseGenerator implements CourseCache {
         };
     }
 
-    @Override
-    public int getTeachersPerSubject(KnowledgeDomain subject) {
-        Optional<Integer> number = Optional.ofNullable(teachersPerSubjectMap.get(subject.getName()));
-        return number.orElse(0);
-    }
 
-    @Override
     public Set<WorkProjectSeriesSchema> getOptionalCourses(KnowledgeLevel knowledgeLevel) {
         Integer levelOrdinal = knowledgeLevel.getLevelOrdinal();
 
@@ -492,56 +456,9 @@ public class JuddCourseGenerator implements CourseCache {
         return yearSubjectCourseMap.get(AcademicConstants.YEAR_13).values().stream().filter(serviceProductSeriesSchema -> serviceProductSeriesSchema.getName().contains(AcademicConstants.FORM_PERIOD)).collect(Collectors.toSet());
     }
 
-    @Override
-    public List<Integer> getCarouselLessonAllocation(KnowledgeLevel yearGroupProductCategory) {
 
-
-        return switch (yearGroupProductCategory.getLevelOrdinal()) {
-            case 9 -> year9LessonAllocations.get(GcseSubjectCategories.OPTION);
-            case 10, 11 -> year10LessonAllocations.get(GcseSubjectCategories.OPTION);
-            case 12, 13 -> ALevelLessonAllocations.get(ALevelSubjectCategories.FLEXIBLE_CAROUSEL);
-            default -> List.of();
-        };
-    }
-
-    // TODO find better heuristics to arrive within these constraints.
-    @Override
-    public int getAbsoluteBandwidthLimit(WorkTaskType workTaskType) {
-        String subjectName = workTaskType.getKnowledgeDomain().getName();
-        switch (subjectName) {
-            case AcademicConstants.LATIN, AcademicConstants.CLASSICAL_CIV, AcademicConstants.MUSIC -> {
-                return 2;
-            }
-            case AcademicConstants.ART, AcademicConstants.COMPUTING, AcademicConstants.DESIGN_AND_T, AcademicConstants.ECONOMICS, AcademicConstants.GP, AcademicConstants.PHILOSOPHY, AcademicConstants.RS, AcademicConstants.FRENCH, AcademicConstants.GERMAN -> {
-                return 3;
-            }
-            case AcademicConstants.GEOGRAPHY, AcademicConstants.HISTORY -> {
-                return 4;
-            }
-            case AcademicConstants.BIOLOGY, AcademicConstants.CHEMISTRY, AcademicConstants.PHYSICS, AcademicConstants.ENGLISH -> {
-                return 5;
-            }
-            case AcademicConstants.MATHS -> {
-                return 10;
-            }
-            default -> {
-                return 8;
-            }
-        }
-    }
-
-    @Override
-    public Set<KnowledgeDomain> getAllSubjects() {
-        return new HashSet<>(nameToSubjectMap.values());
-    }
-
-    @Override
     public KnowledgeLevel getKnowledgeLevel(int academicLevelValue) {
         return integerToAcademicYearMap.get(academicLevelValue);
-    }
-
-    public Set<WorkProjectSeriesSchema> getAllCourses() {
-        return Set.copyOf(allCourses);
     }
 
     private enum GcseSubjectCategories {
