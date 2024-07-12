@@ -22,6 +22,15 @@ public class WorkTaskTypeProviderRoleTypeRequirement implements IntersectionEnti
     @JoinColumn(name = "provider_role_type_id", nullable = false)
     private ProviderRoleType providerRoleType;
 
+    public WorkTaskTypeProviderRoleTypeRequirement(WorkTaskType workTaskType, ProviderRoleType providerRoleType) {
+        this.workTaskType = workTaskType;
+        this.providerRoleType = providerRoleType;
+        workTaskType.getWorkTaskTypeProviderRoleTypeRequirements().add(this);
+    }
+
+    protected WorkTaskTypeProviderRoleTypeRequirement() {
+    }
+
     public ProviderRoleType getProviderRoleType() {
         return providerRoleType;
     }
