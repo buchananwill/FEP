@@ -46,7 +46,7 @@ public class ResourceMetricController {
     public ResponseEntity<ProjectionClassificationValidationGraph> buildBandwidthGraph(@RequestParam Long providerRoleTypeId, @RequestParam Long cycleId) {
         return AbstractCrudController.processResponseWithErrorHandling(
                 () -> {
-                    return ResponseEntity.ok(providerRoleResourceMetricService.buildBandwidthGraph(cycleId, providerRoleTypeId));
+                    return ResponseEntity.ok(providerRoleResourceMetricService.buildBandwidthGraph(cycleId));
 
                 },
                 (e) -> {

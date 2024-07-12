@@ -11,7 +11,7 @@ import java.util.function.Supplier;
  * Groups together all the instances of T that have exactly matching set of instances of U suitable to perform the given V. <br>
  * Equals and HashCode depend on ONLY the <strong>set of T elements</strong> classified as matching, and the <strong>classification reference</strong>.
  * */
-public abstract class AbstractBandwidthClassification<T extends LongIdentifiable,U,V extends LongIdentifiable> implements BandwidthClassification<T, U, V> {
+public abstract class AbstractBandwidthClassification<T extends LongIdentifiable,U,V> implements BandwidthClassification<T, U, V> {
 
     private Integer cachedHashcode = null;
 
@@ -37,14 +37,14 @@ public abstract class AbstractBandwidthClassification<T extends LongIdentifiable
     @Override
     public ClassificationDto convertToClassificationDto(Supplier<Long> idSupplier, String type, String classificationReference) {
         List<Long> memberIdList = getSetOfT().stream().map(T::getId).toList();
-        Long referenceTypeId = getClassificationReference().getId();
+//        Long referenceTypeId = getClassificationReference(); TODO Revisit serializing classifications.
         return new ClassificationDto(
                 hashCode(),
                 idSupplier.get(),
                 type,
                 memberIdList,
                 classificationReference,
-                referenceTypeId,
+                1L,
                 getBandwidthOfU()
         );
     }

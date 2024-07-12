@@ -63,8 +63,8 @@ public class ProviderRoleResourceMetricService {
 
 
     @Transactional
-    public ProjectionClassificationValidationGraph buildBandwidthGraph(Long cycleId, Long providerRoleTypeId) {
-        WorkTaskTypeClassificationGraph suitabilityBandwidthGraph = bandwidthGraphBuilder.getSuitabilityBandwidthGraph(providerRoleTypeId);
+    public ProjectionClassificationValidationGraph buildBandwidthGraph(Long cycleId) {
+        WorkTaskTypeClassificationGraph suitabilityBandwidthGraph = bandwidthGraphBuilder.getSuitabilityBandwidthGraph();
         List<BiPartiteNode<WorkTaskTypeBandwidthClassification, ProviderRoleSuitabilityClassification>> biPartiteNodes = new ArrayList<>(suitabilityBandwidthGraph.vertexSet());
         Map<WorkTaskTypeBandwidthClassification, DataNodeDto<ClassificationDto>> wttNodeMap = new HashMap<>();
         Map<ProviderRoleSuitabilityClassification, DataNodeDto<ClassificationDto>> partyNodeMap = new HashMap<>();

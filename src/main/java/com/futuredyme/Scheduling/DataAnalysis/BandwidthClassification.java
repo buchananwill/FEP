@@ -6,7 +6,7 @@ import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import java.util.Set;
 import java.util.function.Supplier;
 
-public interface BandwidthClassification<T extends LongIdentifiable, U, V extends LongIdentifiable> {
+public interface BandwidthClassification<T extends LongIdentifiable, U, V> {
     Set<T> getSetOfT();
 
     V getClassificationReference();

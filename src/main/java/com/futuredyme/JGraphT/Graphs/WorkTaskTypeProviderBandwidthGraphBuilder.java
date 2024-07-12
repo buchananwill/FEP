@@ -4,7 +4,10 @@ import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleTypeWorkTaskTypeSuitabili
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
+import com.futuredyme.Entities.Scheduling.Work.Type.ResourceRequirementItem;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirementRepository;
 import com.futuredyme.JGraphT.Nodes.GenericBiPartiteNode;
 import com.futuredyme.Scheduling.DataAnalysis.ProviderRoleSuitabilityClassification;
 import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeBandwidthClassification;
@@ -14,8 +17,8 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
-import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 @Component
@@ -23,46 +26,101 @@ public class WorkTaskTypeProviderBandwidthGraphBuilder {
 
     private final ProviderRoleSuitabilityService providerRoleSuitabilityService;
 
-    private final ProviderRoleTypeService providerRoleTypeService;
+    private final WorkTaskTypeResourceRequirementRepository workTaskTypeResourceRequirementRepository;
 
-    public WorkTaskTypeProviderBandwidthGraphBuilder(ProviderRoleSuitabilityService providerRoleSuitabilityService, ProviderRoleTypeService providerRoleTypeService) {
+    public WorkTaskTypeProviderBandwidthGraphBuilder(ProviderRoleSuitabilityService providerRoleSuitabilityService, ProviderRoleTypeService providerRoleTypeService,
+                                                     WorkTaskTypeResourceRequirementRepository workTaskTypeResourceRequirementRepository) {
         this.providerRoleSuitabilityService = providerRoleSuitabilityService;
-        this.providerRoleTypeService = providerRoleTypeService;
+        this.workTaskTypeResourceRequirementRepository = workTaskTypeResourceRequirementRepository;
     }
 
-    public WorkTaskTypeClassificationGraph getSuitabilityBandwidthGraph(Long providerRoleTypeId) {
-        ProviderRoleType providerRoleType = providerRoleTypeService.getEntityById(providerRoleTypeId);
+    public WorkTaskTypeClassificationGraph getSuitabilityBandwidthGraph() {
 
-        ProviderRoleTypeWorkTaskTypeSuitabilityDto example = getExampleForQuery(providerRoleType);
-
-        List<ProviderRoleTypeWorkTaskTypeSuitability> suitabilityList = providerRoleSuitabilityService.getEntitiesFromDtoExampleList(List.of(example)).stream()
-                .filter(suitability -> suitability.getRating() > 0)
+        List<WorkTaskTypeResourceRequirement> workTaskTypeResourceRequirements = workTaskTypeResourceRequirementRepository.findAll();
+        List<ProviderRoleTypeWorkTaskTypeSuitabilityDto> list = workTaskTypeResourceRequirements.stream()
+                .map(WorkTaskTypeResourceRequirement::getResourceRequirementItems)
+                .flatMap(List::stream)
+                .map(ResourceRequirementItem::getProviderRoleType)
+                .filter(Objects::nonNull)
+                .map(WorkTaskTypeProviderBandwidthGraphBuilder::getExampleForQuery)
                 .toList();
 
-        Map<Party, List<ProviderRoleTypeWorkTaskTypeSuitability>> partyListMap = suitabilityList
-                .stream()
-                .collect(Collectors.groupingBy(ProviderRoleTypeWorkTaskTypeSuitability::getParty));
+
+        List<ProviderRoleTypeWorkTaskTypeSuitability> suitabilityList = providerRoleSuitabilityService.getEntitiesFromDtoExampleList(list).stream()
+                .filter(suitability -> suitability.getRating() > 0)
+                .toList();
 
         Map<WorkTaskType, List<ProviderRoleTypeWorkTaskTypeSuitability>> workTaskTypeListMap = suitabilityList
                 .stream()
                 .collect(Collectors.groupingBy(ProviderRoleTypeWorkTaskTypeSuitability::getWorkTaskType));
 
-        Map<WorkTaskType, Set<Party>> workTaskTypeSetMap = reMapListToSet(workTaskTypeListMap, ProviderRoleTypeWorkTaskTypeSuitability::getParty);
-        Map<Party, Set<WorkTaskType>> partySetMap = reMapListToSet(partyListMap, ProviderRoleTypeWorkTaskTypeSuitability::getWorkTaskType);
+        Map<Party, Map<WorkTaskType, Set<ResourceRequirementItem>>> partyForThisWorkTaskTypeMeetsThisResourceRequirementItem = suitabilityList
+                .stream()
+                .collect(Collectors.groupingBy(ProviderRoleTypeWorkTaskTypeSuitability::getParty))
+                .entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> entry.getValue().stream()
+                                .collect(Collectors.toMap(
+                                        ProviderRoleTypeWorkTaskTypeSuitability::getWorkTaskType,
+                                        item -> {
+                                            ResourceRequirementItem resourceRequirementItem = item.getWorkTaskType().getWorkTaskTypeResourceRequirement().mapSuitabilityToItem(item);
+                                            Set<ResourceRequirementItem> rriSet = new HashSet<>();
+                                            rriSet.add(resourceRequirementItem);
+                                            return rriSet;
+                                        },
+                                        (v1, v2) -> {
+                                            v1.addAll(v2);
+                                            return v1;
+                                        }
+                                ))
+                ));
 
-        Map<Set<Party>, Set<WorkTaskType>> theKeysAreNotPartyClassificationsTheValuesAreWorkTaskTypeClassifications = compressComplementarySets(workTaskTypeSetMap);
-        Map<Set<WorkTaskType>, Set<Party>> theKeysAreNotWorkTaskTypeClassificationsTheValueArePartyClassifications = compressComplementarySets(partySetMap);
+        Map<WorkTaskType, Map<ProviderRoleTypeWorkTaskTypeSuitability, ResourceRequirementItem>> workTaskTypeThisSuitabilityMeetsThisRequirementItem = workTaskTypeListMap.entrySet().stream().collect(Collectors.toMap(
+                Map.Entry::getKey,
+                entry -> {
+                    WorkTaskTypeResourceRequirement workTaskTypeResourceRequirement = entry.getKey().getWorkTaskTypeResourceRequirement();
+                    return entry.getValue().stream().collect(Collectors.toMap(
+                            Function.identity(),
+                            workTaskTypeResourceRequirement::mapSuitabilityToItem
+                    ));
+                }
+        ));
 
-        List<WorkTaskTypeBandwidthClassification> classificationAList = getList(theKeysAreNotPartyClassificationsTheValuesAreWorkTaskTypeClassifications, (setU, setT) -> new WorkTaskTypeBandwidthClassification(setT, setU, providerRoleType));
-        List<ProviderRoleSuitabilityClassification> classificationBList = getList(theKeysAreNotWorkTaskTypeClassificationsTheValueArePartyClassifications, ((workTaskTypes, partySet) -> new ProviderRoleSuitabilityClassification(partySet, workTaskTypes, providerRoleType)));
+
+        Map<WorkTaskType, Map<ResourceRequirementItem, Set<Party>>> workTaskTypeForEachRequirementThesePartiesAreSuitable = reverseInnerMapAndMergeToCollection(workTaskTypeThisSuitabilityMeetsThisRequirementItem, HashSet::new, ProviderRoleTypeWorkTaskTypeSuitability::getParty);
+
+        Map<Map<WorkTaskType, Set<ResourceRequirementItem>>, Set<Party>> valuesRepresentProviderClassifications = pivotMatchingMaps(partyForThisWorkTaskTypeMeetsThisResourceRequirementItem);
+
+        Map<Map<ResourceRequirementItem, Set<Party>>, Set<WorkTaskType>> valuesRepresentWorkTaskTypeClassification = pivotMatchingMaps(workTaskTypeForEachRequirementThesePartiesAreSuitable);
+
+        List<WorkTaskTypeBandwidthClassification> classificationAList = valuesRepresentWorkTaskTypeClassification.entrySet().stream().map(WorkTaskTypeBandwidthClassification::new).toList(); // getList(theKeysAreNotPartyClassificationsTheValuesAreWorkTaskTypeClassifications, (setU, setT) -> new WorkTaskTypeBandwidthClassification(setT, setU, providerRoleType));
+        List<ProviderRoleSuitabilityClassification> classificationBList = valuesRepresentProviderClassifications.entrySet().stream().map(ProviderRoleSuitabilityClassification::new).toList();// getList(theKeysAreNotWorkTaskTypeClassificationsTheValueArePartyClassifications, ((workTaskTypes, partySet) -> new ProviderRoleSuitabilityClassification(partySet, workTaskTypes, providerRoleType)));
         List<GenericBiPartiteNode<WorkTaskTypeBandwidthClassification, ProviderRoleSuitabilityClassification>> nodeAList = classificationAList.stream().map(classification -> new GenericBiPartiteNode<WorkTaskTypeBandwidthClassification, ProviderRoleSuitabilityClassification>(classification, null)).toList();
         List<GenericBiPartiteNode<WorkTaskTypeBandwidthClassification, ProviderRoleSuitabilityClassification>> nodeBList = classificationBList.stream().map(classification -> new GenericBiPartiteNode<WorkTaskTypeBandwidthClassification, ProviderRoleSuitabilityClassification>(null, classification)).toList();
 
         return createSuitabilityBandwidthGraph(nodeAList, nodeBList);
     }
 
-    private static <T, U, V> @NotNull List<V> getList(Map<Set<U>, Set<T>> theValuesAreClassifications, BiFunction<Set<U>, Set<T>, V> setSetVBiFunction) {
-        return theValuesAreClassifications.entrySet().stream().map(entry -> setSetVBiFunction.apply(entry.getKey(), entry.getValue())).toList();
+    private static <T,U,V,W, C extends Collection<V>> @NotNull Map<T, Map<U, C>> reverseInnerMapAndMergeToCollection(Map<T, Map<W, U>> tMapMap, Supplier<C> collectionSupplier, Function<W,V> wvFunction) {
+        return tMapMap
+                .entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> entry.getValue().entrySet().stream()
+                                .collect(Collectors.toMap(
+                                        Map.Entry::getValue,
+                                        e -> {
+                                            C vCollection = collectionSupplier.get();
+                                            vCollection.add(wvFunction.apply(e.getKey()));
+                                            return vCollection;
+                                        },
+                                        (set1, set2) -> {
+                                            set1.addAll(set2);
+                                            return set1;
+                                        }
+                                ))
+                ));
     }
 
     public static @NotNull WorkTaskTypeClassificationGraph createSuitabilityBandwidthGraph(List<GenericBiPartiteNode<WorkTaskTypeBandwidthClassification, ProviderRoleSuitabilityClassification>> nodeAList, List<GenericBiPartiteNode<WorkTaskTypeBandwidthClassification, ProviderRoleSuitabilityClassification>> nodeBList) {
@@ -100,10 +158,17 @@ public class WorkTaskTypeProviderBandwidthGraphBuilder {
                 ));
     }
 
-    private static <T, U> Map<Set<U>, Set<T>> compressComplementarySets(Map<T, Set<U>> workTaskTypeSetMap) {
+    private static <T, U> Map<Set<U>, Set<T>> pivotMatchingSets(Map<T, Set<U>> workTaskTypeSetMap) {
         Map<Set<U>, Set<T>> setUsetTMap = new HashMap<>();
         for (Map.Entry<T, Set<U>> workTaskTypeSetEntry : workTaskTypeSetMap.entrySet()) {
             setUsetTMap.computeIfAbsent(workTaskTypeSetEntry.getValue(), k -> new HashSet<>()).add(workTaskTypeSetEntry.getKey());
+        }
+        return setUsetTMap;
+    }
+    private static <T, U, V> Map<Map<U, V>, Set<T>> pivotMatchingMaps(Map<T, Map<U, V>> tMapMap) {
+        Map<Map<U, V>, Set<T>> setUsetTMap = new HashMap<>();
+        for (Map.Entry<T, Map<U, V>> tMapEntry : tMapMap.entrySet()) {
+            setUsetTMap.computeIfAbsent(tMapEntry.getValue(), k -> new HashSet<>()).add(tMapEntry.getKey());
         }
         return setUsetTMap;
     }

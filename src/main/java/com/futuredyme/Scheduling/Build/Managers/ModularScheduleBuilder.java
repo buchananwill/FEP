@@ -62,7 +62,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         this.cycleService = cycleService;
         this.timetableQueryProducer = timetableQueryProducer;
         this.organizationService = organizationService;
-        suitabilityBandwidthGraph = workTaskTypeProviderBandwidthGraphBuilder.getSuitabilityBandwidthGraph(PROVIDER_ROLE_TYPE_ID);
+        suitabilityBandwidthGraph = workTaskTypeProviderBandwidthGraphBuilder.getSuitabilityBandwidthGraph();
         workProjectSeriesCache = new WorkTaskTypeGraphBasedCache(suitabilityBandwidthGraph);
         metricExtractor = new CycleBuildMetricExtractor();
     }
