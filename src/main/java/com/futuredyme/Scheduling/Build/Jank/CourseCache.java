@@ -1,25 +1,15 @@
 package com.futuredyme.Scheduling.Build.Jank;
 
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 
-import java.util.List;
 import java.util.Set;
 
-public interface CourseCache extends WorkTaskTypeBandwidthLimitSource {
-
-    WorkProjectSeriesSchema getCourse(KnowledgeLevel knowledgeLevel, String subjectName);
+public interface CourseCache {
 
     Set<WorkProjectSeriesSchema> getObligatoryCourses(KnowledgeLevel knowledgeLevel);
 
-    int getTeachersPerSubject(KnowledgeDomain subject);
-
     Set<WorkProjectSeriesSchema> getOptionalCourses(KnowledgeLevel knowledgeLevel);
-
-    List<Integer> getCarouselLessonAllocation(KnowledgeLevel yearGroupProductCategory);
-
-    Set<KnowledgeDomain> getAllSubjects();
 
     KnowledgeLevel getKnowledgeLevel(int academicLevelValue);
 

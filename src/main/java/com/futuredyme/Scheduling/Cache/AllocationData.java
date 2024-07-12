@@ -1,7 +1,6 @@
 package com.futuredyme.Scheduling.Cache;
 
 import com.futuredyme.Scheduling.Build.Jank.WorkTaskTypeBandwidthLimitSource;
-import com.futuredyme.Scheduling.Build.Jank.CourseCache;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 
 /*
@@ -42,7 +41,6 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 
 public class AllocationData implements AllocationParameters, AllocationLiveData {
 
-    private CourseCache courseCache;
     private SchedulingWorkProjectSeriesCache lessonCycles;
     private TimetableQuery timetableQuery;
 
@@ -56,11 +54,6 @@ public class AllocationData implements AllocationParameters, AllocationLiveData 
 
     public void setLessonCycles(SchedulingWorkProjectSeriesCache lessonCycles) {
         this.lessonCycles = lessonCycles;
-    }
-
-    @Override
-    public CourseCache getCoursePresets() {
-        return courseCache;
     }
 
     @Override

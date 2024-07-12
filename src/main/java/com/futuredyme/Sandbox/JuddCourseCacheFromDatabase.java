@@ -2,9 +2,7 @@ package com.futuredyme.Sandbox;
 
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Scheduling.Build.Jank.CourseCache;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 
 import java.util.*;
@@ -15,14 +13,8 @@ import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.*;
 public class JuddCourseCacheFromDatabase implements CourseCache {
 
     private final Map<KnowledgeLevel, Map<String, WorkProjectSeriesSchema>> yearSubjectCourseMap;
-    private Map<KnowledgeLevel, List<WorkTaskType>> yearProductTypeMap;
 
-    private Map<Integer, KnowledgeLevel> integerKnowledgeLevelMap = new HashMap<>();
-    private Map<WorkTaskType, List<WorkProjectSeriesSchema>> yearSubjectProductTypeMap;
-
-    private final Map<String, Integer> teachersPerSubjectMap = new HashMap<>();
-
-    private final Map<String, Integer> roomsPerSubjectMap = new HashMap<>();
+    private final Map<Integer, KnowledgeLevel> integerKnowledgeLevelMap = new HashMap<>();
 
     public JuddCourseCacheFromDatabase(List<WorkProjectSeriesSchema> workProjectSeriesSchemaList) {
 
@@ -62,27 +54,15 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
     }
 
     @Override
-    public WorkProjectSeriesSchema getCourse(KnowledgeLevel knowledgeLevel, String subjectName) {
-        return yearSubjectCourseMap.get(knowledgeLevel).get(subjectName);
-    }
-
-    @Override
     public Set<WorkProjectSeriesSchema> getObligatoryCourses(KnowledgeLevel knowledgeLevel) {
         int yearGroupInt = knowledgeLevel.getLevelOrdinal();
 
         return switch (yearGroupInt) {
             case 7, 8 -> obligatoryLowerSchoolCourses(knowledgeLevel);
             case 9, 10, 11 -> obligatoryGCSECourses(knowledgeLevel);
-            case 12 -> obligatoryYear12Courses(knowledgeLevel);
-            case 13 -> obligatoryYear13Courses(knowledgeLevel);
+            case 12, 13 -> new HashSet<>();
             default -> throw new IllegalArgumentException("No courses for year group " + knowledgeLevel.getName());
         };
-    }
-
-    @Override
-    public int getTeachersPerSubject(KnowledgeDomain subject) {
-        Optional<Integer> i = Optional.ofNullable(this.teachersPerSubjectMap.get(subject.getName()));
-        return i.orElse(0);
     }
 
     @Override
@@ -111,7 +91,6 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
     private Set<WorkProjectSeriesSchema> obligatoryGCSECourses(KnowledgeLevel knowledgeLevel) {
         Set<WorkProjectSeriesSchema> obligatoryCourses = new HashSet<>();
         List<String> subjectNames;
-//        if (serviceProductGroup.getLevelOrdinal() == 9) subjectNames = List.of(AcademicConstants.MATHS, AcademicConstants.PE, AcademicConstants.RS, AcademicConstants.BIOLOGY, AcademicConstants.CHEMISTRY, AcademicConstants.PHYSICS);
         subjectNames = List.of(ENGLISH, AcademicConstants.MATHS, AcademicConstants.PE, AcademicConstants.BIOLOGY, AcademicConstants.CHEMISTRY, AcademicConstants.PHYSICS);
         if (knowledgeLevel.getLevelOrdinal() == 11) {
             WorkProjectSeriesSchema rsSchemaObligatoryForYear11 = yearSubjectCourseMap.get(knowledgeLevel).get(RS);
@@ -124,38 +103,6 @@ public class JuddCourseCacheFromDatabase implements CourseCache {
         return obligatoryCourses;
     }
 
-    private Set<WorkProjectSeriesSchema> obligatoryYear12Courses(KnowledgeLevel serviceProductGroup) {
-        return new HashSet<>();
-    }
-
-    private Set<WorkProjectSeriesSchema> obligatoryYear13Courses(KnowledgeLevel knowledgeLevel) {
-//        ServiceProductCycleSchema serviceProductSeriesSchema = yearSubjectCourseMap.get(knowledgeLevel).get(AcademicConstants.FORM_PERIOD);
-//        if (serviceProductSeriesSchema == null) return new HashSet<>();
-        return new HashSet<>();
-    }
-
-    @Override
-    public List<Integer> getCarouselLessonAllocation(KnowledgeLevel serviceProductGroup) {
-        throw new IllegalArgumentException("Operation not yet supported.");
-    }
-
-    // TODO find better heuristics to arrived within these constraints.
-    @Override
-    public int getAbsoluteBandwidthLimit(WorkTaskType workTaskType) {
-        String subjectName = workTaskType.getKnowledgeDomain().getName();
-        return  Optional.ofNullable(roomsPerSubjectMap.get(subjectName)).orElse(10);
-
-    }
-
-    @Override
-    public Set<KnowledgeDomain> getAllSubjects() {
-        return yearSubjectCourseMap.values()
-                .stream()
-                .flatMap(stringCourseMap -> stringCourseMap.values().stream())
-                .map(WorkProjectSeriesSchema::getWorkTaskType)
-                .map(WorkTaskType::getKnowledgeDomain)
-                .collect(Collectors.toSet());
-    }
 
     @Override
     public KnowledgeLevel getKnowledgeLevel(int academicLevelValue) {
