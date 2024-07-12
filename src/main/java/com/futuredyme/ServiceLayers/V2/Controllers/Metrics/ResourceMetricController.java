@@ -57,10 +57,10 @@ public class ResourceMetricController {
     }
 
     @PostMapping("/doBuild")
-    public ResponseEntity<String> doBuild(@RequestParam Long cycleId) {
+    public ResponseEntity<String> doBuild(@RequestParam Long cycleId, @RequestParam Boolean saveBuild) {
         return AbstractCrudController.processResponseWithErrorHandling(
                 () -> {
-                    providerRoleResourceMetricService.buildSchedule(cycleId);
+                    providerRoleResourceMetricService.buildSchedule(cycleId, saveBuild);
                     return ResponseEntity.ok("Success!");
 
                 },

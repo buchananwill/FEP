@@ -5,12 +5,14 @@ import com.futuredyme.Dto.DataSummaries.Feasibility.FullReportDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.Entities.Party.Party;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability;
 import com.futuredyme.Entities.Scheduling.Series.Schema.IntegerScalarProduct;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeTypes;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.*;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.*;
 import com.futuredyme.JGraphT.Graphs.WorkTaskTypeClassificationGraph;
@@ -253,11 +255,18 @@ public class FeasibilityReportService {
         partyEntityMap.values().forEach(ttc -> {
             ttc.setFeasibilityReport(savedReport);
             ProviderRoleSuitabilityClassification providerRoleSuitabilityClassification = ttc.getProviderRoleSuitabilityClassification();
+            Set<WorkTaskTypeResourceRequirement> classificationReference = providerRoleSuitabilityClassification.getClassificationReference();
+            Predicate<Collection<ProviderRole>> roleListPredicate = (Collection<ProviderRole> list) ->
+                    list.stream().anyMatch(role ->
+                            classificationReference.stream().anyMatch(workTaskTypeResourceRequirement ->
+                                    workTaskTypeResourceRequirement.matchProviderRoleType(role.getType())));
             Set<Party> setOfT = providerRoleSuitabilityClassification.getSetOfT();
+            // TODO Look at this logic more closely. How do we determine the bounds for availability when parties may have multiple permitted roles?? This method may be double counting?
                 int countRelevantAvailabilities = setOfT.stream()
-                        .map(party -> party.getProviderRole(providerRoleSuitabilityClassification.getClassificationReference()))
-                        .filter(Optional::isPresent)
-                        .mapToInt(pr -> pr.get().getMaximumAllocationPerCycle(savedReport.getCycle()))
+                        .map(Party::getProviderRoles)
+                        .filter(roleListPredicate)
+                        .mapToInt(prList -> prList.stream().max(Comparator.comparing(pr -> pr.getMaximumAllocationPerCycle(savedReport.getCycle())))
+                                .map(pr -> pr.getMaximumAllocationPerCycle(savedReport.getCycle())).orElse(0))
                         .sum();
                 ttc.setCycleSubspanTotal(countRelevantAvailabilities);
         });

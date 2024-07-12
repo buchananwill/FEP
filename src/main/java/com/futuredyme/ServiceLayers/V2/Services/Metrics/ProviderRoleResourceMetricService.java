@@ -57,8 +57,8 @@ public class ProviderRoleResourceMetricService {
         this.singletonBuildManager = singletonBuildManager;
     }
 
-    public void buildSchedule(Long cycleId) {
-        singletonBuildManager.doBuild(cycleId);
+    public void buildSchedule(Long cycleId, Boolean saveBuild) {
+        singletonBuildManager.doBuild(cycleId, saveBuild);
     }
 
 

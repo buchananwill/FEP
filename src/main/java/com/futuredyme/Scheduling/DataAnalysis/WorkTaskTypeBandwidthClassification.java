@@ -15,10 +15,10 @@ public class WorkTaskTypeBandwidthClassification extends AbstractBandwidthClassi
     private final Set<Party> setOfU;
     private final WorkTaskTypeResourceRequirement classificationReference;
 
-    public WorkTaskTypeBandwidthClassification(Set<WorkTaskType> tSet, Set<Party> uSet, WorkTaskTypeResourceRequirement workTaskTypeResourceRequirement) {
+    public WorkTaskTypeBandwidthClassification(Set<WorkTaskType> tSet, Set<Party> uSet) {
         this.setOfT = tSet;
         this.setOfU = uSet;
-        this.classificationReference = workTaskTypeResourceRequirement;
+        this.classificationReference = tSet.stream().map(WorkTaskType::getWorkTaskTypeResourceRequirement).findFirst().orElseThrow();
     }
 
     public WorkTaskTypeBandwidthClassification(Map.Entry<Map<ResourceRequirementItem, Set<Party>>, Set<WorkTaskType>> classificationEntry) {

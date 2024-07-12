@@ -20,7 +20,7 @@ public interface ScheduleBuilderBean {
      * TODO: Could we add a parameter here for the ProviderRoleType??
      * */
     @Transactional(timeout = 1200)
-    Boolean buildTimetableFromDatabase(Long cycleId);
+    Boolean buildTimetableFromDatabase(Long cycleId, boolean saveBuild);
 
     void setWorkProjectSeriesSchemaBandwidthLimitSource(WorkTaskTypeBandwidthLimitSource workTaskTypeBandwidthLimitSource);
 

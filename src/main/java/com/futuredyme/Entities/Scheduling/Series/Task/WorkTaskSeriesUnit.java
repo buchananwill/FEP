@@ -60,7 +60,6 @@ public class WorkTaskSeriesUnit {
         this.cycleSubspan = cycleSubspan;
         setSchedule(workTaskSeries.getWorkProjectSeries().getSchedule());
         setParty(workTaskSeries.getProviderRole().getParty());
-
     }
 
     @Override

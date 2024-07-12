@@ -408,6 +408,14 @@ public class JuddCourseGenerator {
     }
 
 
+    public WorkProjectSeriesSchema getCourse(KnowledgeLevel knowledgeLevel, String subjectName) {
+        Integer levelOrdinal = knowledgeLevel.getLevelOrdinal();
+
+        return yearSubjectCourseMap.get(levelOrdinal).get(subjectName);
+
+    }
+
+
     public Set<WorkProjectSeriesSchema> getObligatoryCourses(KnowledgeLevel knowledgeLevel) {
         Integer levelOrdinal = knowledgeLevel.getLevelOrdinal();
 
@@ -423,8 +431,10 @@ public class JuddCourseGenerator {
 
     public Set<WorkProjectSeriesSchema> getOptionalCourses(KnowledgeLevel knowledgeLevel) {
         Integer levelOrdinal = knowledgeLevel.getLevelOrdinal();
+        Map<String, WorkProjectSeriesSchema> stringWorkProjectSeriesSchemaMap = yearSubjectCourseMap.get(levelOrdinal);
 
-        HashSet<WorkProjectSeriesSchema> optionalCourses = new HashSet<>(yearSubjectCourseMap.get(levelOrdinal).values());
+
+        HashSet<WorkProjectSeriesSchema> optionalCourses = stringWorkProjectSeriesSchemaMap == null ? new HashSet<>() : new HashSet<>(stringWorkProjectSeriesSchemaMap.values());
         Set<WorkProjectSeriesSchema> obligatoryCourses = getObligatoryCourses(knowledgeLevel);
         if (obligatoryCourses != null) optionalCourses.removeAll(obligatoryCourses);
         Set<KnowledgeDomain> neverOptional = Set.of(nameToSubjectMap.get(AcademicConstants.GAMES), nameToSubjectMap.get(AcademicConstants.REGISTRATION), nameToSubjectMap.get(AcademicConstants.FORM_PERIOD), nameToSubjectMap.get(AcademicConstants.PE), nameToSubjectMap.get(AcademicConstants.PRIVATE_STUDY));

@@ -117,6 +117,7 @@ public class WorkProjectSeries {
         }
         this.workProjectSeriesSchema = workProjectSeriesSchema;
         this.schedule = schedule;
+        schedule.getWorkProjectSeries().add(this);
         this.id = UUID.randomUUID();
         this.partyProxy.setDateOfBirth(LocalDate.now());
         this.partyProxy.setName("Proxy " + workProjectSeriesSchema.getWorkTaskType().getName());

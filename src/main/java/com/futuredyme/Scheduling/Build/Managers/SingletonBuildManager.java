@@ -20,10 +20,10 @@ public class SingletonBuildManager {
     }
 
     @Transactional
-    public void doBuild(Long cycleId) {
+    public void doBuild(Long cycleId, boolean saveBuild) {
         ScheduleBuilderBean builderBean = this.applicationContext.getBean(ScheduleBuilderBean.class);
         builderBean.setWorkProjectSeriesSchemaBandwidthLimitSource(new BandwidthLimitFromKnowledgeDomainStringMap(knowledgeDomainLimitReference.getInitialLimitMap(), 10));
-        Boolean outcome = builderBean.buildTimetableFromDatabase(cycleId);
+        Boolean outcome = builderBean.buildTimetableFromDatabase(cycleId, saveBuild);
         System.out.println(outcome);
 
     }

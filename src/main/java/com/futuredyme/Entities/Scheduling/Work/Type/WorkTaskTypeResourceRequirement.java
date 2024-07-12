@@ -3,8 +3,8 @@ package com.futuredyme.Entities.Scheduling.Work.Type;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.TaskTypeClassification;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 import java.util.*;
 
@@ -16,6 +16,7 @@ import java.util.*;
  * */
 @Entity
 @Table(name = "work_task_type_resource_requirement")
+@Audited
 public class WorkTaskTypeResourceRequirement implements LongIdentifiable {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -27,17 +28,6 @@ public class WorkTaskTypeResourceRequirement implements LongIdentifiable {
 
     @OneToMany(mappedBy = "workTaskTypeResourceRequirement", orphanRemoval = true)
     private List<WorkTaskType> workTaskTypes = new ArrayList<>();
-
-    @OneToMany(mappedBy = "workTaskTypeResourceRequirement", orphanRemoval = true)
-    private List<TaskTypeClassification> taskTypeClassifications = new ArrayList<>();
-
-    public List<TaskTypeClassification> getTaskTypeClassifications() {
-        return taskTypeClassifications;
-    }
-
-    public void setTaskTypeClassifications(List<TaskTypeClassification> taskTypeClassifications) {
-        this.taskTypeClassifications = taskTypeClassifications;
-    }
 
     public List<WorkTaskType> getWorkTaskTypes() {
         return workTaskTypes;
@@ -85,4 +75,7 @@ public class WorkTaskTypeResourceRequirement implements LongIdentifiable {
                 .filter(Objects::nonNull).toList();
     }
 
+    public boolean matchProviderRoleType(ProviderRoleType providerRoleType) {
+        return getResourceRequirementItems().stream().anyMatch(resourceRequirementItem -> resourceRequirementItem.getProviderRoleType().equals(providerRoleType));
+    }
 }

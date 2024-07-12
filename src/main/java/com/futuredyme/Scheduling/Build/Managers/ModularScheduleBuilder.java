@@ -26,6 +26,7 @@ import com.futuredyme.Scheduling.Cache.WorkTaskTypeGraphBasedCache;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
+import com.futuredyme.ServiceLayers.Repositories.ScheduleRepository;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleService;
 import org.jetbrains.annotations.NotNull;
@@ -57,14 +58,17 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private AssignmentResolverConcrete assignmentResolverConcrete;
     private PartyBoxCache partyBoxCache;
     private TaskSourceBoxCache taskBoxSourceCache;
+    private final ScheduleRepository scheduleRepository;
 
-    public ModularScheduleBuilder(CycleService cycleService, TimetableQueryProducer timetableQueryProducer, OrganizationService organizationService, WorkTaskTypeProviderBandwidthGraphBuilder workTaskTypeProviderBandwidthGraphBuilder) {
+    public ModularScheduleBuilder(CycleService cycleService, TimetableQueryProducer timetableQueryProducer, OrganizationService organizationService, WorkTaskTypeProviderBandwidthGraphBuilder workTaskTypeProviderBandwidthGraphBuilder,
+                                  ScheduleRepository scheduleRepository) {
         this.cycleService = cycleService;
         this.timetableQueryProducer = timetableQueryProducer;
         this.organizationService = organizationService;
         suitabilityBandwidthGraph = workTaskTypeProviderBandwidthGraphBuilder.getSuitabilityBandwidthGraph();
         workProjectSeriesCache = new WorkTaskTypeGraphBasedCache(suitabilityBandwidthGraph);
         metricExtractor = new CycleBuildMetricExtractor();
+        this.scheduleRepository = scheduleRepository;
     }
 
     @Override
@@ -231,10 +235,14 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     }
 
     @Override
-    public Boolean buildTimetableFromDatabase(Long cycleId) {
+    public Boolean buildTimetableFromDatabase(Long cycleId, boolean saveBuild) {
         createTaskQueue(cycleId);
         ProcessBuild processBuild = new ProcessBuild(taskQueueBuilder, metricExtractor);
-        return processBuild.doBuild(5, 20_000) == Auction.AuctionState.SUCCESS;
+        boolean success = processBuild.doBuild(5, 20_000) == Auction.AuctionState.SUCCESS;
+        if (success && saveBuild) {
+            scheduleRepository.saveAndFlush(schedule);
+        }
+        return success;
     }
 
     @Override

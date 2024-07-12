@@ -145,7 +145,7 @@ public class MultiThreadBuildManager implements SmartLifecycle {
         } else {
             logger.info(String.format("%s continuing search with target: %s", currentParameterFocus, parameterFocusInt));
             scheduleBuilderBean.setWorkProjectSeriesSchemaBandwidthLimitSource(currentLimitSupplier.apply(currentParameterFocus));
-            continueTighteningParameter = scheduleBuilderBean.buildTimetableFromDatabase(CYCLE_ID);
+            continueTighteningParameter = scheduleBuilderBean.buildTimetableFromDatabase(CYCLE_ID, false);
             if (continueTighteningParameter) {
                 atomicInteger.set(parameterFocusInt - 1);
             } else {
@@ -195,7 +195,7 @@ public class MultiThreadBuildManager implements SmartLifecycle {
                     }
             ));
             bean.setWorkProjectSeriesSchemaBandwidthLimitSource(new BandwidthLimitFromKnowledgeDomainStringMap(stringIntegerMap, 30));
-            CompletableFuture<Boolean> booleanCompletableFuture = executor.submitCompletable(() -> bean.buildTimetableFromDatabase(CYCLE_ID));
+            CompletableFuture<Boolean> booleanCompletableFuture = executor.submitCompletable(() -> bean.buildTimetableFromDatabase(CYCLE_ID, false));
             CompletableFuture<Void> voidCompletableFuture = booleanCompletableFuture.thenAccept(outcome -> {
                 parameterCombinationOutcomeMap.put(new HashSet<>(currentParams), outcome);
                 int remainingCombinations = combinationCounter.decrementAndGet();

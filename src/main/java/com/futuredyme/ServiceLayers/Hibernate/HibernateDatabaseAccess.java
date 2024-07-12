@@ -53,8 +53,10 @@ import com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchemaItem;
 import com.futuredyme.Entities.Scheduling.Work.Projects.WorkProject;
 import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask;
 import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization;
+import com.futuredyme.Entities.Scheduling.Work.Type.ResourceRequirementItem;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeClosure;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.*;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.*;
 import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
@@ -176,6 +178,8 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(WorkTaskSeriesUnit.class)
                 .addAnnotatedClass(WorkTaskSeriesUnitEnrollment.class)
                 .addAnnotatedClass(WorkTaskType.class)
+                .addAnnotatedClass(WorkTaskTypeResourceRequirement.class)
+                .addAnnotatedClass(ResourceRequirementItem.class)
                 .addAnnotatedClass(WorkTaskTypeClosure.class)
                 .addAnnotatedClass(WorkTaskUtilization.class)
                 // PostgreSQL

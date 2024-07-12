@@ -15,6 +15,7 @@ import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -36,9 +37,9 @@ public class TaskTypeClassification {
     @JoinColumn(name = "provider_role_type_id")
     private ProviderRoleType providerRoleType;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "work_task_type_resource_requirement_id", nullable = false)
-    private WorkTaskTypeResourceRequirement workTaskTypeResourceRequirement;
+//    @ManyToOne(optional = false)
+//    @JoinColumn(name = "work_task_type_resource_requirement_id", nullable = false)
+//    private WorkTaskTypeResourceRequirement workTaskTypeResourceRequirement;
 
     @ManyToOne
     @JoinColumn(name = "asset_role_type_id")
@@ -66,13 +67,13 @@ public class TaskTypeClassification {
     @OneToMany(mappedBy = "rootTaskTypeClassification")
     private Collection<TaskTypeFeasibility> taskTypeFeasibility;
 
-    public WorkTaskTypeResourceRequirement getWorkTaskTypeResourceRequirement() {
-        return workTaskTypeResourceRequirement;
-    }
-
-    public void setWorkTaskTypeResourceRequirement(WorkTaskTypeResourceRequirement workTaskTypeResourceRequirement) {
-        this.workTaskTypeResourceRequirement = workTaskTypeResourceRequirement;
-    }
+//    public WorkTaskTypeResourceRequirement getWorkTaskTypeResourceRequirement() {
+//        return workTaskTypeResourceRequirement;
+//    }
+//
+//    public void setWorkTaskTypeResourceRequirement(WorkTaskTypeResourceRequirement workTaskTypeResourceRequirement) {
+//        this.workTaskTypeResourceRequirement = workTaskTypeResourceRequirement;
+//    }
 
     public String getName() {
         return name;
@@ -101,7 +102,7 @@ public class TaskTypeClassification {
         setClassificationType(ClassificationType.PARTY_TO_WORK_TASK_TYPE);
         providerRoleSuitabilityClassification.getSetOfU().forEach(this::createClassificationItem);
         providerRoleSuitabilityClassification.getSetOfT().forEach(this::createClassificationItem);
-        setProviderRoleType(providerRoleSuitabilityClassification.getClassificationReference());
+//        setProviderRoleType(providerRoleSuitabilityClassification.getClassificationReference()); TODO see above.
     }
 
     public TaskTypeClassification() {
@@ -109,7 +110,12 @@ public class TaskTypeClassification {
 
     public ProviderRoleSuitabilityClassification getProviderRoleSuitabilityClassification() {
         if (!getClassificationType().equals(ClassificationType.PARTY_TO_WORK_TASK_TYPE)) throw new IllegalArgumentException("Incorrect classification type for this entity");
-        return new ProviderRoleSuitabilityClassification(getPartyClassificationItems().stream().map(PartyClassificationItem::getParty).collect(Collectors.toSet()), getTaskTypeClassificationItems().stream().map(TaskTypeClassificationItem::getWorkTaskType).collect(Collectors.toSet()), getProviderRoleType());
+        Set<WorkTaskType> workTaskTypes = getTaskTypeClassificationItems().stream().map(TaskTypeClassificationItem::getWorkTaskType).collect(Collectors.toSet());
+        return new ProviderRoleSuitabilityClassification(
+                getPartyClassificationItems().stream().map(PartyClassificationItem::getParty).collect(Collectors.toSet()),
+                workTaskTypes,
+                workTaskTypes.stream().map(WorkTaskType::getWorkTaskTypeResourceRequirement).collect(Collectors.toSet())
+        );
     }
 
     public ClassificationType getClassificationType() {
@@ -144,7 +150,7 @@ public class TaskTypeClassification {
         if (!getClassificationType().equals(ClassificationType.WORK_TASK_TYPE_TO_PARTY)) throw new IllegalArgumentException("Incorrect classification type for this entity");
         return new WorkTaskTypeBandwidthClassification(
                 getTaskTypeClassificationItems().stream().map(TaskTypeClassificationItem::getWorkTaskType).collect(Collectors.toSet()),
-                getPartyClassificationItems().stream().map(PartyClassificationItem::getParty).collect(Collectors.toSet()), getWorkTaskTypeResourceRequirement()
+                getPartyClassificationItems().stream().map(PartyClassificationItem::getParty).collect(Collectors.toSet())
         );
     }
 
