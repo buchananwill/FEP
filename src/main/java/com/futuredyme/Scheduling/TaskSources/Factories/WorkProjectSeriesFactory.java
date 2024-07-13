@@ -13,6 +13,7 @@ import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
@@ -32,6 +33,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
+import java.util.function.BiFunction;
 
 
 /**
@@ -284,6 +286,11 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     @Override
     public List<WorkTaskType> getWorkTaskTypesForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         return List.of(workProjectSeriesSchema.getWorkTaskType());
+    }
+
+    @Override
+    public List<WorkProjectSeriesAssignment> mapToAssignment(BiFunction<WorkProjectSeries, WorkSchemaNode, WorkProjectSeriesAssignment> assignmentMapper) {
+        return List.of(assignmentMapper.apply(workProjectSeries, getWorkSchemaNode()));
     }
 
 

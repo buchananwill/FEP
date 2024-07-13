@@ -163,4 +163,25 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
         if (!workTaskSeriesUnits.isEmpty()) return workTaskSeriesUnits.stream().map(WorkTaskSeriesUnit::getCycleSubspan).toList();
         else return new ArrayList<>(cycleSubSpanGroup.getCycleSubSpans());
     }
+
+    public WorkTaskSeriesDto convertToDto() {
+        ProviderRole providerRoleOrNull = getProviderRole();
+        Long providerRoleId = providerRoleOrNull == null ? null : providerRoleOrNull.getId();
+
+        return new WorkTaskSeriesDto(
+                getId(),
+                getWorkTaskType().getId(),
+                getCycleSubSpanGroup().getSize(),
+                getCycleSubSpanGroup().getId(),
+                providerRoleId,
+                getWorkTaskSeriesUnitDtoList()
+        );
+    }
+
+    private List<WorkTaskSeriesUnitDto> getWorkTaskSeriesUnitDtoList() {
+        return getWorkTaskSeriesUnits()
+                .stream()
+                .map(WorkTaskSeriesUnit::convertToDto)
+                .toList();
+    }
 }

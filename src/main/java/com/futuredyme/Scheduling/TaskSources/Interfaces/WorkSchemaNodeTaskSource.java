@@ -3,6 +3,8 @@ package com.futuredyme.Scheduling.TaskSources.Interfaces;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.DomainConstrainedTaskSource;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.Tessellation.Observer;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.WorkSchemaNodeFeasibility;
@@ -12,6 +14,7 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiFunction;
 
 public interface WorkSchemaNodeTaskSource extends DomainConstrainedTaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, Observer {
 
@@ -29,4 +32,6 @@ public interface WorkSchemaNodeTaskSource extends DomainConstrainedTaskSource<Wo
     WorkSchemaNodeFeasibility joinFeasibilityReport(FeasibilityReport feasibilityReport);
 
     int getTotalExpectedAllocationVolume();
+
+    List<WorkProjectSeriesAssignment> mapToAssignment(BiFunction<WorkProjectSeries, WorkSchemaNode, WorkProjectSeriesAssignment> assignmentMapper);
 }

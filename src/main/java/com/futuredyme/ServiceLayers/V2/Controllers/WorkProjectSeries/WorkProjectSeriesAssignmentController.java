@@ -1,0 +1,45 @@
+package com.futuredyme.ServiceLayers.V2.Controllers.WorkProjectSeries;
+
+import com.futuredyme.Dto.Generic.WorkProjectSeriesAssignmentDto;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
+import com.futuredyme.ServiceLayers.V2.ApiV2;
+import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchController;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries.WorkProjectSeriesAssignmentBatchService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries.WorkProjectSeriesAssignmentService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping(ApiV2.API_V_2 + "/workProjectSeries/assignments")
+public class WorkProjectSeriesAssignmentController extends AbstractCrudBatchController<WorkProjectSeriesAssignment, WorkProjectSeriesAssignmentDto, Long> {
+
+    private static final Logger logger = LoggerFactory.getLogger(WorkProjectSeriesAssignmentController.class);
+
+    @Override
+    protected Logger getLogger() {
+        return logger;
+    }
+
+    private final WorkProjectSeriesAssignmentService workProjectSeriesAssignmentService;
+
+    private final WorkProjectSeriesAssignmentBatchService workProjectSeriesAssignmentBatchService;
+
+    public WorkProjectSeriesAssignmentController(WorkProjectSeriesAssignmentService workProjectSeriesAssignmentService, WorkProjectSeriesAssignmentBatchService workProjectSeriesAssignmentBatchService) {
+        this.workProjectSeriesAssignmentService = workProjectSeriesAssignmentService;
+        this.workProjectSeriesAssignmentBatchService = workProjectSeriesAssignmentBatchService;
+    }
+
+    @Override
+    protected BaseBatchService<WorkProjectSeriesAssignment, WorkProjectSeriesAssignmentDto, Long> getBatchingService() {
+        return workProjectSeriesAssignmentBatchService;
+    }
+
+    @Override
+    protected BaseService<WorkProjectSeriesAssignment, WorkProjectSeriesAssignmentDto, Long> getBaseService() {
+        return workProjectSeriesAssignmentService;
+    }
+}

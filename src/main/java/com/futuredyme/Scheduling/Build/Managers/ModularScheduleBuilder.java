@@ -42,7 +42,6 @@ import java.util.Objects;
 public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     public static final String COLON_SEPARATOR = ":";
-    public static final long PROVIDER_ROLE_TYPE_ID = 1L; // TODO make this dynamic!!
     private final WorkTaskTypeClassificationGraph suitabilityBandwidthGraph;
     private final BuildMetricExtractor<WorkProjectSeriesFactory, CycleWorkerGrouping, BuildMetric> metricExtractor;
     private final SchedulingWorkProjectSeriesCache workProjectSeriesCache;
@@ -59,13 +58,15 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private PartyBoxCache partyBoxCache;
     private TaskSourceBoxCache taskBoxSourceCache;
     private final ScheduleRepository scheduleRepository;
+    private final WorkAssignmentMapper workAssignmentMapper;
 
     public ModularScheduleBuilder(CycleService cycleService, TimetableQueryProducer timetableQueryProducer, OrganizationService organizationService, WorkTaskTypeProviderBandwidthGraphBuilder workTaskTypeProviderBandwidthGraphBuilder,
-                                  ScheduleRepository scheduleRepository) {
+                                  ScheduleRepository scheduleRepository, WorkAssignmentMapper workAssignmentMapper) {
         this.cycleService = cycleService;
         this.timetableQueryProducer = timetableQueryProducer;
         this.organizationService = organizationService;
         suitabilityBandwidthGraph = workTaskTypeProviderBandwidthGraphBuilder.getSuitabilityBandwidthGraph();
+        this.workAssignmentMapper = workAssignmentMapper;
         workProjectSeriesCache = new WorkTaskTypeGraphBasedCache(suitabilityBandwidthGraph);
         metricExtractor = new CycleBuildMetricExtractor();
         this.scheduleRepository = scheduleRepository;
@@ -241,6 +242,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         boolean success = processBuild.doBuild(5, 20_000) == Auction.AuctionState.SUCCESS;
         if (success && saveBuild) {
             scheduleRepository.saveAndFlush(schedule);
+            workAssignmentMapper.assignWork(taskBoxSourceCache);
         }
         return success;
     }

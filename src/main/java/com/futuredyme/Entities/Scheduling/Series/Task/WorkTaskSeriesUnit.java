@@ -111,4 +111,14 @@ public class WorkTaskSeriesUnit {
         return workTaskSeries;
     }
 
+    public WorkTaskSeriesUnitDto convertToDto() {
+        Party partyOrNull = getParty();
+        Long partyId = partyOrNull == null ? null : partyOrNull.getId();
+        return new WorkTaskSeriesUnitDto(
+                getId(),
+                getSchedule().getId(),
+                getCycleSubspan().getId(),
+                partyId
+        );
+    }
 }

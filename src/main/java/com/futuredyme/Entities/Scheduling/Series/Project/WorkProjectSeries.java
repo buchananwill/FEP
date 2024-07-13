@@ -1,6 +1,8 @@
 package com.futuredyme.Entities.Scheduling.Series.Project;
 
 
+import com.futuredyme.Dto.Generic.WorkProjectSeriesDto;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Entities.Calendar.Schedule;
@@ -10,6 +12,7 @@ import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Time.CycleSubspan;
@@ -69,24 +72,23 @@ import java.util.stream.Stream;
         name = "work_project_series"
 )
 @Audited
-public class WorkProjectSeries {
+public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, WorkProjectSeriesDto, UUID> {
 
     public static final String GRAPH = "workProjectSeries.graph";
+    @Transient
+    private final CycleSubspanManager cycleSubspanManager = new CycleSubspanManager(this);
 
     @Id
-    UUID id;
+    private UUID id;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "schedule_id", nullable = false)
     private Schedule schedule;
-
     @OneToOne(cascade = {CascadeType.ALL}, fetch = FetchType.LAZY)
     @JoinColumn(name = "party_proxy")
     private PartyProxy partyProxy = new PartyProxy();
-
     @OneToMany(cascade = {CascadeType.ALL}, mappedBy = "workProjectSeries", fetch = FetchType.LAZY)
     private Set<WorkTaskSeries> workTaskSeries = new HashSet<>();
-
     @OneToMany(mappedBy = "workProjectSeries", fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
     private List<WorkProjectSeriesEnrollment> workProjectSeriesEnrollments = new ArrayList<>();
     @ManyToOne(fetch = FetchType.LAZY)
@@ -94,20 +96,14 @@ public class WorkProjectSeries {
     @JoinColumn(name = "work_project_series_schema", nullable = false)
     private WorkProjectSeriesSchema workProjectSeriesSchema;
     private boolean completedStatus = false;
-
     @OneToOne(cascade = {CascadeType.ALL}, fetch = FetchType.LAZY)
     private ProviderRole providerRoleProxy;
-
     @OneToMany(mappedBy = "workProjectSeries", cascade = {CascadeType.REMOVE}, orphanRemoval = true)
     private Set<WorkProjectSeriesNodeLink> workProjectSeriesNodeLinks = new HashSet<>();
-
     @OneToMany(mappedBy = "workProjectSeries", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Set<WorkProjectSeriesMetric> workProjectSeriesMetric = new HashSet<>();
 
-    @Transient
-    private final CycleSubspanManager cycleSubspanManager = new CycleSubspanManager(this);
-
-    @OneToOne(orphanRemoval = true)
+    @OneToOne(orphanRemoval = true, cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
     @JoinColumn(name = "work_project_series_assignment_id", unique = true)
     private WorkProjectSeriesAssignment workProjectSeriesAssignment;
 
@@ -143,6 +139,14 @@ public class WorkProjectSeries {
         if (!workProjectSeriesSchemaSourceNode.equals(getWorkProjectSeriesSchema())) throw new IllegalArgumentException("Source Node Schema of assignment must match schema for this WorkProjectSeries");
     }
 
+    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
+        return this.workProjectSeriesSchema;
+    }
+
+    public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
+        this.workProjectSeriesSchema = workProjectSeriesSchema;
+    }
+
     public Schedule getSchedule() {
         return schedule;
     }
@@ -150,7 +154,6 @@ public class WorkProjectSeries {
     public void setSchedule(Schedule schedule) {
         this.schedule = schedule;
     }
-
 
     protected Set<WorkTaskSeries> getWorkTaskSeries() {
         return workTaskSeries;
@@ -188,16 +191,16 @@ public class WorkProjectSeries {
         return cycleSubspanManager.addTaskSeries(cycleSubSpanGroup);
     }
 
-    public Set<CycleSubspan> getCycleSubspanSetCache() {
-        return cycleSubspanManager.getCycleSubspanSetCache();
-    }
-
     public boolean removeWorkTaskSeries(CycleSubspanGroup cycleSubSpanGroup) {
         return cycleSubspanManager.removeTaskSeries(cycleSubSpanGroup);
     }
 
     public int getSize() {
         return getCycleSubspanSetCache().size();
+    }
+
+    public Set<CycleSubspan> getCycleSubspanSetCache() {
+        return cycleSubspanManager.getCycleSubspanSetCache();
     }
 
     public boolean getCompletedStatus() {
@@ -258,11 +261,15 @@ public class WorkProjectSeries {
         return getWorkProjectSeriesSchema().getWorkTaskType();
     }
 
-    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
-        return this.workProjectSeriesSchema;
+    @Override
+    public WorkProjectSeriesDto convertToDto() {
+        return WorkProjectSeriesDto.extract(this);
     }
 
-    public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        this.workProjectSeriesSchema = workProjectSeriesSchema;
+    public List<WorkTaskSeriesDto> getWorkTaskSeriesDtoList() {
+        return getWorkTaskSeries()
+                .stream()
+                .map(WorkTaskSeries::convertToDto)
+                .toList();
     }
 }
