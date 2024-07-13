@@ -1,5 +1,7 @@
 package com.futuredyme.Entities.Scheduling.Series.Task;
 
+import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesDto;
+import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesUnitDto;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;

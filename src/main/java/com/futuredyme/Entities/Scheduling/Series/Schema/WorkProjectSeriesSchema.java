@@ -81,7 +81,6 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     private UUID id;
     private String name;
 
-    @NaturalId
     @Column(name = "short_code", unique = true, length = 4)
     private String shortCode;
 

@@ -394,7 +394,4 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
                                         resolveAllowBundleRollup() ? OPEN : SERIAL;
     }
 
-    public int getTotalAllocation() {
-        return 0;
-    }
 }

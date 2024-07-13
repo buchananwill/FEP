@@ -1,6 +1,7 @@
 package com.futuredyme.Entities.Scheduling.Series.Task;
 
 
+import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesUnitDto;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Time.CycleSubspan;

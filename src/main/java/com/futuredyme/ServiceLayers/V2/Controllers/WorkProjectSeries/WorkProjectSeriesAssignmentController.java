@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.WorkProjectSeries;
 
+import com.futuredyme.Dto.DataSummaries.WorkProjectSeriesAssignmentTableDto;
 import com.futuredyme.Dto.Generic.WorkProjectSeriesAssignmentDto;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
@@ -10,6 +11,9 @@ import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries.WorkProjectSer
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries.WorkProjectSeriesAssignmentService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -41,5 +45,13 @@ public class WorkProjectSeriesAssignmentController extends AbstractCrudBatchCont
     @Override
     protected BaseService<WorkProjectSeriesAssignment, WorkProjectSeriesAssignmentDto, Long> getBaseService() {
         return workProjectSeriesAssignmentService;
+    }
+
+    @GetMapping("/schedule/{scheduleId}")
+    public ResponseEntity<WorkProjectSeriesAssignmentTableDto> getAssignmentTable(@PathVariable Long scheduleId) {
+        return processResponseWithNotFoundSadPath(
+                () -> ResponseEntity.ok(workProjectSeriesAssignmentService.getAssignmentTable(scheduleId)),
+                getLogger()
+        );
     }
 }

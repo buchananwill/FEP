@@ -2,12 +2,11 @@ package com.futuredyme.Dto.Generic;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesDto;
+import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesDto;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -19,7 +18,7 @@ public record WorkProjectSeriesDto(
         Long scheduleId,
         List<WorkTaskSeriesDto> workTaskSeries,
         UUID workProjectSeriesSchemaId,
-        boolean completedStatus
+        Boolean completedStatus
 ) implements Serializable, DtoWrapper<WorkProjectSeries, WorkProjectSeriesDto, UUID> {
   public static WorkProjectSeriesDto extract(WorkProjectSeries workProjectSeries) {
     return new WorkProjectSeriesDto(
