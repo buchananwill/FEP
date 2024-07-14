@@ -1,9 +1,12 @@
 package com.futuredyme.Scheduling.TaskSources.CostFunctions;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
+import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.JGraphT.Graphs.WorkTaskTypeClassificationGraph;
+import com.futuredyme.Scheduling.DataAnalysis.BandwidthClassification;
 import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeBandwidthClassification;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
@@ -19,7 +22,7 @@ public class BandwidthGraphConcurrencyCostFunction extends AllocationCostFunctio
     private final WorkProjectSeriesFactory workProjectSeriesFactory;
     private final WorkTaskTypeConcurrencySnapshot snapshot;
     private final TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest;
-    private LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, List<Integer>> concurrencyDeltaAndLimitMap;
+    private LinkedHashMap<Set<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>>, List<Integer>> concurrencyDeltaAndLimitMap;
 
     public BandwidthGraphConcurrencyCostFunction(WorkProjectSeriesFactory workProjectSeriesFactory, WorkTaskTypeConcurrencySnapshot snapshot, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         this.workProjectSeriesFactory = workProjectSeriesFactory;

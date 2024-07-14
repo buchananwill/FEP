@@ -65,20 +65,20 @@ public class ProviderRoleResourceMetricService {
     @Transactional
     public ProjectionClassificationValidationGraph buildBandwidthGraph(Long cycleId) {
         WorkTaskTypeClassificationGraph suitabilityBandwidthGraph = bandwidthGraphBuilder.getSuitabilityBandwidthGraph();
-        List<BiPartiteNode<WorkTaskTypeBandwidthClassification, ProviderRoleSuitabilityClassification>> biPartiteNodes = new ArrayList<>(suitabilityBandwidthGraph.vertexSet());
-        Map<WorkTaskTypeBandwidthClassification, DataNodeDto<ClassificationDto>> wttNodeMap = new HashMap<>();
+        List<BiPartiteNode<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, ProviderRoleSuitabilityClassification>> biPartiteNodes = new ArrayList<>(suitabilityBandwidthGraph.vertexSet());
+        Map<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, DataNodeDto<ClassificationDto>> wttNodeMap = new HashMap<>();
         Map<ProviderRoleSuitabilityClassification, DataNodeDto<ClassificationDto>> partyNodeMap = new HashMap<>();
 
         splitGraphIntoNodeTypeDtoMaps(biPartiteNodes, wttNodeMap, partyNodeMap, "workTaskType", "providerRole", "providerRoleType", null);
-        Map<WorkTaskTypeBandwidthClassification, LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, Set<ProviderRoleSuitabilityClassification>>> breadthFirstLayerMap = wttNodeMap.keySet().stream()
+        Map<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, LinkedHashMap<Set<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, Set<ProviderRoleSuitabilityClassification>>> breadthFirstLayerMap = wttNodeMap.keySet().stream()
                 .collect(Collectors.toMap(
                         Function.identity(),
                         suitabilityBandwidthGraph::getBreadthFirstConnectedComponent
                 ));
         Map<WorkTaskType, Integer> workTaskTypeVolumeMap = getWorkTaskTypeVolumeMap(cycleId);
-        Function<WorkTaskTypeBandwidthClassification, Long> getWttClassificationId = wttClass -> wttNodeMap.get(wttClass).data().getId();
+        Function<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, Long> getWttClassificationId = wttClass -> wttNodeMap.get(wttClass).data().getId();
         Function<ProviderRoleSuitabilityClassification, Long> getProviderRoleClassificationId = providerRoleSuitabilityClassification -> partyNodeMap.get(providerRoleSuitabilityClassification).data().getId();
-        Map<WorkTaskTypeBandwidthClassification, BandwidthValidationTraversal> validationTraversalMap = createValidationTraversalMap(wttNodeMap, getWttClassificationId, breadthFirstLayerMap, workTaskTypeVolumeMap, getProviderRoleClassificationId);
+        Map<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, BandwidthValidationTraversal> validationTraversalMap = createValidationTraversalMap(wttNodeMap, getWttClassificationId, breadthFirstLayerMap, workTaskTypeVolumeMap, getProviderRoleClassificationId);
 
         Map<Long, BandwidthValidationTraversal> classificationIdToTraversalMap = validationTraversalMap.values().stream().collect(Collectors.toMap(
                 BandwidthValidationTraversal::id,
@@ -134,21 +134,21 @@ public class ProviderRoleResourceMetricService {
         return buildDataQueries.getWorkTaskTypeVolumeMap();
     }
 
-    private static @NotNull Map<WorkTaskTypeBandwidthClassification, BandwidthValidationTraversal> createValidationTraversalMap(Map<WorkTaskTypeBandwidthClassification, DataNodeDto<ClassificationDto>> wttNodeMap, Function<WorkTaskTypeBandwidthClassification, Long> getWttClassificationId, Map<WorkTaskTypeBandwidthClassification, LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, Set<ProviderRoleSuitabilityClassification>>> breadthFirstLayerMap, Map<WorkTaskType, Integer> workTaskTypeVolumeMap, Function<ProviderRoleSuitabilityClassification, Long> getProviderRoleClassificationId) {
+    private static @NotNull Map<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, BandwidthValidationTraversal> createValidationTraversalMap(Map<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, DataNodeDto<ClassificationDto>> wttNodeMap, Function<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, Long> getWttClassificationId, Map<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, LinkedHashMap<Set<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, Set<ProviderRoleSuitabilityClassification>>> breadthFirstLayerMap, Map<WorkTaskType, Integer> workTaskTypeVolumeMap, Function<ProviderRoleSuitabilityClassification, Long> getProviderRoleClassificationId) {
 
-        Map<WorkTaskTypeBandwidthClassification, BandwidthValidationTraversal> validationTraversalMap = new HashMap<>();
+        Map<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, BandwidthValidationTraversal> validationTraversalMap = new HashMap<>();
 
-        for (WorkTaskTypeBandwidthClassification rootClassification : wttNodeMap.keySet()) {
+        for (BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement> rootClassification : wttNodeMap.keySet()) {
             Long rootClassificationId = getWttClassificationId.apply(rootClassification);
-            LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, Set<ProviderRoleSuitabilityClassification>> orderedConnectedComponent = breadthFirstLayerMap.get(rootClassification);
+            LinkedHashMap<Set<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, Set<ProviderRoleSuitabilityClassification>> orderedConnectedComponent = breadthFirstLayerMap.get(rootClassification);
             List<BandwidthValidationLayer> layersList = new ArrayList<>();
             int accumulatedComponentTaskVolume = 0;
             int accumulatedComponentTaskBandwidth = 0;
-            for (Map.Entry<Set<WorkTaskTypeBandwidthClassification>, Set<ProviderRoleSuitabilityClassification>> setSetEntry : orderedConnectedComponent.entrySet()) {
-                Set<WorkTaskTypeBandwidthClassification> key = setSetEntry.getKey();
+            for (Map.Entry<Set<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, Set<ProviderRoleSuitabilityClassification>> setSetEntry : orderedConnectedComponent.entrySet()) {
+                Set<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>> key = setSetEntry.getKey();
                 Set<ProviderRoleSuitabilityClassification> value = setSetEntry.getValue();
                 // Add all the tasks into the accumulated volume
-                for (WorkTaskTypeBandwidthClassification nextClassification : key) {
+                for (BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement> nextClassification : key) {
                     Set<WorkTaskType> setOfT = nextClassification.getSetOfT();
                     for (WorkTaskType workTaskType : setOfT) {
                         Integer orDefault = workTaskTypeVolumeMap.getOrDefault(workTaskType, 0);
@@ -186,13 +186,13 @@ public class ProviderRoleResourceMetricService {
         return validationTraversalMap;
     }
 
-    private static @NotNull List<ClosureDto> getClosureDtoList(WorkTaskTypeClassificationGraph suitabilityBandwidthGraph, Map<WorkTaskTypeBandwidthClassification, DataNodeDto<ClassificationDto>> wttNodeMap, Map<ProviderRoleSuitabilityClassification, DataNodeDto<ClassificationDto>> partyNodeMap) {
+    private static @NotNull List<ClosureDto> getClosureDtoList(WorkTaskTypeClassificationGraph suitabilityBandwidthGraph, Map<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, DataNodeDto<ClassificationDto>> wttNodeMap, Map<ProviderRoleSuitabilityClassification, DataNodeDto<ClassificationDto>> partyNodeMap) {
         List<ClosureDto> closureDtoList = new ArrayList<>();
         List<DefaultWeightedEdge> defaultWeightedEdges = new ArrayList<>(suitabilityBandwidthGraph.edgeSet());
         for (int i = 0; i < defaultWeightedEdges.size(); i++) {
             DefaultWeightedEdge defaultWeightedEdge = defaultWeightedEdges.get(i);
-            BiPartiteNode<WorkTaskTypeBandwidthClassification, ProviderRoleSuitabilityClassification> edgeSource = suitabilityBandwidthGraph.getEdgeSource(defaultWeightedEdge);
-            BiPartiteNode<WorkTaskTypeBandwidthClassification, ProviderRoleSuitabilityClassification> edgeTarget = suitabilityBandwidthGraph.getEdgeTarget(defaultWeightedEdge);
+            BiPartiteNode<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, ProviderRoleSuitabilityClassification> edgeSource = suitabilityBandwidthGraph.getEdgeSource(defaultWeightedEdge);
+            BiPartiteNode<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, ProviderRoleSuitabilityClassification> edgeTarget = suitabilityBandwidthGraph.getEdgeTarget(defaultWeightedEdge);
             DataNodeDto<ClassificationDto> sourceDataNodeDto = wttNodeMap.get(edgeSource.getTypeAReference());
             DataNodeDto<ClassificationDto> targetDtoDataNodeDto = partyNodeMap.get(edgeTarget.getTypeBReference());
             ClosureDto apply = new ClosureDto(

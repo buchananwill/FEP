@@ -8,6 +8,7 @@ import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
+import com.futuredyme.Scheduling.DataAnalysis.BandwidthClassification;
 import com.futuredyme.Scheduling.DataAnalysis.ProviderRoleSuitabilityClassification;
 import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeBandwidthClassification;
 import jakarta.persistence.*;
@@ -67,14 +68,6 @@ public class TaskTypeClassification {
     @OneToMany(mappedBy = "rootTaskTypeClassification")
     private Collection<TaskTypeFeasibility> taskTypeFeasibility;
 
-//    public WorkTaskTypeResourceRequirement getWorkTaskTypeResourceRequirement() {
-//        return workTaskTypeResourceRequirement;
-//    }
-//
-//    public void setWorkTaskTypeResourceRequirement(WorkTaskTypeResourceRequirement workTaskTypeResourceRequirement) {
-//        this.workTaskTypeResourceRequirement = workTaskTypeResourceRequirement;
-//    }
-
     public String getName() {
         return name;
     }
@@ -83,8 +76,8 @@ public class TaskTypeClassification {
         this.name = name;
     }
 
-    public TaskTypeClassification(WorkTaskTypeBandwidthClassification workTaskTypeBandwidthClassification) {
-        setClassificationType(ClassificationType.WORK_TASK_TYPE_TO_PARTY);
+    public TaskTypeClassification(BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>> workTaskTypeBandwidthClassification, ClassificationType type) {
+        setClassificationType(type);
         workTaskTypeBandwidthClassification.getSetOfT().forEach(this::createClassificationItem);
         workTaskTypeBandwidthClassification.getSetOfU().forEach(this::createClassificationItem);
 //        setWorkTaskTypeResourceRequirement(workTaskTypeBandwidthClassification.getClassificationReference()); TODO Does the classification reference need storing? It ought to be recoverable from the other two references.
@@ -98,7 +91,7 @@ public class TaskTypeClassification {
         new PartyClassificationItem(this, party);
     }
 
-    public TaskTypeClassification(ProviderRoleSuitabilityClassification providerRoleSuitabilityClassification) {
+    public TaskTypeClassification(BandwidthClassification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>> providerRoleSuitabilityClassification) {
         setClassificationType(ClassificationType.PARTY_TO_WORK_TASK_TYPE);
         providerRoleSuitabilityClassification.getSetOfU().forEach(this::createClassificationItem);
         providerRoleSuitabilityClassification.getSetOfT().forEach(this::createClassificationItem);
@@ -146,7 +139,7 @@ public class TaskTypeClassification {
         this.taskTypeClassificationItems = taskTypeClassificationItems;
     }
 
-    public WorkTaskTypeBandwidthClassification getWorkTaskTypeBandwidthClassification() {
+    public BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>> getWorkTaskTypeBandwidthClassification() {
         if (!getClassificationType().equals(ClassificationType.WORK_TASK_TYPE_TO_PARTY)) throw new IllegalArgumentException("Incorrect classification type for this entity");
         return new WorkTaskTypeBandwidthClassification(
                 getTaskTypeClassificationItems().stream().map(TaskTypeClassificationItem::getWorkTaskType).collect(Collectors.toSet()),

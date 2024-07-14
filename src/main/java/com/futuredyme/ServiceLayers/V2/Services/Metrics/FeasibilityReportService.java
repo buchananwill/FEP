@@ -13,6 +13,7 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssig
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeTypes;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirementRepository;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.*;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.*;
 import com.futuredyme.JGraphT.Graphs.WorkTaskTypeClassificationGraph;
@@ -20,6 +21,7 @@ import com.futuredyme.JGraphT.Nodes.BiPartiteNode;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.Build.Managers.BuildDataQueries;
 import com.futuredyme.Scheduling.Build.Managers.SingletonBuildManager;
+import com.futuredyme.Scheduling.DataAnalysis.BandwidthClassification;
 import com.futuredyme.Scheduling.DataAnalysis.ProviderRoleSuitabilityClassification;
 import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeBandwidthClassification;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
@@ -221,19 +223,19 @@ public class FeasibilityReportService {
 
     private void compileClassificationFeasibilities(BuildDataQueries buildDataQueries, FeasibilityReport savedReport) {
         WorkTaskTypeClassificationGraph bandwidthGraph = buildDataQueries.getBandwidthGraph();
-        Set<WorkTaskTypeBandwidthClassification> classificationSet = buildDataQueries.getClassificationSet();
+        Set<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>> classificationSet = buildDataQueries.getClassificationSet();
         Map<WorkTaskType, Integer> workTaskTypeVolumeMap = buildDataQueries.getWorkTaskTypeVolumeMap();
-        Map<Boolean, List<BiPartiteNode<WorkTaskTypeBandwidthClassification, ProviderRoleSuitabilityClassification>>> partitionedNodeMap = bandwidthGraph.vertexSet()
+        Map<Boolean, List<BiPartiteNode<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, BandwidthClassification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>>>> partitionedNodeMap = bandwidthGraph.vertexSet()
                 .stream()
                 .collect(Collectors.partitioningBy(BiPartiteNode::isTypeA));
-        Map<WorkTaskTypeBandwidthClassification, TaskTypeClassification> workTaskTypeEntityMap = partitionedNodeMap.get(true)
+        Map<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, TaskTypeClassification> workTaskTypeEntityMap = partitionedNodeMap.get(true)
                 .stream()
                 .map(BiPartiteNode::getTypeAReference)
                 .collect(Collectors.toMap(
                         Function.identity(),
-                        TaskTypeClassification::new
+                        typeA -> new TaskTypeClassification(typeA, ClassificationType.WORK_TASK_TYPE_TO_PARTY)
                 ));
-        Map<ProviderRoleSuitabilityClassification, TaskTypeClassification> partyEntityMap = partitionedNodeMap.get(false)
+        Map<BandwidthClassification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>, TaskTypeClassification> partyEntityMap = partitionedNodeMap.get(false)
                 .stream()
                 .map(BiPartiteNode::getTypeBReference)
                 .collect(Collectors.toMap(
@@ -274,38 +276,38 @@ public class FeasibilityReportService {
         taskTypeClassificationRepository.saveAllAndFlush(workTaskTypeEntityMap.values());
         taskTypeClassificationRepository.saveAllAndFlush(partyEntityMap.values());
 
-        Map<WorkTaskTypeBandwidthClassification, LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, Set<ProviderRoleSuitabilityClassification>>> graphComponentTraversals = classificationSet.stream().collect(Collectors.toMap(
+        Map<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, LinkedHashMap<Set<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>>, Set<BandwidthClassification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>>>> graphComponentTraversals = classificationSet.stream().collect(Collectors.toMap(
                 Function.identity(),
                 bandwidthGraph::getBreadthFirstConnectedComponent
         ));
 
-        Map<WorkTaskTypeBandwidthClassification, TaskTypeFeasibility> feasibilityTraversalMap = createFeasibilityTraversalMap(workTaskTypeEntityMap, graphComponentTraversals, partyEntityMap, savedReport);
+        Map<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, TaskTypeFeasibility> feasibilityTraversalMap = createFeasibilityTraversalMap(workTaskTypeEntityMap, graphComponentTraversals, partyEntityMap, savedReport);
         taskTypeClassificationFeasibilityRepository.saveAllAndFlush(feasibilityTraversalMap.values());
 
     }
 
-    private @NotNull Map<WorkTaskTypeBandwidthClassification, TaskTypeFeasibility> createFeasibilityTraversalMap(Map<WorkTaskTypeBandwidthClassification, TaskTypeClassification> wttClassificationMap, Map<WorkTaskTypeBandwidthClassification, LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, Set<ProviderRoleSuitabilityClassification>>> breadthFirstLayerMap, Map<ProviderRoleSuitabilityClassification, TaskTypeClassification> partyClassificationMap, FeasibilityReport feasibilityReport) {
+    private @NotNull Map<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, TaskTypeFeasibility> createFeasibilityTraversalMap(Map<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, TaskTypeClassification> wttClassificationMap, Map<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, LinkedHashMap<Set<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>>, Set<BandwidthClassification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>>>> breadthFirstLayerMap, Map<BandwidthClassification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>, TaskTypeClassification> partyClassificationMap, FeasibilityReport feasibilityReport) {
 
-        Map<WorkTaskTypeBandwidthClassification, TaskTypeFeasibility> validationTraversalMap = new HashMap<>();
+        Map<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, TaskTypeFeasibility> validationTraversalMap = new HashMap<>();
 
-        for (WorkTaskTypeBandwidthClassification rootClassification : wttClassificationMap.keySet()) {
+        for (BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>> rootClassification : wttClassificationMap.keySet()) {
             TaskTypeClassification rootTaskTypeClassification = wttClassificationMap.get(rootClassification);
             TaskTypeFeasibility taskTypeFeasibility = new TaskTypeFeasibility(feasibilityReport, rootTaskTypeClassification);
             validationTraversalMap.put(rootClassification, taskTypeFeasibility);
-            LinkedHashMap<Set<WorkTaskTypeBandwidthClassification>, Set<ProviderRoleSuitabilityClassification>> orderedConnectedComponent = breadthFirstLayerMap.get(rootClassification);
+            LinkedHashMap<Set<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>>, Set<BandwidthClassification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>>> orderedConnectedComponent = breadthFirstLayerMap.get(rootClassification);
             int currentLayer = 0;
-            for (Map.Entry<Set<WorkTaskTypeBandwidthClassification>, Set<ProviderRoleSuitabilityClassification>> setSetEntry : orderedConnectedComponent.entrySet()) {
-                Set<WorkTaskTypeBandwidthClassification> key = setSetEntry.getKey();
+            for (Map.Entry<Set<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>>, Set<BandwidthClassification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>>> setSetEntry : orderedConnectedComponent.entrySet()) {
+                Set<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>> key = setSetEntry.getKey();
                 BandwidthFeasibilityLayer feasibilityLayerA = new BandwidthFeasibilityLayer(taskTypeFeasibility, currentLayer);
-                for (WorkTaskTypeBandwidthClassification classification : key) {
+                for (BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>> classification : key) {
                     TaskTypeClassification taskTypeClassificationItem = wttClassificationMap.get(classification);
                     new BandwidthFeasibilityLayerItem(feasibilityLayerA, taskTypeClassificationItem);
                 }
                 currentLayer++;
 
                 BandwidthFeasibilityLayer feasibilityLayerB = new BandwidthFeasibilityLayer(taskTypeFeasibility, currentLayer);
-                Set<ProviderRoleSuitabilityClassification> value = setSetEntry.getValue();
-                for (ProviderRoleSuitabilityClassification providerRoleSuitabilityClassification : value) {
+                Set<BandwidthClassification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>> value = setSetEntry.getValue();
+                for (BandwidthClassification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>> providerRoleSuitabilityClassification : value) {
                     TaskTypeClassification taskTypeClassification = partyClassificationMap.get(providerRoleSuitabilityClassification);
                     new BandwidthFeasibilityLayerItem(feasibilityLayerB, taskTypeClassification);
                 }
