@@ -5,7 +5,7 @@ import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
-import com.futuredyme.Scheduling.DataAnalysis.BandwidthClassification;
+import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
 import org.jetbrains.annotations.NotNull;
 
@@ -22,5 +22,5 @@ public interface SchedulingWorkProjectSeriesCache {
 
     WorkTaskTypeConcurrencySnapshot getSnapshot();
 
-    Set<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>> getAllClassifications();
+    Set<Classification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>> getAllClassifications();
 }

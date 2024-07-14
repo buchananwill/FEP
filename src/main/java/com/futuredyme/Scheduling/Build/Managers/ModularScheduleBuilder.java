@@ -13,8 +13,8 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.Entities.Time.Cycle;
-import com.futuredyme.JGraphT.Graphs.BandwidthClassificationGraph;
-import com.futuredyme.JGraphT.Graphs.WorkTaskTypeProviderBandwidthGraphBuilder;
+import com.futuredyme.JGraphT.Graphs.ClassificationGraph;
+import com.futuredyme.JGraphT.Graphs.WorkTaskTypeBandwidthGraphBuilder;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.Build.Boxes.*;
 import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
@@ -47,7 +47,7 @@ import java.util.Set;
 public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     public static final String COLON_SEPARATOR = ":";
-    private final @NotNull BandwidthClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> suitabilityBandwidthGraph;
+    private final @NotNull ClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> suitabilityBandwidthGraph;
     private final BuildMetricExtractor<WorkProjectSeriesFactory, CycleWorkerGrouping, BuildMetric> metricExtractor;
     private final SchedulingWorkProjectSeriesCache workProjectSeriesCache;
     private final CycleService cycleService;
@@ -65,12 +65,12 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private PartyBoxCache partyBoxCache;
     private TaskSourceBoxCache taskBoxSourceCache;
 
-    public ModularScheduleBuilder(CycleService cycleService, TimetableQueryProducer timetableQueryProducer, OrganizationService organizationService, WorkTaskTypeProviderBandwidthGraphBuilder workTaskTypeProviderBandwidthGraphBuilder,
+    public ModularScheduleBuilder(CycleService cycleService, TimetableQueryProducer timetableQueryProducer, OrganizationService organizationService, WorkTaskTypeBandwidthGraphBuilder workTaskTypeBandwidthGraphBuilder,
                                   ScheduleRepository scheduleRepository, WorkAssignmentMapper workAssignmentMapper) {
         this.cycleService = cycleService;
         this.timetableQueryProducer = timetableQueryProducer;
         this.organizationService = organizationService;
-        suitabilityBandwidthGraph = workTaskTypeProviderBandwidthGraphBuilder.getSuitabilityBandwidthGraph();
+        suitabilityBandwidthGraph = workTaskTypeBandwidthGraphBuilder.getPartySuitabilityBandwidthGraph();
         this.workAssignmentMapper = workAssignmentMapper;
         workProjectSeriesCache = new WorkTaskTypeGraphBasedCache(suitabilityBandwidthGraph);
         metricExtractor = new CycleBuildMetricExtractor();
@@ -114,7 +114,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     }
 
     @Override
-    public @NotNull BandwidthClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> getSuitabilityBandwidthGraph() {
+    public @NotNull ClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> getSuitabilityBandwidthGraph() {
         return suitabilityBandwidthGraph;
     }
 

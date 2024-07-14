@@ -5,9 +5,8 @@ import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
-import com.futuredyme.JGraphT.Graphs.BandwidthClassificationGraph;
-import com.futuredyme.JGraphT.Graphs.WorkTaskTypeToPartyClassificationGraph;
-import com.futuredyme.Scheduling.DataAnalysis.BandwidthClassification;
+import com.futuredyme.JGraphT.Graphs.ClassificationGraph;
+import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
@@ -23,7 +22,7 @@ public class BandwidthGraphConcurrencyCostFunction extends AllocationCostFunctio
     private final WorkProjectSeriesFactory workProjectSeriesFactory;
     private final WorkTaskTypeConcurrencySnapshot snapshot;
     private final TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest;
-    private LinkedHashMap<Set<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>>, List<Integer>> concurrencyDeltaAndLimitMap;
+    private LinkedHashMap<Set<Classification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>>, List<Integer>> concurrencyDeltaAndLimitMap;
 
     public BandwidthGraphConcurrencyCostFunction(WorkProjectSeriesFactory workProjectSeriesFactory, WorkTaskTypeConcurrencySnapshot snapshot, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         this.workProjectSeriesFactory = workProjectSeriesFactory;
@@ -33,11 +32,11 @@ public class BandwidthGraphConcurrencyCostFunction extends AllocationCostFunctio
     }
 
     private void prepareLayeredTraversal() {
-        BandwidthClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> bandwidthClassificationGraph = snapshot.getBandwidthClassificationGraph();
+        ClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> classificationGraph = snapshot.getBandwidthClassificationGraph();
         WorkTaskType workTaskTypeThisRequest = workProjectSeriesFactory.getWorkTaskType(taskRequest);
         Map<WorkTaskType, Integer> workTaskTypeBandwidthMap = workProjectSeriesFactory.getTaskRequestToWorkTaskTypeBandwidthMap(taskRequest);
 
-        concurrencyDeltaAndLimitMap = bandwidthClassificationGraph.computeConcurrencyDeltaAndLimitMap(workTaskTypeThisRequest, workTaskTypeBandwidthMap);
+        concurrencyDeltaAndLimitMap = classificationGraph.computeConcurrencyDeltaAndLimitMap(workTaskTypeThisRequest, workTaskTypeBandwidthMap);
     }
 
     @Override

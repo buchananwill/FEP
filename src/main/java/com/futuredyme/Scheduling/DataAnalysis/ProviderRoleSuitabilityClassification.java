@@ -1,7 +1,6 @@
 package com.futuredyme.Scheduling.DataAnalysis;
 
 import com.futuredyme.Entities.Party.Party;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Scheduling.Work.Type.ResourceRequirementItem;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
@@ -10,7 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-public class ProviderRoleSuitabilityClassification extends AbstractBandwidthClassification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>> {
+public class ProviderRoleSuitabilityClassification extends AbstractClassification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>> {
 
     private final Set<Party> setOfT;
     private final Set<WorkTaskType> setOfU;

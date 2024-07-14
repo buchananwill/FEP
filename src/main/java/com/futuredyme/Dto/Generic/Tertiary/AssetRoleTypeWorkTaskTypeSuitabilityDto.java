@@ -13,10 +13,10 @@ import java.util.Objects;
  * DTO for {@link AssetRoleTypeWorkTaskTypeSuitability}
  */
 @GenerateZodSchema
-public class AssetRoleWorkTaskSuitabilityDto implements
+public class AssetRoleTypeWorkTaskTypeSuitabilityDto implements
         Serializable,
         LongIdentifiable,
-        DtoWrapper<AssetRoleTypeWorkTaskTypeSuitability, AssetRoleWorkTaskSuitabilityDto, Long>,
+        DtoWrapper<AssetRoleTypeWorkTaskTypeSuitability, AssetRoleTypeWorkTaskTypeSuitabilityDto, Long>,
         TriIntersectionDto<Long, Long, Long>
 {
     private final Long id;
@@ -28,7 +28,7 @@ public class AssetRoleWorkTaskSuitabilityDto implements
     private final Long assetId;
     private final String assetName;
 
-    public AssetRoleWorkTaskSuitabilityDto(Long id, Float rating, String assetRoleTypeName, Long assetRoleTypeId, String workTaskTypeName, Long workTaskTypeId, Long assetId, String assetName) {
+    public AssetRoleTypeWorkTaskTypeSuitabilityDto(Long id, Float rating, String assetRoleTypeName, Long assetRoleTypeId, String workTaskTypeName, Long workTaskTypeId, Long assetId, String assetName) {
         this.id = id;
         this.rating = rating;
         this.assetRoleTypeName = assetRoleTypeName;
@@ -75,7 +75,7 @@ public class AssetRoleWorkTaskSuitabilityDto implements
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        AssetRoleWorkTaskSuitabilityDto entity = (AssetRoleWorkTaskSuitabilityDto) o;
+        AssetRoleTypeWorkTaskTypeSuitabilityDto entity = (AssetRoleTypeWorkTaskTypeSuitabilityDto) o;
         return Objects.equals(this.id, entity.id) &&
                 Objects.equals(this.rating, entity.rating) &&
                 Objects.equals(this.assetRoleTypeName, entity.assetRoleTypeName) &&
@@ -104,8 +104,8 @@ public class AssetRoleWorkTaskSuitabilityDto implements
                 "assetName = " + assetName + ")";
     }
 
-    public static AssetRoleWorkTaskSuitabilityDto extract(AssetRoleTypeWorkTaskTypeSuitability assetRoleTypeWorkTaskTypeSuitability) {
-        return new AssetRoleWorkTaskSuitabilityDto(
+    public static AssetRoleTypeWorkTaskTypeSuitabilityDto extract(AssetRoleTypeWorkTaskTypeSuitability assetRoleTypeWorkTaskTypeSuitability) {
+        return new AssetRoleTypeWorkTaskTypeSuitabilityDto(
                 assetRoleTypeWorkTaskTypeSuitability.getId(),
                 assetRoleTypeWorkTaskTypeSuitability.getRating(),
                 assetRoleTypeWorkTaskTypeSuitability.getAssetRoleType().getName(),
@@ -118,7 +118,7 @@ public class AssetRoleWorkTaskSuitabilityDto implements
     }
 
     @Override
-    public AssetRoleWorkTaskSuitabilityDto unWrapDto() {
+    public AssetRoleTypeWorkTaskTypeSuitabilityDto unWrapDto() {
         return this;
     }
 

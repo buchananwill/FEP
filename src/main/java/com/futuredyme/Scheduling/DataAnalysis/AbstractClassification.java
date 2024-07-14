@@ -11,7 +11,7 @@ import java.util.function.Supplier;
  * Groups together all the instances of T that have exactly matching set of instances of U suitable to perform the given V. <br>
  * Equals and HashCode depend on ONLY the <strong>set of T elements</strong> classified as matching, and the <strong>classification reference</strong>.
  * */
-public abstract class AbstractBandwidthClassification<T extends LongIdentifiable,U,V> implements BandwidthClassification<T, U, V> {
+public abstract class AbstractClassification<T extends LongIdentifiable,U,V> implements Classification<T, U, V> {
 
     private Integer cachedHashcode = null;
 
@@ -24,7 +24,7 @@ public abstract class AbstractBandwidthClassification<T extends LongIdentifiable
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof AbstractBandwidthClassification<?,?, ?> that)) return false;
+        if (!(o instanceof AbstractClassification<?,?, ?> that)) return false;
         return Objects.equals(getSetOfT(), that.getSetOfT()) && Objects.equals(getClassificationReference(), that.getClassificationReference());
     }
 

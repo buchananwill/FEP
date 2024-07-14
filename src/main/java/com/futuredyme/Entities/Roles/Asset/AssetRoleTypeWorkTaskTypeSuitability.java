@@ -1,11 +1,8 @@
 package com.futuredyme.Entities.Roles.Asset;
 
-import com.futuredyme.Dto.Generic.Tertiary.AssetRoleWorkTaskSuitabilityDto;
+import com.futuredyme.Dto.Generic.Tertiary.AssetRoleTypeWorkTaskTypeSuitabilityDto;
 import com.futuredyme.Entities.Asset.Asset;
-import com.futuredyme.Entities.Interfaces.IdSettable;
-import com.futuredyme.Entities.Interfaces.RatingEntity;
-import com.futuredyme.Entities.Interfaces.SelfSerializing;
-import com.futuredyme.Entities.Interfaces.TriIntersectionEntityRead;
+import com.futuredyme.Entities.Interfaces.*;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -26,9 +23,10 @@ import static com.futuredyme.ServiceLayers.V2.Services.AbstractTriIntersectionSe
 })
 @Audited
 public class AssetRoleTypeWorkTaskTypeSuitability implements
-        SelfSerializing<AssetRoleTypeWorkTaskTypeSuitability, AssetRoleWorkTaskSuitabilityDto, Long>,
+        SelfSerializing<AssetRoleTypeWorkTaskTypeSuitability, AssetRoleTypeWorkTaskTypeSuitabilityDto, Long>,
         TriIntersectionEntityRead<Asset, WorkTaskType, AssetRoleType>,
         RatingEntity,
+        SuitabilityEntity<Asset, WorkTaskType, AssetRoleType>,
         IdSettable<Long>
 {
     @Id
@@ -88,8 +86,8 @@ public class AssetRoleTypeWorkTaskTypeSuitability implements
     }
 
     @Override
-    public AssetRoleWorkTaskSuitabilityDto convertToDto() {
-        return AssetRoleWorkTaskSuitabilityDto.extract(this);
+    public AssetRoleTypeWorkTaskTypeSuitabilityDto convertToDto() {
+        return AssetRoleTypeWorkTaskTypeSuitabilityDto.extract(this);
     }
 
     @Override

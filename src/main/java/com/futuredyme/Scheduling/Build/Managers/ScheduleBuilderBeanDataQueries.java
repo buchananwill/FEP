@@ -7,10 +7,10 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
-import com.futuredyme.JGraphT.Graphs.BandwidthClassificationGraph;
+import com.futuredyme.JGraphT.Graphs.ClassificationGraph;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
-import com.futuredyme.Scheduling.DataAnalysis.BandwidthClassification;
+import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 import org.jetbrains.annotations.NotNull;
 import org.jgrapht.graph.DefaultWeightedEdge;
@@ -52,7 +52,7 @@ public class ScheduleBuilderBeanDataQueries implements BuildDataQueries{
     }
 
     @Override
-    public @NotNull BandwidthClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> getBandwidthGraph() {
+    public @NotNull ClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> getBandwidthGraph() {
         return scheduleBuilderBean.getSuitabilityBandwidthGraph();
     }
 
@@ -75,7 +75,7 @@ public class ScheduleBuilderBeanDataQueries implements BuildDataQueries{
     }
 
     @Override
-    public Set<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>> getClassificationSet() {
+    public Set<Classification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>> getClassificationSet() {
         return scheduleBuilderBean.getSchedulingCache().getAllClassifications();
     }
 }

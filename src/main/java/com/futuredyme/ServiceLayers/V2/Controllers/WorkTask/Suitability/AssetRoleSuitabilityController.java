@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.WorkTask.Suitability;
 
-import com.futuredyme.Dto.Generic.Tertiary.AssetRoleWorkTaskSuitabilityDto;
+import com.futuredyme.Dto.Generic.Tertiary.AssetRoleTypeWorkTaskTypeSuitabilityDto;
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping(ApiV2.API_V_2 + "/workTaskTypes/assetRoleSuitabilities")
 public class AssetRoleSuitabilityController extends AbstractCrudControllerForTriIntersections<
         AssetRoleTypeWorkTaskTypeSuitability,
-        AssetRoleWorkTaskSuitabilityDto,
+        AssetRoleTypeWorkTaskTypeSuitabilityDto,
         Asset,
         Long,
         WorkTaskType,
@@ -41,7 +41,7 @@ public class AssetRoleSuitabilityController extends AbstractCrudControllerForTri
     }
 
     @Override
-    protected TriIntersectionService<AssetRoleTypeWorkTaskTypeSuitability, AssetRoleWorkTaskSuitabilityDto, Asset, Long, WorkTaskType, Long, AssetRoleType, Long> getIntersectionService() {
+    protected TriIntersectionService<AssetRoleTypeWorkTaskTypeSuitability, AssetRoleTypeWorkTaskTypeSuitabilityDto, Asset, Long, WorkTaskType, Long, AssetRoleType, Long> getIntersectionService() {
         return assetRoleSuitabilityService;
     }
 }

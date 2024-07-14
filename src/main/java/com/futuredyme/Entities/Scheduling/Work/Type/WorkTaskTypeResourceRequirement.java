@@ -1,6 +1,7 @@
 package com.futuredyme.Entities.Scheduling.Work.Type;
 
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
+import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import jakarta.persistence.*;
@@ -81,5 +82,10 @@ public class WorkTaskTypeResourceRequirement implements LongIdentifiable {
 
     public ResourceRequirementItem mapProviderRoleType(ProviderRoleType providerRoleType) {
         return getResourceRequirementItems().stream().filter(rri -> rri.getProviderRoleType().equals(providerRoleType)).findFirst().orElse(null);
+    }
+
+    public ResourceRequirementItem mapAssetRoleType(AssetRoleType assetRoleType) {
+        return getResourceRequirementItems().stream().filter(rri -> rri.getAssetRoleType().equals(assetRoleType)).findFirst().orElse(null);
+
     }
 }

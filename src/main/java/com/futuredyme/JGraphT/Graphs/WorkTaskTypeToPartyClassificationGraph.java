@@ -1,10 +1,8 @@
 package com.futuredyme.JGraphT.Graphs;
 
-import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
-import com.futuredyme.Scheduling.DataAnalysis.BandwidthClassification;
 
 import java.util.Set;
 
@@ -20,11 +18,5 @@ import java.util.Set;
  * 3. Requirement is remodelled to persist this data.
  * */
 public class WorkTaskTypeToPartyClassificationGraph extends GenericClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>> {
-
-    public interface WTTP extends BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>> {}
-
-    public interface WTTA extends BandwidthClassification<WorkTaskType, Asset, Set<WorkTaskTypeResourceRequirement>> {}
-    public interface PWTT extends BandwidthClassification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>> {}
-    public interface AWTT extends BandwidthClassification<Asset, WorkTaskType, Set<WorkTaskTypeResourceRequirement>> {}
 
 }

@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability;
 
-import com.futuredyme.Dto.Generic.Tertiary.AssetRoleWorkTaskSuitabilityDto;
+import com.futuredyme.Dto.Generic.Tertiary.AssetRoleTypeWorkTaskTypeSuitabilityDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Asset.AssetRepository;
@@ -23,7 +23,7 @@ import java.util.function.Predicate;
 @Service
 public class AssetRoleSuitabilityService extends AbstractTriIntersectionService<
         AssetRoleTypeWorkTaskTypeSuitability,
-        AssetRoleWorkTaskSuitabilityDto,
+        AssetRoleTypeWorkTaskTypeSuitabilityDto,
         Asset,
         Long,
         WorkTaskType,
@@ -48,9 +48,9 @@ public class AssetRoleSuitabilityService extends AbstractTriIntersectionService<
     }
 
     @Override
-    protected PatchFromDto<AssetRoleTypeWorkTaskTypeSuitability, AssetRoleWorkTaskSuitabilityDto> getPatchingFunction() {
-        return (assetRoleTypeWorkTaskTypeSuitability, assetRoleWorkTaskSuitabilityDto) -> {
-            assetRoleTypeWorkTaskTypeSuitability.setRating(assetRoleWorkTaskSuitabilityDto.getRating());
+    protected PatchFromDto<AssetRoleTypeWorkTaskTypeSuitability, AssetRoleTypeWorkTaskTypeSuitabilityDto> getPatchingFunction() {
+        return (assetRoleTypeWorkTaskTypeSuitability, assetRoleTypeWorkTaskTypeSuitabilityDto) -> {
+            assetRoleTypeWorkTaskTypeSuitability.setRating(assetRoleTypeWorkTaskTypeSuitabilityDto.getRating());
             return assetRoleTypeWorkTaskTypeSuitability;
         };
     }
@@ -66,14 +66,14 @@ public class AssetRoleSuitabilityService extends AbstractTriIntersectionService<
     }
 
     @Override
-    protected Specification<AssetRoleTypeWorkTaskTypeSuitability> createSpecFromDto(AssetRoleWorkTaskSuitabilityDto assetRoleWorkTaskSuitabilityDto) {
-        Long assetId = assetRoleWorkTaskSuitabilityDto.getAssetId();
-        String assetName = assetRoleWorkTaskSuitabilityDto.getAssetName();
-        Long assetRoleTypeId = assetRoleWorkTaskSuitabilityDto.getAssetRoleTypeId();
-        String assetRoleTypeName = assetRoleWorkTaskSuitabilityDto.getAssetRoleTypeName();
-        Long workTaskTypeId = assetRoleWorkTaskSuitabilityDto.getWorkTaskTypeId();
-        String workTaskTypeName = assetRoleWorkTaskSuitabilityDto.getWorkTaskTypeName();
-        Float rating = assetRoleWorkTaskSuitabilityDto.getRating();
+    protected Specification<AssetRoleTypeWorkTaskTypeSuitability> createSpecFromDto(AssetRoleTypeWorkTaskTypeSuitabilityDto assetRoleTypeWorkTaskTypeSuitabilityDto) {
+        Long assetId = assetRoleTypeWorkTaskTypeSuitabilityDto.getAssetId();
+        String assetName = assetRoleTypeWorkTaskTypeSuitabilityDto.getAssetName();
+        Long assetRoleTypeId = assetRoleTypeWorkTaskTypeSuitabilityDto.getAssetRoleTypeId();
+        String assetRoleTypeName = assetRoleTypeWorkTaskTypeSuitabilityDto.getAssetRoleTypeName();
+        Long workTaskTypeId = assetRoleTypeWorkTaskTypeSuitabilityDto.getWorkTaskTypeId();
+        String workTaskTypeName = assetRoleTypeWorkTaskTypeSuitabilityDto.getWorkTaskTypeName();
+        Float rating = assetRoleTypeWorkTaskTypeSuitabilityDto.getRating();
         Specification<AssetRoleTypeWorkTaskTypeSuitability> specAssId = SpecificationUtils.createSpecification(root -> root.get("asset").get("id"), assetId);
         Specification<AssetRoleTypeWorkTaskTypeSuitability> specAssName = SpecificationUtils.createSpecification(root -> root.get("asset").get("name"), assetName);
         Specification<AssetRoleTypeWorkTaskTypeSuitability> specRoleTypeId = SpecificationUtils.createSpecification(root -> root.get("assetRoleType").get("id"), assetRoleTypeId);
@@ -95,8 +95,8 @@ public class AssetRoleSuitabilityService extends AbstractTriIntersectionService<
     }
 
     @Override
-    protected Predicate<AssetRoleWorkTaskSuitabilityDto> getSaveTransientEntityPredicate() {
-        return assetRoleWorkTaskSuitabilityDto -> assetRoleWorkTaskSuitabilityDto.getRating() > 0;
+    protected Predicate<AssetRoleTypeWorkTaskTypeSuitabilityDto> getSaveTransientEntityPredicate() {
+        return assetRoleTypeWorkTaskTypeSuitabilityDto -> assetRoleTypeWorkTaskTypeSuitabilityDto.getRating() > 0;
     }
 
     @Override

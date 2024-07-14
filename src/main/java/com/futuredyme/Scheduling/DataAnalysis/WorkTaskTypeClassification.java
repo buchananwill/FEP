@@ -1,28 +1,26 @@
 package com.futuredyme.Scheduling.DataAnalysis;
 
-import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Work.Type.ResourceRequirementItem;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
-import com.futuredyme.JGraphT.Graphs.WorkTaskTypeToPartyClassificationGraph;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
 
-public class WorkTaskTypeBandwidthClassification extends AbstractBandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>> implements WorkTaskTypeToPartyClassificationGraph.WTTP {
+public class WorkTaskTypeClassification<T> extends AbstractClassification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>> {
     private final Set<WorkTaskType> setOfT;
-    private Map.Entry<Map<ResourceRequirementItem, Set<Party>>, Set<WorkTaskType>> classificationEntry;
-    private final Set<Party> setOfU;
+    private Map.Entry<Map<ResourceRequirementItem, Set<T>>, Set<WorkTaskType>> classificationEntry;
+    private final Set<T> setOfU;
     private final WorkTaskTypeResourceRequirement classificationReference;
 
-    public WorkTaskTypeBandwidthClassification(Set<WorkTaskType> tSet, Set<Party> uSet) {
+    public WorkTaskTypeClassification(Set<WorkTaskType> tSet, Set<T> uSet) {
         this.setOfT = tSet;
         this.setOfU = uSet;
         this.classificationReference = tSet.stream().map(WorkTaskType::getWorkTaskTypeResourceRequirement).findFirst().orElseThrow();
     }
 
-    public WorkTaskTypeBandwidthClassification(Map.Entry<Map<ResourceRequirementItem, Set<Party>>, Set<WorkTaskType>> classificationEntry) {
+    public WorkTaskTypeClassification(Map.Entry<Map<ResourceRequirementItem, Set<T>>, Set<WorkTaskType>> classificationEntry) {
         this.setOfT = Set.copyOf(classificationEntry.getValue());
         this.classificationEntry = classificationEntry;
         List<WorkTaskTypeResourceRequirement> list = classificationEntry.getKey().keySet()
@@ -45,7 +43,7 @@ public class WorkTaskTypeBandwidthClassification extends AbstractBandwidthClassi
         return Set.of(classificationReference);
     }
 
-    public Set<Party> getSetOfU() {
+    public Set<T> getSetOfU() {
         return setOfU;
     }
 
