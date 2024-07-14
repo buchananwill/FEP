@@ -1,8 +1,8 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries;
 
 import com.futuredyme.Dto.DataSummaries.WorkProjectSeriesAssignmentTableDto;
+import com.futuredyme.Dto.Generic.Secondary.OrganizationDto;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
-import com.futuredyme.Dto.Generic.Utility.LongLongTuple;
 import com.futuredyme.Dto.Generic.WorkProjectSeriesAssignmentDto;
 import com.futuredyme.Dto.Generic.WorkProjectSeriesDto;
 import com.futuredyme.Entities.Calendar.Schedule;
@@ -12,16 +12,15 @@ import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssign
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignmentRepository;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Time.CycleSubspan;
+import com.futuredyme.Scheduling.Build.Managers.ModularScheduleBuilder;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
-import com.sun.jna.platform.win32.WinDef;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.swing.text.html.Option;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -84,9 +83,9 @@ public class WorkProjectSeriesAssignmentService extends AbstractBaseService<Work
                 .map(
                         CycleSubspan::convertToDto
                 ).toList();
-        Map<Organization, List<WorkProjectSeriesAssignment>> collect = entitiesFromDtoExampleList.stream().collect(Collectors.groupingBy(WorkProjectSeriesAssignment::getOrganization));
+        Map<Organization, List<WorkProjectSeriesAssignment>> organizationListMap = entitiesFromDtoExampleList.stream().collect(Collectors.groupingBy(WorkProjectSeriesAssignment::getOrganization));
         Map<Long, Map<Long,List<Long>>> organizationIdToLongOneIsCycleSubspanLongTwoIsAssignment = new HashMap<>();
-        for (Map.Entry<Organization, List<WorkProjectSeriesAssignment>> organizationListEntry : collect.entrySet()) {
+        for (Map.Entry<Organization, List<WorkProjectSeriesAssignment>> organizationListEntry : organizationListMap.entrySet()) {
             Map<WorkTaskSeries, WorkProjectSeriesAssignment> taskToAssignmentMap = new HashMap<>();
             Map<Long, List<WorkTaskSeries>> cycleSubspanIdToTaskMap = new HashMap<>();
             for (WorkProjectSeriesAssignment workProjectSeriesAssignment : organizationListEntry.getValue()) {
@@ -105,8 +104,19 @@ public class WorkProjectSeriesAssignmentService extends AbstractBaseService<Work
                         );
             }
         }
+
+        Comparator<Organization> mostDescendantsComparator = ModularScheduleBuilder.getMostDescendantsComparator();
+        Comparator<Organization> organizationNameComparator = ModularScheduleBuilder.getOrganizationNameComparator();
+        Comparator<Organization> rootComparator = ModularScheduleBuilder.getRootBasedComparator((org1, org2) -> 0, mostDescendantsComparator.thenComparing(organizationNameComparator).thenComparing(Organization::getId));
+
+
+        List<Organization> organizations = new ArrayList<>(organizationListMap.keySet());
+        organizations.sort(rootComparator);
+        List<OrganizationDto> organizationDtoList = organizations.stream().map(Organization::convertToDto).toList();
+
         return new WorkProjectSeriesAssignmentTableDto(
                 cycleSubspanDtoList,
+                organizationDtoList,
                 organizationIdToLongOneIsCycleSubspanLongTwoIsAssignment,
                 assignmentIdToDtoMap
         );

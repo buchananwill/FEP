@@ -48,6 +48,8 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private final CycleService cycleService;
     private final TimetableQueryProducer timetableQueryProducer;
     private final OrganizationService organizationService;
+    private final ScheduleRepository scheduleRepository;
+    private final WorkAssignmentMapper workAssignmentMapper;
     private TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> taskQueueBuilder;
     private WorkTaskTypeBandwidthLimitSource bandwidthLimitSource;
     private AssignmentForestGrower assignmentForestGrower;
@@ -57,8 +59,6 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private AssignmentResolverConcrete assignmentResolverConcrete;
     private PartyBoxCache partyBoxCache;
     private TaskSourceBoxCache taskBoxSourceCache;
-    private final ScheduleRepository scheduleRepository;
-    private final WorkAssignmentMapper workAssignmentMapper;
 
     public ModularScheduleBuilder(CycleService cycleService, TimetableQueryProducer timetableQueryProducer, OrganizationService organizationService, WorkTaskTypeProviderBandwidthGraphBuilder workTaskTypeProviderBandwidthGraphBuilder,
                                   ScheduleRepository scheduleRepository, WorkAssignmentMapper workAssignmentMapper) {
@@ -72,138 +72,11 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         this.scheduleRepository = scheduleRepository;
     }
 
-    @Override
-    public WorkTaskTypeClassificationGraph getSuitabilityBandwidthGraph() {
-        return suitabilityBandwidthGraph;
+    public static Comparator<Organization> getOrganizationNameComparator() {
+        return ModularScheduleBuilder::compareBoxNames;
     }
 
-
-    @Override
-    public void createTaskQueue(Long cycleId) {
-        if (taskQueueBuilder != null) return;
-        TaskSourceBoxCache taskBoxSourceCache = getTaskSourceBoxCache(cycleId);
-
-        taskQueueBuilder = new TaskForestQueueBuilder(
-                taskBoxSourceCache,
-                getOwnerComparator()
-        );
-
-    }
-
-    @Override
-    public TaskSourceBoxCache getTaskSourceBoxCache(Long cycleId) {
-        if (taskBoxSourceCache == null) {
-            Cycle cycle = getCycle(cycleId);
-            AssignmentResolverConcrete assignmentResolverConcrete = getAssignmentResolverConcrete(cycle);
-            PartyBoxCache partyBoxCache = getPartyBoxCache();
-            AssignmentForestGrower assignmentForestGrower = getAssignmentForestGrower(partyBoxCache, assignmentResolverConcrete);
-            taskBoxSourceCache = assignmentForestGrower.getTaskSourceBoxCache();
-            List<Organization> rootOrganizations = organizationService.findRootOrganizations();
-            rootOrganizations.stream()
-                    .map(Organization::getWorkSchemaNodeAssignment)
-                    .filter(Objects::nonNull)
-                    .forEach(assignmentForestGrower::growForest);
-        }
-        return taskBoxSourceCache;
-    }
-
-    private @NotNull Schedule getSchedule(Cycle cycle) {
-        if (this.schedule == null) this.schedule = new Schedule(cycle);
-        return schedule;
-    }
-
-    private AssignmentForestGrower getAssignmentForestGrower(PartyBoxCache partyBoxCache, AssignmentResolverConcrete assignmentResolverConcrete) {
-        if (assignmentForestGrower == null) assignmentForestGrower = new AssignmentForestGrower(partyBoxCache, assignmentResolverConcrete);
-        return assignmentForestGrower;
-    }
-
-    private @NotNull PartyBoxCache getPartyBoxCache() {
-        if (partyBoxCache == null) partyBoxCache = new HashMapPartyBoxCache(new BoxSupplier(new CycleDomainFactory(timetableQueryProducer.apply(cycle.getId()))));
-        return partyBoxCache;
-    }
-
-    private @NotNull AssignmentResolverConcrete getAssignmentResolverConcrete(Cycle cycle) {
-        if (assignmentResolverConcrete == null) assignmentResolverConcrete = new AssignmentResolverConcrete(
-                workProjectSeriesCache,
-                getSchedule(cycle),
-                timetableQueryProducer,
-                bandwidthLimitSource
-        );
-        return assignmentResolverConcrete;
-    }
-
-    /**
-     * TODO create safeguards so this cannot be called before a cycle has been set via the createTaskQueue
-     * */
-    @Override
-    public FeasibilityReport getFeasibilityReport(Long cycleId) {
-        if (feasibilityReport == null) feasibilityReport = new FeasibilityReport(getCycle(cycleId));
-        return feasibilityReport;
-    }
-
-    private Cycle getCycle(Long cycleId) {
-        if (this.cycle == null) this.cycle = cycleService.getEntityById(cycleId);
-        return cycle;
-    }
-
-    private Comparator<Organization> getOwnerComparator() {
-        Comparator<Organization> rootComparator = getRootComparator();
-        Comparator<Organization> comparingTotalAllocation = getComparingTotalAllocationAsc();
-        Comparator<Organization> mostDescendantsComparator = getMostDescendantsComparator();
-        return (org1, org2) -> {
-            if (org1.equals(org2)) return 0;
-            else return rootComparator.thenComparing(
-                mostDescendantsComparator
-            ).thenComparing(comparingTotalAllocation).compare(org1, org2);
-        };
-
-    }
-
-    private Comparator<Organization> getRootComparator() {
-        Comparator<Organization> comparingTotalAllocation = getComparingTotalAllocationAsc();
-        Comparator<Organization> mostDescendantsComparator = getMostDescendantsComparator();
-        Comparator<Organization> nameComparator = this::compareBoxNames;
-        return (org1, org2) -> {
-            Organization parent1 = org1.getClosuresAsChild().stream().max(Comparator.comparing(OrganizationRelationship::getDepth))
-                    .map(OrganizationRelationship::getParent)
-                    .orElseThrow();
-            Organization parent2 = org2.getClosuresAsChild().stream().max(Comparator.comparing(OrganizationRelationship::getDepth))
-                    .map(OrganizationRelationship::getParent)
-                    .orElseThrow();
-            if (parent1.equals(parent2)) return 0;
-            return comparingTotalAllocation.reversed()
-                    .thenComparing(mostDescendantsComparator)
-                    .thenComparing(nameComparator)
-                    .thenComparing(Organization::hashCode)
-                    .compare(org1, org2);
-        };
-    }
-
-    private static Comparator<Organization> getMostDescendantsComparator() {
-        Comparator<Organization> comparing = Comparator.comparing(organization -> organization.getClosuresAsParent().size());
-        return comparing.reversed();
-    }
-
-    private Comparator<Organization> getComparingTotalAllocationAsc() {
-        return Comparator.comparing(organization -> {
-            NoOverlapDomainBox box = partyBoxCache.getBox(organization);
-            List<WorkSchemaNodeTaskSource> taskSourceList = taskBoxSourceCache.getTaskSourceList(box);
-            boolean seen = false;
-            Integer acc = null;
-            for (WorkSchemaNodeTaskSource workSchemaNodeTaskSource : taskSourceList) {
-                Integer totalExpectedAllocationVolume = workSchemaNodeTaskSource.getTotalExpectedAllocationVolume();
-                if (!seen) {
-                    seen = true;
-                    acc = totalExpectedAllocationVolume;
-                } else {
-                    acc = acc + totalExpectedAllocationVolume;
-                }
-            }
-            return seen ? acc : 0;
-        });
-    }
-
-    private int compareBoxNames(Organization organization1, Organization organization2) {
+    private static int compareBoxNames(Organization organization1, Organization organization2) {
         Comparator<String> initialIntOrOtherwiseAlphabetical = getStringComparator();
         Organization localRoot1 = organization1.getClosureManager().findLocalRoot();
         Organization localRoot2 = organization2.getClosureManager().findLocalRoot();
@@ -236,6 +109,54 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     }
 
     @Override
+    public WorkTaskTypeClassificationGraph getSuitabilityBandwidthGraph() {
+        return suitabilityBandwidthGraph;
+    }
+
+    @Override
+    public void createTaskQueue(Long cycleId) {
+        if (taskQueueBuilder != null) return;
+        TaskSourceBoxCache taskBoxSourceCache = getTaskSourceBoxCache(cycleId);
+
+        taskQueueBuilder = new TaskForestQueueBuilder(
+                taskBoxSourceCache,
+                getOwnerComparator()
+        );
+
+    }
+
+    @Override
+    public TaskSourceBoxCache getTaskSourceBoxCache(Long cycleId) {
+        if (taskBoxSourceCache == null) {
+            Cycle cycle = getCycle(cycleId);
+            AssignmentResolverConcrete assignmentResolverConcrete = getAssignmentResolverConcrete(cycle);
+            PartyBoxCache partyBoxCache = getPartyBoxCache();
+            AssignmentForestGrower assignmentForestGrower = getAssignmentForestGrower(partyBoxCache, assignmentResolverConcrete);
+            taskBoxSourceCache = assignmentForestGrower.getTaskSourceBoxCache();
+            List<Organization> rootOrganizations = organizationService.findRootOrganizations();
+            rootOrganizations.stream()
+                    .map(Organization::getWorkSchemaNodeAssignment)
+                    .filter(Objects::nonNull)
+                    .forEach(assignmentForestGrower::growForest);
+        }
+        return taskBoxSourceCache;
+    }
+
+    /**
+     * TODO create safeguards so this cannot be called before a cycle has been set via the createTaskQueue
+     * */
+    @Override
+    public FeasibilityReport getFeasibilityReport(Long cycleId) {
+        if (feasibilityReport == null) feasibilityReport = new FeasibilityReport(getCycle(cycleId));
+        return feasibilityReport;
+    }
+
+    private Cycle getCycle(Long cycleId) {
+        if (this.cycle == null) this.cycle = cycleService.getEntityById(cycleId);
+        return cycle;
+    }
+
+    @Override
     public Boolean buildTimetableFromDatabase(Long cycleId, boolean saveBuild) {
         createTaskQueue(cycleId);
         ProcessBuild processBuild = new ProcessBuild(taskQueueBuilder, metricExtractor);
@@ -245,6 +166,90 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
             workAssignmentMapper.assignWork(taskBoxSourceCache);
         }
         return success;
+    }
+
+    private Comparator<Organization> getOwnerComparator() {
+        Comparator<Organization> comparingTotalAllocation = getComparingTotalAllocationAsc();
+        Comparator<Organization> mostDescendantsComparator = getMostDescendantsComparator();
+        Comparator<Organization> rootComparator = getRootComparator(mostDescendantsComparator.thenComparing(comparingTotalAllocation));
+        return (org1, org2) -> {
+            if (org1.equals(org2)) return 0;
+            else return rootComparator.compare(org1, org2);
+        };
+
+    }
+
+    private @NotNull AssignmentResolverConcrete getAssignmentResolverConcrete(Cycle cycle) {
+        if (assignmentResolverConcrete == null) assignmentResolverConcrete = new AssignmentResolverConcrete(
+                workProjectSeriesCache,
+                getSchedule(cycle),
+                timetableQueryProducer,
+                bandwidthLimitSource
+        );
+        return assignmentResolverConcrete;
+    }
+
+    private @NotNull PartyBoxCache getPartyBoxCache() {
+        if (partyBoxCache == null) partyBoxCache = new HashMapPartyBoxCache(new BoxSupplier(new CycleDomainFactory(timetableQueryProducer.apply(cycle.getId()))));
+        return partyBoxCache;
+    }
+
+    private AssignmentForestGrower getAssignmentForestGrower(PartyBoxCache partyBoxCache, AssignmentResolverConcrete assignmentResolverConcrete) {
+        if (assignmentForestGrower == null) assignmentForestGrower = new AssignmentForestGrower(partyBoxCache, assignmentResolverConcrete);
+        return assignmentForestGrower;
+    }
+
+    private Comparator<Organization> getRootComparator(Comparator<Organization> inGroupTieBreaker) {
+        Comparator<Organization> comparingTotalAllocation = getComparingTotalAllocationAsc();
+        return getRootBasedComparator(comparingTotalAllocation.reversed(), inGroupTieBreaker);
+    }
+
+    private Comparator<Organization> getComparingTotalAllocationAsc() {
+        return Comparator.comparing(organization -> {
+            NoOverlapDomainBox box = partyBoxCache.getBox(organization);
+            List<WorkSchemaNodeTaskSource> taskSourceList = taskBoxSourceCache.getTaskSourceList(box);
+            boolean seen = false;
+            Integer acc = null;
+            for (WorkSchemaNodeTaskSource workSchemaNodeTaskSource : taskSourceList) {
+                Integer totalExpectedAllocationVolume = workSchemaNodeTaskSource.getTotalExpectedAllocationVolume();
+                if (!seen) {
+                    seen = true;
+                    acc = totalExpectedAllocationVolume;
+                } else {
+                    acc = acc + totalExpectedAllocationVolume;
+                }
+            }
+            return seen ? acc : 0;
+        });
+    }
+
+    public static Comparator<Organization> getMostDescendantsComparator() {
+        Comparator<Organization> comparing = Comparator.comparing(organization -> organization.getClosuresAsParent().size());
+        return comparing.reversed();
+    }
+
+    private @NotNull Schedule getSchedule(Cycle cycle) {
+        if (this.schedule == null) this.schedule = new Schedule(cycle);
+        return schedule;
+    }
+
+    public static Comparator<Organization> getRootBasedComparator(Comparator<Organization> startingWith, Comparator<Organization> inGroupTieBreaker) {
+        Comparator<Organization> mostDescendantsComparator = getMostDescendantsComparator();
+        Comparator<Organization> nameComparator = ModularScheduleBuilder::compareBoxNames;
+        return (org1, org2) -> {
+            Organization parent1 = org1.getClosuresAsChild().stream().max(Comparator.comparing(OrganizationRelationship::getDepth))
+                    .map(OrganizationRelationship::getParent)
+                    .orElseThrow();
+            Organization parent2 = org2.getClosuresAsChild().stream().max(Comparator.comparing(OrganizationRelationship::getDepth))
+                    .map(OrganizationRelationship::getParent)
+                    .orElseThrow();
+            if (parent1.equals(parent2)) return inGroupTieBreaker.compare(org1, org2);
+            return  startingWith
+                    .thenComparing(mostDescendantsComparator)
+                    .thenComparing(nameComparator)
+                    .thenComparing(Organization::hashCode)
+                    .compare(parent1, parent2);
+        };
     }
 
     @Override

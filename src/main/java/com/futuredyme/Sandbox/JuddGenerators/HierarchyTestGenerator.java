@@ -19,6 +19,7 @@ import org.springframework.context.annotation.Profile;
 
 import java.io.IOException;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -26,6 +27,7 @@ import java.util.stream.Collectors;
 @org.springframework.stereotype.Component
 @Profile("init-judd")
 public class HierarchyTestGenerator implements Consumer<Session> {
+    private static final Map<WorkProjectSeriesSchema, AtomicInteger> schemaToNodeCounterMap = new HashMap<>();
 
     public static String workbookPath = System.getenv("HIERARCHY_XLSX");
 
@@ -188,22 +190,30 @@ public class HierarchyTestGenerator implements Consumer<Session> {
         }
         Integer levelOrdinal = workProjectSeriesSchema.getWorkTaskType().getKnowledgeLevel().getLevelOrdinal();
         if (workProjectSeriesSchema.getWorkTaskType().getKnowledgeDomain().getName().equals(AcademicConstants.MATHS) && Set.of(8, 9, 10, 11).contains(levelOrdinal)) {
-            WorkSchemaNode intermediateNode = new WorkSchemaNode("Maths Sets Year " + levelOrdinal);
-            intermediateNode.setPreferCarousel(true);
-            intermediateNode.setAllowBundle(false);
-            session.persist(intermediateNode);
-            int depth = levelOrdinal == 9 ? 7 : levelOrdinal == 8 ? 3 : 6;
-            for (int setNum = 0; setNum < depth; setNum++) {
-                WorkSchemaNode workSchemaNode = new WorkSchemaNode(workProjectSeriesSchema);
-                workSchemaNode.setName(String.format("Year %s Maths Set %s", levelOrdinal, setNum+1));
-                session.persist(workSchemaNode);
-                workSchemaNode.getClosureManager().attachToParent(intermediateNode);
-            }
-            intermediateNode.getClosureManager().attachToParent(workSchemaRootNode);
+            createParallelSets(workProjectSeriesSchema, workSchemaRootNode, session, levelOrdinal, Map.of(8, 3, 9, 7, 10, 6, 11, 6));
+        } else if (workProjectSeriesSchema.getWorkTaskType().getKnowledgeDomain().getName().equals(AcademicConstants.DESIGN_AND_T) && Set.of(7, 8).contains(levelOrdinal)) {
+            createParallelSets(workProjectSeriesSchema, workSchemaRootNode, session, levelOrdinal, Map.of(8, 2, 7, 2));
         } else {
             WorkSchemaNode workSchemaNode = new WorkSchemaNode(workProjectSeriesSchema);
             workSchemaNode.getClosureManager().attachToParent(workSchemaRootNode);
         }
+    }
+
+    private static void createParallelSets(WorkProjectSeriesSchema workProjectSeriesSchema, WorkSchemaNode workSchemaRootNode, Session session, Integer levelOrdinal, Map<Integer, Integer> depthMap) {
+        AtomicInteger setCounter = schemaToNodeCounterMap.computeIfAbsent(workProjectSeriesSchema, k -> new AtomicInteger(1));
+        int depth = depthMap.getOrDefault(levelOrdinal, 1);
+        String subjectName = workProjectSeriesSchema.getWorkTaskType().getKnowledgeDomain().getName();
+        WorkSchemaNode intermediateNode = new WorkSchemaNode(String.format("%s Sets Year %d:%d", subjectName, levelOrdinal, (setCounter.get() / depth)+1));
+        intermediateNode.setPreferCarousel(true);
+        intermediateNode.setAllowBundle(false);
+        session.persist(intermediateNode);
+        for (int setNum = 0; setNum < depth; setNum++) {
+            WorkSchemaNode workSchemaNode = new WorkSchemaNode(workProjectSeriesSchema);
+            workSchemaNode.setName(String.format("Year %s %s Set %s", levelOrdinal, subjectName, setCounter.getAndIncrement()));
+            session.persist(workSchemaNode);
+            workSchemaNode.getClosureManager().attachToParent(intermediateNode);
+        }
+        intermediateNode.getClosureManager().attachToParent(workSchemaRootNode);
     }
 
     @NotNull

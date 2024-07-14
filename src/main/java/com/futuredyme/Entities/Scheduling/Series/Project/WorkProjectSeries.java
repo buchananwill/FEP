@@ -22,7 +22,6 @@ import org.hibernate.envers.Audited;
 
 import java.time.LocalDate;
 import java.util.*;
-import java.util.stream.Stream;
 
 
 @NamedEntityGraph(
@@ -84,22 +83,29 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
     @ManyToOne(optional = false)
     @JoinColumn(name = "schedule_id", nullable = false)
     private Schedule schedule;
+
     @OneToOne(cascade = {CascadeType.ALL}, fetch = FetchType.LAZY)
     @JoinColumn(name = "party_proxy")
     private PartyProxy partyProxy = new PartyProxy();
+
     @OneToMany(cascade = {CascadeType.ALL}, mappedBy = "workProjectSeries", fetch = FetchType.LAZY)
     private Set<WorkTaskSeries> workTaskSeries = new HashSet<>();
+
     @OneToMany(mappedBy = "workProjectSeries", fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
     private List<WorkProjectSeriesEnrollment> workProjectSeriesEnrollments = new ArrayList<>();
-    @ManyToOne(fetch = FetchType.LAZY)
 
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "work_project_series_schema", nullable = false)
     private WorkProjectSeriesSchema workProjectSeriesSchema;
+
     private boolean completedStatus = false;
+
     @OneToOne(cascade = {CascadeType.ALL}, fetch = FetchType.LAZY)
     private ProviderRole providerRoleProxy;
+
     @OneToMany(mappedBy = "workProjectSeries", cascade = {CascadeType.REMOVE}, orphanRemoval = true)
     private Set<WorkProjectSeriesNodeLink> workProjectSeriesNodeLinks = new HashSet<>();
+
     @OneToMany(mappedBy = "workProjectSeries", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Set<WorkProjectSeriesMetric> workProjectSeriesMetric = new HashSet<>();
 
@@ -159,8 +165,8 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
         return workTaskSeries;
     }
 
-    public Set<WorkTaskSeries> getWorkTaskSeriesSetView() {
-        return Collections.unmodifiableSet(workTaskSeries);
+    public Collection<WorkTaskSeries> getWorkTaskSeriesSetView() {
+        return cycleSubspanManager.getWorkTaskSeriesSetView();
     }
 
     public PartyProxy getPartyProxy() {
@@ -183,10 +189,6 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
         return workProjectSeriesEnrollments;
     }
 
-    public Stream<CycleSubspan> stream() {
-        return workTaskSeries.stream().sorted().map(WorkTaskSeries::getCycleSubspanGroup).flatMap(CycleSubspanGroup::streamPeriods);
-    }
-
     public boolean addTaskSeries(CycleSubspanGroup cycleSubSpanGroup) {
         return cycleSubspanManager.addTaskSeries(cycleSubSpanGroup);
     }
@@ -196,11 +198,11 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
     }
 
     public int getSize() {
-        return getCycleSubspanSetCache().size();
+        return getCycleSubspanSetView().size();
     }
 
-    public Set<CycleSubspan> getCycleSubspanSetCache() {
-        return cycleSubspanManager.getCycleSubspanSetCache();
+    public Set<CycleSubspan> getCycleSubspanSetView() {
+        return cycleSubspanManager.getCycleSubspanSetView();
     }
 
     public boolean getCompletedStatus() {

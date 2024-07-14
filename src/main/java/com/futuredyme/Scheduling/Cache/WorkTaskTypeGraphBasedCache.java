@@ -11,7 +11,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 public class WorkTaskTypeGraphBasedCache implements SchedulingWorkProjectSeriesCache {
 
@@ -93,7 +92,7 @@ public class WorkTaskTypeGraphBasedCache implements SchedulingWorkProjectSeriesC
 
         for (WorkProjectSeries workProjectSeries : cyclesNeedingUpdating
         ) {
-            workProjectSeries.stream().forEach(tPeriod -> this.addCycleSubspanToCache(tPeriod, workProjectSeries, updatedExclusionCache));
+            workProjectSeries.getCycleSubspanSetView().forEach(tPeriod -> this.addCycleSubspanToCache(tPeriod, workProjectSeries, updatedExclusionCache));
         }
         Set<WorkTaskTypeBandwidthClassification> updatedSubjects = new HashSet<>(updatedExclusionCache.keySet());
         updatedSubjects.removeAll(existingSubjectCaches);

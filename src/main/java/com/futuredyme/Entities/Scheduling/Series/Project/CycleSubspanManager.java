@@ -6,9 +6,7 @@ import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 public class CycleSubspanManager {
     private final WorkProjectSeries workProjectSeries;
@@ -55,14 +53,22 @@ public class CycleSubspanManager {
     public boolean removeTaskSeries(CycleSubspanGroup cycleSubSpanGroup) {
         WorkTaskSeries removedTaskSeries = cycleSubspanGroupWorkTaskSeriesMap.remove(cycleSubSpanGroup);
         if (removedTaskSeries != null) {
+            workProjectSeries.getWorkTaskSeries().remove(removedTaskSeries);
             removedTaskSeries.getWorkTaskSeriesUnits()
                     .forEach(workTaskSeriesUnit -> cycleSubspanCache.remove(workTaskSeriesUnit.getCycleSubspan()));
+            removedTaskSeries.setWorkProjectSeries(null);
+            removedTaskSeries.setCycleSubSpanGroup(null);
         }
         return removedTaskSeries != null;
     }
 
-    public Set<CycleSubspan> getCycleSubspanSetCache() {
+    public Set<CycleSubspan> getCycleSubspanSetView() {
         syncMapToWorkProjectSeries();
-        return Set.copyOf(cycleSubspanCache.keySet());
+        return Collections.unmodifiableSet(cycleSubspanCache.keySet());
+    }
+
+    public Collection<WorkTaskSeries> getWorkTaskSeriesSetView() {
+        syncMapToWorkProjectSeries();
+        return Collections.unmodifiableCollection(cycleSubspanGroupWorkTaskSeriesMap.values());
     }
 }
