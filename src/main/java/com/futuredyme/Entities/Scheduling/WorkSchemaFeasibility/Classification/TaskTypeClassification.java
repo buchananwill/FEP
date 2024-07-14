@@ -38,10 +38,6 @@ public class TaskTypeClassification {
     @JoinColumn(name = "provider_role_type_id")
     private ProviderRoleType providerRoleType;
 
-//    @ManyToOne(optional = false)
-//    @JoinColumn(name = "work_task_type_resource_requirement_id", nullable = false)
-//    private WorkTaskTypeResourceRequirement workTaskTypeResourceRequirement;
-
     @ManyToOne
     @JoinColumn(name = "asset_role_type_id")
     private AssetRoleType assetRoleType;

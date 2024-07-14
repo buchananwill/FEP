@@ -4,23 +4,36 @@ import com.futuredyme.DataStructures.BiMap;
 import com.futuredyme.DataStructures.HashBiMap;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.JGraphT.Nodes.BiPartiteNode;
+import com.futuredyme.JGraphT.Nodes.ClassificationNode;
 import com.futuredyme.Scheduling.DataAnalysis.BandwidthClassification;
 import org.jgrapht.graph.DefaultWeightedEdge;
+import org.jgrapht.graph.SimpleWeightedGraph;
+import org.jgrapht.traverse.BreadthFirstIterator;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
-/**
- * This graph has no explicit requirement for it to only contain a single ProviderRoleType,
- * HOWEVER it implicitly only allows a TypeA to be given a single classification.
- * This means that a TypeA with multiple ProviderRoleType requirements would NOT be able to fully represent its identity.
- * IDEA: We flip the requirement so that it is OneToMany Requirement:WTT, and add "RequirementItem".
- * Now, Many TypeAs will share the same Requirement, and the requirementItem references a providerRoleType.
- * The Classification now references a single Requirement, which then contains zero or more ProviderRoleTypes.
- * 1. Replace the code checking singleton equality with Set.contains() for assessing requirement connectivity.
- * 2. Classification holds a set of RoleType references.
- * 3. Requirement is remodelled to persist this data.
- * */
-public class GenericClassificationGraph<TypeA extends LongIdentifiable, TypeB extends LongIdentifiable, Reference> extends BiPartiteGraph<BandwidthClassification<TypeA, TypeB, Reference>, BandwidthClassification<TypeB, TypeA, Reference>, DefaultWeightedEdge> implements BandwidthClassificationGraph<TypeA, TypeB, Reference, DefaultWeightedEdge> {
+public class GenericClassificationGraph<TypeA extends LongIdentifiable, TypeB extends LongIdentifiable, Reference>
+        extends SimpleWeightedGraph<ClassificationNode<TypeA, TypeB, Reference>, DefaultWeightedEdge>
+        implements BandwidthClassificationGraph<TypeA, TypeB, Reference, DefaultWeightedEdge>
+{
+
+    public Map<BandwidthClassification<TypeA, TypeB, Reference>, ClassificationNode<TypeA, TypeB, Reference>> getaToNodeMap() {
+        return Collections.unmodifiableMap(aToNodeMap);
+    }
+
+    public Map<BandwidthClassification<TypeB, TypeA, Reference>, ClassificationNode<TypeA, TypeB, Reference>> getbToNodeMap() {
+        return Collections.unmodifiableMap(bToNodeMap);
+    }
+
+    private final Map<BandwidthClassification<TypeA, TypeB, Reference>, ClassificationNode<TypeA, TypeB, Reference>> aToNodeMap = new HashMap<>();
+    private final Map<BandwidthClassification<TypeB,TypeA, Reference>, ClassificationNode<TypeA, TypeB, Reference>> bToNodeMap = new HashMap<>();
+
+    @Override
+    public Set<BandwidthClassification<TypeA, TypeB, Reference>> getAllTypeAReferences() {
+            return this.vertexSet().stream().filter(BiPartiteNode::isTypeA).map(BiPartiteNode::getTypeAReference).collect(Collectors.toSet());
+    }
+
 
     private final Map<TypeA, BandwidthClassification<TypeA, TypeB, Reference>> wttToClassificationMap = new HashMap<>();
     private final Map<TypeB, BandwidthClassification<TypeB, TypeA, Reference>> TypeBToClassificationMap = new HashMap<>();
@@ -40,14 +53,33 @@ public class GenericClassificationGraph<TypeA extends LongIdentifiable, TypeB ex
     }
 
     @Override
-    public boolean addVertex(BiPartiteNode<BandwidthClassification<TypeA, TypeB, Reference>, BandwidthClassification<TypeB, TypeA, Reference>> node) {
+    public ClassificationNode<TypeA, TypeB, Reference> addVertex() {
+        throw new UnsupportedOperationException("Nodes must be supplier with a reference to A or B");
+    }
+
+    @Override
+    public boolean addVertex(ClassificationNode<TypeA, TypeB, Reference> node) {
         if (node.isTypeA()) {
             node.getTypeAReference().getSetOfT().forEach(wtt -> wttToClassificationMap.put(wtt, node.getTypeAReference()));
+            aToNodeMap.put(node.getTypeAReference(), node);
         } else {
             BandwidthClassification<TypeB, TypeA, Reference> typeBReference = node.getTypeBReference();
             typeBReference.getSetOfT().forEach(TypeB -> TypeBToClassificationMap.put(TypeB, typeBReference));
+            bToNodeMap.put(typeBReference, node);
         }
         return super.addVertex(node);
+    }
+
+    @Override
+    public DefaultWeightedEdge addEdge(ClassificationNode<TypeA, TypeB, Reference> sourceVertex, ClassificationNode<TypeA, TypeB, Reference> targetVertex) {
+        if (!sourceVertex.isTypeA() || targetVertex.isTypeA()) throw new IllegalArgumentException("Source vertex must be Type A. Target vertex must be Type B");
+        return super.addEdge(sourceVertex, targetVertex);
+    }
+
+    @Override
+    public boolean addEdge(ClassificationNode<TypeA, TypeB, Reference> sourceVertex, ClassificationNode<TypeA, TypeB, Reference> targetVertex, DefaultWeightedEdge e) {
+        if (!sourceVertex.isTypeA() || targetVertex.isTypeA()) throw new IllegalArgumentException("Source vertex must be Type A. Target vertex must be Type B");
+        return super.addEdge(sourceVertex, targetVertex, e);
     }
 
     @Override
@@ -69,14 +101,47 @@ public class GenericClassificationGraph<TypeA extends LongIdentifiable, TypeB ex
         return getBreadthFirstConnectedComponent(classification);
     }
 
+    @Override
     public LinkedHashMap<Set<BandwidthClassification<TypeA, TypeB, Reference>>, Set<BandwidthClassification<TypeB, TypeA, Reference>>>
     getBreadthFirstConnectedComponent(BandwidthClassification<TypeA, TypeB, Reference> classification) {
-        BiPartiteNode<BandwidthClassification<TypeA, TypeB, Reference>, BandwidthClassification<TypeB, TypeA, Reference>> node = getaToNodeMap().get(classification);
+        Map<BandwidthClassification<TypeA, TypeB, Reference>, ClassificationNode<TypeA, TypeB, Reference>> typeABiPartiteNodeMap = getaToNodeMap();
+        ClassificationNode<TypeA, TypeB, Reference> node = getaToNodeMap().get(classification);
         if (node == null) return new LinkedHashMap<>();
         return connectedComponentLayerMap.computeIfAbsent(classification, k -> computeConnectedComponentLayersWithRootAs(node));
     }
 
 
+    protected LinkedHashMap<Set<BandwidthClassification<TypeA, TypeB, Reference>>, Set<BandwidthClassification<TypeB, TypeA, Reference>>> computeConnectedComponentLayersWithRootAs(ClassificationNode<TypeA, TypeB, Reference> node) {
+        boolean currentType = node.isTypeA();
+        int currentDepth = 0;
+        Set<BandwidthClassification<TypeA, TypeB, Reference>> leftSet = new HashSet<>();
+        Set<BandwidthClassification<TypeB, TypeA, Reference>> rightSet = new HashSet<>();
+        if (!currentType) throw new IllegalArgumentException("Must start at WorkTaskType classification node.");
+        BreadthFirstIterator<ClassificationNode<TypeA, TypeB, Reference>, DefaultWeightedEdge> iterator = new BreadthFirstIterator<>(this, node);
+        LinkedHashMap<Set<BandwidthClassification<TypeA, TypeB, Reference>>, Set<BandwidthClassification<TypeB, TypeA, Reference>>> responseMap = new LinkedHashMap<>();
+        boolean continueSearch = true;
+        while (iterator.hasNext() && continueSearch) {
+            ClassificationNode<TypeA, TypeB, Reference> next = iterator.next();
+            int nextDepth = iterator.getDepth(next);
+            if (nextDepth != currentDepth && nextDepth % 2 == 0) {
+                responseMap.put(leftSet, rightSet);
+                continueSearch = !rightSet.isEmpty();
+                leftSet = new HashSet<>();
+                rightSet = new HashSet<>();
+                currentDepth = nextDepth;
+            }
+            if (nextDepth % 2 == 0) {
+                leftSet.add(next.getTypeAReference());
+            } else {
+                rightSet.add(next.getTypeBReference());
+            }
+        }
+        if (!responseMap.containsKey(leftSet)) responseMap.put(leftSet, rightSet);
+        return responseMap;
+    }
+
+
+    @Override
     public LinkedHashMap<Set<BandwidthClassification<TypeA, TypeB, Reference>>, List<Integer>> computeConcurrencyDeltaAndLimitMap(TypeA TypeAThisRequest, Map<TypeA, Integer> TypeABandwidthMap) {
         LinkedHashMap<Set<BandwidthClassification<TypeA, TypeB, Reference>>, Set<BandwidthClassification<TypeB, TypeA, Reference>>> breadthFirstConnectedComponent = getBreadthFirstConnectedComponent(TypeAThisRequest);
         if (concurrencyDeltaAndLimitQueryCache.containsKey(TypeABandwidthMap, breadthFirstConnectedComponent)) {

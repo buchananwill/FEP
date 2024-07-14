@@ -4,12 +4,13 @@ import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Work.Type.ResourceRequirementItem;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
+import com.futuredyme.JGraphT.Graphs.WorkTaskTypeToPartyClassificationGraph;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
 
-public class WorkTaskTypeBandwidthClassification extends AbstractBandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>> {
+public class WorkTaskTypeBandwidthClassification extends AbstractBandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>> implements WorkTaskTypeToPartyClassificationGraph.WTTP {
     private final Set<WorkTaskType> setOfT;
     private Map.Entry<Map<ResourceRequirementItem, Set<Party>>, Set<WorkTaskType>> classificationEntry;
     private final Set<Party> setOfU;

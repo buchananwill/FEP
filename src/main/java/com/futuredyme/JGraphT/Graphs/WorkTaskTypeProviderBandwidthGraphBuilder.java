@@ -1,6 +1,7 @@
 package com.futuredyme.JGraphT.Graphs;
 
 import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleTypeWorkTaskTypeSuitabilityDto;
+import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
@@ -8,7 +9,8 @@ import com.futuredyme.Entities.Scheduling.Work.Type.ResourceRequirementItem;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirementRepository;
-import com.futuredyme.JGraphT.Nodes.GenericBiPartiteNode;
+import com.futuredyme.JGraphT.Nodes.ClassificationNode;
+import com.futuredyme.JGraphT.Nodes.GenericClassificationNode;
 import com.futuredyme.Scheduling.DataAnalysis.BandwidthClassification;
 import com.futuredyme.Scheduling.DataAnalysis.ProviderRoleSuitabilityClassification;
 import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeBandwidthClassification;
@@ -98,10 +100,10 @@ public class WorkTaskTypeProviderBandwidthGraphBuilder {
 
         List<WorkTaskTypeBandwidthClassification> classificationAList = valuesRepresentWorkTaskTypeClassification.entrySet().stream().map(WorkTaskTypeBandwidthClassification::new).toList();
         List<ProviderRoleSuitabilityClassification> classificationBList = valuesRepresentProviderClassifications.entrySet().stream().map(ProviderRoleSuitabilityClassification::new).toList();
-        List<GenericBiPartiteNode<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, BandwidthClassification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>>> nodeAList = classificationAList.stream().map(classification -> new GenericBiPartiteNode<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, BandwidthClassification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>>(classification, null)).toList();
-        List<GenericBiPartiteNode<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, BandwidthClassification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>>> nodeBList = classificationBList.stream().map(classification -> new GenericBiPartiteNode<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, BandwidthClassification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>>(null, classification)).toList();
+        List<ClassificationNode<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>> nodeAList = classificationAList.stream().map(classification -> (ClassificationNode<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>) new GenericClassificationNode<>(classification, null)).toList();
+        List<ClassificationNode<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>> nodeBList = classificationBList.stream().map(classification -> (ClassificationNode<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>) new GenericClassificationNode<>(null, classification)).toList();
 
-        return createPartySuitabilityBandwidthGraph(nodeAList, nodeBList);
+        return createClassificationBandwidthGraph(nodeAList, nodeBList, WorkTaskTypeToPartyClassificationGraph::new);
     }
 
     private static <T,U,V,W, C extends Collection<V>> @NotNull Map<T, Map<U, C>> reverseInnerMapAndMergeToCollection(Map<T, Map<W, U>> tMapMap, Supplier<C> collectionSupplier, Function<W,V> wvFunction) {
@@ -125,17 +127,17 @@ public class WorkTaskTypeProviderBandwidthGraphBuilder {
                 ));
     }
 
-    public static @NotNull BandwidthClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> createPartySuitabilityBandwidthGraph(List<GenericBiPartiteNode<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, BandwidthClassification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>>> nodeAList, List<GenericBiPartiteNode<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, BandwidthClassification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>>> nodeBList) {
-        WorkTaskTypeClassificationGraph graph = new WorkTaskTypeClassificationGraph();
+    public static <T extends LongIdentifiable,U extends LongIdentifiable,V,E> @NotNull BandwidthClassificationGraph<T, U, V, E> createClassificationBandwidthGraph(List<ClassificationNode<T,U,V>> nodeAList, List<ClassificationNode<T,U,V>> nodeBList, Supplier<BandwidthClassificationGraph<T,U,V,E>> graphSupplier) {
+        BandwidthClassificationGraph<T, U, V, E> graph = graphSupplier.get();
         nodeAList.forEach(graph::addVertex);
         nodeBList.forEach(graph::addVertex);
 
-        for (GenericBiPartiteNode<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, BandwidthClassification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>> nodeA : nodeAList) {
-            BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>> typeAReference = nodeA.getTypeAReference();
-            Set<Party> uSet = typeAReference.getSetOfU();
-            for (GenericBiPartiteNode<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, BandwidthClassification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>> nodeB : nodeBList) {
-                BandwidthClassification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>> typeBReference = nodeB.getTypeBReference();
-                Set<Party> tSet = typeBReference.getSetOfT();
+        for (ClassificationNode<T, U, V> nodeA : nodeAList) {
+            BandwidthClassification<T, U, V> typeAReference = nodeA.getTypeAReference();
+            Set<U> uSet = typeAReference.getSetOfU();
+            for (ClassificationNode<T, U, V> nodeB : nodeBList) {
+                BandwidthClassification<U, T, V> typeBReference = nodeB.getTypeBReference();
+                Set<U> tSet = typeBReference.getSetOfT();
                 if (uSet.containsAll(tSet)) {
                     graph.addEdge(nodeA, nodeB);
                 }

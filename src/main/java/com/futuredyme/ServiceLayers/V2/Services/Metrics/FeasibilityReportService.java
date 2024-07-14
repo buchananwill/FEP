@@ -6,27 +6,25 @@ import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability;
 import com.futuredyme.Entities.Scheduling.Series.Schema.IntegerScalarProduct;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeTypes;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirementRepository;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.*;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.*;
-import com.futuredyme.JGraphT.Graphs.WorkTaskTypeClassificationGraph;
+import com.futuredyme.JGraphT.Graphs.BandwidthClassificationGraph;
 import com.futuredyme.JGraphT.Nodes.BiPartiteNode;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.Build.Managers.BuildDataQueries;
 import com.futuredyme.Scheduling.Build.Managers.SingletonBuildManager;
 import com.futuredyme.Scheduling.DataAnalysis.BandwidthClassification;
 import com.futuredyme.Scheduling.DataAnalysis.ProviderRoleSuitabilityClassification;
-import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeBandwidthClassification;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import org.jetbrains.annotations.NotNull;
+import org.jgrapht.graph.DefaultWeightedEdge;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -222,7 +220,7 @@ public class FeasibilityReportService {
     }
 
     private void compileClassificationFeasibilities(BuildDataQueries buildDataQueries, FeasibilityReport savedReport) {
-        WorkTaskTypeClassificationGraph bandwidthGraph = buildDataQueries.getBandwidthGraph();
+        @NotNull BandwidthClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> bandwidthGraph = buildDataQueries.getBandwidthGraph();
         Set<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>> classificationSet = buildDataQueries.getClassificationSet();
         Map<WorkTaskType, Integer> workTaskTypeVolumeMap = buildDataQueries.getWorkTaskTypeVolumeMap();
         Map<Boolean, List<BiPartiteNode<BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, BandwidthClassification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>>>> partitionedNodeMap = bandwidthGraph.vertexSet()

@@ -45,10 +45,6 @@ public class BiPartiteGraph<A,B, E> extends SimpleWeightedGraph<BiPartiteNode<A,
         return super.addVertex(abBiPartiteNode);
     }
 
-    public BiPartiteGraph(Supplier<BiPartiteNode<A, B>> vertexSupplier, Supplier<E> edgeSupplier) {
-        super(vertexSupplier, edgeSupplier);
-    }
-
     @Override
     public E addEdge(BiPartiteNode<A, B> sourceVertex, BiPartiteNode<A, B> targetVertex) {
         if (!sourceVertex.isTypeA() || targetVertex.isTypeA()) throw new IllegalArgumentException("Source vertex must be Type A. Target vertex must be Type B");
@@ -60,6 +56,11 @@ public class BiPartiteGraph<A,B, E> extends SimpleWeightedGraph<BiPartiteNode<A,
         if (!sourceVertex.isTypeA() || targetVertex.isTypeA()) throw new IllegalArgumentException("Source vertex must be Type A. Target vertex must be Type B");
         return super.addEdge(sourceVertex, targetVertex, e);
     }
+
+    public BiPartiteGraph(Supplier<BiPartiteNode<A, B>> vertexSupplier, Supplier<E> edgeSupplier) {
+        super(vertexSupplier, edgeSupplier);
+    }
+
 
     public Set<A> getAllTypeAReferences() {
         return this.vertexSet().stream().filter(BiPartiteNode::isTypeA).map(BiPartiteNode::getTypeAReference).collect(Collectors.toSet());

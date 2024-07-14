@@ -1,17 +1,12 @@
 package com.futuredyme.JGraphT.Graphs;
 
-import com.futuredyme.DataStructures.BiMap;
-import com.futuredyme.DataStructures.HashBiMap;
+import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
-import com.futuredyme.JGraphT.Nodes.BiPartiteNode;
 import com.futuredyme.Scheduling.DataAnalysis.BandwidthClassification;
-import com.futuredyme.Scheduling.DataAnalysis.ProviderRoleSuitabilityClassification;
-import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeBandwidthClassification;
-import org.jgrapht.graph.DefaultWeightedEdge;
 
-import java.util.*;
+import java.util.Set;
 
 /**
  * This graph has no explicit requirement for it to only contain a single ProviderRoleType,
@@ -24,7 +19,12 @@ import java.util.*;
  * 2. Classification holds a set of RoleType references.
  * 3. Requirement is remodelled to persist this data.
  * */
-public class WorkTaskTypeClassificationGraph extends GenericClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>> {
+public class WorkTaskTypeToPartyClassificationGraph extends GenericClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>> {
 
+    public interface WTTP extends BandwidthClassification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>> {}
+
+    public interface WTTA extends BandwidthClassification<WorkTaskType, Asset, Set<WorkTaskTypeResourceRequirement>> {}
+    public interface PWTT extends BandwidthClassification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>> {}
+    public interface AWTT extends BandwidthClassification<Asset, WorkTaskType, Set<WorkTaskTypeResourceRequirement>> {}
 
 }

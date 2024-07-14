@@ -9,10 +9,10 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
-import com.futuredyme.JGraphT.Graphs.WorkTaskTypeClassificationGraph;
+import com.futuredyme.JGraphT.Graphs.BandwidthClassificationGraph;
 import com.futuredyme.Scheduling.DataAnalysis.BandwidthClassification;
-import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeBandwidthClassification;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
+import org.jgrapht.graph.DefaultWeightedEdge;
 
 import java.util.*;
 
@@ -46,7 +46,7 @@ public class WorkTaskTypeClassificationConcurrencySnapshot implements WorkTaskTy
     }
 
     @Override
-    public WorkTaskTypeClassificationGraph getBandwidthClassificationGraph() {
+    public BandwidthClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> getBandwidthClassificationGraph() {
         return this.workTaskTypeGraphBasedCache.getWorkTaskTypeClassificationGraph();
     }
 
