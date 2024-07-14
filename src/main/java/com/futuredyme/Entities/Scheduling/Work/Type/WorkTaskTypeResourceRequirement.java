@@ -78,4 +78,8 @@ public class WorkTaskTypeResourceRequirement implements LongIdentifiable {
     public boolean matchProviderRoleType(ProviderRoleType providerRoleType) {
         return getResourceRequirementItems().stream().anyMatch(resourceRequirementItem -> resourceRequirementItem.getProviderRoleType().equals(providerRoleType));
     }
+
+    public ResourceRequirementItem mapProviderRoleType(ProviderRoleType providerRoleType) {
+        return getResourceRequirementItems().stream().filter(rri -> rri.getProviderRoleType().equals(providerRoleType)).findFirst().orElse(null);
+    }
 }

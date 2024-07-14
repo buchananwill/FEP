@@ -2,6 +2,7 @@ package com.futuredyme.JGraphT.Graphs;
 
 import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleTypeWorkTaskTypeSuitabilityDto;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
+import com.futuredyme.Entities.Interfaces.SuitabilityEntity;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
@@ -21,6 +22,7 @@ import org.jgrapht.graph.DefaultWeightedEdge;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -58,27 +60,10 @@ public class WorkTaskTypeProviderBandwidthGraphBuilder {
                 .stream()
                 .collect(Collectors.groupingBy(ProviderRoleTypeWorkTaskTypeSuitability::getWorkTaskType));
 
-        Map<Party, Map<WorkTaskType, Set<ResourceRequirementItem>>> partyForThisWorkTaskTypeMeetsThisResourceRequirementItem = suitabilityList
-                .stream()
-                .collect(Collectors.groupingBy(ProviderRoleTypeWorkTaskTypeSuitability::getParty))
-                .entrySet().stream()
-                .collect(Collectors.toMap(
-                        Map.Entry::getKey,
-                        entry -> entry.getValue().stream()
-                                .collect(Collectors.toMap(
-                                        ProviderRoleTypeWorkTaskTypeSuitability::getWorkTaskType,
-                                        item -> {
-                                            ResourceRequirementItem resourceRequirementItem = item.getWorkTaskType().getWorkTaskTypeResourceRequirement().mapSuitabilityToItem(item);
-                                            Set<ResourceRequirementItem> rriSet = new HashSet<>();
-                                            rriSet.add(resourceRequirementItem);
-                                            return rriSet;
-                                        },
-                                        (v1, v2) -> {
-                                            v1.addAll(v2);
-                                            return v1;
-                                        }
-                                ))
-                ));
+
+        List<SuitabilityEntity<Party, WorkTaskType, ProviderRoleType>> suitabilityInterfaceList = new ArrayList<>(suitabilityList);
+        BiFunction<WorkTaskTypeResourceRequirement, ProviderRoleType, ResourceRequirementItem> mapper = WorkTaskTypeResourceRequirement::mapProviderRoleType;
+        Map<Party, Map<WorkTaskType, Set<ResourceRequirementItem>>> partyForThisWorkTaskTypeMeetsThisResourceRequirementItem = getPartyMapMap(suitabilityInterfaceList, mapper);
 
         Map<WorkTaskType, Map<ProviderRoleTypeWorkTaskTypeSuitability, ResourceRequirementItem>> workTaskTypeThisSuitabilityMeetsThisRequirementItem = workTaskTypeListMap.entrySet().stream().collect(Collectors.toMap(
                 Map.Entry::getKey,
@@ -104,6 +89,35 @@ public class WorkTaskTypeProviderBandwidthGraphBuilder {
         List<ClassificationNode<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>> nodeBList = classificationBList.stream().map(classification -> (ClassificationNode<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>) new GenericClassificationNode<>(null, classification)).toList();
 
         return createClassificationBandwidthGraph(nodeAList, nodeBList, WorkTaskTypeToPartyClassificationGraph::new);
+    }
+
+//    private static <T extends LongIdentifiable,U extends LongIdentifiable,V,E> @NotNull BandwidthClassificationGraph<T, U, V, E> handleGenericGraphCreation() {
+//
+//    }
+
+    private static <T, U> @NotNull Map<T, Map<WorkTaskType, Set<ResourceRequirementItem>>> getPartyMapMap(List<SuitabilityEntity<T, WorkTaskType, U>> suitabilityList, BiFunction<WorkTaskTypeResourceRequirement, U, ResourceRequirementItem> suitabilityMapper) {
+        Map<T, Map<WorkTaskType, Set<ResourceRequirementItem>>> partyForThisWorkTaskTypeMeetsThisResourceRequirementItem = suitabilityList
+                .stream()
+                .collect(Collectors.groupingBy(SuitabilityEntity::getEntityA))
+                .entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> entry.getValue().stream()
+                                .collect(Collectors.toMap(
+                                        SuitabilityEntity::getEntityB,
+                                        item -> {
+                                            ResourceRequirementItem resourceRequirementItem = suitabilityMapper.apply(item.getEntityB().getWorkTaskTypeResourceRequirement(), item.getEntityC());
+                                            Set<ResourceRequirementItem> rriSet = new HashSet<>();
+                                            rriSet.add(resourceRequirementItem);
+                                            return rriSet;
+                                        },
+                                        (v1, v2) -> {
+                                            v1.addAll(v2);
+                                            return v1;
+                                        }
+                                ))
+                ));
+        return partyForThisWorkTaskTypeMeetsThisResourceRequirementItem;
     }
 
     private static <T,U,V,W, C extends Collection<V>> @NotNull Map<T, Map<U, C>> reverseInnerMapAndMergeToCollection(Map<T, Map<W, U>> tMapMap, Supplier<C> collectionSupplier, Function<W,V> wvFunction) {

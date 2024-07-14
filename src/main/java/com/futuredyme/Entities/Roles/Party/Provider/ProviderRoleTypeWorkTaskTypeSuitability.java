@@ -1,9 +1,6 @@
 package com.futuredyme.Entities.Roles.Party.Provider;
 
-import com.futuredyme.Entities.Interfaces.IdSettable;
-import com.futuredyme.Entities.Interfaces.RatingEntity;
-import com.futuredyme.Entities.Interfaces.SelfSerializing;
-import com.futuredyme.Entities.Interfaces.TriIntersectionEntityRead;
+import com.futuredyme.Entities.Interfaces.*;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleTypeWorkTaskTypeSuitabilityDto;
@@ -29,6 +26,7 @@ public class ProviderRoleTypeWorkTaskTypeSuitability implements
         SelfSerializing<ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleTypeWorkTaskTypeSuitabilityDto, Long> ,
         TriIntersectionEntityRead<Party, WorkTaskType, ProviderRoleType>,
         RatingEntity,
+        SuitabilityEntity<Party, WorkTaskType, ProviderRoleType>,
         IdSettable<Long>
 {
     @Id
