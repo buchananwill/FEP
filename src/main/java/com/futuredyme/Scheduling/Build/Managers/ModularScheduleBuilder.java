@@ -75,7 +75,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         partySuitabilityBandwidthGraph = workTaskTypeBandwidthGraphBuilder.getPartySuitabilityBandwidthGraph();
         assetSuitabilityBandwidthGraph = workTaskTypeBandwidthGraphBuilder.getAssetSuitabilityBandwidthGraph();
         this.workAssignmentMapper = workAssignmentMapper;
-        workProjectSeriesCache = new WorkTaskTypeGraphBasedCache(partySuitabilityBandwidthGraph);
+        workProjectSeriesCache = new WorkTaskTypeGraphBasedCache(partySuitabilityBandwidthGraph, assetSuitabilityBandwidthGraph);
         metricExtractor = new CycleBuildMetricExtractor();
         this.scheduleRepository = scheduleRepository;
     }

@@ -51,8 +51,8 @@ public class CachedDataGenerator implements AllocationCostFunctionGenerator {
         int teachersPerSubject = allocationData.getAbsoluteBandwidthLimit(workProjectSeriesFactory.getWorkTaskType(taskRequest));
 
         PhaseCostFunction phaseCostFunction = new PhaseCostFunction(() -> workProjectSeriesFactory.getIdealCycleSubspanManager().peekIdealPeriod(), this.allocationData.getTimetableQuery());
-        DeltaOverlapCostFunction deltaOverlapCostFunction = new DeltaOverlapCostFunction(workProjectSeriesFactory.getWorkProjectSeries(), allocationData.getWorkProjectSeriesCache().getSnapshot(), teachersPerSubject,10D );
-        BandwidthGraphConcurrencyCostFunction bandwidthGraphConcurrencyCostFunction = new BandwidthGraphConcurrencyCostFunction(workProjectSeriesFactory, allocationData.getWorkProjectSeriesCache().getSnapshot(), taskRequest);
+        DeltaOverlapCostFunction deltaOverlapCostFunction = new DeltaOverlapCostFunction(workProjectSeriesFactory.getWorkProjectSeries(), allocationData.getWorkProjectSeriesCache().getPartySnapshot(), teachersPerSubject,10D );
+        BandwidthGraphConcurrencyCostFunction bandwidthGraphConcurrencyCostFunction = new BandwidthGraphConcurrencyCostFunction(workProjectSeriesFactory, allocationData.getWorkProjectSeriesCache().getPartySnapshot(), taskRequest);
 
 
         return List.of(

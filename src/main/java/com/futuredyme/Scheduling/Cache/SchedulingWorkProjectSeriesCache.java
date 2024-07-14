@@ -1,5 +1,6 @@
 package com.futuredyme.Scheduling.Cache;
 
+import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
@@ -20,7 +21,9 @@ public interface SchedulingWorkProjectSeriesCache {
 
     Set<WorkProjectSeries> getWorkProjectSeriesSet();
 
-    WorkTaskTypeConcurrencySnapshot getSnapshot();
+    WorkTaskTypeConcurrencySnapshot<Party> getPartySnapshot();
 
-    Set<Classification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>> getAllClassifications();
+    WorkTaskTypeConcurrencySnapshot<Asset> getAssetSnapshot();
+
+    Set<Classification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>> getAllPartyClassifications();
 }

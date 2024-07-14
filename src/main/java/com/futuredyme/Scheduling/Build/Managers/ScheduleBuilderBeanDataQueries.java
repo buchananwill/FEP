@@ -76,6 +76,6 @@ public class ScheduleBuilderBeanDataQueries implements BuildDataQueries{
 
     @Override
     public Set<Classification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>> getClassificationSet() {
-        return scheduleBuilderBean.getSchedulingCache().getAllClassifications();
+        return scheduleBuilderBean.getSchedulingCache().getAllPartyClassifications();
     }
 }
