@@ -53,7 +53,7 @@ public class ScheduleBuilderBeanDataQueries implements BuildDataQueries{
 
     @Override
     public @NotNull ClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> getBandwidthGraph() {
-        return scheduleBuilderBean.getSuitabilityBandwidthGraph();
+        return scheduleBuilderBean.getPartySuitabilityBandwidthGraph();
     }
 
     @Override

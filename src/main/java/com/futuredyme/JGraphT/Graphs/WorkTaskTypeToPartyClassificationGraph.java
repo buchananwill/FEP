@@ -3,6 +3,7 @@ package com.futuredyme.JGraphT.Graphs;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
+import org.jgrapht.graph.DefaultWeightedEdge;
 
 import java.util.Set;
 
@@ -17,6 +18,6 @@ import java.util.Set;
  * 2. Classification holds a set of RoleType references.
  * 3. Requirement is remodelled to persist this data.
  * */
-public class WorkTaskTypeToPartyClassificationGraph extends GenericClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>> {
+public class WorkTaskTypeToPartyClassificationGraph extends GenericClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>> implements WorkTaskTypeBandwidthGraph<Party, DefaultWeightedEdge> {
 
 }

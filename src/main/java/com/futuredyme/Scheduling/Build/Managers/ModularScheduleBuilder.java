@@ -3,6 +3,7 @@ package com.futuredyme.Scheduling.Build.Managers;
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Algorithms.QueueTree.BuildMetricExtractor;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
+import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
@@ -47,7 +48,8 @@ import java.util.Set;
 public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     public static final String COLON_SEPARATOR = ":";
-    private final @NotNull ClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> suitabilityBandwidthGraph;
+    private final ClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> partySuitabilityBandwidthGraph;
+    private final ClassificationGraph<WorkTaskType, Asset, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> assetSuitabilityBandwidthGraph;
     private final BuildMetricExtractor<WorkProjectSeriesFactory, CycleWorkerGrouping, BuildMetric> metricExtractor;
     private final SchedulingWorkProjectSeriesCache workProjectSeriesCache;
     private final CycleService cycleService;
@@ -70,9 +72,10 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         this.cycleService = cycleService;
         this.timetableQueryProducer = timetableQueryProducer;
         this.organizationService = organizationService;
-        suitabilityBandwidthGraph = workTaskTypeBandwidthGraphBuilder.getPartySuitabilityBandwidthGraph();
+        partySuitabilityBandwidthGraph = workTaskTypeBandwidthGraphBuilder.getPartySuitabilityBandwidthGraph();
+        assetSuitabilityBandwidthGraph = workTaskTypeBandwidthGraphBuilder.getAssetSuitabilityBandwidthGraph();
         this.workAssignmentMapper = workAssignmentMapper;
-        workProjectSeriesCache = new WorkTaskTypeGraphBasedCache(suitabilityBandwidthGraph);
+        workProjectSeriesCache = new WorkTaskTypeGraphBasedCache(partySuitabilityBandwidthGraph);
         metricExtractor = new CycleBuildMetricExtractor();
         this.scheduleRepository = scheduleRepository;
     }
@@ -114,8 +117,8 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     }
 
     @Override
-    public @NotNull ClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> getSuitabilityBandwidthGraph() {
-        return suitabilityBandwidthGraph;
+    public @NotNull ClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> getPartySuitabilityBandwidthGraph() {
+        return partySuitabilityBandwidthGraph;
     }
 
     @Override

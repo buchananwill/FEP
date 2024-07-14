@@ -16,7 +16,7 @@ import java.util.Set;
 public interface ScheduleBuilderBean {
 
     @NotNull
-    ClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> getSuitabilityBandwidthGraph();
+    ClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> getPartySuitabilityBandwidthGraph();
 
     void createTaskQueue(Long cycleId);
 

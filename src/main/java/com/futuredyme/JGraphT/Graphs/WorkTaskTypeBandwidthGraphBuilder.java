@@ -51,7 +51,7 @@ public class WorkTaskTypeBandwidthGraphBuilder {
         this.workTaskTypeResourceRequirementRepository = workTaskTypeResourceRequirementRepository;
     }
 
-    public @NotNull ClassificationGraph<WorkTaskType, Asset, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> getAssetSuitabilityGraph() {
+    public @NotNull ClassificationGraph<WorkTaskType, Asset, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> getAssetSuitabilityBandwidthGraph() {
         List<WorkTaskTypeResourceRequirement> workTaskTypeResourceRequirements = workTaskTypeResourceRequirementRepository.findAll();
 
         List<AssetRoleTypeWorkTaskTypeSuitabilityDto> exampleDtoList = createDtoExamplesFromRequirements(workTaskTypeResourceRequirements, ResourceRequirementItem::getAssetRoleType, WorkTaskTypeBandwidthGraphBuilder::getAssetRoleTypeSuitabilityExample);
