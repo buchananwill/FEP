@@ -64,9 +64,9 @@ public class WorkTaskTypeProviderBandwidthGraphBuilder {
 
     }
 
-    private static <T extends LongIdentifiable,V, U> @NotNull BandwidthClassificationGraph<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> handleGenericGraphCreation(
-            Function<Map.Entry<Map<ResourceRequirementItem, Set<T>>, Set<WorkTaskType>>, BandwidthClassification<WorkTaskType, T, V>> wttClassMapper,
-            Function<Map.Entry<Map<WorkTaskType, Set<ResourceRequirementItem>>, Set<T>>, BandwidthClassification<T, WorkTaskType, V>> uClassMapper,
+    private static <T extends LongIdentifiable, U> @NotNull BandwidthClassificationGraph<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> handleGenericGraphCreation(
+            Function<Map.Entry<Map<ResourceRequirementItem, Set<T>>, Set<WorkTaskType>>, BandwidthClassification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>> wttClassMapper,
+            Function<Map.Entry<Map<WorkTaskType, Set<ResourceRequirementItem>>, Set<T>>, BandwidthClassification<T, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>> uClassMapper,
             List<SuitabilityEntity<T, WorkTaskType, U>> suitabilityList,
             BiFunction<WorkTaskTypeResourceRequirement, U, ResourceRequirementItem> suitabilityMapper,
             Supplier<BandwidthClassificationGraph<WorkTaskType,T,Set<WorkTaskTypeResourceRequirement>,DefaultWeightedEdge>> graphSupplier
@@ -98,10 +98,11 @@ public class WorkTaskTypeProviderBandwidthGraphBuilder {
 
         Map<Map<ResourceRequirementItem, Set<T>>, Set<WorkTaskType>> valuesRepresentWorkTaskTypeClassification = pivotMatchingMaps(workTaskTypeForEachRequirementThesePartiesAreSuitable);
 
-        List<BandwidthClassification<WorkTaskType, T, V>> classificationAList = valuesRepresentWorkTaskTypeClassification.entrySet().stream().map(wttClassMapper).toList();
-        List<BandwidthClassification<T, WorkTaskType, V>> classificationBList = valuesRepresentProviderClassifications.entrySet().stream().map(uClassMapper).toList();
+        List<BandwidthClassification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>> classificationAList = valuesRepresentWorkTaskTypeClassification.entrySet().stream().map(wttClassMapper).toList();
+        List<BandwidthClassification<T, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>> classificationBList = valuesRepresentProviderClassifications.entrySet().stream().map(uClassMapper).toList();
         List<ClassificationNode<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>> nodeAList = classificationAList.stream().map(classification -> (ClassificationNode<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>) new GenericClassificationNode<>(classification, null)).toList();
         List<ClassificationNode<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>> nodeBList = classificationBList.stream().map(classification -> (ClassificationNode<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>) new GenericClassificationNode<>(null, classification)).toList();
+
 
         return createClassificationBandwidthGraph(nodeAList, nodeBList, graphSupplier);
     }
