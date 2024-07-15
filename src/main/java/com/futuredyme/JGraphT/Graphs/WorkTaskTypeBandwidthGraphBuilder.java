@@ -82,13 +82,20 @@ public class WorkTaskTypeBandwidthGraphBuilder {
 
 
         List<AssetRoleTypeWorkTaskTypeSuitabilityDto> exampleDtoList = createDtoExamplesFromRequirements(typeResourceRequirementListMap.keySet(), ResourceRequirementItem::getAssetRoleType, WorkTaskTypeBandwidthGraphBuilder::getAssetRoleTypeSuitabilityExample);
-        List<AssetRoleTypeWorkTaskTypeSuitability> suitabilityList = getEntities(exampleDtoList, assetRoleSuitabilityService);
+        List<AssetRoleTypeWorkTaskTypeSuitability> suitabilityList = getEntities(exampleDtoList, assetRoleSuitabilityService, getSuitabilityPredicate());
         BiFunction<WorkTaskTypeResourceRequirement, AssetRoleType, ResourceRequirementItem> mapper = WorkTaskTypeResourceRequirement::mapAssetRoleType;
 
         List<SuitabilityEntity<Asset, WorkTaskType, AssetRoleType>> interfaceList = new ArrayList<>(suitabilityList);
 
         return handleGenericGraphCreation(WorkTaskTypeClassification::new, AssetRoleSuitabilityClassification::new, interfaceList, mapper, WorkTaskTypeToAssetClassificationGraph::new, noRequirementWorkTaskTypeSet, allWorkTaskTypesSet);
 
+    }
+
+    /**
+     * Need to filter out the suitabilities referring to WorkTaskTypes that have no stored requirements - otherwise null pointer in the mapping section.
+     * */
+    private static @NotNull Predicate<SuitabilityEntity<?, WorkTaskType, ?>> getSuitabilityPredicate() {
+        return suitability -> suitability.getRating() > 0 && suitability.getEntityB().getWorkTaskTypeResourceRequirement() != null;
     }
 
     private @NotNull Map<WorkTaskTypeResourceRequirement, List<WorkTaskType>> getWorkTaskTypeResourceRequirementListMap() {
@@ -138,9 +145,9 @@ public class WorkTaskTypeBandwidthGraphBuilder {
                 assetRoleType.getId(), null, null, null, null);
     }
 
-    private static <Entity extends SelfSerializing<Entity, Dto, Long> & SuitabilityEntity<?,?,?>, Dto extends DtoWrapper<Entity, Dto, Long>> @NotNull List<Entity> getEntities(List<Dto> list, AbstractBaseService<Entity, Dto, Long> service) {
+    private static <Entity extends SelfSerializing<Entity, Dto, Long> & SuitabilityEntity<?,T,?>, Dto extends DtoWrapper<Entity, Dto, Long>, T extends LongIdentifiable> @NotNull List<Entity> getEntities(List<Dto> list, AbstractBaseService<Entity, Dto, Long> service, Predicate<SuitabilityEntity<?,T,?>> suitabilityPredicate) {
         return service.getEntitiesFromDtoExampleList(list).stream()
-                .filter(suitability -> suitability.getRating() > 0)
+                .filter(suitabilityPredicate)
                 .toList();
     }
 
@@ -170,7 +177,7 @@ public class WorkTaskTypeBandwidthGraphBuilder {
                 entry -> new HashSet<>(entry.getValue())
         ));
 
-        Map<T, Map<WorkTaskType, Set<ResourceRequirementItem>>> partyForThisWorkTaskTypeMeetsThisResourceRequirementItem = getSuitabilityMapMap(suitabilityList, suitabilityMapper);
+        Map<T, Map<WorkTaskType, Set<ResourceRequirementItem>>> tForThisWorkTaskTypeMeetsThisResourceRequirementItem = getSuitabilityMapMap(suitabilityList, suitabilityMapper);
 
         Map<WorkTaskType, Map<SuitabilityEntity<T,WorkTaskType,U>, ResourceRequirementItem>> workTaskTypeThisSuitabilityMeetsThisRequirementItem = workTaskTypeListMap.entrySet().stream().collect(Collectors.toMap(
                 Map.Entry::getKey,
@@ -186,7 +193,7 @@ public class WorkTaskTypeBandwidthGraphBuilder {
 
         Map<WorkTaskType, Map<ResourceRequirementItem, Set<T>>> workTaskTypeForEachRequirementTheseTsAreSuitable = reverseInnerMapAndMergeToCollection(workTaskTypeThisSuitabilityMeetsThisRequirementItem, HashSet::new, SuitabilityEntity::getEntityA);
 
-        Map<Map<WorkTaskType, Set<ResourceRequirementItem>>, Set<T>> valuesRepresentTClassifications = pivotMatchingMaps(partyForThisWorkTaskTypeMeetsThisResourceRequirementItem);
+        Map<Map<WorkTaskType, Set<ResourceRequirementItem>>, Set<T>> valuesRepresentTClassifications = pivotMatchingMaps(tForThisWorkTaskTypeMeetsThisResourceRequirementItem);
 
         Map<Map<ResourceRequirementItem, Set<T>>, Set<WorkTaskType>> valuesRepresentWorkTaskTypeClassification = pivotMatchingMaps(workTaskTypeForEachRequirementTheseTsAreSuitable);
 
@@ -205,10 +212,10 @@ public class WorkTaskTypeBandwidthGraphBuilder {
     }
 
     private static <T, U> @NotNull Map<T, Map<WorkTaskType, Set<ResourceRequirementItem>>> getSuitabilityMapMap(List<SuitabilityEntity<T, WorkTaskType, U>> suitabilityList, BiFunction<WorkTaskTypeResourceRequirement, U, ResourceRequirementItem> suitabilityMapper) {
-        return suitabilityList
+        Map<T, List<SuitabilityEntity<T, WorkTaskType, U>>> firstMap = suitabilityList
                 .stream()
-                .collect(Collectors.groupingBy(SuitabilityEntity::getEntityA))
-                .entrySet().stream()
+                .collect(Collectors.groupingBy(SuitabilityEntity::getEntityA));
+                return firstMap.entrySet().stream()
                 .collect(Collectors.toMap(
                         Map.Entry::getKey,
                         entry -> entry.getValue().stream()
@@ -285,7 +292,7 @@ public class WorkTaskTypeBandwidthGraphBuilder {
         Set<WorkTaskType> allWorkTaskTypesSet = getAllWorkTaskTypesSet(workTaskTypeResourceRequirementListMap);
 
         List<ProviderRoleTypeWorkTaskTypeSuitabilityDto> list = createDtoExamplesFromRequirements(workTaskTypeResourceRequirementListMap.keySet(), ResourceRequirementItem::getProviderRoleType, WorkTaskTypeBandwidthGraphBuilder::getProviderRoleTypeExampleForQuery);
-        List<ProviderRoleTypeWorkTaskTypeSuitability> suitabilityList = getEntities(list, providerRoleSuitabilityService);
+        List<ProviderRoleTypeWorkTaskTypeSuitability> suitabilityList = getEntities(list, providerRoleSuitabilityService, getSuitabilityPredicate());
         List<SuitabilityEntity<Party, WorkTaskType, ProviderRoleType>> interfaceList = new ArrayList<>(suitabilityList);
 
         BiFunction<WorkTaskTypeResourceRequirement, ProviderRoleType, ResourceRequirementItem> mapper = WorkTaskTypeResourceRequirement::mapProviderRoleType;

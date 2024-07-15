@@ -44,7 +44,13 @@ public class ResourceRequirementItem {
         this.providerRoleType = providerRoleType;
     }
 
-    public ResourceRequirementItem() {
+    public ResourceRequirementItem(WorkTaskTypeResourceRequirement workTaskTypeResourceRequirement, ProviderRoleType providerRoleType, AssetRoleType assetRoleType) {
+        this.workTaskTypeResourceRequirement = workTaskTypeResourceRequirement;
+        this.providerRoleType = providerRoleType;
+        this.assetRoleType = assetRoleType;
+    }
+
+    protected ResourceRequirementItem() {
     }
 
     public Integer getNumberRequired() {
