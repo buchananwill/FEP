@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
 
     private final Map<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>, Set<WorkProjectSeries>> bandwidthClassificationWorkProjectSeriesMap = new HashMap<>();
-    private final Map<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>, Map<CycleSubspan, Set<WorkProjectSeries>>> cycleSubspanAllocationCache = new HashMap<>();
+    private final ClassificationCacheMap<T> cycleSubspanAllocationCache = new ClassificationCacheHashMap<>();
     private final ClassificationGraph<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> workTaskTypeClassificationGraph;
     private WorkTaskTypeConcurrencySnapshot<T> currentSnapshot = null;
 
@@ -57,37 +57,52 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
     }
 
     private void buildSnapshot() {
-        Map<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>, Map<CycleSubspan, Set<WorkProjectSeries>>> updatedAllocationCache = new HashMap<>();
+        // Start by making a fresh map
+        ClassificationCacheMap<T> updatedAllocationCache = new ClassificationCacheHashMap<>();
         Set<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>> existingSubjectCaches = cycleSubspanAllocationCache.keySet();
+
+        // For the allocation caches that haven't been voided since the last snapshot, add them straight to the map.
         for (Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>> classification : existingSubjectCaches) {
             updatedAllocationCache.put(classification, this.cycleSubspanAllocationCache.get(classification));
         }
+
+        // Filter the WorkProjectSeries that don't belong to one of the preserved cache classifications.
         Set<WorkProjectSeries> cyclesNeedingUpdating = getWorkProjectSeriesSet().stream()
                 .filter(workProjectSeries -> !existingSubjectCaches.contains(getClassification(workProjectSeries)))
                 .collect(Collectors.toSet());
 
+        // Add each CycleSubspan to the classification's inner map.
         for (WorkProjectSeries workProjectSeries : cyclesNeedingUpdating
         ) {
             for (CycleSubspan tPeriod : workProjectSeries.getCycleSubspanSetView()) {
                 this.addCycleSubspanToCache(tPeriod, workProjectSeries, updatedAllocationCache);
             }
         }
-        Set<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>> updatedSubjects = new HashSet<>(updatedAllocationCache.keySet());
-        updatedSubjects.removeAll(existingSubjectCaches);
-        for (Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>> updatedSubject : updatedSubjects) {
+
+        // Get the key set of all the classifications, which are now all up to date...
+        Set<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>> allClassificationsNowUpdated = new HashSet<>(updatedAllocationCache.keySet());
+        // ... but remove the ones we didn't need to update ...
+        allClassificationsNowUpdated.removeAll(existingSubjectCaches);
+        // ... and then add them to the master cache for next time
+        for (Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>> updatedSubject : allClassificationsNowUpdated) {
             this.cycleSubspanAllocationCache.put(updatedSubject, updatedAllocationCache.get(updatedSubject));
         }
 
+        // Create a new snapshot from the updated data, and store it for use by the dependencies.
         currentSnapshot = new WorkTaskTypeClassificationConcurrencySnapshot<>(
                 new HashSet<>(getWorkProjectSeriesSet()),
                 Collections.unmodifiableMap(bandwidthClassificationWorkProjectSeriesMap), // <- this gives us the workProjectSeries within a given classification
-                new HashMap<>(updatedAllocationCache),
+                new ClassificationCacheHashMap<>(updatedAllocationCache),
                 workTaskType -> bandwidthClassificationWorkProjectSeriesMap.get(getClassification(workTaskType)), // <- this gives us the classification for a given workTaskType
                 workTaskTypeClassificationGraph
         );
     }
 
-    private void addCycleSubspanToCache(CycleSubspan cycleSubspan, WorkProjectSeries workProjectSeries, Map<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>, Map<CycleSubspan, Set<WorkProjectSeries>>> allocationCache) {
+    private void addCycleSubspanToCache(
+            CycleSubspan cycleSubspan,
+            WorkProjectSeries workProjectSeries,
+            ClassificationCacheMap<T> allocationCache
+    ) {
         Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>> classification = getClassification(workProjectSeries);
         Map<CycleSubspan, Set<WorkProjectSeries>> classificationAllocationCache = allocationCache.computeIfAbsent(classification, k -> new HashMap<>());
         Set<WorkProjectSeries> allocatedSeriesAtThisCycleSubspan = classificationAllocationCache.computeIfAbsent(cycleSubspan, k -> new HashSet<>());
