@@ -31,19 +31,12 @@ import java.util.function.Function;
 public class ProviderRoleBulkRequestProcessor {
 
     private final WorkTaskTypeService workTaskTypeService;
-
     private final PersonGenerator personGenerator;
-
     private final ProviderRoleTypeService providerRoleTypeService;
-
     private final ProviderRoleTypeWorkTaskTypeSuitabilityRepository providerRoleTypeWorkTaskTypeSuitabilityRepository;
-
     private final ProviderRoleService providerRoleService;
-
     private final CycleSubspanRepository cycleSubspanRepository;
-
     private final ProviderRoleAvailabilityRepository providerRoleAvailabilityRepository;
-
     private final BulkPostRequestProcessor<ProviderRolePostRequest, List<ProviderRole>> postRequestProcessor = new BulkPostRequestProcessor<>(this::handleRequest);
 
 
