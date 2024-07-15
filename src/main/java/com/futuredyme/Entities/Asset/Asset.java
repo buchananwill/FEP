@@ -63,20 +63,28 @@ public class Asset implements
     }
 
     public Asset(String name) {
-        this.name = name;
-        closureManager.addRecursiveRelationship();
+        withName(name);
     }
 
+
     public Asset(String name, AssetType type) {
-        this.name = name;
+        withName(name);
         this.type = type;
     }
 
     public Asset(String name, AssetType type, Party owner) {
-        this.name = name;
-        this.type = type;
+        withName(name);
+        withType(type);
         this.owner = owner;
+    }
+
+    private void withName(String name) {
+        this.name = name;
         closureManager.addRecursiveRelationship();
+    }
+
+    private void withType(AssetType type) {
+        this.type = type;
         this.type.getEntities().add(this);
     }
 

@@ -37,7 +37,7 @@ public class AssetGenerator implements Function<AssetTypeDto, Supplier<Asset>> {
     public Supplier<Asset> apply(AssetTypeDto typeDto) {
         AssetType assetType = assetTypeService.getOrCreateEntity(typeDto);
         return () -> {
-            AssetDto assetDto = new Asset(String.format("%s %d", assetType.getName(), creationCounter.getAndIncrement())).convertToDto();
+            AssetDto assetDto = new Asset(String.format("%s %d", assetType.getName(), creationCounter.getAndIncrement()), assetType).convertToDto();
             return assetService.getOrCreateEntity(assetDto);
         };
     }

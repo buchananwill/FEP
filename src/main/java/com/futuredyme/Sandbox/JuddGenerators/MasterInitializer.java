@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.futuredyme.Dto.Bespoke.InitRequests.BulkRepeatPostRequest;
 import com.futuredyme.Dto.Bespoke.InitRequests.ProviderRolePostRequest;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
-import com.futuredyme.Sandbox.GeneratorsV2.ProviderRoleBulkRequestProcessor;
+import com.futuredyme.Sandbox.GeneratorsV2.BulkRequestProcessors.ProviderRoleBulkRequestProcessor;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;

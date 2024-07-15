@@ -8,5 +8,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 @GenerateZodSchema
-public record ProviderRolePostRequest(@NotNull List<WorkTaskTypeDto> workTaskTypeExampleList, @NotNull ProviderRoleTypeDto providerRoleTypeExample, Float rating) {
+public record ProviderRolePostRequest(
+        @NotNull List<WorkTaskTypeDto> workTaskTypeExampleList,
+        @NotNull ProviderRoleTypeDto roleTypeExample,
+        Float rating) implements RoleSuitabilityPostRequest<ProviderRoleTypeDto> {
 }

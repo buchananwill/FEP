@@ -1,6 +1,5 @@
-package com.futuredyme.Sandbox.GeneratorsV2;
+package com.futuredyme.Sandbox.GeneratorsV2.BulkRequestProcessors;
 
-import com.futuredyme.Dto.Bespoke.InitRequests.BulkRepeatPostRequest;
 import com.futuredyme.Dto.Bespoke.InitRequests.ProviderRolePostRequest;
 import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleDto;
 import com.futuredyme.Entities.Party.Person.Person;
@@ -11,6 +10,7 @@ import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspan;
+import com.futuredyme.Sandbox.GeneratorsV2.PersonGenerator;
 import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleTypeWorkTaskTypeSuitabilityRepository;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleAvailabilityRepository;
@@ -20,15 +20,15 @@ import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.ProviderRol
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 @Component
-public class ProviderRoleBulkRequestProcessor {
+public class ProviderRoleBulkRequestProcessor extends AbstractBulkRequestProcessor<Person, ProviderRole, ProviderRolePostRequest> {
 
     private final WorkTaskTypeService workTaskTypeService;
     private final PersonGenerator personGenerator;
@@ -37,7 +37,7 @@ public class ProviderRoleBulkRequestProcessor {
     private final ProviderRoleService providerRoleService;
     private final CycleSubspanRepository cycleSubspanRepository;
     private final ProviderRoleAvailabilityRepository providerRoleAvailabilityRepository;
-    private final BulkPostRequestProcessor<ProviderRolePostRequest, List<ProviderRole>> postRequestProcessor = new BulkPostRequestProcessor<>(this::handleRequest);
+    private final BulkPostRequestProcessor<ProviderRolePostRequest, List<ProviderRole>> bulkPostRequestProcessor = new BulkPostRequestProcessor<>(this::handleRequest);
 
 
 
@@ -51,28 +51,15 @@ public class ProviderRoleBulkRequestProcessor {
         this.providerRoleAvailabilityRepository = providerRoleAvailabilityRepository;
     }
 
-    @Transactional
-    public List<ProviderRole> handleBulkRequest(BulkRepeatPostRequest<ProviderRolePostRequest> bulkPostRequest) {
-        Consumer<List<ProviderRole>> postCreationConsumer = getPostCreationConsumer();
-        List<ProviderRole> list = postRequestProcessor.processBulkRequest(bulkPostRequest).stream()
-                .flatMap(List::stream)
-                .distinct().toList();
-        postCreationConsumer.accept(list);
-        return list;
+    @Override
+    protected Supplier<Person> getBaseEntitySupplier() {
+        return personGenerator;
     }
 
-    private List<ProviderRole> handleRequest(List<ProviderRolePostRequest> providerRolePostRequests) {
-        Person person = personGenerator.get();
-        Function<ProviderRolePostRequest, ProviderRole> providerRoleFactory = getProviderRoleFactory(person);
-        return providerRolePostRequests.stream()
-                .map(providerRoleFactory)
-                .toList();
-
-    }
-
-    private Function<ProviderRolePostRequest, ProviderRole> getProviderRoleFactory(Person person) {
+    @Override
+    protected Function<ProviderRolePostRequest, ProviderRole> getSecondaryEntityFactory(Person person) {
         return (providerRolePostRequest -> {
-            ProviderRoleType providerRoleType = providerRoleTypeService.getOrCreateEntity(providerRolePostRequest.providerRoleTypeExample());
+            ProviderRoleType providerRoleType = providerRoleTypeService.getOrCreateEntity(providerRolePostRequest.roleTypeExample());
             ProviderRoleDto providerRoleDto = new ProviderRoleDto(
                     providerRoleType.getName() + person.getId(),
                     null,
@@ -86,7 +73,7 @@ public class ProviderRoleBulkRequestProcessor {
             List<WorkTaskType> entitiesFromDtoExampleList = workTaskTypeService.getEntitiesFromDtoExampleList(providerRolePostRequest.workTaskTypeExampleList());
             Function<WorkTaskType, ProviderRoleTypeWorkTaskTypeSuitability> suitabilityMapper = (wtt) -> {
                 ProviderRoleTypeWorkTaskTypeSuitability providerRoleTypeWorkTaskTypeSuitability = new ProviderRoleTypeWorkTaskTypeSuitability(person, providerRoleType, wtt);
-                providerRoleTypeWorkTaskTypeSuitability.setRating(4F);
+                providerRoleTypeWorkTaskTypeSuitability.setRating(providerRolePostRequest.rating());
                 return providerRoleTypeWorkTaskTypeSuitability;
             };
             List<ProviderRoleTypeWorkTaskTypeSuitability> list = entitiesFromDtoExampleList.stream()
@@ -99,8 +86,14 @@ public class ProviderRoleBulkRequestProcessor {
 
     }
 
+    @Override
+    protected BulkPostRequestProcessor<ProviderRolePostRequest, List<ProviderRole>> getBulkPostRequestProcessor() {
+        return bulkPostRequestProcessor;
+    }
+
+    @Override
     @NotNull
-    private Consumer<List<ProviderRole>> getPostCreationConsumer() {
+    protected Consumer<List<ProviderRole>> getPostCreationConsumer() {
         List<CycleSubspan> allCycleSubspans = cycleSubspanRepository.findAll();
         return (providerRolesSaved) -> {
             List<ProviderRoleAvailability> availabilityList = new ArrayList<>();

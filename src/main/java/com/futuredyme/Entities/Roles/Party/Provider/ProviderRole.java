@@ -95,18 +95,24 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole>, Entit
     }
 
     public ProviderRole(Party party) {
+        initWithParty(party);
+    }
+
+    private void initWithParty(Party party) {
         setParty(party);
         setStartDate(LocalDateTime.now());
         getCalendars().add(new Calendar(this));
         party.getProviderRoles().add(this);
     }
 
+    public ProviderRole(Party party, ProviderRoleType type) {
+        initWithParty(party);
+        this.type = type;
+    }
+
     public ProviderRole(KnowledgeDomain knowledgeDomain, Party party) {
         setKnowledgeDomain(knowledgeDomain);
-        setParty(party);
-        setStartDate(LocalDateTime.now());
-        getCalendars().add(new Calendar(this));
-        party.getProviderRoles().add(this);
+        initWithParty(party);
     }
 
     protected ProviderRole() {

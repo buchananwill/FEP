@@ -1,12 +1,13 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Demo;
 
+import com.futuredyme.Dto.Bespoke.InitRequests.AssetRolePostRequest;
 import com.futuredyme.Dto.Bespoke.InitRequests.BulkRepeatPostRequest;
 import com.futuredyme.Dto.Bespoke.InitRequests.ProviderRolePostRequest;
+import com.futuredyme.Dto.Generic.Secondary.AssetRoleDto;
 import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleDto;
 import com.futuredyme.Dto.Generic.Tertiary.UserRoleDto;
 import com.futuredyme.Sandbox.GeneratorsV2.GeneratorService;
 import com.futuredyme.Sandbox.GeneratorsV2.JuddStudentsGeneratorV2;
-import com.futuredyme.Sandbox.GeneratorsV2.ProviderRoleBulkRequestProcessor;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,6 +51,16 @@ public class GeneratorController {
     public ResponseEntity<List<ProviderRoleDto>> generateProviderRoles(@RequestBody BulkRepeatPostRequest<ProviderRolePostRequest> request) {
         try {
             return ResponseEntity.ok(generatorService.generateProviderRoles(request));
+        } catch (Exception e) {
+            logger.error(e.getMessage() + Arrays.toString(e.getStackTrace()));
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    @PostMapping("/assetRoles")
+    public ResponseEntity<List<AssetRoleDto>> generateAssetRoles(@RequestBody BulkRepeatPostRequest<AssetRolePostRequest> request) {
+        try {
+            return ResponseEntity.ok(generatorService.generateAssetRoles(request));
         } catch (Exception e) {
             logger.error(e.getMessage() + Arrays.toString(e.getStackTrace()));
             return ResponseEntity.internalServerError().build();

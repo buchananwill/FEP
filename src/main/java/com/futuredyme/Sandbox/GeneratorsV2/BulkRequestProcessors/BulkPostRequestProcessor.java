@@ -1,4 +1,4 @@
-package com.futuredyme.Sandbox.GeneratorsV2;
+package com.futuredyme.Sandbox.GeneratorsV2.BulkRequestProcessors;
 
 import com.futuredyme.Dto.Bespoke.InitRequests.BulkRepeatPostRequest;
 import com.futuredyme.Dto.Bespoke.InitRequests.RepeatPostRequest;
