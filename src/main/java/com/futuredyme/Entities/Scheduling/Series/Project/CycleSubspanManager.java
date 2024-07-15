@@ -28,8 +28,8 @@ public class CycleSubspanManager {
         }
         WorkTaskSeries workTaskSeries = new WorkTaskSeries(cycleSubSpanGroup, workProjectSeries.getProviderPartyRoleProxy(), workProjectSeries);
         cycleSubspanGroupWorkTaskSeriesMap.put(cycleSubSpanGroup, workTaskSeries);
-        workTaskSeries.getWorkTaskSeriesUnits()
-                .forEach(workTaskSeriesUnit -> cycleSubspanCache.put(workTaskSeriesUnit.getCycleSubspan(), workTaskSeriesUnit));
+        workTaskSeries.getCycleSubspans()
+                .forEach(workTaskSeriesUnit -> cycleSubspanCache.put(workTaskSeriesUnit, null)); // TODO remove the proxy system so we can make the task units and get rid of this hacky work around
         workProjectSeries.getWorkTaskSeries().add(workTaskSeries);
         return true;
     }
@@ -54,8 +54,8 @@ public class CycleSubspanManager {
         WorkTaskSeries removedTaskSeries = cycleSubspanGroupWorkTaskSeriesMap.remove(cycleSubSpanGroup);
         if (removedTaskSeries != null) {
             workProjectSeries.getWorkTaskSeries().remove(removedTaskSeries);
-            removedTaskSeries.getWorkTaskSeriesUnits()
-                    .forEach(workTaskSeriesUnit -> cycleSubspanCache.remove(workTaskSeriesUnit.getCycleSubspan()));
+            removedTaskSeries.getCycleSubspans()
+                    .forEach(workTaskSeriesUnit -> cycleSubspanCache.remove(workTaskSeriesUnit, null)); // TODO see comment above!
             removedTaskSeries.setWorkProjectSeries(null);
             removedTaskSeries.setCycleSubSpanGroup(null);
         }

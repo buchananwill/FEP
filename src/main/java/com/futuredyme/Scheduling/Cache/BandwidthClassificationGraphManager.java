@@ -57,10 +57,10 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
     }
 
     private void buildSnapshot() {
-        Map<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>, Map<CycleSubspan, Set<WorkProjectSeries>>> updatedExclusionCache = new HashMap<>();
+        Map<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>, Map<CycleSubspan, Set<WorkProjectSeries>>> updatedAllocationCache = new HashMap<>();
         Set<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>> existingSubjectCaches = cycleSubspanAllocationCache.keySet();
         for (Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>> classification : existingSubjectCaches) {
-            updatedExclusionCache.put(classification, this.cycleSubspanAllocationCache.get(classification));
+            updatedAllocationCache.put(classification, this.cycleSubspanAllocationCache.get(classification));
         }
         Set<WorkProjectSeries> cyclesNeedingUpdating = getWorkProjectSeriesSet().stream()
                 .filter(workProjectSeries -> !existingSubjectCaches.contains(getClassification(workProjectSeries)))
@@ -68,28 +68,30 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
 
         for (WorkProjectSeries workProjectSeries : cyclesNeedingUpdating
         ) {
-            workProjectSeries.getCycleSubspanSetView().forEach(tPeriod -> this.addCycleSubspanToCache(tPeriod, workProjectSeries, updatedExclusionCache));
+            for (CycleSubspan tPeriod : workProjectSeries.getCycleSubspanSetView()) {
+                this.addCycleSubspanToCache(tPeriod, workProjectSeries, updatedAllocationCache);
+            }
         }
-        Set<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>> updatedSubjects = new HashSet<>(updatedExclusionCache.keySet());
+        Set<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>> updatedSubjects = new HashSet<>(updatedAllocationCache.keySet());
         updatedSubjects.removeAll(existingSubjectCaches);
         for (Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>> updatedSubject : updatedSubjects) {
-            this.cycleSubspanAllocationCache.put(updatedSubject, updatedExclusionCache.get(updatedSubject));
+            this.cycleSubspanAllocationCache.put(updatedSubject, updatedAllocationCache.get(updatedSubject));
         }
 
         currentSnapshot = new WorkTaskTypeClassificationConcurrencySnapshot<>(
                 new HashSet<>(getWorkProjectSeriesSet()),
-                Collections.unmodifiableMap(bandwidthClassificationWorkProjectSeriesMap),
-                new HashMap<>(updatedExclusionCache),
-                workTaskType -> bandwidthClassificationWorkProjectSeriesMap.get(getClassification(workTaskType)),
+                Collections.unmodifiableMap(bandwidthClassificationWorkProjectSeriesMap), // <- this gives us the workProjectSeries within a given classification
+                new HashMap<>(updatedAllocationCache),
+                workTaskType -> bandwidthClassificationWorkProjectSeriesMap.get(getClassification(workTaskType)), // <- this gives us the classification for a given workTaskType
                 workTaskTypeClassificationGraph
         );
     }
 
-    private void addCycleSubspanToCache(CycleSubspan cycleSubspan, WorkProjectSeries workProjectSeries, Map<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>, Map<CycleSubspan, Set<WorkProjectSeries>>> exclusionCache) {
+    private void addCycleSubspanToCache(CycleSubspan cycleSubspan, WorkProjectSeries workProjectSeries, Map<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>, Map<CycleSubspan, Set<WorkProjectSeries>>> allocationCache) {
         Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>> classification = getClassification(workProjectSeries);
-        Map<CycleSubspan, Set<WorkProjectSeries>> classificationExclusionCache = exclusionCache.computeIfAbsent(classification, k -> new HashMap<>());
-        Set<WorkProjectSeries> excludedSeries = classificationExclusionCache.computeIfAbsent(cycleSubspan, k -> new HashSet<>());
-        excludedSeries.add(workProjectSeries);
+        Map<CycleSubspan, Set<WorkProjectSeries>> classificationAllocationCache = allocationCache.computeIfAbsent(classification, k -> new HashMap<>());
+        Set<WorkProjectSeries> allocatedSeriesAtThisCycleSubspan = classificationAllocationCache.computeIfAbsent(cycleSubspan, k -> new HashSet<>());
+        allocatedSeriesAtThisCycleSubspan.add(workProjectSeries);
     }
 
     public Set<WorkProjectSeries> getWorkProjectSeriesSet() {
