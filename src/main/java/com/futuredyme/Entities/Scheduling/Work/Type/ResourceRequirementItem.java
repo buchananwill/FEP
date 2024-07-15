@@ -7,9 +7,9 @@ import org.hibernate.annotations.Check;
 import org.hibernate.envers.Audited;
 
 @Entity
-@Check(constraints = "((provider_role_type_id IS NOT NULL)::int + " +
-        "(asset_role_type_id IS NOT NULL)::int) " +
-        " = 1")
+//@Check(constraints = "((provider_role_type_id IS NOT NULL)::int + " +
+//        "(asset_role_type_id IS NOT NULL)::int) " +
+//        " = 1") TODO: I don't think this constraint is actually necessary? It actually seems perfectly valid if you need 1 AssetRoleType X and 1 ProviderRoleType Y that they can be stored on the same RequirementItem.
 @Table(name = "resource_requirement_item", uniqueConstraints = {
         @UniqueConstraint(name = "uc_resource_requirement_item_provider", columnNames = {"work_task_type_resource_requirement_id", "provider_role_type_id"}),
         @UniqueConstraint(name = "uc_resource_requirement_item_asset", columnNames = {"work_task_type_resource_requirement_id", "asset_role_type_id"})
