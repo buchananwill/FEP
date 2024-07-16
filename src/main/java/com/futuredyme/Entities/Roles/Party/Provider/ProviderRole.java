@@ -5,6 +5,7 @@ import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Party;
+import com.futuredyme.Entities.Roles.AvailabilityCode;
 import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
 import com.futuredyme.Entities.Calendar.Calendar;
 import com.futuredyme.Entities.Roles.Party.PartyRole;
@@ -20,6 +21,7 @@ import org.hibernate.envers.RelationTargetAuditMode;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 
 
 @NamedEntityGraph(
@@ -73,14 +75,20 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole>, Entit
     }
 
     public Integer getMaximumAllocationPerCycle(Cycle cycle) {
-        List<CycleSubspan> sortableList = new LinkedList<>(cycle.getCycleSubSpans());
+        Set<CycleSubspan> cycleSubspanSet = new HashSet<>(cycle.getCycleSubSpans());
+        Set<CycleSubspan> neverAllowTheseSubspans = getProviderAvailabilities().stream()
+                .filter(ProviderRoleAvailability::isNeverAvailable)
+                .map(ProviderRoleAvailability::getCycleSubspan)
+                .collect(Collectors.toSet());
+        cycleSubspanSet.removeAll(neverAllowTheseSubspans);
+        List<CycleSubspan> sortableList = new LinkedList<>(cycleSubspanSet);
         sortableList.sort(Comparator.comparing(CycleSubspan::getDuration));
         int count = 0;
         Duration maxDuration = Duration.ofSeconds(Math.round(getMaximumWeeklyHours() * SECONDS_IN_AN_HOUR));
         Duration totalDuration = Duration.ZERO;
         while (!sortableList.isEmpty() && isLessThan(totalDuration, maxDuration)) {
-            CycleSubspan remove = sortableList.remove(0);
-            totalDuration = totalDuration.plus(remove.getDuration());
+            CycleSubspan removedCycleSubspan = sortableList.remove(0);
+            totalDuration = totalDuration.plus(removedCycleSubspan.getDuration());
             if (isLessThan(totalDuration, maxDuration)) count++;
         }
         return count;

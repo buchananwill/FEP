@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Controllers;
 
+import com.futuredyme.Dto.DataSummaries.GenericTableRecord;
 import com.futuredyme.Dto.Generic.Parameterized.IntersectionTableRequestBody;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Interfaces.IntersectionDto;
@@ -95,6 +96,24 @@ public abstract class AbstractCrudControllerForBiIntersections<
                         getIntersectionService().getFilteredIntersectionLists(
                                 rowIdColumnIdRequestBody.idListTypeT(),
                                 rowIdColumnIdRequestBody.idListTypeU()
+                        )
+                ),
+                getLogger()
+        );
+    }
+
+    /**
+     * Returns the given rows filtered to only include the given columns, but without transient padding.
+     *
+     * @return {@link GenericTableRecord}
+     */
+    @Transactional(readOnly = true)
+    @PostMapping(value = "/dtoTableByRowListAndColumnList")
+    public ResponseEntity<GenericTableRecord<Object, Object, W, U, I, Long, Long>> getGenericDtoTable(@RequestBody List<U> rowIdList) {
+        return processResponseWithDefaultErrorHandling(
+                () -> ResponseEntity.ok(
+                        getIntersectionService().getGenericDtoTable(
+                                rowIdList
                         )
                 ),
                 getLogger()

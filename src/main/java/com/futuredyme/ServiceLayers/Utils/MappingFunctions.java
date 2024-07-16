@@ -1,7 +1,10 @@
 package com.futuredyme.ServiceLayers.Utils;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Dto.Interfaces.IntersectionDto;
+import com.futuredyme.Entities.Interfaces.IdSettable;
 import com.futuredyme.Entities.Interfaces.Identifiable;
+import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.Entities.Party.Organization.Organization;
@@ -61,5 +64,23 @@ public class MappingFunctions {
 
     public static <T,U> List<U> listToOtherList(List<T> tList, Function<T,U> convertToDto) {
         return tList.stream().map(convertToDto).toList();
+    }
+
+    public static <K, V1, V2> Map<K,V2> replaceValuesKeepKeys(Map<K,V1> longCellEntityMap, Function<V1, V2> valueMapper) {
+        return longCellEntityMap.entrySet()
+                .stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> valueMapper.apply(entry.getValue())
+                ));
+    }
+
+    public static <K1, K2, V> Map<K2, V> replaceKeysKeepValues(Map<K1, V> originalMap, Function<K1, K2> keyMapper) {
+        return originalMap.entrySet()
+                .stream()
+                .collect(Collectors.toMap(
+                        entry -> keyMapper.apply(entry.getKey()),
+                        Map.Entry::getValue
+                ));
     }
 }

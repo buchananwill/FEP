@@ -1,6 +1,8 @@
 package com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider;
 
+import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
 import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleAvailabilityDto;
+import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Roles.AvailabilityCode;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
@@ -52,6 +54,16 @@ public class ProviderRoleAvailabilityService extends AbstractBiIntersectionServi
     @Override
     protected BiFunction<CycleSubspan, ProviderRole, ProviderRoleAvailability> getIntersectionMapper() {
         return ((cycleSubspan, providerRole) -> new ProviderRoleAvailability(providerRole, cycleSubspan, AvailabilityCode.FALSE));
+    }
+
+    @Override
+    protected CycleSubspanDto convertColumnEntityToDto(CycleSubspan cycleSubspan) {
+        return cycleSubspan.convertToDto();
+    }
+
+    @Override
+    protected ProviderRoleDto convertRowEntityToDto(ProviderRole providerRole) {
+        return providerRole.convertToDto();
     }
 
     @Override

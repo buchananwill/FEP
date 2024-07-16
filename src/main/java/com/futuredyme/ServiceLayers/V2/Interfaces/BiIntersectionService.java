@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Interfaces;
 
+import com.futuredyme.Dto.DataSummaries.GenericTableRecord;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Interfaces.IntersectionDto;
 import com.futuredyme.Entities.Interfaces.Identifiable;
@@ -17,6 +18,8 @@ public interface BiIntersectionService<
         I
         > extends IntersectionService<CellEntity, W, RowEntity, U, ColumnEntity, I>{
     Map<U, List<W>> getIntersectionTable(@NotNull List<U> rowIdList, List<I> columnIdList);
+
+    GenericTableRecord<Object, Object, W, U, I, Long, Long> getGenericDtoTable(@NotNull List<U> rowIdList);
 
     Map<U, List<W>> getFilteredIntersectionLists(@NotNull List<U> rowIdList, List<I> columnIdList);
     Map<U, List<W>> getRowLists(@NotNull List<U> rowIdList);

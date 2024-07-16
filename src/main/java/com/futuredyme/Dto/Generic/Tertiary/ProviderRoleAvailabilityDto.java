@@ -18,7 +18,8 @@ import java.util.Optional;
 public record ProviderRoleAvailabilityDto(
         Long id,
         Long providerRoleId,
-        Long partyId, CycleSubspanLeanDto cycleSubspanDto,
+        Long partyId,
+        Long cycleSubspanId,
         Integer availabilityCode
 ) implements
         Serializable,
@@ -29,14 +30,15 @@ public record ProviderRoleAvailabilityDto(
         return new ProviderRoleAvailabilityDto(
                 providerRoleAvailability.getId(),
                 providerRoleAvailability.getProviderRole().getId(),
-                providerRoleAvailability.getParty().getId(), CycleSubspanLeanDto.extract(providerRoleAvailability.getCycleSubspan()),
+                providerRoleAvailability.getParty().getId(),
+                providerRoleAvailability.getCycleSubspan().getId(),
                 providerRoleAvailability.getAvailabilityCode().ordinal()
         );
     }
 
     @Override
     public Long getId() {
-        return providerRoleId();
+        return id();
     }
 
     @Override
@@ -51,6 +53,6 @@ public record ProviderRoleAvailabilityDto(
 
     @Override
     public Long getIdEntityB() {
-        return Optional.ofNullable(cycleSubspanDto()).map(CycleSubspanLeanDto::id).orElse(null);
+        return cycleSubspanId();
     }
 }

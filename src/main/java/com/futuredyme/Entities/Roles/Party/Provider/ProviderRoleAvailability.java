@@ -26,6 +26,7 @@ public class ProviderRoleAvailability implements
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
     private Long id;
+
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "provider_party_role_id", nullable = false)
     private ProviderRole providerRole;
@@ -111,5 +112,9 @@ public class ProviderRoleAvailability implements
     @Override
     public void setId(Long idValue) {
         this.id = idValue;
+    }
+
+    public boolean isNeverAvailable() {
+        return getAvailabilityCode().equals(AvailabilityCode.NEVER);
     }
 }
