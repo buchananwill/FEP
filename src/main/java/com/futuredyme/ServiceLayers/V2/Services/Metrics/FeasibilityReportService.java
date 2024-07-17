@@ -231,14 +231,14 @@ public class FeasibilityReportService {
                 .map(BiPartiteNode::getTypeAReference)
                 .collect(Collectors.toMap(
                         Function.identity(),
-                        typeA -> new TaskTypeClassification(typeA, ClassificationType.WORK_TASK_TYPE_TO_PARTY)
+                        TaskTypeClassification.Factory::createWttToPartyClassification
                 ));
         Map<Classification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>, TaskTypeClassification> partyEntityMap = partitionedNodeMap.get(false)
                 .stream()
                 .map(BiPartiteNode::getTypeBReference)
                 .collect(Collectors.toMap(
                         Function.identity(),
-                        TaskTypeClassification::new
+                        TaskTypeClassification.Factory::createPartyToWttClassification
                 ));
 
         workTaskTypeEntityMap.values().forEach(ttc -> {

@@ -2,6 +2,7 @@ package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification;
 
 import com.futuredyme.Dto.DataSummaries.Feasibility.TaskTypeClassificationDto;
 import com.futuredyme.Entities.Asset.Asset;
+import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
@@ -17,11 +18,12 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.ClassificationType.ASSET_TO_WORK_TASK_TYPE;
-import static com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.ClassificationType.PARTY_TO_WORK_TASK_TYPE;
+import static com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.ClassificationType.*;
 
 @Entity
 @Table(name = "task_type_classification")
@@ -64,34 +66,32 @@ public class TaskTypeClassification {
     @OneToMany(mappedBy = "rootTaskTypeClassification")
     private Collection<TaskTypeFeasibility> taskTypeFeasibility;
 
-    public String getName() {
-        return name;
+    public TaskTypeClassification(ClassificationType classificationType) {
+        this.classificationType = classificationType;
     }
 
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public TaskTypeClassification(Classification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>> workTaskTypeClassification, ClassificationType type) {
+    public TaskTypeClassification(Classification<Asset, WorkTaskType, Set<WorkTaskTypeResourceRequirement>> workTaskTypeClassification, ClassificationType type) {
         setClassificationType(type);
-        workTaskTypeClassification.getSetOfT().forEach(this::createClassificationItem);
-        workTaskTypeClassification.getSetOfU().forEach(this::createClassificationItem);
-//        setWorkTaskTypeResourceRequirement(workTaskTypeBandwidthClassification.getClassificationReference()); TODO Does the classification reference need storing? It ought to be recoverable from the other two references.
+        workTaskTypeClassification.getSetOfT().forEach(this::createAssetClassificationItem);
+        workTaskTypeClassification.getSetOfU().forEach(this::createWorkTaskTypeClassificationItem);
     }
 
-    private void createClassificationItem(WorkTaskType workTaskType) {
+    public void createAssetClassificationItem(Asset asset) {
+        new AssetClassificationItem(this, asset);
+    }
+
+    public void createWorkTaskTypeClassificationItem(WorkTaskType workTaskType) {
         new TaskTypeClassificationItem(this, workTaskType);
-    }
-
-    private void createClassificationItem(Party party) {
-        new PartyClassificationItem(this, party);
     }
 
     public TaskTypeClassification(Classification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>> providerRoleSuitabilityClassification) {
         setClassificationType(ClassificationType.PARTY_TO_WORK_TASK_TYPE);
-        providerRoleSuitabilityClassification.getSetOfU().forEach(this::createClassificationItem);
-        providerRoleSuitabilityClassification.getSetOfT().forEach(this::createClassificationItem);
-//        setProviderRoleType(providerRoleSuitabilityClassification.getClassificationReference()); TODO see above.
+        providerRoleSuitabilityClassification.getSetOfU().forEach(this::createWorkTaskTypeClassificationItem);
+        providerRoleSuitabilityClassification.getSetOfT().forEach(this::createPartyClassificationItem);
+    }
+
+    public void createPartyClassificationItem(Party party) {
+        new PartyClassificationItem(this, party);
     }
 
     public TaskTypeClassification() {
@@ -115,20 +115,12 @@ public class TaskTypeClassification {
         this.classificationType = classificationType;
     }
 
-    public List<PartyClassificationItem> getPartyClassificationItems() {
-        return partyClassificationItems;
-    }
-
     public List<TaskTypeClassificationItem> getTaskTypeClassificationItems() {
         return taskTypeClassificationItems;
     }
 
-    public ProviderRoleType getProviderRoleType() {
-        return providerRoleType;
-    }
-
-    public void setProviderRoleType(ProviderRoleType providerRoleType) {
-        this.providerRoleType = providerRoleType;
+    public List<PartyClassificationItem> getPartyClassificationItems() {
+        return partyClassificationItems;
     }
 
     public void setTaskTypeClassificationItems(List<TaskTypeClassificationItem> taskTypeClassificationItems) {
@@ -143,48 +135,8 @@ public class TaskTypeClassification {
         );
     }
 
-    public List<AssetClassificationItem> getAssetClassificationItems() {
-        return assetClassificationItems;
-    }
-
-    public void setAssetClassificationItems(List<AssetClassificationItem> assetClassificationItems) {
-        this.assetClassificationItems = assetClassificationItems;
-    }
-
     public void setProviderRoleTypeClassificationItems(List<PartyClassificationItem> partyClassificationItems) {
         this.partyClassificationItems = partyClassificationItems;
-    }
-
-    public AssetRoleType getAssetRoleType() {
-        return assetRoleType;
-    }
-
-    public void setAssetRoleType(AssetRoleType assetRoleType) {
-        this.assetRoleType = assetRoleType;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public FeasibilityReport getFeasibilityReport() {
-        return feasibilityReport;
-    }
-
-    public void setFeasibilityReport(FeasibilityReport feasibilityReport) {
-        this.feasibilityReport = feasibilityReport;
-    }
-
-    public Integer getCycleSubspanTotal() {
-        return cycleSubspanTotal;
-    }
-
-    public void setCycleSubspanTotal(Integer cycleSubspanTotal) {
-        this.cycleSubspanTotal = cycleSubspanTotal;
     }
 
     public Collection<TaskTypeFeasibility> getTaskTypeClassificationFeasibility() {
@@ -216,17 +168,12 @@ public class TaskTypeClassification {
         );
     }
 
-    private String generateConcatNameTaskTypes(List<TaskTypeClassificationItem> taskTypeClassificationItems) {
-        return joinAndTruncate(
-                taskTypeClassificationItems.stream()
-                        .map(TaskTypeClassificationItem::getWorkTaskType)
-                        .map(WorkTaskType::getName));
+    public String getName() {
+        return name;
     }
 
-    private String generateConcatNameParties(List<PartyClassificationItem> partyClassificationItems) {
-        return joinAndTruncate(partyClassificationItems.stream()
-                .map(PartyClassificationItem::getParty)
-                .map(Party::getName));
+    public void setName(String name) {
+        this.name = name;
     }
 
     private String generateConcatNameAssets(List<AssetClassificationItem> assetClassificationItems) {
@@ -236,8 +183,107 @@ public class TaskTypeClassification {
 
     }
 
+    public List<AssetClassificationItem> getAssetClassificationItems() {
+        return assetClassificationItems;
+    }
+
+    public void setAssetClassificationItems(List<AssetClassificationItem> assetClassificationItems) {
+        this.assetClassificationItems = assetClassificationItems;
+    }
+
+    private String generateConcatNameParties(List<PartyClassificationItem> partyClassificationItems) {
+        return joinAndTruncate(partyClassificationItems.stream()
+                .map(PartyClassificationItem::getParty)
+                .map(Party::getName));
+    }
+
+    private String generateConcatNameTaskTypes(List<TaskTypeClassificationItem> taskTypeClassificationItems) {
+        return joinAndTruncate(
+                taskTypeClassificationItems.stream()
+                        .map(TaskTypeClassificationItem::getWorkTaskType)
+                        .map(WorkTaskType::getName));
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public ProviderRoleType getProviderRoleType() {
+        return providerRoleType;
+    }
+
+    public void setProviderRoleType(ProviderRoleType providerRoleType) {
+        this.providerRoleType = providerRoleType;
+    }
+
+    public AssetRoleType getAssetRoleType() {
+        return assetRoleType;
+    }
+
+    public void setAssetRoleType(AssetRoleType assetRoleType) {
+        this.assetRoleType = assetRoleType;
+    }
+
+    public Integer getCycleSubspanTotal() {
+        return cycleSubspanTotal;
+    }
+
+    public FeasibilityReport getFeasibilityReport() {
+        return feasibilityReport;
+    }
+
+    public void setFeasibilityReport(FeasibilityReport feasibilityReport) {
+        this.feasibilityReport = feasibilityReport;
+    }
+
     private static String joinAndTruncate(Stream<String> stringStream) {
         String result = stringStream.collect(Collectors.joining(", "));
         return result.length() > 50 ? result.substring(0, 47) + "..." : result;
+    }
+
+    public void setCycleSubspanTotal(Integer cycleSubspanTotal) {
+        this.cycleSubspanTotal = cycleSubspanTotal;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public static class Factory {
+
+        public static TaskTypeClassification createWttToAssetClassification(Classification<WorkTaskType, Asset, Set<WorkTaskTypeResourceRequirement>> classification) {
+            return Factory.create(classification, WORK_TASK_TYPE_TO_ASSET, Factory::getWorkTaskTypeConsumer, Factory::getAssetConsumer);
+        }
+
+        private static <T extends LongIdentifiable, U> TaskTypeClassification create(Classification<T, U, Set<WorkTaskTypeResourceRequirement>> classification, ClassificationType type, Function<TaskTypeClassification, Consumer<T>> getTConsumer, Function<TaskTypeClassification, Consumer<U>> getUConsumer) {
+            TaskTypeClassification taskTypeClassification = new TaskTypeClassification(type);
+            classification.getSetOfT().forEach(getTConsumer.apply(taskTypeClassification));
+            classification.getSetOfU().forEach(getUConsumer.apply(taskTypeClassification));
+            return taskTypeClassification;
+        }
+
+        private static Consumer<WorkTaskType> getWorkTaskTypeConsumer(TaskTypeClassification taskTypeClassification) {
+            return taskTypeClassification::createWorkTaskTypeClassificationItem;
+        }
+
+        private static Consumer<Asset> getAssetConsumer(TaskTypeClassification taskTypeClassification) {
+            return taskTypeClassification::createAssetClassificationItem;
+        }
+
+        public static TaskTypeClassification createWttToPartyClassification(Classification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>> classification) {
+            return Factory.create(classification, WORK_TASK_TYPE_TO_PARTY, Factory::getWorkTaskTypeConsumer, Factory::getPartyConsumer);
+        }
+
+        private static Consumer<Party> getPartyConsumer(TaskTypeClassification taskTypeClassification) {
+            return taskTypeClassification::createPartyClassificationItem;
+        }
+
+        public static TaskTypeClassification createPartyToWttClassification(Classification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>> classification) {
+            return Factory.create(classification, PARTY_TO_WORK_TASK_TYPE, Factory::getPartyConsumer, Factory::getWorkTaskTypeConsumer);
+        }
+
+        public static TaskTypeClassification createAssetToWttClassification(Classification<Asset, WorkTaskType, Set<WorkTaskTypeResourceRequirement>> classification) {
+            return Factory.create(classification, ASSET_TO_WORK_TASK_TYPE, Factory::getAssetConsumer, Factory::getWorkTaskTypeConsumer);
+        }
     }
 }
