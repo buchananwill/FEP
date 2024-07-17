@@ -14,11 +14,9 @@ import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import com.futuredyme.Scheduling.DataAnalysis.ProviderRoleSuitabilityClassification;
 import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeClassification;
 import jakarta.persistence.*;
+import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -251,8 +249,17 @@ public class TaskTypeClassification {
         return result.length() > 50 ? result.substring(0, 47) + "..." : result;
     }
 
+    public boolean hasWorkTaskType(WorkTaskType workTaskType) {
+        return getTaskTypeClassificationItems().stream()
+                .anyMatch(taskTypeClassificationItem -> taskTypeClassificationItem.getWorkTaskType().equals(workTaskType));
+    }
+
     public void setCycleSubspanTotal(Integer cycleSubspanTotal) {
         this.cycleSubspanTotal = cycleSubspanTotal;
+    }
+
+    public boolean isClassificationType(ClassificationType queryType) {
+        return queryType.equals(this.classificationType);
     }
 
     public void setId(Long id) {

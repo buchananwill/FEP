@@ -333,9 +333,22 @@ public class FeasibilityReportService {
         taskTypeClassificationRepository.saveAllAndFlush(workTaskTypeEntityMap.values());
         taskTypeClassificationRepository.saveAllAndFlush(bEntityMap.values());
 
+        Comparator<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>> comparator = Comparator.comparing((workTaskTypeTSetClassification -> {
+            TaskTypeClassification taskTypeClassification = workTaskTypeEntityMap.get(workTaskTypeTSetClassification);
+            Integer cycleSubspanTotal = taskTypeClassification.getCycleSubspanTotal();
+            Set<Classification<T, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>> connectedClassifications = bandwidthGraph.getConnectedClassifications(workTaskTypeTSetClassification);
+            Integer connectedCapacity = connectedClassifications.stream()
+                    .map(bEntityMap::get)
+                    .filter(Objects::nonNull)
+                    .map(TaskTypeClassification::getCycleSubspanTotal)
+                    .reduce(Integer::sum)
+                    .orElse(0);
+            return connectedCapacity - cycleSubspanTotal;
+        }));
+
         Map<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>, LinkedHashMap<Set<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>>, Set<Classification<T, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>>>> graphComponentTraversals = classificationSet.stream().collect(Collectors.toMap(
                 Function.identity(),
-                bandwidthGraph::getBreadthFirstConnectedComponent
+                classification -> bandwidthGraph.getBreadthFirstConnectedComponent(classification, comparator)
         ));
 
         Map<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>, TaskTypeFeasibility> feasibilityTraversalMap = createFeasibilityTraversalMap(workTaskTypeEntityMap, graphComponentTraversals, bEntityMap, savedReport);

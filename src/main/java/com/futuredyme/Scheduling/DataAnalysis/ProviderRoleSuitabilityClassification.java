@@ -41,4 +41,6 @@ public class ProviderRoleSuitabilityClassification extends AbstractClassificatio
     public Set<WorkTaskType> getSetOfU() {
         return setOfU;
     }
+
+
 }

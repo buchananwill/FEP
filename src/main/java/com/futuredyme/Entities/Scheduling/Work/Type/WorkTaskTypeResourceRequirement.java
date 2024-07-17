@@ -71,8 +71,14 @@ public class WorkTaskTypeResourceRequirement implements LongIdentifiable {
     }
 
     public List<ProviderRoleType> getProviderRoleTypes() {
-        return             getResourceRequirementItems().stream()
+        return getResourceRequirementItems().stream()
                 .map(ResourceRequirementItem::getProviderRoleType)
+                .filter(Objects::nonNull).toList();
+    }
+
+    public List<AssetRoleType> getAssetRoleTypes() {
+        return getResourceRequirementItems().stream()
+                .map(ResourceRequirementItem::getAssetRoleType)
                 .filter(Objects::nonNull).toList();
     }
 

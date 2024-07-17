@@ -7,8 +7,10 @@ import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
+import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Dto.Generic.Secondary.AssetDto;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import jakarta.persistence.*;
 import org.hibernate.annotations.NaturalId;
 import org.hibernate.envers.Audited;
@@ -205,4 +207,9 @@ public class Asset implements
         return assetRoles;
     }
 
+    public Optional<AssetRole> getAssetRole(AssetRoleType assetRoleType) {
+        return getAssetRoles().stream()
+                .filter(pr -> pr.getType().equals(assetRoleType))
+                .findFirst();
+    }
 }

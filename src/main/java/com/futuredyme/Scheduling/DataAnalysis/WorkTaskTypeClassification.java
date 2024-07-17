@@ -8,26 +8,25 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 
-public class WorkTaskTypeClassification<T> extends AbstractClassification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>> {
+public class WorkTaskTypeClassification<U> extends AbstractClassification<WorkTaskType, U, Set<WorkTaskTypeResourceRequirement>> {
     private final Set<WorkTaskType> setOfT;
-    private Map.Entry<Map<ResourceRequirementItem, Set<T>>, Set<WorkTaskType>> classificationEntry;
-    private final Set<T> setOfU;
+    private Map.Entry<Map<ResourceRequirementItem, Set<U>>, Set<WorkTaskType>> classificationEntry;
+    private final Set<U> setOfU;
     private final Set<WorkTaskTypeResourceRequirement> classificationReference;
 
-    public WorkTaskTypeClassification(Set<WorkTaskType> tSet, Set<T> uSet) {
+    public WorkTaskTypeClassification(Set<WorkTaskType> tSet, Set<U> uSet) {
         this.setOfT = tSet;
         this.setOfU = uSet;
         this.classificationReference = tSet.stream().map(WorkTaskType::getWorkTaskTypeResourceRequirement).filter(Objects::nonNull).collect(Collectors.toSet());
     }
 
-    public WorkTaskTypeClassification(Map.Entry<Map<ResourceRequirementItem, Set<T>>, Set<WorkTaskType>> classificationEntry) {
+    public WorkTaskTypeClassification(Map.Entry<Map<ResourceRequirementItem, Set<U>>, Set<WorkTaskType>> classificationEntry) {
         this.setOfT = Set.copyOf(classificationEntry.getValue());
         this.classificationEntry = classificationEntry;
         classificationReference = classificationEntry.getKey().keySet()
                 .stream()
                 .map(ResourceRequirementItem::getWorkTaskTypeResourceRequirement)
                 .collect(Collectors.toSet());
-        // if (list.size() > 1) throw new IllegalArgumentException("WorkTaskTypes must form a classification in reference to maximum a single WorkTaskTypeResourceRequirement. Found: " + list.size());
         setOfU = classificationEntry.getKey().values().stream()
                 .flatMap(Collection::stream)
                 .collect(Collectors.toSet());
@@ -42,11 +41,9 @@ public class WorkTaskTypeClassification<T> extends AbstractClassification<WorkTa
         return classificationReference;
     }
 
-    public Set<T> getSetOfU() {
+    public Set<U> getSetOfU() {
         return setOfU;
     }
-
-
 
 
 }

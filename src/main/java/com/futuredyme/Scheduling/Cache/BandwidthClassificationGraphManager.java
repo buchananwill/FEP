@@ -12,6 +12,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jgrapht.graph.DefaultWeightedEdge;
 
 import java.util.*;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
@@ -20,9 +22,11 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
     private final ClassificationCacheMap<T> cycleSubspanAllocationCache = new ClassificationCacheHashMap<>();
     private final ClassificationGraph<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> workTaskTypeClassificationGraph;
     private WorkTaskTypeConcurrencySnapshot<T> currentSnapshot = null;
+    private final BiFunction<T, Set<WorkTaskTypeResourceRequirement>, Integer> capacityTFunction;
 
-    public BandwidthClassificationGraphManager(ClassificationGraph<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> workTaskTypeClassificationGraph) {
+    public BandwidthClassificationGraphManager(ClassificationGraph<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> workTaskTypeClassificationGraph, BiFunction<T, Set<WorkTaskTypeResourceRequirement>, Integer> capacityTFunction) {
         this.workTaskTypeClassificationGraph = workTaskTypeClassificationGraph;
+        this.capacityTFunction = capacityTFunction;
     }
 
     public ClassificationGraph<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> getWorkTaskTypeClassificationGraph() {
@@ -94,7 +98,8 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
                 Collections.unmodifiableMap(bandwidthClassificationWorkProjectSeriesMap), // <- this gives us the workProjectSeries within a given classification
                 new ClassificationCacheHashMap<>(updatedAllocationCache),
                 workTaskType -> bandwidthClassificationWorkProjectSeriesMap.get(getClassification(workTaskType)), // <- this gives us the classification for a given workTaskType
-                workTaskTypeClassificationGraph
+                workTaskTypeClassificationGraph,
+                this.capacityTFunction
         );
     }
 

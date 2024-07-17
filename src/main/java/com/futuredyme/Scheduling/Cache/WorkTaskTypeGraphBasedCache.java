@@ -2,6 +2,8 @@ package com.futuredyme.Scheduling.Cache;
 
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Party.Party;
+import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
@@ -13,16 +15,22 @@ import org.jetbrains.annotations.NotNull;
 import org.jgrapht.graph.DefaultWeightedEdge;
 
 import java.util.*;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 public class WorkTaskTypeGraphBasedCache implements SchedulingWorkProjectSeriesCache {
 
     private final BandwidthClassificationGraphManager<Party> partyGraphManager;
     private final BandwidthClassificationGraphManager<Asset> assetGraphManager;
 
-    public WorkTaskTypeGraphBasedCache(ClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> workTaskTypeClassificationGraph, ClassificationGraph<WorkTaskType, Asset, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> assetSuitabilityBandwidthGraph) {
-        partyGraphManager = new BandwidthClassificationGraphManager<>(workTaskTypeClassificationGraph);
-        assetGraphManager = new BandwidthClassificationGraphManager<>(assetSuitabilityBandwidthGraph);
+    public WorkTaskTypeGraphBasedCache(
+            ClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> workTaskTypeClassificationGraph,
+            ClassificationGraph<WorkTaskType, Asset, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> assetSuitabilityBandwidthGraph,
+            BiFunction<Asset, Set<WorkTaskTypeResourceRequirement>, Integer> assetCapacityFunction,
+            BiFunction<Party, Set<WorkTaskTypeResourceRequirement>, Integer> partyCapacityFunction) {
+        partyGraphManager = new BandwidthClassificationGraphManager<>(workTaskTypeClassificationGraph, partyCapacityFunction);
+        assetGraphManager = new BandwidthClassificationGraphManager<>(assetSuitabilityBandwidthGraph, assetCapacityFunction);
 
     }
 

@@ -32,7 +32,7 @@ public class BandwidthGraphConcurrencyCostFunction<T extends LongIdentifiable> e
     private void prepareLayeredTraversal() {
         ClassificationGraph<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> classificationGraph = snapshot.getBandwidthClassificationGraph();
 
-        concurrencyDeltaAndLimitMap = classificationGraph.computeConcurrencyDeltaAndLimitMap(workTaskTypeThisRequest, workTaskTypeBandwidthMap);
+        concurrencyDeltaAndLimitMap = classificationGraph.computeConcurrencyDeltaAndLimitMap(workTaskTypeThisRequest, workTaskTypeBandwidthMap, snapshot.getWorkTaskTypeClassificationComparator());
     }
 
     @Override

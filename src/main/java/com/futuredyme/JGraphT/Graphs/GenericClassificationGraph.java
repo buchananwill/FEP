@@ -6,6 +6,7 @@ import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.JGraphT.Nodes.BiPartiteNode;
 import com.futuredyme.JGraphT.Nodes.ClassificationNode;
 import com.futuredyme.Scheduling.DataAnalysis.Classification;
+import org.jgrapht.Graphs;
 import org.jgrapht.graph.DefaultWeightedEdge;
 import org.jgrapht.graph.SimpleWeightedGraph;
 import org.jgrapht.traverse.BreadthFirstIterator;
@@ -26,6 +27,15 @@ public class GenericClassificationGraph<TypeA extends LongIdentifiable, TypeB ex
         return Collections.unmodifiableMap(bToNodeMap);
     }
 
+    @Override
+    public Set<Classification<TypeB, TypeA, Reference>> getConnectedClassifications(Classification<TypeA, TypeB, Reference> classification) {
+        ClassificationNode<TypeA, TypeB, Reference> typeATypeBReferenceClassificationNode = getaToNodeMap().get(classification);
+        Set<ClassificationNode<TypeA, TypeB, Reference>> classificationNodes = Graphs.neighborSetOf(this, typeATypeBReferenceClassificationNode);
+        return classificationNodes.stream()
+                .map(ClassificationNode::getTypeBReference)
+                .collect(Collectors.toSet());
+    }
+
     private final Map<Classification<TypeA, TypeB, Reference>, ClassificationNode<TypeA, TypeB, Reference>> aToNodeMap = new HashMap<>();
     private final Map<Classification<TypeB,TypeA, Reference>, ClassificationNode<TypeA, TypeB, Reference>> bToNodeMap = new HashMap<>();
 
@@ -43,10 +53,6 @@ public class GenericClassificationGraph<TypeA extends LongIdentifiable, TypeB ex
             LinkedHashMap<Set<Classification<TypeA, TypeB, Reference>>, List<Integer>> // Output: concurrencyDeltaAndLimitMap.
             > concurrencyDeltaAndLimitQueryCache = new HashBiMap<>();
     private final Map<Classification<TypeA, TypeB, Reference>, LinkedHashMap<Set<Classification<TypeA, TypeB, Reference>>, Set<Classification<TypeB, TypeA, Reference>>>> connectedComponentLayerMap = new HashMap<>();
-
-    public GenericClassificationGraph(Class<? extends DefaultWeightedEdge> edgeClass) {
-        super(edgeClass);
-    }
 
     public GenericClassificationGraph() {
         super(DefaultWeightedEdge.class);
@@ -95,22 +101,21 @@ public class GenericClassificationGraph<TypeA extends LongIdentifiable, TypeB ex
         return getClassificationA(TypeA).getBandwidthOfU();
     }
 
-    public LinkedHashMap<Set<Classification<TypeA, TypeB, Reference>>, Set<Classification<TypeB, TypeA, Reference>>> getBreadthFirstConnectedComponent(TypeA TypeA) {
+    public LinkedHashMap<Set<Classification<TypeA, TypeB, Reference>>, Set<Classification<TypeB, TypeA, Reference>>> getBreadthFirstConnectedComponent(TypeA TypeA, Comparator<Classification<TypeA, TypeB, Reference>> comparator) {
         Classification<TypeA, TypeB, Reference> classification = getClassificationA(TypeA);
         if (classification == null) return new LinkedHashMap<>();
-        return getBreadthFirstConnectedComponent(classification);
+        return getBreadthFirstConnectedComponent(classification, comparator);
     }
 
     @Override
-    public LinkedHashMap<Set<Classification<TypeA, TypeB, Reference>>, Set<Classification<TypeB, TypeA, Reference>>>
-    getBreadthFirstConnectedComponent(Classification<TypeA, TypeB, Reference> classification) {
+    public LinkedHashMap<Set<Classification<TypeA, TypeB, Reference>>, Set<Classification<TypeB, TypeA, Reference>>> getBreadthFirstConnectedComponent(Classification<TypeA, TypeB, Reference> classification, Comparator<Classification<TypeA, TypeB, Reference>> comparator) {
         ClassificationNode<TypeA, TypeB, Reference> node = getaToNodeMap().get(classification);
         if (node == null) return new LinkedHashMap<>();
-        return connectedComponentLayerMap.computeIfAbsent(classification, k -> computeConnectedComponentLayersWithRootAs(node));
+        return connectedComponentLayerMap.computeIfAbsent(classification, k -> computeConnectedComponentLayersWithRootAs(node, comparator));
     }
 
 
-    protected LinkedHashMap<Set<Classification<TypeA, TypeB, Reference>>, Set<Classification<TypeB, TypeA, Reference>>> computeConnectedComponentLayersWithRootAs(ClassificationNode<TypeA, TypeB, Reference> node) {
+    protected LinkedHashMap<Set<Classification<TypeA, TypeB, Reference>>, Set<Classification<TypeB, TypeA, Reference>>> computeConnectedComponentLayersWithRootAs(ClassificationNode<TypeA, TypeB, Reference> node, Comparator<Classification<TypeA, TypeB, Reference>> comparator) {
         boolean currentType = node.isTypeA();
         int currentDepth = 0;
         Set<Classification<TypeA, TypeB, Reference>> leftSet = new HashSet<>();
@@ -123,7 +128,8 @@ public class GenericClassificationGraph<TypeA extends LongIdentifiable, TypeB ex
             ClassificationNode<TypeA, TypeB, Reference> next = iterator.next();
             int nextDepth = iterator.getDepth(next);
             if (nextDepth != currentDepth && nextDepth % 2 == 0) {
-                responseMap.put(leftSet, rightSet);
+                separateIntoSingletonsAndAddToResponseMap(responseMap, leftSet, rightSet, comparator);
+//                responseMap.put(leftSet, rightSet);
                 continueSearch = !rightSet.isEmpty();
                 leftSet = new HashSet<>();
                 rightSet = new HashSet<>();
@@ -135,14 +141,50 @@ public class GenericClassificationGraph<TypeA extends LongIdentifiable, TypeB ex
                 rightSet.add(next.getTypeBReference());
             }
         }
-        if (!responseMap.containsKey(leftSet)) responseMap.put(leftSet, rightSet);
+        if (!responseMap.containsKey(leftSet)) {
+            separateIntoSingletonsAndAddToResponseMap(responseMap, leftSet, rightSet, comparator);
+        }
         return responseMap;
+    }
+
+    private void separateIntoSingletonsAndAddToResponseMap(
+            LinkedHashMap<Set<Classification<TypeA, TypeB, Reference>>, Set<Classification<TypeB, TypeA, Reference>>> responseMap,
+            Set<Classification<TypeA, TypeB, Reference>> leftSet,
+            Set<Classification<TypeB, TypeA, Reference>> rightSet,
+        Comparator<Classification<TypeA, TypeB, Reference>> typeAComparator
+    ) {
+
+
+        // Put the set into a list and sort according to their available bandwidth.
+        List<Classification<TypeA, TypeB, Reference>> keyAsList = new ArrayList<>(leftSet);
+        keyAsList.sort(typeAComparator);
+
+        Set<Classification<TypeB, TypeA, Reference>> classificationsAdded = new HashSet<>();
+
+        for (Classification<TypeA, TypeB, Reference> classification : keyAsList) {
+            Set<TypeA> setOfT = classification.getSetOfT();
+            Set<TypeB> setOfU = classification.getSetOfU();
+
+            Set<Classification<TypeB, TypeA, Reference>> classificationsToAdd = new HashSet<>();
+
+            // For each classification in this layer, add the new TypeB bandwidth, checking against the TypeB items add throughout the traversal.
+            for (Classification<TypeB, TypeA, Reference> typeBClassification : rightSet) {
+                Set<TypeB> setOfTypeB = typeBClassification.getSetOfT();
+                if (classificationsAdded.contains(typeBClassification)) continue;
+                if (!setOfU.containsAll(setOfTypeB)) continue;
+                classificationsAdded.add(typeBClassification);
+                classificationsToAdd.add(typeBClassification);
+            }
+
+            // Add one classification at a time.
+            responseMap.put(Set.of(classification), classificationsToAdd);
+        }
     }
 
 
     @Override
-    public LinkedHashMap<Set<Classification<TypeA, TypeB, Reference>>, List<Integer>> computeConcurrencyDeltaAndLimitMap(TypeA TypeAThisRequest, Map<TypeA, Integer> TypeABandwidthMap) {
-        LinkedHashMap<Set<Classification<TypeA, TypeB, Reference>>, Set<Classification<TypeB, TypeA, Reference>>> breadthFirstConnectedComponent = getBreadthFirstConnectedComponent(TypeAThisRequest);
+    public LinkedHashMap<Set<Classification<TypeA, TypeB, Reference>>, List<Integer>> computeConcurrencyDeltaAndLimitMap(TypeA TypeAThisRequest, Map<TypeA, Integer> TypeABandwidthMap, Comparator<Classification<TypeA, TypeB, Reference>> comparator) {
+        LinkedHashMap<Set<Classification<TypeA, TypeB, Reference>>, Set<Classification<TypeB, TypeA, Reference>>> breadthFirstConnectedComponent = getBreadthFirstConnectedComponent(TypeAThisRequest, comparator);
         if (concurrencyDeltaAndLimitQueryCache.containsKey(TypeABandwidthMap, breadthFirstConnectedComponent)) {
             return concurrencyDeltaAndLimitQueryCache.get(TypeABandwidthMap, breadthFirstConnectedComponent);
         }
@@ -194,4 +236,10 @@ public class GenericClassificationGraph<TypeA extends LongIdentifiable, TypeB ex
     private Comparator<Classification<TypeA, TypeB, Reference>> getTypeAComparatorOnTypeBBandwidth() {
         return Comparator.comparing(typeAClass -> typeAClass.getSetOfU().size());
     }
+
+    private Comparator<Classification<TypeA, TypeB, Reference>> getTypeAComparatorOnTypeBVolume() {
+        return null;
+    }
+
+
 }

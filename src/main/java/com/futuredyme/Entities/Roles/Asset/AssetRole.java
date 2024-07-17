@@ -6,6 +6,7 @@ import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization;
+import com.futuredyme.Entities.Time.Cycle;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -96,5 +97,9 @@ public class AssetRole implements SelfSerializing<AssetRole, AssetRoleDto, Long>
     @Override
     public AssetRoleDto convertToDto() {
         return AssetRoleDto.extract(this);
+    }
+
+    public Integer getMaximumAllocationPerCycle(Cycle cycle) {
+        return cycle.getCycleSubSpans().size();
     }
 }

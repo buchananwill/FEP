@@ -15,6 +15,7 @@ import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencyS
 import org.jgrapht.graph.DefaultWeightedEdge;
 
 import java.util.*;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 
 public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentifiable> implements WorkTaskTypeConcurrencySnapshot<T> {
@@ -24,6 +25,7 @@ public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentif
     private final Map<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>, Map<CycleSubspanGroup, Set<WorkProjectSeries>>> workTaskTypeBandwidthClassificationMapMap = new HashMap<>();
     private final Function<WorkTaskType, Set<WorkProjectSeries>> workProjectSeriesSetFunction;
     private final ClassificationGraph<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> classificationGraph;
+    private final BiFunction<T, Set<WorkTaskTypeResourceRequirement>, Integer> tCapacityFunction;
     private final BiMap<LinkedHashMap<Set<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>>, List<Integer>>, CycleSubspanGroup, Double> traversalQueryCacheMap = new HashBiMap<>();
 
     public WorkTaskTypeClassificationConcurrencySnapshot(
@@ -31,12 +33,15 @@ public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentif
             Map<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>, Set<WorkProjectSeries>> classificationSetMap,
             ClassificationCacheMap<T> classificationAllocationCacheMap,
             Function<WorkTaskType, Set<WorkProjectSeries>> workProjectSeriesSetFunction,
-            ClassificationGraph<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> classificationGraph) {
+            ClassificationGraph<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> classificationGraph,
+            BiFunction<T, Set<WorkTaskTypeResourceRequirement>, Integer> tCapacityFunction
+    ) {
         this.workProjectSeriesSnapshot = workProjectSeriesSnapshot;
         this.classificationSetMap = classificationSetMap;
         this.classificationAllocationCacheMap = classificationAllocationCacheMap;
         this.workProjectSeriesSetFunction = workProjectSeriesSetFunction;
         this.classificationGraph = classificationGraph;
+        this.tCapacityFunction = tCapacityFunction;
     }
 
     @Override
@@ -82,6 +87,23 @@ public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentif
         traversalQueryCacheMap.put(concurrencyDeltaAndLimitMap, cycleSubspanGroup, residual);
         return residual;
     }
+
+    @Override
+    public Comparator<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>> getWorkTaskTypeClassificationComparator() {
+        return Comparator.comparing(workTaskTypeTSetClassification -> {
+            Set<WorkProjectSeries> workProjectSeriesSet = classificationSetMap.get(workTaskTypeTSetClassification);
+            Integer taskVolume = workProjectSeriesSet.stream()
+                    .map(workProjectSeries -> workProjectSeries.getWorkProjectSeriesSchema().getDeliveryAllocationsPerCycle())
+                    .reduce(Integer::sum)
+                    .orElse(0);
+            Integer capacity = workTaskTypeTSetClassification.getSetOfU().stream()
+                    .map(t -> tCapacityFunction.apply(t, workTaskTypeTSetClassification.getClassificationReference()))
+                    .reduce(Integer::sum)
+                    .orElse(0);
+            return capacity-taskVolume;
+        });
+    }
+
 
     private Set<WorkProjectSeries> getWorkProjectSeriesSet(WorkTaskType workTaskType) {
         return workProjectSeriesSetFunction.apply(workTaskType);

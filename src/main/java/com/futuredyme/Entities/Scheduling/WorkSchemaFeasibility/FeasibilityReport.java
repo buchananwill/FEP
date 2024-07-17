@@ -3,6 +3,8 @@ package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility;
 import com.futuredyme.Dto.DataSummaries.Feasibility.*;
 import com.futuredyme.Dto.DataSummaries.Feasibility.Interfaces.NestedReportItemReportItem;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.ClassificationType;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.TaskTypeClassification;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.TaskTypeFeasibility;
 import com.futuredyme.Entities.Time.Cycle;
@@ -172,5 +174,12 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public Optional<TaskTypeClassification> getWorkTaskTypeClassification(WorkTaskType workTaskType, ClassificationType classificationType) {
+        return getTaskTypeClassifications().stream()
+                .filter(ttc -> ttc.isClassificationType(classificationType))
+                .filter(ttc -> ttc.hasWorkTaskType(workTaskType))
+                .findFirst();
     }
 }

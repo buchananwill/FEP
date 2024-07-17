@@ -10,6 +10,7 @@ import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.Entities.Party.Party;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
@@ -38,10 +39,8 @@ import org.jgrapht.graph.DefaultWeightedEdge;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import java.util.Comparator;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
+import java.util.function.Function;
 
 @Component
 @Scope("prototype")
@@ -75,9 +74,32 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         partySuitabilityBandwidthGraph = workTaskTypeBandwidthGraphBuilder.getPartySuitabilityBandwidthGraph();
         assetSuitabilityBandwidthGraph = workTaskTypeBandwidthGraphBuilder.getAssetSuitabilityBandwidthGraph();
         this.workAssignmentMapper = workAssignmentMapper;
-        workProjectSeriesCache = new WorkTaskTypeGraphBasedCache(partySuitabilityBandwidthGraph, assetSuitabilityBandwidthGraph);
+        workProjectSeriesCache = new WorkTaskTypeGraphBasedCache(partySuitabilityBandwidthGraph, assetSuitabilityBandwidthGraph, this::getAssetCapacity, this::getPartyCapacity);
         metricExtractor = new CycleBuildMetricExtractor();
         this.scheduleRepository = scheduleRepository;
+    }
+
+    private Integer getPartyCapacity(Party party, Set<WorkTaskTypeResourceRequirement> workTaskTypeResourceRequirements) {
+        return getRoleCapacity(party::getProviderRole, providerRole -> providerRole.getMaximumAllocationPerCycle(cycle), workTaskTypeResourceRequirements, WorkTaskTypeResourceRequirement::getProviderRoleTypes);
+    }
+
+    private <U, V> Integer getRoleCapacity(Function<U, Optional<V>> uvMapper, Function<V, Integer> vIntegerMapper, Set<WorkTaskTypeResourceRequirement> workTaskTypeResourceRequirements, Function<WorkTaskTypeResourceRequirement, List<U>> uFunction) {
+        if (this.cycle == null) throw new IllegalStateException("Cannot calculate capacity before cycle is defined.");
+        Integer sumOfMatchingRoleTypeCapacities = workTaskTypeResourceRequirements.stream()
+                .map(uFunction)
+                .flatMap(List::stream)
+                .map(uvMapper)
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .map(vIntegerMapper)
+                .reduce(Integer::sum)
+                .orElse(0);
+        return Math.min(cycle.getCycleSubSpans().size(), sumOfMatchingRoleTypeCapacities);
+
+    }
+
+    private Integer getAssetCapacity(Asset asset, Set<WorkTaskTypeResourceRequirement> assetRoleType) {
+        return getRoleCapacity(asset::getAssetRole, assetRole -> assetRole.getMaximumAllocationPerCycle(cycle), assetRoleType, WorkTaskTypeResourceRequirement::getAssetRoleTypes);
     }
 
     public static Comparator<Organization> getOrganizationNameComparator() {
