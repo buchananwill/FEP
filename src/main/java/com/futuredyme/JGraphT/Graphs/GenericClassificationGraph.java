@@ -104,7 +104,6 @@ public class GenericClassificationGraph<TypeA extends LongIdentifiable, TypeB ex
     @Override
     public LinkedHashMap<Set<Classification<TypeA, TypeB, Reference>>, Set<Classification<TypeB, TypeA, Reference>>>
     getBreadthFirstConnectedComponent(Classification<TypeA, TypeB, Reference> classification) {
-        Map<Classification<TypeA, TypeB, Reference>, ClassificationNode<TypeA, TypeB, Reference>> typeABiPartiteNodeMap = getaToNodeMap();
         ClassificationNode<TypeA, TypeB, Reference> node = getaToNodeMap().get(classification);
         if (node == null) return new LinkedHashMap<>();
         return connectedComponentLayerMap.computeIfAbsent(classification, k -> computeConnectedComponentLayersWithRootAs(node));
@@ -152,25 +151,47 @@ public class GenericClassificationGraph<TypeA extends LongIdentifiable, TypeB ex
 
         int currentDelta = 0;
         int currentLimit = 0;
+        Set<TypeB> allTypeBInstances = new HashSet<>();
         for (Map.Entry<Set<Classification<TypeA, TypeB, Reference>>, Set<Classification<TypeB, TypeA, Reference>>> setSetEntry : breadthFirstConnectedComponent.entrySet()) {
-            Set<Classification<TypeA, TypeB, Reference>> key = setSetEntry.getKey();
+
+            // Put the set into a list and sort according to their available bandwidth.
+            List<Classification<TypeA, TypeB, Reference>> keyAsList = new ArrayList<>(setSetEntry.getKey());
+            Comparator<Classification<TypeA, TypeB, Reference>> typeAComparator = getTypeAComparatorOnTypeBBandwidth();
+            keyAsList.sort(typeAComparator);
+
+            // Type B set is fine.
             Set<Classification<TypeB, TypeA, Reference>> value = setSetEntry.getValue();
-            for (Classification<TypeA, TypeB, Reference> classification : key) {
+
+
+            for (Classification<TypeA, TypeB, Reference> classification : keyAsList) {
                 Set<TypeA> setOfT = classification.getSetOfT();
+                Set<TypeB> setOfU = classification.getSetOfU();
                 for (TypeA TypeA : setOfT) {
                     Integer orDefault = TypeABandwidthMap.getOrDefault(TypeA, 0);
                     currentDelta += orDefault;
                 }
+
+                // For each classification in this layer, add the new TypeB bandwidth, checking against the TypeB items add throughout the traversal.
+                for (Classification<TypeB, TypeA, Reference> typeBClassification : value) {
+                    Set<TypeB> setOfTypeB = typeBClassification.getSetOfT();
+                    if (allTypeBInstances.containsAll(setOfTypeB)) continue;
+                    if (!setOfU.containsAll(setOfTypeB)) continue;
+                    currentLimit += setOfT.size();
+                    allTypeBInstances.addAll(setOfTypeB);
+                }
+
+                // Add one classification at a time.
+                concurrencyDeltaAndLimitMap.put(Set.of(classification), List.of(currentDelta, currentLimit));
             }
-            for (Classification<TypeB, TypeA, Reference> providerRoleSuitabilityClassification : value) {
-                Set<TypeB> setOfT = providerRoleSuitabilityClassification.getSetOfT();
-                currentLimit += setOfT.size();
-            }
-            concurrencyDeltaAndLimitMap.put(key, List.of(currentDelta, currentLimit));
+
         }
 
         concurrencyDeltaAndLimitQueryCache.put(TypeABandwidthMap, breadthFirstConnectedComponent, concurrencyDeltaAndLimitMap);
 
         return concurrencyDeltaAndLimitMap;
+    }
+
+    private Comparator<Classification<TypeA, TypeB, Reference>> getTypeAComparatorOnTypeBBandwidth() {
+        return Comparator.comparing(typeAClass -> typeAClass.getSetOfU().size());
     }
 }
