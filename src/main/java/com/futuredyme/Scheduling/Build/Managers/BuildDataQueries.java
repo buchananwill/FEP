@@ -1,5 +1,6 @@
 package com.futuredyme.Scheduling.Build.Managers;
 
+import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
@@ -24,9 +25,12 @@ public interface BuildDataQueries {
     FeasibilityReport getFeasibilityReport();
 
     @NotNull
-    ClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> getBandwidthGraph();
+    ClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> getPartyBandwidthGraph();
+    Set<Classification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>> getPartyBasedClassificationSet();
+    @NotNull
+    ClassificationGraph<WorkTaskType, Asset, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> getAssetBandwidthGraph();
+    Set<Classification<WorkTaskType, Asset, Set<WorkTaskTypeResourceRequirement>>> getAssetBasedClassificationSet();
 
     Map<WorkTaskType, Integer> getWorkTaskTypeVolumeMap();
 
-    Set<Classification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>> getClassificationSet();
 }

@@ -219,9 +219,9 @@ public class FeasibilityReportService {
         }
     }
 
-    private void compileClassificationFeasibilities(BuildDataQueries buildDataQueries, FeasibilityReport savedReport) {
-        @NotNull ClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> bandwidthGraph = buildDataQueries.getBandwidthGraph();
-        Set<Classification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>> classificationSet = buildDataQueries.getClassificationSet();
+    private <T> void compileClassificationFeasibilities(BuildDataQueries buildDataQueries, FeasibilityReport savedReport) {
+        @NotNull ClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> bandwidthGraph = buildDataQueries.getPartyBandwidthGraph();
+        Set<Classification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>> classificationSet = buildDataQueries.getPartyBasedClassificationSet();
         Map<WorkTaskType, Integer> workTaskTypeVolumeMap = buildDataQueries.getWorkTaskTypeVolumeMap();
         Map<Boolean, List<BiPartiteNode<Classification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>, Classification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>>>> partitionedNodeMap = bandwidthGraph.vertexSet()
                 .stream()
