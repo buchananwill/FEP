@@ -88,4 +88,8 @@ public class WorkTaskTypeResourceRequirement implements LongIdentifiable {
         return getResourceRequirementItems().stream().filter(rri -> rri.getAssetRoleType().equals(assetRoleType)).findFirst().orElse(null);
 
     }
+
+    public boolean matchAssetRoleType(AssetRoleType type) {
+        return getResourceRequirementItems().stream().anyMatch(resourceRequirementItem -> resourceRequirementItem.getAssetRoleType().equals(type));
+    }
 }

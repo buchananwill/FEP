@@ -2,10 +2,12 @@ package com.futuredyme.ServiceLayers.V2.Services.Metrics;
 
 import com.futuredyme.Dto.DataSummaries.Feasibility.FeasibilityReportDto;
 import com.futuredyme.Dto.DataSummaries.Feasibility.FullReportDto;
+import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.Entities.Party.Party;
+import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Scheduling.Series.Schema.IntegerScalarProduct;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
@@ -20,6 +22,7 @@ import com.futuredyme.JGraphT.Nodes.BiPartiteNode;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.Build.Managers.BuildDataQueries;
 import com.futuredyme.Scheduling.Build.Managers.SingletonBuildManager;
+import com.futuredyme.Scheduling.DataAnalysis.AssetRoleSuitabilityClassification;
 import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import com.futuredyme.Scheduling.DataAnalysis.ProviderRoleSuitabilityClassification;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
@@ -66,6 +69,7 @@ public class FeasibilityReportService {
         FeasibilityReport savedReport = feasibilityReportRepository.saveAndFlush(buildDataQueries.getFeasibilityReport());
         List<WorkSchemaNodeFeasibility> nodeCycleFeasibilities = compileNodeSchemaFeasibilities(buildDataQueries, savedReport);
         compileAssignmentFeasibilities(nodeCycleFeasibilities, buildDataQueries, savedReport);
+
         // party feasibilities
         compileClassificationFeasibilities(
                 buildDataQueries,
@@ -75,6 +79,17 @@ public class FeasibilityReportService {
                 TaskTypeClassification.Factory::createWttToPartyClassification,
                 TaskTypeClassification.Factory::createPartyToWttClassification,
                 (map) -> partyMapConsumer(map, savedReport)
+                );
+
+        // asset feasibilities
+        compileClassificationFeasibilities(
+                buildDataQueries,
+                savedReport,
+                buildDataQueries::getAssetBandwidthGraph,
+                buildDataQueries::getAssetBasedClassificationSet,
+                TaskTypeClassification.Factory::createWttToAssetClassification,
+                TaskTypeClassification.Factory::createAssetToWttClassification,
+                (map) -> assetMapConsumer(map, savedReport)
                 );
 
         return savedReport.convertToDto();
@@ -102,6 +117,25 @@ public class FeasibilityReportService {
                     .filter(roleListPredicate)
                     .mapToInt(prList -> prList.stream().max(Comparator.comparing(pr -> pr.getMaximumAllocationPerCycle(savedReport.getCycle())))
                             .map(pr -> pr.getMaximumAllocationPerCycle(savedReport.getCycle())).orElse(0))
+                    .sum();
+            ttc.setCycleSubspanTotal(countRelevantAvailabilities);
+        });
+    }
+    private void assetMapConsumer(Map<Classification<Asset, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>, TaskTypeClassification> bEntityMap, FeasibilityReport savedReport) {
+        bEntityMap.values().forEach(ttc -> {
+            ttc.setFeasibilityReport(savedReport);
+            AssetRoleSuitabilityClassification providerRoleSuitabilityClassification = ttc.getAssetRoleSuitabilityClassification();
+            Set<WorkTaskTypeResourceRequirement> classificationReference = providerRoleSuitabilityClassification.getClassificationReference();
+            Predicate<Collection<AssetRole>> roleListPredicate = (Collection<AssetRole> list) ->
+                    list.stream().anyMatch(role ->
+                            classificationReference.stream().anyMatch(workTaskTypeResourceRequirement ->
+                                    workTaskTypeResourceRequirement.matchAssetRoleType(role.getType())));
+            Set<Asset> setOfT = providerRoleSuitabilityClassification.getSetOfT();
+            // TODO Look at this logic more closely. How do we determine the bounds for availability when parties may have multiple permitted roles?? This method may be double counting?
+            int countRelevantAvailabilities = setOfT.stream()
+                    .map(Asset::getAssetRoles)
+                    .filter(roleListPredicate)
+                    .mapToInt(list -> savedReport.getCycle().getCycleSubSpans().size())
                     .sum();
             ttc.setCycleSubspanTotal(countRelevantAvailabilities);
         });

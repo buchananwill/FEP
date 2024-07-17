@@ -9,6 +9,7 @@ import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
+import com.futuredyme.Scheduling.DataAnalysis.AssetRoleSuitabilityClassification;
 import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import com.futuredyme.Scheduling.DataAnalysis.ProviderRoleSuitabilityClassification;
 import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeClassification;
@@ -106,6 +107,15 @@ public class TaskTypeClassification {
                 workTaskTypes.stream().map(WorkTaskType::getWorkTaskTypeResourceRequirement).collect(Collectors.toSet())
         );
     }
+    public AssetRoleSuitabilityClassification getAssetRoleSuitabilityClassification() {
+        if (!getClassificationType().equals(ASSET_TO_WORK_TASK_TYPE)) throw new IllegalArgumentException("Incorrect classification type for this entity");
+        Set<WorkTaskType> workTaskTypes = getTaskTypeClassificationItems().stream().map(TaskTypeClassificationItem::getWorkTaskType).collect(Collectors.toSet());
+        return new AssetRoleSuitabilityClassification(
+                getAssetClassificationItems().stream().map(AssetClassificationItem::getAsset).collect(Collectors.toSet()),
+                workTaskTypes,
+                workTaskTypes.stream().map(WorkTaskType::getWorkTaskTypeResourceRequirement).collect(Collectors.toSet())
+        );
+    }
 
     public ClassificationType getClassificationType() {
         return classificationType;
@@ -128,8 +138,8 @@ public class TaskTypeClassification {
     }
 
     public Classification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>> getWorkTaskTypeBandwidthClassification() {
-        if (!getClassificationType().equals(ClassificationType.WORK_TASK_TYPE_TO_PARTY)) throw new IllegalArgumentException("Incorrect classification type for this entity");
-        return new WorkTaskTypeClassification(
+        if (!(getClassificationType().equals(ClassificationType.WORK_TASK_TYPE_TO_PARTY) || getClassificationType().equals(WORK_TASK_TYPE_TO_ASSET))) throw new IllegalArgumentException("Incorrect classification type for this entity");
+        return new WorkTaskTypeClassification<>(
                 getTaskTypeClassificationItems().stream().map(TaskTypeClassificationItem::getWorkTaskType).collect(Collectors.toSet()),
                 getPartyClassificationItems().stream().map(PartyClassificationItem::getParty).collect(Collectors.toSet())
         );

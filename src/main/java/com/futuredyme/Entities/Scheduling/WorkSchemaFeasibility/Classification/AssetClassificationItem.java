@@ -23,6 +23,7 @@ public class AssetClassificationItem {
     public AssetClassificationItem(TaskTypeClassification taskTypeClassification, Asset asset) {
         this.taskTypeClassification = taskTypeClassification;
         this.asset = asset;
+        taskTypeClassification.getAssetClassificationItems().add(this);
     }
 
     protected AssetClassificationItem() {

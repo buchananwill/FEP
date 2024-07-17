@@ -1514,7 +1514,7 @@
             }
           ]
         },
-        "count": 1
+        "count": 3
       }
     }
   },
@@ -1528,23 +1528,23 @@
           "rating": 4,
           "workTaskTypeExampleList": [
             {
-              "knowledgeDomainName": "Music",
+              "knowledgeDomainName": "Art",
               "knowledgeLevelLevelOrdinal": 7
             },
             {
-              "knowledgeDomainName": "Music",
+              "knowledgeDomainName": "Art",
               "knowledgeLevelLevelOrdinal": 8
             },
             {
-              "knowledgeDomainName": "Music",
+              "knowledgeDomainName": "Art",
               "knowledgeLevelLevelOrdinal": 9
             },
             {
-              "knowledgeDomainName": "Music",
+              "knowledgeDomainName": "Art",
               "knowledgeLevelLevelOrdinal": 10
             },
             {
-              "knowledgeDomainName": "Music",
+              "knowledgeDomainName": "Art",
               "knowledgeLevelLevelOrdinal": 11
             },
             {
@@ -1671,11 +1671,11 @@
           "rating": 4,
           "workTaskTypeExampleList": [
             {
-              "knowledgeDomainName": "Music",
+              "knowledgeDomainName": "Art",
               "knowledgeLevelLevelOrdinal": 12
             },
             {
-              "knowledgeDomainName": "Music",
+              "knowledgeDomainName": "Art",
               "knowledgeLevelLevelOrdinal": 13
             },
             {
@@ -1792,7 +1792,7 @@
             }
           ]
         },
-        "count": 1
+        "count": 3
       }
     }
   },
@@ -2131,6 +2131,358 @@
           ]
         },
         "count": 8
+      }
+    }
+  },
+  {
+    "repeatPostRequestMap": {
+      "Overspill": {
+        "postRequest": {
+          "roleTypeExample": {
+            "name": "Class Room"
+          },
+          "rating": 4,
+          "workTaskTypeExampleList": [
+            {
+              "name": "Maths: 7"
+            },
+            {
+              "name": "Maths: 8"
+            },
+            {
+              "name": "Maths: 9"
+            },
+            {
+              "name": "Maths: 10"
+            },
+            {
+              "name": "Maths: 11"
+            },
+            {
+              "name": "Maths: 12"
+            },
+            {
+              "name": "Maths: 13"
+            },
+            {
+              "knowledgeDomainName": "Classical Civ",
+              "knowledgeLevelLevelOrdinal": 12
+            },
+            {
+              "knowledgeDomainName": "Classical Civ",
+              "knowledgeLevelLevelOrdinal": 13
+            },
+            {
+              "knowledgeDomainName": "Latin",
+              "knowledgeLevelLevelOrdinal": 7
+            },
+            {
+              "knowledgeDomainName": "Latin",
+              "knowledgeLevelLevelOrdinal": 8
+            },
+            {
+              "knowledgeDomainName": "Latin",
+              "knowledgeLevelLevelOrdinal": 9
+            },
+            {
+              "knowledgeDomainName": "Latin",
+              "knowledgeLevelLevelOrdinal": 10
+            },
+            {
+              "knowledgeDomainName": "Latin",
+              "knowledgeLevelLevelOrdinal": 11
+            },
+            {
+              "knowledgeDomainName": "Latin",
+              "knowledgeLevelLevelOrdinal": 12
+            },
+            {
+              "knowledgeDomainName": "Latin",
+              "knowledgeLevelLevelOrdinal": 13
+            },
+            {
+              "knowledgeDomainName": "RS",
+              "knowledgeLevelLevelOrdinal": 7
+            },
+            {
+              "knowledgeDomainName": "RS",
+              "knowledgeLevelLevelOrdinal": 8
+            },
+            {
+              "knowledgeDomainName": "RS",
+              "knowledgeLevelLevelOrdinal": 9
+            },
+            {
+              "knowledgeDomainName": "RS",
+              "knowledgeLevelLevelOrdinal": 10
+            },
+            {
+              "knowledgeDomainName": "RS",
+              "knowledgeLevelLevelOrdinal": 11
+            },
+            {
+              "knowledgeDomainName": "RS",
+              "knowledgeLevelLevelOrdinal": 12
+            },
+            {
+              "knowledgeDomainName": "RS",
+              "knowledgeLevelLevelOrdinal": 13
+            },
+            {
+              "knowledgeDomainName": "English",
+              "knowledgeLevelLevelOrdinal": 7
+            },
+            {
+              "knowledgeDomainName": "English",
+              "knowledgeLevelLevelOrdinal": 8
+            },
+            {
+              "knowledgeDomainName": "English",
+              "knowledgeLevelLevelOrdinal": 9
+            },
+            {
+              "knowledgeDomainName": "English",
+              "knowledgeLevelLevelOrdinal": 10
+            },
+            {
+              "knowledgeDomainName": "English",
+              "knowledgeLevelLevelOrdinal": 11
+            },
+            {
+              "knowledgeDomainName": "English",
+              "knowledgeLevelLevelOrdinal": 12
+            },
+            {
+              "knowledgeDomainName": "English",
+              "knowledgeLevelLevelOrdinal": 13
+            },
+            {
+              "knowledgeDomainName": "History",
+              "knowledgeLevelLevelOrdinal": 7
+            },
+            {
+              "knowledgeDomainName": "History",
+              "knowledgeLevelLevelOrdinal": 8
+            },
+            {
+              "knowledgeDomainName": "History",
+              "knowledgeLevelLevelOrdinal": 9
+            },
+            {
+              "knowledgeDomainName": "History",
+              "knowledgeLevelLevelOrdinal": 10
+            },
+            {
+              "knowledgeDomainName": "History",
+              "knowledgeLevelLevelOrdinal": 11
+            },
+            {
+              "knowledgeDomainName": "Geography",
+              "knowledgeLevelLevelOrdinal": 7
+            },
+            {
+              "knowledgeDomainName": "Geography",
+              "knowledgeLevelLevelOrdinal": 8
+            },
+            {
+              "knowledgeDomainName": "Geography",
+              "knowledgeLevelLevelOrdinal": 9
+            },
+            {
+              "knowledgeDomainName": "Geography",
+              "knowledgeLevelLevelOrdinal": 10
+            },
+            {
+              "knowledgeDomainName": "Geography",
+              "knowledgeLevelLevelOrdinal": 11
+            },
+            {
+              "knowledgeDomainName": "German",
+              "knowledgeLevelLevelOrdinal": 7
+            },
+            {
+              "knowledgeDomainName": "German",
+              "knowledgeLevelLevelOrdinal": 8
+            },
+            {
+              "knowledgeDomainName": "German",
+              "knowledgeLevelLevelOrdinal": 9
+            },
+            {
+              "knowledgeDomainName": "German",
+              "knowledgeLevelLevelOrdinal": 10
+            },
+            {
+              "knowledgeDomainName": "German",
+              "knowledgeLevelLevelOrdinal": 11
+            },
+            {
+              "knowledgeDomainName": "French",
+              "knowledgeLevelLevelOrdinal": 7
+            },
+            {
+              "knowledgeDomainName": "French",
+              "knowledgeLevelLevelOrdinal": 8
+            },
+            {
+              "knowledgeDomainName": "French",
+              "knowledgeLevelLevelOrdinal": 9
+            },
+            {
+              "knowledgeDomainName": "French",
+              "knowledgeLevelLevelOrdinal": 10
+            },
+            {
+              "knowledgeDomainName": "French",
+              "knowledgeLevelLevelOrdinal": 11
+            },
+            {
+              "knowledgeDomainName": "History",
+              "knowledgeLevelLevelOrdinal": 12
+            },
+            {
+              "knowledgeDomainName": "History",
+              "knowledgeLevelLevelOrdinal": 13
+            },
+            {
+              "knowledgeDomainName": "Geography",
+              "knowledgeLevelLevelOrdinal": 12
+            },
+            {
+              "knowledgeDomainName": "Geography",
+              "knowledgeLevelLevelOrdinal": 13
+            },
+            {
+              "knowledgeDomainName": "German",
+              "knowledgeLevelLevelOrdinal": 12
+            },
+            {
+              "knowledgeDomainName": "German",
+              "knowledgeLevelLevelOrdinal": 13
+            },
+            {
+              "knowledgeDomainName": "French",
+              "knowledgeLevelLevelOrdinal": 12
+            },
+            {
+              "knowledgeDomainName": "French",
+              "knowledgeLevelLevelOrdinal": 13
+            },
+            {
+              "knowledgeDomainName": "Form Period",
+              "knowledgeLevelLevelOrdinal": 7
+            },
+            {
+              "knowledgeDomainName": "Form Period",
+              "knowledgeLevelLevelOrdinal": 8
+            },
+            {
+              "knowledgeDomainName": "Form Period",
+              "knowledgeLevelLevelOrdinal": 9
+            },
+            {
+              "knowledgeDomainName": "Form Period",
+              "knowledgeLevelLevelOrdinal": 10
+            },
+            {
+              "knowledgeDomainName": "Form Period",
+              "knowledgeLevelLevelOrdinal": 11
+            },
+            {
+              "knowledgeDomainName": "Registration",
+              "knowledgeLevelLevelOrdinal": 7
+            },
+            {
+              "knowledgeDomainName": "Registration",
+              "knowledgeLevelLevelOrdinal": 8
+            },
+            {
+              "knowledgeDomainName": "Registration",
+              "knowledgeLevelLevelOrdinal": 9
+            },
+            {
+              "knowledgeDomainName": "Registration",
+              "knowledgeLevelLevelOrdinal": 10
+            },
+            {
+              "knowledgeDomainName": "Registration",
+              "knowledgeLevelLevelOrdinal": 11
+            },
+            {
+              "knowledgeDomainName": "Private Study",
+              "knowledgeLevelLevelOrdinal": 7
+            },
+            {
+              "knowledgeDomainName": "Private Study",
+              "knowledgeLevelLevelOrdinal": 8
+            },
+            {
+              "knowledgeDomainName": "Private Study",
+              "knowledgeLevelLevelOrdinal": 9
+            },
+            {
+              "knowledgeDomainName": "Private Study",
+              "knowledgeLevelLevelOrdinal": 10
+            },
+            {
+              "knowledgeDomainName": "Private Study",
+              "knowledgeLevelLevelOrdinal": 11
+            },
+            {
+              "knowledgeDomainName": "Learning Development",
+              "knowledgeLevelLevelOrdinal": 7
+            },
+            {
+              "knowledgeDomainName": "Learning Development",
+              "knowledgeLevelLevelOrdinal": 8
+            },
+            {
+              "knowledgeDomainName": "Learning Development",
+              "knowledgeLevelLevelOrdinal": 9
+            },
+            {
+              "knowledgeDomainName": "Learning Development",
+              "knowledgeLevelLevelOrdinal": 10
+            },
+            {
+              "knowledgeDomainName": "Learning Development",
+              "knowledgeLevelLevelOrdinal": 11
+            },
+            {
+              "knowledgeDomainName": "Form Period",
+              "knowledgeLevelLevelOrdinal": 12
+            },
+            {
+              "knowledgeDomainName": "Form Period",
+              "knowledgeLevelLevelOrdinal": 13
+            },
+            {
+              "knowledgeDomainName": "Registration",
+              "knowledgeLevelLevelOrdinal": 12
+            },
+            {
+              "knowledgeDomainName": "Registration",
+              "knowledgeLevelLevelOrdinal": 13
+            },
+            {
+              "knowledgeDomainName": "Private Study",
+              "knowledgeLevelLevelOrdinal": 12
+            },
+            {
+              "knowledgeDomainName": "Private Study",
+              "knowledgeLevelLevelOrdinal": 13
+            },
+            {
+              "knowledgeDomainName": "Learning Development",
+              "knowledgeLevelLevelOrdinal": 12
+            },
+            {
+              "knowledgeDomainName": "Learning Development",
+              "knowledgeLevelLevelOrdinal": 13
+            }
+          ]
+        },
+        "count": 6
       }
     }
   },
