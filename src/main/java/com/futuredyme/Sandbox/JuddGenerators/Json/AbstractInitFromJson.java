@@ -1,4 +1,4 @@
-package com.futuredyme.Sandbox.JuddGenerators;
+package com.futuredyme.Sandbox.JuddGenerators.Json;
 
 import java.io.File;
 import java.io.IOException;

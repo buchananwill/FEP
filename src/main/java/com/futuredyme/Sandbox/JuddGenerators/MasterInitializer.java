@@ -1,11 +1,11 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.futuredyme.Dto.Bespoke.InitRequests.BulkRepeatPostRequest;
+import com.futuredyme.Dto.Bespoke.InitRequests.AssetRolePostRequest;
 import com.futuredyme.Dto.Bespoke.InitRequests.ProviderRolePostRequest;
+import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
-import com.futuredyme.Sandbox.GeneratorsV2.BulkRequestProcessors.ProviderRoleBulkRequestProcessor;
+import com.futuredyme.Sandbox.JuddGenerators.Json.InitFromJson;
+import com.futuredyme.Sandbox.JuddGenerators.Json.ProviderRoleInitProcessor;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
@@ -18,9 +18,6 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.stereotype.Component;
 
-import java.io.File;
-import java.io.IOException;
-import java.util.List;
 import java.util.function.Consumer;
 
 
@@ -32,37 +29,44 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
     private final static String ASSET_ROLE_INIT_JSON = System.getenv("asset_role_init");
 
     private static final Logger logger = LoggerFactory.getLogger(MasterInitializer.class);
-    private final ObjectMapper objectMapper;
 
     private final ApplicationContext applicationContext;
 
     private final InitializeTypes initializeTypes;
     private final JuddCourseGenerator juddCoursePresets;
-    private final JuddVenueAssetCreation juddVenueAssetCreation;
     private final JuddStudentsGenerator juddStudentsGenerator;
     private final JuddTimetableConstants juddTimetableConstants;
-    private final ProviderRoleBulkRequestProcessor providerRoleBulkRequestProcessor;
     private final SessionFactory sessionFactory;
     private final HierarchyTestGenerator hierarchyTestGenerator;
     private final InitializeServiceCategoryLabels initializeServiceCategoryLabels;
     private final InitializeWorkTaskTypes initializeWorkTaskTypes;
-    private final ProviderRoleInitProcessor initFromJsonProviderRole;
+    private final InitFromJson<ProviderRolePostRequest, ProviderRole> initFromJsonProviderRole;
+    private final InitFromJson<AssetRolePostRequest, AssetRole> assetRoleInitFromJson;
 
-    public MasterInitializer(ApplicationContext applicationContext, InitializeTypes initializeTypes, JuddCourseGenerator juddCoursePresets, ObjectMapper objectMapper, JuddVenueAssetCreation juddVenueAssetCreation, JuddStudentsGenerator juddStudentsGenerator, JuddTimetableConstants juddTimetableConstants, ProviderRoleBulkRequestProcessor providerRoleBulkRequestProcessor, SessionFactory sessionFactory, HierarchyTestGenerator hierarchyTestGenerator, InitializeServiceCategoryLabels initializeServiceCategoryLabels, InitializeWorkTaskTypes initializeWorkTaskTypes, ProviderRoleInitProcessor initFromJsonProviderRole) {
+    public MasterInitializer(
+            ApplicationContext applicationContext,
+            InitializeTypes initializeTypes,
+            JuddCourseGenerator juddCoursePresets,
+            JuddStudentsGenerator juddStudentsGenerator,
+            JuddTimetableConstants juddTimetableConstants,
+            SessionFactory sessionFactory,
+            HierarchyTestGenerator hierarchyTestGenerator,
+            InitializeServiceCategoryLabels initializeServiceCategoryLabels,
+            InitializeWorkTaskTypes initializeWorkTaskTypes,
+            ProviderRoleInitProcessor initFromJsonProviderRole,
+            InitFromJson<AssetRolePostRequest, AssetRole> assetRoleInitFromJson) {
         this.applicationContext = applicationContext;
 
         this.initializeTypes = initializeTypes;
         this.juddCoursePresets = juddCoursePresets;
-        this.objectMapper = objectMapper;
-        this.juddVenueAssetCreation = juddVenueAssetCreation;
         this.juddStudentsGenerator = juddStudentsGenerator;
         this.juddTimetableConstants = juddTimetableConstants;
-        this.providerRoleBulkRequestProcessor = providerRoleBulkRequestProcessor;
         this.sessionFactory = sessionFactory;
         this.hierarchyTestGenerator = hierarchyTestGenerator;
         this.initializeServiceCategoryLabels = initializeServiceCategoryLabels;
         this.initializeWorkTaskTypes = initializeWorkTaskTypes;
         this.initFromJsonProviderRole = initFromJsonProviderRole;
+        this.assetRoleInitFromJson = assetRoleInitFromJson;
     }
 
     public void init() {
@@ -71,10 +75,10 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
         runInit(this.initializeWorkTaskTypes); // 3
         this.juddCoursePresets.run(); // 4
         this.juddTimetableConstants.run(); // 5
-        this.juddVenueAssetCreation.run(); // 6
         this.juddStudentsGenerator.run(); // 7
         runInit(this.hierarchyTestGenerator); // 8
         initFromJsonProviderRole.initEntitiesFromJson(PROVIDER_ROLE_INIT_JSON);
+        assetRoleInitFromJson.initEntitiesFromJson(ASSET_ROLE_INIT_JSON);
     }
 
     public void runInit(Consumer<Session> initConsumer) {
