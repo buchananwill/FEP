@@ -7,8 +7,10 @@ import com.futuredyme.Dto.Generic.Secondary.AssetRoleDto;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Dto.Generic.Types.AssetRoleTypeDto;
 import com.futuredyme.Sandbox.GeneratorsV2.AssetRoleGenerator;
+import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
@@ -16,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -75,6 +78,35 @@ public class AssetRoleService extends AbstractBaseWithTypeService<AssetRole, Ass
 
     }
 
+    @Override
+    protected Specification<AssetRole> createSpecFromDto(AssetRoleDto assetRoleDto) {
+
+        Specification<AssetRole> assetIdSpec = SpecificationUtils.createSpecification(
+                assetRoleRoot -> assetRoleRoot.get("asset").get("id"),
+                assetRoleDto.getAssetId())
+                ;
+        Specification<AssetRole> assetNameSpec = SpecificationUtils.createSpecification(
+                assetRoleRoot -> assetRoleRoot.get("asset").get("name"),
+                assetRoleDto.getAssetName()
+        );
+        Specification<AssetRole> assetCodeSpec = SpecificationUtils.createSpecification(
+                assetRoleRoot -> assetRoleRoot.get("asset").get("assetCode"),
+                assetRoleDto.getAssetAssetCode()
+                );
+        Specification<AssetRole> assetRoleTypeIdSpec = SpecificationUtils.createSpecification(
+                assetRoleRoot -> assetRoleRoot.get("type").get("id"),
+                Optional.ofNullable(assetRoleDto.getType()).map(AssetRoleTypeDto::getId).orElse(null)
+                );
+        Specification<AssetRole> assetRoleTypeNameSpec = SpecificationUtils.createSpecification(
+                assetRoleRoot -> assetRoleRoot.get("type").get("name"),
+                Optional.ofNullable(assetRoleDto.getType()).map(AssetRoleTypeDto::getName).orElse(null)
+                );
+        Specification<AssetRole> assetRoleNameSpec = SpecificationUtils.createSpecification(
+                assetRoleRoot -> assetRoleRoot.get("name"),
+                assetRoleDto.getName()
+                );
+        return assetIdSpec.and(assetNameSpec).and(assetCodeSpec).and(assetRoleTypeIdSpec).and(assetRoleTypeNameSpec).and(assetRoleNameSpec);
+    }
 
     private List<AssetRole> generateAssetRoles(Integer howMany, Long knowledgeDomainId, String providerRoleTypeName, Boolean isMoveable, String assetTypeName) {
         List<AssetRole> assetRoles = assetRoleGenerator.generateRoles(howMany, knowledgeDomainId, providerRoleTypeName, isMoveable, assetTypeName);

@@ -33,7 +33,7 @@ public class AssetRoleTypeWorkTaskTypeSuitability implements
     @Column(name = "id", nullable = false)
     private Long id;
     @Column(name = "suitability_rating", nullable = false)
-    private Float rating = 1F;
+    private Float rating = 0F;
     @ManyToOne(optional = false)
     @JoinColumn(name = "asset_role_type_id", nullable = false)
     private AssetRoleType assetRoleType;

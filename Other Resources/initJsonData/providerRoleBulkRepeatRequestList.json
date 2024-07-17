@@ -3,7 +3,7 @@
     "repeatPostRequestMap": {
       "English": {
         "postRequest": {
-          "providerRoleTypeExample": {
+          "roleTypeExample": {
             "name": "Teacher"
           },
           "rating": 4,
@@ -154,7 +154,7 @@
       },
       "Drama": {
         "postRequest": {
-          "providerRoleTypeExample": {
+          "roleTypeExample": {
             "name": "Teacher"
           },
           "rating": 4,
@@ -309,7 +309,7 @@
     "repeatPostRequestMap": {
       "Economics": {
         "postRequest": {
-          "providerRoleTypeExample": {
+          "roleTypeExample": {
             "name": "Teacher"
           },
           "rating": 4,
@@ -440,7 +440,7 @@
       },
       "GP": {
         "postRequest": {
-          "providerRoleTypeExample": {
+          "roleTypeExample": {
             "name": "Teacher"
           },
           "rating": 4,
@@ -575,7 +575,7 @@
     "repeatPostRequestMap": {
       "PE Department": {
         "postRequest": {
-          "providerRoleTypeExample": {
+          "roleTypeExample": {
             "name": "Teacher"
           },
           "rating": 4,
@@ -786,7 +786,7 @@
     "repeatPostRequestMap": {
       "RS": {
         "postRequest": {
-          "providerRoleTypeExample": {
+          "roleTypeExample": {
             "name": "Teacher"
           },
           "rating": 4,
@@ -937,7 +937,7 @@
       },
       "Philosophy": {
         "postRequest": {
-          "providerRoleTypeExample": {
+          "roleTypeExample": {
             "name": "Teacher"
           },
           "rating": 4,
@@ -1072,7 +1072,7 @@
     "repeatPostRequestMap": {
       "Classics Department": {
         "postRequest": {
-          "providerRoleTypeExample": {
+          "roleTypeExample": {
             "name": "Teacher"
           },
           "rating": 4,
@@ -1235,7 +1235,7 @@
     "repeatPostRequestMap": {
       "Maths": {
         "postRequest": {
-          "providerRoleTypeExample": {
+          "roleTypeExample": {
             "name": "Teacher"
           },
           "rating": 4,
@@ -1379,7 +1379,7 @@
       },
       "Further Maths": {
         "postRequest": {
-          "providerRoleTypeExample": {
+          "roleTypeExample": {
             "name": "Teacher"
           },
           "rating": 4,
@@ -1518,7 +1518,7 @@
     "repeatPostRequestMap": {
       "Art Department": {
         "postRequest": {
-          "providerRoleTypeExample": {
+          "roleTypeExample": {
             "name": "Teacher"
           },
           "rating": 4,
@@ -1673,7 +1673,7 @@
     "repeatPostRequestMap": {
       "Biology Department": {
         "postRequest": {
-          "providerRoleTypeExample": {
+          "roleTypeExample": {
             "name": "Teacher"
           },
           "rating": 4,
@@ -1828,7 +1828,7 @@
     "repeatPostRequestMap": {
       "Chemistry Department": {
         "postRequest": {
-          "providerRoleTypeExample": {
+          "roleTypeExample": {
             "name": "Teacher"
           },
           "rating": 4,
@@ -1983,7 +1983,7 @@
     "repeatPostRequestMap": {
       "Computing Department": {
         "postRequest": {
-          "providerRoleTypeExample": {
+          "roleTypeExample": {
             "name": "Teacher"
           },
           "rating": 4,
@@ -2138,7 +2138,7 @@
     "repeatPostRequestMap": {
       "Design and T Department": {
         "postRequest": {
-          "providerRoleTypeExample": {
+          "roleTypeExample": {
             "name": "Teacher"
           },
           "rating": 4,
@@ -2293,7 +2293,7 @@
     "repeatPostRequestMap": {
       "French Department": {
         "postRequest": {
-          "providerRoleTypeExample": {
+          "roleTypeExample": {
             "name": "Teacher"
           },
           "rating": 4,
@@ -2448,7 +2448,7 @@
     "repeatPostRequestMap": {
       "Geography Department": {
         "postRequest": {
-          "providerRoleTypeExample": {
+          "roleTypeExample": {
             "name": "Teacher"
           },
           "rating": 4,
@@ -2603,7 +2603,7 @@
     "repeatPostRequestMap": {
       "German Department": {
         "postRequest": {
-          "providerRoleTypeExample": {
+          "roleTypeExample": {
             "name": "Teacher"
           },
           "rating": 4,
@@ -2758,7 +2758,7 @@
     "repeatPostRequestMap": {
       "History Department": {
         "postRequest": {
-          "providerRoleTypeExample": {
+          "roleTypeExample": {
             "name": "Teacher"
           },
           "rating": 4,
@@ -2913,7 +2913,7 @@
     "repeatPostRequestMap": {
       "Music Department": {
         "postRequest": {
-          "providerRoleTypeExample": {
+          "roleTypeExample": {
             "name": "Teacher"
           },
           "rating": 4,
@@ -3068,7 +3068,7 @@
     "repeatPostRequestMap": {
       "Physics Department": {
         "postRequest": {
-          "providerRoleTypeExample": {
+          "roleTypeExample": {
             "name": "Teacher"
           },
           "rating": 4,

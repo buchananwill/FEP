@@ -24,13 +24,13 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 @Component
-public class AssetRoleBulkRequestProcessor extends AbstractBulkRequestProcessor<Asset, AssetRole, AssetRolePostRequest> {
+public class AssetRoleBulkRequestProcessor extends AbstractBulkRequestProcessor<AssetRolePostRequest, AssetRole, Asset> {
 
     private final WorkTaskTypeService workTaskTypeService;
     private final AssetRoleTypeService assetRoleTypeService;
     private final AssetRoleService assetRoleService;
     private final AssetRoleWorkTaskSuitabilityRepository assetRoleWorkTaskSuitabilityRepository;
-    private final BulkPostRequestProcessor<AssetRolePostRequest, List<AssetRole>> bulkPostRequestProcessor = new BulkPostRequestProcessor<>(this::handleRequest);
+    private final BulkPostRequestSliceAndMergeProcessor<AssetRolePostRequest, AssetRole> bulkPostRequestSliceAndMergeProcessor = new BulkPostRequestSliceAndMergeProcessor<>(this::handleRequest);
     private final AssetGenerator assetGenerator;
 
     public void setAssetTypeDto(AssetTypeDto assetTypeDto) {
@@ -77,9 +77,9 @@ public class AssetRoleBulkRequestProcessor extends AbstractBulkRequestProcessor<
             AssetRole providerRole = assetRoleService.getOrCreateEntity(providerRoleDto);
             List<WorkTaskType> entitiesFromDtoExampleList = workTaskTypeService.getEntitiesFromDtoExampleList(assetRolePostRequest.workTaskTypeExampleList());
             Function<WorkTaskType, AssetRoleTypeWorkTaskTypeSuitability> suitabilityMapper = (wtt) -> {
-                AssetRoleTypeWorkTaskTypeSuitability providerRoleTypeWorkTaskTypeSuitability = new AssetRoleTypeWorkTaskTypeSuitability(asset, assetRoleType, wtt);
-                providerRoleTypeWorkTaskTypeSuitability.setRating(assetRolePostRequest.rating());
-                return providerRoleTypeWorkTaskTypeSuitability;
+                AssetRoleTypeWorkTaskTypeSuitability assetRoleTypeWorkTaskTypeSuitability = new AssetRoleTypeWorkTaskTypeSuitability(asset, assetRoleType, wtt);
+                assetRoleTypeWorkTaskTypeSuitability.setRating(assetRolePostRequest.rating());
+                return assetRoleTypeWorkTaskTypeSuitability;
             };
             List<AssetRoleTypeWorkTaskTypeSuitability> list = entitiesFromDtoExampleList.stream()
                     .map(suitabilityMapper)
@@ -92,8 +92,8 @@ public class AssetRoleBulkRequestProcessor extends AbstractBulkRequestProcessor<
     }
 
     @Override
-    protected BulkPostRequestProcessor<AssetRolePostRequest, List<AssetRole>> getBulkPostRequestProcessor() {
-        return bulkPostRequestProcessor;
+    protected BulkPostRequestSliceAndMergeProcessor<AssetRolePostRequest, AssetRole> getBulkPostRequestProcessor() {
+        return bulkPostRequestSliceAndMergeProcessor;
     }
 
     @Override

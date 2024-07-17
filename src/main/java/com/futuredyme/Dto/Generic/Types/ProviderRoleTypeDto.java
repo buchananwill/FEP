@@ -1,5 +1,6 @@
 package com.futuredyme.Dto.Generic.Types;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Entities.Interfaces.HasName;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
@@ -13,6 +14,7 @@ import java.util.Objects;
  * DTO for {@link ProviderRoleType}
  */
 @GenerateZodSchema
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class ProviderRoleTypeDto implements Serializable, TypeDto<ProviderRoleType, ProviderRoleTypeDto> {
     private final String name;
     private final Long id;

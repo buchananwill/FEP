@@ -28,7 +28,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 @Component
-public class ProviderRoleBulkRequestProcessor extends AbstractBulkRequestProcessor<Person, ProviderRole, ProviderRolePostRequest> {
+public class ProviderRoleBulkRequestProcessor extends AbstractBulkRequestProcessor<ProviderRolePostRequest, ProviderRole, Person> implements BulkRequestProcessorList<ProviderRolePostRequest, ProviderRole>{
 
     private final WorkTaskTypeService workTaskTypeService;
     private final PersonGenerator personGenerator;
@@ -37,7 +37,8 @@ public class ProviderRoleBulkRequestProcessor extends AbstractBulkRequestProcess
     private final ProviderRoleService providerRoleService;
     private final CycleSubspanRepository cycleSubspanRepository;
     private final ProviderRoleAvailabilityRepository providerRoleAvailabilityRepository;
-    private final BulkPostRequestProcessor<ProviderRolePostRequest, List<ProviderRole>> bulkPostRequestProcessor = new BulkPostRequestProcessor<>(this::handleRequest);
+    private final BulkPostRequestSliceAndMergeProcessor<ProviderRolePostRequest, ProviderRole> // Should this be just provider role, not list<providerrole>?
+            bulkPostRequestSliceAndMergeProcessor = new BulkPostRequestSliceAndMergeProcessor<>(this::handleRequest);
 
 
 
@@ -87,8 +88,8 @@ public class ProviderRoleBulkRequestProcessor extends AbstractBulkRequestProcess
     }
 
     @Override
-    protected BulkPostRequestProcessor<ProviderRolePostRequest, List<ProviderRole>> getBulkPostRequestProcessor() {
-        return bulkPostRequestProcessor;
+    protected BulkPostRequestSliceAndMergeProcessor<ProviderRolePostRequest, ProviderRole> getBulkPostRequestProcessor() {
+        return bulkPostRequestSliceAndMergeProcessor;
     }
 
     @Override

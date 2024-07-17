@@ -28,6 +28,9 @@ import java.util.function.Consumer;
 @Profile("init-judd")
 public class MasterInitializer implements ApplicationListener<ContextRefreshedEvent> {
 
+    private final static String PROVIDER_ROLE_INIT_JSON = System.getenv("provider_role_init");
+    private final static String ASSET_ROLE_INIT_JSON = System.getenv("asset_role_init");
+
     private static final Logger logger = LoggerFactory.getLogger(MasterInitializer.class);
     private final ObjectMapper objectMapper;
 
@@ -39,16 +42,13 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
     private final JuddStudentsGenerator juddStudentsGenerator;
     private final JuddTimetableConstants juddTimetableConstants;
     private final ProviderRoleBulkRequestProcessor providerRoleBulkRequestProcessor;
-
     private final SessionFactory sessionFactory;
-
     private final HierarchyTestGenerator hierarchyTestGenerator;
-
     private final InitializeServiceCategoryLabels initializeServiceCategoryLabels;
-
     private final InitializeWorkTaskTypes initializeWorkTaskTypes;
+    private final ProviderRoleInitProcessor initFromJsonProviderRole;
 
-    public MasterInitializer(ApplicationContext applicationContext, InitializeTypes initializeTypes, JuddCourseGenerator juddCoursePresets, ObjectMapper objectMapper, JuddVenueAssetCreation juddVenueAssetCreation, JuddStudentsGenerator juddStudentsGenerator, JuddTimetableConstants juddTimetableConstants, ProviderRoleBulkRequestProcessor providerRoleBulkRequestProcessor, SessionFactory sessionFactory, HierarchyTestGenerator hierarchyTestGenerator, InitializeServiceCategoryLabels initializeServiceCategoryLabels, InitializeWorkTaskTypes initializeWorkTaskTypes) {
+    public MasterInitializer(ApplicationContext applicationContext, InitializeTypes initializeTypes, JuddCourseGenerator juddCoursePresets, ObjectMapper objectMapper, JuddVenueAssetCreation juddVenueAssetCreation, JuddStudentsGenerator juddStudentsGenerator, JuddTimetableConstants juddTimetableConstants, ProviderRoleBulkRequestProcessor providerRoleBulkRequestProcessor, SessionFactory sessionFactory, HierarchyTestGenerator hierarchyTestGenerator, InitializeServiceCategoryLabels initializeServiceCategoryLabels, InitializeWorkTaskTypes initializeWorkTaskTypes, ProviderRoleInitProcessor initFromJsonProviderRole) {
         this.applicationContext = applicationContext;
 
         this.initializeTypes = initializeTypes;
@@ -62,6 +62,7 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
         this.hierarchyTestGenerator = hierarchyTestGenerator;
         this.initializeServiceCategoryLabels = initializeServiceCategoryLabels;
         this.initializeWorkTaskTypes = initializeWorkTaskTypes;
+        this.initFromJsonProviderRole = initFromJsonProviderRole;
     }
 
     public void init() {
@@ -73,24 +74,7 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
         this.juddVenueAssetCreation.run(); // 6
         this.juddStudentsGenerator.run(); // 7
         runInit(this.hierarchyTestGenerator); // 8
-        this.initProvidersFromJson();
-    }
-
-    private void initProvidersFromJson() {
-        try {
-            // Replace with the path to your JSON file
-            File jsonFile = new File("Other Resources/initJsonData/providerRoleBulkRepeatRequestList.json");
-
-            // Parse JSON file to an object of MyClass
-            List<BulkRepeatPostRequest<ProviderRolePostRequest>> requestList = objectMapper.readValue(jsonFile, new TypeReference<>() {
-            });
-
-            // Print the parsed object
-            List<List<ProviderRole>> list = requestList.stream().map(providerRoleBulkRequestProcessor::handleBulkRequest).toList();
-
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        initFromJsonProviderRole.initEntitiesFromJson(PROVIDER_ROLE_INIT_JSON);
     }
 
     public void runInit(Consumer<Session> initConsumer) {

@@ -9,33 +9,34 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-public abstract class AbstractBulkRequestProcessor<S, T, U> {
+public abstract class AbstractBulkRequestProcessor<RequestType, OutputType, EntityDependency> implements BulkRequestProcessorList<RequestType, OutputType> {
+    @Override
     @Transactional
-    public List<T> handleBulkRequest(BulkRepeatPostRequest<U> bulkPostRequest) {
-        Consumer<List<T>> postCreationConsumer = getPostCreationConsumer();
-        List<T> list = getBulkPostRequestProcessor().processBulkRequest(bulkPostRequest).stream()
-                .flatMap(List::stream)
+    public List<OutputType> handleBulkRequest(BulkRepeatPostRequest<RequestType> bulkPostRequest) {
+        Consumer<List<OutputType>> postCreationConsumer = getPostCreationConsumer();
+        List<OutputType> list = getBulkPostRequestProcessor().processBulkRequest(bulkPostRequest)
+                .stream()
                 .distinct().toList();
         postCreationConsumer.accept(list);
         return list;
     }
 
-    protected List<T> handleRequest(List<U> postRequestList) {
-        Supplier<S> baseEntitySupplier = getBaseEntitySupplier();
-        S person = baseEntitySupplier.get();
-        Function<U, T> providerRoleFactory = getSecondaryEntityFactory(person);
+    protected List<OutputType> handleRequest(List<RequestType> postRequestList) {
+        Supplier<EntityDependency> baseEntitySupplier = getBaseEntitySupplier();
+        EntityDependency person = baseEntitySupplier.get();
+        Function<RequestType, OutputType> providerRoleFactory = getSecondaryEntityFactory(person);
         return postRequestList.stream()
                 .map(providerRoleFactory)
                 .toList();
 
     }
 
-    protected abstract Supplier<S> getBaseEntitySupplier();
+    protected abstract Supplier<EntityDependency> getBaseEntitySupplier();
 
-    protected abstract Function<U, T> getSecondaryEntityFactory(S person);
+    protected abstract Function<RequestType, OutputType> getSecondaryEntityFactory(EntityDependency person);
 
-    protected abstract BulkPostRequestProcessor<U,List<T>> getBulkPostRequestProcessor();
+    protected abstract BulkPostRequestSliceAndMergeProcessor<RequestType,OutputType> getBulkPostRequestProcessor();
 
     @NotNull
-    protected abstract Consumer<List<T>> getPostCreationConsumer();
+    protected abstract Consumer<List<OutputType>> getPostCreationConsumer();
 }
