@@ -194,7 +194,6 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     }
 
     @Override
-    @Async
     @Transactional
     public void completeScheduling(ScheduleDto scheduleDto, boolean saveBuild) {
         schedule = scheduleRepository.findById(scheduleDto.getId()).orElseGet(() -> getSchedule(getCycle(scheduleDto.cycleId())));

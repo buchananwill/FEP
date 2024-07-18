@@ -26,6 +26,7 @@ import static com.futuredyme.AcademicServer.UPDATE_ACADEMIC;
 
 @Configuration
 @Profile(value = {"update-workshop", UPDATE_ACADEMIC, "multiThreadBuild"})
+@EnableAsync
 public class LocalSessionFactoryConfig {
 
     private static final String DATABASE_URL = System.getenv("DB_URL");
