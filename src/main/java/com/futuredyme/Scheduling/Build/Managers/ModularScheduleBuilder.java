@@ -5,6 +5,7 @@ import com.futuredyme.Algorithms.QueueTree.BuildMetricExtractor;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Calendar.Schedule;
+import com.futuredyme.Entities.Calendar.ScheduleDto;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Entities.Party.Organization.Organization;
@@ -38,6 +39,7 @@ import org.jgrapht.graph.DefaultWeightedEdge;
 import org.springframework.context.annotation.Scope;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.function.Function;
@@ -143,8 +145,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         return partySuitabilityBandwidthGraph;
     }
 
-    @Override
-    public void createTaskQueue(Long cycleId) {
+    private void createTaskQueue(Long cycleId) {
         if (taskQueueBuilder != null) return;
         TaskSourceBoxCache taskBoxSourceCache = getTaskSourceBoxCache(cycleId);
 
@@ -182,27 +183,27 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     }
 
     private Cycle getCycle(Long cycleId) {
-        if (this.cycle == null) this.cycle = cycleService.getEntityById(cycleId);
+        if (this.cycle == null || !this.cycle.getId().equals(cycleId)) this.cycle = cycleService.getEntityById(cycleId);
         return cycle;
     }
 
     @Override
+    @Transactional
     public Schedule initializeSchedule(Long cycleId, boolean saveBuild) {
-        createTaskQueue(cycleId);
         return initializeScheduleForBuild(cycleId);
     }
 
     @Override
     @Async
-    public void completeScheduling(Long cycleId, boolean saveBuild) {
-        if (schedule == null) {
-            initializeScheduleForBuild(cycleId);
-        }
+    @Transactional
+    public void completeScheduling(ScheduleDto scheduleDto, boolean saveBuild) {
+        schedule = scheduleRepository.findById(scheduleDto.getId()).orElseGet(() -> getSchedule(getCycle(scheduleDto.cycleId())));
+        createTaskQueue(schedule.getCycle().getId());
         ProcessBuild processBuild = new ProcessBuild(taskQueueBuilder, metricExtractor);
         boolean success = processBuild.doBuild(5, 20_000) == Auction.AuctionState.SUCCESS;
         if (success && saveBuild) {
             workAssignmentMapper.assignWork(taskBoxSourceCache);
-            scheduleRepository.saveAndFlush(schedule);
+            scheduleRepository.saveAndFlush(this.schedule);
         }
     }
 

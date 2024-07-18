@@ -18,7 +18,7 @@ public class BuildScheduleService {
         this.singletonBuildManager = singletonBuildManager;
     }
 
-    @Transactional
+
     public ScheduleDto buildSchedule(Long cycleId, Boolean saveBuild) {
         return singletonBuildManager.doBuild(cycleId, saveBuild);
     }

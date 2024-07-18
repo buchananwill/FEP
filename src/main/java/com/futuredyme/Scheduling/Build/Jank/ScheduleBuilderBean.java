@@ -1,6 +1,7 @@
 package com.futuredyme.Scheduling.Build.Jank;
 
 import com.futuredyme.Entities.Calendar.Schedule;
+import com.futuredyme.Entities.Calendar.ScheduleDto;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
@@ -20,8 +21,6 @@ public interface ScheduleBuilderBean {
     @NotNull
     ClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> getPartySuitabilityBandwidthGraph();
 
-    void createTaskQueue(Long cycleId);
-
     TaskSourceBoxCache getTaskSourceBoxCache(Long cycleId);
 
     FeasibilityReport getFeasibilityReport(Long cycleId);
@@ -33,8 +32,8 @@ public interface ScheduleBuilderBean {
     Schedule initializeSchedule(Long cycleId, boolean saveBuild);
 
     @Async
-    @Transactional
-    void completeScheduling(Long cycleId, boolean saveBuild);
+    @Transactional()
+    void completeScheduling(ScheduleDto schedule, boolean saveBuild);
 
     void setWorkProjectSeriesSchemaBandwidthLimitSource(WorkTaskTypeBandwidthLimitSource workTaskTypeBandwidthLimitSource);
 
