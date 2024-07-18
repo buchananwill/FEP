@@ -78,7 +78,6 @@ public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchServi
             if (workProjectSeriesSchemaDto.id()==null)
                 return new WorkProjectSeriesSchema(
                         workProjectSeriesSchemaDto.name(),
-                        workProjectSeriesSchemaDto.shortCode(),
                         workTaskType,
                         workProjectSeriesSchemaDto.workProjectBandwidth(),
                         workProjectSeriesSchemaDto.userToProviderRatio()
@@ -87,7 +86,6 @@ public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchServi
                 return new WorkProjectSeriesSchema(
                         workProjectSeriesSchemaDto.id(),
                         workProjectSeriesSchemaDto.name(),
-                        workProjectSeriesSchemaDto.shortCode(),
                         workTaskType,
                         workProjectSeriesSchemaDto.workProjectBandwidth(),
                         workProjectSeriesSchemaDto.userToProviderRatio()
@@ -140,7 +138,6 @@ public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchServi
         return ((workProjectSeriesSchema, workProjectSeriesSchemaDto) -> {
             workProjectSeriesSchema.setWorkProjectBandwidth(workProjectSeriesSchemaDto.workProjectBandwidth());
             workProjectSeriesSchema.setName(workProjectSeriesSchemaDto.name());
-            workProjectSeriesSchema.setShortCode(workProjectSeriesSchemaDto.shortCode());
             workProjectSeriesSchema.setUserToProviderRatio(workProjectSeriesSchemaDto.userToProviderRatio());
             return workProjectSeriesSchema;
         });

@@ -101,8 +101,7 @@ public class CycleModelGenerator {
             if (startWithinBounds && endWithinBounds) {
                 DayOfWeek dayOfWeek = cycle.getCycleDayZero().plus(dayNumber);
                 String description = dayOfWeek + ": " + startTime + "-" + endTime;
-                CycleSubspan cycleSubspan = new CycleSubspan(timeSpan, dayNumber, description, this.cycle);
-                this.cycle.addCycleSubspan(cycleSubspan);
+                cycle.createCycleSubspan(timeSpan, dayNumber, description);
             }
         }
     }

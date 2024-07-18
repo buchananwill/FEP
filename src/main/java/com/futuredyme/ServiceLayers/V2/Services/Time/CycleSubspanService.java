@@ -115,11 +115,10 @@ public class CycleSubspanService extends AbstractBaseWithTypeService<
     protected BiFunction<TimeSpan, CycleSubspanDto, CycleSubspan> getCreateEntityWithTypeAndDtoFunction() {
         return (timeSpan, cycleSubspanDto) -> {
             Cycle cycle = cycleRepository.findById(cycleSubspanDto.getParentCycleId()).orElseThrow();
-            return new CycleSubspan(
+            return cycle.createCycleSubspan(
                     timeSpan,
                     cycleSubspanDto.getZeroIndexedCycleDay(),
-                    cycleSubspanDto.getName(),
-                    cycle
+                    cycleSubspanDto.getName()
             );
         };
     }

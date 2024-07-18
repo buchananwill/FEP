@@ -189,12 +189,11 @@ public class JuddTimetableConstants {
                             timeSpan.setName(String.format("Period %s", period + 1));
                         }
                     }
-                    juddCycle.addCycleSubspan(new CycleSubspan(
+                    juddCycle.createCycleSubspan(
                             timeSpan,
                             zicd,
-                            timeSpan.getName(),
-                            juddCycle
-                    ));
+                            timeSpan.getName()
+                    );
                 }
             }
         }

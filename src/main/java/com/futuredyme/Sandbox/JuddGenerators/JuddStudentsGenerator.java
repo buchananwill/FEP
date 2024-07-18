@@ -285,7 +285,7 @@ public class JuddStudentsGenerator {
                 if (optionsParser.hasNextCell()) {
                     String nextCell = optionsParser.getNextCell();
                     if (nextCell.equalsIgnoreCase("No")) nextCell = "Ps";
-                    String shortCode = JuddCourseGenerator.getShortCodeWithSuffix(i, nextCell);
+                    String shortCode = nextCell; // REMOVED THE SUFFIX JuddCourseGenerator.getShortCodeWithSuffix(i, nextCell);
                     shortCodeList.add(shortCode);
                     allParsedShortCodes.add(shortCode);
                 }
@@ -306,7 +306,10 @@ public class JuddStudentsGenerator {
 //        this.generateFormGroups(userRoleList);
 //        allStudents.addAll(userRoleList);
 
-        Map<String, WorkProjectSeriesSchema> shortCodeToSchemaMap = juddCourses.getAllCourses().stream().filter(schema -> schema.getWorkTaskType().getKnowledgeLevel().getLevelOrdinal() == i).filter(s -> s.getShortCode() != null).collect(Collectors.toMap(
+        Map<String, WorkProjectSeriesSchema> shortCodeToSchemaMap = juddCourses.getAllCourses()
+                .stream()
+                .filter(schema -> schema.getWorkTaskType().getKnowledgeLevel().getLevelOrdinal() == i)
+                .filter(s -> s.getShortCode() != null).collect(Collectors.toMap(
                 WorkProjectSeriesSchema::getShortCode,
                 Function.identity()
         ));

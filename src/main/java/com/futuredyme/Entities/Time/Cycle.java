@@ -59,6 +59,9 @@ import java.util.stream.Stream;
 @Audited
 public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long> {
 
+    @Transient
+    private final Map<Integer, List<CycleSubspan>> dayOrdinalCacheMap = new HashMap<>();
+
     @Id
     @GeneratedValue
     private Long id;
@@ -203,12 +206,27 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
         this.maxGroupSize = maxGroupSize;
     }
 
-    public List<CycleSubspanGroupSnapshot> getCycleSubspanGroupSnapshotList(FeasibilityReport feasibilityReport) {
-        return new HashSet<>(getValidCycleSubspanGroups()).stream()
+    public void createCycleSubspanGroupSnapshotList(FeasibilityReport feasibilityReport) {
+        new HashSet<>(getValidCycleSubspanGroups()).stream()
                 .collect(Collectors.groupingBy(CycleSubspanGroup::getSize))
-                .entrySet().stream()
-                .map(entry -> new CycleSubspanGroupSnapshot(new IntegerScalarProduct(entry.getValue().size(), entry.getKey()), feasibilityReport))
-                .toList();
+                .forEach((key, value) -> new CycleSubspanGroupSnapshot(new IntegerScalarProduct(value.size(), key), feasibilityReport));
 
+    }
+
+    public Integer getDayOrdinal(CycleSubspan cycleSubspan) {
+        return dayOrdinalCacheMap.computeIfAbsent(cycleSubspan.getZeroIndexedCycleDay(), k -> cacheDayOrdinalList(cycleSubspan)).indexOf(cycleSubspan);
+    }
+
+    private List<CycleSubspan> cacheDayOrdinalList(CycleSubspan cycleSubspan) {
+        return getCycleSubSpans().stream().filter(cs -> cs.getZeroIndexedCycleDay().equals(cycleSubspan.getZeroIndexedCycleDay()))
+                .sorted()
+                .toList();
+    }
+
+    public CycleSubspan createCycleSubspan(TimeSpan timeSpan, int dayNumber, String name) {
+        CycleSubspan cycleSubspan = new CycleSubspan(timeSpan, dayNumber, name, this);
+        this.cycleSubspans.add(cycleSubspan);
+        dayOrdinalCacheMap.remove(dayNumber);
+        return cycleSubspan;
     }
 }

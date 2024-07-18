@@ -17,7 +17,6 @@ import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeD
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
-import org.hibernate.annotations.NaturalId;
 import org.hibernate.envers.Audited;
 
 import java.util.*;
@@ -81,9 +80,6 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     private UUID id;
     private String name;
 
-    @Column(name = "short_code", unique = true, length = 4)
-    private String shortCode;
-
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "work_task_type_id", nullable = false)
     private WorkTaskType workTaskType;
@@ -107,20 +103,18 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Collection<WorkSchemaNode> workSchemaNodes = new ArrayList<>();
 
-    public WorkProjectSeriesSchema(UUID id, String name, String shortCode, WorkTaskType workTaskType, int workProjectBandwidth, float userToProviderRatio) {
+    public WorkProjectSeriesSchema(UUID id, String name, WorkTaskType workTaskType, int workProjectBandwidth, float userToProviderRatio) {
         this.id = id;
         this.name = name;
-        this.shortCode = shortCode;
         this.workTaskType = workTaskType;
         this.workProjectBandwidth = workProjectBandwidth;
         this.userToProviderRatio = userToProviderRatio;
         workTaskType.getWorkProjectSeriesSchemas().add(this);
     }
 
-    public WorkProjectSeriesSchema(String name, String shortCode, WorkTaskType workTaskType, int workProjectBandwidth, float userToProviderRatio) {
+    public WorkProjectSeriesSchema(String name, WorkTaskType workTaskType, int workProjectBandwidth, float userToProviderRatio) {
         setId(UUID.randomUUID());
         this.name = name;
-        this.shortCode = shortCode;
         this.workTaskType = workTaskType;
         this.workProjectBandwidth = workProjectBandwidth;
         this.userToProviderRatio = userToProviderRatio;
@@ -147,12 +141,9 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     }
 
     public String getShortCode() {
-        return shortCode;
+        return getWorkTaskType().getShortCode();
     }
 
-    public void setShortCode(String shortCode) {
-        this.shortCode = shortCode;
-    }
 
     /**
      * Returns the Product Category of the ServiceProductCycleSchema immediate Type, which corresponds to the academic subject in general (e.g. Maths)

@@ -19,18 +19,15 @@ public class CycleSubspanDto implements Serializable, DtoWrapper<CycleSubspan, C
     private final Long parentCycleId;
     private final String name;
     private final Integer zeroIndexedCycleDay;
+    private final Integer dayOrdinal;
 
-    public CycleSubspanDto(Long id, TimeSpanDto timeSpan, Long parentCycleId, String name, Integer zeroIndexedCycleDay) {
+    public CycleSubspanDto(Long id, TimeSpanDto timeSpan, Long parentCycleId, String name, Integer zeroIndexedCycleDay, Integer dayOrdinal) {
         this.id = id;
         this.timeSpanDto = timeSpan;
         this.parentCycleId = parentCycleId;
         this.name = name;
         this.zeroIndexedCycleDay = zeroIndexedCycleDay;
-    }
-
-    @Override
-    public CycleSubspanDto unWrapDto() {
-        return this;
+        this.dayOrdinal = dayOrdinal;
     }
 
     public static CycleSubspanDto extract(CycleSubspan cycleSubspan) {
@@ -39,8 +36,22 @@ public class CycleSubspanDto implements Serializable, DtoWrapper<CycleSubspan, C
                 cycleSubspan.getTimeSpan().convertToDto(),
                 cycleSubspan.getParentCycle().getId(),
                 cycleSubspan.getName(),
-                cycleSubspan.getZeroIndexedCycleDay()
+                cycleSubspan.getZeroIndexedCycleDay(),
+                getDayOrdinal(cycleSubspan)
         );
+    }
+
+    private static Integer getDayOrdinal(CycleSubspan cycleSubspan) {
+        return cycleSubspan.getParentCycle().getDayOrdinal(cycleSubspan);
+    }
+
+    public Integer getDayOrdinal() {
+        return dayOrdinal;
+    }
+
+    @Override
+    public CycleSubspanDto unWrapDto() {
+        return this;
     }
 
     public Long getId() {
@@ -64,6 +75,11 @@ public class CycleSubspanDto implements Serializable, DtoWrapper<CycleSubspan, C
     }
 
     @Override
+    public int hashCode() {
+        return Objects.hash(id, timeSpanDto, parentCycleId, name, zeroIndexedCycleDay);
+    }
+
+    @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
@@ -73,11 +89,6 @@ public class CycleSubspanDto implements Serializable, DtoWrapper<CycleSubspan, C
                 Objects.equals(this.parentCycleId, entity.parentCycleId) &&
                 Objects.equals(this.name, entity.name) &&
                 Objects.equals(this.zeroIndexedCycleDay, entity.zeroIndexedCycleDay);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, timeSpanDto, parentCycleId, name, zeroIndexedCycleDay);
     }
 
     @Override

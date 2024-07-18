@@ -55,22 +55,29 @@ public class CycleSubspan implements
     @Id
     @GeneratedValue
     private Long id;
+
     @ManyToOne (fetch = FetchType.LAZY)
     @NotNull
     private TimeSpan timeSpan;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_id")
     private Cycle parentCycle;
+
     @Basic
     private String name;
+
     @OneToMany(cascade = CascadeType.REMOVE, fetch = FetchType.LAZY, mappedBy = "cycleSubspan")
     private List<CycleSubspanJoin> cycleSubspanJoins = new ArrayList<>();
+
     @Transient
     private CycleSubspanGroup singletonGroup = null;
+
     @Basic
     @Column(name = "zero_indexed_cycle_day")
     @NotNull
     private Integer zeroIndexedCycleDay;
+
     public CycleSubspan(TimeSpan timeSpan, int zeroIndexedDayNumber, String name, Cycle parentCycle) {
         this.setParentCycle(parentCycle);
         this.timeSpan = timeSpan;

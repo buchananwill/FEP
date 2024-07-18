@@ -52,7 +52,7 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
         this.cycle = cycle;
         this.cycleSubspanCountSnapshot = cycle.getCycleSubSpans().size();
         this.creationTime = LocalDateTime.now();
-        cycle.getCycleSubspanGroupSnapshotList(this);
+        cycle.createCycleSubspanGroupSnapshotList(this);
     }
 
     /**

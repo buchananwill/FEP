@@ -70,7 +70,9 @@ import java.util.*;
                 "where wpss.id in :idList"
 )
 @Entity
-@Table(name = "work_task_type")
+@Table(name = "work_task_type", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_worktasktype_short_code", columnNames = {"short_code", "knowledge_level_id"})
+})
 @Audited
 public class WorkTaskType implements
         ClosureNode<WorkTaskType, WorkTaskTypeClosure>,
@@ -92,6 +94,9 @@ public class WorkTaskType implements
     @Id
     @GeneratedValue
     private Long id;
+
+    @Column(name = "short_code", length = 2)
+    private String shortCode;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @NotAudited
@@ -135,6 +140,14 @@ public class WorkTaskType implements
 
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkTaskSeries> workTaskSeries = new LinkedHashSet<>();
+
+    public String getShortCode() {
+        return shortCode;
+    }
+
+    public void setShortCode(String shortCode) {
+        this.shortCode = shortCode;
+    }
 
     /**
      * For <strong>Hibernate</strong>.

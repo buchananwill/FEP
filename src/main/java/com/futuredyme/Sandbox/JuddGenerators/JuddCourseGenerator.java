@@ -109,10 +109,10 @@ public class JuddCourseGenerator {
                                     if (!(workTaskTypeName.contains(PE_AS_AN_OPTION) == foundName.contains(PE_AS_AN_OPTION)))
                                         continue;
                                 }
-                                Integer levelOrdinal = schema.getWorkTaskType().getKnowledgeLevel().getLevelOrdinal();
+//                                Integer levelOrdinal = schema.getWorkTaskType().getKnowledgeLevel().getLevelOrdinal();
                                 String shortCode = shortCodeMap.get(workTaskTypeName);
-                                String withSuffix = getShortCodeWithSuffix(levelOrdinal, shortCode);
-                                schema.setShortCode(withSuffix);
+//                                String withSuffix = getShortCodeWithSuffix(levelOrdinal, shortCode);
+                                schema.getWorkTaskType().setShortCode(shortCode);
                             }
                         }
                     }
