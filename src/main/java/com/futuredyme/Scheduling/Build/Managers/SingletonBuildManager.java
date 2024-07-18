@@ -1,15 +1,19 @@
 package com.futuredyme.Scheduling.Build.Managers;
 
+import com.futuredyme.Dto.DataSummaries.Feasibility.FeasibilityReportDto;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Calendar.ScheduleDto;
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.Sandbox.CoreTypes.KnowledgeDomainLimitReference;
 import com.futuredyme.Scheduling.Build.Jank.BandwidthLimitFromKnowledgeDomainStringMap;
 import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
+import com.futuredyme.ServiceLayers.Repositories.FeasibilityReportRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AsyncBuildCompleter;
-import jakarta.transaction.Transactional;
+import com.futuredyme.ServiceLayers.V2.Services.Metrics.FeasibilityReportFulfillment;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 @Component
 public class SingletonBuildManager {
@@ -18,12 +22,14 @@ public class SingletonBuildManager {
 
     private final KnowledgeDomainLimitReference knowledgeDomainLimitReference;
 
-    private final AsyncBuildCompleter asyncBuildCompleter;
+    private final AsyncBuildCompleter asyncCompleter;
 
-    public SingletonBuildManager(ApplicationContext applicationContext, KnowledgeDomainLimitReference knowledgeDomainLimitReference, AsyncBuildCompleter asyncBuildCompleter) {
+
+
+    public SingletonBuildManager(ApplicationContext applicationContext, KnowledgeDomainLimitReference knowledgeDomainLimitReference, AsyncBuildCompleter asyncCompleter) {
         this.applicationContext = applicationContext;
         this.knowledgeDomainLimitReference = knowledgeDomainLimitReference;
-        this.asyncBuildCompleter = asyncBuildCompleter;
+        this.asyncCompleter = asyncCompleter;
     }
 
 
@@ -32,7 +38,7 @@ public class SingletonBuildManager {
         builderBean.setWorkProjectSeriesSchemaBandwidthLimitSource(getLimitSource());
         Schedule schedule = builderBean.initializeSchedule(cycleId, saveBuild);
         ScheduleDto scheduleDto = schedule.convertToDto();
-        asyncBuildCompleter.completeBuild(this::getBuilderBean, this::getLimitSource, scheduleDto, saveBuild);
+        asyncCompleter.completeBuild(this::getBuilderBean, this::getLimitSource, scheduleDto, saveBuild);
         return scheduleDto;
     }
 
@@ -45,9 +51,13 @@ public class SingletonBuildManager {
     }
 
     @Transactional
-    public BuildDataQueries mockBuild(Long cycleId) {
-        ScheduleBuilderBean builderBean = getBuilderBean();
-        return new ScheduleBuilderBeanDataQueries(builderBean, cycleId);
+    public FeasibilityReport createAndSaveReport(Long cycleId, FeasibilityReportRepository feasibilityReportRepository) {
+        return feasibilityReportRepository.saveAndFlush(getBuilderBean().getFeasibilityReport(cycleId));
+    }
+
+
+    public void completeReport(FeasibilityReportDto feasibilityReport, FeasibilityReportFulfillment feasibilityReportFulfillment) {
+        asyncCompleter.completeReport(feasibilityReport, feasibilityReportFulfillment, this::getBuilderBean);
     }
 
 

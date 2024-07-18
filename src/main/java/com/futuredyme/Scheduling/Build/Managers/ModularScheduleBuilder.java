@@ -177,6 +177,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
      * TODO create safeguards so this cannot be called before a cycle has been set via the createTaskQueue
      * */
     @Override
+    @Transactional
     public FeasibilityReport getFeasibilityReport(Long cycleId) {
         if (feasibilityReport == null) feasibilityReport = new FeasibilityReport(getCycle(cycleId));
         return feasibilityReport;
