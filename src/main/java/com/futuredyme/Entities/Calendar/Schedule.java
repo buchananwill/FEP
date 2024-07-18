@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Calendar;
 
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit;
@@ -13,7 +14,7 @@ import java.util.*;
 
 @Entity
 @Audited
-public class Schedule {
+public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -169,5 +170,17 @@ public class Schedule {
 
     public void setBuildMetric(BuildMetric buildMetric) {
         this.buildMetric = buildMetric;
+    }
+
+    @Override
+    public ScheduleDto convertToDto() {
+        return new ScheduleDto(
+                getId(),
+                getCreationDateTime(),
+                getFromDate(),
+                getThruDate(),
+                isActive(),
+                getCycle().getId()
+        );
     }
 }

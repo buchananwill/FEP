@@ -1,9 +1,11 @@
 package com.futuredyme.ServiceLayers.V2.Services.Metrics;
 
+import com.futuredyme.Entities.Calendar.ScheduleDto;
 import com.futuredyme.Scheduling.Build.Managers.SingletonBuildManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class BuildScheduleService {
@@ -16,8 +18,9 @@ public class BuildScheduleService {
         this.singletonBuildManager = singletonBuildManager;
     }
 
-    public void buildSchedule(Long cycleId, Boolean saveBuild) {
-        singletonBuildManager.doBuild(cycleId, saveBuild);
+    @Transactional
+    public ScheduleDto buildSchedule(Long cycleId, Boolean saveBuild) {
+        return singletonBuildManager.doBuild(cycleId, saveBuild);
     }
 
 

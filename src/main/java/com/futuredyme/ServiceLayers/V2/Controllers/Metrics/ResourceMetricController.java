@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.V2.Controllers.Metrics;
 
 import com.futuredyme.Dto.DataSummaries.Feasibility.FeasibilityReportDto;
 import com.futuredyme.Dto.DataSummaries.Feasibility.FullReportDto;
+import com.futuredyme.Entities.Calendar.ScheduleDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudController;
 import com.futuredyme.ServiceLayers.V2.Services.Metrics.FeasibilityReportService;
@@ -30,13 +31,11 @@ public class ResourceMetricController {
 
 
     @PostMapping("/doBuild")
-    public ResponseEntity<String> doBuild(@RequestParam Long cycleId, @RequestParam Boolean saveBuild) {
+    public ResponseEntity<ScheduleDto> doBuild(@RequestParam Long cycleId, @RequestParam Boolean saveBuild) {
         return AbstractCrudController.processResponseWithErrorHandling(
-                () -> {
-                    buildScheduleService.buildSchedule(cycleId, saveBuild);
-                    return ResponseEntity.ok("Success!");
-
-                },
+                () -> ResponseEntity.ok(
+                buildScheduleService.buildSchedule(cycleId, saveBuild)
+                ),
                 (e) -> {
                     logger.error(e.getMessage() + Arrays.toString(e.getStackTrace()));
                     return ResponseEntity.badRequest().build();

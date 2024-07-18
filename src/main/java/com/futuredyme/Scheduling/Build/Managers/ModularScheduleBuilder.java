@@ -10,7 +10,6 @@ import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.Entities.Party.Party;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
@@ -37,6 +36,7 @@ import com.futuredyme.ServiceLayers.V2.Services.Time.CycleService;
 import org.jetbrains.annotations.NotNull;
 import org.jgrapht.graph.DefaultWeightedEdge;
 import org.springframework.context.annotation.Scope;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
@@ -187,15 +187,29 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     }
 
     @Override
-    public Boolean buildTimetableFromDatabase(Long cycleId, boolean saveBuild) {
+    public Schedule initializeSchedule(Long cycleId, boolean saveBuild) {
         createTaskQueue(cycleId);
+        return initializeScheduleForBuild(cycleId);
+    }
+
+    @Override
+    @Async
+    public void completeScheduling(Long cycleId, boolean saveBuild) {
+        if (schedule == null) {
+            initializeScheduleForBuild(cycleId);
+        }
         ProcessBuild processBuild = new ProcessBuild(taskQueueBuilder, metricExtractor);
         boolean success = processBuild.doBuild(5, 20_000) == Auction.AuctionState.SUCCESS;
         if (success && saveBuild) {
-            scheduleRepository.saveAndFlush(schedule);
             workAssignmentMapper.assignWork(taskBoxSourceCache);
+            scheduleRepository.saveAndFlush(schedule);
         }
-        return success;
+    }
+
+    private Schedule initializeScheduleForBuild(Long cycleId) {
+        Cycle cycle = getCycle(cycleId);
+        getSchedule(cycle);
+        return scheduleRepository.saveAndFlush(schedule);
     }
 
     private Comparator<Organization> getOwnerComparator() {
