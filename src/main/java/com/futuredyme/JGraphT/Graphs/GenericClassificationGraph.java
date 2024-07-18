@@ -235,7 +235,7 @@ public class GenericClassificationGraph<TypeA extends LongIdentifiable, TypeB ex
         }
 
         concurrencyDeltaAndLimitQueryCache.put(TypeABandwidthMap, breadthFirstConnectedComponent, concurrencyDeltaAndLimitMap);
-        log.info(concurrencyDeltaAndLimitMap.toString());
+        log.debug(concurrencyDeltaAndLimitMap.toString());
         return concurrencyDeltaAndLimitMap;
     }
 

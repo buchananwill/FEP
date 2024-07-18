@@ -5,8 +5,9 @@ import com.futuredyme.Entities.Calendar.ScheduleDto;
 import com.futuredyme.Sandbox.CoreTypes.KnowledgeDomainLimitReference;
 import com.futuredyme.Scheduling.Build.Jank.BandwidthLimitFromKnowledgeDomainStringMap;
 import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
-import com.futuredyme.ServiceLayers.V2.Services.AsyncTransactionBean;
+import com.futuredyme.ServiceLayers.V2.Services.AsyncBuildCompleter;
 import jakarta.transaction.Transactional;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
@@ -17,26 +18,37 @@ public class SingletonBuildManager {
 
     private final KnowledgeDomainLimitReference knowledgeDomainLimitReference;
 
-    private final AsyncTransactionBean asyncTransactionBean;
+    private final AsyncBuildCompleter asyncBuildCompleter;
 
-    public SingletonBuildManager(ApplicationContext applicationContext, KnowledgeDomainLimitReference knowledgeDomainLimitReference, AsyncTransactionBean asyncTransactionBean) {
+    public SingletonBuildManager(ApplicationContext applicationContext, KnowledgeDomainLimitReference knowledgeDomainLimitReference, AsyncBuildCompleter asyncBuildCompleter) {
         this.applicationContext = applicationContext;
         this.knowledgeDomainLimitReference = knowledgeDomainLimitReference;
-        this.asyncTransactionBean = asyncTransactionBean;
+        this.asyncBuildCompleter = asyncBuildCompleter;
     }
 
 
     public ScheduleDto doBuild(Long cycleId, boolean saveBuild) {
-        ScheduleBuilderBean builderBean = this.applicationContext.getBean(ScheduleBuilderBean.class);
-        builderBean.setWorkProjectSeriesSchemaBandwidthLimitSource(new BandwidthLimitFromKnowledgeDomainStringMap(knowledgeDomainLimitReference.getInitialLimitMap(), 10));
+        ScheduleBuilderBean builderBean = getBuilderBean();
+        builderBean.setWorkProjectSeriesSchemaBandwidthLimitSource(getLimitSource());
         Schedule schedule = builderBean.initializeSchedule(cycleId, saveBuild);
         ScheduleDto scheduleDto = schedule.convertToDto();
-        asyncTransactionBean.launchTransaction(() -> builderBean.completeScheduling(scheduleDto, saveBuild));
+        asyncBuildCompleter.completeBuild(this::getBuilderBean, this::getLimitSource, scheduleDto, saveBuild);
         return scheduleDto;
     }
+
+    private @NotNull BandwidthLimitFromKnowledgeDomainStringMap getLimitSource() {
+        return new BandwidthLimitFromKnowledgeDomainStringMap(knowledgeDomainLimitReference.getInitialLimitMap(), 10);
+    }
+
+    private @NotNull ScheduleBuilderBean getBuilderBean() {
+        return this.applicationContext.getBean(ScheduleBuilderBean.class);
+    }
+
     @Transactional
     public BuildDataQueries mockBuild(Long cycleId) {
-        ScheduleBuilderBean builderBean = this.applicationContext.getBean(ScheduleBuilderBean.class);
+        ScheduleBuilderBean builderBean = getBuilderBean();
         return new ScheduleBuilderBeanDataQueries(builderBean, cycleId);
     }
+
+
 }
