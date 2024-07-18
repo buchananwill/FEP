@@ -109,11 +109,6 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
 
     }
 
-    public void addCycleSubspan(CycleSubspan period) {
-        if (!period.getParentCycle().equals(this)) throw new IllegalArgumentException("Can only accept periods with this as parent.");
-        cycleSubspans.add(period);
-    }
-
     public Long getId() {
         return id;
     }
@@ -226,7 +221,11 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
     public CycleSubspan createCycleSubspan(TimeSpan timeSpan, int dayNumber, String name) {
         CycleSubspan cycleSubspan = new CycleSubspan(timeSpan, dayNumber, name, this);
         this.cycleSubspans.add(cycleSubspan);
-        dayOrdinalCacheMap.remove(dayNumber);
+        voidOrdinalCacheMap(dayNumber);
         return cycleSubspan;
+    }
+
+    private void voidOrdinalCacheMap(int dayNumber) {
+        dayOrdinalCacheMap.remove(dayNumber);
     }
 }
