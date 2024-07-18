@@ -6,6 +6,7 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomainManager;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
+import com.futuredyme.Algorithms.QueueTree.QueueProcessObserver;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
@@ -284,6 +285,11 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
 
     protected Deque<WorkSchemaNodeTaskSource> getTaskSourceDeque() {
         return taskSourceDeque;
+    }
+
+    @Override
+    public void signalQueueStepBegin() {
+        taskSourceSet.forEach(QueueProcessObserver::signalQueueStepBegin);
     }
 
     private class DelegateFunction<T> {

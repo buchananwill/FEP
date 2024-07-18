@@ -50,5 +50,10 @@ public abstract class AbstractClassification<T extends LongIdentifiable,U,V> imp
     }
 
 
-
+    @Override
+    public String toString() {
+        return "AbstractClassification{" +
+                String.join(", ", getSetOfT().stream().map(T::toString).toList()) +
+                '}';
+    }
 }

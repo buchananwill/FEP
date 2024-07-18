@@ -25,6 +25,8 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -32,23 +34,49 @@ import java.util.concurrent.atomic.AtomicInteger;
 public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSource {
 
     private final static AtomicInteger factoryIdCounter = new AtomicInteger();
-
+    private static final Logger log = LoggerFactory.getLogger(AbstractSchemaNodeFactory.class);
     private final Integer id = factoryIdCounter.incrementAndGet();
+    private final WorkSchemaNode workSchemaNode;
+    protected ResourceMonitor resourceMonitor;
+    protected NoOverlapDomainBox boxToConstrainCycle;
+    private Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> workTaskTypeBandwidthMap = new HashMap<>();
+    private boolean costConstraints = true;
+    private boolean domainConstraint = true;
+    protected AbstractSchemaNodeFactory(WorkSchemaNode workSchemaNode) {
+        this.workSchemaNode = workSchemaNode;
+    }
+
+    protected Integer getId() {
+        return id;
+    }
 
     @Override
     public void setWorkTaskTypeBandwidthMap(Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> workTaskTypeBandwidthMap) {
         this.workTaskTypeBandwidthMap = workTaskTypeBandwidthMap;
     }
 
-    private Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> workTaskTypeBandwidthMap = new HashMap<>();
-    private final WorkSchemaNode workSchemaNode;
-    protected ResourceMonitor resourceMonitor;
-    protected NoOverlapDomainBox boxToConstrainCycle;
-    private boolean costConstraints = true;
-    private boolean domainConstraint = true;
+    @Override
+    public void setWorkTaskTypeBandwidthsForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest, Map<WorkTaskType, Integer> workTaskTypeBandwidthMap) {
+        this.workTaskTypeBandwidthMap.put(taskRequest, workTaskTypeBandwidthMap);
+    }
 
-    protected AbstractSchemaNodeFactory(WorkSchemaNode workSchemaNode) {
-        this.workSchemaNode = workSchemaNode;
+    @Override
+    public WorkSchemaNode getWorkSchemaNode() {
+        return workSchemaNode;
+    }
+
+    @Override
+    public WorkSchemaNodeFeasibility joinFeasibilityReport(FeasibilityReport feasibilityReport) {
+        return feasibilityReport.getNodeCycleFeasibilities().stream()
+                .filter(ncf -> ncf.getWorkSchemaNode().equals(this.workSchemaNode))
+                .findFirst()
+                .orElseGet(new TaskSourceFeasibilityReportBuilder(this, feasibilityReport));
+
+    }
+
+    @Override
+    public int getTotalExpectedAllocationVolume() {
+        return getEntryTokenManager().getTotalExpectedAllocation();
     }
 
     protected Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> getTaskRequestToWorkTaskTypeBandwidthMap() {
@@ -66,8 +94,6 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
 
     public abstract Set<WorkProjectSeriesNodeLink> establishQueueTreeNodeLink(CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode);
 
-
-
     @Nullable
     public TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> getBoxConstrainingCycle() {
         return boxToConstrainCycle;
@@ -82,7 +108,6 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
     public Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> getDomains(WorkerGrouping<WorkProjectSeriesFactory,CycleWorkerGrouping> workerGrouping) {
         return boxToConstrainCycle.getDomains(workerGrouping);
     }
-
 
     @Override
     public boolean isDomainConstrained() {
@@ -125,21 +150,16 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
         this.costConstraints = costConstraints;
     }
 
-    @SchedulingLogic.SchedulingConstraint("Hard: LessonCycles must allocate within their constraining box.")
     @Override
     public void update() {
         if ((getEntryTokenManager().peekUnusedTokenQueue().isEmpty() && getEntryTokenManager().hasNoPendingTokens())) {
+            log.debug("Token queue empty with no pending tokens.");
             return;
         }
         this.getWorkerDomainManager().update();
     }
 
     protected abstract EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> getEntryTokenManager();
-
-    @Override
-    public void setWorkTaskTypeBandwidthsForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest, Map<WorkTaskType, Integer> workTaskTypeBandwidthMap) {
-        this.workTaskTypeBandwidthMap.put(taskRequest, workTaskTypeBandwidthMap);
-    }
 
     @Override
     public TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> getTaskRequest() {
@@ -173,18 +193,6 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
     protected abstract CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> getCanTessellate();
 
     @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof AbstractSchemaNodeFactory that)) return false;
-        return Objects.equals(id, that.id);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hashCode(id);
-    }
-
-    @Override
     public void recallWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         getEntryTokenManager().undoCompletedToken(taskRequest);
         if (boxToConstrainCycle != null) {
@@ -212,21 +220,14 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
     protected abstract TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> processTaskRequestQuery(@Nullable Integer size);
 
     @Override
-    public WorkSchemaNode getWorkSchemaNode() {
-        return workSchemaNode;
+    public int hashCode() {
+        return Objects.hashCode(id);
     }
 
     @Override
-    public WorkSchemaNodeFeasibility joinFeasibilityReport(FeasibilityReport feasibilityReport) {
-        return feasibilityReport.getNodeCycleFeasibilities().stream()
-                .filter(ncf -> ncf.getWorkSchemaNode().equals(this.workSchemaNode))
-                .findFirst()
-                .orElseGet(new TaskSourceFeasibilityReportBuilder(this, feasibilityReport));
-
-    }
-
-    @Override
-    public int getTotalExpectedAllocationVolume() {
-        return getEntryTokenManager().getTotalExpectedAllocation();
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof AbstractSchemaNodeFactory that)) return false;
+        return Objects.equals(id, that.id);
     }
 }

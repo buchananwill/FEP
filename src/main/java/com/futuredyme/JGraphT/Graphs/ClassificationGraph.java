@@ -2,6 +2,7 @@ package com.futuredyme.JGraphT.Graphs;
 
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.JGraphT.Nodes.ClassificationNode;
+import com.futuredyme.Scheduling.Cache.ClassificationComponentTraversalMap;
 import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import org.jgrapht.Graph;
 
@@ -20,5 +21,5 @@ public interface ClassificationGraph<T extends LongIdentifiable,U extends LongId
     getBreadthFirstConnectedComponent(Classification<T, U, V> classification, Comparator<Classification<T, U, V>> comparator);
 
 
-    LinkedHashMap<Set<Classification<T, U, V>>, List<Integer>> computeConcurrencyDeltaAndLimitMap(T TypeAThisRequest, Map<T, Integer> TypeABandwidthMap, Comparator<Classification<T, U, V>> comparator);
+    ClassificationComponentTraversalMap<T,U,V> computeConcurrencyDeltaAndLimitMap(T TypeAThisRequest, Map<T, Integer> TypeABandwidthMap, Comparator<Classification<T, U, V>> comparator);
 }

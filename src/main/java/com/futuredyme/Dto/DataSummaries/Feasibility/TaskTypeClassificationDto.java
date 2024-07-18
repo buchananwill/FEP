@@ -15,8 +15,6 @@ import java.util.List;
 @GenerateZodSchema
 public record TaskTypeClassificationDto(
         Long id,
-        ProviderRoleTypeDto providerRoleType,
-        AssetRoleTypeDto assetRoleType,
         Integer cycleSubspanTotal,
         Long feasibilityReportId,
         List<TaskTypeClassificationItemDto> taskTypeClassificationItems,

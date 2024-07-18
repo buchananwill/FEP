@@ -31,6 +31,8 @@ import com.futuredyme.Scheduling.TaskSources.Factories.Managers.IdealCycleSubspa
 import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.*;
 import java.util.function.BiFunction;
@@ -50,11 +52,11 @@ import java.util.function.BiFunction;
  * To incorporate those considerations, either the offerFee signature would have to change, or the CycleWorkerGrouping would need to query that data from elsewhere.
  * */
 public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
+    private static final Logger log = LoggerFactory.getLogger(WorkProjectSeriesFactory.class);
     protected final WorkProjectSeries workProjectSeries;
     protected final CycleTessellatable cycleTessellatable;
     protected final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> tokenManager;
     protected final Map<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>, DeliveryAllocation> tokenToDeliveryAllocationMap;
-//    private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Integer> taskRequestBandwidthMap = new HashMap<>();
     private final SchedulingWorkProjectSeriesCache workProjectSeriesCache;
     private final WorkProjectSeriesSchema workProjectSeriesSchema;
     private final IdealCycleSubspanManager idealCycleSubspanManager;
@@ -209,7 +211,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
 
     @Override
     public void receiveWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-
+        voidCostFunctionList();
         CycleSubspanGroup cycleSubSpanGroup = workerGrouping.unboxWorkerGrouping(taskRequest).getCycleSubspanGroup();
         boolean registryCheck = workProjectSeriesCache.addCycleSubspanGroupToSeries(cycleSubSpanGroup, workProjectSeries);
         if (!registryCheck) {
@@ -217,6 +219,10 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         }
         super.receiveWorkerGrouping(workerGrouping, taskRequest);
         getIdealCycleSubspanManager().decrementIdealPeriods();
+    }
+
+    private void voidCostFunctionList() {
+        allocationCostFunctionList = null;
     }
 
     @Override
@@ -246,6 +252,8 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     }
 
     private void acquireCostFunctionList(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        log.debug(String.format("Acquiring cost function factory %d", getId()));
+
         if (allocationCostFunctionGenerator == null) throw new IllegalStateException("Need calculator to return cost!" + this);
         allocationCostFunctionList = allocationCostFunctionGenerator.apply(this, taskRequest);
         if (!this.isCostConstraints())
@@ -296,5 +304,10 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
 
     public int getBaselineBandwidth() {
         return getWorkProjectSeriesSchema().getWorkProjectBandwidth();
+    }
+
+    @Override
+    public void signalQueueStepBegin() {
+        voidCostFunctionList();
     }
 }

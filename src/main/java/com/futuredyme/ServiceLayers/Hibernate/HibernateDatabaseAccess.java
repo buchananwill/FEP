@@ -21,7 +21,6 @@ import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.Entities.Party.Organization.OrganizationTypeClosure;
 import com.futuredyme.Entities.Party.Party;
-import com.futuredyme.Entities.Party.PartyProxy;
 import com.futuredyme.Entities.Party.Person.Person;
 import com.futuredyme.Entities.Party.Person.PersonName;
 import com.futuredyme.Entities.Party.Person.PersonNameJoin;
@@ -57,8 +56,11 @@ import com.futuredyme.Entities.Scheduling.Work.Type.ResourceRequirementItem;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeClosure;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.*;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.*;
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.CycleSubspanGroupSnapshot;
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.NodeAssignmentFeasibility;
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.WorkSchemaNodeFeasibility;
 import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
@@ -135,7 +137,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(PartyNode.class)
                 .addAnnotatedClass(PartyNodeRelationship.class)
                 .addAnnotatedClass(PartyNodeRelationshipType.class)
-                .addAnnotatedClass(PartyProxy.class)
                 .addAnnotatedClass(PartyRole.class)
                 .addAnnotatedClass(PartyRoleRelationship.class)
                 .addAnnotatedClass(Person.class)

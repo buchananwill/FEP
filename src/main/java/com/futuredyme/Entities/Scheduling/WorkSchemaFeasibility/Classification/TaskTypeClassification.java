@@ -4,8 +4,6 @@ import com.futuredyme.Dto.DataSummaries.Feasibility.TaskTypeClassificationDto;
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Party.Party;
-import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
@@ -14,7 +12,6 @@ import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import com.futuredyme.Scheduling.DataAnalysis.ProviderRoleSuitabilityClassification;
 import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeClassification;
 import jakarta.persistence.*;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -34,14 +31,6 @@ public class TaskTypeClassification {
 
     @Column(name = "name", length = 50)
     private String name;
-
-    @ManyToOne
-    @JoinColumn(name = "provider_role_type_id")
-    private ProviderRoleType providerRoleType;
-
-    @ManyToOne
-    @JoinColumn(name = "asset_role_type_id")
-    private AssetRoleType assetRoleType;
 
     @Column(name = "cycle_subspan_total")
     private Integer cycleSubspanTotal;
@@ -69,31 +58,20 @@ public class TaskTypeClassification {
         this.classificationType = classificationType;
     }
 
-    public TaskTypeClassification(Classification<Asset, WorkTaskType, Set<WorkTaskTypeResourceRequirement>> workTaskTypeClassification, ClassificationType type) {
-        setClassificationType(type);
-        workTaskTypeClassification.getSetOfT().forEach(this::createAssetClassificationItem);
-        workTaskTypeClassification.getSetOfU().forEach(this::createWorkTaskTypeClassificationItem);
-    }
 
-    public void createAssetClassificationItem(Asset asset) {
-        new AssetClassificationItem(this, asset);
+    public TaskTypeClassification() {
     }
 
     public void createWorkTaskTypeClassificationItem(WorkTaskType workTaskType) {
         new TaskTypeClassificationItem(this, workTaskType);
     }
 
-    public TaskTypeClassification(Classification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>> providerRoleSuitabilityClassification) {
-        setClassificationType(ClassificationType.PARTY_TO_WORK_TASK_TYPE);
-        providerRoleSuitabilityClassification.getSetOfU().forEach(this::createWorkTaskTypeClassificationItem);
-        providerRoleSuitabilityClassification.getSetOfT().forEach(this::createPartyClassificationItem);
-    }
-
     public void createPartyClassificationItem(Party party) {
         new PartyClassificationItem(this, party);
     }
 
-    public TaskTypeClassification() {
+    public void createAssetClassificationItem(Asset asset) {
+        new AssetClassificationItem(this, asset);
     }
 
     public ProviderRoleSuitabilityClassification getProviderRoleSuitabilityClassification() {
@@ -101,15 +79,6 @@ public class TaskTypeClassification {
         Set<WorkTaskType> workTaskTypes = getTaskTypeClassificationItems().stream().map(TaskTypeClassificationItem::getWorkTaskType).collect(Collectors.toSet());
         return new ProviderRoleSuitabilityClassification(
                 getPartyClassificationItems().stream().map(PartyClassificationItem::getParty).collect(Collectors.toSet()),
-                workTaskTypes,
-                workTaskTypes.stream().map(WorkTaskType::getWorkTaskTypeResourceRequirement).collect(Collectors.toSet())
-        );
-    }
-    public AssetRoleSuitabilityClassification getAssetRoleSuitabilityClassification() {
-        if (!getClassificationType().equals(ASSET_TO_WORK_TASK_TYPE)) throw new IllegalArgumentException("Incorrect classification type for this entity");
-        Set<WorkTaskType> workTaskTypes = getTaskTypeClassificationItems().stream().map(TaskTypeClassificationItem::getWorkTaskType).collect(Collectors.toSet());
-        return new AssetRoleSuitabilityClassification(
-                getAssetClassificationItems().stream().map(AssetClassificationItem::getAsset).collect(Collectors.toSet()),
                 workTaskTypes,
                 workTaskTypes.stream().map(WorkTaskType::getWorkTaskTypeResourceRequirement).collect(Collectors.toSet())
         );
@@ -133,6 +102,24 @@ public class TaskTypeClassification {
 
     public void setTaskTypeClassificationItems(List<TaskTypeClassificationItem> taskTypeClassificationItems) {
         this.taskTypeClassificationItems = taskTypeClassificationItems;
+    }
+
+    public AssetRoleSuitabilityClassification getAssetRoleSuitabilityClassification() {
+        if (!getClassificationType().equals(ASSET_TO_WORK_TASK_TYPE)) throw new IllegalArgumentException("Incorrect classification type for this entity");
+        Set<WorkTaskType> workTaskTypes = getTaskTypeClassificationItems().stream().map(TaskTypeClassificationItem::getWorkTaskType).collect(Collectors.toSet());
+        return new AssetRoleSuitabilityClassification(
+                getAssetClassificationItems().stream().map(AssetClassificationItem::getAsset).collect(Collectors.toSet()),
+                workTaskTypes,
+                workTaskTypes.stream().map(WorkTaskType::getWorkTaskTypeResourceRequirement).collect(Collectors.toSet())
+        );
+    }
+
+    public List<AssetClassificationItem> getAssetClassificationItems() {
+        return assetClassificationItems;
+    }
+
+    public void setAssetClassificationItems(List<AssetClassificationItem> assetClassificationItems) {
+        this.assetClassificationItems = assetClassificationItems;
     }
 
     public Classification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>> getWorkTaskTypeBandwidthClassification() {
@@ -164,8 +151,6 @@ public class TaskTypeClassification {
 
         return new TaskTypeClassificationDto(
                 getId(),
-                getProviderRoleType() != null ? getProviderRoleType().convertToDto() : null,
-                getAssetRoleType() != null ? getAssetRoleType().convertToDto() : null,
                 getCycleSubspanTotal(),
                 getFeasibilityReport().getId(),
                 getTaskTypeClassificationItems().stream().map(TaskTypeClassificationItem::convertToDto).toList(),
@@ -191,14 +176,6 @@ public class TaskTypeClassification {
 
     }
 
-    public List<AssetClassificationItem> getAssetClassificationItems() {
-        return assetClassificationItems;
-    }
-
-    public void setAssetClassificationItems(List<AssetClassificationItem> assetClassificationItems) {
-        this.assetClassificationItems = assetClassificationItems;
-    }
-
     private String generateConcatNameParties(List<PartyClassificationItem> partyClassificationItems) {
         return joinAndTruncate(partyClassificationItems.stream()
                 .map(PartyClassificationItem::getParty)
@@ -214,22 +191,6 @@ public class TaskTypeClassification {
 
     public Long getId() {
         return id;
-    }
-
-    public ProviderRoleType getProviderRoleType() {
-        return providerRoleType;
-    }
-
-    public void setProviderRoleType(ProviderRoleType providerRoleType) {
-        this.providerRoleType = providerRoleType;
-    }
-
-    public AssetRoleType getAssetRoleType() {
-        return assetRoleType;
-    }
-
-    public void setAssetRoleType(AssetRoleType assetRoleType) {
-        this.assetRoleType = assetRoleType;
     }
 
     public Integer getCycleSubspanTotal() {
@@ -249,21 +210,21 @@ public class TaskTypeClassification {
         return result.length() > 50 ? result.substring(0, 47) + "..." : result;
     }
 
+    public void setCycleSubspanTotal(Integer cycleSubspanTotal) {
+        this.cycleSubspanTotal = cycleSubspanTotal;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     public boolean hasWorkTaskType(WorkTaskType workTaskType) {
         return getTaskTypeClassificationItems().stream()
                 .anyMatch(taskTypeClassificationItem -> taskTypeClassificationItem.getWorkTaskType().equals(workTaskType));
     }
 
-    public void setCycleSubspanTotal(Integer cycleSubspanTotal) {
-        this.cycleSubspanTotal = cycleSubspanTotal;
-    }
-
     public boolean isClassificationType(ClassificationType queryType) {
         return queryType.equals(this.classificationType);
-    }
-
-    public void setId(Long id) {
-        this.id = id;
     }
 
     public static class Factory {

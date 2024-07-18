@@ -5,10 +5,16 @@ import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.*;
 
 public class CycleSubspanManager {
+
+    private static final Logger logger = LoggerFactory.getLogger(CycleSubspanManager.class);
+    private boolean unSynced = true;
+
     private final WorkProjectSeries workProjectSeries;
 
     private final Map<CycleSubspan, WorkTaskSeriesUnit> cycleSubspanCache = new HashMap<>();
@@ -24,9 +30,12 @@ public class CycleSubspanManager {
         syncMapToWorkProjectSeries();
 
         for (CycleSubspanJoin cycleSubspanJoin : cycleSubSpanGroup.getCycleSubspanJoins()) {
-            if (cycleSubspanCache.containsKey(cycleSubspanJoin.getCycleSubspan())) return false;
+            if (cycleSubspanCache.containsKey(cycleSubspanJoin.getCycleSubspan())) {
+                logger.warn(String.format("Attempting to add overlapping cycleSubspan: %s", workProjectSeries.toString()));
+                return false;
+            }
         }
-        WorkTaskSeries workTaskSeries = new WorkTaskSeries(cycleSubSpanGroup, workProjectSeries.getProviderPartyRoleProxy(), workProjectSeries);
+        WorkTaskSeries workTaskSeries = new WorkTaskSeries(cycleSubSpanGroup, workProjectSeries);
         cycleSubspanGroupWorkTaskSeriesMap.put(cycleSubSpanGroup, workTaskSeries);
         workTaskSeries.getCycleSubspans()
                 .forEach(workTaskSeriesUnit -> cycleSubspanCache.put(workTaskSeriesUnit, null)); // TODO remove the proxy system so we can make the task units and get rid of this hacky work around
@@ -39,27 +48,29 @@ public class CycleSubspanManager {
      * Otherwise, we assume that the manager has jurisdiction over the state of the WorkProjectSeries' allocations.
      * */
     private void syncMapToWorkProjectSeries() {
-        if (cycleSubspanCache.isEmpty()) {
+        if (cycleSubspanCache.isEmpty() && unSynced) {
+            logger.debug("Syncing cycleSubspanCache");
             for (WorkTaskSeries workTaskSeries : workProjectSeries.getWorkTaskSeries()) {
                 cycleSubspanGroupWorkTaskSeriesMap.put(workTaskSeries.getCycleSubSpanGroup(), workTaskSeries);
                 for (WorkTaskSeriesUnit workTaskSeriesUnit : workTaskSeries.getWorkTaskSeriesUnits()) {
                     cycleSubspanCache.put(workTaskSeriesUnit.getCycleSubspan(), workTaskSeriesUnit);
                 }
             }
-
+            unSynced = false;
         }
     }
 
     public boolean removeTaskSeries(CycleSubspanGroup cycleSubSpanGroup) {
         WorkTaskSeries removedTaskSeries = cycleSubspanGroupWorkTaskSeriesMap.remove(cycleSubSpanGroup);
-        if (removedTaskSeries != null) {
+        boolean taskWasRemoved = removedTaskSeries != null;
+        if (taskWasRemoved) {
             workProjectSeries.getWorkTaskSeries().remove(removedTaskSeries);
             removedTaskSeries.getCycleSubspans()
                     .forEach(workTaskSeriesUnit -> cycleSubspanCache.remove(workTaskSeriesUnit, null)); // TODO see comment above!
             removedTaskSeries.setWorkProjectSeries(null);
             removedTaskSeries.setCycleSubSpanGroup(null);
         }
-        return removedTaskSeries != null;
+        return taskWasRemoved;
     }
 
     public Set<CycleSubspan> getCycleSubspanSetView() {

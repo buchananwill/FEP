@@ -47,23 +47,26 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
     @ManyToOne
     @JoinColumn(name = "work_task_type_id")
     private WorkTaskType workTaskType;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "work_project_series_id")
     private WorkProjectSeries workProjectSeries;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_subspan_group_id")
     private CycleSubspanGroup cycleSubSpanGroup;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "provider_party_role_id")
     private ProviderRole providerRole;
+
     @OneToMany(mappedBy = "workTaskSeries", cascade = {CascadeType.ALL})
     private List<WorkTaskSeriesUnit> workTaskSeriesUnits = new ArrayList<>();
     protected WorkTaskSeries() {
     }
 
-    public WorkTaskSeries(CycleSubspanGroup cycleSubSpanGroup, ProviderRole providerRole, WorkProjectSeries workProjectSeries) {
-        this.workProjectSeries = workProjectSeries;
-        this.providerRole = providerRole;
+    public WorkTaskSeries(CycleSubspanGroup cycleSubSpanGroup, WorkProjectSeries workProjectSeries) {
+        this.workProjectSeries = workProjectSeries;;
         this.cycleSubSpanGroup = cycleSubSpanGroup;
     }
 
@@ -80,13 +83,6 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
     @Override
     public int compareTo(@NotNull WorkTaskSeries o) {
         throw new UnsupportedOperationException("This compare to method is deprecated and waiting to be removed.");
-//            int cycleSubspanGroupComparison = this.getCycleSubspanGroup().compareTo(o.getCycleSubspanGroup());
-//        if (o.getWorkProjectSeries().equals(this.getWorkProjectSeries()))
-//            return cycleSubspanGroupComparison;
-//        else {
-//            if (cycleSubspanGroupComparison != 0) return cycleSubspanGroupComparison;
-//            else return getWorkProjectSeries().hashCode() - o.getWorkProjectSeries().hashCode();
-//        }
     }
 
     public CycleSubspanGroup getCycleSubspanGroup() {

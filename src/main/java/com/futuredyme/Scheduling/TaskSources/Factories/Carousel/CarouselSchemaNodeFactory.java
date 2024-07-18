@@ -4,6 +4,7 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.*;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.GenericWorkerDomainManager;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomainManager;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
+import com.futuredyme.Algorithms.QueueTree.QueueProcessObserver;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.Algorithms.Tessellation.Observer;
 import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
@@ -445,5 +446,10 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
                 .filter(Objects::nonNull)
                 .forEach(serviceProductSeriesNodeLinks::addAll);
         return serviceProductSeriesNodeLinks;
+    }
+
+    @Override
+    public void signalQueueStepBegin() {
+        taskSources.forEach(QueueProcessObserver::signalQueueStepBegin);
     }
 }

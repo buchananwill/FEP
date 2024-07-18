@@ -7,8 +7,6 @@ import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
-import com.futuredyme.Entities.Party.PartyProxy;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
@@ -84,10 +82,6 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
     @JoinColumn(name = "schedule_id", nullable = false)
     private Schedule schedule;
 
-    @OneToOne(cascade = {CascadeType.ALL}, fetch = FetchType.LAZY)
-    @JoinColumn(name = "party_proxy")
-    private PartyProxy partyProxy = new PartyProxy();
-
     @OneToMany(cascade = {CascadeType.ALL}, mappedBy = "workProjectSeries", fetch = FetchType.LAZY)
     private Set<WorkTaskSeries> workTaskSeries = new HashSet<>();
 
@@ -99,9 +93,6 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
     private WorkProjectSeriesSchema workProjectSeriesSchema;
 
     private boolean completedStatus = false;
-
-    @OneToOne(cascade = {CascadeType.ALL}, fetch = FetchType.LAZY)
-    private ProviderRole providerRoleProxy;
 
     @OneToMany(mappedBy = "workProjectSeries", cascade = {CascadeType.REMOVE}, orphanRemoval = true)
     private Set<WorkProjectSeriesNodeLink> workProjectSeriesNodeLinks = new HashSet<>();
@@ -121,10 +112,6 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
         this.schedule = schedule;
         schedule.getWorkProjectSeries().add(this);
         this.id = UUID.randomUUID();
-        this.partyProxy.setDateOfBirth(LocalDate.now());
-        this.partyProxy.setName("Proxy " + workProjectSeriesSchema.getWorkTaskType().getName());
-        providerRoleProxy = new ProviderRole(workProjectSeriesSchema.getWorkTaskType().getKnowledgeDomain(), partyProxy);
-        providerRoleProxy.setName("Provider " + partyProxy.getName());
     }
 
     protected WorkProjectSeries() {
@@ -169,27 +156,15 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
         return cycleSubspanManager.getWorkTaskSeriesSetView();
     }
 
-    public PartyProxy getPartyProxy() {
-        return partyProxy;
-    }
-
-    protected void setPartyProxy(PartyProxy partyProxy) {
-        this.partyProxy = partyProxy;
-    }
-
     protected void setServiceProductCycleSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
-    }
-
-    public ProviderRole getProviderPartyRoleProxy() {
-        return providerRoleProxy;
     }
 
     public List<WorkProjectSeriesEnrollment> getWorkProjectSeriesEnrollments() {
         return workProjectSeriesEnrollments;
     }
 
-    public boolean addTaskSeries(CycleSubspanGroup cycleSubSpanGroup) {
+    public boolean addWorkTaskSeries(CycleSubspanGroup cycleSubSpanGroup) {
         return cycleSubspanManager.addTaskSeries(cycleSubSpanGroup);
     }
 

@@ -4,6 +4,7 @@ import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Algorithms.HungarianAuction.Auction.AuctionHouse;
 import com.futuredyme.Algorithms.HungarianAuction.Auction.FixedQueueAuctionHouse;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskBatch;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerPool;
@@ -13,10 +14,7 @@ import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
 import java.time.LocalTime;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Deque;
-import java.util.List;
+import java.util.*;
 
 public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>, B extends GenericBuildMetric<T,W>> {
 
@@ -29,11 +27,21 @@ public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends Work
     private final BuildMetricExtractor<T,W, B> buildMetricExtractor;
     private boolean useDomainProxies = true;
     private int loopCounter = 0;
+    private final Set<QueueProcessObserver> observers = new HashSet<>();
+
     public PreComputedQueueProcessor(TaskQueueBuilder<T,W> taskQueueBuilder, BuildMetricExtractor<T, W, B> buildMetricExtractor) {
         this.forwardsQueue = taskQueueBuilder.getTaskBatchForwardsDeque();
+        addedForwardsQueueSourcesToObservers();
         this.workerPoolManager = taskQueueBuilder.getWorkerPoolManager();
-
         this.buildMetricExtractor = buildMetricExtractor;
+    }
+
+    private void addedForwardsQueueSourcesToObservers() {
+        forwardsQueue.stream().map(TaskBatch::getTasks)
+                .flatMap(Set::stream)
+                .map(TaskRequest::getTaskSource)
+                .distinct()
+                .forEach(observers::add);
     }
 
     public boolean isUseDomainProxies() {
@@ -74,6 +82,8 @@ public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends Work
         int startingQueueSize = forwardsQueue.size();
         int multiUndo = multiUndoIncrement;
         while (!forwardsQueue.isEmpty()) {
+            signalQueueStepBegin();
+
             if (loopCounter++ % 20 == 0) {
                 System.out.println("Next batch: " + backwardsQueue.size());
                 if (loopCounter % 1000 == 0)
@@ -114,8 +124,13 @@ public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends Work
         return Auction.AuctionState.SUCCESS;
     }
 
+    private void signalQueueStepBegin() {
+        this.observers.forEach(QueueProcessObserver::signalQueueStepBegin);
+    }
+
     private boolean resultOfProcessForwards() {
         boolean processForwards;
+        logger.debug(String.format("Forwards step: %d", forwardsQueue.size()));
         TaskBatch<T,W> nextBatch = forwardsQueue.poll();
         processForwards = allocateNextBatch(nextBatch);
         if (processForwards) {

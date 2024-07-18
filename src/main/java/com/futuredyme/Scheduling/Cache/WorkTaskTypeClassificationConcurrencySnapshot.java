@@ -13,12 +13,17 @@ import com.futuredyme.JGraphT.Graphs.ClassificationGraph;
 import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
 import org.jgrapht.graph.DefaultWeightedEdge;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
 public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentifiable> implements WorkTaskTypeConcurrencySnapshot<T> {
+
+    private static final Logger logger = LoggerFactory.getLogger(WorkTaskTypeClassificationConcurrencySnapshot.class);
+
     private final Set<WorkProjectSeries> workProjectSeriesSnapshot;
     private final Map<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>, Set<WorkProjectSeries>> classificationSetMap;
     private final Map<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>, Map<CycleSubspan, Set<WorkProjectSeries>>> classificationAllocationCacheMap;
@@ -26,7 +31,7 @@ public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentif
     private final Function<WorkTaskType, Set<WorkProjectSeries>> workProjectSeriesSetFunction;
     private final ClassificationGraph<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> classificationGraph;
     private final BiFunction<T, Set<WorkTaskTypeResourceRequirement>, Integer> tCapacityFunction;
-    private final BiMap<LinkedHashMap<Set<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>>, List<Integer>>, CycleSubspanGroup, Double> traversalQueryCacheMap = new HashBiMap<>();
+    private final BiMap<ClassificationComponentTraversalMap<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>, CycleSubspanGroup, Double> traversalQueryCacheMap = new HashBiMap<>();
 
     public WorkTaskTypeClassificationConcurrencySnapshot(
             Set<WorkProjectSeries> workProjectSeriesSnapshot,
@@ -36,6 +41,7 @@ public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentif
             ClassificationGraph<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> classificationGraph,
             BiFunction<T, Set<WorkTaskTypeResourceRequirement>, Integer> tCapacityFunction
     ) {
+        logger.debug("New snapshot");
         this.workProjectSeriesSnapshot = workProjectSeriesSnapshot;
         this.classificationSetMap = classificationSetMap;
         this.classificationAllocationCacheMap = classificationAllocationCacheMap;
@@ -55,37 +61,53 @@ public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentif
     }
 
     @Override
-    public Double compareComponentTraversal(LinkedHashMap<Set<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>>, List<Integer>> concurrencyDeltaAndLimitMap, CycleSubspanGroup cycleSubspanGroup) {
-        if (concurrencyDeltaAndLimitMap.isEmpty()) return Double.POSITIVE_INFINITY; // TODO added a log to indicate this happened.
+    public Double compareComponentTraversal(ClassificationComponentTraversalMap<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>> concurrencyDeltaAndLimitMap, CycleSubspanGroup cycleSubspanGroup) {
+        if (concurrencyDeltaAndLimitMap.isEmpty()) {
+            logger.warn("Empty concurrencyDeltaAndLimit map.");
+            return Double.POSITIVE_INFINITY;
+        };
         if (traversalQueryCacheMap.containsKey(concurrencyDeltaAndLimitMap, cycleSubspanGroup)) return traversalQueryCacheMap.get(concurrencyDeltaAndLimitMap, cycleSubspanGroup);
 
+        double firstResidual = 0D;
+        double firstLimit = 0D;
         Double currentConcurrency = 0D;
-        Integer currentLimit = 0;
+        Integer currentLimit;
+        boolean firstLayer = true;
         for (Map.Entry<Set<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>>, List<Integer>> setListEntry : concurrencyDeltaAndLimitMap.entrySet()) {
             Set<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>> classificationSet = setListEntry.getKey();
             List<Integer> deltaAndLimit = setListEntry.getValue();
             currentLimit = deltaAndLimit.get(1);
             for (Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>> classification : classificationSet) {
-                Integer sumConcurrencyThisClassification = Optional.ofNullable(classificationAllocationCacheMap.get(classification))
-                        .map(innerMap -> cycleSubspanGroup.getCycleSubSpans().stream().map(cycleSubspan -> innerMap.getOrDefault(cycleSubspan, new HashSet<>())).toList()) // Supplying a default empty hashset to avoid null pointer in the next mapping.
-                        .map(ifNotNullWorkProjectSeriesListForEachCycleSubspan -> ifNotNullWorkProjectSeriesListForEachCycleSubspan
-                                .stream()
-                                .map(setOfWorkProjectSeriesToSum -> setOfWorkProjectSeriesToSum.stream()
+                int sumConcurrencyThisClassification;
+                Map<CycleSubspan, Set<WorkProjectSeries>> cycleSubspanSetMap = Optional.ofNullable(classificationAllocationCacheMap.get(classification))
+                        .orElse(new HashMap<>());
+                if (cycleSubspanSetMap.isEmpty()) {
+                    sumConcurrencyThisClassification = 0;
+                } else {
+                    sumConcurrencyThisClassification = cycleSubspanGroup.getCycleSubSpans().stream()
+                            .map(cycleSubspan -> cycleSubspanSetMap.getOrDefault(cycleSubspan, new HashSet<>()))
+                            .map(setOfWorkProjectSeriesForSumming -> setOfWorkProjectSeriesForSumming.stream()
                                         .map(WorkProjectSeries::getWorkProjectSeriesSchema)
                                         .map(WorkProjectSeriesSchema::getWorkProjectBandwidth)
                                         .reduce(Integer::sum)
                                         .orElse(0))
-                                .max(Integer::compareTo) // we only need to know the max concurrency across any CycleSubspan within this group.
-                                .orElse(0)) // Use 0 as a default value.
-                        .orElse(0); // Use zero again if the classification wasn't present in the allocationCacheMap at all.
+                            .max(Integer::compareTo) // we only need to know the max concurrency across any CycleSubspan within this group.
+                            .orElse(0); // Use 0 as a default value.
+                }
                 currentConcurrency += sumConcurrencyThisClassification;
             }
-            if ((deltaAndLimit.get(0) + currentConcurrency) > currentLimit) return Double.POSITIVE_INFINITY;
+            if ((deltaAndLimit.get(0) + currentConcurrency) > currentLimit) {
+                return Double.POSITIVE_INFINITY;
+            }
+            if (firstLayer) {
+                firstResidual = currentLimit - currentConcurrency;
+                firstLimit = currentLimit;
+            }
+            firstLayer = false;
         }
 
-        double residual = currentLimit - currentConcurrency;
-        traversalQueryCacheMap.put(concurrencyDeltaAndLimitMap, cycleSubspanGroup, residual);
-        return residual;
+        traversalQueryCacheMap.put(concurrencyDeltaAndLimitMap, cycleSubspanGroup, firstResidual);
+        return firstResidual; // TODO create an option to alter the preference for clumping (increases likelihood of smoothly completion) or spreading (results in lower peak concurrency)
     }
 
     @Override

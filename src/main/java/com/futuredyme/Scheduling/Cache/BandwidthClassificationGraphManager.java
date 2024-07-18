@@ -10,6 +10,8 @@ import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
 import org.jetbrains.annotations.NotNull;
 import org.jgrapht.graph.DefaultWeightedEdge;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.*;
 import java.util.function.BiFunction;
@@ -18,6 +20,7 @@ import java.util.stream.Collectors;
 
 public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
 
+    private static final Logger log = LoggerFactory.getLogger(BandwidthClassificationGraphManager.class);
     private final Map<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>, Set<WorkProjectSeries>> bandwidthClassificationWorkProjectSeriesMap = new HashMap<>();
     private final ClassificationCacheMap<T> cycleSubspanAllocationCache = new ClassificationCacheHashMap<>();
     private final ClassificationGraph<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> workTaskTypeClassificationGraph;
@@ -37,18 +40,24 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
         Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>> classification = getClassification(workProjectSeries);
         boolean stateChange = bandwidthClassificationWorkProjectSeriesMap.computeIfAbsent(classification, k -> new HashSet<>()).add(workProjectSeries);
         if (stateChange) {
-            currentSnapshot = null;
+            voidSnapshot();
+        } else {
+            log.debug("Entry already present: snapshot preserved.");
         };
     }
 
+    private void voidSnapshot() {
+        currentSnapshot = null;
+    }
+
     public void removeSeriesClassificationFromCache(WorkProjectSeries workProjectSeries) {
-            currentSnapshot = null;
-            cycleSubspanAllocationCache.remove(getClassification(workProjectSeries));
+        voidSnapshot();
+        cycleSubspanAllocationCache.remove(getClassification(workProjectSeries));
     }
 
     public void addCycleSubspanGroupToSeries(WorkProjectSeries workProjectSeries) {
-            currentSnapshot = null;
-            cycleSubspanAllocationCache.remove(getClassification(workProjectSeries));
+        voidSnapshot();
+        cycleSubspanAllocationCache.remove(getClassification(workProjectSeries));
     }
 
     protected Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>> getClassification(@NotNull WorkProjectSeries workProjectSeries) {

@@ -5,11 +5,15 @@ import com.futuredyme.DataStructures.HashBiMap;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.JGraphT.Nodes.BiPartiteNode;
 import com.futuredyme.JGraphT.Nodes.ClassificationNode;
+import com.futuredyme.Scheduling.Cache.ClassificationComponentTraversalMap;
+import com.futuredyme.Scheduling.Cache.LinkedHashMapClassificationComponentTraversalMap;
 import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import org.jgrapht.Graphs;
 import org.jgrapht.graph.DefaultWeightedEdge;
 import org.jgrapht.graph.SimpleWeightedGraph;
 import org.jgrapht.traverse.BreadthFirstIterator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -18,6 +22,8 @@ public class GenericClassificationGraph<TypeA extends LongIdentifiable, TypeB ex
         extends SimpleWeightedGraph<ClassificationNode<TypeA, TypeB, Reference>, DefaultWeightedEdge>
         implements ClassificationGraph<TypeA, TypeB, Reference, DefaultWeightedEdge>
 {
+
+    private static final Logger log = LoggerFactory.getLogger(GenericClassificationGraph.class);
 
     public Map<Classification<TypeA, TypeB, Reference>, ClassificationNode<TypeA, TypeB, Reference>> getaToNodeMap() {
         return Collections.unmodifiableMap(aToNodeMap);
@@ -50,7 +56,7 @@ public class GenericClassificationGraph<TypeA extends LongIdentifiable, TypeB ex
     private final BiMap<
             Map<TypeA, Integer>, // TaskRequest dependent bandwidth map
             LinkedHashMap<Set<Classification<TypeA, TypeB, Reference>>, Set<Classification<TypeB, TypeA, Reference>>>, // Connected Component Layer Map
-            LinkedHashMap<Set<Classification<TypeA, TypeB, Reference>>, List<Integer>> // Output: concurrencyDeltaAndLimitMap.
+            ClassificationComponentTraversalMap<TypeA, TypeB, Reference> // Output: concurrencyDeltaAndLimitMap.
             > concurrencyDeltaAndLimitQueryCache = new HashBiMap<>();
     private final Map<Classification<TypeA, TypeB, Reference>, LinkedHashMap<Set<Classification<TypeA, TypeB, Reference>>, Set<Classification<TypeB, TypeA, Reference>>>> connectedComponentLayerMap = new HashMap<>();
 
@@ -183,13 +189,13 @@ public class GenericClassificationGraph<TypeA extends LongIdentifiable, TypeB ex
 
 
     @Override
-    public LinkedHashMap<Set<Classification<TypeA, TypeB, Reference>>, List<Integer>> computeConcurrencyDeltaAndLimitMap(TypeA TypeAThisRequest, Map<TypeA, Integer> TypeABandwidthMap, Comparator<Classification<TypeA, TypeB, Reference>> comparator) {
+    public ClassificationComponentTraversalMap<TypeA, TypeB, Reference> computeConcurrencyDeltaAndLimitMap(TypeA TypeAThisRequest, Map<TypeA, Integer> TypeABandwidthMap, Comparator<Classification<TypeA, TypeB, Reference>> comparator) {
         LinkedHashMap<Set<Classification<TypeA, TypeB, Reference>>, Set<Classification<TypeB, TypeA, Reference>>> breadthFirstConnectedComponent = getBreadthFirstConnectedComponent(TypeAThisRequest, comparator);
         if (concurrencyDeltaAndLimitQueryCache.containsKey(TypeABandwidthMap, breadthFirstConnectedComponent)) {
             return concurrencyDeltaAndLimitQueryCache.get(TypeABandwidthMap, breadthFirstConnectedComponent);
         }
 
-        LinkedHashMap<Set<Classification<TypeA, TypeB, Reference>>, List<Integer>> concurrencyDeltaAndLimitMap = new LinkedHashMap<>();
+        ClassificationComponentTraversalMap<TypeA, TypeB, Reference> concurrencyDeltaAndLimitMap = new LinkedHashMapClassificationComponentTraversalMap<>();
 
         int currentDelta = 0;
         int currentLimit = 0;
@@ -218,7 +224,7 @@ public class GenericClassificationGraph<TypeA extends LongIdentifiable, TypeB ex
                     Set<TypeB> setOfTypeB = typeBClassification.getSetOfT();
                     if (allTypeBInstances.containsAll(setOfTypeB)) continue;
                     if (!setOfU.containsAll(setOfTypeB)) continue;
-                    currentLimit += setOfT.size();
+                    currentLimit += setOfTypeB.size();
                     allTypeBInstances.addAll(setOfTypeB);
                 }
 
@@ -229,7 +235,7 @@ public class GenericClassificationGraph<TypeA extends LongIdentifiable, TypeB ex
         }
 
         concurrencyDeltaAndLimitQueryCache.put(TypeABandwidthMap, breadthFirstConnectedComponent, concurrencyDeltaAndLimitMap);
-
+        log.info(concurrencyDeltaAndLimitMap.toString());
         return concurrencyDeltaAndLimitMap;
     }
 
