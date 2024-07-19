@@ -1,10 +1,11 @@
-package com.futuredyme.ServiceLayers.V2.Services.Metrics;
+package com.futuredyme.ServiceLayers.V2.Services.Schedules;
 
 import com.futuredyme.Dto.DataSummaries.Feasibility.FeasibilityReportDto;
 import com.futuredyme.Dto.DataSummaries.Feasibility.FullReportDto;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.Scheduling.Build.Managers.SingletonBuildManager;
 import com.futuredyme.ServiceLayers.Repositories.FeasibilityReportRepository;
+import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.FeasibilityReportFulfillment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,7 +14,6 @@ public class FeasibilityReportService {
 
     private final SingletonBuildManager singletonBuildManager;
     private final FeasibilityReportRepository feasibilityReportRepository;
-    private final FeasibilityReportFulfillment feasibilityReportFulfillment;
 
 
     public FeasibilityReportService(
@@ -23,13 +23,12 @@ public class FeasibilityReportService {
     ) {
         this.singletonBuildManager = singletonBuildManager;
         this.feasibilityReportRepository = feasibilityReportRepository;
-        this.feasibilityReportFulfillment = feasibilityReportFulfillment;
     }
 
     public FeasibilityReportDto produceFeasibilityReport(Long cycleId) {
         FeasibilityReport savedReport = singletonBuildManager.createAndSaveReport(cycleId, feasibilityReportRepository);
         FeasibilityReportDto feasibilityReportDto = savedReport.convertToDto();
-        singletonBuildManager.completeReport(feasibilityReportDto, feasibilityReportFulfillment);
+        singletonBuildManager.completeReport(feasibilityReportDto);
         return feasibilityReportDto;
     }
 

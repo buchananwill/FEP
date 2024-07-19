@@ -19,11 +19,11 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
-public class ScheduleService {
+public class ScheduleServiceV1 {
 
     private final SessionFactory sessionFactory;
 
-    public ScheduleService(SessionFactory sessionFactory) {
+    public ScheduleServiceV1(SessionFactory sessionFactory) {
         this.sessionFactory = sessionFactory;
     }
 

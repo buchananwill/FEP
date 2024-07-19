@@ -2,14 +2,13 @@ package com.futuredyme.Scheduling.Build.Managers;
 
 import com.futuredyme.Dto.DataSummaries.Feasibility.FeasibilityReportDto;
 import com.futuredyme.Entities.Calendar.Schedule;
-import com.futuredyme.Entities.Calendar.ScheduleDto;
+import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.Sandbox.CoreTypes.KnowledgeDomainLimitReference;
 import com.futuredyme.Scheduling.Build.Jank.BandwidthLimitFromKnowledgeDomainStringMap;
 import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
 import com.futuredyme.ServiceLayers.Repositories.FeasibilityReportRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AsyncBuildCompleter;
-import com.futuredyme.ServiceLayers.V2.Services.Metrics.FeasibilityReportFulfillment;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
@@ -23,8 +22,6 @@ public class SingletonBuildManager {
     private final KnowledgeDomainLimitReference knowledgeDomainLimitReference;
 
     private final AsyncBuildCompleter asyncCompleter;
-
-
 
     public SingletonBuildManager(ApplicationContext applicationContext, KnowledgeDomainLimitReference knowledgeDomainLimitReference, AsyncBuildCompleter asyncCompleter) {
         this.applicationContext = applicationContext;
@@ -56,8 +53,8 @@ public class SingletonBuildManager {
     }
 
 
-    public void completeReport(FeasibilityReportDto feasibilityReport, FeasibilityReportFulfillment feasibilityReportFulfillment) {
-        asyncCompleter.completeReport(feasibilityReport, feasibilityReportFulfillment, this::getBuilderBean);
+    public void completeReport(FeasibilityReportDto feasibilityReport) {
+        asyncCompleter.completeReport(feasibilityReport, this::getBuilderBean);
     }
 
 

@@ -2,6 +2,7 @@ package com.futuredyme.Dto.DataSummaries.Feasibility;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.ReportStatus;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
@@ -17,8 +18,8 @@ public record FeasibilityReportDto(
         Long id,
         Long cycleId,
         Integer cycleSubspanCountSnapshot,
-        List<CycleSubspanGroupSnapshotDto> cycleSubspanGroupSnapshots
-) implements Serializable, DtoWrapper<FeasibilityReport,FeasibilityReportDto, Long > {
+        List<CycleSubspanGroupSnapshotDto> cycleSubspanGroupSnapshots,
+        String reportStatus) implements Serializable, DtoWrapper<FeasibilityReport,FeasibilityReportDto, Long > {
     @Override
     public FeasibilityReportDto unWrapDto() {
         return this;

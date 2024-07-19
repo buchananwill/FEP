@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.V2.Services.Metrics;
+package com.futuredyme.ServiceLayers.V2.Services.ServiceCategory;
 
 import com.futuredyme.Dto.DataSummaries.Feasibility.FeasibilityReportDto;
 import com.futuredyme.Entities.Asset.Asset;
@@ -14,14 +14,11 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssig
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeTypes;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.*;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.BandwidthFeasibilityLayer;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.BandwidthFeasibilityLayerItem;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.TaskTypeClassification;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.TaskTypeFeasibility;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.CycleSubspanGroupSnapshot;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.NodeAssignmentFeasibility;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.WorkSchemaNodeFeasibility;
 import com.futuredyme.JGraphT.Graphs.ClassificationGraph;
 import com.futuredyme.JGraphT.Nodes.BiPartiteNode;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
@@ -64,10 +61,14 @@ public class FeasibilityReportFulfillment {
 
 
     @Transactional
-    public void fulfillReport(ScheduleBuilderBean buildManager, FeasibilityReportDto reportDto) {
+    public FeasibilityReport fulfillReport(ScheduleBuilderBean buildManager, FeasibilityReportDto reportDto) {
         FeasibilityReport savedReport = feasibilityReportRepository.findById(reportDto.id()).orElseThrow();
         ScheduleBuilderBeanDataQueries buildDataQueries = new ScheduleBuilderBeanDataQueries(buildManager, savedReport.getCycle().getId());
-            fillInReport(buildDataQueries, savedReport);
+        fillInReport(buildDataQueries, savedReport);
+        boolean passes = savedReport.convertToFullDto().getPasses();
+        savedReport.setReportStatus(passes ? ReportStatus.PASS : ReportStatus.FAIL);
+        return feasibilityReportRepository.saveAndFlush(savedReport);
+
     }
 
     private void fillInReport(BuildDataQueries buildDataQueries, FeasibilityReport savedReport) {

@@ -21,6 +21,10 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
     @Column(name = "creation_time", nullable = false)
     private LocalDateTime creationTime;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "report_status", nullable = false)
+    private ReportStatus reportStatus = ReportStatus.PENDING;
+
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(name = "id", nullable = false)
@@ -47,6 +51,14 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
 
     @OneToMany(mappedBy = "feasibilityReport", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
     private List<TaskTypeClassification> taskTypeClassifications = new ArrayList<>();
+
+    public ReportStatus getReportStatus() {
+        return reportStatus;
+    }
+
+    public void setReportStatus(ReportStatus reportStatus) {
+        this.reportStatus = reportStatus;
+    }
 
     public FeasibilityReport(Cycle cycle) {
         this.cycle = cycle;
@@ -98,7 +110,8 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
                 getCycleSubspanCountSnapshot(),
                 getCycleSubspanGroupSnapshots().stream().
                         map(CycleSubspanGroupSnapshot::convertToDto)
-                        .toList()
+                        .toList(),
+                getReportStatus().toString()
         );
     }
 
@@ -135,7 +148,8 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
                 getCycleSubspanCountSnapshot(),
                 MappingFunctions.listToOtherList(getCycleSubspanGroupSnapshots(), CycleSubspanGroupSnapshot::convertToDto),
                 MappingFunctions.listToOtherList(getTaskTypeClassifications(), TaskTypeClassification::convertToDto),
-                passes
+                passes,
+                getReportStatus().name()
         );
     }
 

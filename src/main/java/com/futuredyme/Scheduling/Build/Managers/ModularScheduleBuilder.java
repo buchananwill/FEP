@@ -5,7 +5,7 @@ import com.futuredyme.Algorithms.QueueTree.BuildMetricExtractor;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Calendar.Schedule;
-import com.futuredyme.Entities.Calendar.ScheduleDto;
+import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Entities.Party.Organization.Organization;
@@ -14,6 +14,7 @@ import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.ReportStatus;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.JGraphT.Graphs.ClassificationGraph;
 import com.futuredyme.JGraphT.Graphs.WorkTaskTypeBandwidthGraphBuilder;
@@ -37,7 +38,6 @@ import com.futuredyme.ServiceLayers.V2.Services.Time.CycleService;
 import org.jetbrains.annotations.NotNull;
 import org.jgrapht.graph.DefaultWeightedEdge;
 import org.springframework.context.annotation.Scope;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -201,8 +201,9 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         createTaskQueue(schedule.getCycle().getId());
         ProcessBuild processBuild = new ProcessBuild(taskQueueBuilder, metricExtractor);
         boolean success = processBuild.doBuild(5, 20_000) == Auction.AuctionState.SUCCESS;
-        if (success && saveBuild) {
+        if (saveBuild) {
             workAssignmentMapper.assignWork(taskBoxSourceCache);
+            schedule.setStatus(success ? ReportStatus.PASS : ReportStatus.FAIL);
             scheduleRepository.saveAndFlush(this.schedule);
         }
     }

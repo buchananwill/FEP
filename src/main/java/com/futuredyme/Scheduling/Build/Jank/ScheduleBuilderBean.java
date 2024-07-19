@@ -1,7 +1,7 @@
 package com.futuredyme.Scheduling.Build.Jank;
 
 import com.futuredyme.Entities.Calendar.Schedule;
-import com.futuredyme.Entities.Calendar.ScheduleDto;
+import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
@@ -11,7 +11,6 @@ import com.futuredyme.Scheduling.Build.TasksWithBoxes.TaskSourceBoxCache;
 import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
 import org.jetbrains.annotations.NotNull;
 import org.jgrapht.graph.DefaultWeightedEdge;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Set;

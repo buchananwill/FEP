@@ -1,10 +1,12 @@
 package com.futuredyme.Entities.Calendar;
 
+import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.ReportStatus;
 import com.futuredyme.Entities.Time.Cycle;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -19,6 +21,10 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
     private Long id;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
+    private ReportStatus status = ReportStatus.PENDING;
 
     @Column(name = "creation_date_time", nullable = false)
     private LocalDateTime creationDateTime;
@@ -50,6 +56,14 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
 
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkProjectSeries> workProjectSeries = new LinkedHashSet<>();
+
+    public ReportStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(ReportStatus status) {
+        this.status = status;
+    }
 
     public Schedule(LocalDateTime creationDateTime, LocalDateTime scheduleStartDateTime) {
         this.creationDateTime = creationDateTime;
@@ -180,7 +194,8 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
                 getFromDate(),
                 getThruDate(),
                 isActive(),
-                getCycle().getId()
+                getCycle().getId(),
+                getStatus().toString()
         );
     }
 }
