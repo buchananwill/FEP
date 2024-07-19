@@ -209,10 +209,10 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
     }
 
     public Integer getDayOrdinal(CycleSubspan cycleSubspan) {
-        return dayOrdinalCacheMap.computeIfAbsent(cycleSubspan.getZeroIndexedCycleDay(), k -> cacheDayOrdinalList(cycleSubspan)).indexOf(cycleSubspan);
+        return dayOrdinalCacheMap.computeIfAbsent(cycleSubspan.getZeroIndexedCycleDay(), k -> filterDayList(cycleSubspan)).indexOf(cycleSubspan);
     }
 
-    private List<CycleSubspan> cacheDayOrdinalList(CycleSubspan cycleSubspan) {
+    private List<CycleSubspan> filterDayList(CycleSubspan cycleSubspan) {
         return getCycleSubSpans().stream().filter(cs -> cs.getZeroIndexedCycleDay().equals(cycleSubspan.getZeroIndexedCycleDay()))
                 .sorted()
                 .toList();
