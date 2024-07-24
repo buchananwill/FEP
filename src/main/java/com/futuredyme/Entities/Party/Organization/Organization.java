@@ -31,6 +31,7 @@ public class Organization extends Party implements ClosureNode<Organization, Org
 
     @OneToOne(mappedBy = "organization", cascade = CascadeType.ALL, orphanRemoval = true)
     private WorkSchemaNodeAssignment workSchemaNodeAssignment;
+
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")
     private List<OrganizationRelationship> closuresAsParent = new ArrayList<>();
