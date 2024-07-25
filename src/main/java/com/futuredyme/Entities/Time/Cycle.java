@@ -2,6 +2,7 @@ package com.futuredyme.Entities.Time;
 
 import com.futuredyme.Dto.Generic.Primary.CycleDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.IntegerScalarProduct;
+import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.CycleSubspanGroupSnapshot;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.Scheduling.Cache.CycleModel;
@@ -74,6 +75,17 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
 
     @OneToMany(mappedBy = "cycle", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<Schedule> schedules = new ArrayList<>();
+
+    @OneToMany(mappedBy = "cycle", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
+    private List<StaticDeliveryAllocation> staticDeliveryAllocations = new ArrayList<>();
+
+    public List<StaticDeliveryAllocation> getStaticDeliveryAllocations() {
+        return staticDeliveryAllocations;
+    }
+
+    public void setStaticDeliveryAllocations(List<StaticDeliveryAllocation> staticDeliveryAllocations) {
+        this.staticDeliveryAllocations = staticDeliveryAllocations;
+    }
 
     public List<Schedule> getSchedules() {
         return schedules;

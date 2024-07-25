@@ -4,12 +4,16 @@ import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Entities.Interfaces.ItemEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Time.Cycle;
+import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 @NamedEntityGraphs(value = {
         @NamedEntityGraph(
@@ -53,6 +57,21 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
             @AttributeOverride(name = "dimensionY", column = @Column(name = "size"))
     })
     private IntegerScalarProduct allocationArea = new IntegerScalarProduct();
+
+    @OneToMany(mappedBy = "deliveryAllocation", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
+    private List<StaticDeliveryAllocation> staticDeliveryAllocations = new ArrayList<>();
+
+    public static Predicate<DeliveryAllocation> getSizePredicate(Integer size) {
+        return deliveryAllocation -> deliveryAllocation.getSize().equals(size);
+    }
+
+    public List<StaticDeliveryAllocation> getStaticDeliveryAllocations() {
+        return staticDeliveryAllocations;
+    }
+
+    public void setStaticDeliveryAllocations(List<StaticDeliveryAllocation> staticDeliveryAllocations) {
+        this.staticDeliveryAllocations = staticDeliveryAllocations;
+    }
 
     public DeliveryAllocation() {
     }
@@ -156,6 +175,20 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
 
     public Integer getVolume() {
         return getAllocationArea().getArea() * getWorkProjectSeriesSchema().getWorkProjectBandwidth();
+    }
+
+    public StaticDeliveryAllocationItem addStaticAllocation(CycleSubspanGroup cycleSubspanGroup) {
+        StaticDeliveryAllocation staticDeliveryAllocation = getStaticDeliveryAllocation(cycleSubspanGroup.getParentCycle());
+        return staticDeliveryAllocation.addItem(cycleSubspanGroup);
+    }
+
+    private StaticDeliveryAllocation getStaticDeliveryAllocation(Cycle parentCycle) {
+        Predicate<StaticDeliveryAllocation> cyclePredicate = StaticDeliveryAllocation.getCyclePredicate(parentCycle);
+        return new ArrayList<>(getStaticDeliveryAllocations())
+                .stream()
+                .filter(cyclePredicate)
+                .findFirst()
+                .orElseGet(() -> new StaticDeliveryAllocation(parentCycle, this));
     }
 
     public static class DtoBuilder {

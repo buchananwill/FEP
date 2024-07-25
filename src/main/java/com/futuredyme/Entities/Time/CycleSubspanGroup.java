@@ -3,6 +3,7 @@ package com.futuredyme.Entities.Time;
 import com.futuredyme.Dto.Generic.Primary.CycleSubspanGroupDto;
 import com.futuredyme.Entities.Interfaces.CollectionEntity;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItem;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -36,6 +37,9 @@ public class CycleSubspanGroup implements
     @Id
     private UUID id;
 
+    @OneToMany(mappedBy = "cycleSubspanGroup", orphanRemoval = true)
+    private List<StaticDeliveryAllocationItem> staticDeliveryAllocationItems = new ArrayList<>();
+
     public CycleSubspanGroup(List<CycleSubspan> cycleSubspanList) {
         ArrayList<CycleSubspan> cycleSubspans = new ArrayList<>(cycleSubspanList);
         cycleSubspans.sort(Comparator.naturalOrder());
@@ -51,6 +55,14 @@ public class CycleSubspanGroup implements
 
     /** For <strong>Hibernate</strong> */
     public CycleSubspanGroup() {
+    }
+
+    public List<StaticDeliveryAllocationItem> getStaticDeliveryAllocationItems() {
+        return staticDeliveryAllocationItems;
+    }
+
+    public void setStaticDeliveryAllocationItems(List<StaticDeliveryAllocationItem> staticDeliveryAllocationItems) {
+        this.staticDeliveryAllocationItems = staticDeliveryAllocationItems;
     }
 
     public LocalTime getStartTime() {

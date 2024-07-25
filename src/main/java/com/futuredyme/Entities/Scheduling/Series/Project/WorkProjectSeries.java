@@ -17,6 +17,7 @@ import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
+import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDate;
 import java.util.*;
@@ -104,14 +105,18 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
     @JoinColumn(name = "work_project_series_assignment_id", unique = true)
     private WorkProjectSeriesAssignment workProjectSeriesAssignment;
 
-    public WorkProjectSeries(WorkProjectSeriesSchema workProjectSeriesSchema, Schedule schedule) {
-        if (workProjectSeriesSchema == null) {
-            throw new IllegalArgumentException("Schema must be provided.");
-        }
-        this.workProjectSeriesSchema = workProjectSeriesSchema;
+    public WorkProjectSeries(@NotNull WorkProjectSeriesSchema workProjectSeriesSchema, @NotNull Schedule schedule) {
+         this.workProjectSeriesSchema = workProjectSeriesSchema;
         this.schedule = schedule;
         schedule.getWorkProjectSeries().add(this);
         this.id = UUID.randomUUID();
+        retrieveStaticAllocations();
+    }
+
+    private void retrieveStaticAllocations() {
+        workProjectSeriesSchema.getStaticDeliveryAllocations(schedule.getCycle())
+                .forEach(this::addWorkTaskSeries);
+
     }
 
     protected WorkProjectSeries() {
@@ -146,10 +151,6 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
 
     public void setSchedule(Schedule schedule) {
         this.schedule = schedule;
-    }
-
-    protected Set<WorkTaskSeries> getWorkTaskSeries() {
-        return workTaskSeries;
     }
 
     public Collection<WorkTaskSeries> getWorkTaskSeriesSetView() {
@@ -248,5 +249,9 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
                 .stream()
                 .map(WorkTaskSeries::convertToDto)
                 .toList();
+    }
+
+    protected Set<WorkTaskSeries> getWorkTaskSeries() {
+        return workTaskSeries;
     }
 }

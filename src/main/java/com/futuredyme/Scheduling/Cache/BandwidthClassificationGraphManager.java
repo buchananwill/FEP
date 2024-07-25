@@ -41,6 +41,9 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
         boolean stateChange = bandwidthClassificationWorkProjectSeriesMap.computeIfAbsent(classification, k -> new HashSet<>()).add(workProjectSeries);
         if (stateChange) {
             voidSnapshot();
+            if (!workProjectSeries.getWorkTaskSeriesSetView().isEmpty()) {
+                addCycleSubspanGroupToSeries(workProjectSeries);
+            }
         } else {
             log.debug("Entry already present: snapshot preserved.");
         };

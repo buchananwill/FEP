@@ -38,9 +38,7 @@ import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleTypeClosure;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
-import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
-import com.futuredyme.Entities.Scheduling.Series.Schema.IntegerScalarProduct;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.*;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
@@ -151,6 +149,8 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(Role.class)
                 .addAnnotatedClass(Schedule.class)
                 .addAnnotatedClass(ServiceCategory.class)
+                .addAnnotatedClass(StaticDeliveryAllocation.class)
+                .addAnnotatedClass(StaticDeliveryAllocationItem.class)
                 .addAnnotatedClass(TaskSequenceSchema.class)
                 .addAnnotatedClass(TaskSequenceSchemaItem.class)
                 .addAnnotatedClass(TaskTypeClassification.class)

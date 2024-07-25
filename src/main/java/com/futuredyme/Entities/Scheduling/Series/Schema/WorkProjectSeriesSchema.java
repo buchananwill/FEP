@@ -3,6 +3,8 @@ package com.futuredyme.Entities.Scheduling.Series.Schema;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.Entities.Time.Cycle;
+import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
@@ -20,6 +22,7 @@ import jakarta.validation.constraints.NotNull;
 import org.hibernate.envers.Audited;
 
 import java.util.*;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 @NamedEntityGraph(
@@ -160,6 +163,30 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
         List<DeliveryAllocation> deliveryAllocationList = DeliveryAllocation.convertIntegerListToDeliveryAllocations(lessonsTokens);
         deliveryAllocationList.forEach(deliveryAllocation -> deliveryAllocation.setCourse(this));
         this.setDeliveryAllocations(deliveryAllocationList);
+    }
+
+    public List<CycleSubspanGroup> getStaticDeliveryAllocations(Cycle cycle) {
+        Predicate<StaticDeliveryAllocation> staticDeliveryAllocationPredicate = StaticDeliveryAllocation.getCyclePredicate(cycle);
+        return getDeliveryAllocations().stream()
+                .map(DeliveryAllocation::getStaticDeliveryAllocations)
+                .flatMap(List::stream)
+                .filter(staticDeliveryAllocationPredicate)
+                .map(StaticDeliveryAllocation::getCycleSubspanGroups)
+                .flatMap(List::stream)
+                .toList();
+    }
+
+    public StaticDeliveryAllocationItem addStaticDeliveryAllocationItem(CycleSubspanGroup cycleSubspanGroup) {
+        DeliveryAllocation deliveryAllocation = getDeliveryAllocation(cycleSubspanGroup.getSize());
+        return deliveryAllocation.addStaticAllocation(cycleSubspanGroup);
+    }
+
+    private DeliveryAllocation getDeliveryAllocation(Integer size) {
+        Predicate<DeliveryAllocation> sizePredicate = DeliveryAllocation.getSizePredicate(size);
+        return getDeliveryAllocations()
+                .stream()
+                .filter(sizePredicate)
+                .findFirst().orElseThrow();
     }
 
     @Override

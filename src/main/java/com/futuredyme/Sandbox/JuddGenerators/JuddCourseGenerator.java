@@ -1,5 +1,6 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
+import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
@@ -48,18 +49,20 @@ public class JuddCourseGenerator {
     private final Map<Integer, Map<String, WorkProjectSeriesSchema>> yearSubjectCourseMap = new HashMap<>();
     private Map<Integer, List<WorkTaskType>> workTaskTypeListHashMap = new HashMap<>();
     private final List<WorkProjectSeriesSchema> carouselMap = new ArrayList<>();
+    private final AddGamesStaticAllocationHelper addGamesStaticAllocationHelper;
 
     private ServiceCategory secondaryEducationService;
 
 
-    public JuddCourseGenerator(SessionFactory sessionFactory) {
+    public JuddCourseGenerator(SessionFactory sessionFactory, AddGamesStaticAllocationHelper addGamesStaticAllocationHelper) {
         this.sessionFactory = sessionFactory;
 
 
+        this.addGamesStaticAllocationHelper = addGamesStaticAllocationHelper;
     }
 
     public void run() {
-
+        List<WorkProjectSeriesSchemaDto> workProjectSeriesSchemaDtos = new ArrayList<>();
 
         try (Session session = sessionFactory.openSession()) {      // Category Types
             Transaction tx = null;
@@ -132,6 +135,9 @@ public class JuddCourseGenerator {
                 Create.persistEntityList(session, this.carouselMap);
 
                 session.flush();
+                this.allCourses.stream()
+                                .map(WorkProjectSeriesSchema::convertToDto)
+                                        .forEach(workProjectSeriesSchemaDtos::add);
                 tx.commit();
             } catch (HibernateException e) {
                 if (tx.isActive()) {
@@ -140,6 +146,8 @@ public class JuddCourseGenerator {
                 }
             }
         }
+
+        addGamesStaticAllocationHelper.addGamesStaticAllocations(workProjectSeriesSchemaDtos);
 
         try {
             XssfReadWrite xssfReadWrite = XssfReadWrite.openWorkBook(HierarchyTestGenerator.workbookPath);

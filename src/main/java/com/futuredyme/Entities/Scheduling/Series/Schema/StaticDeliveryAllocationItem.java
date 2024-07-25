@@ -1,0 +1,58 @@
+package com.futuredyme.Entities.Scheduling.Series.Schema;
+
+import com.futuredyme.Entities.Time.CycleSubspanGroup;
+import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
+
+@Entity
+@Table(name = "static_delivery_allocation_item", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_staticdeliveryallocationitem", columnNames = {"static_delivery_allocation_id", "cycle_subspan_group_id"})
+})
+@Audited
+public class StaticDeliveryAllocationItem {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    @Column(name = "id", nullable = false)
+    private Long id;
+
+    @ManyToOne(optional = false, cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "static_delivery_allocation_id", nullable = false)
+    private StaticDeliveryAllocation staticDeliveryAllocation;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "cycle_subspan_group_id", nullable = false)
+    private CycleSubspanGroup cycleSubspanGroup;
+
+    public CycleSubspanGroup getCycleSubspanGroup() {
+        return cycleSubspanGroup;
+    }
+
+    protected StaticDeliveryAllocationItem() {
+    }
+
+    protected StaticDeliveryAllocationItem(StaticDeliveryAllocation staticDeliveryAllocation, CycleSubspanGroup cycleSubspanGroup) {
+        this.staticDeliveryAllocation = staticDeliveryAllocation;
+        this.cycleSubspanGroup = cycleSubspanGroup;
+    }
+
+    public void setCycleSubspanGroup(CycleSubspanGroup cycleSubspanGroup) {
+        this.cycleSubspanGroup = cycleSubspanGroup;
+    }
+
+    public StaticDeliveryAllocation getStaticDeliveryAllocation() {
+        return staticDeliveryAllocation;
+    }
+
+    public void setStaticDeliveryAllocation(StaticDeliveryAllocation staticDeliveryAllocation) {
+        this.staticDeliveryAllocation = staticDeliveryAllocation;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+}
