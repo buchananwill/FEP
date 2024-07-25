@@ -203,4 +203,8 @@ public class CycleSubspan implements
         this.timeSpan = type;
         type.getCycleSubspans().add(this);
     }
+
+    public Integer getDayOrdinal() {
+        return getParentCycle().getDayOrdinal(this);
+    }
 }

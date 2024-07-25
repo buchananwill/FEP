@@ -8,6 +8,7 @@ import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItem;
 import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItemRepository;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
@@ -17,10 +18,12 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class StaticDeliveryAllocationItemService extends AbstractBaseService<StaticDeliveryAllocationItem, StaticDeliveryAllocationItemDto, Long> {
@@ -73,7 +76,39 @@ public class StaticDeliveryAllocationItemService extends AbstractBaseService<Sta
         Map<Long, StaticDeliveryAllocationItem> longStaticDeliveryAllocationItemMap = MappingFunctions.mapIdsToEntities(staticDeliveryAllocationItems);
         Map<Long, StaticDeliveryAllocationItemDto> longStaticDeliveryAllocationItemDtoMap = MappingFunctions.replaceValuesKeepKeys(longStaticDeliveryAllocationItemMap, StaticDeliveryAllocationItem::convertToDto);
         List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = workProjectSeriesSchemaService.getRepository().findAll();
+        List<WorkProjectSeriesSchemaDto> workProjectSeriesSchemaDtos = MappingFunctions.listToOtherList(workProjectSeriesSchemaList, WorkProjectSeriesSchema::convertToDto);
         List<CycleSubspanWithJoinsListDto> cycleSubspansWithJoinsListDtos = cycleSubspanService.getCycleSubspansWithJoinsListDtos(cycleId);
-        return null;
+        Map<Long, CycleSubspanWithJoinsListDto> longCycleSubspanWithJoinsListDtoMap = MappingFunctions.mapIdsToEntities(cycleSubspansWithJoinsListDtos);
+        Map<WorkProjectSeriesSchema, List<StaticDeliveryAllocationItem>> schemaToStaticItemsMap = staticDeliveryAllocationItems.stream().collect(Collectors.groupingBy(StaticDeliveryAllocationItem::getWorkProjectSeriesSchema));
+
+        Map<WorkProjectSeriesSchema, Map<List<CycleSubspanWithJoinsListDto>, StaticDeliveryAllocationItem>> schemaStaticItemCycleSubspanMap = MappingFunctions.replaceValuesKeepKeys(schemaToStaticItemsMap, list -> list.stream().collect(Collectors.toMap(
+                staticDeliveryAllocationItem -> staticDeliveryAllocationItem.getCycleSubspans().stream().map(CycleSubspan::getId).map(longCycleSubspanWithJoinsListDtoMap::get).toList(),
+                Function.identity()
+        )));
+        Map<WorkProjectSeriesSchema, Map<CycleSubspanWithJoinsListDto, StaticDeliveryAllocationItem>> flattenedReversedMap = MappingFunctions.replaceValuesKeepKeys(
+                schemaStaticItemCycleSubspanMap,
+                map -> map.entrySet().stream().map(innerEntry -> innerEntry.getKey().stream()
+                                .collect(Collectors.toMap(
+                                        item -> item,
+                                        item -> innerEntry.getValue()
+                                ))).map(Map::entrySet)
+                        .flatMap(Collection::stream)
+                        .collect(Collectors.toMap(
+                                Map.Entry::getKey,
+                                Map.Entry::getValue
+                        )));
+        Map<WorkProjectSeriesSchema, Map<Long, Long>> workProjectSeriesSchemaLongLongMap = MappingFunctions.replaceValuesKeepKeys(flattenedReversedMap, map -> map.entrySet().stream()
+                .collect(Collectors.toMap(
+                        entry -> entry.getKey().getId(),
+                        entry -> entry.getValue().getId()
+                )));
+        Map<UUID, Map<Long, Long>> uuidLongLongMap = MappingFunctions.replaceKeysKeepValues(workProjectSeriesSchemaLongLongMap, WorkProjectSeriesSchema::getId);
+
+        return new GenericTableRecord<>(
+                cycleSubspansWithJoinsListDtos,
+                workProjectSeriesSchemaDtos,
+                uuidLongLongMap,
+                longStaticDeliveryAllocationItemDtoMap
+        );
     }
 }

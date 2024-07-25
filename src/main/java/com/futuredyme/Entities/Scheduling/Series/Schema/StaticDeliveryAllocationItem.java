@@ -1,10 +1,14 @@
 package com.futuredyme.Entities.Scheduling.Series.Schema;
 
+import com.futuredyme.Dto.CycleSubspanWithJoinsListDto;
 import com.futuredyme.Dto.StaticDeliveryAllocationItemDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
+
+import java.util.List;
 
 @Entity
 @Table(name = "static_delivery_allocation_item", uniqueConstraints = {
@@ -60,5 +64,13 @@ public class StaticDeliveryAllocationItem implements SelfSerializing<StaticDeliv
     @Override
     public StaticDeliveryAllocationItemDto convertToDto() {
         return new StaticDeliveryAllocationItemDto(getId(), getCycleSubspanGroup().getId(), getStaticDeliveryAllocation().convertToDto());
+    }
+
+    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
+        return this.getStaticDeliveryAllocation().getDeliveryAllocation().getWorkProjectSeriesSchema();
+    }
+
+    public List<CycleSubspan> getCycleSubspans() {
+        return getCycleSubspanGroup().getCycleSubspansList();
     }
 }

@@ -15,6 +15,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 public class MappingFunctions {
@@ -82,5 +83,51 @@ public class MappingFunctions {
                         entry -> keyMapper.apply(entry.getKey()),
                         Map.Entry::getValue
                 ));
+    }
+
+    private static <T, U, V> @NotNull Map<T, Set<V>> reMapListToSet(Map<T, List<U>> collect, Function<U, V> reMapper) {
+        return collect.entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> entry.getValue().stream().map(reMapper)
+                                .collect(Collectors.toSet())
+                ));
+    }
+
+    private static <T, U> Map<Set<U>, Set<T>> pivotMatchingSets(Map<T, Set<U>> workTaskTypeSetMap) {
+        Map<Set<U>, Set<T>> setUsetTMap = new HashMap<>();
+        for (Map.Entry<T, Set<U>> workTaskTypeSetEntry : workTaskTypeSetMap.entrySet()) {
+            setUsetTMap.computeIfAbsent(workTaskTypeSetEntry.getValue(), k -> new HashSet<>()).add(workTaskTypeSetEntry.getKey());
+        }
+        return setUsetTMap;
+    }
+
+    public static <T,U,V,W, C extends Collection<V>> @NotNull Map<T, Map<U, C>> reverseInnerMapAndMergeToCollection(Map<T, Map<W, U>> tMapMap, Supplier<C> collectionSupplier, Function<W,V> wvFunction) {
+        return tMapMap
+                .entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> entry.getValue().entrySet().stream()
+                                .collect(Collectors.toMap(
+                                        Map.Entry::getValue,
+                                        e -> {
+                                            C vCollection = collectionSupplier.get();
+                                            vCollection.add(wvFunction.apply(e.getKey()));
+                                            return vCollection;
+                                        },
+                                        (set1, set2) -> {
+                                            set1.addAll(set2);
+                                            return set1;
+                                        }
+                                ))
+                ));
+    }
+
+    public static <T, U, V> Map<Map<U, V>, Set<T>> pivotMatchingMaps(Map<T, Map<U, V>> tMapMap) {
+        Map<Map<U, V>, Set<T>> setUsetTMap = new HashMap<>();
+        for (Map.Entry<T, Map<U, V>> tMapEntry : tMapMap.entrySet()) {
+            setUsetTMap.computeIfAbsent(tMapEntry.getValue(), k -> new HashSet<>()).add(tMapEntry.getKey());
+        }
+        return setUsetTMap;
     }
 }

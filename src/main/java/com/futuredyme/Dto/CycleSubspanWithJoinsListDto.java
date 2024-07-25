@@ -1,6 +1,7 @@
 package com.futuredyme.Dto;
 
 import com.futuredyme.Dto.Generic.Tertiary.TimeSpanDto;
+import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import jakarta.validation.constraints.NotNull;
 import org.javatozod.GenerateZodSchema;
@@ -18,8 +19,9 @@ public record CycleSubspanWithJoinsListDto(
         Long parentCycleId,
         String name,
         List<CycleSubspanJoinNestedDto> cycleSubspanJoins,
-        @NotNull Integer zeroIndexedCycleDay
-) implements Serializable {
+        @NotNull Integer zeroIndexedCycleDay,
+        Integer dayOrdinal
+) implements Serializable, Identifiable<Long> {
   public static CycleSubspanWithJoinsListDto extract(CycleSubspan cycleSubspan) {
     return new CycleSubspanWithJoinsListDto(
             cycleSubspan.getId(),
@@ -27,7 +29,13 @@ public record CycleSubspanWithJoinsListDto(
             cycleSubspan.getParentCycle().getId(),
             cycleSubspan.getName(),
             cycleSubspan.getCycleSubspanJoins().stream().map(CycleSubspanJoinNestedDto::extract).toList(),
-            cycleSubspan.getZeroIndexedCycleDay()
+            cycleSubspan.getZeroIndexedCycleDay(),
+            cycleSubspan.getDayOrdinal()
     );
+  }
+
+  @Override
+  public Long getId() {
+    return id();
   }
 }

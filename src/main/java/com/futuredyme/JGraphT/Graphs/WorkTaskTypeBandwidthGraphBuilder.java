@@ -22,6 +22,7 @@ import com.futuredyme.Scheduling.DataAnalysis.AssetRoleSuitabilityClassification
 import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import com.futuredyme.Scheduling.DataAnalysis.ProviderRoleSuitabilityClassification;
 import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeClassification;
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.AssetRoleSuitabilityService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.ProviderRoleSuitabilityService;
@@ -54,23 +55,6 @@ public class WorkTaskTypeBandwidthGraphBuilder {
         this.assetRoleSuitabilityService = assetRoleSuitabilityService;
         this.workTaskTypeService = workTaskTypeService;
         this.workTaskTypeResourceRequirementRepository = workTaskTypeResourceRequirementRepository;
-    }
-
-    private static <T, U, V> @NotNull Map<T, Set<V>> reMapListToSet(Map<T, List<U>> collect, Function<U, V> reMapper) {
-        return collect.entrySet().stream()
-                .collect(Collectors.toMap(
-                        Map.Entry::getKey,
-                        entry -> entry.getValue().stream().map(reMapper)
-                                .collect(Collectors.toSet())
-                ));
-    }
-
-    private static <T, U> Map<Set<U>, Set<T>> pivotMatchingSets(Map<T, Set<U>> workTaskTypeSetMap) {
-        Map<Set<U>, Set<T>> setUsetTMap = new HashMap<>();
-        for (Map.Entry<T, Set<U>> workTaskTypeSetEntry : workTaskTypeSetMap.entrySet()) {
-            setUsetTMap.computeIfAbsent(workTaskTypeSetEntry.getValue(), k -> new HashSet<>()).add(workTaskTypeSetEntry.getKey());
-        }
-        return setUsetTMap;
     }
 
     public @NotNull ClassificationGraph<WorkTaskType, Asset, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> getAssetSuitabilityBandwidthGraph() {
@@ -191,11 +175,11 @@ public class WorkTaskTypeBandwidthGraphBuilder {
         ));
 
 
-        Map<WorkTaskType, Map<ResourceRequirementItem, Set<T>>> workTaskTypeForEachRequirementTheseTsAreSuitable = reverseInnerMapAndMergeToCollection(workTaskTypeThisSuitabilityMeetsThisRequirementItem, HashSet::new, SuitabilityEntity::getEntityA);
+        Map<WorkTaskType, Map<ResourceRequirementItem, Set<T>>> workTaskTypeForEachRequirementTheseTsAreSuitable = MappingFunctions.reverseInnerMapAndMergeToCollection(workTaskTypeThisSuitabilityMeetsThisRequirementItem, HashSet::new, SuitabilityEntity::getEntityA);
 
-        Map<Map<WorkTaskType, Set<ResourceRequirementItem>>, Set<T>> valuesRepresentTClassifications = pivotMatchingMaps(tForThisWorkTaskTypeMeetsThisResourceRequirementItem);
+        Map<Map<WorkTaskType, Set<ResourceRequirementItem>>, Set<T>> valuesRepresentTClassifications = MappingFunctions.pivotMatchingMaps(tForThisWorkTaskTypeMeetsThisResourceRequirementItem);
 
-        Map<Map<ResourceRequirementItem, Set<T>>, Set<WorkTaskType>> valuesRepresentWorkTaskTypeClassification = pivotMatchingMaps(workTaskTypeForEachRequirementTheseTsAreSuitable);
+        Map<Map<ResourceRequirementItem, Set<T>>, Set<WorkTaskType>> valuesRepresentWorkTaskTypeClassification = MappingFunctions.pivotMatchingMaps(workTaskTypeForEachRequirementTheseTsAreSuitable);
 
         // We now add to the classifiable WorkTaskTypes, all the WTT that either have no met requirements, or no requirements of Type T.
         Map<Map<ResourceRequirementItem, Set<T>>, Set<WorkTaskType>> workTaskTypeClassificationMapWithEdgeCaseSets = new HashMap<>(valuesRepresentWorkTaskTypeClassification);
@@ -233,35 +217,6 @@ public class WorkTaskTypeBandwidthGraphBuilder {
                                         }
                                 ))
                 ));
-    }
-
-    private static <T,U,V,W, C extends Collection<V>> @NotNull Map<T, Map<U, C>> reverseInnerMapAndMergeToCollection(Map<T, Map<W, U>> tMapMap, Supplier<C> collectionSupplier, Function<W,V> wvFunction) {
-        return tMapMap
-                .entrySet().stream()
-                .collect(Collectors.toMap(
-                        Map.Entry::getKey,
-                        entry -> entry.getValue().entrySet().stream()
-                                .collect(Collectors.toMap(
-                                        Map.Entry::getValue,
-                                        e -> {
-                                            C vCollection = collectionSupplier.get();
-                                            vCollection.add(wvFunction.apply(e.getKey()));
-                                            return vCollection;
-                                        },
-                                        (set1, set2) -> {
-                                            set1.addAll(set2);
-                                            return set1;
-                                        }
-                                ))
-                ));
-    }
-
-    private static <T, U, V> Map<Map<U, V>, Set<T>> pivotMatchingMaps(Map<T, Map<U, V>> tMapMap) {
-        Map<Map<U, V>, Set<T>> setUsetTMap = new HashMap<>();
-        for (Map.Entry<T, Map<U, V>> tMapEntry : tMapMap.entrySet()) {
-            setUsetTMap.computeIfAbsent(tMapEntry.getValue(), k -> new HashSet<>()).add(tMapEntry.getKey());
-        }
-        return setUsetTMap;
     }
 
     public static <T extends LongIdentifiable,U extends LongIdentifiable,V,E> @NotNull ClassificationGraph<T, U, V, E> createClassificationBandwidthGraph(List<ClassificationNode<T,U,V>> nodeAList, List<ClassificationNode<T,U,V>> nodeBList, Supplier<ClassificationGraph<T,U,V,E>> graphSupplier) {

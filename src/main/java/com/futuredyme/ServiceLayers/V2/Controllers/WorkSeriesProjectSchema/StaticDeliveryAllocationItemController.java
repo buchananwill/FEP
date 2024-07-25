@@ -14,6 +14,8 @@ import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSche
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -48,7 +50,8 @@ public class StaticDeliveryAllocationItemController extends AbstractCrudBatchCon
         return staticDeliveryAllocationItemService;
     }
 
-    public ResponseEntity<GenericTableRecord<WorkProjectSeriesSchemaDto, CycleSubspanWithJoinsListDto, StaticDeliveryAllocationItemDto, UUID, Long, Long, Long>> getStaticAllocationTable(Long cycleId) {
+    @GetMapping("/staticAllocationTable/{cycleId}")
+    public ResponseEntity<GenericTableRecord<WorkProjectSeriesSchemaDto, CycleSubspanWithJoinsListDto, StaticDeliveryAllocationItemDto, UUID, Long, Long, Long>> getStaticAllocationTable(@PathVariable Long cycleId) {
         return processResponseWithDefaultErrorHandling(
                 () -> ResponseEntity.ok(staticDeliveryAllocationItemService.getTableDto(cycleId)),
                 getLogger()
