@@ -14,9 +14,9 @@ import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
-import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
@@ -56,7 +56,6 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     protected final WorkProjectSeries workProjectSeries;
     protected final CycleTessellatable cycleTessellatable;
     protected final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> tokenManager;
-    protected final Map<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>, DeliveryAllocation> tokenToDeliveryAllocationMap;
     private final SchedulingWorkProjectSeriesCache workProjectSeriesCache;
     private final WorkProjectSeriesSchema workProjectSeriesSchema;
     private final IdealCycleSubspanManager idealCycleSubspanManager;
@@ -75,16 +74,37 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         DeliveryAllocationTokenManager deliveryAllocationTokenManager = new DeliveryAllocationTokenManager(this, workProjectSeriesSchema.getDeliveryAllocations());
         tokenManager = deliveryAllocationTokenManager;
         deliveryAllocationTokenManager.validateTokens(workProjectSeriesSchema);
-        tokenToDeliveryAllocationMap = deliveryAllocationTokenManager.getTokenToDeliveryAllocationMap();
 
         List<Integer> entryTokenSizeList = tokenManager.peekUnusedTokenQueue().stream().map(EntryToken::size).toList();
         idealCycleSubspanManager.acquireIdealCycleSubspans(entryTokenSizeList, workProjectSeries.getKnowledgeDomain());
-
-
-
         cycleTessellatable = new CycleTessellatable(workProjectSeries);
         factoryMetricManager = new FactoryMetricManager(this.workProjectSeries);
         workerDomainManager = new GenericWorkerDomainManager<>(this);
+
+        removeTokensForPreviouslyFulfilledAllocations();
+    }
+
+    /**
+     * This method is specifically to pre-emptively remove any tokens that correspond to already-allocated WorkTaskSeries.
+     * E.g.:
+     * <ol>
+     *     <li>Statically allocated CycleSubspanGroups (implemented 25/7/24).</li>
+     *     <li>Partially completed WorkProjectSeries that are being completed via auto schedule (not implemented yet).</li>
+     * </ol>
+     *
+     * <strong>Potential Pitfalls</strong>
+     * <ol>
+     *     <li>Could the QueueProcessor inadvertently remove these, or are they inaccessible because the taskRequest isn't reachable?</li>
+     *     <li>Allocating too many/insufficient WorkTaskSeries if the auditing is incorrect.</li>
+     *     <li>NoOverlapBox isn't updated with prior allocations! </li>
+     * </ol>
+     * */
+    private void removeTokensForPreviouslyFulfilledAllocations() {
+        for (WorkTaskSeries workTaskSeries : workProjectSeries.getWorkTaskSeriesSetView()) {
+            TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest = getTaskRequest(workTaskSeries.getSize());
+            tokenManager.setTokenCompleted(taskRequest.getEntryToken());
+            super.receiveWorkerGrouping(new CycleWorkerGrouping(workTaskSeries.getCycleSubSpanGroup()), taskRequest);
+        }
     }
 
     ;
@@ -278,7 +298,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     }
 
     public WorkTaskType getWorkTaskType(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        return tokenToDeliveryAllocationMap.get(taskRequest.getEntryToken()).getWorkTaskType();
+        return workProjectSeriesSchema.getWorkTaskType();
     }
 
     public boolean checkForSelfOverlap(CycleSubspanGroup cycleSubspanGroup) {

@@ -30,6 +30,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiConsumer;
 
 public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSource {
 
@@ -116,14 +117,33 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
 
     @Override
     public void setBoxToConstrainCycle(NoOverlapDomainBox boxToConstrainCycle) {
+        syncCanTessellateWithBox(this::removeCanTessellateFromBox);
         this.boxToConstrainCycle = boxToConstrainCycle;
         if (getResourceMonitor() != null) this.getResourceMonitor().removeObserver(this);
         if (boxToConstrainCycle != null) {
             setResourceMonitor(boxToConstrainCycle);
             getWorkerDomainManager().acquireDomains();
+           syncCanTessellateWithBox(this::fitCanTessellateIntoBox);
         } else {
             this.setDomainConstraint(false);
         }
+    }
+
+    private void syncCanTessellateWithBox(BiConsumer<CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping>, TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping>> consumer) {
+        CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> canTessellate = getCanTessellate();
+        TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> boxConstrainingCycle = getBoxConstrainingCycle();
+        if (boxConstrainingCycle != null && canTessellate != null) {
+            consumer.accept(canTessellate, boxConstrainingCycle);
+        }
+    }
+
+    private void removeCanTessellateFromBox(CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> canTessellate, TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> boxConstrainingCycle) {
+            boxConstrainingCycle.remove(canTessellate);
+    }
+
+    private void fitCanTessellateIntoBox(CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> canTessellate, TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> boxConstrainingCycle) {
+        if (canTessellate.getSize()==0) return;
+        boxConstrainingCycle.add(canTessellate);
     }
 
     public ResourceMonitor getResourceMonitor() {

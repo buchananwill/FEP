@@ -122,12 +122,16 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
         }
 
         if (modification) {
-            domainsWithAvailabilityCache = null;
-            unAssignedWorkerCache = null;
+            voidCaches();
             updateScarcityFactors(workerGrouping);
         }
 
         return modification;
+    }
+
+    private void voidCaches() {
+        domainsWithAvailabilityCache = null;
+        unAssignedWorkerCache = null;
     }
 
     @Override
@@ -153,12 +157,18 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
         if (excludes(canTessellate)) return false;
         cyclesAtThisLevel.add(canTessellate);
         canTessellate.getShape().forEach(worker -> workerToTaskAssignmentMap.putIfAbsent(worker, canTessellate));
+        notifyFullStack();
         return true;
     }
 
     @Override
     public boolean remove(CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> iCanTessellate) {
-        return cyclesAtThisLevel.remove(iCanTessellate);
+        boolean removed = cyclesAtThisLevel.remove(iCanTessellate);
+        if (removed) {
+            iCanTessellate.getShape().forEach(workerToTaskAssignmentMap::remove);
+            notifyFullStack();
+        }
+        return removed;
     }
 
     @Override
@@ -363,8 +373,7 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
     }
 
     protected void notifyThisLevel() {
-        this.unAssignedWorkerCache = null;
-        this.domainsWithAvailabilityCache = null;
+        voidCaches();
         for (Observer o :
                 observers) {
             o.update();

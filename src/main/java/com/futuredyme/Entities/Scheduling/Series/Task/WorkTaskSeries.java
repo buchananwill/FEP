@@ -187,4 +187,8 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
                 .forEach(workTaskSeriesUnitList::add);
         return new ArrayList<>(workTaskSeriesUnits);
     }
+
+    public Integer getSize() {
+        return getCycleSubSpanGroup().getSize();
+    }
 }

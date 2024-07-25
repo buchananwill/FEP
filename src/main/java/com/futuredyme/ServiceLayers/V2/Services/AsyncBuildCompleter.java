@@ -12,6 +12,8 @@ import com.futuredyme.ServiceLayers.Repositories.FeasibilityReportRepository;
 import com.futuredyme.ServiceLayers.Repositories.ScheduleRepository;
 import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.FeasibilityReportFulfillment;
 import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
@@ -22,6 +24,7 @@ import java.util.function.Supplier;
 @Async
 public class AsyncBuildCompleter {
 
+    private static final Logger log = LoggerFactory.getLogger(AsyncBuildCompleter.class);
     private final FeasibilityReportRepository feasibilityReportRepository;
 
     private final FeasibilityReportFulfillment feasibilityReportFulfillment;
@@ -49,8 +52,13 @@ public class AsyncBuildCompleter {
         } else {
             ScheduleBuilderBean builderBean = scheduleBuilderBeanSupplier.get();
             builderBean.setWorkProjectSeriesSchemaBandwidthLimitSource(limitSourceSupplier.get());
-            builderBean.completeScheduling(scheduleDto, saveBuild);
-        }});
+                try {
+                    builderBean.completeScheduling(scheduleDto, saveBuild);
+                } catch (Exception e) {
+                    log.error(e.getMessage());
+                    throw new RuntimeException(e);
+                }
+            }});
 
     }
 
