@@ -1,5 +1,7 @@
 package com.futuredyme.Entities.Scheduling.Series.Schema;
 
+import com.futuredyme.Dto.StaticDeliveryAllocationItemDto;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -9,7 +11,7 @@ import org.hibernate.envers.Audited;
         @UniqueConstraint(name = "uc_staticdeliveryallocationitem", columnNames = {"static_delivery_allocation_id", "cycle_subspan_group_id"})
 })
 @Audited
-public class StaticDeliveryAllocationItem {
+public class StaticDeliveryAllocationItem implements SelfSerializing<StaticDeliveryAllocationItem, StaticDeliveryAllocationItemDto, Long> {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(name = "id", nullable = false)
@@ -55,4 +57,8 @@ public class StaticDeliveryAllocationItem {
         this.id = id;
     }
 
+    @Override
+    public StaticDeliveryAllocationItemDto convertToDto() {
+        return new StaticDeliveryAllocationItemDto(getId(), getCycleSubspanGroup().getId(), getStaticDeliveryAllocation().convertToDto());
+    }
 }

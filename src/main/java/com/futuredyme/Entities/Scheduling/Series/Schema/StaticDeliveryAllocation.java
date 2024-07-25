@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Scheduling.Series.Schema;
 
+import com.futuredyme.Dto.StaticDeliveryAllocationDto;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import jakarta.persistence.*;
@@ -112,4 +113,11 @@ public class StaticDeliveryAllocation {
         this.id = id;
     }
 
+    public StaticDeliveryAllocationDto convertToDto() {
+        return new StaticDeliveryAllocationDto(
+                getId(),
+                getCycle().getId(),
+                getDeliveryAllocation().convertToDto()
+        );
+    }
 }

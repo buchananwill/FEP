@@ -3,6 +3,7 @@ package com.futuredyme.ServiceLayers.V2.Controllers.Time;
 import com.futuredyme.Dto.Generic.Tertiary.TimeSpanDto;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
+import com.futuredyme.Dto.CycleSubspanWithJoinsListDto;
 import com.futuredyme.Entities.Time.TimeSpan;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchWithTypeController;
@@ -16,8 +17,13 @@ import com.futuredyme.ServiceLayers.V2.Services.Time.TimeSpanBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.TimeSpanService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @RequestMapping(ApiV2.API_V_2 + "/time/cycleSubspans")
@@ -63,5 +69,13 @@ public class CycleSubspanController extends AbstractCrudBatchWithTypeController<
     @Override
     protected BaseWithTypeService<CycleSubspan, CycleSubspanDto, Long, TimeSpan, TimeSpanDto> getBaseWithTypeService() {
         return cycleSubspanService;
+    }
+
+    @GetMapping("/cycleSubspansWithJoinsList/{cycleId}")
+    public ResponseEntity<List<CycleSubspanWithJoinsListDto>> getCycleSubspanWithJoinsListDtos(@PathVariable Long cycleId) {
+        return processResponseWithDefaultErrorHandling(
+                () -> ResponseEntity.ok(cycleSubspanService.getCycleSubspansWithJoinsListDtos(cycleId)),
+                getLogger()
+        );
     }
 }

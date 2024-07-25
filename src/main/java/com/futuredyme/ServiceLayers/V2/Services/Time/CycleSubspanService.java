@@ -5,6 +5,7 @@ import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
+import com.futuredyme.Dto.CycleSubspanWithJoinsListDto;
 import com.futuredyme.Entities.Time.TimeSpan;
 import com.futuredyme.ServiceLayers.Repositories.CycleRepository;
 import com.futuredyme.ServiceLayers.Repositories.CycleSubspanJoinRepository;
@@ -19,6 +20,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -81,6 +83,16 @@ public class CycleSubspanService extends AbstractBaseWithTypeService<
         return specificationParentCycleId.and(zeroIndexedCycleDay);
 
     }
+
+    @Transactional(readOnly = true)
+    public List<CycleSubspanWithJoinsListDto> getCycleSubspansWithJoinsListDtos(Long cycleId) {
+        return cycleSubspanRepository.findByParentCycle_Id(cycleId)
+                .stream()
+                .sorted(CycleSubspan::compareTo)
+                .map(CycleSubspanWithJoinsListDto::extract)
+                .toList();
+    }
+
 
     @Override
     public List<CycleSubspanDto> getDtosFromExampleList(List<CycleSubspanDto> exampleList) {

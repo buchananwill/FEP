@@ -1,0 +1,79 @@
+package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema;
+
+import com.futuredyme.Dto.CycleSubspanWithJoinsListDto;
+import com.futuredyme.Dto.DataSummaries.GenericTableRecord;
+import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.Dto.StaticDeliveryAllocationItemDto;
+import com.futuredyme.Entities.Interfaces.PatchFromDto;
+import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItem;
+import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItemRepository;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Time.CycleSubspanGroup;
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
+import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanGroupService;
+import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanService;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Function;
+
+@Service
+public class StaticDeliveryAllocationItemService extends AbstractBaseService<StaticDeliveryAllocationItem, StaticDeliveryAllocationItemDto, Long> {
+
+    private final WorkProjectSeriesSchemaService workProjectSeriesSchemaService;
+
+    private final CycleSubspanGroupService cycleSubspanGroupService;
+
+    private final StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository;
+
+    private final CycleSubspanService cycleSubspanService;
+
+    public StaticDeliveryAllocationItemService(WorkProjectSeriesSchemaService workProjectSeriesSchemaService, CycleSubspanGroupService cycleSubspanGroupService, StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository, CycleSubspanService cycleSubspanService) {
+        this.workProjectSeriesSchemaService = workProjectSeriesSchemaService;
+        this.cycleSubspanGroupService = cycleSubspanGroupService;
+        this.staticDeliveryAllocationItemRepository = staticDeliveryAllocationItemRepository;
+        this.cycleSubspanService = cycleSubspanService;
+    }
+
+    @Override
+    protected Function<StaticDeliveryAllocationItemDto, StaticDeliveryAllocationItem> getEntityCreationFunction() {
+        return staticDeliveryAllocationItemDto -> {
+            CycleSubspanGroup cycleSubspanGroup = cycleSubspanGroupService.getEntityById(staticDeliveryAllocationItemDto.cycleSubspanGroupId());
+            WorkProjectSeriesSchema workProjectSeriesSchema = workProjectSeriesSchemaService.getEntityById(staticDeliveryAllocationItemDto.getWorkProjectSeriesSchemaId());
+            return workProjectSeriesSchema.addStaticDeliveryAllocationItem(cycleSubspanGroup);
+        };
+    }
+
+    @Override
+    protected PatchFromDto<StaticDeliveryAllocationItem, StaticDeliveryAllocationItemDto> getPatchingFunction() {
+        return (staticDeliveryAllocationItem, staticDeliveryAllocationItemDto) -> {
+            CycleSubspanGroup cycleSubspanGroup = cycleSubspanGroupService.getEntityById(staticDeliveryAllocationItemDto.cycleSubspanGroupId());
+            staticDeliveryAllocationItem.setCycleSubspanGroup(cycleSubspanGroup);
+            return staticDeliveryAllocationItem;
+        };
+    }
+
+    @Override
+    protected JpaRepository<StaticDeliveryAllocationItem, Long> getRepository() {
+        return staticDeliveryAllocationItemRepository;
+    }
+
+    @Override
+    protected JpaSpecificationExecutor<StaticDeliveryAllocationItem> getSpecificationExecutor() {
+        return staticDeliveryAllocationItemRepository;
+    }
+
+    public GenericTableRecord<WorkProjectSeriesSchemaDto, CycleSubspanWithJoinsListDto, StaticDeliveryAllocationItemDto, UUID, Long, Long, Long> getTableDto(Long cycleId) {
+        List<StaticDeliveryAllocationItem> staticDeliveryAllocationItems = staticDeliveryAllocationItemRepository.findByStaticDeliveryAllocation_Cycle_Id(cycleId);
+        Map<Long, StaticDeliveryAllocationItem> longStaticDeliveryAllocationItemMap = MappingFunctions.mapIdsToEntities(staticDeliveryAllocationItems);
+        Map<Long, StaticDeliveryAllocationItemDto> longStaticDeliveryAllocationItemDtoMap = MappingFunctions.replaceValuesKeepKeys(longStaticDeliveryAllocationItemMap, StaticDeliveryAllocationItem::convertToDto);
+        List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = workProjectSeriesSchemaService.getRepository().findAll();
+        List<CycleSubspanWithJoinsListDto> cycleSubspansWithJoinsListDtos = cycleSubspanService.getCycleSubspansWithJoinsListDtos(cycleId);
+        return null;
+    }
+}

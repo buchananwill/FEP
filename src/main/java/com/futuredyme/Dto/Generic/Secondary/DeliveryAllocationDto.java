@@ -18,7 +18,6 @@ import java.util.UUID;
 public record DeliveryAllocationDto(
         Long id,
         Integer deliveryAllocationSize,
-
         Integer count,
         UUID workProjectSeriesSchemaId,
         Long workTaskTypeId
