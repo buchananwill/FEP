@@ -28,6 +28,8 @@ import static com.futuredyme.AcademicServer.UPDATE_ACADEMIC;
 public class DtoParser {
 
     private static final Logger dtoParserLogger = LoggerFactory.getLogger(DtoParser.class);
+    public static final String Z_STRING = "z.string()";
+    public static final String Z_NUMBER = "z.number()";
 
     private final String ZOD_PATH = System.getenv("ZOD_OUTPUT");
     private final Path FRONT_END_DTO_DIRECTORY = Paths.get(ZOD_PATH);
@@ -249,9 +251,17 @@ public class DtoParser {
 
         // Use the existing non-collection field type method to get the Zod types
         String zodKeyType = getNonCollectionFieldType(extraImport, keyType);
+
+        zodKeyType = replaceNumberKeyWithStringBecauseJson(zodKeyType);
         String zodValueType = getNonCollectionFieldType(extraImport, valueType);
 
         return String.format("z.record(%s, %s)", zodKeyType, zodValueType);
+    }
+
+    private static @NotNull String replaceNumberKeyWithStringBecauseJson(String zodKeyType) {
+        // !! Replace number keys with strings, because JSON.
+        if (zodKeyType.equals(Z_NUMBER)) zodKeyType = Z_STRING;
+        return zodKeyType;
     }
 
     public String extractGenericFieldTypeName(Field field, Set<String> extraImport) {
@@ -311,9 +321,9 @@ public class DtoParser {
 
     private String getSimpleTypeField(String simpleName) {
         return switch (simpleName) {
-            case "string" -> "z.string()";
+            case "string" -> Z_STRING;
             case "boolean" -> "z.boolean()";
-            default -> "z.number()";
+            default -> Z_NUMBER;
         };
     }
 
