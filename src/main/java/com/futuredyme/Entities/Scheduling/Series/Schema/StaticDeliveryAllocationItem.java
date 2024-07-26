@@ -70,6 +70,9 @@ public class StaticDeliveryAllocationItem implements SelfSerializing<StaticDeliv
         return this.getStaticDeliveryAllocation().getDeliveryAllocation().getWorkProjectSeriesSchema();
     }
 
+    public List<CycleSubspan> getCycleSubspans(int fromIndex, int toIndex) {
+        return getCycleSubspanGroup().getCycleSubspansList().subList(fromIndex, toIndex);
+    }
     public List<CycleSubspan> getCycleSubspans() {
         return getCycleSubspanGroup().getCycleSubspansList();
     }

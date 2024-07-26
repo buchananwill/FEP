@@ -8,6 +8,9 @@ import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * DTO for {@link CycleSubspan}
@@ -18,7 +21,7 @@ public record CycleSubspanWithJoinsListDto(
         @NotNull TimeSpanDto timeSpan,
         Long parentCycleId,
         String name,
-        List<CycleSubspanJoinNestedDto> cycleSubspanJoins,
+        Map<Integer, CycleSubspanJoinNestedDto> cycleSubspanJoins,
         @NotNull Integer zeroIndexedCycleDay,
         Integer dayOrdinal
 ) implements Serializable, Identifiable<Long> {
@@ -28,7 +31,10 @@ public record CycleSubspanWithJoinsListDto(
             cycleSubspan.getTimeSpan().convertToDto(),
             cycleSubspan.getParentCycle().getId(),
             cycleSubspan.getName(),
-            cycleSubspan.getCycleSubspanJoins().stream().map(CycleSubspanJoinNestedDto::extract).toList(),
+            cycleSubspan.getCycleSubspanJoins().stream().map(CycleSubspanJoinNestedDto::extract).collect(Collectors.toMap(
+                    CycleSubspanJoinNestedDto::cycleSubspanGroupSize,
+                    Function.identity()
+            )),
             cycleSubspan.getZeroIndexedCycleDay(),
             cycleSubspan.getDayOrdinal()
     );
