@@ -18,10 +18,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -76,7 +73,8 @@ public class StaticDeliveryAllocationItemService extends AbstractBaseService<Sta
         Map<Long, StaticDeliveryAllocationItem> longStaticDeliveryAllocationItemMap = MappingFunctions.mapIdsToEntities(staticDeliveryAllocationItems);
         Map<Long, StaticDeliveryAllocationItemDto> longStaticDeliveryAllocationItemDtoMap = MappingFunctions.replaceValuesKeepKeys(longStaticDeliveryAllocationItemMap, StaticDeliveryAllocationItem::convertToDto);
         List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = workProjectSeriesSchemaService.getRepository().findAll();
-        List<WorkProjectSeriesSchemaDto> workProjectSeriesSchemaDtos = MappingFunctions.listToOtherList(workProjectSeriesSchemaList, WorkProjectSeriesSchema::convertToDto);
+        List<WorkProjectSeriesSchemaDto> workProjectSeriesSchemaDtos = new ArrayList<>(MappingFunctions.listToOtherList(workProjectSeriesSchemaList, WorkProjectSeriesSchema::convertToDto));
+        workProjectSeriesSchemaDtos.sort(Comparator.comparing(WorkProjectSeriesSchemaDto::name));
         List<CycleSubspanWithJoinsListDto> cycleSubspansWithJoinsListDtos = cycleSubspanService.getCycleSubspansWithJoinsListDtos(cycleId);
         Map<Long, CycleSubspanWithJoinsListDto> longCycleSubspanWithJoinsListDtoMap = MappingFunctions.mapIdsToEntities(cycleSubspansWithJoinsListDtos);
         Map<WorkProjectSeriesSchema, List<StaticDeliveryAllocationItem>> schemaToStaticItemsMap = staticDeliveryAllocationItems.stream().collect(Collectors.groupingBy(StaticDeliveryAllocationItem::getWorkProjectSeriesSchema));
