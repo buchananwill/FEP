@@ -147,6 +147,17 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
         return getWorkTaskType().getShortCode();
     }
 
+    /**
+     * Returns the immediate type of the ServiceProductCycleSchema, which corresponds to teaching a specific subject type (e.g. Pure Maths, or Orgnanic Chemistry, distinct from Maths or Chemistry) to a specific year group.
+     */
+    public WorkTaskType getWorkTaskType() {
+        return workTaskType;
+    }
+
+    protected void setWorkTaskType(WorkTaskType serviceType) {
+        this.workTaskType = serviceType;
+
+    }
 
     /**
      * Returns the Product Category of the ServiceProductCycleSchema immediate Type, which corresponds to the academic subject in general (e.g. Maths)
@@ -174,6 +185,15 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
                 .map(StaticDeliveryAllocation::getCycleSubspanGroups)
                 .flatMap(List::stream)
                 .toList();
+    }
+
+    public List<DeliveryAllocation> getDeliveryAllocations() {
+        return deliveryAllocations;
+    }
+
+    protected void setDeliveryAllocations(List<DeliveryAllocation> deliveryAllocations) {
+        this.deliveryAllocations.clear();
+        this.deliveryAllocations.addAll(deliveryAllocations);
     }
 
     public StaticDeliveryAllocationItem addStaticDeliveryAllocationItem(CycleSubspanGroup cycleSubspanGroup) {
@@ -238,37 +258,16 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
         this.name = name;
     }
 
-    public void setWorkProjectBandwidth(int projectBandwidth) {
-        this.workProjectBandwidth = projectBandwidth;
-    }
-
     public int getWorkProjectBandwidth() {
         return this.workProjectBandwidth;
     }
 
-    public List<DeliveryAllocation> getDeliveryAllocations() {
-        return deliveryAllocations;
-    }
-
-    protected void setDeliveryAllocations(List<DeliveryAllocation> deliveryAllocations) {
-        this.deliveryAllocations.clear();
-        this.deliveryAllocations.addAll(deliveryAllocations);
+    public void setWorkProjectBandwidth(int projectBandwidth) {
+        this.workProjectBandwidth = projectBandwidth;
     }
 
     public float getUserToProviderRatio() {
         return userToProviderRatio;
-    }
-
-    /**
-     * Returns the immediate type of the ServiceProductCycleSchema, which corresponds to teaching a specific subject type (e.g. Pure Maths, or Orgnanic Chemistry, distinct from Maths or Chemistry) to a specific year group.
-     */
-    public WorkTaskType getWorkTaskType() {
-        return workTaskType;
-    }
-
-    protected void setWorkTaskType(WorkTaskType serviceType) {
-        this.workTaskType = serviceType;
-
     }
 
     public void setUserToProviderRatio(float personToTeacherRatio) {
