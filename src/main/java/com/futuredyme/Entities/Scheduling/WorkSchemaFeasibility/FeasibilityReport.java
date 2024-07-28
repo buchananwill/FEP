@@ -13,6 +13,8 @@ import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.stream.Collector;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "feasibility_report")
@@ -131,15 +133,24 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
                 nodeAssignmentFeasibilityDtoList));
 
         // 3. TaskTypeClassification feasibility
-        List<TaskTypeFeasibilityDto> typeClassificationFeasibilityDtoList = MappingFunctions.listToOtherList(getTaskTypeClassificationFeasibilities(), TaskTypeFeasibility::convertToDto);
+        Map<Boolean, List<TaskTypeFeasibility>> partyFeasibilitiesAreTrue = getTaskTypeClassificationFeasibilities().stream()
+                .collect(Collectors.partitioningBy(taskTypeFeasibility -> Set.of(ClassificationType.WORK_TASK_TYPE_TO_PARTY, ClassificationType.PARTY_TO_WORK_TASK_TYPE).contains(taskTypeFeasibility.getRootTaskTypeClassification().getClassificationType())));
+        List<TaskTypeFeasibilityDto> partyFeasibilities = MappingFunctions.listToOtherList(partyFeasibilitiesAreTrue.get(true), TaskTypeFeasibility::convertToDto);
+        List<TaskTypeFeasibilityDto> assetFeasibilities = MappingFunctions.listToOtherList(partyFeasibilitiesAreTrue.get(false), TaskTypeFeasibility::convertToDto);
         children.add(new TaskTypeFeasibilitySummaryDto(
-                typeClassificationFeasibilityDtoList.stream().allMatch(TaskTypeFeasibilityDto::passes),
-                typeClassificationFeasibilityDtoList
+                partyFeasibilities.stream().allMatch(TaskTypeFeasibilityDto::passes),
+                partyFeasibilities,
+                "PartyFeasibilities"
+        ));
+        children.add(new TaskTypeFeasibilitySummaryDto(
+                assetFeasibilities.stream().allMatch(TaskTypeFeasibilityDto::passes),
+                assetFeasibilities,
+                "AssetFeasibilities"
         ));
 
         boolean passes = nodeAssignmentFeasibilityDtoList.stream().allMatch(NodeAssignmentFeasibilityDto::passes)
                 && workSchemaNodeFeasibilityDtoList.stream().allMatch(WorkSchemaNodeFeasibilityDto::passes)
-                && typeClassificationFeasibilityDtoList.stream().allMatch(TaskTypeFeasibilityDto::passes);
+                && partyFeasibilities.stream().allMatch(TaskTypeFeasibilityDto::passes);
         return new FullReportDto(
                 getCreationTime(),
                 getId(),

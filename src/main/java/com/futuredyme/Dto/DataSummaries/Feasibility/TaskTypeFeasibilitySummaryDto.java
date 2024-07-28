@@ -10,8 +10,12 @@ import java.util.List;
 import java.util.Objects;
 
 @GenerateZodSchema
-public record TaskTypeFeasibilitySummaryDto(boolean passes,
-                                            List<TaskTypeFeasibilityDto> children) implements Serializable, NestedReportItemReportItem<TaskTypeFeasibilityDto>, BaseReportItemDto {
+public record TaskTypeFeasibilitySummaryDto(
+        boolean passes,
+        List<TaskTypeFeasibilityDto> children,
+        String itemType
+)
+        implements Serializable, NestedReportItemReportItem<TaskTypeFeasibilityDto>, BaseReportItemDto {
     @Serial
     private static final long serialVersionUID = 0L;
 
@@ -27,7 +31,7 @@ public record TaskTypeFeasibilitySummaryDto(boolean passes,
 
     @Override
     public String getItemType() {
-        return "taskTypeFeasibilitySummary";
+        return itemType();
     }
 
     @Override
