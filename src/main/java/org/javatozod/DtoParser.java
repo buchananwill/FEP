@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -32,6 +33,7 @@ public class DtoParser {
     public static final String Z_NUMBER = "z.number()";
 
     private final String ZOD_PATH = System.getenv("ZOD_OUTPUT");
+    private final String create_dtos = System.getenv("CREATE_DTOS");
     private final Path FRONT_END_DTO_DIRECTORY = Paths.get(ZOD_PATH);
     public static final String IMPORT_Z_FROM_ZOD = "import { z } from 'zod';\n";
     public static final String IMPORT_FROM_ZOD_MODS = "import { %s } from '../zod-mods';\n";
@@ -57,13 +59,16 @@ public class DtoParser {
 
     @PostConstruct
     public void init() {
-        try {
-            Files.createDirectories(FRONT_END_DTO_DIRECTORY);
-            parseDtoRecords();
+        Boolean createDtos = Optional.ofNullable(create_dtos).map(env -> env.equals("true")).orElse(false);
+        if (createDtos && ZOD_PATH != null) {
+            try {
+                 Files.createDirectories(FRONT_END_DTO_DIRECTORY);
+                 parseDtoRecords();
 
-        } catch (IOException e) {
-            dtoParserLogger.error("Error during Dto parsing", e);
-            throw new RuntimeException(e);
+            } catch (IOException e) {
+                 dtoParserLogger.error("Error during Dto parsing", e);
+                 throw new RuntimeException(e);
+            }
         }
     }
 

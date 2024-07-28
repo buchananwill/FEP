@@ -40,6 +40,17 @@ public class CycleSubspanGroup implements
     @OneToMany(mappedBy = "cycleSubspanGroup", orphanRemoval = true)
     private List<StaticDeliveryAllocationItem> staticDeliveryAllocationItems = new ArrayList<>();
 
+    @OneToMany(mappedBy = "cycleSubspanGroup", cascade = {CascadeType.MERGE, CascadeType.REMOVE, CascadeType.REFRESH, CascadeType.DETACH}, orphanRemoval = true)
+    private List<CycleLayerItem> cycleLayerItems = new ArrayList<>();
+
+    public List<CycleLayerItem> getCycleLayerItems() {
+        return cycleLayerItems;
+    }
+
+    public void setCycleLayerItems(List<CycleLayerItem> cycleLayerItems) {
+        this.cycleLayerItems = cycleLayerItems;
+    }
+
     public CycleSubspanGroup(List<CycleSubspan> cycleSubspanList) {
         ArrayList<CycleSubspan> cycleSubspans = new ArrayList<>(cycleSubspanList);
         cycleSubspans.sort(Comparator.naturalOrder());
@@ -157,8 +168,8 @@ public class CycleSubspanGroup implements
         return cycleSubspanJoins.stream().findFirst().get().getCycleSubspan().getDayOfWeek();
     }
 
-    public Cycle getParentCycle() {
-        return cycleSubspanJoins.stream().findFirst().orElseThrow().getCycleSubspan().getParentCycle();
+    public Optional<Cycle> getParentCycle() {
+        return cycleSubspanJoins.stream().findFirst().map(CycleSubspanJoin::getCycleSubspan).map(CycleSubspan::getParentCycle);
     }
 
     @Override

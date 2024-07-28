@@ -141,6 +141,17 @@ public class WorkTaskType implements
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkTaskSeries> workTaskSeries = new LinkedHashSet<>();
 
+    @OneToMany(mappedBy = "workTaskType", cascade = {CascadeType.MERGE, CascadeType.REMOVE, CascadeType.REFRESH, CascadeType.DETACH}, orphanRemoval = true)
+    private List<WorkTaskTypeCycleLayerExclusion> workTaskTypeCycleLayerExclusions = new ArrayList<>();
+
+    public List<WorkTaskTypeCycleLayerExclusion> getWorkTaskTypeCycleLayerPermissions() {
+        return workTaskTypeCycleLayerExclusions;
+    }
+
+    public void setWorkTaskTypeCycleLayerPermissions(List<WorkTaskTypeCycleLayerExclusion> workTaskTypeCycleLayerExclusions) {
+        this.workTaskTypeCycleLayerExclusions = workTaskTypeCycleLayerExclusions;
+    }
+
     public String getShortCode() {
         return shortCode;
     }

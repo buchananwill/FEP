@@ -106,11 +106,17 @@ public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>, ItemEntit
     }
 
     public CycleSubspanJoin(CycleSubspan cycleSubspan, CycleSubspanGroup cycleSubspanGroup) {
+        validateSharedParentCycle(cycleSubspan, cycleSubspanGroup);
         this.cycleSubspan = cycleSubspan;
         this.cycleSubspanGroup = cycleSubspanGroup;
         cycleSubspanGroup.getCycleSubspanJoins().add(this);
         cycleSubspan.getCycleSubspanJoins().add(this);
         cycleSubspanGroup.onJoinsChange();
+    }
+
+    private void validateSharedParentCycle(CycleSubspan cycleSubspan, CycleSubspanGroup cycleSubspanGroup) {
+        Boolean parentCyclesMatch = cycleSubspanGroup.getParentCycle().map(cycle -> cycle.equals(cycleSubspan.getParentCycle())).orElse(true);
+        if (!parentCyclesMatch) throw new IllegalArgumentException("Parent cycles of every cycleSubspan in a group must match");
     }
 
     public Integer getJoinOrdinal() {

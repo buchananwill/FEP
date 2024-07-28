@@ -178,7 +178,7 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
     }
 
     public StaticDeliveryAllocationItem addStaticAllocation(CycleSubspanGroup cycleSubspanGroup) {
-        StaticDeliveryAllocation staticDeliveryAllocation = getStaticDeliveryAllocation(cycleSubspanGroup.getParentCycle());
+        StaticDeliveryAllocation staticDeliveryAllocation = getStaticDeliveryAllocation(cycleSubspanGroup.getParentCycle().orElseThrow());
         return staticDeliveryAllocation.addItem(cycleSubspanGroup);
     }
 
