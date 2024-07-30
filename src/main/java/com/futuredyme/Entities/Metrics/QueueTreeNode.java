@@ -34,27 +34,27 @@ import java.util.stream.Collectors;
 )
 @Entity
 @Table(name = AcademicConstants.QUEUETREENODE_TABLE_NAME, uniqueConstraints = {
-        @UniqueConstraint(name = "uc_queuetreenode_node_number", columnNames = {"node_number", "build_metric_id"})
+        @UniqueConstraint(name = "uc_queue_tree_node_node_number", columnNames = {"node_number", "build_metric_id"})
 })
 public class QueueTreeNode {
     public static final String QUEUE_TREE_NODE_GRAPH = "QueueTreeNode.graph";
     @Id
-    @Column(name = AcademicConstants.QUEUETREENODE_COLUMN_ID_NAME, nullable = false)
+    @Column(name = "id", nullable = false)
     private UUID id;
 
-    @Column(name = AcademicConstants.QUEUETREEMETRIC_COLUMN_NODENUMBER_NAME, nullable = false)
+    @Column(name = "node_number", nullable = false)
     private Integer nodeNumber;
 
-    @Column(name = AcademicConstants.QUEUETREENODE_COLUMN_TASKSIZE_NAME, nullable = false)
+    @Column(name = "task_size", nullable = false)
     private Integer taskSize;
 
-    @Column(name = AcademicConstants.QUEUETREENODE_COLUMN_DEGREEOFNESTING_NAME, nullable = false)
+    @Column(name = "degree_of_nesting", nullable = false)
     private Integer degreeOfNesting;
 
-    @Column(name = AcademicConstants.QUEUETREENODE_COLUMN_SUCCESSCOUNT_NAME)
+    @Column(name = "success_count")
     private Integer successCount;
 
-    @Column(name = AcademicConstants.QUEUETREENODE_COLUMN_FAILURECOUNT_NAME)
+    @Column(name = "failure_count")
     private Integer failureCount;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
