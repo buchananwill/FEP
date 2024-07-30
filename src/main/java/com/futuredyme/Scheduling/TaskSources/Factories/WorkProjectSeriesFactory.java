@@ -207,7 +207,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     public double offerFee(CycleWorkerGrouping cycleWorkerGrouping, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         CycleSubspanGroup cycleSubspanGroup = cycleWorkerGrouping.getCycleSubspanGroup();
         if (allocationCostFunctionList == null) acquireCostFunctionList(taskRequest);
-        if (!workerDomainManager.lessonTimeIsDomainFeasible(new CycleWorkerGrouping(cycleSubspanGroup))) return Double.POSITIVE_INFINITY;
+        if (!workerDomainManager.workerGroupingIsDomainFeasible(new CycleWorkerGrouping(cycleSubspanGroup))) return Double.POSITIVE_INFINITY;
         double fee = 0D;
         for (AllocationCostFunction function : allocationCostFunctionList) {
             if (function.isActive())

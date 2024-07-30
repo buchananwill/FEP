@@ -70,7 +70,7 @@ public class GenericWorkerDomainManager<T extends DomainConstrainedTaskSource<T,
  * Not sure if this method currently works after mangling it and moving it around...
  * */
     @Override
-    public boolean lessonTimeIsDomainFeasible(W workerGrouping) {
+    public boolean workerGroupingIsDomainFeasible(W workerGrouping) {
         if (!taskSource.isDomainConstrained()) return true;
 //        return cycleSubSpanGroup.streamPeriods().allMatch(tP ->
 //                unusedWorkerDomains.stream().anyMatch(domain -> domain.workersInThisDomain().stream().map().contains(new CycleWorker(tP)))

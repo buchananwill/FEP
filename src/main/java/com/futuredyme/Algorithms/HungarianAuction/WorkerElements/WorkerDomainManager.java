@@ -20,5 +20,5 @@ public interface WorkerDomainManager<T extends DomainConstrainedTaskSource<T, W>
 
     void acquireDomains();
 
-    boolean lessonTimeIsDomainFeasible(W workerGrouping);
+    boolean workerGroupingIsDomainFeasible(W workerGrouping);
 }

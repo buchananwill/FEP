@@ -52,7 +52,7 @@ public class SerialDomainManager implements WorkerDomainManager<WorkProjectSerie
 
 
     @Override
-    public boolean lessonTimeIsDomainFeasible(CycleWorkerGrouping workerGrouping) {
+    public boolean workerGroupingIsDomainFeasible(CycleWorkerGrouping workerGrouping) {
         /*
          * Returns true because allocation constraints are deferred to the children.
          * */
