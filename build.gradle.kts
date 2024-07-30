@@ -1,9 +1,13 @@
+import cz.habarta.typescript.generator.JsonLibrary
+import cz.habarta.typescript.generator.TypeScriptFileType
+import cz.habarta.typescript.generator.TypeScriptOutputKind
+
 plugins {
     id("org.springframework.boot") version "3.2.2"
     id("java")
     id("org.hibernate.orm") version "6.4.3.Final"
     id("org.springdoc.openapi-gradle-plugin") version "1.8.0"
-
+    id("cz.habarta.typescript-generator") version "3.2.1263"
 }
 
 apply(plugin = "io.spring.dependency-management")
@@ -52,6 +56,10 @@ dependencies {
     // https://mvnrepository.com/artifact/com.google.ortools/ortools-java
     implementation("com.google.ortools:ortools-java:9.10.4067")
 
+    // https://mvnrepository.com/artifact/cz.habarta.typescript-generator/typescript-generator-core
+    implementation("cz.habarta.typescript-generator:typescript-generator-core:3.2.1263")
+
+
     testImplementation(platform("org.junit:junit-bom:5.9.2"))
     testImplementation("org.junit.jupiter:junit-jupiter:5.9.2")
     testImplementation("org.mockito:mockito-core:5.12.0")
@@ -78,9 +86,16 @@ tasks.withType<JavaCompile> {
     options.annotationProcessorPath = configurations["annotationProcessor"]
 }
 
-//tasks.named("compileJava") {
-//    finalizedBy("runDtoParser")
-//}
+tasks {
+    generateTypeScript {
+        classPatterns = mutableListOf("**.Dto.*")
+        jsonLibrary = JsonLibrary.jackson2
+        outputKind = TypeScriptOutputKind.module
+        outputFileType = TypeScriptFileType.implementationFile
+        outputFile = "D:\\Coding\\FEP\\out\\typescript\\generated-types.ts"
+    }
+}
+
 
 
 

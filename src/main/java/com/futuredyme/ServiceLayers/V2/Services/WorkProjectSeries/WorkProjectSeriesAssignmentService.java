@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries;
 
+import com.futuredyme.Dto.DataSummaries.GenericTableRecord;
 import com.futuredyme.Dto.DataSummaries.WorkProjectSeriesAssignmentTableDto;
 import com.futuredyme.Dto.Generic.Secondary.OrganizationDto;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
@@ -63,7 +64,7 @@ public class WorkProjectSeriesAssignmentService extends AbstractBaseService<Work
     }
 
     @Transactional(readOnly = true)
-    public WorkProjectSeriesAssignmentTableDto getAssignmentTable(Long scheduleId) {
+    public GenericTableRecord<OrganizationDto, CycleSubspanDto, WorkProjectSeriesAssignmentDto, Long, Long, Long, List<Long>> getAssignmentTable(Long scheduleId) {
         List<WorkProjectSeriesAssignment> entitiesFromDtoExampleList = getEntitiesFromDtoExampleList(List.of(new WorkProjectSeriesAssignmentDto(
                 null,
                 null,
@@ -114,7 +115,7 @@ public class WorkProjectSeriesAssignmentService extends AbstractBaseService<Work
         organizations.sort(rootComparator);
         List<OrganizationDto> organizationDtoList = organizations.stream().map(Organization::convertToDto).toList();
 
-        return new WorkProjectSeriesAssignmentTableDto(
+        return new GenericTableRecord<>(
                 cycleSubspanDtoList,
                 organizationDtoList,
                 organizationIdToLongOneIsCycleSubspanLongTwoIsAssignment,
