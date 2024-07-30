@@ -103,8 +103,7 @@ public class StaticDeliveryAllocationItemService extends AbstractBaseService<Sta
         Map<UUID, Map<Long, Long>> uuidLongLongMap = MappingFunctions.replaceKeysKeepValues(workProjectSeriesSchemaLongLongMap, WorkProjectSeriesSchema::getId);
 
         return new GenericTableRecord<>(
-                cycleSubspansWithJoinsListDtos,
-                workProjectSeriesSchemaDtos,
+                workProjectSeriesSchemaDtos, cycleSubspansWithJoinsListDtos,
                 uuidLongLongMap,
                 longStaticDeliveryAllocationItemDtoMap
         );

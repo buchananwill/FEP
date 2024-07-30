@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries;
 
 import com.futuredyme.Dto.DataSummaries.GenericTableRecord;
-import com.futuredyme.Dto.DataSummaries.WorkProjectSeriesAssignmentTableDto;
+import com.futuredyme.Dto.DataSummaries.GenericTableRow;
 import com.futuredyme.Dto.Generic.Secondary.OrganizationDto;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
 import com.futuredyme.Dto.Generic.WorkProjectSeriesAssignmentDto;
@@ -64,7 +64,7 @@ public class WorkProjectSeriesAssignmentService extends AbstractBaseService<Work
     }
 
     @Transactional(readOnly = true)
-    public GenericTableRecord<OrganizationDto, CycleSubspanDto, WorkProjectSeriesAssignmentDto, Long, Long, Long, List<Long>> getAssignmentTable(Long scheduleId) {
+    public GenericTableRecord<GenericTableRow<?>, CycleSubspanDto, WorkProjectSeriesAssignmentDto, String, Long, Long, Long> getAssignmentTable(Long scheduleId) {
         List<WorkProjectSeriesAssignment> entitiesFromDtoExampleList = getEntitiesFromDtoExampleList(List.of(new WorkProjectSeriesAssignmentDto(
                 null,
                 null,
@@ -115,10 +115,53 @@ public class WorkProjectSeriesAssignmentService extends AbstractBaseService<Work
         organizations.sort(rootComparator);
         List<OrganizationDto> organizationDtoList = organizations.stream().map(Organization::convertToDto).toList();
 
+        Map<String, Map<Long, Long>> rowIdToColumnIdToCellIdMap = new HashMap<>();
+        List<GenericTableRow<?>> tableRowList = new ArrayList<>();
+        for (OrganizationDto organizationDto : organizationDtoList) {
+            Map<Long, List<Long>> longListMap = organizationIdToLongOneIsCycleSubspanLongTwoIsAssignment.get(organizationDto.getId());
+            GenericTableRow<OrganizationDto> organizationDtoGenericTableRow = new GenericTableRow<>(GenericTableRow.createId(organizationDto, Organization.PASCAL_CASE), organizationDto, Organization.PASCAL_CASE);
+            tableRowList.add(organizationDtoGenericTableRow);
+            if (longListMap != null) {
+                boolean hasOverlaps = longListMap.values().stream().anyMatch(list -> list.size() > 1);
+                if (!hasOverlaps) {
+                    Map<Long, Long> columnIdToCellIdMap = rowIdToColumnIdToCellIdMap.computeIfAbsent(organizationDtoGenericTableRow.id(), k -> new HashMap<>());
+                    longListMap.forEach((key, value) -> {
+                        if (!value.isEmpty()) {
+                            columnIdToCellIdMap.put(key, value.get(0));
+                        }
+                    });
+                } else {
+                    Map<Long, GenericTableRow<WorkProjectSeriesAssignmentDto>> subRowMap = new HashMap<>();
+                    Map<String, List<Long>> subRowCycleSubspanIdList = new HashMap<>();
+                    longListMap.forEach((longId, longIdList) -> {
+                        for (Long assignmentId : longIdList) {
+                            WorkProjectSeriesAssignmentDto workProjectSeriesAssignmentDto = assignmentIdToDtoMap.get(assignmentId);
+                            GenericTableRow<WorkProjectSeriesAssignmentDto> genericTableRow = subRowMap.computeIfAbsent(
+                                    workProjectSeriesAssignmentDto.getId(),
+                                    k -> new GenericTableRow<>(GenericTableRow.createId(workProjectSeriesAssignmentDto, WorkProjectSeriesAssignment.PASCAL_CASE), workProjectSeriesAssignmentDto, WorkProjectSeriesAssignment.PASCAL_CASE)
+                            );
+                            subRowCycleSubspanIdList.computeIfAbsent(genericTableRow.id(),  k -> new ArrayList<>()).add(longId);
+                        }
+                    });
+                    tableRowList.addAll(subRowMap.values());
+                    subRowMap.values().forEach(gtr -> {
+                        List<Long> longList = subRowCycleSubspanIdList.get(gtr.id());
+                        WorkProjectSeriesAssignmentDto data = gtr.data();
+                        Long assignmentID = data.getId();
+                        Map<Long, Long> longLongMap = rowIdToColumnIdToCellIdMap.computeIfAbsent(gtr.id(), k -> new HashMap<>());
+                        longList.forEach(longCsId -> longLongMap.put(longCsId, assignmentID));
+                    });
+                }
+
+            }
+
+        }
+
+
         return new GenericTableRecord<>(
+                tableRowList,
                 cycleSubspanDtoList,
-                organizationDtoList,
-                organizationIdToLongOneIsCycleSubspanLongTwoIsAssignment,
+                rowIdToColumnIdToCellIdMap,
                 assignmentIdToDtoMap
         );
     }

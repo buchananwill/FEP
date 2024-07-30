@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.WorkProjectSeries;
 
 import com.futuredyme.Dto.DataSummaries.GenericTableRecord;
-import com.futuredyme.Dto.Generic.Secondary.OrganizationDto;
+import com.futuredyme.Dto.DataSummaries.GenericTableRow;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
 import com.futuredyme.Dto.Generic.WorkProjectSeriesAssignmentDto;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
@@ -18,8 +18,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 @RestController
 @RequestMapping(ApiV2.API_V_2 + "/workProjectSeries/assignments")
@@ -52,7 +50,7 @@ public class WorkProjectSeriesAssignmentController extends AbstractCrudBatchCont
     }
 
     @GetMapping("/schedule/{scheduleId}")
-    public ResponseEntity<GenericTableRecord<OrganizationDto, CycleSubspanDto, WorkProjectSeriesAssignmentDto, Long, Long, Long, List<Long>>> getAssignmentTable(@PathVariable Long scheduleId) {
+    public ResponseEntity<GenericTableRecord<GenericTableRow<?>, CycleSubspanDto, WorkProjectSeriesAssignmentDto, String, Long, Long, Long>> getAssignmentTable(@PathVariable Long scheduleId) {
         return processResponseWithNotFoundSadPath(
                 () -> ResponseEntity.ok(workProjectSeriesAssignmentService.getAssignmentTable(scheduleId)),
                 getLogger()

@@ -104,8 +104,7 @@ public abstract class AbstractBiIntersectionService<
         List<Object> columnDtoList = MappingFunctions.listToOtherList(genericTable.columnList(), this::convertColumnEntityToDto);
         List<Object> rowDtoList = MappingFunctions.listToOtherList(genericTable.rowList(), this::convertRowEntityToDto);
         return new GenericTableRecord<>(
-                columnDtoList,
-                rowDtoList,
+                rowDtoList, columnDtoList,
                 genericTable.rowColumnCellReferenceMap(),
                 dtoMap
         );

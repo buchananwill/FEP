@@ -11,6 +11,7 @@ import org.hibernate.envers.Audited;
 @Table(name = "work_project_series_assignment")
 @Audited
 public class WorkProjectSeriesAssignment implements SelfSerializing<WorkProjectSeriesAssignment, WorkProjectSeriesAssignmentDto, Long> {
+    public static final String PASCAL_CASE = "WorkProjectSeriesAssignment";
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(name = "id", nullable = false)

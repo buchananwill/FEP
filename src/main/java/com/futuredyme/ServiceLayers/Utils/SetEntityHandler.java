@@ -147,7 +147,7 @@ public class SetEntityHandler<
         List<ColumnEntity> columnEntityList = getEntityList(columnIdList, columnEntityJpaRepository);
         List<RowEntity> rowEntities = getEntityList(rowIdList, rowEntityUJpaRepository);
 
-        return new GenericTableRecord<>(columnEntityList, rowEntities, collect, cellEntityMap);
+        return new GenericTableRecord<>(rowEntities, columnEntityList, collect, cellEntityMap);
     }
 
     private <T extends Identifiable<U>, U> @org.jetbrains.annotations.NotNull List<T> getEntityList(List<U> idList, JpaRepository<T, U> repository) {
