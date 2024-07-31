@@ -23,13 +23,10 @@ public record QueueTreeNodeDto(
         Integer nodeNumber,
         Integer taskSize,
         Integer degreeOfNesting,
-
         Integer netFailureCount,
         Integer batchSize,
         Integer totalAllocationArea,
-
         Integer yearGroup,
-
         List<StringIntegerTuple> subjectContactTimeUnits
 ) implements Serializable {
 

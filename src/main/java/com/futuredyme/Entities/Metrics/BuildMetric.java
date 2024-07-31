@@ -1,5 +1,7 @@
 package com.futuredyme.Entities.Metrics;
 
+import com.futuredyme.Dto.Generic.Secondary.BuildMetricDto;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Algorithms.QueueTree.GenericBuildMetric;
@@ -14,45 +16,82 @@ import java.util.*;
 
 @Entity
 @Table(name = "build_metric")
-public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory, CycleWorkerGrouping> {
+public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory, CycleWorkerGrouping>, SelfSerializing<BuildMetric, BuildMetricDto, UUID> {
 
     private static final Logger logger = LoggerFactory.getLogger(BuildMetric.class);
-
-    public UUID getId() {
-        return id;
-    }
-
     @Id
     @Column(name = "id", nullable = false)
     private UUID id;
-
     @OneToOne(fetch = FetchType.LAZY, orphanRemoval = true)
     @JoinColumn(name = "schedule_id", nullable = false)
     private Schedule schedule;
-
     @OneToMany(mappedBy = "buildMetric", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private Set<WorkProjectSeriesMetric> serviceProductSeriesMetrics = new HashSet<>();
-
+    private Set<WorkProjectSeriesMetric> workProjectSeriesMetrics = new HashSet<>();
     @OneToMany(mappedBy = "buildMetric", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<QueueTreeNode> queueTreeNodes = new HashSet<>();
-
     @Enumerated(EnumType.STRING)
     @Column(name = AcademicConstants.BUILDMETRIC_COLUMN_FINALSTATE_NAME, nullable = false)
     private Auction.AuctionState finalState;
-
     @Column(name = AcademicConstants.BUILDMETRIC_COLUMN_TOTALAUCTIONS_NAME, nullable = false)
     private Integer totalAllocationLoops = 0;
-
-    protected BuildMetric setId(UUID id) {
-        this.id = id;
-        return this;
-    }
 
     public BuildMetric() {
     }
 
     public BuildMetric(UUID id) {
         this.id = id;
+    }
+
+    public void incrementTotalAllocationLoops() {
+        totalAllocationLoops++;
+    }
+
+    public Set<WorkProjectSeriesMetric> getWorkProjectSeriesMetrics() {
+        return workProjectSeriesMetrics;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof BuildMetric that)) return false;
+        return Objects.equals(id, that.getId());
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    protected BuildMetric setId(UUID id) {
+        this.id = id;
+        return this;
+    }
+
+    @Override
+    public String toString() {
+        return "BuildMetric{" +
+                "id=" + id +
+                ", schedule=" + schedule +
+                ", serviceProductSeriesMetrics=" + workProjectSeriesMetrics +
+                ", queueTreeNodes=" + queueTreeNodes +
+                ", finalState=" + finalState +
+                ", totalAllocationLoops=" + totalAllocationLoops +
+                '}';
+    }
+
+    @Override
+    public BuildMetricDto convertToDto() {
+        return new BuildMetricDto(
+                getId(),
+                getFinalState().name(),
+                getTotalAllocationLoops(),
+                getSchedule().getId(),
+                getQueueTreeNodes().stream().sorted(Comparator.comparing(QueueTreeNode::getNodeNumber)).map(QueueTreeNode::convertToDto).toList()
+        );
     }
 
     public Auction.AuctionState getFinalState() {
@@ -71,10 +110,6 @@ public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory,
     protected BuildMetric setTotalAllocationLoops(Integer totalAllocationLoops) {
         this.totalAllocationLoops = totalAllocationLoops;
         return this;
-    }
-
-    public void incrementTotalAllocationLoops() {
-        totalAllocationLoops++;
     }
 
     public Schedule getSchedule() {
@@ -98,34 +133,5 @@ public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory,
     public BuildMetric setQueueTreeNodes(Set<QueueTreeNode> queueTreeNodes) {
         this.queueTreeNodes = queueTreeNodes;
         return this;
-    }
-
-    public Set<WorkProjectSeriesMetric> getWorkProjectSeriesMetrics() {
-        return serviceProductSeriesMetrics;
-    }
-
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof BuildMetric that)) return false;
-        return Objects.equals(id, that.getId());
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id);
-    }
-
-    @Override
-    public String toString() {
-        return "BuildMetric{" +
-                "id=" + id +
-                ", schedule=" + schedule +
-                ", serviceProductSeriesMetrics=" + serviceProductSeriesMetrics +
-                ", queueTreeNodes=" + queueTreeNodes +
-                ", finalState=" + finalState +
-                ", totalAllocationLoops=" + totalAllocationLoops +
-                '}';
     }
 }

@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Metrics;
 
+import com.futuredyme.Dto.Generic.Secondary.QueueTreeNodeDto;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
@@ -183,4 +184,7 @@ public class QueueTreeNode {
     }
 
 
+    public QueueTreeNodeDto convertToDto() {
+        return QueueTreeNodeDto.extract(this);
+    }
 }

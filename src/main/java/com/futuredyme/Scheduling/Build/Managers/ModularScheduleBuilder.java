@@ -7,6 +7,7 @@ import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.Entities.Metrics.BuildMetric;
+import com.futuredyme.Entities.Metrics.BuildMetricRepository;
 import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
@@ -67,9 +68,11 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private AssignmentResolverConcrete assignmentResolverConcrete;
     private PartyBoxCache partyBoxCache;
     private TaskSourceBoxCache taskBoxSourceCache;
+    private final BuildMetricRepository buildMetricRepository;
 
     public ModularScheduleBuilder(CycleService cycleService, TimetableQueryProducer timetableQueryProducer, OrganizationService organizationService, WorkTaskTypeBandwidthGraphBuilder workTaskTypeBandwidthGraphBuilder,
-                                  ScheduleRepository scheduleRepository, WorkAssignmentMapper workAssignmentMapper) {
+                                  ScheduleRepository scheduleRepository, WorkAssignmentMapper workAssignmentMapper,
+                                  BuildMetricRepository buildMetricRepository) {
         this.cycleService = cycleService;
         this.timetableQueryProducer = timetableQueryProducer;
         this.organizationService = organizationService;
@@ -79,6 +82,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         workProjectSeriesCache = new WorkTaskTypeGraphBasedCache(partySuitabilityBandwidthGraph, assetSuitabilityBandwidthGraph, this::getAssetCapacity, this::getPartyCapacity);
         metricExtractor = new CycleBuildMetricExtractor();
         this.scheduleRepository = scheduleRepository;
+        this.buildMetricRepository = buildMetricRepository;
     }
 
     private Integer getPartyCapacity(Party party, Set<WorkTaskTypeResourceRequirement> workTaskTypeResourceRequirements) {
@@ -200,12 +204,21 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         schedule = scheduleRepository.findById(scheduleDto.getId()).orElseGet(() -> getSchedule(getCycle(scheduleDto.cycleId())));
         createTaskQueue(schedule.getCycle().getId());
         ProcessBuild processBuild = new ProcessBuild(taskQueueBuilder, metricExtractor);
-        boolean success = processBuild.doBuild(5, 20_000) == Auction.AuctionState.SUCCESS;
+        boolean isSuccess = processBuild.doBuild(5, 20_000) == Auction.AuctionState.SUCCESS;
         if (saveBuild) {
-            workAssignmentMapper.assignWork(taskBoxSourceCache);
-            schedule.setStatus(success ? ReportStatus.PASS : ReportStatus.FAIL);
-            scheduleRepository.saveAndFlush(this.schedule);
+            saveSchedule(isSuccess);
         }
+        if (!isSuccess) {
+            BuildMetric buildMetric = metricExtractor.getBuildMetric();
+            buildMetric.setSchedule(schedule);
+            buildMetricRepository.saveAndFlush(buildMetric);
+        }
+    }
+
+    private void saveSchedule(boolean success) {
+        workAssignmentMapper.assignWork(taskBoxSourceCache);
+        schedule.setStatus(success ? ReportStatus.PASS : ReportStatus.FAIL);
+        scheduleRepository.saveAndFlush(this.schedule);
     }
 
     private Schedule initializeScheduleForBuild(Long cycleId) {

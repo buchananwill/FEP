@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Metrics;
 
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
@@ -37,17 +38,17 @@ import java.util.Objects;
         @UniqueConstraint(name = "uc_work_project_series_metric", columnNames = {"work_project_series_id", "cycle_subspan_group_id"})
 })
 @Audited
-public class WorkProjectSeriesMetric {
+public class WorkProjectSeriesMetric implements SelfSerializing<WorkProjectSeriesMetric, WorkProjectSeriesMetricDto, Long> {
     public static final String GRAPH = "WorkProjectSeriesMetric.graph";
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
-    @Column(name = AcademicConstants.SERVICEPRODUCTCYCLEMETRIC_COLUMN_ID_NAME, nullable = false)
+    @Column(name = "id", nullable = false)
     private Long id;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "work_project_series_id", nullable = false)
     private WorkProjectSeries workProjectSeries;
 
-    @Column(name = AcademicConstants.SERVICEPRODUCTCYCLEMETRIC_COLUMN_INFINITYCOSTCOUNT_NAME)
+    @Column(name = "infinity_cost_count")
     private Integer infinityCostCount;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -59,7 +60,7 @@ public class WorkProjectSeriesMetric {
     @NotAudited
     private BuildMetric buildMetric;
 
-    @Column(name = AcademicConstants.SERVICEPRODUCTCYCLEINFINITYCOUNT_COLUMN_FINITECOSTCOUNT_NAME, nullable = false)
+    @Column(name = "finite_cost_count", nullable = false)
     private Integer finiteCostCount;
 
     protected WorkProjectSeriesMetric() {
@@ -115,5 +116,10 @@ public class WorkProjectSeriesMetric {
     @Override
     public int hashCode() {
         return Objects.hash(workProjectSeries, cycleSubspanGroup);
+    }
+
+    @Override
+    public WorkProjectSeriesMetricDto convertToDto() {
+        return WorkProjectSeriesMetricDto.extract(this);
     }
 }

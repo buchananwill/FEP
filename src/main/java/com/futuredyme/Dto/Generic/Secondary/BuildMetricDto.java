@@ -1,5 +1,7 @@
 package com.futuredyme.Dto.Generic.Secondary;
 
+import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Entities.Metrics.BuildMetric;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
@@ -11,11 +13,10 @@ import java.util.UUID;
  * DTO for {@link com.futuredyme.Entities.Metrics.BuildMetric}
  */
 @GenerateZodSchema
-public class BuildMetricDto implements Serializable {
+public class BuildMetricDto implements Serializable, DtoWrapper<BuildMetric, BuildMetricDto, UUID> {
     private final UUID id;
     private final String finalState;
     private final Integer totalAllocationLoops;
-
     private final Long scheduleId;
     private final List<QueueTreeNodeDto> queueTreeNodes;
 
@@ -68,5 +69,10 @@ public class BuildMetricDto implements Serializable {
 
     public Long getScheduleId() {
         return scheduleId;
+    }
+
+    @Override
+    public BuildMetricDto unWrapDto() {
+        return this;
     }
 }
