@@ -85,9 +85,29 @@ public class WorkProjectSeriesMetricService extends AbstractBaseService<WorkProj
             return MappingFunctions.replaceValuesKeepKeys(reMappedInnerKeys, list -> MappingFunctions.listToOtherList(list, WorkProjectSeriesMetric::getId));
         });
         List<CycleSubspanWithJoinsListDto> columnList = MappingFunctions.listToOtherList(new ArrayList<>(cycleSubspanListMap.keySet()), CycleSubspanWithJoinsListDto::extract);
+        Map<UUID, WorkProjectSeriesDto> uuidWorkProjectSeriesDtoMap = MappingFunctions.mapIdsToEntities(workProjectSeriesDtos);
+        Map<UUID, WorkProjectSeries> uuidWorkProjectSeriesMap = MappingFunctions.mapIdsToEntities(collect.keySet());
+        Map<WorkProjectSeriesDto, WorkProjectSeries> workProjectSeriesDtoWorkProjectSeriesMap = MappingFunctions.joinMapsOnCommonKey(uuidWorkProjectSeriesDtoMap, uuidWorkProjectSeriesMap);
+        Comparator<WorkProjectSeriesDto> wpsNetAvailabilityDtoComparator = Comparator.comparing(dto -> {
+            WorkProjectSeries workProjectSeries = workProjectSeriesDtoWorkProjectSeriesMap.get(dto);
+            List<WorkProjectSeriesMetric> workProjectSeriesMetrics = collect.get(workProjectSeries);
+            return workProjectSeriesMetrics.stream()
+                    .mapToInt(WorkProjectSeriesMetric::netAvailability)
+                    .sum();
+        });
+        Comparator<WorkProjectSeriesDto> wpsNetNegativeCountComparator = Comparator.comparing(dto -> {
+            WorkProjectSeries workProjectSeries = workProjectSeriesDtoWorkProjectSeriesMap.get(dto);
+            List<WorkProjectSeriesMetric> workProjectSeriesMetrics = collect.get(workProjectSeries);
+            return workProjectSeriesMetrics.stream()
+                    .filter(WorkProjectSeriesMetric::netNegativeAvailability)
+                    .count();
+        });
+        List<WorkProjectSeriesDto> workProjectSeriesDtos1 = new ArrayList<>(workProjectSeriesDtos);
+        workProjectSeriesDtos1.sort(wpsNetAvailabilityDtoComparator);
+
 
         return new GenericTableRecord<>(
-                workProjectSeriesDtos,
+                workProjectSeriesDtos1,
                 columnList,
                 responseMap,
                 longWorkProjectSeriesMetricDtoMap

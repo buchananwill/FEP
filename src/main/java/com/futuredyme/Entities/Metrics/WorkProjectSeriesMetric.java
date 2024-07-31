@@ -122,4 +122,12 @@ public class WorkProjectSeriesMetric implements SelfSerializing<WorkProjectSerie
     public WorkProjectSeriesMetricDto convertToDto() {
         return WorkProjectSeriesMetricDto.extract(this);
     }
+
+    public boolean netNegativeAvailability() {
+        return getInfinityCostCount() > getFiniteCostCount();
+    }
+
+    public Integer netAvailability() {
+        return getFiniteCostCount() - getInfinityCostCount();
+    }
 }
