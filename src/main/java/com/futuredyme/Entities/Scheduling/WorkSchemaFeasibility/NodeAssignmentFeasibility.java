@@ -30,14 +30,6 @@ public class NodeAssignmentFeasibility {
     @OneToMany(mappedBy = "nodeAssignmentFeasibility", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
     private List<CycleSubspanGroupSnapshot> cycleSubspanGroupSnapshots = new ArrayList<>();
 
-    public List<CycleSubspanGroupSnapshot> getCycleSubspanGroupRequirements() {
-        return cycleSubspanGroupSnapshots;
-    }
-
-    public void setNodeCycleSubspanGroupRequirements(List<CycleSubspanGroupSnapshot> cycleSubspanGroupSnapshots) {
-        this.cycleSubspanGroupSnapshots = cycleSubspanGroupSnapshots;
-    }
-
     public NodeAssignmentFeasibility(WorkSchemaNodeAssignment workSchemaNodeAssignment, FeasibilityReport feasibilityReport) {
         this.workSchemaNodeAssignment = workSchemaNodeAssignment;
         this.feasibilityReport = feasibilityReport;
@@ -47,36 +39,8 @@ public class NodeAssignmentFeasibility {
     protected NodeAssignmentFeasibility() {
     }
 
-    public FeasibilityReport getFeasibilityReport() {
-        return feasibilityReport;
-    }
-
-    public void setFeasibilityReport(FeasibilityReport feasibilityReport) {
-        this.feasibilityReport = feasibilityReport;
-    }
-
-    public Integer getCycleSubspanRequirement() {
-        return cycleSubspanRequirement;
-    }
-
-    public void setCycleSubspanRequirement(Integer cycleSubspanResidual) {
-        this.cycleSubspanRequirement = cycleSubspanResidual;
-    }
-
-    public WorkSchemaNodeAssignment getWorkSchemaNodeAssignment() {
-        return workSchemaNodeAssignment;
-    }
-
-    public void setWorkSchemaNodeAssignment(WorkSchemaNodeAssignment workSchemaNodeAssignment) {
-        this.workSchemaNodeAssignment = workSchemaNodeAssignment;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
+    public void setNodeCycleSubspanGroupRequirements(List<CycleSubspanGroupSnapshot> cycleSubspanGroupSnapshots) {
+        this.cycleSubspanGroupSnapshots = cycleSubspanGroupSnapshots;
     }
 
     public NodeAssignmentFeasibilityDto convertToDto() {
@@ -91,6 +55,42 @@ public class NodeAssignmentFeasibility {
                 groupSnapshotDtos,
                 groupSnapshotDtos.stream().allMatch(dto -> dto.residual() >= 0) && residual >=0
         );
+    }
+
+    public FeasibilityReport getFeasibilityReport() {
+        return feasibilityReport;
+    }
+
+    public void setFeasibilityReport(FeasibilityReport feasibilityReport) {
+        this.feasibilityReport = feasibilityReport;
+    }
+
+    public Integer getCycleSubspanRequirement() {
+        return cycleSubspanRequirement;
+    }
+
+    public List<CycleSubspanGroupSnapshot> getCycleSubspanGroupRequirements() {
+        return cycleSubspanGroupSnapshots;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public WorkSchemaNodeAssignment getWorkSchemaNodeAssignment() {
+        return workSchemaNodeAssignment;
+    }
+
+    public void setWorkSchemaNodeAssignment(WorkSchemaNodeAssignment workSchemaNodeAssignment) {
+        this.workSchemaNodeAssignment = workSchemaNodeAssignment;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setCycleSubspanRequirement(Integer cycleSubspanResidual) {
+        this.cycleSubspanRequirement = cycleSubspanResidual;
     }
 
 }

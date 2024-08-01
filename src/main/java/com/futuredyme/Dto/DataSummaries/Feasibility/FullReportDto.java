@@ -13,11 +13,17 @@ import java.util.List;
  * DTO for {@link FeasibilityReport}
  */
 @GenerateZodSchema
-public record FullReportDto(LocalDateTime creationTime, Long id, List<NestedReportItemReportItem<?>> children,
-                            Long cycleId, Integer cycleSubspanCountSnapshot,
-                            List<CycleSubspanGroupSnapshotDto> cycleSubspanGroupSnapshotDtoList,
-                            List<TaskTypeClassificationDto> taskTypeClassifications,
-                            boolean passes, String reportStatus) implements Serializable, BaseReportItemDto, HasCycleSubspanGroupSnapshotList, NestedReportItemReportItem<NestedReportItemReportItem<?>> {
+public record FullReportDto(
+        LocalDateTime creationTime,
+        Long id,
+        List<NestedReportItemReportItem<?>> children,
+        Long cycleId,
+        Integer cycleSubspanCountSnapshot,
+        List<CycleSubspanGroupSnapshotDto> cycleSubspanGroupSnapshotDtoList,
+        List<TaskTypeClassificationDto> taskTypeClassifications,
+        boolean passes,
+        String reportStatus
+) implements Serializable, BaseReportItemDto, HasCycleSubspanGroupSnapshotList, NestedReportItemReportItem<NestedReportItemReportItem<?>> {
 
     @Override
     public Long getId() {

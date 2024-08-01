@@ -16,10 +16,99 @@ import java.util.*;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
+@NamedEntityGraph(
+        name = FeasibilityReport.GRAPH,
+        attributeNodes = {
+                @NamedAttributeNode(value = "creationTime"),
+                @NamedAttributeNode(value = "reportStatus"),
+                @NamedAttributeNode(value = "nodeAssignmentFeasibilities", subgraph = "nodeAssignmentFeasibilities.subgraph"),
+                @NamedAttributeNode(value = "nodeCycleFeasibilities", subgraph = "workSchemaNodeFeasibilities.subgraph"),
+                @NamedAttributeNode(value = "cycleSubspanCountSnapshot"),
+                @NamedAttributeNode(value = "cycle"),
+                @NamedAttributeNode(value = "taskTypeClassificationFeasibilities", subgraph = "taskTypeClassificationFeasibilities.subgraph"),
+                @NamedAttributeNode(value = "cycleSubspanGroupSnapshots", subgraph = "cycleSubspanGroupSnapshot.subgraph"),
+                @NamedAttributeNode(value = "taskTypeClassifications")
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "workSchemaNodeFeasibilities.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode("workSchemaNode"),
+                                @NamedAttributeNode("cycleSubspansRequirement"),
+                                @NamedAttributeNode(value = "cycleSubspanGroupRequirements", subgraph = "cycleSubspanGroupSnapshot.subgraph"),
+//                                @NamedAttributeNode(value = "children", subgraph = "workSchemaNodeFeasibilities.subgraph"),
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "nodeAssignmentFeasibilities.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode("cycleSubspanRequirement"),
+                                @NamedAttributeNode("workSchemaNodeAssignment"),
+                                @NamedAttributeNode(value = "cycleSubspanGroupSnapshots", subgraph = "cycleSubspanGroupSnapshot.subgraph"),
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "cycleSubspanGroupSnapshot.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode("allocationArea")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "taskTypeClassificationFeasibilities.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "rootTaskTypeClassification", subgraph = "taskTypeClassification.subgraph"),
+                                @NamedAttributeNode(value = "bandwidthFeasibilityLayers", subgraph = "bandwidthFeasibilityLayers.subgraph")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "taskTypeClassification.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "name"),
+                                @NamedAttributeNode(value = "cycleSubspanTotal"),
+                                @NamedAttributeNode(value = "taskTypeClassificationItems", subgraph = "taskTypeClassificationItem.subgraph"),
+                                @NamedAttributeNode(value = "partyClassificationItems", subgraph = "partyClassificationItem.subgraph"),
+                                @NamedAttributeNode(value = "assetClassificationItems", subgraph = "assetClassificationItem.subgraph"),
+                                @NamedAttributeNode(value = "classificationType")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "bandwidthFeasibilityLayers.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "layerOrdinal"),
+                                @NamedAttributeNode(value = "bandwidthFeasibilityLayerItems", subgraph = "bandwidthFeasibilityLayerItem")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "bandwidthFeasibilityLayerItem",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "taskTypeClassification", subgraph = "taskTypeClassification.subgraph")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "taskTypeClassificationItem.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "workTaskType")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "partyClassificationItem.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "party")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "assetClassificationItem.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "asset")
+                        }
+                )
+        }
+)
 @Entity
 @Table(name = "feasibility_report")
 public class FeasibilityReport implements SelfSerializing<FeasibilityReport, FeasibilityReportDto, Long> {
 
+    public static final String GRAPH = "FeasibilityReport.graph";
     @Column(name = "creation_time", nullable = false)
     private LocalDateTime creationTime;
 

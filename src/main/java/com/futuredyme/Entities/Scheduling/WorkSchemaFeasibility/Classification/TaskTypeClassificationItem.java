@@ -31,6 +31,18 @@ public class TaskTypeClassificationItem {
     protected TaskTypeClassificationItem() {
     }
 
+    public TaskTypeClassificationItemDto convertToDto() {
+        return new TaskTypeClassificationItemDto(
+                getId(),
+                getTaskTypeClassification().getId(),
+                getWorkTaskType().getId()
+        );
+    }
+
+    public Long getId() {
+        return id;
+    }
+
     public TaskTypeClassification getTaskTypeClassification() {
         return taskTypeClassification;
     }
@@ -47,20 +59,8 @@ public class TaskTypeClassificationItem {
         this.workTaskType = workTaskType;
     }
 
-    public Long getId() {
-        return id;
-    }
-
     public void setId(Long id) {
         this.id = id;
-    }
-
-    public TaskTypeClassificationItemDto convertToDto() {
-        return new TaskTypeClassificationItemDto(
-                getId(),
-                getTaskTypeClassification().getId(),
-                getWorkTaskType().getId()
-        );
     }
 
 }
