@@ -85,7 +85,7 @@ public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, Carousel
     @Column(name = "preference_position")
     private Integer preferencePosition;
     private Boolean active;
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
     @JoinColumn(name = "assigned_carousel_option_id")
     private CarouselOption assignedCarouselOption;
 
