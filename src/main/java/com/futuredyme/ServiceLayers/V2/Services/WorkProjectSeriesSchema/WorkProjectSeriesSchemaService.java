@@ -24,13 +24,11 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchService<
@@ -141,6 +139,13 @@ public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchServi
             workProjectSeriesSchema.setUserToProviderRatio(workProjectSeriesSchemaDto.userToProviderRatio());
             return workProjectSeriesSchema;
         });
+    }
+
+    public List<WorkProjectSeriesSchema> findByIdWithGraph(Collection<UUID> uuids) {
+        return workProjectSeriesSchemaRepository.findByIdIn(uuids);
+    }
+    public List<WorkProjectSeriesSchema> findAllWithGraph() {
+        return workProjectSeriesSchemaRepository.findAll();
     }
 
     public List<WorkProjectSeriesSchemaDto> getWorkProjectSeriesSchemasByWorkTaskTypeIdList(List<Long> workTaskTypeIdList) {

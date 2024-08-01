@@ -18,19 +18,25 @@ import java.util.*;
 @NamedEntityGraph(
         name = CycleSubspan.GRAPH,
         attributeNodes = {
-                @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "timeSpan", subgraph = "timeSpan.subgraph"),
                 @NamedAttributeNode(value = "parentCycle"),
                 @NamedAttributeNode(value = "name"),
                 @NamedAttributeNode(value = "zeroIndexedCycleDay"),
+                @NamedAttributeNode(value = "cycleSubspanJoins", subgraph = "cycleSubspanJoin.subgraph")
         },
         subgraphs = {
                 @NamedSubgraph(
                         name = "timeSpan.subgraph",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "startTimeDivision"),
                                 @NamedAttributeNode(value = "endTimeDivision")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "cycleSubspanJoin.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "cycleSubspanGroup"),
+                                @NamedAttributeNode(value = "joinOrdinal"),
                         }
                 )
         }

@@ -10,12 +10,53 @@ import org.hibernate.envers.Audited;
 
 import java.util.List;
 
+@NamedEntityGraph(
+        name = StaticDeliveryAllocationItem.GRAPH,
+        attributeNodes = {
+                @NamedAttributeNode(value = "cycleSubspanGroup", subgraph = "cycleSubspanGroup.subgraph"),
+                @NamedAttributeNode(value = "staticDeliveryAllocation", subgraph = "staticDeliveryAllocation.subgraph")
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "cycleSubspanGroup.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "cycleSubspanJoins", subgraph = "cycleSubspanJoins.subgraph")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "cycleSubspanJoins.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "cycleSubspan", subgraph = "cycleSubspan.subgraph"),
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "cycleSubspan.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "parentCycle"),
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "staticDeliveryAllocation.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "cycle"),
+                                @NamedAttributeNode(value = "deliveryAllocation", subgraph = "deliveryAllocation.subgraph")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "deliveryAllocation.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "workProjectSeriesSchema")
+                        }
+                )
+        }
+)
 @Entity
 @Table(name = "static_delivery_allocation_item", uniqueConstraints = {
         @UniqueConstraint(name = "uc_staticdeliveryallocationitem", columnNames = {"static_delivery_allocation_id", "cycle_subspan_group_id"})
 })
 @Audited
 public class StaticDeliveryAllocationItem implements SelfSerializing<StaticDeliveryAllocationItem, StaticDeliveryAllocationItemDto, Long> {
+    public static final String GRAPH = "StaticDeliveryAllocationItem.withCycleSubspansAndWorkProjectSeriesSchema";
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(name = "id", nullable = false)

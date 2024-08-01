@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.Repositories;
 
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -25,4 +26,11 @@ public interface WorkProjectSeriesSchemaRepository extends JpaRepository<WorkPro
     @EntityGraph(value = WorkProjectSeriesSchema.CAMEL_CASE, type = EntityGraph.EntityGraphType.LOAD)
     List<WorkProjectSeriesSchema> findByWorkTaskTypeIn(Collection<WorkTaskType> workTaskTypes);
 
+    @EntityGraph(WorkProjectSeriesSchema.CAMEL_CASE)
+    List<WorkProjectSeriesSchema> findByIdIn(Collection<UUID> ids);
+
+    @Override
+    @NotNull
+    @EntityGraph(WorkProjectSeriesSchema.CAMEL_CASE)
+    List<WorkProjectSeriesSchema> findAll();
 }
