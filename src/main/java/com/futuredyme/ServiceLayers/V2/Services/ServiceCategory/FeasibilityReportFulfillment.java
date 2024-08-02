@@ -45,14 +45,14 @@ import java.util.stream.Collectors;
 @Component
 public class FeasibilityReportFulfillment {
 
-    private final NodeCycleFeasibilityRepository nodeCycleFeasibilityRepository;
+    private final WorkSchemaNodeFeasibilityRepository workSchemaNodeFeasibilityRepository;
     private final NodeAssignmentFeasibilityRepository nodeAssignmentFeasibilityRepository;
     private final TaskTypeClassificationRepository taskTypeClassificationRepository;
     private final FeasibilityReportRepository feasibilityReportRepository;
     private final TaskTypeClassificationFeasibilityRepository taskTypeClassificationFeasibilityRepository;
 
-    public FeasibilityReportFulfillment(NodeCycleFeasibilityRepository nodeCycleFeasibilityRepository, NodeAssignmentFeasibilityRepository nodeAssignmentFeasibilityRepository, TaskTypeClassificationRepository taskTypeClassificationRepository, FeasibilityReportRepository feasibilityReportRepository, TaskTypeClassificationFeasibilityRepository taskTypeClassificationFeasibilityRepository) {
-        this.nodeCycleFeasibilityRepository = nodeCycleFeasibilityRepository;
+    public FeasibilityReportFulfillment(WorkSchemaNodeFeasibilityRepository workSchemaNodeFeasibilityRepository, NodeAssignmentFeasibilityRepository nodeAssignmentFeasibilityRepository, TaskTypeClassificationRepository taskTypeClassificationRepository, FeasibilityReportRepository feasibilityReportRepository, TaskTypeClassificationFeasibilityRepository taskTypeClassificationFeasibilityRepository) {
+        this.workSchemaNodeFeasibilityRepository = workSchemaNodeFeasibilityRepository;
         this.nodeAssignmentFeasibilityRepository = nodeAssignmentFeasibilityRepository;
         this.taskTypeClassificationRepository = taskTypeClassificationRepository;
         this.feasibilityReportRepository = feasibilityReportRepository;
@@ -199,7 +199,7 @@ public class FeasibilityReportFulfillment {
 
         }
 
-        return nodeCycleFeasibilityRepository.saveAllAndFlush(nodeCycleFeasibilities);
+        return workSchemaNodeFeasibilityRepository.saveAllAndFlush(nodeCycleFeasibilities);
     }
 
     private void compileAssignmentFeasibilities(List<WorkSchemaNodeFeasibility> nodeCycleFeasibilities, BuildDataQueries buildDataQueries, FeasibilityReport savedReport) {

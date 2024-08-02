@@ -32,15 +32,15 @@ public class CycleSubspanGroupSnapshot {
     })
     private IntegerScalarProduct allocationArea;
 
-    @ManyToOne()
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "node_cycle_feasibility_id")
     private WorkSchemaNodeFeasibility workSchemaNodeFeasibility;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "node_assignment_feasibility_id")
     private NodeAssignmentFeasibility nodeAssignmentFeasibility;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "feasibility_report_id")
     private FeasibilityReport feasibilityReport;
 
@@ -62,7 +62,7 @@ public class CycleSubspanGroupSnapshot {
     public CycleSubspanGroupSnapshot(IntegerScalarProduct allocationArea, FeasibilityReport feasibilityReport) {
         this.allocationArea = allocationArea;
         this.feasibilityReport = feasibilityReport;
-        feasibilityReport.getCycleSubspanGroupSnapshots().add(this);
+        feasibilityReport.getFeasibilityReportCsgSnapshots().add(this);
     }
 
     public FeasibilityReport getFeasibilityReport() {
@@ -82,7 +82,7 @@ public class CycleSubspanGroupSnapshot {
     }
 
     public Integer getCycleSubspanGroupResidual() {
-        return workSchemaNodeFeasibility.getFeasibilityReport().getCycleSubspanGroupSnapshots()
+        return workSchemaNodeFeasibility.getFeasibilityReport().getFeasibilityReportCsgSnapshots()
                 .stream()
                 .filter(group -> group.getAllocationArea().getDimensionY().equals(getAllocationArea().getDimensionY()))
                 .findFirst()
@@ -99,7 +99,7 @@ public class CycleSubspanGroupSnapshot {
         this.allocationArea = allocationArea;
     }
 
-    public WorkSchemaNodeFeasibility getNodeCycleFeasibility() {
+    public WorkSchemaNodeFeasibility getWorkSchemaNodeFeasibility() {
         return workSchemaNodeFeasibility;
     }
 
@@ -129,10 +129,10 @@ public class CycleSubspanGroupSnapshot {
     public int getResidual() {
         switch (getOwnerType()) {
             case NODE_CYCLE_FEASIBILITY -> {
-                return checkAgainstThisList(getNodeCycleFeasibility().getFeasibilityReport().getCycleSubspanGroupSnapshots());
+                return checkAgainstThisList(getWorkSchemaNodeFeasibility().getFeasibilityReport().getFeasibilityReportCsgSnapshots());
             }
             case NODE_ASSIGNMENT_FEASIBILITY -> {
-                return checkAgainstThisList(getNodeAssignmentFeasibility().getFeasibilityReport().getCycleSubspanGroupSnapshots());
+                return checkAgainstThisList(getNodeAssignmentFeasibility().getFeasibilityReport().getFeasibilityReportCsgSnapshots());
             }
         }
         return 0;

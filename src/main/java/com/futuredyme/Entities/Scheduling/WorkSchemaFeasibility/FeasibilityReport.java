@@ -13,7 +13,6 @@ import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
 @NamedEntityGraph(
@@ -26,7 +25,7 @@ import java.util.stream.Collectors;
                 @NamedAttributeNode(value = "cycleSubspanCountSnapshot"),
                 @NamedAttributeNode(value = "cycle"),
                 @NamedAttributeNode(value = "taskTypeClassificationFeasibilities", subgraph = "taskTypeClassificationFeasibilities.subgraph"),
-                @NamedAttributeNode(value = "cycleSubspanGroupSnapshots", subgraph = "cycleSubspanGroupSnapshot.subgraph"),
+                @NamedAttributeNode(value = "feasibilityReportCsgSnapshots", subgraph = "cycleSubspanGroupSnapshot.subgraph"),
                 @NamedAttributeNode(value = "taskTypeClassifications")
         },
         subgraphs = {
@@ -127,7 +126,7 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
     @OneToMany(mappedBy = "feasibilityReport", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
     private List<WorkSchemaNodeFeasibility> nodeCycleFeasibilities = new ArrayList<>();
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_id", nullable = false)
     private Cycle cycle;
 
@@ -138,7 +137,7 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
     private List<TaskTypeFeasibility> taskTypeClassificationFeasibilities = new ArrayList<>();
 
     @OneToMany(mappedBy = "feasibilityReport", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
-    private List<CycleSubspanGroupSnapshot> cycleSubspanGroupSnapshots = new ArrayList<>();
+    private List<CycleSubspanGroupSnapshot> feasibilityReportCsgSnapshots = new ArrayList<>();
 
     @OneToMany(mappedBy = "feasibilityReport", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
     private List<TaskTypeClassification> taskTypeClassifications = new ArrayList<>();
@@ -199,7 +198,7 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
                 getId(),
                 getCycle().getId(),
                 getCycleSubspanCountSnapshot(),
-                getCycleSubspanGroupSnapshots().stream().
+                getFeasibilityReportCsgSnapshots().stream().
                         map(CycleSubspanGroupSnapshot::convertToDto)
                         .toList(),
                 getReportStatus().toString()
@@ -209,14 +208,14 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
     public FullReportDto convertToFullDto() {
         List<NestedReportItemReportItem<?>> children = new ArrayList<>();
 
-        // 1. WorkSchemaNode feasibility
+        // 1. WorkSchemaNode feasibility OPTIMIZED
         List<WorkSchemaNodeFeasibilityDto> workSchemaNodeFeasibilityDtoList = MappingFunctions.listToOtherList(getNodeCycleFeasibilities().stream().filter(ncf -> ncf.getParent() == null).toList(), WorkSchemaNodeFeasibility::convertToDto);
         children.add(new WorkSchemaNodeFeasibilitySummaryDto(
                 workSchemaNodeFeasibilityDtoList.stream().allMatch(WorkSchemaNodeFeasibilityDto::passes),
                 workSchemaNodeFeasibilityDtoList
         ));
 
-        // 2. Assignment Feasibility
+        // 2. Assignment Feasibility OPTIMIZED
         List<NodeAssignmentFeasibilityDto> nodeAssignmentFeasibilityDtoList = MappingFunctions.listToOtherList(getNodeAssignmentFeasibilities(), NodeAssignmentFeasibility::convertToDto);
         children.add(new NodeAssignmentFeasibilitySummaryDto(nodeAssignmentFeasibilityDtoList.stream().allMatch(NodeAssignmentFeasibilityDto::passes),
                 nodeAssignmentFeasibilityDtoList));
@@ -246,7 +245,7 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
                 children,
                 getCycle().getId(),
                 getCycleSubspanCountSnapshot(),
-                MappingFunctions.listToOtherList(getCycleSubspanGroupSnapshots(), CycleSubspanGroupSnapshot::convertToDto),
+                MappingFunctions.listToOtherList(getFeasibilityReportCsgSnapshots(), CycleSubspanGroupSnapshot::convertToDto),
                 MappingFunctions.listToOtherList(getTaskTypeClassifications(), TaskTypeClassification::convertToDto),
                 passes,
                 getReportStatus().name()
@@ -274,8 +273,8 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
         return cycleSubspanCountSnapshot;
     }
 
-    public List<CycleSubspanGroupSnapshot> getCycleSubspanGroupSnapshots() {
-        return cycleSubspanGroupSnapshots;
+    public List<CycleSubspanGroupSnapshot> getFeasibilityReportCsgSnapshots() {
+        return feasibilityReportCsgSnapshots;
     }
 
     public void setCycleSubspanCountSnapshot(Integer cycleSubspanCountSnapshot) {

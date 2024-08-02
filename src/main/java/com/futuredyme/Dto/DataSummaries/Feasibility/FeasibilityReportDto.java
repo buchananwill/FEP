@@ -18,7 +18,7 @@ public record FeasibilityReportDto(
         Long id,
         Long cycleId,
         Integer cycleSubspanCountSnapshot,
-        List<CycleSubspanGroupSnapshotDto> cycleSubspanGroupSnapshots,
+        List<CycleSubspanGroupSnapshotDto> feasibilityReportCsgSnapshots,
         String reportStatus) implements Serializable, DtoWrapper<FeasibilityReport,FeasibilityReportDto, Long > {
     @Override
     public FeasibilityReportDto unWrapDto() {

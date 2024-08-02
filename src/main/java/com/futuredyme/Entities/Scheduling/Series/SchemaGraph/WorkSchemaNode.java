@@ -45,12 +45,12 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     @Column(name = "name", unique = true, length = 50)
     private String name;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "knowledge_level_id")
     @NotAudited
     private KnowledgeLevel knowledgeLevel;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "knowledge_domain_id")
     @NotAudited
     private KnowledgeDomain knowledgeDomain;

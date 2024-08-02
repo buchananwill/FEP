@@ -12,6 +12,8 @@ import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import com.futuredyme.Scheduling.DataAnalysis.ProviderRoleSuitabilityClassification;
 import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeClassification;
 import jakarta.persistence.*;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -21,9 +23,45 @@ import java.util.stream.Stream;
 
 import static com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.ClassificationType.*;
 
+@NamedEntityGraphs(
+        {@NamedEntityGraph(
+                name = TaskTypeClassification.WITH_WORK_TASK_TYPE_ITEMS,
+                attributeNodes = {
+                        @NamedAttributeNode(value = "taskTypeClassificationItems", subgraph = "taskTypeClassificationItems.subgraph"),
+                        @NamedAttributeNode(value = "partyClassificationItems", subgraph = "partyClassificationItems.subgraph"),
+                        @NamedAttributeNode(value = "assetClassificationItems", subgraph = "assetClassificationItems.subgraph"),
+                        @NamedAttributeNode(value = "cycleSubspanTotal"),
+                        @NamedAttributeNode(value = "name"),
+                        @NamedAttributeNode(value = "classificationType")
+                },
+                subgraphs = {
+                        @NamedSubgraph(
+                                name = "taskTypeClassificationItems.subgraph",
+                                attributeNodes = {
+                                        @NamedAttributeNode("workTaskType")
+                                }
+                        ),
+                        @NamedSubgraph(
+                                name = "partyClassificationItems.subgraph",
+                                attributeNodes = {
+                                        @NamedAttributeNode("party")
+                                }
+                        ),
+                        @NamedSubgraph(
+                                name = "assetClassificationItems.subgraph",
+                                attributeNodes = {
+                                        @NamedAttributeNode("asset")
+                                }
+                        )
+                }
+        ),
+
+        }
+)
 @Entity
 @Table(name = "task_type_classification")
 public class TaskTypeClassification {
+    public static final String WITH_WORK_TASK_TYPE_ITEMS = "TaskTypeClassification.withItems";
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(name = "id", nullable = false)
@@ -40,12 +78,15 @@ public class TaskTypeClassification {
     private FeasibilityReport feasibilityReport;
 
     @OneToMany(mappedBy = "taskTypeClassification", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
+    @Fetch(FetchMode.SUBSELECT)
     private List<TaskTypeClassificationItem> taskTypeClassificationItems = new ArrayList<>();
 
     @OneToMany(mappedBy = "taskTypeClassification", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
+    @Fetch(FetchMode.SUBSELECT)
     private List<PartyClassificationItem> partyClassificationItems = new ArrayList<>();
 
     @OneToMany(mappedBy = "taskTypeClassification", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
+    @Fetch(FetchMode.SUBSELECT)
     private List<AssetClassificationItem> assetClassificationItems = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)

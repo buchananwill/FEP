@@ -12,17 +12,18 @@ import java.util.List;
 @Table(name = "node_cycle_feasibility", uniqueConstraints = {
         @UniqueConstraint(name = "uc_node_cycle_feasibility", columnNames = {"work_schema_node_id", "feasibility_report_id"})
 })
+
 public class WorkSchemaNodeFeasibility {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(name = "id", nullable = false)
     private Long id;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "work_schema_node_id", nullable = false)
     private WorkSchemaNode workSchemaNode;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_id")
     private WorkSchemaNodeFeasibility parent;
 
