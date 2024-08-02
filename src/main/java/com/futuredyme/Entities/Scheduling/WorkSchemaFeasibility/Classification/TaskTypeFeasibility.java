@@ -4,6 +4,8 @@ import com.futuredyme.Dto.DataSummaries.Feasibility.BandwidthFeasibilityLayerDto
 import com.futuredyme.Dto.DataSummaries.Feasibility.TaskTypeFeasibilityDto;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import jakarta.persistence.*;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -29,6 +31,7 @@ public class TaskTypeFeasibility {
 
     @OneToMany(mappedBy = "taskTypeFeasibility", orphanRemoval = true, cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
     @OrderBy("layerOrdinal asc")
+    @Fetch(FetchMode.SUBSELECT)
     private List<BandwidthFeasibilityLayer> bandwidthFeasibilityLayers = new ArrayList<>();
 
     public TaskTypeFeasibility(FeasibilityReport feasibilityReport, TaskTypeClassification rootTaskTypeClassification) {

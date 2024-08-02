@@ -4,6 +4,8 @@ import com.futuredyme.Dto.Generic.Primary.PersonDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Party;
 import jakarta.persistence.*;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 
 import java.util.ArrayList;
@@ -21,6 +23,7 @@ public class Person extends Party implements SelfSerializing<Person, PersonDto, 
     @OneToMany(
             mappedBy = "person", orphanRemoval = true, cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.LAZY)
     @OrderBy("nameOrdinal")
+    @Fetch(FetchMode.SUBSELECT)
     private List<PersonNameJoin> personNameJoins = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)

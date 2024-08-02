@@ -2,6 +2,8 @@ package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification;
 
 import com.futuredyme.Dto.DataSummaries.Feasibility.BandwidthFeasibilityLayerDto;
 import jakarta.persistence.*;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +26,7 @@ public class BandwidthFeasibilityLayer {
     private Long id;
 
     @OneToMany(mappedBy = "bandwidthFeasibilityLayer", orphanRemoval = true, cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
+    @Fetch(FetchMode.SUBSELECT)
     private List<BandwidthFeasibilityLayerItem> bandwidthFeasibilityLayerItems = new ArrayList<>();
 
     protected BandwidthFeasibilityLayer() {

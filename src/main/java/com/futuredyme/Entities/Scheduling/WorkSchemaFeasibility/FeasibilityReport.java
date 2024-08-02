@@ -253,6 +253,59 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
     }
 
 
+    public static FullReportDto convertToFullDto(
+            FeasibilityReport report,
+            List<WorkSchemaNodeFeasibilityDto> workSchemaNodeFeasibilities,
+            List<NodeAssignmentFeasibilityDto> nodeAssignmentFeasibilities,
+            List<TaskTypeClassificationDto> ttcList,
+            List<TaskTypeFeasibility> taskTypeFeasibilityList
+    ) {
+        List<NestedReportItemReportItem<?>> children = new ArrayList<>();
+
+        // 1. WorkSchemaNode feasibility OPTIMIZED
+        children.add(new WorkSchemaNodeFeasibilitySummaryDto(
+                workSchemaNodeFeasibilities.stream().allMatch(WorkSchemaNodeFeasibilityDto::passes),
+                workSchemaNodeFeasibilities
+        ));
+
+        // 2. Assignment Feasibility OPTIMIZED
+        children.add(new NodeAssignmentFeasibilitySummaryDto(
+                nodeAssignmentFeasibilities.stream().allMatch(NodeAssignmentFeasibilityDto::passes),
+                nodeAssignmentFeasibilities));
+
+        // 3. TaskTypeClassification feasibility
+        Map<Boolean, List<TaskTypeFeasibility>> partyFeasibilitiesAreTrue = taskTypeFeasibilityList.stream()
+                .collect(Collectors.partitioningBy(taskTypeFeasibility -> Set.of(ClassificationType.WORK_TASK_TYPE_TO_PARTY, ClassificationType.PARTY_TO_WORK_TASK_TYPE).contains(taskTypeFeasibility.getRootTaskTypeClassification().getClassificationType())));
+        List<TaskTypeFeasibilityDto> partyFeasibilities = MappingFunctions.listToOtherList(partyFeasibilitiesAreTrue.get(true), TaskTypeFeasibility::convertToDto);
+        List<TaskTypeFeasibilityDto> assetFeasibilities = MappingFunctions.listToOtherList(partyFeasibilitiesAreTrue.get(false), TaskTypeFeasibility::convertToDto);
+        children.add(new TaskTypeFeasibilitySummaryDto(
+                partyFeasibilities.stream().allMatch(TaskTypeFeasibilityDto::passes),
+                partyFeasibilities,
+                "PartyFeasibilities"
+        ));
+        children.add(new TaskTypeFeasibilitySummaryDto(
+                assetFeasibilities.stream().allMatch(TaskTypeFeasibilityDto::passes),
+                assetFeasibilities,
+                "AssetFeasibilities"
+        ));
+
+        boolean passes = nodeAssignmentFeasibilities.stream().allMatch(NodeAssignmentFeasibilityDto::passes)
+                && workSchemaNodeFeasibilities.stream().allMatch(WorkSchemaNodeFeasibilityDto::passes)
+                && partyFeasibilities.stream().allMatch(TaskTypeFeasibilityDto::passes);
+        return new FullReportDto(
+                report.getCreationTime(),
+                report.getId(),
+                children,
+                report.getCycle().getId(),
+                report.getCycleSubspanCountSnapshot(),
+                MappingFunctions.listToOtherList(report.getFeasibilityReportCsgSnapshots(), CycleSubspanGroupSnapshot::convertToDto),
+                ttcList,
+                passes,
+                report.getReportStatus().name()
+        );
+    }
+
+
     public LocalDateTime getCreationTime() {
         return creationTime;
     }

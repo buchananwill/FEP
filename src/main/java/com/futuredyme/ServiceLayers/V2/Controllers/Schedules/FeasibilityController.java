@@ -3,7 +3,6 @@ package com.futuredyme.ServiceLayers.V2.Controllers.Schedules;
 import com.futuredyme.Dto.DataSummaries.Feasibility.*;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.ClassificationType;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.NodeAssignmentFeasibility;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchController;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudController;
@@ -87,7 +86,7 @@ public class FeasibilityController extends AbstractCrudBatchController<Feasibili
     @GetMapping("/{feasibilityReportId}/taskTypeClassifications")
     public ResponseEntity<List<TaskTypeClassificationDto>> getTaskTypeClassifications(@PathVariable Long feasibilityReportId, @RequestParam ClassificationType classificationType) {
         return AbstractCrudController.processResponseWithErrorHandling(
-                () -> ResponseEntity.ok(feasibilityReportService.getTaskTypeClassifications(feasibilityReportId, classificationType)),
+                () -> ResponseEntity.ok(feasibilityReportService.getTaskTypeClassifications(feasibilityReportId)),
                 (e) -> {
                     logger.error("{}{}", e.getMessage(), Arrays.toString(e.getStackTrace()));
                     return ResponseEntity.badRequest().build();

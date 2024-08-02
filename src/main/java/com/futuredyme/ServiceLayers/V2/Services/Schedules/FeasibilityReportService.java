@@ -6,12 +6,9 @@ import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.*;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.ClassificationType;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.TaskTypeClassification;
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.TaskTypeFeasibility;
 import com.futuredyme.Scheduling.Build.Managers.SingletonBuildManager;
-import com.futuredyme.Scheduling.DataAnalysis.Classification;
-import com.futuredyme.ServiceLayers.Repositories.FeasibilityReportRepository;
-import com.futuredyme.ServiceLayers.Repositories.NodeAssignmentFeasibilityRepository;
-import com.futuredyme.ServiceLayers.Repositories.TaskTypeClassificationRepository;
-import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeFeasibilityRepository;
+import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -34,6 +31,7 @@ public class FeasibilityReportService extends AbstractBaseService<FeasibilityRep
     private final CycleSubspanGroupSnapshotRepository cycleSubspanGroupSnapshotRepository;
     private final NodeAssignmentFeasibilityRepository nodeAssignmentFeasibilityRepository;
     private final TaskTypeClassificationRepository taskTypeClassificationRepository;
+    private final TaskTypeClassificationFeasibilityRepository taskTypeClassificationFeasibilityRepository;
 
 
     public FeasibilityReportService(
@@ -41,13 +39,15 @@ public class FeasibilityReportService extends AbstractBaseService<FeasibilityRep
             FeasibilityReportRepository feasibilityReportRepository,
             WorkSchemaNodeFeasibilityRepository workSchemaNodeFeasibilityRepository,
             CycleSubspanGroupSnapshotRepository cycleSubspanGroupSnapshotRepository, NodeAssignmentFeasibilityRepository nodeAssignmentFeasibilityRepository,
-            TaskTypeClassificationRepository taskTypeClassificationRepository) {
+            TaskTypeClassificationRepository taskTypeClassificationRepository,
+            TaskTypeClassificationFeasibilityRepository taskTypeClassificationFeasibilityRepository) {
         this.singletonBuildManager = singletonBuildManager;
         this.feasibilityReportRepository = feasibilityReportRepository;
         this.workSchemaNodeFeasibilityRepository = workSchemaNodeFeasibilityRepository;
         this.cycleSubspanGroupSnapshotRepository = cycleSubspanGroupSnapshotRepository;
         this.nodeAssignmentFeasibilityRepository = nodeAssignmentFeasibilityRepository;
         this.taskTypeClassificationRepository = taskTypeClassificationRepository;
+        this.taskTypeClassificationFeasibilityRepository = taskTypeClassificationFeasibilityRepository;
     }
 
     public FeasibilityReportDto produceFeasibilityReport(Long cycleId) {
@@ -62,17 +62,21 @@ public class FeasibilityReportService extends AbstractBaseService<FeasibilityRep
     public FullReportDto getFullFeasibilityReport(Long feasibilityReportId) {
         List<WorkSchemaNodeFeasibilityDto> workSchemaNodeFeasibilities = getWorkSchemaNodeFeasibilities(feasibilityReportId);
         List<NodeAssignmentFeasibilityDto> nodeAssignmentFeasibilities = getNodeAssignmentFeasibilities(feasibilityReportId);
-        List<List<TaskTypeClassificationDto>> list = Arrays.stream(ClassificationType.values()).map(value -> getTaskTypeClassifications(feasibilityReportId, value)).toList();
+        List<TaskTypeClassificationDto> list = Arrays.stream(ClassificationType.values()).map(value -> getTaskTypeClassifications(feasibilityReportId)).flatMap(List::stream).toList();
+        List<TaskTypeFeasibility> taskTypeFeasibilityList = taskTypeClassificationFeasibilityRepository.findByFeasibilityReport_Id(feasibilityReportId);
+        FeasibilityReport feasibilityReport = feasibilityReportRepository.findById(feasibilityReportId).orElseThrow();
 
-        return feasibilityReportRepository.findById(feasibilityReportId).orElseThrow().convertToFullDto();
+        return FeasibilityReport.convertToFullDto(
+                feasibilityReport,
+                workSchemaNodeFeasibilities,
+                nodeAssignmentFeasibilities,
+                list,
+                taskTypeFeasibilityList
+        ) ;
     }
 
-    public List<TaskTypeClassificationDto> getTaskTypeClassifications(Long feasibilityReportId, ClassificationType classificationType) {
-        NamedEntityGraph namedEntityGraph = null;
-        switch (classificationType) {
-            case WORK_TASK_TYPE_TO_ASSET, WORK_TASK_TYPE_TO_PARTY -> namedEntityGraph = NamedEntityGraph.fetching(TaskTypeClassification.WITH_WORK_TASK_TYPE_ITEMS);
-        }
-        List<TaskTypeClassification> byFeasibilityReportId = taskTypeClassificationRepository.findByFeasibilityReport_Id(feasibilityReportId, namedEntityGraph);
+    public List<TaskTypeClassificationDto> getTaskTypeClassifications(Long feasibilityReportId) {
+        List<TaskTypeClassification> byFeasibilityReportId = taskTypeClassificationRepository.findByFeasibilityReport_Id(feasibilityReportId);
         return byFeasibilityReportId.stream().map(TaskTypeClassification::convertToDto).toList();
     }
 
