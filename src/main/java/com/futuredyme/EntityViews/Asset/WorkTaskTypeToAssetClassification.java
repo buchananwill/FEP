@@ -1,6 +1,6 @@
 package com.futuredyme.EntityViews.Asset;
 
-import com.futuredyme.Entities.Calendar.WorkTaskTypeToAssetClassificationSet;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Immutable;
 
@@ -12,37 +12,20 @@ import org.hibernate.annotations.Immutable;
 @Table(name = "work_task_type_to_asset_classification")
 public class WorkTaskTypeToAssetClassification {
     @Id
-    @Column(name = "id")
-    private Long id;
+    @JoinColumn(name = "id")
+    @OneToOne
+    private WorkTaskType workTaskType;
 
-    @Column(name = "asset_subset", length = Integer.MAX_VALUE)
-    private String assetSubset;
+    @JoinColumn(name = "classification_set_id")
+    @ManyToOne
+    private WorkTaskTypeToAssetClassificationSet classificationSet;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "classification_set_id", nullable = false)
-    private WorkTaskTypeToAssetClassificationSet workTaskTypeToAssetClassificationSet;
-
-    @Column
-    private Long classificationSetId;
-
-    public WorkTaskTypeToAssetClassificationSet getWorkTaskTypeToAssetClassificationSet() {
-        return workTaskTypeToAssetClassificationSet;
+    public WorkTaskType getWorkTaskType() {
+        return workTaskType;
     }
 
-    protected void setWorkTaskTypeToAssetClassificationSet(WorkTaskTypeToAssetClassificationSet workTaskTypeToAssetClassificationSet) {
-        this.workTaskTypeToAssetClassificationSet = workTaskTypeToAssetClassificationSet;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public String getAssetSubset() {
-        return assetSubset;
-    }
-
-    public Long getClassificationSetId() {
-        return classificationSetId;
+    public WorkTaskTypeToAssetClassificationSet getClassificationSet() {
+        return classificationSet;
     }
 
     protected WorkTaskTypeToAssetClassification() {

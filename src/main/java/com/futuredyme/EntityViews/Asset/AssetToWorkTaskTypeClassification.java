@@ -1,5 +1,6 @@
 package com.futuredyme.EntityViews.Asset;
 
+import com.futuredyme.Entities.Asset.Asset;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Immutable;
 
@@ -10,22 +11,23 @@ import org.hibernate.annotations.Immutable;
 @Immutable
 @Table(name = "asset_to_work_task_type_classification")
 public class AssetToWorkTaskTypeClassification {
+
     @Id
-    @Column(name = "id")
-    private Long id;
+    @OneToOne
+    @JoinColumn(name = "id")
+    private Asset asset;
 
-    @Column(name = "work_task_type_subset", length = Integer.MAX_VALUE)
-    private String workTaskTypeSubset;
+    @ManyToOne
+    @JoinColumn(name = "classification_set_id")
+    private AssetToWorkTaskTypeClassificationSet classificationSet;
 
-
-    public Long getId() {
-        return id;
+    public Asset getAsset() {
+        return asset;
     }
 
-    public String getWorkTaskTypeSubset() {
-        return workTaskTypeSubset;
+    public Long getClassificationSet() {
+        return classificationSet.getId();
     }
-
 
     protected AssetToWorkTaskTypeClassification() {
     }

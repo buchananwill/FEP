@@ -3,8 +3,6 @@ package com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability;
 import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleTypeWorkTaskTypeSuitabilityDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Party;
-import com.futuredyme.EntityViews.WorkTaskTypeToPartyClassificationDto;
-import com.futuredyme.EntityViews.WorkTaskTypeToPartyClassificationRepository;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
@@ -43,16 +41,13 @@ public class ProviderRoleSuitabilityService extends AbstractTriIntersectionServi
     private final WorkTaskTypeRepository workTaskTypeRepository;
 
     private final ProviderRoleTypeWorkTaskTypeSuitabilityRepository providerRoleTypeWorkTaskTypeSuitabilityRepository;
-    private final WorkTaskTypeToPartyClassificationRepository workTaskTypeToPartyClassificationRepository;
 
     public ProviderRoleSuitabilityService(ProviderRoleTypeRepository providerRoleTypeRepository, PartyRepository partyRepository, WorkTaskTypeRepository workTaskTypeRepository, ProviderRoleTypeWorkTaskTypeSuitabilityRepository providerRoleTypeWorkTaskTypeSuitabilityRepository
-            , WorkTaskTypeToPartyClassificationRepository workTaskTypeToPartyClassificationRepository
     ) {
         this.providerRoleTypeRepository = providerRoleTypeRepository;
         this.partyRepository = partyRepository;
         this.workTaskTypeRepository = workTaskTypeRepository;
         this.providerRoleTypeWorkTaskTypeSuitabilityRepository = providerRoleTypeWorkTaskTypeSuitabilityRepository;
-        this.workTaskTypeToPartyClassificationRepository = workTaskTypeToPartyClassificationRepository;
     }
 
     @Override
@@ -126,10 +121,6 @@ public class ProviderRoleSuitabilityService extends AbstractTriIntersectionServi
         return ProviderRoleType.CAMEL_CASE;
     }
 
-    @Transactional(readOnly = true)
-    public List<WorkTaskTypeToPartyClassificationDto> getWttToPartyClassifications() {
-        return workTaskTypeToPartyClassificationRepository.findAll().stream().map(wttc -> new WorkTaskTypeToPartyClassificationDto(wttc.getId(), wttc.getPartySubset(), wttc.getClassificationSetId())).toList();
-    }
 
 
 }

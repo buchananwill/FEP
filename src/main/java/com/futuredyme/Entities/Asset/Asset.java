@@ -61,6 +61,8 @@ public class Asset implements
     @OneToMany(mappedBy = "asset")
     private Collection<AssetRole> assetRoles = new ArrayList<>();
 
+
+
     protected Asset() {
     }
 

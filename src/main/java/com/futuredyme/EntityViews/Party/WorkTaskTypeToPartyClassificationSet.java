@@ -1,4 +1,4 @@
-package com.futuredyme.Entities.Calendar;
+package com.futuredyme.EntityViews.Party;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -11,19 +11,18 @@ import org.hibernate.annotations.Immutable;
  */
 @Entity
 @Immutable
-@Table(name = "asset_to_work_task_type_classification_set")
-public class AssetToWorkTaskTypeClassificationSet {
+@Table(name = "work_task_type_to_party_classification_set")
+public class WorkTaskTypeToPartyClassificationSet {
     @Id
     @Column(name = "id")
     private Long id;
-
-
 
     public Long getId() {
         return id;
     }
 
-
-    protected AssetToWorkTaskTypeClassificationSet() {
+    protected WorkTaskTypeToPartyClassificationSet() {
     }
+
+    //TODO [Reverse Engineering] generate columns from DB
 }
