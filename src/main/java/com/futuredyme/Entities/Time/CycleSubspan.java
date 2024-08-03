@@ -44,7 +44,7 @@ import java.util.*;
 
 @Entity
 @Table(name = "cycle_subspan", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_cycle_subspan_time_span_id", columnNames = {"timespan_id", "zero_indexed_cycle_day", "cycle_id"})
+        @UniqueConstraint(name = "uc_cycle_subspan_time_span_id", columnNames = {"time_span_id", "zero_indexed_cycle_day", "cycle_id"})
 })
 @Audited
 public class CycleSubspan implements

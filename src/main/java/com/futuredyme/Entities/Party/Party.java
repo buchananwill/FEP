@@ -26,6 +26,8 @@ public abstract class Party implements Nameable, LongIdentifiable {
     @Id
     @GeneratedValue
     protected Long id;
+
+    @Column
     private LocalDate dateOfBirth;
 
     @OneToMany(mappedBy = "party", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)

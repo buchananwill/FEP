@@ -63,6 +63,7 @@ import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.OutcomeBasedValidation;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.ValidationType;
 import com.futuredyme.Entities.Time.*;
+import com.futuredyme.ServiceLayers.Hibernate.InitBeans.CamelCaseToUnderscoresImplicitNamingStrategy;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.cfg.Configuration;
@@ -196,6 +197,7 @@ public class HibernateDatabaseAccess {
     public static SessionFactory getDropAndCreateSession() {
         return HibernateDatabaseAccess.getSessionFactory()
                 .setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.ACTION_VALIDATE)
+                .setImplicitNamingStrategy(new CamelCaseToUnderscoresImplicitNamingStrategy())
                 .setProperty(AvailableSettings.DEFAULT_SCHEMA, "public")
                 .buildSessionFactory();
     }

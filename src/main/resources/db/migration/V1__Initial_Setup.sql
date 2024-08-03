@@ -1197,7 +1197,6 @@ create table public.cycle_subspan_aud
     name                   varchar(255),
     zero_indexed_cycle_day integer,
     cycle_id               bigint,
-    timespan_id            bigint,
     time_span_id           bigint,
     primary key (rev, id)
 );
@@ -2008,7 +2007,7 @@ create table public.time_span
     start_time_division_id bigint
         constraint fk1nx1kojf2pqixq1utoqvkj56i
             references public.time_division,
-    constraint uc_timespan_start_time_id
+    constraint uc_time_span_start_time_id
         unique (start_time_division_id, end_time_division_id)
 );
 
@@ -2024,12 +2023,11 @@ create table public.cycle_subspan
     cycle_id               bigint
         constraint fkc8vyw6g7w8jkf8asn1hoogk7h
             references public.cycle,
-    timespan_id            bigint  not null,
     time_span_id           bigint  not null
-        constraint fk_cycle_subspan_on_timespan
+        constraint fk_cycle_subspan_on_time_span
             references public.time_span,
     constraint uc_cycle_subspan_time_span_id
-        unique (timespan_id, zero_indexed_cycle_day, cycle_id)
+        unique (time_span_id, zero_indexed_cycle_day, cycle_id)
 );
 
 alter table public.cycle_subspan

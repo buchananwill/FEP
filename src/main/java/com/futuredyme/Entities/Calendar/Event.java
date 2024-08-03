@@ -37,10 +37,10 @@ public class Event {
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private Schedule schedule;
 
-
+    @Column(name = "event_start")
     private LocalDateTime eventStart;
 
-
+    @Column(name = "event_end")
     private LocalDateTime eventEnd;
 
     /**
