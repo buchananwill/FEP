@@ -1,7 +1,10 @@
 package com.futuredyme.Entities.CarouselScheduling;
 
 import com.futuredyme.Dto.Generic.Tertiary.CarouselOptionDto;
-import com.futuredyme.Entities.Interfaces.*;
+import com.futuredyme.Entities.Interfaces.IdSettable;
+import com.futuredyme.Entities.Interfaces.ItemEntityRead;
+import com.futuredyme.Entities.Interfaces.LongIdentifiable;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import jakarta.persistence.*;
@@ -12,7 +15,7 @@ import java.util.*;
 
 @Entity
 @Table(name = "carousel_option", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"carousel_id", "workProjectSeriesSchema_id"})
+        @UniqueConstraint(columnNames = {"carousel_id", "work_project_series_schema_id"})
 })
 @NamedQueries({
         @NamedQuery(
@@ -59,7 +62,7 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
     @JoinColumn(name = "carousel_id", nullable = false)
     private Carousel carousel;
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "workProjectSeriesSchema_id", nullable = false)
+    @JoinColumn(name = "work_project_series_schema_id", nullable = false)
     private WorkProjectSeriesSchema workProjectSeriesSchema;
     @OneToMany(mappedBy = "assignedCarouselOption")
     private Set<CarouselOrderItem> assignedCarouselOptions = new HashSet<>();

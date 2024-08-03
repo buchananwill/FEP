@@ -68,7 +68,11 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
     private Long id;
     @OneToMany(cascade = {CascadeType.REMOVE}, mappedBy = "parentCycle", fetch = FetchType.LAZY, orphanRemoval = true)
     private List<CycleSubspan> cycleSubspans = new ArrayList<>();
+
+    @Column(name = "cycle_length_in_weeks")
     private Integer cycleLengthInWeeks;
+
+    @Column(name = "cycle_day_zero")
     private DayOfWeek cycleDayZero;
     @Column(name = "max_group_size", nullable = false)
     private Integer maxGroupSize = 2;
