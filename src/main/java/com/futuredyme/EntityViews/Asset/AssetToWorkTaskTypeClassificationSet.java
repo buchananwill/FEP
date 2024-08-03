@@ -26,6 +26,8 @@ public class AssetToWorkTaskTypeClassificationSet {
     @OneToMany(mappedBy = "classificationSet")
     private Collection<AssetToWorkTaskTypeClassification> assetToWorkTaskTypeClassifications;
 
+
+
     public Collection<AssetToWorkTaskTypeClassification> getAssetToWorkTaskTypeClassifications() {
         return assetToWorkTaskTypeClassifications;
     }

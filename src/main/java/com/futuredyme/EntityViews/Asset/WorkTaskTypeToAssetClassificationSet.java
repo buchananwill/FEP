@@ -16,15 +16,18 @@ public class WorkTaskTypeToAssetClassificationSet {
     @Column(name = "id")
     private Long id;
 
-    public Long getId() {
-        return id;
-    }
+    @OneToMany(mappedBy = "classificationSet")
+    private Collection<WorkTaskTypeToAssetClassification> workTaskTypeToAssetClassifications;
+
+    @OneToMany(mappedBy = "classificationSet")
+    private Collection<AssetToWorkTaskTypeToAssetClassificationSet> assetToWorkTaskTypeToAssetClassificationSet;
 
     protected WorkTaskTypeToAssetClassificationSet() {
     }
 
-    @OneToMany(mappedBy = "classificationSet")
-    private Collection<WorkTaskTypeToAssetClassification> workTaskTypeToAssetClassifications;
+    public Long getId() {
+        return id;
+    }
 
     public Collection<WorkTaskTypeToAssetClassification> getWorkTaskTypeToAssetClassifications() {
         return workTaskTypeToAssetClassifications;
@@ -32,5 +35,13 @@ public class WorkTaskTypeToAssetClassificationSet {
 
     public void setWorkTaskTypeToAssetClassifications(Collection<WorkTaskTypeToAssetClassification> workTaskTypeToAssetClassifications) {
         this.workTaskTypeToAssetClassifications = workTaskTypeToAssetClassifications;
+    }
+
+    public Collection<AssetToWorkTaskTypeToAssetClassificationSet> getAssetToWorkTaskTypeToAssetClassificationSet() {
+        return assetToWorkTaskTypeToAssetClassificationSet;
+    }
+
+    public void setAssetToWorkTaskTypeToAssetClassificationSet(Collection<AssetToWorkTaskTypeToAssetClassificationSet> assetToWorkTaskTypeToAssetClassificationSet) {
+        this.assetToWorkTaskTypeToAssetClassificationSet = assetToWorkTaskTypeToAssetClassificationSet;
     }
 }

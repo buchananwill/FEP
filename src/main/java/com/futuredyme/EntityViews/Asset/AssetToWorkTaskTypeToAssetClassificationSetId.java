@@ -34,8 +34,8 @@ public class AssetToWorkTaskTypeToAssetClassificationSetId implements Serializab
         if (this == o) return true;
         if (o == null || Hibernate.getClass(this) != Hibernate.getClass(o)) return false;
         AssetToWorkTaskTypeToAssetClassificationSetId entity = (AssetToWorkTaskTypeToAssetClassificationSetId) o;
-        return Objects.equals(this.id, entity.id) &&
-                Objects.equals(this.classificationSet, entity.classificationSet);
+        return Objects.equals(this.id, entity.getId()) &&
+                Objects.equals(this.classificationSet, entity.getClassificationSet());
     }
 
     @Override
