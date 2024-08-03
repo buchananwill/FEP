@@ -17,11 +17,11 @@ public class WorkTaskTypeToPartyClassification {
     @Column(name = "party_subset")
     private String partySubset;
 
-    @Column(name = "work_task_type_to_party_class")
-    private Long workTaskTypeToPartyClass;
+    @Column
+    private Long classificationSetId;
 
-    public Long getWorkTaskTypeToPartyClass() {
-        return workTaskTypeToPartyClass;
+    public Long getClassificationSetId() {
+        return classificationSetId;
     }
 
     public String getPartySubset() {

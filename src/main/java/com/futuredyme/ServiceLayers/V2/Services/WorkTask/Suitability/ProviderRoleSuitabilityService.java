@@ -128,7 +128,7 @@ public class ProviderRoleSuitabilityService extends AbstractTriIntersectionServi
 
     @Transactional(readOnly = true)
     public List<WorkTaskTypeToPartyClassificationDto> getWttToPartyClassifications() {
-        return workTaskTypeToPartyClassificationRepository.findAll().stream().map(wttc -> new WorkTaskTypeToPartyClassificationDto(wttc.getId(), wttc.getPartySubset(), wttc.getWorkTaskTypeToPartyClass())).toList();
+        return workTaskTypeToPartyClassificationRepository.findAll().stream().map(wttc -> new WorkTaskTypeToPartyClassificationDto(wttc.getId(), wttc.getPartySubset(), wttc.getClassificationSetId())).toList();
     }
 
 

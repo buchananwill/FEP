@@ -11,12 +11,12 @@ import java.util.Objects;
 public class WorkTaskTypeToPartyClassificationDto implements Serializable {
     private final Long id;
     private final List<Long> partySubset;
-    private final Long workTaskTypeToPartyClass;
+    private final Long classificationSetId;
 
-    public WorkTaskTypeToPartyClassificationDto(Long id, String partySubset, Long workTaskTypeToPartyClass) {
+    public WorkTaskTypeToPartyClassificationDto(Long id, String partySubset, Long classificationSetId) {
         this.id = id;
         this.partySubset = Arrays.stream(partySubset.split(",")).map(Long::parseLong).toList();
-        this.workTaskTypeToPartyClass = workTaskTypeToPartyClass;
+        this.classificationSetId = classificationSetId;
     }
 
     public Long getId() {
@@ -27,8 +27,8 @@ public class WorkTaskTypeToPartyClassificationDto implements Serializable {
         return partySubset;
     }
 
-    public Long getWorkTaskTypeToPartyClass() {
-        return workTaskTypeToPartyClass;
+    public Long getClassificationSetId() {
+        return classificationSetId;
     }
 
     @Override
@@ -38,12 +38,12 @@ public class WorkTaskTypeToPartyClassificationDto implements Serializable {
         WorkTaskTypeToPartyClassificationDto entity = (WorkTaskTypeToPartyClassificationDto) o;
         return Objects.equals(this.id, entity.id) &&
                 Objects.equals(this.partySubset, entity.partySubset) &&
-                Objects.equals(this.workTaskTypeToPartyClass, entity.workTaskTypeToPartyClass);
+                Objects.equals(this.classificationSetId, entity.classificationSetId);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, partySubset, workTaskTypeToPartyClass);
+        return Objects.hash(id, partySubset, classificationSetId);
     }
 
     @Override
@@ -51,6 +51,6 @@ public class WorkTaskTypeToPartyClassificationDto implements Serializable {
         return getClass().getSimpleName() + "(" +
                 "id = " + id + ", " +
                 "partySubset = " + partySubset + ", " +
-                "workTaskTypeToPartyClass = " + workTaskTypeToPartyClass + ")";
+                "workTaskTypeToPartyClass = " + classificationSetId + ")";
     }
 }

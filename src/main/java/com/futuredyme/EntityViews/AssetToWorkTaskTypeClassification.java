@@ -20,8 +20,8 @@ public class AssetToWorkTaskTypeClassification {
     @Column(name = "work_task_type_subset", length = Integer.MAX_VALUE)
     private String workTaskTypeSubset;
 
-    @Column(name = "asset_to_work_task_type_class")
-    private Long assetToWorkTaskTypeClass;
+    @Column
+    private Long classificationSetId;
 
     public Long getId() {
         return id;
@@ -31,8 +31,8 @@ public class AssetToWorkTaskTypeClassification {
         return workTaskTypeSubset;
     }
 
-    public Long getAssetToWorkTaskTypeClass() {
-        return assetToWorkTaskTypeClass;
+    public Long getClassificationSetId() {
+        return classificationSetId;
     }
 
     protected AssetToWorkTaskTypeClassification() {

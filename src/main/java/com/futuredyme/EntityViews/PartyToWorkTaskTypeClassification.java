@@ -20,8 +20,8 @@ public class PartyToWorkTaskTypeClassification {
     @Column(name = "work_task_type_subset", length = Integer.MAX_VALUE)
     private String workTaskTypeSubset;
 
-    @Column(name = "party_to_work_task_type_class")
-    private Long partyToWorkTaskTypeClass;
+    @Column
+    private Long classificationSetId;
 
     public Long getId() {
         return id;
@@ -31,8 +31,8 @@ public class PartyToWorkTaskTypeClassification {
         return workTaskTypeSubset;
     }
 
-    public Long getPartyToWorkTaskTypeClass() {
-        return partyToWorkTaskTypeClass;
+    public Long getClassificationSetId() {
+        return classificationSetId;
     }
 
     protected PartyToWorkTaskTypeClassification() {
