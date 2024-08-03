@@ -135,7 +135,6 @@ public class GenericClassificationGraph<TypeA extends LongIdentifiable, TypeB ex
             int nextDepth = iterator.getDepth(next);
             if (nextDepth != currentDepth && nextDepth % 2 == 0) {
                 separateIntoSingletonsAndAddToResponseMap(responseMap, leftSet, rightSet, comparator);
-//                responseMap.put(leftSet, rightSet);
                 continueSearch = !rightSet.isEmpty();
                 leftSet = new HashSet<>();
                 rightSet = new HashSet<>();
