@@ -2,9 +2,11 @@
 <project version="4">
   <component name="JpaBuddyIdeaProjectConfig" newRepositoryParent="org.springframework.data.jpa.repository.JpaRepository">
     <option name="defaultUnitInitialized" value="true" />
-    <option name="newEntityIdStrategy" value="Auto" />
+    <option name="newEntityIdStrategy" />
     <option name="newEntityIdType" value="Long" />
+    <option name="reLastEntityCreationPackage" value="src/main/java/com/futuredyme/Entities/ReadOnly" />
     <option name="renamerInitialized" value="true" />
+    <option name="reverseEngineeringLastDbConnectionId" value="b2424d2c-1b06-4a3e-9dc0-568058f937c4__future_education_paradigm_public" />
   </component>
   <component name="JpaPluginProjectSettings">
     <option name="lastSelectedLanguage" value="Java" />

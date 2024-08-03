@@ -1,10 +1,8 @@
 package com.futuredyme.ServiceLayers.Hibernate.InitBeans;
 
 import jakarta.annotation.PostConstruct;
-import org.hibernate.Transaction;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import javax.sql.DataSource;
 import java.io.BufferedReader;

@@ -19,7 +19,7 @@ BEGIN
     EXECUTE format('
         CREATE VIEW %I_to_%I_classification AS
             SELECT
-                %I_id,
+                %I_id as id,
                 STRING_AGG(%I_id::text, '','' ORDER BY %I_id) AS %I_subset,
                 DENSE_RANK() OVER (ORDER BY STRING_AGG(%I_id::text, '','' ORDER BY %I_id)) AS %I_to_%I_class
             FROM
