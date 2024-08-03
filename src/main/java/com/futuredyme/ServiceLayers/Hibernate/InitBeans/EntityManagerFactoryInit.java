@@ -23,7 +23,7 @@ public class EntityManagerFactoryInit {
     public LocalContainerEntityManagerFactoryBean entityManagerFactory(DataSource dataSource) {
         LocalContainerEntityManagerFactoryBean em = new LocalContainerEntityManagerFactoryBean();
         em.setDataSource(dataSource);
-        em.setPackagesToScan(new String[] { "com.futuredyme.Entities" }); // Set your entity package
+        em.setPackagesToScan(new String[] { "com.futuredyme" }); // Set your entity package
 
         JpaVendorAdapter vendorAdapter = new HibernateJpaVendorAdapter();
         em.setJpaVendorAdapter(vendorAdapter);
@@ -31,7 +31,7 @@ public class EntityManagerFactoryInit {
         // Set additional properties if needed
          Properties properties = new Properties();
 
-         properties.setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.SPEC_ACTION_DROP_AND_CREATE);
+         properties.setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.ACTION_VALIDATE);
          properties.setProperty("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect");
          em.setJpaProperties(properties);
 

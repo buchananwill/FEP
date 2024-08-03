@@ -40,11 +40,11 @@ dependencies {
     implementation("org.flywaydb:flyway-core:10.17.0")
     implementation("jakarta.transaction:jakarta.transaction-api")
 // https://mvnrepository.com/artifact/org.flywaydb/flyway-database-postgresql
-    runtimeOnly("org.flywaydb:flyway-database-postgresql:10.17.0")
+    implementation("org.flywaydb:flyway-database-postgresql:10.17.0")
     implementation("org.postgresql:postgresql:42.7.3")
-    implementation("org.springframework.boot:spring-boot-starter-web:3.2.1")
+    implementation("org.springframework.boot:spring-boot-starter-web:3.3.2")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-    implementation("org.springframework.boot:spring-boot-starter-data-rest:3.2.3")
+    implementation("org.springframework.boot:spring-boot-starter-data-rest:3.3.0")
     implementation("com.cosium.spring.data:spring-data-jpa-entity-graph:3.2.2")
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.17.2")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.5.0")
@@ -79,35 +79,27 @@ tasks.test {
     useJUnitPlatform()
 }
 
-//val runDtoParser by tasks.registering(JavaExec::class) {
-//    group = "custom"
-//    description = "Runs DtoParser."
-//    mainClass.set("org.javatozod.DtoParser")
-//    classpath = sourceSets["main"].runtimeClasspath
-//}
-
-
 tasks.withType<JavaCompile> {
     options.annotationProcessorPath = configurations["annotationProcessor"]
 }
 
-tasks {
-    generateTypeScript {
-        classPatterns = mutableListOf("**.Dto.*")
-        jsonLibrary = JsonLibrary.jackson2
-        outputKind = TypeScriptOutputKind.module
-        outputFileType = TypeScriptFileType.implementationFile
-        outputFile = "D:\\Coding\\FEP\\out\\typescript\\generated-types.ts"
+
+buildscript {
+    dependencies {
+        classpath("org.postgresql:postgresql:42.7.3")
+        classpath("org.flywaydb:flyway-database-postgresql:10.17.0")
     }
 }
 
 flyway {
     url = "jdbc:postgresql://localhost:5432/future_education_paradigm"
+    driver = "org.postgresql.Driver"
     user = "postgres"
     password = "pbl1mbl3S"
+    baselineOnMigrate = true
+    schemas = (arrayOf("public"))
+    locations = arrayOf("filesystem:src/main/resources/db/migration")
+    cleanDisabled = false
 }
-
-
-
 
 

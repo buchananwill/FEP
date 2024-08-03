@@ -12,7 +12,7 @@ import java.sql.Statement;
 import java.util.Objects;
 
 @Component
-@Profile({"init", "init-judd"})
+@Profile({"_init", "_init-judd"})
 public class DatabasePostInitializer {
     private final DataSource dataSource;
     private final String SQL_SCRIPT_RESOURCE = System.getenv("SQL_SCRIPT_RESOURCE");

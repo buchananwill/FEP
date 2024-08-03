@@ -76,7 +76,7 @@ public class HibernateDatabaseAccess {
 
     public static SessionFactory getUpdateSessionFactory() {
         return HibernateDatabaseAccess.getSessionFactory()
-                .setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.ACTION_UPDATE)
+                .setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.ACTION_VALIDATE)
                 .buildSessionFactory();
 
     }
@@ -195,7 +195,7 @@ public class HibernateDatabaseAccess {
 
     public static SessionFactory getDropAndCreateSession() {
         return HibernateDatabaseAccess.getSessionFactory()
-                .setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.SPEC_ACTION_DROP_AND_CREATE)
+                .setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.ACTION_VALIDATE)
                 .setProperty(AvailableSettings.DEFAULT_SCHEMA, "public")
                 .buildSessionFactory();
     }
