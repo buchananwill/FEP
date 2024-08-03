@@ -3,7 +3,7 @@ package com.futuredyme.ServiceLayers.V2.Services.Asset;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Dto.Generic.Types.AssetRoleTypeDto;
-import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeRepository;
+import com.futuredyme.ServiceLayers.Repositories.AssetRoleTypeRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractTypeService;
 import org.springframework.data.jpa.domain.Specification;

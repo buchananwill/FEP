@@ -1,5 +1,6 @@
-package com.futuredyme.Entities.Scheduling.Series.SchemaGraph;
+package com.futuredyme.ServiceLayers.Repositories;
 
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;

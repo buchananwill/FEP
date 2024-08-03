@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider;
+package com.futuredyme.ServiceLayers.Repositories;
 
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability;
 import org.springframework.data.jpa.repository.JpaRepository;

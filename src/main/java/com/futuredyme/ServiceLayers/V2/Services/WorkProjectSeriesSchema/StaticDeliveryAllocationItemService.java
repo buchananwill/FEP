@@ -6,7 +6,7 @@ import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Dto.StaticDeliveryAllocationItemDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItem;
-import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItemRepository;
+import com.futuredyme.ServiceLayers.Repositories.StaticDeliveryAllocationItemRepository;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;

@@ -3,6 +3,7 @@ package com.futuredyme.ServiceLayers.V2.Services.Asset;
 import com.futuredyme.Dto.Generic.Types.AssetTypeDto;
 import com.futuredyme.Entities.Asset.AssetType;
 import com.futuredyme.Entities.Asset.AssetTypeClosure;
+import com.futuredyme.ServiceLayers.Repositories.AssetTypeClosureRepository;
 import com.futuredyme.ServiceLayers.Utils.Graph.GenericClosureService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;

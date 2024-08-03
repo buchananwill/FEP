@@ -9,6 +9,7 @@ import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;
+import com.futuredyme.ServiceLayers.Repositories.ProviderRoleAvailabilityRepository;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBiIntersectionService;
 import org.springframework.data.jpa.repository.JpaRepository;

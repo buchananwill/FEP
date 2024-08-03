@@ -1,4 +1,4 @@
-package com.futuredyme.Entities.ReadOnly;
+package com.futuredyme.EntityViews;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;

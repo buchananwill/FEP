@@ -1,5 +1,6 @@
-package com.futuredyme.Entities.Scheduling.Series.Project;
+package com.futuredyme.ServiceLayers.Repositories;
 
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 

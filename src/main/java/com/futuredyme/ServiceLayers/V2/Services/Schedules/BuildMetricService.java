@@ -3,7 +3,7 @@ package com.futuredyme.ServiceLayers.V2.Services.Schedules;
 import com.futuredyme.Dto.Generic.Secondary.BuildMetricDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Metrics.BuildMetric;
-import com.futuredyme.Entities.Metrics.BuildMetricRepository;
+import com.futuredyme.ServiceLayers.Repositories.BuildMetricRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import org.springframework.data.jpa.domain.Specification;

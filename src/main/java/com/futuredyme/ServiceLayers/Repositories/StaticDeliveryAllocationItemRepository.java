@@ -1,6 +1,6 @@
-package com.futuredyme.Entities.Scheduling.Series.Schema;
+package com.futuredyme.ServiceLayers.Repositories;
 
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItem;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;

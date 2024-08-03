@@ -3,7 +3,7 @@ package com.futuredyme.Scheduling.Build.Managers;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignmentRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesAssignmentRepository;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.Build.TasksWithBoxes.TaskSourceBoxCache;

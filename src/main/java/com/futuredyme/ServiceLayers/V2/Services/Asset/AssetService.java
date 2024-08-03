@@ -5,7 +5,7 @@ import com.futuredyme.Dto.Generic.Types.AssetTypeDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Asset.Asset;
-import com.futuredyme.Entities.Asset.AssetRepository;
+import com.futuredyme.ServiceLayers.Repositories.AssetRepository;
 import com.futuredyme.Entities.Asset.AssetType;
 import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;

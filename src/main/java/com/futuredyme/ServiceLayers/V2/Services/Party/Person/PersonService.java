@@ -5,6 +5,7 @@ import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Person.Person;
 import com.futuredyme.Entities.Party.Person.PersonName;
 import com.futuredyme.Entities.Party.Person.PersonNameJoin;
+import com.futuredyme.ServiceLayers.Repositories.PersonNameJoinRepository;
 import com.futuredyme.ServiceLayers.Repositories.PersonNameRepository;
 import com.futuredyme.ServiceLayers.Repositories.PersonRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;

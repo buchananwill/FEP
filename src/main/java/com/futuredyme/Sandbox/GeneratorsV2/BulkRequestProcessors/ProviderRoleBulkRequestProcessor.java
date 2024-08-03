@@ -13,7 +13,7 @@ import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Sandbox.GeneratorsV2.PersonGenerator;
 import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleTypeWorkTaskTypeSuitabilityRepository;
-import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleAvailabilityRepository;
+import com.futuredyme.ServiceLayers.Repositories.ProviderRoleAvailabilityRepository;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.ProviderRoleSuitabilityService;

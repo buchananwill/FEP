@@ -8,7 +8,7 @@ import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
-import com.futuredyme.Entities.Roles.Asset.AssetRoleWorkTaskSuitabilityRepository;
+import com.futuredyme.ServiceLayers.Repositories.AssetRoleWorkTaskSuitabilityRepository;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
 import com.futuredyme.Sandbox.GeneratorsV2.AssetGenerator;

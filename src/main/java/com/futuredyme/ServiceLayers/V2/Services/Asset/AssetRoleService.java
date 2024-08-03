@@ -7,6 +7,7 @@ import com.futuredyme.Dto.Generic.Secondary.AssetRoleDto;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Dto.Generic.Types.AssetRoleTypeDto;
 import com.futuredyme.Sandbox.GeneratorsV2.AssetRoleGenerator;
+import com.futuredyme.ServiceLayers.Repositories.AssetRoleRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;

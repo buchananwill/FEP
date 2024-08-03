@@ -23,7 +23,7 @@ public class EntityManagerFactoryInit {
     public LocalContainerEntityManagerFactoryBean entityManagerFactory(DataSource dataSource) {
         LocalContainerEntityManagerFactoryBean em = new LocalContainerEntityManagerFactoryBean();
         em.setDataSource(dataSource);
-        em.setPackagesToScan(new String[] { "com.futuredyme" }); // Set your entity package
+        em.setPackagesToScan(new String[] { "com.futuredyme.Entities" }); // Set your entity package
 
         JpaVendorAdapter vendorAdapter = new HibernateJpaVendorAdapter();
         em.setJpaVendorAdapter(vendorAdapter);

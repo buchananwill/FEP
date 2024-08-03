@@ -7,7 +7,7 @@ import com.futuredyme.Entities.Party.Organization.Organization;
 
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeRepository;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationRepository;
 
 import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeAssignmentRepository;

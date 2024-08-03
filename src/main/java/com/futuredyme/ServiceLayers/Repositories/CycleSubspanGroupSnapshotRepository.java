@@ -1,5 +1,7 @@
-package com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility;
+package com.futuredyme.ServiceLayers.Repositories;
 
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.CycleSubspanGroupSnapshot;
+import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.WorkSchemaNodeFeasibility;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

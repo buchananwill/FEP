@@ -7,7 +7,7 @@ import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.Entities.Metrics.BuildMetric;
-import com.futuredyme.Entities.Metrics.BuildMetricRepository;
+import com.futuredyme.ServiceLayers.Repositories.BuildMetricRepository;
 import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;

@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries;
+package com.futuredyme.ServiceLayers.Repositories;
 
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric;
 import org.springframework.data.jpa.repository.JpaRepository;

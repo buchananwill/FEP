@@ -1,5 +1,6 @@
-package com.futuredyme.Entities.Metrics;
+package com.futuredyme.ServiceLayers.Repositories;
 
+import com.futuredyme.Entities.Metrics.BuildMetric;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 

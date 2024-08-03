@@ -1,5 +1,6 @@
-package com.futuredyme.Entities.Asset;
+package com.futuredyme.ServiceLayers.Repositories;
 
+import com.futuredyme.Entities.Asset.AssetType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 

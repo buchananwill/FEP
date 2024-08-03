@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.V2.Services.Party.Person;
+package com.futuredyme.ServiceLayers.Repositories;
 
 import com.futuredyme.Entities.Party.Person.PersonNameJoin;
 import org.springframework.data.jpa.repository.JpaRepository;

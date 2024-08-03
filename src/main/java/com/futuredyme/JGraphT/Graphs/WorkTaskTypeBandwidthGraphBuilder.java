@@ -15,7 +15,7 @@ import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskType
 import com.futuredyme.Entities.Scheduling.Work.Type.ResourceRequirementItem;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirementRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeResourceRequirementRepository;
 import com.futuredyme.JGraphT.Nodes.ClassificationNode;
 import com.futuredyme.JGraphT.Nodes.GenericClassificationNode;
 import com.futuredyme.Scheduling.DataAnalysis.AssetRoleSuitabilityClassification;

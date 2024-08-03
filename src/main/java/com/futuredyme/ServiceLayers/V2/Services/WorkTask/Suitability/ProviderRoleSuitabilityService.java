@@ -3,6 +3,8 @@ package com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability;
 import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleTypeWorkTaskTypeSuitabilityDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Party;
+import com.futuredyme.EntityViews.WorkTaskTypeToPartyClassificationDto;
+import com.futuredyme.EntityViews.WorkTaskTypeToPartyClassificationRepository;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
@@ -15,6 +17,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,12 +43,16 @@ public class ProviderRoleSuitabilityService extends AbstractTriIntersectionServi
     private final WorkTaskTypeRepository workTaskTypeRepository;
 
     private final ProviderRoleTypeWorkTaskTypeSuitabilityRepository providerRoleTypeWorkTaskTypeSuitabilityRepository;
+    private final WorkTaskTypeToPartyClassificationRepository workTaskTypeToPartyClassificationRepository;
 
-    public ProviderRoleSuitabilityService(ProviderRoleTypeRepository providerRoleTypeRepository, PartyRepository partyRepository, WorkTaskTypeRepository workTaskTypeRepository, ProviderRoleTypeWorkTaskTypeSuitabilityRepository providerRoleTypeWorkTaskTypeSuitabilityRepository) {
+    public ProviderRoleSuitabilityService(ProviderRoleTypeRepository providerRoleTypeRepository, PartyRepository partyRepository, WorkTaskTypeRepository workTaskTypeRepository, ProviderRoleTypeWorkTaskTypeSuitabilityRepository providerRoleTypeWorkTaskTypeSuitabilityRepository
+            , WorkTaskTypeToPartyClassificationRepository workTaskTypeToPartyClassificationRepository
+    ) {
         this.providerRoleTypeRepository = providerRoleTypeRepository;
         this.partyRepository = partyRepository;
         this.workTaskTypeRepository = workTaskTypeRepository;
         this.providerRoleTypeWorkTaskTypeSuitabilityRepository = providerRoleTypeWorkTaskTypeSuitabilityRepository;
+        this.workTaskTypeToPartyClassificationRepository = workTaskTypeToPartyClassificationRepository;
     }
 
     @Override
@@ -118,4 +125,11 @@ public class ProviderRoleSuitabilityService extends AbstractTriIntersectionServi
     protected String getEntityCFieldName() {
         return ProviderRoleType.CAMEL_CASE;
     }
+
+    @Transactional(readOnly = true)
+    public List<WorkTaskTypeToPartyClassificationDto> getWttToPartyClassifications() {
+        return workTaskTypeToPartyClassificationRepository.findAll().stream().map(wttc -> new WorkTaskTypeToPartyClassificationDto(wttc.getId(), wttc.getPartySubset(), wttc.getWorkTaskTypeToPartyClass())).toList();
+    }
+
+
 }

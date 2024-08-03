@@ -3,7 +3,7 @@ package com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User;
 import com.futuredyme.Dto.Generic.Types.UserRoleTypeDto;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
-import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleTypeRepository;
+import com.futuredyme.ServiceLayers.Repositories.UserRoleTypeRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractTypeService;
 import org.springframework.data.jpa.domain.Specification;

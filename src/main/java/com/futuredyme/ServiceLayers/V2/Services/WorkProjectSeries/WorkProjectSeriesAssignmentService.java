@@ -10,7 +10,7 @@ import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignmentRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesAssignmentRepository;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Scheduling.Build.Managers.ModularScheduleBuilder;

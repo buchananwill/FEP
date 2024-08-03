@@ -1,4 +1,4 @@
-package com.futuredyme.Entities.ReadOnly;
+package com.futuredyme.EntityViews;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -11,8 +11,8 @@ import org.hibernate.annotations.Immutable;
  */
 @Entity
 @Immutable
-@Table(name = "party_to_work_task_type_classification")
-public class PartyToWorkTaskTypeClassification {
+@Table(name = "asset_to_work_task_type_classification")
+public class AssetToWorkTaskTypeClassification {
     @Id
     @Column(name = "id")
     private Long id;
@@ -20,8 +20,8 @@ public class PartyToWorkTaskTypeClassification {
     @Column(name = "work_task_type_subset", length = Integer.MAX_VALUE)
     private String workTaskTypeSubset;
 
-    @Column(name = "party_to_work_task_type_class")
-    private Long partyToWorkTaskTypeClass;
+    @Column(name = "asset_to_work_task_type_class")
+    private Long assetToWorkTaskTypeClass;
 
     public Long getId() {
         return id;
@@ -31,10 +31,10 @@ public class PartyToWorkTaskTypeClassification {
         return workTaskTypeSubset;
     }
 
-    public Long getPartyToWorkTaskTypeClass() {
-        return partyToWorkTaskTypeClass;
+    public Long getAssetToWorkTaskTypeClass() {
+        return assetToWorkTaskTypeClass;
     }
 
-    protected PartyToWorkTaskTypeClassification() {
+    protected AssetToWorkTaskTypeClassification() {
     }
 }

@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.V2.Services.Asset;
+package com.futuredyme.ServiceLayers.Repositories;
 
 import com.futuredyme.Entities.Asset.AssetTypeClosure;
 import org.springframework.data.jpa.repository.JpaRepository;

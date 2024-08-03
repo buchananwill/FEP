@@ -1,5 +1,6 @@
-package com.futuredyme.Entities.Scheduling.Work.Type;
+package com.futuredyme.ServiceLayers.Repositories;
 
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 

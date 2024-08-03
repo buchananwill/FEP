@@ -71,15 +71,9 @@ public class LocalSessionFactoryConfig {
 
 
     @Bean
-
     public SessionFactory sessionFactory() {
-        SessionFactory sessionFactory = HibernateDatabaseAccess.getUpdateSessionFactory();
 
-        // For JTA properties, uncomment the following lines
-        // hibernateProperties.setProperty("hibernate.transaction.coordinator_class", "jta");
-        // hibernateProperties.setProperty("hibernate.connection.handling_mode", "DELAYED_ACQUISITION_AND_RELEASE_AFTER_STATEMENT");
-//        sessionFactory.setHibernateProperties(hibernateProperties);
-        return sessionFactory;
+        return HibernateDatabaseAccess.getUpdateSessionFactory();
     }
 
     @Bean

@@ -6,7 +6,7 @@ import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
-import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleTypeRepository;
+import com.futuredyme.ServiceLayers.Repositories.UserRoleTypeRepository;
 import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
 import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
 import com.futuredyme.ServiceLayers.Repositories.UserRoleRepository;

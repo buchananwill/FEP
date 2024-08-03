@@ -1,5 +1,6 @@
-package com.futuredyme.Entities.Roles.Party.UserRole;
+package com.futuredyme.ServiceLayers.Repositories;
 
+import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
