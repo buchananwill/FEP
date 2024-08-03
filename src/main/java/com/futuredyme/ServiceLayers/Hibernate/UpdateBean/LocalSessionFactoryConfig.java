@@ -47,7 +47,6 @@ public class LocalSessionFactoryConfig {
         // Set additional properties if needed
          Properties properties = new Properties();
 
-         properties.setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.ACTION_UPDATE);
          properties.setProperty("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect");
          em.setJpaProperties(properties);
 

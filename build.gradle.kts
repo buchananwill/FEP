@@ -8,6 +8,7 @@ plugins {
     id("org.hibernate.orm") version "6.4.3.Final"
     id("org.springdoc.openapi-gradle-plugin") version "1.8.0"
     id("cz.habarta.typescript-generator") version "3.2.1263"
+    id("org.flywaydb.flyway") version "10.0.0"
 }
 
 apply(plugin = "io.spring.dependency-management")
@@ -22,26 +23,30 @@ repositories {
 
 
 dependencies {
-    implementation(platform("org.hibernate.orm:hibernate-platform:6.4.3.Final"))
-    implementation("org.apache.poi:poi:5.2.5")
+    implementation(platform("org.hibernate.orm:hibernate-platform:6.5.2.Final"))
+    implementation("org.apache.poi:poi:5.3.0")
     implementation("org.apache.poi:poi-ooxml:5.2.5")
-    implementation("org.apache.httpcomponents.client5:httpclient5:5.2.1")
+    implementation("org.apache.httpcomponents.client5:httpclient5:5.3")
     implementation("org.apache.logging.log4j:log4j-core:3.0.0-alpha1")
     implementation("org.realityforge.org.jetbrains.annotations:org.jetbrains.annotations:1.7.0")
-    implementation("org.jetbrains:annotations:24.0.1")
+    implementation("org.jetbrains:annotations:24.1.0")
     implementation("org.hibernate.orm:hibernate-core")
     implementation("org.hibernate.orm:hibernate-envers")
     implementation("org.hibernate.orm:hibernate-jpamodelgen")
     implementation("org.hibernate.orm:hibernate-hikaricp")
     implementation("org.hibernate.validator:hibernate-validator:8.0.1.Final")
     implementation("org.hibernate.orm:hibernate-jcache")
+    // https://mvnrepository.com/artifact/org.flywaydb/flyway-core
+    implementation("org.flywaydb:flyway-core:10.17.0")
     implementation("jakarta.transaction:jakarta.transaction-api")
-    implementation("org.postgresql:postgresql:42.6.0")
+// https://mvnrepository.com/artifact/org.flywaydb/flyway-database-postgresql
+    runtimeOnly("org.flywaydb:flyway-database-postgresql:10.17.0")
+    implementation("org.postgresql:postgresql:42.7.3")
     implementation("org.springframework.boot:spring-boot-starter-web:3.2.1")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-data-rest:3.2.3")
     implementation("com.cosium.spring.data:spring-data-jpa-entity-graph:3.2.2")
-    implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.17.0")
+    implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.17.2")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.5.0")
     implementation("io.jsonwebtoken:jjwt-root:0.11.5")
     implementation("io.jsonwebtoken:jjwt-api:0.11.5")
@@ -60,8 +65,8 @@ dependencies {
     implementation("cz.habarta.typescript-generator:typescript-generator-core:3.2.1263")
 
 
-    testImplementation(platform("org.junit:junit-bom:5.9.2"))
-    testImplementation("org.junit.jupiter:junit-jupiter:5.9.2")
+    testImplementation(platform("org.junit:junit-bom:5.10.2"))
+    testImplementation("org.junit.jupiter:junit-jupiter:5.10.3")
     testImplementation("org.mockito:mockito-core:5.12.0")
 }
 
@@ -94,6 +99,12 @@ tasks {
         outputFileType = TypeScriptFileType.implementationFile
         outputFile = "D:\\Coding\\FEP\\out\\typescript\\generated-types.ts"
     }
+}
+
+flyway {
+    url = "jdbc:postgresql://localhost:5432/future_education_paradigm"
+    user = "postgres"
+    password = "pbl1mbl3S"
 }
 
 
