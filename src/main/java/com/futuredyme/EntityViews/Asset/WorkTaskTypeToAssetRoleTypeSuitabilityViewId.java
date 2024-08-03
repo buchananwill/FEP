@@ -1,4 +1,4 @@
-package com.futuredyme.EntityViews;
+package com.futuredyme.EntityViews.Asset;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;

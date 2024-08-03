@@ -1,5 +1,7 @@
 package com.futuredyme.EntityViews;
 
+import com.futuredyme.EntityViews.Party.WorkTaskTypeToPartyClassification;
+
 import java.io.Serializable;
 import java.util.Arrays;
 import java.util.List;

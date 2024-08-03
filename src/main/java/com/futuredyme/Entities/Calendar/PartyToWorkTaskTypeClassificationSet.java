@@ -1,4 +1,4 @@
-package com.futuredyme.EntityViews;
+package com.futuredyme.Entities.Calendar;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -11,30 +11,30 @@ import org.hibernate.annotations.Immutable;
  */
 @Entity
 @Immutable
-@Table(name = "asset_to_work_task_type_classification")
-public class AssetToWorkTaskTypeClassification {
+@Table(name = "party_to_work_task_type_classification_set")
+public class PartyToWorkTaskTypeClassificationSet {
     @Id
     @Column(name = "id")
     private Long id;
 
+    @Column(name = "party_subset", length = Integer.MAX_VALUE)
+    private String partySubset;
+
     @Column(name = "work_task_type_subset", length = Integer.MAX_VALUE)
     private String workTaskTypeSubset;
 
-    @Column
-    private Long classificationSetId;
-
     public Long getId() {
         return id;
+    }
+
+    public String getPartySubset() {
+        return partySubset;
     }
 
     public String getWorkTaskTypeSubset() {
         return workTaskTypeSubset;
     }
 
-    public Long getClassificationSetId() {
-        return classificationSetId;
-    }
-
-    protected AssetToWorkTaskTypeClassification() {
+    protected PartyToWorkTaskTypeClassificationSet() {
     }
 }

@@ -78,6 +78,7 @@ public class HibernateDatabaseAccess {
     public static SessionFactory getUpdateSessionFactory() {
         return HibernateDatabaseAccess.getSessionFactory()
                 .setProperty(AvailableSettings.JAKARTA_HBM2DDL_DATABASE_ACTION, Action.ACTION_VALIDATE)
+                .setImplicitNamingStrategy(new CamelCaseToUnderscoresImplicitNamingStrategy())
                 .buildSessionFactory();
 
     }
