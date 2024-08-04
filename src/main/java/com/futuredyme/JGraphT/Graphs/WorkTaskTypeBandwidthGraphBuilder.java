@@ -23,6 +23,9 @@ import com.futuredyme.Scheduling.DataAnalysis.AssetRoleSuitabilityClassification
 import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import com.futuredyme.Scheduling.DataAnalysis.ProviderRoleSuitabilityClassification;
 import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeClassification;
+import com.futuredyme.ServiceLayers.Repositories.AssetToWorkTaskTypeClassificationSetRepository;
+import com.futuredyme.ServiceLayers.Repositories.PartyToWorkTaskTypeClassificationSetRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeToPartyClassificationSetRepository;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.AssetRoleSuitabilityService;
@@ -48,17 +51,35 @@ public class WorkTaskTypeBandwidthGraphBuilder {
     
     private final WorkTaskTypeService workTaskTypeService;
     private final WorkTaskTypeToAssetClassificationSetRepository workTaskTypeToAssetClassificationSetRepository;
+    private final WorkTaskTypeToPartyClassificationSetRepository workTaskTypeToPartyClassificationSetRepository;
+    private final PartyToWorkTaskTypeClassificationSetRepository partyToWorkTaskTypeClassificationSetRepository;
+    private final AssetToWorkTaskTypeClassificationSetRepository assetToWorkTaskTypeClassificationSetRepository;
 
     public WorkTaskTypeBandwidthGraphBuilder(ProviderRoleSuitabilityService providerRoleSuitabilityService, AssetRoleSuitabilityService assetRoleSuitabilityService, WorkTaskTypeService workTaskTypeService,
-                                             WorkTaskTypeToAssetClassificationSetRepository workTaskTypeToAssetClassificationSetRepository) {
+                                             WorkTaskTypeToAssetClassificationSetRepository workTaskTypeToAssetClassificationSetRepository,
+                                             WorkTaskTypeToPartyClassificationSetRepository workTaskTypeToPartyClassificationSetRepository,
+                                             PartyToWorkTaskTypeClassificationSetRepository partyToWorkTaskTypeClassificationSetRepository,
+                                             AssetToWorkTaskTypeClassificationSetRepository assetToWorkTaskTypeClassificationSetRepository) {
         this.providerRoleSuitabilityService = providerRoleSuitabilityService;
         this.assetRoleSuitabilityService = assetRoleSuitabilityService;
         this.workTaskTypeService = workTaskTypeService;
         this.workTaskTypeToAssetClassificationSetRepository = workTaskTypeToAssetClassificationSetRepository;
+        this.workTaskTypeToPartyClassificationSetRepository = workTaskTypeToPartyClassificationSetRepository;
+        this.partyToWorkTaskTypeClassificationSetRepository = partyToWorkTaskTypeClassificationSetRepository;
+        this.assetToWorkTaskTypeClassificationSetRepository = assetToWorkTaskTypeClassificationSetRepository;
     }
 
     private Set<Classification<WorkTaskType, Asset, Set<WorkTaskTypeResourceRequirement>>> getWorkTaskTypeToAssetClassificationSets() {
         return new HashSet<>(workTaskTypeToAssetClassificationSetRepository.findAll());
+    }
+    private Set<Classification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>> getWorkTaskTypeToPartyClassificationSets() {
+        return new HashSet<>(workTaskTypeToPartyClassificationSetRepository.findAll());
+    }
+    private Set<Classification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>> getPartyToWorkTaskTypeClassificationSets() {
+        return new HashSet<>(partyToWorkTaskTypeClassificationSetRepository.findAll());
+    }
+    private Set<Classification<Asset, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>> getAssetToWorkTaskTypeClassificationSets() {
+        return new HashSet<>(assetToWorkTaskTypeClassificationSetRepository.findAll());
     }
 
     public @NotNull ClassificationGraph<WorkTaskType, Asset, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> getAssetSuitabilityBandwidthGraph() {
@@ -75,7 +96,7 @@ public class WorkTaskTypeBandwidthGraphBuilder {
 
         List<SuitabilityEntity<Asset, WorkTaskType, AssetRoleType>> interfaceList = new ArrayList<>(suitabilityList);
 
-        return handleGenericGraphCreation(this::getWorkTaskTypeToAssetClassificationSets, AssetRoleSuitabilityClassification::new, interfaceList, mapper, WorkTaskTypeToAssetClassificationGraph::new, noRequirementWorkTaskTypeSet, allWorkTaskTypesSet);
+        return handleGenericGraphCreation(this::getWorkTaskTypeToAssetClassificationSets, this::getAssetToWorkTaskTypeClassificationSets, interfaceList, mapper, WorkTaskTypeToAssetClassificationGraph::new, noRequirementWorkTaskTypeSet, allWorkTaskTypesSet);
 
     }
 
@@ -191,7 +212,7 @@ public class WorkTaskTypeBandwidthGraphBuilder {
         workTaskTypeClassificationMapWithEdgeCaseSets.putAll(workTaskTypesWithNoMetRequirements);
 
         List<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>> classificationAList = new ArrayList<>(wttClassSetSupplier.get());
-        List<Classification<T, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>> classificationBList = valuesRepresentTClassifications.entrySet().stream().map(uClassSetSupplier).toList();
+        List<Classification<T, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>> classificationBList = new ArrayList<>(uClassSetSupplier.get());
         List<ClassificationNode<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>> nodeAList = classificationAList.stream().map(classification -> (ClassificationNode<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>) new GenericClassificationNode<>(classification, null)).toList();
         List<ClassificationNode<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>> nodeBList = classificationBList.stream().map(classification -> (ClassificationNode<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>) new GenericClassificationNode<>(null, classification)).toList();
 
@@ -256,7 +277,7 @@ public class WorkTaskTypeBandwidthGraphBuilder {
 
         BiFunction<WorkTaskTypeResourceRequirement, ProviderRoleType, ResourceRequirementItem> mapper = WorkTaskTypeResourceRequirement::mapProviderRoleType;
 
-        return handleGenericGraphCreation(WorkTaskTypeClassification::new, ProviderRoleSuitabilityClassification::new, interfaceList, mapper, WorkTaskTypeToPartyClassificationGraph::new, noRequirementWorkTaskTypeSet, allWorkTaskTypesSet);
+        return handleGenericGraphCreation(this::getWorkTaskTypeToPartyClassificationSets, this::getPartyToWorkTaskTypeClassificationSets, interfaceList, mapper, WorkTaskTypeToPartyClassificationGraph::new, noRequirementWorkTaskTypeSet, allWorkTaskTypesSet);
     }
 
     private static ProviderRoleTypeWorkTaskTypeSuitabilityDto getProviderRoleTypeExampleForQuery(ProviderRoleType providerRoleType) {

@@ -57,7 +57,7 @@ public class AssetToWorkTaskTypeClassificationSet implements Classification<Asse
 
     @Override
     public Set<Asset> getSetOfT() {
-        getAssetToWorkTaskTypeClassifications().stream()
+        return   getAssetToWorkTaskTypeClassifications().stream()
                 .map(AssetToWorkTaskTypeClassification::getAsset)
                 .collect(Collectors.toSet());
     }
