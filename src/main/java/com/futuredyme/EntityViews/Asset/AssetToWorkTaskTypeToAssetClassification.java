@@ -1,5 +1,6 @@
 package com.futuredyme.EntityViews.Asset;
 
+import com.futuredyme.Entities.Asset.Asset;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Immutable;
 
@@ -47,4 +48,7 @@ public class AssetToWorkTaskTypeToAssetClassification {
         return classificationSet;
     }
 
+    public Asset getAsset() {
+        return getId().getId();
+    }
 }

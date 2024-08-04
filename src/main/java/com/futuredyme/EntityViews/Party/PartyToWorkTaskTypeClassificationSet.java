@@ -1,9 +1,15 @@
 package com.futuredyme.EntityViews.Party;
 
+import com.futuredyme.Entities.Party.Party;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
+import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Immutable;
 
 import java.util.Collection;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Mapping for DB view
@@ -11,7 +17,7 @@ import java.util.Collection;
 @Entity
 @Immutable
 @Table(name = "party_to_work_task_type_classification_set")
-public class PartyToWorkTaskTypeClassificationSet {
+public class PartyToWorkTaskTypeClassificationSet implements Classification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>> {
     @Id
     @Column(name = "id")
     private Long id;
@@ -44,5 +50,25 @@ public class PartyToWorkTaskTypeClassificationSet {
 
     public void setPartyToWorkTaskTypeClassifications(Collection<PartyToWorkTaskTypeClassification> partyToWorkTaskTypeClassifications) {
         this.partyToWorkTaskTypeClassifications = partyToWorkTaskTypeClassifications;
+    }
+
+    @Override
+    public Set<Party> getSetOfT() {
+        return getPartyToWorkTaskTypeClassifications().stream().map(PartyToWorkTaskTypeClassification::getId).collect(Collectors.toSet());
+    }
+
+    @Override
+    public Set<WorkTaskTypeResourceRequirement> getClassificationReference() {
+        return WorkTaskType.getWorkTaskTypeResourceRequirements(getSetOfU());
+    }
+
+    @Override
+    public Set<WorkTaskType> getSetOfU() {
+        return getWorkTaskTypeToPartyToWorkTaskTypeClassifications().stream().map(WorkTaskTypeToPartyToWorkTaskTypeClassification::getId).map(WorkTaskTypeToPartyToWorkTaskTypeClassificationId::getId).collect(Collectors.toSet());
+    }
+
+    @Override
+    public int getBandwidthOfU() {
+        return getSetOfU().size();
     }
 }

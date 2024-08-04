@@ -1,5 +1,6 @@
 package com.futuredyme.EntityViews.Asset;
 
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Immutable;
 
@@ -37,4 +38,7 @@ public class WorkTaskTypeToAssetToWorkTaskTypeClassification {
     protected WorkTaskTypeToAssetToWorkTaskTypeClassification() {
     }
 
+    public WorkTaskType getWorkTaskType() {
+        return getId().getId();
+    }
 }

@@ -19,8 +19,10 @@ import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * To allow flexibility in structuring and categorizing WorkTaskTypes, the ID field alone is used for identity.<br>
@@ -143,6 +145,10 @@ public class WorkTaskType implements
 
     @OneToMany(mappedBy = "workTaskType", cascade = {CascadeType.MERGE, CascadeType.REMOVE, CascadeType.REFRESH, CascadeType.DETACH}, orphanRemoval = true)
     private List<WorkTaskTypeCycleLayerExclusion> workTaskTypeCycleLayerExclusions = new ArrayList<>();
+
+    public static @NotNull Set<WorkTaskTypeResourceRequirement> getWorkTaskTypeResourceRequirements(Set<WorkTaskType> workTaskTypes) {
+        return workTaskTypes.stream().map(WorkTaskType::getWorkTaskTypeResourceRequirement).filter(Objects::nonNull).collect(Collectors.toSet());
+    }
 
     public List<WorkTaskTypeCycleLayerExclusion> getWorkTaskTypeCycleLayerPermissions() {
         return workTaskTypeCycleLayerExclusions;

@@ -1,10 +1,8 @@
 package com.futuredyme.Scheduling.DataAnalysis;
 
-import com.futuredyme.Dto.DataSummaries.ClassificationDto;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 
 import java.util.Set;
-import java.util.function.Supplier;
 
 public interface Classification<T extends LongIdentifiable, U, V> {
     Set<T> getSetOfT();
@@ -14,7 +12,5 @@ public interface Classification<T extends LongIdentifiable, U, V> {
     Set<U> getSetOfU();
 
     int getBandwidthOfU();
-
-    ClassificationDto convertToClassificationDto(Supplier<Long> idSupplier, String type, String classificationReference);
 
 }

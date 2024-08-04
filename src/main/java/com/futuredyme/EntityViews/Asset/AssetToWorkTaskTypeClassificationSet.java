@@ -1,11 +1,17 @@
 package com.futuredyme.EntityViews.Asset;
 
+import com.futuredyme.Entities.Asset.Asset;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
+import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import org.hibernate.annotations.Immutable;
 
 import java.util.Collection;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Mapping for DB view
@@ -13,7 +19,7 @@ import java.util.Collection;
 @Entity
 @Immutable
 @Table(name = "asset_to_work_task_type_classification_set")
-public class AssetToWorkTaskTypeClassificationSet {
+public class AssetToWorkTaskTypeClassificationSet implements Classification<Asset, WorkTaskType, Set<WorkTaskTypeResourceRequirement>> {
     @Id
     @Column(name = "id")
     private Long id;
@@ -47,5 +53,29 @@ public class AssetToWorkTaskTypeClassificationSet {
 
     public void setWorkTaskTypeToAssetToWorkTaskTypeClassifications(Collection<WorkTaskTypeToAssetToWorkTaskTypeClassification> workTaskTypeToAssetToWorkTaskTypeClassifications) {
         this.workTaskTypeToAssetToWorkTaskTypeClassifications = workTaskTypeToAssetToWorkTaskTypeClassifications;
+    }
+
+    @Override
+    public Set<Asset> getSetOfT() {
+        getAssetToWorkTaskTypeClassifications().stream()
+                .map(AssetToWorkTaskTypeClassification::getAsset)
+                .collect(Collectors.toSet());
+    }
+
+    @Override
+    public Set<WorkTaskTypeResourceRequirement> getClassificationReference() {
+        return WorkTaskType.getWorkTaskTypeResourceRequirements(getSetOfU());
+    }
+
+    @Override
+    public Set<WorkTaskType> getSetOfU() {
+        return getWorkTaskTypeToAssetToWorkTaskTypeClassifications().stream()
+                .map(WorkTaskTypeToAssetToWorkTaskTypeClassification::getWorkTaskType)
+                .collect(Collectors.toSet());
+    }
+
+    @Override
+    public int getBandwidthOfU() {
+        return getSetOfU().size();
     }
 }
