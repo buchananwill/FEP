@@ -6,6 +6,7 @@ import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityRepor
 import jakarta.persistence.*;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
+import org.springframework.data.jpa.repository.EntityGraph;
 
 import java.util.ArrayList;
 import java.util.Comparator;

@@ -62,7 +62,7 @@ public class FeasibilityReportService extends AbstractBaseService<FeasibilityRep
     public FullReportDto getFullFeasibilityReport(Long feasibilityReportId) {
         List<WorkSchemaNodeFeasibilityDto> workSchemaNodeFeasibilities = getWorkSchemaNodeFeasibilities(feasibilityReportId);
         List<NodeAssignmentFeasibilityDto> nodeAssignmentFeasibilities = getNodeAssignmentFeasibilities(feasibilityReportId);
-        List<TaskTypeClassificationDto> list = Arrays.stream(ClassificationType.values()).map(value -> getTaskTypeClassifications(feasibilityReportId)).flatMap(List::stream).toList();
+        List<TaskTypeClassificationDto> list = Arrays.stream(ClassificationType.values()).limit(1).map(value -> getTaskTypeClassifications(feasibilityReportId)).flatMap(List::stream).toList();
         List<TaskTypeFeasibility> taskTypeFeasibilityList = taskTypeClassificationFeasibilityRepository.findByFeasibilityReport_Id(feasibilityReportId);
         FeasibilityReport feasibilityReport = feasibilityReportRepository.findById(feasibilityReportId).orElseThrow();
 

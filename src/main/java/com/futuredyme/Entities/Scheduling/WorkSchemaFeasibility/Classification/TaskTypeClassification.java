@@ -25,34 +25,15 @@ import static com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classific
 
 @NamedEntityGraphs(
         {@NamedEntityGraph(
-                name = TaskTypeClassification.WITH_WORK_TASK_TYPE_ITEMS,
+                name = TaskTypeClassification.WITHOUT_WORK_TASK_TYPE_ITEMS,
                 attributeNodes = {
-                        @NamedAttributeNode(value = "taskTypeClassificationItems", subgraph = "taskTypeClassificationItems.subgraph"),
-                        @NamedAttributeNode(value = "partyClassificationItems", subgraph = "partyClassificationItems.subgraph"),
-                        @NamedAttributeNode(value = "assetClassificationItems", subgraph = "assetClassificationItems.subgraph"),
                         @NamedAttributeNode(value = "cycleSubspanTotal"),
                         @NamedAttributeNode(value = "name"),
-                        @NamedAttributeNode(value = "classificationType")
+                        @NamedAttributeNode(value = "classificationType"),
+                        @NamedAttributeNode(value = "feasibilityReport")
                 },
                 subgraphs = {
-                        @NamedSubgraph(
-                                name = "taskTypeClassificationItems.subgraph",
-                                attributeNodes = {
-                                        @NamedAttributeNode("workTaskType")
-                                }
-                        ),
-                        @NamedSubgraph(
-                                name = "partyClassificationItems.subgraph",
-                                attributeNodes = {
-                                        @NamedAttributeNode("party")
-                                }
-                        ),
-                        @NamedSubgraph(
-                                name = "assetClassificationItems.subgraph",
-                                attributeNodes = {
-                                        @NamedAttributeNode("asset")
-                                }
-                        )
+
                 }
         ),
 
@@ -61,7 +42,7 @@ import static com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classific
 @Entity
 @Table(name = "task_type_classification")
 public class TaskTypeClassification {
-    public static final String WITH_WORK_TASK_TYPE_ITEMS = "TaskTypeClassification.withItems";
+    public static final String WITHOUT_WORK_TASK_TYPE_ITEMS = "TaskTypeClassification.withItems";
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(name = "id", nullable = false)
@@ -92,6 +73,7 @@ public class TaskTypeClassification {
     @Enumerated(EnumType.STRING)
     @Column(name = "classification_type", nullable = false)
     private ClassificationType classificationType;
+
     @OneToMany(mappedBy = "rootTaskTypeClassification")
     private Collection<TaskTypeFeasibility> taskTypeFeasibility;
 
