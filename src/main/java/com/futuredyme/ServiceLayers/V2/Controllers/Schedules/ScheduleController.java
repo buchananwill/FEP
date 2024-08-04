@@ -52,20 +52,6 @@ public class ScheduleController extends AbstractCrudBatchController<Schedule, Sc
                 }
         );
     }
-//    @GetMapping("/{id}")
-//    public ResponseEntity<ScheduleDto> getSchedule(@PathVariable Long id) {
-//        return AbstractCrudController.processResponseWithErrorHandling(
-//                () -> ResponseEntity.ok(
-//                scheduleService.getSchedule(id)
-//                ),
-//                (e) -> {
-//                    logger.error(e.getMessage() + Arrays.toString(e.getStackTrace()));
-//                    return ResponseEntity.badRequest().build();
-//                }
-//        );
-//    }
-
-
 
 
     @Override
