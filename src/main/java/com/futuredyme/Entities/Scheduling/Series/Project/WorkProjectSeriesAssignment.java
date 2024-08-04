@@ -21,7 +21,7 @@ public class WorkProjectSeriesAssignment implements SelfSerializing<WorkProjectS
     @JoinColumn(name = "source_node_id", nullable = false)
     private WorkSchemaNode sourceNode;
 
-    @OneToOne(mappedBy = "workProjectSeriesAssignment", optional = false, orphanRemoval = true)
+    @OneToOne(optional = false, orphanRemoval = true, cascade = CascadeType.PERSIST)
     @JoinColumn(nullable = false, name = "work_project_series_id")
     private WorkProjectSeries workProjectSeries;
 
