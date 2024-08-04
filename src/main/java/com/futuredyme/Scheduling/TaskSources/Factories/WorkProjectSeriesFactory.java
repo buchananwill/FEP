@@ -103,7 +103,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         for (WorkTaskSeries workTaskSeries : workProjectSeries.getWorkTaskSeriesSetView()) {
             TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest = getTaskRequest(workTaskSeries.getSize());
             tokenManager.setTokenCompleted(taskRequest.getEntryToken());
-            super.receiveWorkerGrouping(new CycleWorkerGrouping(workTaskSeries.getCycleSubSpanGroup()), taskRequest);
+            super.receiveWorkerGrouping(new CycleWorkerGrouping(workTaskSeries.getCycleSubspanGroup()), taskRequest);
         }
     }
 

@@ -10,6 +10,8 @@ import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import jakarta.persistence.*;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
 
@@ -34,9 +36,11 @@ public class Organization extends Party implements ClosureNode<Organization, Org
 
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")
+    @Fetch(FetchMode.SUBSELECT)
     private List<OrganizationRelationship> closuresAsParent = new ArrayList<>();
     @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")
+    @Fetch(FetchMode.SUBSELECT)
     private List<OrganizationRelationship> closuresAsChild = new ArrayList<>();
 
     // Todo: replace this with a OneToMany "PartyGroupCharacteristics" collection, with the intersection entity providing a common table, or table_per_class for various characteristics of groups.

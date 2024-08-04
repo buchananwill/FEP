@@ -8,6 +8,8 @@ import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 
 import java.time.DayOfWeek;
@@ -62,7 +64,7 @@ public class CycleSubspan implements
     @GeneratedValue
     private Long id;
 
-    @ManyToOne (fetch = FetchType.LAZY)
+    @ManyToOne (fetch = FetchType.EAGER)
     @NotNull
     private TimeSpan timeSpan;
 
@@ -74,6 +76,7 @@ public class CycleSubspan implements
     private String name;
 
     @OneToMany(cascade = CascadeType.REMOVE, fetch = FetchType.LAZY, mappedBy = "cycleSubspan")
+    @Fetch(FetchMode.SUBSELECT)
     private List<CycleSubspanJoin> cycleSubspanJoins = new ArrayList<>();
 
     @Transient

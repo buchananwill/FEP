@@ -90,9 +90,11 @@ public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>, ItemEntit
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
     private Long id;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_subspan_id", nullable = false)
     private CycleSubspan cycleSubspan;
+
     @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
     @JoinColumn(name = "cycle_subspan_group_id", nullable = false)
     private CycleSubspanGroup cycleSubspanGroup;

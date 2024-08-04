@@ -29,14 +29,18 @@ public class TimeSpan implements Comparable<TimeSpan>, TypeFor<CycleSubspan, Tim
     @GeneratedValue
     @Id
     private Long id;
+
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
     @JoinColumn(name = "start_time_division_id")
     private TimeDivision startTimeDivision;
+
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER)
     @JoinColumn(name = "end_time_division_id")
     private TimeDivision endTimeDivision;
+
     @OneToMany(mappedBy = "timeSpan", fetch = FetchType.LAZY)
     private Collection<CycleSubspan> cycleSubspans = new ArrayList<>();
+
     @Column(name = "name")
     private String name;
 

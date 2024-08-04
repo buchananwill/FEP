@@ -51,7 +51,7 @@ public class CycleSubspanManager {
         if (cycleSubspanCache.isEmpty() && unSynced) {
             logger.debug("Syncing cycleSubspanCache");
             for (WorkTaskSeries workTaskSeries : workProjectSeries.getWorkTaskSeries()) {
-                cycleSubspanGroupWorkTaskSeriesMap.put(workTaskSeries.getCycleSubSpanGroup(), workTaskSeries);
+                cycleSubspanGroupWorkTaskSeriesMap.put(workTaskSeries.getCycleSubspanGroup(), workTaskSeries);
                 for (WorkTaskSeriesUnit workTaskSeriesUnit : workTaskSeries.getWorkTaskSeriesUnits()) {
                     cycleSubspanCache.put(workTaskSeriesUnit.getCycleSubspan(), workTaskSeriesUnit);
                 }
@@ -68,7 +68,7 @@ public class CycleSubspanManager {
             removedTaskSeries.getCycleSubspans()
                     .forEach(workTaskSeriesUnit -> cycleSubspanCache.remove(workTaskSeriesUnit, null)); // TODO see comment above!
             removedTaskSeries.setWorkProjectSeries(null);
-            removedTaskSeries.setCycleSubSpanGroup(null);
+            removedTaskSeries.setCycleSubspanGroup(null);
         }
         return taskWasRemoved;
     }

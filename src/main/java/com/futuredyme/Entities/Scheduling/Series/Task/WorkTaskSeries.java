@@ -8,6 +8,8 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import jakarta.persistence.*;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
 
@@ -54,20 +56,21 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_subspan_group_id")
-    private CycleSubspanGroup cycleSubSpanGroup;
+    private CycleSubspanGroup cycleSubspanGroup;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "provider_party_role_id")
     private ProviderRole providerRole;
 
     @OneToMany(mappedBy = "workTaskSeries", cascade = {CascadeType.ALL})
+    @Fetch(FetchMode.SUBSELECT)
     private List<WorkTaskSeriesUnit> workTaskSeriesUnits = new ArrayList<>();
     protected WorkTaskSeries() {
     }
 
-    public WorkTaskSeries(CycleSubspanGroup cycleSubSpanGroup, WorkProjectSeries workProjectSeries) {
+    public WorkTaskSeries(CycleSubspanGroup cycleSubspanGroup, WorkProjectSeries workProjectSeries) {
         this.workProjectSeries = workProjectSeries;;
-        this.cycleSubSpanGroup = cycleSubSpanGroup;
+        this.cycleSubspanGroup = cycleSubspanGroup;
     }
 
     public Set<WorkTaskSeriesUnit> clearDeliveries() {
@@ -86,7 +89,7 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
     }
 
     public CycleSubspanGroup getCycleSubspanGroup() {
-        return cycleSubSpanGroup;
+        return cycleSubspanGroup;
     }
 
     public WorkProjectSeries getWorkProjectSeries() {
@@ -99,21 +102,21 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
 
     @Override
     public int hashCode() {
-        return Objects.hash(cycleSubSpanGroup, workProjectSeries);
+        return Objects.hash(cycleSubspanGroup, workProjectSeries);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof WorkTaskSeries that)) return false;
-        if (Objects.nonNull(this.getCycleSubSpanGroup()) && Objects.nonNull(that.getCycleSubSpanGroup()) && Objects.nonNull(this.getWorkProjectSeries()) && Objects.nonNull(that.getWorkProjectSeries()))
-            return cycleSubSpanGroup.equals(that.getCycleSubspanGroup()) && workProjectSeries.equals(that.getWorkProjectSeries());
+        if (Objects.nonNull(this.getCycleSubspanGroup()) && Objects.nonNull(that.getCycleSubspanGroup()) && Objects.nonNull(this.getWorkProjectSeries()) && Objects.nonNull(that.getWorkProjectSeries()))
+            return cycleSubspanGroup.equals(that.getCycleSubspanGroup()) && workProjectSeries.equals(that.getWorkProjectSeries());
         else return this.hashCode() == that.hashCode();
     }
 
     public List<CycleSubspan> getCycleSubspans() {
         if (!workTaskSeriesUnits.isEmpty()) return workTaskSeriesUnits.stream().map(WorkTaskSeriesUnit::getCycleSubspan).toList();
-        else return new ArrayList<>(cycleSubSpanGroup.getCycleSubSpans());
+        else return new ArrayList<>(cycleSubspanGroup.getCycleSubSpans());
     }
 
     public WorkTaskSeriesDto convertToDto() {
@@ -123,8 +126,8 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
         return new WorkTaskSeriesDto(
                 getId(),
                 getWorkTaskType().getId(),
-                getCycleSubSpanGroup().getSize(),
-                getCycleSubSpanGroup().getId(),
+                getCycleSubspanGroup().getSize(),
+                getCycleSubspanGroup().getId(),
                 providerRoleId,
                 getWorkTaskSeriesUnitDtoList()
         );
@@ -146,12 +149,8 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
         this.workTaskType = workTaskType;
     }
 
-    public CycleSubspanGroup getCycleSubSpanGroup() {
-        return cycleSubSpanGroup;
-    }
-
-    public void setCycleSubSpanGroup(CycleSubspanGroup cycleSubSpanGroup) {
-        this.cycleSubSpanGroup = cycleSubSpanGroup;
+    public void setCycleSubspanGroup(CycleSubspanGroup cycleSubspanGroup) {
+        this.cycleSubspanGroup = cycleSubspanGroup;
     }
 
     private List<WorkTaskSeriesUnitDto> getWorkTaskSeriesUnitDtoList() {
@@ -181,7 +180,7 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
      */
     public List<WorkTaskSeriesUnit> generateDeliveries() {
         List<WorkTaskSeriesUnit> workTaskSeriesUnitList = getWorkTaskSeriesUnits();
-        cycleSubSpanGroup.getCycleSubSpans()
+        cycleSubspanGroup.getCycleSubSpans()
                 .stream()
                 .map(cycleSubspan -> new WorkTaskSeriesUnit(this, cycleSubspan))
                 .forEach(workTaskSeriesUnitList::add);
@@ -189,6 +188,6 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
     }
 
     public Integer getSize() {
-        return getCycleSubSpanGroup().getSize();
+        return getCycleSubspanGroup().getSize();
     }
 }

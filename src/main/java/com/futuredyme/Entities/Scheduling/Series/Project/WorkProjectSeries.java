@@ -16,6 +16,8 @@ import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeD
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import jakarta.persistence.*;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
 
@@ -84,6 +86,7 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
     private Schedule schedule;
 
     @OneToMany(cascade = {CascadeType.ALL}, mappedBy = "workProjectSeries", fetch = FetchType.LAZY)
+    @Fetch(FetchMode.SUBSELECT)
     private Set<WorkTaskSeries> workTaskSeries = new HashSet<>();
 
     @OneToMany(mappedBy = "workProjectSeries", fetch = FetchType.LAZY, cascade = {CascadeType.ALL})
@@ -117,6 +120,10 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
         workProjectSeriesSchema.getStaticDeliveryAllocations(schedule.getCycle())
                 .forEach(this::addWorkTaskSeries);
 
+    }
+
+    public boolean addWorkTaskSeries(CycleSubspanGroup cycleSubSpanGroup) {
+        return cycleSubspanManager.addTaskSeries(cycleSubSpanGroup);
     }
 
     protected WorkProjectSeries() {
@@ -163,10 +170,6 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
 
     public List<WorkProjectSeriesEnrollment> getWorkProjectSeriesEnrollments() {
         return workProjectSeriesEnrollments;
-    }
-
-    public boolean addWorkTaskSeries(CycleSubspanGroup cycleSubSpanGroup) {
-        return cycleSubspanManager.addTaskSeries(cycleSubSpanGroup);
     }
 
     public boolean removeWorkTaskSeries(CycleSubspanGroup cycleSubSpanGroup) {

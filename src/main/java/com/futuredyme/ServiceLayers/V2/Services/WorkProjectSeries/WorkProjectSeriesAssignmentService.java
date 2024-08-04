@@ -65,18 +65,14 @@ public class WorkProjectSeriesAssignmentService extends AbstractBaseService<Work
 
     @Transactional(readOnly = true)
     public GenericTableRecord<GenericTableRow<?>, CycleSubspanDto, WorkProjectSeriesAssignmentDto, String, Long, Long, Long> getAssignmentTable(Long scheduleId) {
-        List<WorkProjectSeriesAssignment> entitiesFromDtoExampleList = getEntitiesFromDtoExampleList(List.of(new WorkProjectSeriesAssignmentDto(
-                null,
-                null,
-                new WorkProjectSeriesDto(null, scheduleId, null, null, null),
-                null
-        )));
-        Map<Long, WorkProjectSeriesAssignmentDto> assignmentIdToDtoMap = entitiesFromDtoExampleList.stream()
+        List<WorkProjectSeriesAssignment> assignmentsForThisSchedule = workProjectSeriesAssignmentRepository.findByWorkProjectSeries_Schedule_Id(scheduleId);
+
+        Map<Long, WorkProjectSeriesAssignmentDto> assignmentIdToDtoMap = assignmentsForThisSchedule.stream()
                 .collect(Collectors.toMap(
                         WorkProjectSeriesAssignment::getId,
                         WorkProjectSeriesAssignment::convertToDto
                 ));
-        Schedule schedule = entitiesFromDtoExampleList.stream().findFirst().orElseThrow().getWorkProjectSeries().getSchedule();
+        Schedule schedule = assignmentsForThisSchedule.stream().findFirst().orElseThrow().getWorkProjectSeries().getSchedule();
         List<CycleSubspan> cycleSubSpans = new ArrayList<>(schedule.getCycle().getCycleSubSpans());
         cycleSubSpans.sort(CycleSubspan::compareTo);
         List<CycleSubspanDto> cycleSubspanDtoList = cycleSubSpans
@@ -84,7 +80,7 @@ public class WorkProjectSeriesAssignmentService extends AbstractBaseService<Work
                 .map(
                         CycleSubspan::convertToDto
                 ).toList();
-        Map<Organization, List<WorkProjectSeriesAssignment>> organizationListMap = entitiesFromDtoExampleList.stream().collect(Collectors.groupingBy(WorkProjectSeriesAssignment::getOrganization));
+        Map<Organization, List<WorkProjectSeriesAssignment>> organizationListMap = assignmentsForThisSchedule.stream().collect(Collectors.groupingBy(WorkProjectSeriesAssignment::getOrganization));
         Map<Long, Map<Long,List<Long>>> organizationIdToLongOneIsCycleSubspanLongTwoIsAssignment = new HashMap<>();
         for (Map.Entry<Organization, List<WorkProjectSeriesAssignment>> organizationListEntry : organizationListMap.entrySet()) {
             Map<WorkTaskSeries, WorkProjectSeriesAssignment> taskToAssignmentMap = new HashMap<>();

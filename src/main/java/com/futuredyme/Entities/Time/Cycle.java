@@ -9,6 +9,8 @@ import com.futuredyme.Scheduling.Cache.CycleModel;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import jakarta.persistence.*;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 
 import java.time.DayOfWeek;
@@ -66,7 +68,9 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
     @Id
     @GeneratedValue
     private Long id;
+
     @OneToMany(cascade = {CascadeType.REMOVE}, mappedBy = "parentCycle", fetch = FetchType.LAZY, orphanRemoval = true)
+    @Fetch(FetchMode.SUBSELECT)
     private List<CycleSubspan> cycleSubspans = new ArrayList<>();
 
     @Column(name = "cycle_length_in_weeks")

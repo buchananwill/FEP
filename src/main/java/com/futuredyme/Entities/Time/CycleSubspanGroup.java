@@ -5,6 +5,8 @@ import com.futuredyme.Entities.Interfaces.CollectionEntity;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItem;
 import jakarta.persistence.*;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 
 import java.time.DayOfWeek;
@@ -28,10 +30,12 @@ public class CycleSubspanGroup implements
         CollectionEntity<CycleSubspanGroup, CycleSubspanJoin, CycleSubspan>,
         SelfSerializing<CycleSubspanGroup, CycleSubspanGroupDto, UUID> {
     public static final String CYCLE_SUBSPAN_GROUP = "cycleSubspanGroup";
+
     @Column(name = "size", nullable = false)
     private Integer size;
 
     @OneToMany(cascade = {CascadeType.ALL}, fetch = FetchType.LAZY, mappedBy = "cycleSubspanGroup")
+    @Fetch(FetchMode.SUBSELECT)
     private List<CycleSubspanJoin> cycleSubspanJoins = new ArrayList<>();
 
     @Id
