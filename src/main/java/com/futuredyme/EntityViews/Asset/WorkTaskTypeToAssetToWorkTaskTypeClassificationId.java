@@ -10,7 +10,7 @@ import java.io.Serializable;
 import java.util.Objects;
 
 @Embeddable
-public class WorkTaskTypeToAssetToWorkTaskTypeClassificationSetId implements Serializable {
+public class WorkTaskTypeToAssetToWorkTaskTypeClassificationId implements Serializable {
     private static final long serialVersionUID = -15977478339050795L;
 
     @ManyToOne
@@ -19,28 +19,28 @@ public class WorkTaskTypeToAssetToWorkTaskTypeClassificationSetId implements Ser
 
     @ManyToOne
     @JoinColumn(name = "classification_set_id")
-    private AssetToWorkTaskTypeClassificationSet classificationSet;
+    private AssetToWorkTaskTypeClassificationSet classificationSetId;
 
     public WorkTaskType getId() {
         return id;
     }
 
-    public AssetToWorkTaskTypeClassificationSet getClassificationSet() {
-        return classificationSet;
+    public AssetToWorkTaskTypeClassificationSet getClassificationSetId() {
+        return classificationSetId;
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || Hibernate.getClass(this) != Hibernate.getClass(o)) return false;
-        WorkTaskTypeToAssetToWorkTaskTypeClassificationSetId entity = (WorkTaskTypeToAssetToWorkTaskTypeClassificationSetId) o;
+        WorkTaskTypeToAssetToWorkTaskTypeClassificationId entity = (WorkTaskTypeToAssetToWorkTaskTypeClassificationId) o;
         return Objects.equals(this.id, entity.id) &&
-                Objects.equals(this.classificationSet, entity.classificationSet);
+                Objects.equals(this.classificationSetId, entity.classificationSetId);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, classificationSet);
+        return Objects.hash(id, classificationSetId);
     }
 
 }

@@ -4,22 +4,22 @@ as
 $$
 BEGIN
     EXECUTE format('
-        CREATE VIEW %I_to_%I_to_%I_classification_set as
+        CREATE VIEW %I_to_%I_to_%I_classification as
             select distinct %I_id as id, classification_set_id
             from %I_to_%I_classification cv
-            join work_task_type_to_%I_type_suitability_view sv on cv.id = sv.work_task_type_id
+            join work_task_type_to_%I_type_suitability_view sv on cv.id = sv.%I_id
             join %I oe on sv.%I_id = oe.id;
     ',
-                   other_entity,
-                   classified_entity,
-                   other_entity,
-                   other_entity,
-                   classified_entity,
-                   other_entity,
-                   role_entity,
-                   other_entity,
-                   other_entity,
-                   other_entity
+                   other_entity, -- 1
+                   classified_entity, --2
+                   other_entity, --3
+                   other_entity, --4
+                   classified_entity, --5
+                   other_entity, --6
+                   role_entity, --7
+                   classified_entity, --8
+                   other_entity, --9
+                   other_entity --10
             );
 END;
 $$;

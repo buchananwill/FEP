@@ -1,6 +1,8 @@
 package com.futuredyme.EntityViews.Asset;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.annotations.Immutable;
 
 import java.util.Collection;
@@ -17,10 +19,12 @@ public class WorkTaskTypeToAssetClassificationSet {
     private Long id;
 
     @OneToMany(mappedBy = "classificationSet")
+    @Fetch(FetchMode.SUBSELECT)
     private Collection<WorkTaskTypeToAssetClassification> workTaskTypeToAssetClassifications;
 
     @OneToMany(mappedBy = "classificationSet")
-    private Collection<AssetToWorkTaskTypeToAssetClassificationSet> assetToWorkTaskTypeToAssetClassificationSet;
+    @Fetch(FetchMode.SUBSELECT)
+    private Collection<AssetToWorkTaskTypeToAssetClassification> assetToWorkTaskTypeToAssetClassification;
 
     protected WorkTaskTypeToAssetClassificationSet() {
     }
@@ -37,11 +41,11 @@ public class WorkTaskTypeToAssetClassificationSet {
         this.workTaskTypeToAssetClassifications = workTaskTypeToAssetClassifications;
     }
 
-    public Collection<AssetToWorkTaskTypeToAssetClassificationSet> getAssetToWorkTaskTypeToAssetClassificationSet() {
-        return assetToWorkTaskTypeToAssetClassificationSet;
+    public Collection<AssetToWorkTaskTypeToAssetClassification> getAssetToWorkTaskTypeToAssetClassificationSet() {
+        return assetToWorkTaskTypeToAssetClassification;
     }
 
-    public void setAssetToWorkTaskTypeToAssetClassificationSet(Collection<AssetToWorkTaskTypeToAssetClassificationSet> assetToWorkTaskTypeToAssetClassificationSet) {
-        this.assetToWorkTaskTypeToAssetClassificationSet = assetToWorkTaskTypeToAssetClassificationSet;
+    public void setAssetToWorkTaskTypeToAssetClassificationSet(Collection<AssetToWorkTaskTypeToAssetClassification> assetToWorkTaskTypeToAssetClassification) {
+        this.assetToWorkTaskTypeToAssetClassification = assetToWorkTaskTypeToAssetClassification;
     }
 }

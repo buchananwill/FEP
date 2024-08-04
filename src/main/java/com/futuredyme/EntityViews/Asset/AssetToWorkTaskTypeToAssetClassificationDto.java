@@ -6,13 +6,13 @@ import java.io.Serializable;
 import java.util.Objects;
 
 /**
- * DTO for {@link AssetToWorkTaskTypeToAssetClassificationSet}
+ * DTO for {@link AssetToWorkTaskTypeToAssetClassification}
  */
-public class AssetToWorkTaskTypeToAssetClassificationSetDto implements Serializable {
+public class AssetToWorkTaskTypeToAssetClassificationDto implements Serializable {
     private final AssetDto idId;
     private final Long idClassificationSetId;
 
-    public AssetToWorkTaskTypeToAssetClassificationSetDto(AssetDto idId, Long idClassificationSetId) {
+    public AssetToWorkTaskTypeToAssetClassificationDto(AssetDto idId, Long idClassificationSetId) {
         this.idId = idId;
         this.idClassificationSetId = idClassificationSetId;
     }
@@ -29,7 +29,7 @@ public class AssetToWorkTaskTypeToAssetClassificationSetDto implements Serializa
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        AssetToWorkTaskTypeToAssetClassificationSetDto entity = (AssetToWorkTaskTypeToAssetClassificationSetDto) o;
+        AssetToWorkTaskTypeToAssetClassificationDto entity = (AssetToWorkTaskTypeToAssetClassificationDto) o;
         return Objects.equals(this.idId, entity.idId) &&
                 Objects.equals(this.idClassificationSetId, entity.idClassificationSetId);
     }

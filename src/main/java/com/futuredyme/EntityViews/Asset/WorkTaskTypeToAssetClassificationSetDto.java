@@ -10,9 +10,9 @@ import java.util.Objects;
 public class WorkTaskTypeToAssetClassificationSetDto implements Serializable {
     private final Long id;
     private final Collection<WorkTaskTypeToAssetClassificationDto> workTaskTypeToAssetClassifications;
-    private final Collection<AssetToWorkTaskTypeToAssetClassificationSetDto> assetToWorkTaskTypeToAssetClassificationSet;
+    private final Collection<AssetToWorkTaskTypeToAssetClassificationDto> assetToWorkTaskTypeToAssetClassificationSet;
 
-    public WorkTaskTypeToAssetClassificationSetDto(Long id, Collection<WorkTaskTypeToAssetClassificationDto> workTaskTypeToAssetClassifications, Collection<AssetToWorkTaskTypeToAssetClassificationSetDto> assetToWorkTaskTypeToAssetClassificationSet) {
+    public WorkTaskTypeToAssetClassificationSetDto(Long id, Collection<WorkTaskTypeToAssetClassificationDto> workTaskTypeToAssetClassifications, Collection<AssetToWorkTaskTypeToAssetClassificationDto> assetToWorkTaskTypeToAssetClassificationSet) {
         this.id = id;
         this.workTaskTypeToAssetClassifications = workTaskTypeToAssetClassifications;
         this.assetToWorkTaskTypeToAssetClassificationSet = assetToWorkTaskTypeToAssetClassificationSet;
@@ -26,7 +26,7 @@ public class WorkTaskTypeToAssetClassificationSetDto implements Serializable {
         return workTaskTypeToAssetClassifications;
     }
 
-    public Collection<AssetToWorkTaskTypeToAssetClassificationSetDto> getAssetToWorkTaskTypeToAssetClassificationSet() {
+    public Collection<AssetToWorkTaskTypeToAssetClassificationDto> getAssetToWorkTaskTypeToAssetClassificationSet() {
         return assetToWorkTaskTypeToAssetClassificationSet;
     }
 

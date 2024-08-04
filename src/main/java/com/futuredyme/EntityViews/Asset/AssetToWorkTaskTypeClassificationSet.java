@@ -1,6 +1,8 @@
 package com.futuredyme.EntityViews.Asset;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.annotations.Immutable;
 
 import java.util.Collection;
@@ -16,17 +18,20 @@ public class AssetToWorkTaskTypeClassificationSet {
     @Column(name = "id")
     private Long id;
 
-    public Long getId() {
-        return id;
-    }
+    @OneToMany(mappedBy = "classificationSet")
+    @Fetch(FetchMode.SUBSELECT)
+    private Collection<AssetToWorkTaskTypeClassification> assetToWorkTaskTypeClassifications;
+
+    @OneToMany(mappedBy = "assetToWorkTaskTypeClassificationSet")
+    @Fetch(FetchMode.SUBSELECT)
+    private Collection<WorkTaskTypeToAssetToWorkTaskTypeClassification> workTaskTypeToAssetToWorkTaskTypeClassifications;
 
     protected AssetToWorkTaskTypeClassificationSet() {
     }
 
-    @OneToMany(mappedBy = "classificationSet")
-    private Collection<AssetToWorkTaskTypeClassification> assetToWorkTaskTypeClassifications;
-
-
+    public Long getId() {
+        return id;
+    }
 
     public Collection<AssetToWorkTaskTypeClassification> getAssetToWorkTaskTypeClassifications() {
         return assetToWorkTaskTypeClassifications;
@@ -34,5 +39,13 @@ public class AssetToWorkTaskTypeClassificationSet {
 
     public void setAssetToWorkTaskTypeClassifications(Collection<AssetToWorkTaskTypeClassification> assetToWorkTaskTypeClassifications) {
         this.assetToWorkTaskTypeClassifications = assetToWorkTaskTypeClassifications;
+    }
+
+    public Collection<WorkTaskTypeToAssetToWorkTaskTypeClassification> getWorkTaskTypeToAssetToWorkTaskTypeClassifications() {
+        return workTaskTypeToAssetToWorkTaskTypeClassifications;
+    }
+
+    public void setWorkTaskTypeToAssetToWorkTaskTypeClassifications(Collection<WorkTaskTypeToAssetToWorkTaskTypeClassification> workTaskTypeToAssetToWorkTaskTypeClassifications) {
+        this.workTaskTypeToAssetToWorkTaskTypeClassifications = workTaskTypeToAssetToWorkTaskTypeClassifications;
     }
 }

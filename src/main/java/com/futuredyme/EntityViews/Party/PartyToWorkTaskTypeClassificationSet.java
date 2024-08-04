@@ -1,10 +1,9 @@
 package com.futuredyme.EntityViews.Party;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import org.hibernate.annotations.Immutable;
+
+import java.util.Collection;
 
 /**
  * Mapping for DB view
@@ -17,12 +16,33 @@ public class PartyToWorkTaskTypeClassificationSet {
     @Column(name = "id")
     private Long id;
 
-    public Long getId() {
-        return id;
-    }
+
+    @OneToMany(mappedBy = "partyToWorkTaskTypeClassificationSet")
+    private Collection<WorkTaskTypeToPartyToWorkTaskTypeClassification> workTaskTypeToPartyToWorkTaskTypeClassifications;
+
+    @OneToMany(mappedBy = "classificationSetId")
+    private Collection<PartyToWorkTaskTypeClassification> partyToWorkTaskTypeClassifications;
 
     protected PartyToWorkTaskTypeClassificationSet() {
     }
 
-    //TODO [Reverse Engineering] generate columns from DB
+    public Long getId() {
+        return id;
+    }
+
+    public Collection<WorkTaskTypeToPartyToWorkTaskTypeClassification> getWorkTaskTypeToPartyToWorkTaskTypeClassifications() {
+        return workTaskTypeToPartyToWorkTaskTypeClassifications;
+    }
+
+    public void setWorkTaskTypeToPartyToWorkTaskTypeClassifications(Collection<WorkTaskTypeToPartyToWorkTaskTypeClassification> workTaskTypeToPartyToWorkTaskTypeClassifications) {
+        this.workTaskTypeToPartyToWorkTaskTypeClassifications = workTaskTypeToPartyToWorkTaskTypeClassifications;
+    }
+
+    public Collection<PartyToWorkTaskTypeClassification> getPartyToWorkTaskTypeClassifications() {
+        return partyToWorkTaskTypeClassifications;
+    }
+
+    public void setPartyToWorkTaskTypeClassifications(Collection<PartyToWorkTaskTypeClassification> partyToWorkTaskTypeClassifications) {
+        this.partyToWorkTaskTypeClassifications = partyToWorkTaskTypeClassifications;
+    }
 }
