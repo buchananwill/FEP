@@ -4,6 +4,8 @@ import com.futuredyme.Dto.DataSummaries.Feasibility.WorkSchemaNodeFeasibilityDto
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import jakarta.persistence.*;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,6 +37,7 @@ public class WorkSchemaNodeFeasibility {
     private Integer cycleSubspansRequirement = 0;
 
     @OneToMany(mappedBy = "workSchemaNodeFeasibility", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
+    @Fetch(FetchMode.SUBSELECT)
     private List<CycleSubspanGroupSnapshot> cycleSubspanGroupRequirements = new ArrayList<>();
 
     @OneToMany(mappedBy = "parent", cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
@@ -128,4 +131,7 @@ public class WorkSchemaNodeFeasibility {
     }
 
 
+    public boolean hasNoParent() {
+        return parent == null;
+    }
 }

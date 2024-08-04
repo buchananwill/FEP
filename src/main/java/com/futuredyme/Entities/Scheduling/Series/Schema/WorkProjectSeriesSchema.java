@@ -19,6 +19,8 @@ import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeD
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 
 import java.util.*;
@@ -49,24 +51,6 @@ import java.util.stream.Stream;
 
         }
 )
-@NamedEntityGraph(
-        name = "ServiceProductCycleSchemaAndServiceProductType",
-        attributeNodes = {
-                @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "workTaskType", subgraph = "workTaskType.Subgraph"),
-                @NamedAttributeNode(value = "name")
-        },
-        subgraphs = {
-                @NamedSubgraph(
-                        name = "workTaskType.Subgraph",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "name"),
-                                @NamedAttributeNode(value = "id")
-                        }
-                )
-        }
-)
-
 @Entity
 @Table(name = "work_project_series_schema")
 @NamedQueries({
@@ -88,6 +72,7 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     private WorkTaskType workTaskType;
 
     @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = {CascadeType.ALL}, fetch = FetchType.LAZY, orphanRemoval = true)
+    @Fetch(FetchMode.SUBSELECT)
     private List<DeliveryAllocation> deliveryAllocations = new ArrayList<>();
 
     @Column(name = "work_project_bandwidth")

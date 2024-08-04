@@ -10,6 +10,8 @@ import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.T
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import jakarta.persistence.*;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDateTime;
@@ -122,9 +124,11 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
     private Long id;
 
     @OneToMany(mappedBy = "feasibilityReport", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
+    @Fetch(FetchMode.SUBSELECT)
     private List<NodeAssignmentFeasibility> nodeAssignmentFeasibilities = new ArrayList<>();
 
     @OneToMany(mappedBy = "feasibilityReport", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
+    @Fetch(FetchMode.SUBSELECT)
     private List<WorkSchemaNodeFeasibility> nodeCycleFeasibilities = new ArrayList<>();
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
@@ -135,21 +139,16 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
     private Integer cycleSubspanCountSnapshot;
 
     @OneToMany(mappedBy = "feasibilityReport")
+    @Fetch(FetchMode.SUBSELECT)
     private List<TaskTypeFeasibility> taskTypeClassificationFeasibilities = new ArrayList<>();
 
     @OneToMany(mappedBy = "feasibilityReport", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
+    @Fetch(FetchMode.SUBSELECT)
     private List<CycleSubspanGroupSnapshot> feasibilityReportCsgSnapshots = new ArrayList<>();
 
     @OneToMany(mappedBy = "feasibilityReport", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
+    @Fetch(FetchMode.SUBSELECT)
     private List<TaskTypeClassification> taskTypeClassifications = new ArrayList<>();
-
-    public ReportStatus getReportStatus() {
-        return reportStatus;
-    }
-
-    public void setReportStatus(ReportStatus reportStatus) {
-        this.reportStatus = reportStatus;
-    }
 
     public FeasibilityReport(@NotNull Cycle cycle) {
         this.cycle = cycle;
@@ -163,96 +162,6 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
      * */
     protected FeasibilityReport() {
     }
-
-    public List<TaskTypeClassification> getTaskTypeClassifications() {
-        return taskTypeClassifications;
-    }
-
-    public void setTaskTypeClassifications(List<TaskTypeClassification> taskTypeClassifications) {
-        this.taskTypeClassifications = taskTypeClassifications;
-    }
-
-    public List<WorkSchemaNodeFeasibility> getNodeCycleFeasibilities() {
-        return nodeCycleFeasibilities;
-    }
-
-    public void setNodeCycleFeasibilities(List<WorkSchemaNodeFeasibility> nodeCycleFeasibilities) {
-        this.nodeCycleFeasibilities = nodeCycleFeasibilities;
-    }
-
-    public List<NodeAssignmentFeasibility> getNodeAssignmentFeasibilities() {
-        return nodeAssignmentFeasibilities;
-    }
-
-    public void setNodeAssignmentFeasibilities(List<NodeAssignmentFeasibility> nodeAssignmentFeasibilities) {
-        this.nodeAssignmentFeasibilities = nodeAssignmentFeasibilities;
-    }
-
-    public List<TaskTypeFeasibility> getTaskTypeClassificationFeasibilities() {
-        return taskTypeClassificationFeasibilities;
-    }
-
-    @Override
-    public FeasibilityReportDto convertToDto() {
-        return new FeasibilityReportDto(
-                getCreationTime(),
-                getId(),
-                getCycle().getId(),
-                getCycleSubspanCountSnapshot(),
-                getFeasibilityReportCsgSnapshots().stream().
-                        map(CycleSubspanGroupSnapshot::convertToDto)
-                        .toList(),
-                getReportStatus().toString()
-        );
-    }
-
-    public FullReportDto convertToFullDto() {
-        List<NestedReportItemReportItem<?>> children = new ArrayList<>();
-
-        // 1. WorkSchemaNode feasibility OPTIMIZED
-        List<WorkSchemaNodeFeasibilityDto> workSchemaNodeFeasibilityDtoList = MappingFunctions.listToOtherList(getNodeCycleFeasibilities().stream().filter(ncf -> ncf.getParent() == null).toList(), WorkSchemaNodeFeasibility::convertToDto);
-        children.add(new WorkSchemaNodeFeasibilitySummaryDto(
-                workSchemaNodeFeasibilityDtoList.stream().allMatch(WorkSchemaNodeFeasibilityDto::passes),
-                workSchemaNodeFeasibilityDtoList
-        ));
-
-        // 2. Assignment Feasibility OPTIMIZED
-        List<NodeAssignmentFeasibilityDto> nodeAssignmentFeasibilityDtoList = MappingFunctions.listToOtherList(getNodeAssignmentFeasibilities(), NodeAssignmentFeasibility::convertToDto);
-        children.add(new NodeAssignmentFeasibilitySummaryDto(nodeAssignmentFeasibilityDtoList.stream().allMatch(NodeAssignmentFeasibilityDto::passes),
-                nodeAssignmentFeasibilityDtoList));
-
-        // 3. TaskTypeClassification feasibility
-        Map<Boolean, List<TaskTypeFeasibility>> partyFeasibilitiesAreTrue = getTaskTypeClassificationFeasibilities().stream()
-                .collect(Collectors.partitioningBy(taskTypeFeasibility -> Set.of(ClassificationType.WORK_TASK_TYPE_TO_PARTY, ClassificationType.PARTY_TO_WORK_TASK_TYPE).contains(taskTypeFeasibility.getRootTaskTypeClassification().getClassificationType())));
-        List<TaskTypeFeasibilityDto> partyFeasibilities = MappingFunctions.listToOtherList(partyFeasibilitiesAreTrue.get(true), TaskTypeFeasibility::convertToDto);
-        List<TaskTypeFeasibilityDto> assetFeasibilities = MappingFunctions.listToOtherList(partyFeasibilitiesAreTrue.get(false), TaskTypeFeasibility::convertToDto);
-        children.add(new TaskTypeFeasibilitySummaryDto(
-                partyFeasibilities.stream().allMatch(TaskTypeFeasibilityDto::passes),
-                partyFeasibilities,
-                "PartyFeasibilities"
-        ));
-        children.add(new TaskTypeFeasibilitySummaryDto(
-                assetFeasibilities.stream().allMatch(TaskTypeFeasibilityDto::passes),
-                assetFeasibilities,
-                "AssetFeasibilities"
-        ));
-
-        boolean passes = nodeAssignmentFeasibilityDtoList.stream().allMatch(NodeAssignmentFeasibilityDto::passes)
-                && workSchemaNodeFeasibilityDtoList.stream().allMatch(WorkSchemaNodeFeasibilityDto::passes)
-                && partyFeasibilities.stream().allMatch(TaskTypeFeasibilityDto::passes);
-        return new FullReportDto(
-                getCreationTime(),
-                getId(),
-                children,
-                getCycle().getId(),
-                getCycleSubspanCountSnapshot(),
-                MappingFunctions.listToOtherList(getFeasibilityReportCsgSnapshots(), CycleSubspanGroupSnapshot::convertToDto),
-                MappingFunctions.listToOtherList(getTaskTypeClassifications(), TaskTypeClassification::convertToDto),
-                passes,
-                getReportStatus().name()
-        );
-    }
-
 
     public static FullReportDto convertToFullDto(
             FeasibilityReport report,
@@ -306,6 +215,19 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
         );
     }
 
+    @Override
+    public FeasibilityReportDto convertToDto() {
+        return new FeasibilityReportDto(
+                getCreationTime(),
+                getId(),
+                getCycle().getId(),
+                getCycleSubspanCountSnapshot(),
+                getFeasibilityReportCsgSnapshots().stream().
+                        map(CycleSubspanGroupSnapshot::convertToDto)
+                        .toList(),
+                getReportStatus().toString()
+        );
+    }
 
     public LocalDateTime getCreationTime() {
         return creationTime;
@@ -331,6 +253,14 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
         return feasibilityReportCsgSnapshots;
     }
 
+    public ReportStatus getReportStatus() {
+        return reportStatus;
+    }
+
+    public void setReportStatus(ReportStatus reportStatus) {
+        this.reportStatus = reportStatus;
+    }
+
     public void setCycleSubspanCountSnapshot(Integer cycleSubspanCountSnapshot) {
         this.cycleSubspanCountSnapshot = cycleSubspanCountSnapshot;
     }
@@ -341,6 +271,81 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public FullReportDto convertToFullDto() {
+        List<NestedReportItemReportItem<?>> children = new ArrayList<>();
+
+        // 1. WorkSchemaNode feasibility OPTIMIZED
+        List<WorkSchemaNodeFeasibilityDto> workSchemaNodeFeasibilityDtoList = MappingFunctions.listToOtherList(getNodeCycleFeasibilities().stream().filter(ncf -> ncf.getParent() == null).toList(), WorkSchemaNodeFeasibility::convertToDto);
+        children.add(new WorkSchemaNodeFeasibilitySummaryDto(
+                workSchemaNodeFeasibilityDtoList.stream().allMatch(WorkSchemaNodeFeasibilityDto::passes),
+                workSchemaNodeFeasibilityDtoList
+        ));
+
+        // 2. Assignment Feasibility OPTIMIZED
+        List<NodeAssignmentFeasibilityDto> nodeAssignmentFeasibilityDtoList = MappingFunctions.listToOtherList(getNodeAssignmentFeasibilities(), NodeAssignmentFeasibility::convertToDto);
+        children.add(new NodeAssignmentFeasibilitySummaryDto(nodeAssignmentFeasibilityDtoList.stream().allMatch(NodeAssignmentFeasibilityDto::passes),
+                nodeAssignmentFeasibilityDtoList));
+
+        // 3. TaskTypeClassification feasibility
+        Map<Boolean, List<TaskTypeFeasibility>> partyFeasibilitiesAreTrue = getTaskTypeClassificationFeasibilities().stream()
+                .collect(Collectors.partitioningBy(taskTypeFeasibility -> Set.of(ClassificationType.WORK_TASK_TYPE_TO_PARTY, ClassificationType.PARTY_TO_WORK_TASK_TYPE).contains(taskTypeFeasibility.getRootTaskTypeClassification().getClassificationType())));
+        List<TaskTypeFeasibilityDto> partyFeasibilities = MappingFunctions.listToOtherList(partyFeasibilitiesAreTrue.get(true), TaskTypeFeasibility::convertToDto);
+        List<TaskTypeFeasibilityDto> assetFeasibilities = MappingFunctions.listToOtherList(partyFeasibilitiesAreTrue.get(false), TaskTypeFeasibility::convertToDto);
+        children.add(new TaskTypeFeasibilitySummaryDto(
+                partyFeasibilities.stream().allMatch(TaskTypeFeasibilityDto::passes),
+                partyFeasibilities,
+                "PartyFeasibilities"
+        ));
+        children.add(new TaskTypeFeasibilitySummaryDto(
+                assetFeasibilities.stream().allMatch(TaskTypeFeasibilityDto::passes),
+                assetFeasibilities,
+                "AssetFeasibilities"
+        ));
+
+        boolean passes = nodeAssignmentFeasibilityDtoList.stream().allMatch(NodeAssignmentFeasibilityDto::passes)
+                && workSchemaNodeFeasibilityDtoList.stream().allMatch(WorkSchemaNodeFeasibilityDto::passes)
+                && partyFeasibilities.stream().allMatch(TaskTypeFeasibilityDto::passes);
+        return new FullReportDto(
+                getCreationTime(),
+                getId(),
+                children,
+                getCycle().getId(),
+                getCycleSubspanCountSnapshot(),
+                MappingFunctions.listToOtherList(getFeasibilityReportCsgSnapshots(), CycleSubspanGroupSnapshot::convertToDto),
+                MappingFunctions.listToOtherList(getTaskTypeClassifications(), TaskTypeClassification::convertToDto),
+                passes,
+                getReportStatus().name()
+        );
+    }
+
+    public List<WorkSchemaNodeFeasibility> getNodeCycleFeasibilities() {
+        return nodeCycleFeasibilities;
+    }
+
+    public void setNodeCycleFeasibilities(List<WorkSchemaNodeFeasibility> nodeCycleFeasibilities) {
+        this.nodeCycleFeasibilities = nodeCycleFeasibilities;
+    }
+
+    public List<NodeAssignmentFeasibility> getNodeAssignmentFeasibilities() {
+        return nodeAssignmentFeasibilities;
+    }
+
+    public void setNodeAssignmentFeasibilities(List<NodeAssignmentFeasibility> nodeAssignmentFeasibilities) {
+        this.nodeAssignmentFeasibilities = nodeAssignmentFeasibilities;
+    }
+
+    public List<TaskTypeFeasibility> getTaskTypeClassificationFeasibilities() {
+        return taskTypeClassificationFeasibilities;
+    }
+
+    public List<TaskTypeClassification> getTaskTypeClassifications() {
+        return taskTypeClassifications;
+    }
+
+    public void setTaskTypeClassifications(List<TaskTypeClassification> taskTypeClassifications) {
+        this.taskTypeClassifications = taskTypeClassifications;
     }
 
     public Optional<TaskTypeClassification> getWorkTaskTypeClassification(WorkTaskType workTaskType, ClassificationType classificationType) {

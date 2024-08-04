@@ -18,6 +18,7 @@ import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
 import com.futuredyme.Utils.StringUtils;
 import jakarta.persistence.criteria.Path;
 import jakarta.persistence.criteria.Root;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -67,6 +68,11 @@ public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchServi
     @Override
     protected JpaSpecificationExecutor<WorkProjectSeriesSchema> getSpecificationExecutor() {
         return workProjectSeriesSchemaRepository;
+    }
+
+    @Override
+    public @NotNull List<WorkProjectSeriesSchema> getEntitiesByIdList(Collection<UUID> idSet) {
+        return workProjectSeriesSchemaRepository.findByIdIn(idSet);
     }
 
     @Override

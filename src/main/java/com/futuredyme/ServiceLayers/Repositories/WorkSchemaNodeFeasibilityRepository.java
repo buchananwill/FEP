@@ -12,9 +12,11 @@ public interface WorkSchemaNodeFeasibilityRepository extends JpaRepository<WorkS
 
     @Query("""
     select wsnf from WorkSchemaNodeFeasibility wsnf
-    join FeasibilityReport fr on wsnf.feasibilityReport = fr
+    join fetch FeasibilityReport fr on wsnf.feasibilityReport = fr
     join fetch WorkSchemaNodeFeasibility wsnfp on wsnf.parent = wsnfp
     join fetch WorkSchemaNode wsn on wsn = wsnf.workSchemaNode
+    join fetch CycleSubspanGroupSnapshot csgs on csgs.workSchemaNodeFeasibility = wsnf
+    join fetch CycleSubspanGroupSnapshot csgsfr on csgsfr.feasibilityReport = fr
     where fr.id = :id
     """)
     List<WorkSchemaNodeFeasibility> findByFeasibilityReport_Id(@Param("id") Long id);
