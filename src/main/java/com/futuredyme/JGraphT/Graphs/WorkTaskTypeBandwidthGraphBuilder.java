@@ -53,7 +53,7 @@ public class WorkTaskTypeBandwidthGraphBuilder {
 
     }
 
-    private static <T extends LongIdentifiable, U> @NotNull ClassificationGraph<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> handleGenericGraphCreation(
+    private static <T extends LongIdentifiable> @NotNull ClassificationGraph<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> handleGenericGraphCreation(
             Supplier<Set<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>>> wttClassSetSupplier,
             Supplier<Set<Classification<T, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>>> uClassSetSupplier,
             Supplier<ClassificationGraph<WorkTaskType,T,Set<WorkTaskTypeResourceRequirement>,DefaultWeightedEdge>> graphSupplier
