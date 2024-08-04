@@ -48,7 +48,7 @@ public class SingletonBuildManager {
     }
 
     @Transactional
-    public FeasibilityReport createAndSaveReport(Long cycleId, FeasibilityReportRepository feasibilityReportRepository) {
+    public FeasibilityReport createAndSaveReport(@NotNull Long cycleId, FeasibilityReportRepository feasibilityReportRepository) {
         return feasibilityReportRepository.saveAndFlush(getBuilderBean().getFeasibilityReport(cycleId));
     }
 

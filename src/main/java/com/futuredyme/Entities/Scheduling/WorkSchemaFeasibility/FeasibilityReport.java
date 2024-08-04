@@ -10,6 +10,7 @@ import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.T
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import jakarta.persistence.*;
+import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -150,7 +151,7 @@ public class FeasibilityReport implements SelfSerializing<FeasibilityReport, Fea
         this.reportStatus = reportStatus;
     }
 
-    public FeasibilityReport(Cycle cycle) {
+    public FeasibilityReport(@NotNull Cycle cycle) {
         this.cycle = cycle;
         this.cycleSubspanCountSnapshot = cycle.getCycleSubSpans().size();
         this.creationTime = LocalDateTime.now();

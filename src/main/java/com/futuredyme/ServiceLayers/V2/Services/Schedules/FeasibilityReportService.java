@@ -9,6 +9,7 @@ import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.T
 import com.futuredyme.Scheduling.Build.Managers.SingletonBuildManager;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
@@ -49,7 +50,7 @@ public class FeasibilityReportService extends AbstractBaseService<FeasibilityRep
         this.taskTypeClassificationFeasibilityRepository = taskTypeClassificationFeasibilityRepository;
     }
 
-    public FeasibilityReportDto produceFeasibilityReport(Long cycleId) {
+    public FeasibilityReportDto produceFeasibilityReport(@NotNull Long cycleId) {
         FeasibilityReport savedReport = singletonBuildManager.createAndSaveReport(cycleId, feasibilityReportRepository);
         FeasibilityReportDto feasibilityReportDto = savedReport.convertToDto();
         singletonBuildManager.completeReport(feasibilityReportDto);

@@ -46,9 +46,11 @@ public class LocalSessionFactoryConfig {
 
         // Set additional properties if needed
          Properties properties = new Properties();
-
+         properties.setProperty(AvailableSettings.PHYSICAL_NAMING_STRATEGY, "org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy");
+         properties.setProperty(AvailableSettings.IMPLICIT_NAMING_STRATEGY, "com.futuredyme.ServiceLayers.Hibernate.InitBeans.CamelCaseToUnderscoresImplicitNamingStrategy");
          properties.setProperty("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect");
          em.setJpaProperties(properties);
+
 
         return em;
     }

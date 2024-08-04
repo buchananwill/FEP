@@ -182,7 +182,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
      * */
     @Override
     @Transactional
-    public FeasibilityReport getFeasibilityReport(Long cycleId) {
+    public FeasibilityReport getFeasibilityReport(@NotNull Long cycleId) {
         if (feasibilityReport == null) feasibilityReport = new FeasibilityReport(getCycle(cycleId));
         return feasibilityReport;
     }
