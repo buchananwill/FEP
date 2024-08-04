@@ -74,7 +74,7 @@ public class WorkTaskTypeBandwidthGraphBuilder {
         return new HashSet<>(assetToWorkTaskTypeClassificationSetRepository.findAll());
     }
 
-    public static <T extends LongIdentifiable,U extends LongIdentifiable,V,E> @NotNull ClassificationGraph<T, U, V, E> createClassificationBandwidthGraph(List<ClassificationNode<T,U,V>> nodeAList, List<ClassificationNode<T,U,V>> nodeBList, Supplier<ClassificationGraph<T,U,V,E>> graphSupplier) {
+    private static <T extends LongIdentifiable,U extends LongIdentifiable,V,E> @NotNull ClassificationGraph<T, U, V, E> createClassificationBandwidthGraph(List<ClassificationNode<T,U,V>> nodeAList, List<ClassificationNode<T,U,V>> nodeBList, Supplier<ClassificationGraph<T,U,V,E>> graphSupplier) {
         ClassificationGraph<T, U, V, E> graph = graphSupplier.get();
         nodeAList.forEach(graph::addVertex);
         nodeBList.forEach(graph::addVertex);
