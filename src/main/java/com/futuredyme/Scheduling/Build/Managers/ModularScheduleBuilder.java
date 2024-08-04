@@ -200,7 +200,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     @Override
     @Transactional
-    public void completeScheduling(ScheduleDto scheduleDto, boolean saveBuild) {
+    public void completeScheduling(ScheduleDto scheduleDto, boolean saveBuild, Boolean saveMetrics) {
         schedule = scheduleRepository.findById(scheduleDto.getId()).orElseGet(() -> getSchedule(getCycle(scheduleDto.cycleId())));
         createTaskQueue(schedule.getCycle().getId());
         ProcessBuild processBuild = new ProcessBuild(taskQueueBuilder, metricExtractor);
@@ -208,7 +208,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         if (saveBuild) {
             saveSchedule(isSuccess);
         }
-        if (!isSuccess) {
+        if (!isSuccess || saveMetrics) {
             BuildMetric buildMetric = metricExtractor.getBuildMetric();
             buildMetric.setSchedule(schedule);
             buildMetricRepository.saveAndFlush(buildMetric);

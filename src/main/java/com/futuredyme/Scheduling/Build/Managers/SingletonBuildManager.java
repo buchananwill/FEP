@@ -30,12 +30,12 @@ public class SingletonBuildManager {
     }
 
 
-    public ScheduleDto doBuild(Long cycleId, boolean saveBuild) {
+    public ScheduleDto doBuild(Long cycleId, boolean saveBuild, Boolean saveMetrics) {
         ScheduleBuilderBean builderBean = getBuilderBean();
         builderBean.setWorkProjectSeriesSchemaBandwidthLimitSource(getLimitSource());
         Schedule schedule = builderBean.initializeSchedule(cycleId, saveBuild);
         ScheduleDto scheduleDto = schedule.convertToDto();
-        asyncCompleter.completeBuild(this::getBuilderBean, this::getLimitSource, scheduleDto, saveBuild);
+        asyncCompleter.completeBuild(this::getBuilderBean, this::getLimitSource, scheduleDto, saveBuild, saveMetrics);
         return scheduleDto;
     }
 

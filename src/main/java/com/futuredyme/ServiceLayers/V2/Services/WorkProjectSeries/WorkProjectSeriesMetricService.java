@@ -57,8 +57,8 @@ public class WorkProjectSeriesMetricService extends AbstractBaseService<WorkProj
         return getMetricsWithScheduleId(id).stream().map(WorkProjectSeriesMetric::convertToDto).toList();
     }
 
-    public GenericTableRecord<WorkProjectSeriesDto, CycleSubspanWithJoinsListDto, WorkProjectSeriesMetricDto, UUID, Long, Long, List<Long>> getWorkProjectSeriesMetricTable(Long scheduleId){
-        List<WorkProjectSeriesMetric> metricsWithScheduleId = getMetricsWithScheduleId(scheduleId);
+    public GenericTableRecord<WorkProjectSeriesDto, CycleSubspanWithJoinsListDto, WorkProjectSeriesMetricDto, UUID, Long, Long, List<Long>> getWorkProjectSeriesMetricTable(UUID buildMetricId){
+        List<WorkProjectSeriesMetric> metricsWithScheduleId = getMetricsWithParentMetricId(buildMetricId);
         Map<Long, WorkProjectSeriesMetric> longWorkProjectSeriesMetricMap = MappingFunctions.mapIdsToEntities(metricsWithScheduleId);
         Map<Long, WorkProjectSeriesMetricDto> longWorkProjectSeriesMetricDtoMap = MappingFunctions.replaceValuesKeepKeys(longWorkProjectSeriesMetricMap, WorkProjectSeriesMetric::convertToDto);
         Map<WorkProjectSeries, List<WorkProjectSeriesMetric>> collect = metricsWithScheduleId.stream().collect(Collectors.groupingBy(WorkProjectSeriesMetric::getWorkProjectSeries));
@@ -111,6 +111,10 @@ public class WorkProjectSeriesMetricService extends AbstractBaseService<WorkProj
                 longWorkProjectSeriesMetricDtoMap
         );
 
+    }
+
+    private List<WorkProjectSeriesMetric> getMetricsWithParentMetricId(UUID buildMetricId) {
+        return workProjectSeriesMetricRepository.findByBuildMetric_Id(buildMetricId);
     }
 
 }

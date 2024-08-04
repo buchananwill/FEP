@@ -31,7 +31,7 @@ public interface ScheduleBuilderBean {
     Schedule initializeSchedule(Long cycleId, boolean saveBuild);
 
     @Transactional(timeout = 1200)
-    void completeScheduling(ScheduleDto schedule, boolean saveBuild);
+    void completeScheduling(ScheduleDto schedule, boolean saveBuild, Boolean saveMetrics);
 
     void setWorkProjectSeriesSchemaBandwidthLimitSource(WorkTaskTypeBandwidthLimitSource workTaskTypeBandwidthLimitSource);
 

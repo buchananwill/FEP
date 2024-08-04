@@ -38,6 +38,14 @@ public abstract class AbstractCrudController<
 
     }
 
+    @GetMapping("/idList")
+    public ResponseEntity<List<IdClass>> getIdList() {
+        return processResponseWithDefaultErrorHandling(
+                () -> ResponseEntity.ok(getBaseService().getEntityIdList()),
+                getLogger()
+        );
+    }
+
     public static <DtoType> ResponseEntity<DtoType> processResponseWithNotFoundSadPath(Supplier<ResponseEntity<DtoType>> happyPath, Logger logger) {
         return processResponseWithErrorHandling(
                 happyPath,

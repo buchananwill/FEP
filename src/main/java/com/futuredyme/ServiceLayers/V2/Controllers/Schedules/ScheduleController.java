@@ -41,10 +41,10 @@ public class ScheduleController extends AbstractCrudBatchController<Schedule, Sc
     }
 
     @PostMapping("/doBuild")
-    public ResponseEntity<ScheduleDto> doBuild(@RequestParam Long cycleId, @RequestParam Boolean saveBuild) {
+    public ResponseEntity<ScheduleDto> doBuild(@RequestParam Long cycleId, @RequestParam Boolean saveBuild, @RequestParam(defaultValue = "false") Boolean saveMetrics) {
         return AbstractCrudController.processResponseWithErrorHandling(
                 () -> ResponseEntity.ok(
-                scheduleService.buildSchedule(cycleId, saveBuild)
+                scheduleService.buildSchedule(cycleId, saveBuild, saveMetrics)
                 ),
                 (e) -> {
                     logger.error(e.getMessage() + Arrays.toString(e.getStackTrace()));

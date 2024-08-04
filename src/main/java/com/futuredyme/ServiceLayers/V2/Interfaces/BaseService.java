@@ -14,6 +14,8 @@ public interface BaseService<
         IdClass> {
 
 
+    List<IdClass> getEntityIdList();
+
     Dto getDtoById(IdClass id);
 
     Entity getEntityById(IdClass id);

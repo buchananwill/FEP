@@ -45,6 +45,11 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
         throw new IllegalArgumentException(NOT_IMPLEMENTED);
     };
 
+    @Override
+    public List<IdClass> getEntityIdList() {
+        return getRepository().findAll().stream().map(Entity::getId).toList();
+    }
+
 
 
     @Override

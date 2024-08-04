@@ -43,8 +43,8 @@ public class ScheduleService extends AbstractBaseService<Schedule, ScheduleDto, 
     }
 
 
-    public ScheduleDto buildSchedule(Long cycleId, Boolean saveBuild) {
-        return singletonBuildManager.doBuild(cycleId, saveBuild);
+    public ScheduleDto buildSchedule(Long cycleId, Boolean saveBuild, Boolean saveMetrics) {
+        return singletonBuildManager.doBuild(cycleId, saveBuild, saveMetrics);
     }
 
     public ScheduleDto getSchedule(Long id) {
