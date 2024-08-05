@@ -1,5 +1,6 @@
 package com.futuredyme.Scheduling.TaskSources.CostFunctions;
 
+import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
@@ -21,11 +22,11 @@ public class DeltaOverlapCostFunction extends AllocationCostFunction {
     private static final ConcurrentHashMap<Double, Double> scaleFactorLookUpTable = new ConcurrentHashMap<>();
 
     private final WorkProjectSeries workProjectSeries;
-    private final WorkTaskTypeConcurrencySnapshot workConcurrencySnapshot;
+    private final WorkTaskTypeConcurrencySnapshot<Party> workConcurrencySnapshot;
     private final Set<WorkProjectSeries> existingExclusionCache;
     private final double scaleFactor;
 
-    public DeltaOverlapCostFunction(WorkProjectSeries workProjectSeries, WorkTaskTypeConcurrencySnapshot workConcurrencySnapshot, Integer providerNumber, Double strengthFactor) {
+    public DeltaOverlapCostFunction(WorkProjectSeries workProjectSeries, WorkTaskTypeConcurrencySnapshot<Party> workConcurrencySnapshot, Integer providerNumber, Double strengthFactor) {
         this.workProjectSeries = workProjectSeries;
         this.workConcurrencySnapshot = workConcurrencySnapshot;
         existingExclusionCache = Set.copyOf(getExistingExclusions(workProjectSeries, workConcurrencySnapshot));
@@ -66,7 +67,7 @@ public class DeltaOverlapCostFunction extends AllocationCostFunction {
 
 
 
-    private Collection<WorkProjectSeries> getExistingExclusions(WorkProjectSeries workProjectSeries, WorkTaskTypeConcurrencySnapshot registrySnapshot) {
+    private Collection<WorkProjectSeries> getExistingExclusions(WorkProjectSeries workProjectSeries, WorkTaskTypeConcurrencySnapshot<Party> registrySnapshot) {
 
         Collection<WorkProjectSeries> existingExclusions = new HashSet<>();
         workProjectSeries.getWorkTaskSeriesSetView().forEach(lessonTime -> {

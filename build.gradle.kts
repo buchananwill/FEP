@@ -1,7 +1,3 @@
-import cz.habarta.typescript.generator.JsonLibrary
-import cz.habarta.typescript.generator.TypeScriptFileType
-import cz.habarta.typescript.generator.TypeScriptOutputKind
-
 plugins {
     id("org.springframework.boot") version "3.2.2"
     id("java")
@@ -36,10 +32,8 @@ dependencies {
     implementation("org.hibernate.orm:hibernate-hikaricp")
     implementation("org.hibernate.validator:hibernate-validator:8.0.1.Final")
     implementation("org.hibernate.orm:hibernate-jcache")
-    // https://mvnrepository.com/artifact/org.flywaydb/flyway-core
     implementation("org.flywaydb:flyway-core:10.17.0")
     implementation("jakarta.transaction:jakarta.transaction-api")
-// https://mvnrepository.com/artifact/org.flywaydb/flyway-database-postgresql
     implementation("org.flywaydb:flyway-database-postgresql:10.17.0")
     implementation("org.postgresql:postgresql:42.7.3")
     implementation("org.springframework.boot:spring-boot-starter-web:3.3.2")
@@ -58,10 +52,8 @@ dependencies {
     implementation("io.jsonwebtoken:jjwt:0.9.1")
     implementation("org.reflections:reflections:0.10.2")
     implementation("org.jgrapht:jgrapht-core:1.5.2")
-    // https://mvnrepository.com/artifact/com.google.ortools/ortools-java
     implementation("com.google.ortools:ortools-java:9.10.4067")
 
-    // https://mvnrepository.com/artifact/cz.habarta.typescript-generator/typescript-generator-core
     implementation("cz.habarta.typescript-generator:typescript-generator-core:3.2.1263")
 
 
@@ -73,7 +65,7 @@ dependencies {
 
 springBoot {
     buildInfo()
-    mainClass.set("com.futuredyme.WorkshopServer")
+    mainClass.set("com.futuredyme.AcademicServer")
 }
 tasks.test {
     useJUnitPlatform()

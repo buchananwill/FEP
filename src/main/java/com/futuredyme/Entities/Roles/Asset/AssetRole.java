@@ -21,6 +21,7 @@ public class AssetRole implements SelfSerializing<AssetRole, AssetRoleDto, Long>
 
     @ManyToOne
     private Asset asset; // The asset associated with this role.
+
     private String name; // Useful if this asset performs this role intermittently, and the distinct eras need separate records.
 
     @JoinColumn(name = "type_id")
