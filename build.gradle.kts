@@ -1,3 +1,7 @@
+import cz.habarta.typescript.generator.JsonLibrary
+import cz.habarta.typescript.generator.TypeScriptFileType
+import cz.habarta.typescript.generator.TypeScriptOutputKind
+
 plugins {
     id("org.springframework.boot") version "3.2.2"
     id("java")
@@ -100,3 +104,15 @@ flyway {
     locations = arrayOf("filesystem:src/main/resources/db/migration")
     cleanDisabled = false
 }
+
+tasks {
+    generateTypeScript {
+        classPatterns = mutableListOf("**.Dto.*")
+        jsonLibrary = JsonLibrary.jackson2
+        outputKind = TypeScriptOutputKind.module
+        outputFileType = TypeScriptFileType.implementationFile
+        outputFile = "D:\\Coding\\FEP\\out\\typescript\\generated-types.ts"
+    }
+}
+
+
