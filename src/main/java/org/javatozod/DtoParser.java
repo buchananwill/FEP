@@ -34,7 +34,7 @@ public class DtoParser {
 
     private final String ZOD_PATH = System.getenv("ZOD_OUTPUT");
     private final String create_dtos = System.getenv("CREATE_DTOS");
-    private final Path FRONT_END_DTO_DIRECTORY = Paths.get(ZOD_PATH);
+    private Path FRONT_END_DTO_DIRECTORY ;
     public static final String IMPORT_Z_FROM_ZOD = "import { z } from 'zod';\n";
     public static final String IMPORT_FROM_ZOD_MODS = "import { %s } from '../zod-mods';\n";
 
@@ -62,6 +62,7 @@ public class DtoParser {
         Boolean createDtos = Optional.ofNullable(create_dtos).map(env -> env.equals("true")).orElse(false);
         if (createDtos && ZOD_PATH != null) {
             try {
+                FRONT_END_DTO_DIRECTORY = Paths.get(ZOD_PATH);
                  Files.createDirectories(FRONT_END_DTO_DIRECTORY);
                  parseDtoRecords();
 
