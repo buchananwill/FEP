@@ -3,7 +3,9 @@ package com.futuredyme.Scheduling.Build.Managers;
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Algorithms.QueueTree.BuildMetricExtractor;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
+import com.futuredyme.Dto.AutoBuildParametersDto;
 import com.futuredyme.Entities.Asset.Asset;
+import com.futuredyme.Entities.Calendar.AutoBuildParameters;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.Entities.Metrics.BuildMetric;
@@ -194,21 +196,21 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     @Override
     @Transactional
-    public Schedule initializeSchedule(Long cycleId, boolean saveBuild) {
-        return initializeScheduleForBuild(cycleId);
+    public Schedule initializeSchedule(Long cycleId, AutoBuildParametersDto autoBuildParametersDto) {
+        return initializeScheduleForBuild(cycleId, autoBuildParametersDto);
     }
 
     @Override
     @Transactional
-    public void completeScheduling(ScheduleDto scheduleDto, boolean saveBuild, Boolean saveMetrics) {
+    public void completeScheduling(ScheduleDto scheduleDto) {
         schedule = scheduleRepository.findById(scheduleDto.getId()).orElseGet(() -> getSchedule(getCycle(scheduleDto.cycleId())));
         createTaskQueue(schedule.getCycle().getId());
         ProcessBuild processBuild = new ProcessBuild(taskQueueBuilder, metricExtractor);
-        boolean isSuccess = processBuild.doBuild(5, 20_000) == Auction.AuctionState.SUCCESS;
-        if (saveBuild) {
+        boolean isSuccess = processBuild.doBuild(schedule.getMultiUndoIncrement(), schedule.getMultiUnoTimeoutMs()) == Auction.AuctionState.SUCCESS;
+        if (schedule.saveBuild()) {
             saveSchedule(isSuccess);
         }
-        if (!isSuccess || saveMetrics) {
+        if (!isSuccess || schedule.forceSaveMetrics()) {
             BuildMetric buildMetric = metricExtractor.getBuildMetric();
             buildMetric.setSchedule(schedule);
             buildMetricRepository.saveAndFlush(buildMetric);
@@ -221,9 +223,10 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         scheduleRepository.saveAndFlush(this.schedule);
     }
 
-    private Schedule initializeScheduleForBuild(Long cycleId) {
+    private Schedule initializeScheduleForBuild(Long cycleId, AutoBuildParametersDto autoBuildParametersDto) {
         Cycle cycle = getCycle(cycleId);
-        getSchedule(cycle);
+        Schedule schedule = getSchedule(cycle);
+        schedule.setAutoBuildParameters(new AutoBuildParameters(autoBuildParametersDto));
         return scheduleRepository.saveAndFlush(schedule);
     }
 

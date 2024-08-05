@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services.Schedules;
 
+import com.futuredyme.Dto.AutoBuildParametersDto;
 import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
@@ -43,8 +44,8 @@ public class ScheduleService extends AbstractBaseService<Schedule, ScheduleDto, 
     }
 
 
-    public ScheduleDto buildSchedule(Long cycleId, Boolean saveBuild, Boolean saveMetrics) {
-        return singletonBuildManager.doBuild(cycleId, saveBuild, saveMetrics);
+    public ScheduleDto buildSchedule(Long cycleId, AutoBuildParametersDto autoBuildParametersDto) {
+        return singletonBuildManager.doBuild(cycleId, autoBuildParametersDto);
     }
 
     public ScheduleDto getSchedule(Long id) {

@@ -1,12 +1,9 @@
 package com.futuredyme.ServiceLayers.Hibernate.UpdateBean;
 
-import com.futuredyme.ServiceLayers.Hibernate.HibernateDatabaseAccess;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import jakarta.persistence.EntityManagerFactory;
-import org.hibernate.SessionFactory;
 import org.hibernate.cfg.AvailableSettings;
-import org.hibernate.tool.schema.Action;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -71,11 +68,11 @@ public class LocalSessionFactoryConfig {
 
 
 
-    @Bean
-    public SessionFactory sessionFactory() {
-
-        return HibernateDatabaseAccess.getUpdateSessionFactory();
-    }
+//    @Bean
+//    public SessionFactory sessionFactory() {
+//
+//        return HibernateDatabaseAccess.getUpdateSessionFactory();
+//    }
 
     @Bean
     public PlatformTransactionManager transactionManager(EntityManagerFactory entityManagerFactory) {

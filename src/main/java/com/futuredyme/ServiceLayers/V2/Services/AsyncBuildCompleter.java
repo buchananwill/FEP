@@ -39,7 +39,7 @@ public class AsyncBuildCompleter {
 
     @Async
     @Transactional
-    public void completeBuild(Supplier<ScheduleBuilderBean> scheduleBuilderBeanSupplier, Supplier<WorkTaskTypeBandwidthLimitSource> limitSourceSupplier, ScheduleDto scheduleDto, boolean saveBuild, Boolean saveMetrics) {
+    public void completeBuild(Supplier<ScheduleBuilderBean> scheduleBuilderBeanSupplier, Supplier<WorkTaskTypeBandwidthLimitSource> limitSourceSupplier, ScheduleDto scheduleDto) {
         FeasibilityReport feasibilityReport = scheduleBuilderBeanSupplier.get().getFeasibilityReport(scheduleDto.cycleId());
         FeasibilityReportDto feasibilityReportDto = feasibilityReportRepository.saveAndFlush(feasibilityReport).convertToDto();
         CompletableFuture<FeasibilityReport> feasibilityReportCompletableFuture = completeReport(feasibilityReportDto, scheduleBuilderBeanSupplier);
@@ -53,7 +53,7 @@ public class AsyncBuildCompleter {
             ScheduleBuilderBean builderBean = scheduleBuilderBeanSupplier.get();
             builderBean.setWorkProjectSeriesSchemaBandwidthLimitSource(limitSourceSupplier.get());
                 try {
-                    builderBean.completeScheduling(scheduleDto, saveBuild, saveMetrics);
+                    builderBean.completeScheduling(scheduleDto);
                 } catch (Exception e) {
                     log.error(e.getMessage());
                     throw new RuntimeException(e);

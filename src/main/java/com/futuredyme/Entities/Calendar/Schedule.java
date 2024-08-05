@@ -22,6 +22,9 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
     @Column(name = "id", nullable = false)
     private Long id;
 
+    @Embedded
+    private AutoBuildParameters autoBuildParameters;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private ReportStatus status = ReportStatus.PENDING;
@@ -56,6 +59,14 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
 
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkProjectSeries> workProjectSeries = new LinkedHashSet<>();
+
+    public AutoBuildParameters getAutoBuildParameters() {
+        return autoBuildParameters;
+    }
+
+    public void setAutoBuildParameters(AutoBuildParameters autoBuildParameters) {
+        this.autoBuildParameters = autoBuildParameters;
+    }
 
     public ReportStatus getStatus() {
         return status;
@@ -197,5 +208,21 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
                 getCycle().getId(),
                 getStatus().toString()
         );
+    }
+
+    public boolean saveBuild() {
+        return getAutoBuildParameters().getSaveBuild();
+    }
+
+    public boolean forceSaveMetrics() {
+        return getAutoBuildParameters().getForceSaveMetrics();
+    }
+
+    public int getMultiUnoTimeoutMs() {
+        return getAutoBuildParameters().getMultiStepUndoTimeoutMs();
+    }
+
+    public int getMultiUndoIncrement() {
+        return getAutoBuildParameters().getMultiUndoIncrement();
     }
 }

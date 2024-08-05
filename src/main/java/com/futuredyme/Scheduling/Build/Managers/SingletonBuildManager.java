@@ -1,5 +1,6 @@
 package com.futuredyme.Scheduling.Build.Managers;
 
+import com.futuredyme.Dto.AutoBuildParametersDto;
 import com.futuredyme.Dto.DataSummaries.Feasibility.FeasibilityReportDto;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Dto.ScheduleDto;
@@ -30,12 +31,12 @@ public class SingletonBuildManager {
     }
 
 
-    public ScheduleDto doBuild(Long cycleId, boolean saveBuild, Boolean saveMetrics) {
+    public ScheduleDto doBuild(Long cycleId, AutoBuildParametersDto autoBuildParametersDto) {
         ScheduleBuilderBean builderBean = getBuilderBean();
         builderBean.setWorkProjectSeriesSchemaBandwidthLimitSource(getLimitSource());
-        Schedule schedule = builderBean.initializeSchedule(cycleId, saveBuild);
+        Schedule schedule = builderBean.initializeSchedule(cycleId, autoBuildParametersDto);
         ScheduleDto scheduleDto = schedule.convertToDto();
-        asyncCompleter.completeBuild(this::getBuilderBean, this::getLimitSource, scheduleDto, saveBuild, saveMetrics);
+        asyncCompleter.completeBuild(this::getBuilderBean, this::getLimitSource, scheduleDto);
         return scheduleDto;
     }
 

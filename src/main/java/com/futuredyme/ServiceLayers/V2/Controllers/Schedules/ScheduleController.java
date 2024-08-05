@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Schedules;
 
+import com.futuredyme.Dto.AutoBuildParametersDto;
 import com.futuredyme.Dto.DataSummaries.Feasibility.FeasibilityReportDto;
 import com.futuredyme.Dto.DataSummaries.Feasibility.FullReportDto;
 import com.futuredyme.Dto.ScheduleDto;
@@ -41,10 +42,10 @@ public class ScheduleController extends AbstractCrudBatchController<Schedule, Sc
     }
 
     @PostMapping("/doBuild")
-    public ResponseEntity<ScheduleDto> doBuild(@RequestParam Long cycleId, @RequestParam Boolean saveBuild, @RequestParam(defaultValue = "false") Boolean saveMetrics) {
+    public ResponseEntity<ScheduleDto> doBuild(@RequestParam Long cycleId, @RequestBody AutoBuildParametersDto autoBuildParametersDto) {
         return AbstractCrudController.processResponseWithErrorHandling(
                 () -> ResponseEntity.ok(
-                scheduleService.buildSchedule(cycleId, saveBuild, saveMetrics)
+                scheduleService.buildSchedule(cycleId, autoBuildParametersDto)
                 ),
                 (e) -> {
                     logger.error(e.getMessage() + Arrays.toString(e.getStackTrace()));
