@@ -18,6 +18,8 @@ import java.util.Set;
 
 public interface ScheduleBuilderBean {
 
+    int TWO_HOURS_IN_SECONDS = 7200;
+
     @NotNull
     ClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> getPartySuitabilityBandwidthGraph();
 
@@ -31,7 +33,7 @@ public interface ScheduleBuilderBean {
     @Transactional
     Schedule initializeSchedule(Long cycleId, AutoBuildParametersDto autoBuildParametersDto);
 
-    @Transactional(timeout = 1200)
+    @Transactional(timeout = TWO_HOURS_IN_SECONDS)
     void completeScheduling(ScheduleDto schedule);
 
     void setWorkProjectSeriesSchemaBandwidthLimitSource(WorkTaskTypeBandwidthLimitSource workTaskTypeBandwidthLimitSource);

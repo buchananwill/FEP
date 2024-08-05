@@ -10,20 +10,20 @@ import jakarta.validation.constraints.Positive;
 public class AutoBuildParameters {
     public static final int TWO_HOURS_IN_MILLISECONDS = 72_000_000;
     public static final int TWENTY_WOULD_1100_STEPS_AFTER_10_INCREMENTS = 20;
-    @Column(name = "multi_step_undo_timeout_ms")
+    @Column(name = "multi_step_undo_timeout_ms", nullable = true)
     @Positive
     @Max(TWO_HOURS_IN_MILLISECONDS)
     private Integer multiStepUndoTimeoutMs = 20_000;
 
-    @Column(name = "multi_undo_increment")
+    @Column(name = "multi_undo_increment", nullable = true)
     @Positive
     @Max(TWENTY_WOULD_1100_STEPS_AFTER_10_INCREMENTS)
     private Integer multiUndoIncrement = 5;
 
-    @Column(name = "save_build")
+    @Column(name = "save_build", nullable = true)
     private boolean saveBuild = true;
 
-    @Column(name = "force_save_metrics")
+    @Column(name = "force_save_metrics", nullable = true)
     private boolean forceSaveMetrics = false;
 
     public AutoBuildParameters() {

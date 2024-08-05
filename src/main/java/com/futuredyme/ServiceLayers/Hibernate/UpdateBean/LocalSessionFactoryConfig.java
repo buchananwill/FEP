@@ -29,6 +29,8 @@ public class LocalSessionFactoryConfig {
     private static final String DATABASE_URL = System.getenv("DB_URL");
     private static final String DATABASE_USERNAME = System.getenv("DB_USERNAME");
     private static final String DATABASE_PASSWORD = System.getenv("DB_PASSWORD");
+    public static final int JUST_LESS_THAN_TWO_HOURS = 71_000_000;
+    public static final int KEEPALIVE_TIME_MS_IS_30_seconds = 30_000;
 
 
     @Bean
@@ -55,12 +57,15 @@ public class LocalSessionFactoryConfig {
     @Bean
     public DataSource dataSource() {
         HikariConfig config = new HikariConfig();
-        config.setJdbcUrl(DATABASE_URL); // Example: jdbc:mysql://localhost:3306/yourDatabase
+        config.setJdbcUrl(DATABASE_URL);
         config.setUsername(DATABASE_USERNAME);
         config.setPassword(DATABASE_PASSWORD);
         config.addDataSourceProperty("cachePrepStmts", "true");
         config.addDataSourceProperty("prepStmtCacheSize", "250");
         config.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
+        config.setIdleTimeout(JUST_LESS_THAN_TWO_HOURS);
+        config.setKeepaliveTime(KEEPALIVE_TIME_MS_IS_30_seconds);
+        config.setMaxLifetime(JUST_LESS_THAN_TWO_HOURS);
 
         return new HikariDataSource(config);
     }

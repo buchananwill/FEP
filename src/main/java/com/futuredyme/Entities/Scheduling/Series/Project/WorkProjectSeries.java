@@ -104,8 +104,7 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
     @OneToMany(mappedBy = "workProjectSeries", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Set<WorkProjectSeriesMetric> workProjectSeriesMetric = new HashSet<>();
 
-    @OneToOne(orphanRemoval = true, cascade = {CascadeType.REMOVE})
-    @JoinColumn(name = "work_project_series_assignment_id", unique = true)
+    @OneToOne(orphanRemoval = true, cascade = {CascadeType.REMOVE}, mappedBy = "workProjectSeries", optional = true)
     private WorkProjectSeriesAssignment workProjectSeriesAssignment;
 
     public WorkProjectSeries(@NotNull WorkProjectSeriesSchema workProjectSeriesSchema, @NotNull Schedule schedule) {
