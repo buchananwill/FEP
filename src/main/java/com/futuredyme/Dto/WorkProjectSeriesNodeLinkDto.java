@@ -1,4 +1,6 @@
-package com.futuredyme.Entities.Metrics;
+package com.futuredyme.Dto;
+
+import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
 
 import java.io.Serializable;
 import java.util.UUID;

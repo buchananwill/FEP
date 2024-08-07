@@ -5,7 +5,7 @@ import com.futuredyme.Dto.DataSummaries.GenericTableRecord;
 import com.futuredyme.Dto.Generic.WorkProjectSeriesDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric;
-import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetricDto;
+import com.futuredyme.Dto.WorkProjectSeriesMetricDto;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesMetricRepository;

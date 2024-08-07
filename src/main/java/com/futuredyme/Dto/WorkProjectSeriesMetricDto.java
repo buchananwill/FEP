@@ -1,6 +1,8 @@
-package com.futuredyme.Entities.Metrics;
+package com.futuredyme.Dto;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Entities.Metrics.BuildMetric;
+import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric;
 
 import java.io.Serializable;
 import java.util.Objects;

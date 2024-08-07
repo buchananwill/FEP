@@ -104,8 +104,6 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
     @OneToMany(mappedBy = "workProjectSeries", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Set<WorkProjectSeriesMetric> workProjectSeriesMetric = new HashSet<>();
 
-    @OneToOne(orphanRemoval = true, cascade = {CascadeType.REMOVE}, mappedBy = "workProjectSeries", optional = true)
-    private WorkProjectSeriesAssignment workProjectSeriesAssignment;
 
     public WorkProjectSeries(@NotNull WorkProjectSeriesSchema workProjectSeriesSchema, @NotNull Schedule schedule) {
          this.workProjectSeriesSchema = workProjectSeriesSchema;
@@ -129,19 +127,9 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
         // for Hibernate
     }
 
-    public WorkProjectSeriesAssignment getWorkProjectSeriesAssignment() {
-        return workProjectSeriesAssignment;
-    }
 
-    public void setWorkProjectSeriesAssignment(WorkProjectSeriesAssignment workProjectSeriesAssignment) {
-        validateAssignment(workProjectSeriesAssignment);
-        this.workProjectSeriesAssignment = workProjectSeriesAssignment;
-    }
 
-    private void validateAssignment(WorkProjectSeriesAssignment workProjectSeriesAssignment) {
-        WorkProjectSeriesSchema workProjectSeriesSchemaSourceNode = workProjectSeriesAssignment.getSourceNode().getWorkProjectSeriesSchema();
-        if (!workProjectSeriesSchemaSourceNode.equals(getWorkProjectSeriesSchema())) throw new IllegalArgumentException("Source Node Schema of assignment must match schema for this WorkProjectSeries");
-    }
+
 
     public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
         return this.workProjectSeriesSchema;

@@ -4,7 +4,7 @@ import com.futuredyme.Dto.CycleSubspanWithJoinsListDto;
 import com.futuredyme.Dto.DataSummaries.GenericTableRecord;
 import com.futuredyme.Dto.Generic.WorkProjectSeriesDto;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric;
-import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetricDto;
+import com.futuredyme.Dto.WorkProjectSeriesMetricDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchController;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;

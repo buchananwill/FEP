@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Metrics;
 
+import com.futuredyme.Dto.WorkProjectSeriesNodeLinkDto;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
@@ -104,5 +105,13 @@ public class WorkProjectSeriesNodeLink {
     protected WorkProjectSeriesNodeLink setId(Long id) {
         this.id = id;
         return this;
+    }
+
+    public WorkProjectSeriesNodeLinkDto convertToDto() {
+        return new WorkProjectSeriesNodeLinkDto(
+                getId(),
+                getWorkProjectSeries().getId(),
+                getOutcome().getId()
+        );
     }
 }

@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries;
 
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric;
-import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetricDto;
+import com.futuredyme.Dto.WorkProjectSeriesMetricDto;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import org.springframework.stereotype.Service;

@@ -1,13 +1,13 @@
 package com.futuredyme.Entities.Metrics;
 
-import com.futuredyme.Dto.Generic.Secondary.BuildMetricDto;
-import com.futuredyme.Entities.Interfaces.SelfSerializing;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
-import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
-import com.futuredyme.Algorithms.QueueTree.GenericBuildMetric;
-import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
+import com.futuredyme.Algorithms.QueueTree.GenericBuildMetric;
+import com.futuredyme.Dto.Generic.Secondary.BuildMetricDto;
+import com.futuredyme.Entities.Calendar.Schedule;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
+import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
@@ -17,13 +17,41 @@ import org.slf4j.LoggerFactory;
 import java.util.*;
 
 @NamedEntityGraph(
+        name = BuildMetric.GRAPH,
+        attributeNodes = {
+                @NamedAttributeNode(value = "schedule"),
+                @NamedAttributeNode(value = "queueTreeNodes", subgraph = "queueTreeNodes.subgraph"),
+                @NamedAttributeNode(value = "finalState"),
+                @NamedAttributeNode(value = "totalAllocationLoops")
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "queueTreeNodes.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "nodeNumber"),
+                                @NamedAttributeNode(value = "taskSize"),
+                                @NamedAttributeNode(value = "degreeOfNesting"),
+                                @NamedAttributeNode(value = "successCount"),
+                                @NamedAttributeNode(value = "failureCount"),
+                                @NamedAttributeNode(value = "workProjectSeriesNodeLinks", subgraph = "workProjectSeriesNodeLinks.subgraph")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "workProjectSeriesNodeLinks.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "workProjectSeries"),
+                                @NamedAttributeNode(value = "outcome"),
 
+                        }
+                )
+        }
 )
 @Entity
 @Table(name = "build_metric")
 public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory, CycleWorkerGrouping>, SelfSerializing<BuildMetric, BuildMetricDto, UUID> {
 
     private static final Logger logger = LoggerFactory.getLogger(BuildMetric.class);
+    public static final String GRAPH = "BuildMetric.withQueueTreeNodes";
     @Id
     @Column(name = "id", nullable = false)
     private UUID id;

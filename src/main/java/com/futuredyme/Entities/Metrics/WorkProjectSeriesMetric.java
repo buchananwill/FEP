@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Metrics;
 
+import com.futuredyme.Dto.WorkProjectSeriesMetricDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
