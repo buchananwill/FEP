@@ -9,6 +9,8 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.*;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -61,7 +63,9 @@ public class QueueTreeNode {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "build_metric_id", nullable = false)
     private BuildMetric buildMetric;
+
     @OneToMany(mappedBy = "queueTreeNode", cascade = {CascadeType.ALL})
+    @Fetch(FetchMode.SUBSELECT)
     private Set<WorkProjectSeriesNodeLink> workProjectSeriesNodeLinks = new HashSet<>();
 
     public QueueTreeNode() {

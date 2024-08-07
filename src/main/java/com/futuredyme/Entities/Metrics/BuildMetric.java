@@ -9,11 +9,16 @@ import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.*;
 
+@NamedEntityGraph(
+
+)
 @Entity
 @Table(name = "build_metric")
 public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory, CycleWorkerGrouping>, SelfSerializing<BuildMetric, BuildMetricDto, UUID> {
@@ -22,16 +27,23 @@ public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory,
     @Id
     @Column(name = "id", nullable = false)
     private UUID id;
+
     @OneToOne(fetch = FetchType.LAZY, orphanRemoval = true)
     @JoinColumn(name = "schedule_id", nullable = false)
     private Schedule schedule;
+
     @OneToMany(mappedBy = "buildMetric", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @Fetch(FetchMode.SUBSELECT)
     private Set<WorkProjectSeriesMetric> workProjectSeriesMetrics = new HashSet<>();
+
     @OneToMany(mappedBy = "buildMetric", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @Fetch(FetchMode.SUBSELECT)
     private Set<QueueTreeNode> queueTreeNodes = new HashSet<>();
+
     @Enumerated(EnumType.STRING)
     @Column(name = AcademicConstants.BUILDMETRIC_COLUMN_FINALSTATE_NAME, nullable = false)
     private Auction.AuctionState finalState;
+
     @Column(name = AcademicConstants.BUILDMETRIC_COLUMN_TOTALAUCTIONS_NAME, nullable = false)
     private Integer totalAllocationLoops = 0;
 

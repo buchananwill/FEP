@@ -2,17 +2,11 @@ package com.futuredyme.Dto.Generic.Secondary;
 
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Dto.Generic.Utility.StringIntegerTuple;
 import org.javatozod.GenerateZodSchema;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.Serializable;
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * DTO for {@link QueueTreeNode}
@@ -25,16 +19,8 @@ public record QueueTreeNodeDto(
         Integer degreeOfNesting,
         Integer netFailureCount,
         Integer batchSize,
-        Integer totalAllocationArea,
-        Integer yearGroup,
-        List<StringIntegerTuple> subjectContactTimeUnits
+        Integer totalAllocationArea
 ) implements Serializable {
-
-    public static QueueTreeNodeDto extractQtreeNodeDto(Map.Entry<QueueTreeNode, List<WorkProjectSeriesNodeLink>> queueTreeNodeMapListEntry) {
-        QueueTreeNode queueTreeNode = queueTreeNodeMapListEntry.getKey();
-        List<WorkProjectSeriesNodeLink> cycleNodeLinks = queueTreeNodeMapListEntry.getValue();
-        return getQueueTreeNodeDto(queueTreeNode, cycleNodeLinks);
-    }
 
     private static @NotNull QueueTreeNodeDto getQueueTreeNodeDto(QueueTreeNode queueTreeNode, List<WorkProjectSeriesNodeLink> cycleNodeLinks) {
         UUID id = queueTreeNode.getId();
@@ -46,31 +32,6 @@ public record QueueTreeNodeDto(
         Integer failureCount = Optional.ofNullable(queueTreeNode.getFailureCount()).orElse(0);
         Integer successCount = Optional.ofNullable(queueTreeNode.getSuccessCount()).orElse(0);
         int netFailureCount = failureCount - successCount + 1;
-        Integer yearGroup = cycleNodeLinks.stream()
-                .map(WorkProjectSeriesNodeLink::getWorkProjectSeries)
-                .map(WorkProjectSeries::getWorkProjectSeriesSchema)
-                .map(WorkProjectSeriesSchema::getKnowledgeLevel)
-                .map(KnowledgeLevel::getLevelOrdinal)
-                .findFirst().orElse(-1);
-
-        Map<KnowledgeDomain, List<WorkProjectSeriesNodeLink>> collect = cycleNodeLinks
-                .stream()
-                .collect(Collectors.groupingBy(serviceProductSeriesNodeLink ->
-                        serviceProductSeriesNodeLink
-                                .getWorkProjectSeries()
-                                .getWorkProjectSeriesSchema()
-                                .getWorkTaskType()
-                                .getKnowledgeDomain()
-                ));
-        List<StringIntegerTuple> knowledgeDomainNameBandwidthMap = collect.entrySet().stream().map(knowledgeDomainListEntry ->
-                new StringIntegerTuple(
-                        knowledgeDomainListEntry.getKey().getName(),
-                        knowledgeDomainListEntry.getValue().stream().map(WorkProjectSeriesNodeLink::getWorkProjectSeries)
-                                .map(WorkProjectSeries::getWorkProjectSeriesSchema)
-                                .mapToInt(WorkProjectSeriesSchema::getWorkProjectBandwidth)
-                                .map(integer -> integer * taskSize).sum()
-                )
-        ).toList();
 
         return new QueueTreeNodeDto(
                 id.toString(),
@@ -79,11 +40,7 @@ public record QueueTreeNodeDto(
                 degreeOfNesting,
                 netFailureCount,
                 batchSize,
-                totalAllocationArea,
-                yearGroup,
-                knowledgeDomainNameBandwidthMap
-
-
+                totalAllocationArea
         );
     }
 
