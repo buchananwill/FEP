@@ -23,7 +23,7 @@ public record CycleSubspanWithJoinsListDto(
         String name,
         Map<Integer, CycleSubspanJoinNestedDto> cycleSubspanJoins,
         @NotNull Integer zeroIndexedCycleDay,
-        Integer dayOrdinal
+        @NotNull Integer dayOrdinal
 ) implements Serializable, Identifiable<Long> {
 
   // Common method to avoid code duplication

@@ -2,6 +2,7 @@ package com.futuredyme.Entities.Scheduling.Series.Project;
 
 
 import com.futuredyme.Dto.Generic.WorkProjectSeriesDto;
+import com.futuredyme.Dto.WorkProjectSeriesWithSchemaLabelsDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
@@ -243,5 +244,22 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
 
     protected Set<WorkTaskSeries> getWorkTaskSeries() {
         return workTaskSeries;
+    }
+
+    public WorkProjectSeriesWithSchemaLabelsDto convertToWorkProjectSeriesWithLabelsDto() {
+        WorkProjectSeriesSchema workProjectSeriesSchemaVariable = getWorkProjectSeriesSchema();
+        WorkProjectSeriesWithSchemaLabelsDto.WorkProjectSeriesSchemaWithLabelsDto nestedDto = new WorkProjectSeriesWithSchemaLabelsDto.WorkProjectSeriesSchemaWithLabelsDto(
+                workProjectSeriesSchemaVariable.getId(),
+                workProjectSeriesSchemaVariable.getName(),
+                workProjectSeriesSchemaVariable.getWorkTaskType().convertToDto(),
+                workProjectSeriesSchemaVariable.getWorkProjectBandwidth(),
+                workProjectSeriesSchemaVariable.getUserToProviderRatio()
+        );
+        return new WorkProjectSeriesWithSchemaLabelsDto(
+                getId(),
+                getSchedule().getId(),
+                getCompletedStatus(),
+                nestedDto
+        );
     }
 }

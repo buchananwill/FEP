@@ -64,7 +64,7 @@ public class MappingFunctions {
     }
 
     public static <T,U> List<U> listToOtherList(List<T> tList, Function<T,U> convertToDto) {
-        return tList.stream().map(convertToDto).toList();
+        return tList.stream().map(convertToDto).collect(Collectors.toCollection(ArrayList::new));
     }
 
     public static <K, V1, V2> Map<K,V2> replaceValuesKeepKeys(Map<K,V1> longCellEntityMap, Function<V1, V2> valueMapper) {

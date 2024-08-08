@@ -3,6 +3,7 @@ package com.futuredyme.ServiceLayers.V2.Controllers.WorkProjectSeries;
 import com.futuredyme.Dto.CycleSubspanWithJoinsListDto;
 import com.futuredyme.Dto.DataSummaries.GenericTableRecord;
 import com.futuredyme.Dto.Generic.WorkProjectSeriesDto;
+import com.futuredyme.Dto.WorkProjectSeriesWithSchemaLabelsDto;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric;
 import com.futuredyme.Dto.WorkProjectSeriesMetricDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
@@ -14,10 +15,7 @@ import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries.WorkProjectSer
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
@@ -48,10 +46,19 @@ public class WorkProjectSeriesMetricController extends AbstractCrudBatchControll
     }
 
     @GetMapping("/heatMapTable/{buildMetricId}")
-    public ResponseEntity<GenericTableRecord<WorkProjectSeriesDto, CycleSubspanWithJoinsListDto, WorkProjectSeriesMetricDto, UUID, Long, Long, List<Long>>> getMetricListWithScheduleId(@PathVariable UUID buildMetricId) {
+    public ResponseEntity<GenericTableRecord<WorkProjectSeriesWithSchemaLabelsDto, CycleSubspanWithJoinsListDto, WorkProjectSeriesMetricDto, UUID, Long, Long, List<Long>>> getMetricListWithScheduleId(@PathVariable UUID buildMetricId) {
         return processResponseWithNotFoundSadPath(
                 () -> ResponseEntity.ok(workProjectSeriesMetricService.getWorkProjectSeriesMetricTable(buildMetricId)),
                 getLogger()
         );
     }
+
+    @PostMapping("/heatMapTable")
+    public ResponseEntity<GenericTableRecord<WorkProjectSeriesWithSchemaLabelsDto, CycleSubspanWithJoinsListDto, WorkProjectSeriesMetricDto, UUID, Long, Long, List<Long>>> getHeatMapTableWithWorkProjectSeriesIdList(@RequestBody List<UUID> workProjectSeriesIdList) {
+        return processResponseWithNotFoundSadPath(
+                () -> ResponseEntity.ok(workProjectSeriesMetricService.getWorkProjectSeriesMetricTableWithWorkProjectSeriesIdList(workProjectSeriesIdList)),
+                getLogger()
+        );
+    }
+
 }
