@@ -17,7 +17,7 @@ import java.util.Objects;
                 @NamedAttributeNode(value = "workProjectSeries", subgraph = "workProjectSeries.subgraph"),
                 @NamedAttributeNode(value = "infinityCostCount"),
                 @NamedAttributeNode(value = "finiteCostCount"),
-                @NamedAttributeNode(value = "cycleSubspanGroup")
+                @NamedAttributeNode(value = "cycleSubspanGroup", subgraph = "cycleSubspanGroup.graph")
         },
         subgraphs = {
                 @NamedSubgraph(
@@ -30,6 +30,21 @@ import java.util.Objects;
                         name = "workProjectSeriesSchema.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "name")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "cycleSubspanGroup.graph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "size"),
+                                @NamedAttributeNode(value = "cycleSubspanJoins", subgraph = "cycleSubspanJoins.subgraph")
+                        }
+
+                ),
+                @NamedSubgraph(
+                        name = "cycleSubspanJoins.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "cycleSubspan"),
+                                @NamedAttributeNode(value = "joinOrdinal")
                         }
                 )
         }

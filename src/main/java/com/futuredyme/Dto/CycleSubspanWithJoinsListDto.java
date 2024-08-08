@@ -5,9 +5,9 @@ import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import jakarta.validation.constraints.NotNull;
 import org.javatozod.GenerateZodSchema;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.Serializable;
-import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -18,17 +18,19 @@ import java.util.stream.Collectors;
 @GenerateZodSchema
 public record CycleSubspanWithJoinsListDto(
         Long id,
-        @NotNull TimeSpanDto timeSpan,
+        @Nullable TimeSpanDto timeSpan,
         Long parentCycleId,
         String name,
         Map<Integer, CycleSubspanJoinNestedDto> cycleSubspanJoins,
         @NotNull Integer zeroIndexedCycleDay,
         Integer dayOrdinal
 ) implements Serializable, Identifiable<Long> {
-  public static CycleSubspanWithJoinsListDto extract(CycleSubspan cycleSubspan) {
+
+  // Common method to avoid code duplication
+  private static CycleSubspanWithJoinsListDto createDto(CycleSubspan cycleSubspan, @Nullable TimeSpanDto timeSpanDto) {
     return new CycleSubspanWithJoinsListDto(
             cycleSubspan.getId(),
-            cycleSubspan.getTimeSpan().convertToDto(),
+            timeSpanDto,
             cycleSubspan.getParentCycle().getId(),
             cycleSubspan.getName(),
             cycleSubspan.getCycleSubspanJoins().stream().map(CycleSubspanJoinNestedDto::extract).collect(Collectors.toMap(
@@ -38,6 +40,16 @@ public record CycleSubspanWithJoinsListDto(
             cycleSubspan.getZeroIndexedCycleDay(),
             cycleSubspan.getDayOrdinal()
     );
+  }
+
+  public static CycleSubspanWithJoinsListDto extract(CycleSubspan cycleSubspan) {
+    TimeSpanDto timeSpanDto = cycleSubspan.getTimeSpan().convertToDto();
+    return createDto(cycleSubspan, timeSpanDto);
+  }
+
+  public static CycleSubspanWithJoinsListDto extractWithMinimalTimeSpan(CycleSubspan cycleSubspan) {
+    TimeSpanDto timeSpanDto = new TimeSpanDto(cycleSubspan.getTimeSpan().getId());
+    return createDto(cycleSubspan, timeSpanDto);
   }
 
   @Override

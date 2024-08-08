@@ -57,32 +57,37 @@ public class WorkProjectSeriesMetricService extends AbstractBaseService<WorkProj
         return getMetricsWithScheduleId(id).stream().map(WorkProjectSeriesMetric::convertToDto).toList();
     }
 
+    /**
+     * TODO Split this method down into sections and optimize.
+     * */
     public GenericTableRecord<WorkProjectSeriesDto, CycleSubspanWithJoinsListDto, WorkProjectSeriesMetricDto, UUID, Long, Long, List<Long>> getWorkProjectSeriesMetricTable(UUID buildMetricId){
         List<WorkProjectSeriesMetric> metricsWithScheduleId = getMetricsWithParentMetricId(buildMetricId);
         Map<Long, WorkProjectSeriesMetric> longWorkProjectSeriesMetricMap = MappingFunctions.mapIdsToEntities(metricsWithScheduleId);
         Map<Long, WorkProjectSeriesMetricDto> longWorkProjectSeriesMetricDtoMap = MappingFunctions.replaceValuesKeepKeys(longWorkProjectSeriesMetricMap, WorkProjectSeriesMetric::convertToDto);
         Map<WorkProjectSeries, List<WorkProjectSeriesMetric>> collect = metricsWithScheduleId.stream().collect(Collectors.groupingBy(WorkProjectSeriesMetric::getWorkProjectSeries));
         List<WorkProjectSeriesDto> workProjectSeriesDtos = MappingFunctions.listToOtherList(new ArrayList<>(collect.keySet()), WorkProjectSeries::convertToDto);
-        Map<CycleSubspan, List<WorkProjectSeriesMetric>> cycleSubspanListMap = new HashMap<>();
+        Map<Long, List<WorkProjectSeriesMetric>> cycleSubspanIdToMetricListMap = new HashMap<>();
+        Map<Long, CycleSubspan> idToCycleSubspanMap = new HashMap<>();
         for (WorkProjectSeriesMetric workProjectSeriesMetric : metricsWithScheduleId) {
-            workProjectSeriesMetric.getCycleSubspanGroup().getCycleSubSpans().forEach(cs -> {
-                cycleSubspanListMap.computeIfAbsent(cs, k -> new ArrayList<>()).add(workProjectSeriesMetric);
+            workProjectSeriesMetric.getCycleSubspanGroup().getCycleSubspansList().forEach(cs -> {
+                cycleSubspanIdToMetricListMap.computeIfAbsent(cs.getId(), k -> new ArrayList<>()).add(workProjectSeriesMetric);
+                idToCycleSubspanMap.putIfAbsent(cs.getId(), cs);
             });
         }
-        Map<WorkProjectSeries, Map<CycleSubspan, List<WorkProjectSeriesMetric>>> preResponseMap = new HashMap<>();
-        cycleSubspanListMap.forEach((cycleSubspan, list) -> {
+        Map<WorkProjectSeries, Map<Long, List<WorkProjectSeriesMetric>>> preResponseMap = new HashMap<>();
+        cycleSubspanIdToMetricListMap.forEach((cycleSubspan, list) -> {
             list.forEach(wpsm -> {
                 preResponseMap.computeIfAbsent(wpsm.getWorkProjectSeries(), k -> new HashMap<>())
                         .computeIfAbsent(cycleSubspan, k -> new ArrayList<>())
                         .add(wpsm);
             });
         });
-        Map<UUID, Map<CycleSubspan, List<WorkProjectSeriesMetric>>> uuidMapMap = MappingFunctions.replaceKeysKeepValues(preResponseMap, WorkProjectSeries::getId);
-        Map<UUID, Map<Long, List<Long>>> responseMap = MappingFunctions.replaceValuesKeepKeys(uuidMapMap, innerMap -> {
-            Map<Long, List<WorkProjectSeriesMetric>> reMappedInnerKeys = MappingFunctions.replaceKeysKeepValues(innerMap, CycleSubspan::getId);
-            return MappingFunctions.replaceValuesKeepKeys(reMappedInnerKeys, list -> MappingFunctions.listToOtherList(list, WorkProjectSeriesMetric::getId));
-        });
-        List<CycleSubspanWithJoinsListDto> columnList = MappingFunctions.listToOtherList(new ArrayList<>(cycleSubspanListMap.keySet()), CycleSubspanWithJoinsListDto::extract);
+        Map<UUID, Map<Long, List<WorkProjectSeriesMetric>>> uuidMapMap = MappingFunctions.replaceKeysKeepValues(preResponseMap, WorkProjectSeries::getId);
+        Map<UUID, Map<Long, List<Long>>> responseMap = MappingFunctions.replaceValuesKeepKeys(
+                uuidMapMap,
+                innerMap -> MappingFunctions.replaceValuesKeepKeys(innerMap, list -> new ArrayList<>(new HashSet<>(MappingFunctions.listToOtherList(list, WorkProjectSeriesMetric::getId))))
+        );
+        List<CycleSubspanWithJoinsListDto> columnList = MappingFunctions.listToOtherList(new ArrayList<>(idToCycleSubspanMap.values()), CycleSubspanWithJoinsListDto::extractWithMinimalTimeSpan);
         Map<UUID, WorkProjectSeriesDto> uuidWorkProjectSeriesDtoMap = MappingFunctions.mapIdsToEntities(workProjectSeriesDtos);
         Map<UUID, WorkProjectSeries> uuidWorkProjectSeriesMap = MappingFunctions.mapIdsToEntities(collect.keySet());
         Map<WorkProjectSeriesDto, WorkProjectSeries> workProjectSeriesDtoWorkProjectSeriesMap = MappingFunctions.joinMapsOnCommonKey(uuidWorkProjectSeriesDtoMap, uuidWorkProjectSeriesMap);
@@ -93,13 +98,7 @@ public class WorkProjectSeriesMetricService extends AbstractBaseService<WorkProj
                     .mapToInt(WorkProjectSeriesMetric::netAvailability)
                     .sum();
         });
-        Comparator<WorkProjectSeriesDto> wpsNetNegativeCountComparator = Comparator.comparing(dto -> {
-            WorkProjectSeries workProjectSeries = workProjectSeriesDtoWorkProjectSeriesMap.get(dto);
-            List<WorkProjectSeriesMetric> workProjectSeriesMetrics = collect.get(workProjectSeries);
-            return workProjectSeriesMetrics.stream()
-                    .filter(WorkProjectSeriesMetric::netNegativeAvailability)
-                    .count();
-        });
+
         List<WorkProjectSeriesDto> workProjectSeriesDtos1 = new ArrayList<>(workProjectSeriesDtos);
         workProjectSeriesDtos1.sort(wpsNetAvailabilityDtoComparator);
 

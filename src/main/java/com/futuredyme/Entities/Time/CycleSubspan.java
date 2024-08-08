@@ -64,7 +64,7 @@ public class CycleSubspan implements
     @GeneratedValue
     private Long id;
 
-    @ManyToOne (fetch = FetchType.EAGER)
+    @ManyToOne (fetch = FetchType.LAZY)
     @NotNull
     private TimeSpan timeSpan;
 
