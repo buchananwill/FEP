@@ -12,10 +12,7 @@ import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries.WorkProjectSer
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
@@ -54,6 +51,13 @@ public class WorkProjectSeriesController extends AbstractCrudBatchController<Wor
     public ResponseEntity<List<WorkProjectSeriesWithSchemaLabelsDto>> getWorkProjectSeriesListByBuildMetricId(@PathVariable UUID id) {
         return processResponseWithDefaultErrorHandling(
                 () -> ResponseEntity.ok(workProjectSeriesService.getDtosByBuildMetricId(id)),
+                getLogger()
+        );
+    }
+    @PostMapping("/byIdWithSchemaLabels")
+    public ResponseEntity<List<WorkProjectSeriesWithSchemaLabelsDto>> getWorkProjectSeriesListByIdListWithSchemaLabels(@RequestBody List<UUID> uuidList) {
+        return processResponseWithDefaultErrorHandling(
+                () -> ResponseEntity.ok(workProjectSeriesService.getDtosWithSchemaLabels(uuidList)),
                 getLogger()
         );
     }
