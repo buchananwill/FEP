@@ -1,16 +1,16 @@
 package com.futuredyme.Dto.Generic.Types;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
+import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.ValidationType;
-import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
+import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.ValidationTypeDto;
 import org.javatozod.GenerateZodSchema;
 
-import javax.swing.text.html.Option;
-import java.io.Serial;
 import java.io.Serializable;
 import java.util.Optional;
 
@@ -24,54 +24,39 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
     private final String name;
     private final Long id;
     private final Long serviceCategoryId;
-    private final String knowledgeDomainName;
-    private final Long knowledgeDomainId;
-    private final String knowledgeLevelName;
-    private final Integer knowledgeLevelLevelOrdinal;
-    private final Long knowledgeLevelId;
-    private final String deliveryValidationTypeName;
-    private final Long deliveryValidationTypeId;
+    private final String shortCode;
+    private final KnowledgeDomainDto knowledgeDomain;
+    private final KnowledgeLevelDto knowledgeLevel;
+    private final ValidationTypeDto validationType;
+
     public WorkTaskTypeDto(WorkTaskType workTaskType) {
         this(
-                workTaskType.getName(),
                 workTaskType.getId(),
+                workTaskType.getName(),
+                workTaskType.getShortCode(),
                 workTaskType.getServiceCategory().getId(),
-                workTaskType.getKnowledgeDomain().getName(),
-                workTaskType.getKnowledgeDomain().getId(),
-                Optional.ofNullable(workTaskType.getKnowledgeLevel()).map(KnowledgeLevel::getName).orElse(null),
-                Optional.ofNullable(workTaskType.getKnowledgeLevel()).map(KnowledgeLevel::getLevelOrdinal).orElse(null),
-                Optional.ofNullable(workTaskType.getKnowledgeLevel()).map(KnowledgeLevel::getId).orElse(null),
-                Optional.ofNullable(workTaskType.getDeliveryValidationType()).map(ValidationType::getName).orElse(null),
-                Optional.ofNullable(workTaskType.getDeliveryValidationType()).map(ValidationType::getId).orElse(null)
+                Optional.ofNullable(workTaskType.getKnowledgeDomain()).map(KnowledgeDomain::convertToDto).orElse(null),
+                Optional.ofNullable(workTaskType.getKnowledgeLevel()).map(KnowledgeLevel::convertToDto).orElse(null),
+                Optional.ofNullable(workTaskType.getDeliveryValidationType()).map(ValidationType::convertToDto).orElse(null)
         );
     }
 
-    public WorkTaskTypeDto(String name, Long id, Long serviceCategoryId, String knowledgeDomainName, Long knowledgeDomainId, String knowledgeLevelName, Integer knowledgeLevelLevelOrdinal, Long knowledgeLevelId, String deliveryValidationTypeName, Long deliveryValidationTypeId) {
+    public WorkTaskTypeDto(
+            Long id,
+            String name,
+            String shortCode,
+            Long serviceCategoryId,
+            KnowledgeDomainDto knowledgeDomainDto,
+            KnowledgeLevelDto knowledgeLevelDto,
+            ValidationTypeDto validationTypeDto
+    ) {
         this.name = name;
         this.id = id;
+        this.shortCode = shortCode;
         this.serviceCategoryId = serviceCategoryId;
-        this.knowledgeDomainName = knowledgeDomainName;
-        this.knowledgeDomainId = knowledgeDomainId;
-        this.knowledgeLevelName = knowledgeLevelName;
-        this.knowledgeLevelLevelOrdinal = knowledgeLevelLevelOrdinal;
-        this.knowledgeLevelId = knowledgeLevelId;
-        this.deliveryValidationTypeName = deliveryValidationTypeName;
-        this.deliveryValidationTypeId = deliveryValidationTypeId;
-    }
-
-    public static WorkTaskTypeDto createDomainNameLevelOrdinalExampleDto(String domainName, Integer levelOrdinal) {
-        return new WorkTaskTypeDto(
-                null,
-                null,
-                null,
-                domainName,
-                null,
-                null,
-                levelOrdinal,
-                null,
-                null,
-                null
-        );
+        this.knowledgeDomain = knowledgeDomainDto;
+        this.knowledgeLevel = knowledgeLevelDto;
+        this.validationType = validationTypeDto;
     }
 
     @Override
@@ -93,31 +78,47 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
     }
 
     public String getKnowledgeDomainName() {
-        return knowledgeDomainName;
+        return getKnowledgeDomain().getName();
     }
 
     public Long getKnowledgeDomainId() {
-        return knowledgeDomainId;
+        return getKnowledgeDomain().getId();
     }
 
     public String getKnowledgeLevelName() {
-        return knowledgeLevelName;
+        return getKnowledgeLevel().getName();
     }
 
     public Integer getKnowledgeLevelLevelOrdinal() {
-        return knowledgeLevelLevelOrdinal;
+        return getKnowledgeLevel().getLevelOrdinal();
     }
 
     public Long getKnowledgeLevelId() {
-        return knowledgeLevelId;
+        return getKnowledgeLevel().getId();
     }
 
     public String getDeliveryValidationTypeName() {
-        return deliveryValidationTypeName;
+        return getValidationType().name();
     }
 
     public Long getDeliveryValidationTypeId() {
-        return deliveryValidationTypeId;
+        return getValidationType().id();
+    }
+
+    public String getShortCode() {
+        return shortCode;
+    }
+
+    public KnowledgeDomainDto getKnowledgeDomain() {
+        return knowledgeDomain;
+    }
+
+    public KnowledgeLevelDto getKnowledgeLevel() {
+        return knowledgeLevel;
+    }
+
+    public ValidationTypeDto getValidationType() {
+        return validationType;
     }
 
     // Builder inner class
@@ -132,6 +133,7 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
         private Long knowledgeLevelId;
         private String deliveryValidationTypeName;
         private Long deliveryValidationTypeId;
+        private String shortCode;
 
         public Builder() {
         }
@@ -188,16 +190,24 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
 
         public WorkTaskTypeDto build() {
             return new WorkTaskTypeDto(
-                    name,
-                    id,
-                    serviceCategoryId,
-                    knowledgeDomainName,
+                    id, name,
+                    shortCode, serviceCategoryId,
+                    new KnowledgeDomainDto(
                     knowledgeDomainId,
+                    serviceCategoryId,
+                    null,
+                    knowledgeDomainName
+                    ),
+                    new KnowledgeLevelDto(
+                    knowledgeLevelId,
                     knowledgeLevelName,
                     knowledgeLevelLevelOrdinal,
-                    knowledgeLevelId,
-                    deliveryValidationTypeName,
-                    deliveryValidationTypeId
+                            serviceCategoryId
+                    ),
+                    new ValidationTypeDto(
+                    deliveryValidationTypeId,
+                    deliveryValidationTypeName
+                    )
             );
         }
     }

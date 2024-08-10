@@ -8,9 +8,7 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "interaction_based_validation")
 public class InteractionBasedValidation extends ValidationType implements SelfSerializing<InteractionBasedValidation, InteractionBasedValidationDto, Long> {
-
-
-
+    
     public InteractionBasedValidation() {
     }
 

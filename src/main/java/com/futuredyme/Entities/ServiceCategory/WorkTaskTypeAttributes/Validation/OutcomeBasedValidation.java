@@ -2,6 +2,8 @@ package com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validatio
 
 import jakarta.persistence.*;
 
+import static com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService.NOT_IMPLEMENTED;
+
 @NamedEntityGraph(
         name = "OutcomeBasedValidation.graph",
         attributeNodes = {
@@ -27,5 +29,8 @@ public class OutcomeBasedValidation extends ValidationType {
         return super.getId();
     }
 
-
+    @Override
+    public ValidationTypeDto convertToDto() {
+        throw new UnsupportedOperationException(NOT_IMPLEMENTED);
+    }
 }

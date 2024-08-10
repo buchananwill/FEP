@@ -53,4 +53,6 @@ public abstract class ValidationType implements LongIdentifiable {
     public void setName(String name) {
         this.name = name;
     }
+
+    public abstract ValidationTypeDto convertToDto();
 }

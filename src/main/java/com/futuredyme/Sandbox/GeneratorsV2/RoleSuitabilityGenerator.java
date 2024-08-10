@@ -1,6 +1,7 @@
 package com.futuredyme.Sandbox.GeneratorsV2;
 
 
+import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
@@ -51,10 +52,12 @@ public class RoleSuitabilityGenerator<BaseEntity, RoleEntity, RoleSuitabilityEnt
                 null,
                 null,
                 null,
+                new KnowledgeDomainDto(
                 knowledgeDomainId,
+                        null,
                 null,
-                null,
-                null,
+                null
+                ),
                 null,
                 null
         ))); // Work Task Type is same in both scenarios
