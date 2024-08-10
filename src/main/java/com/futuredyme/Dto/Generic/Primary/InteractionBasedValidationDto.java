@@ -2,7 +2,7 @@ package com.futuredyme.Dto.Generic.Primary;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.InteractionBasedValidation;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.ValidationTypeDto;
+import com.futuredyme.Dto.ValidationTypeDto;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;

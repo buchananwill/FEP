@@ -114,5 +114,3 @@ tasks {
         outputFile = "D:\\Coding\\FEP\\out\\typescript\\generated-types.ts"
     }
 }
-
-

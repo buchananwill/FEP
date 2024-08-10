@@ -20,6 +20,7 @@ import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -259,8 +260,13 @@ public class WorkTaskType implements
         this.id = id;
     }
 
+    @Nullable
     public ServiceCategory getServiceCategory() {
-        return knowledgeDomain.getServiceCategory();
+        return Optional.ofNullable(getKnowledgeDomain())
+                .map(KnowledgeDomain::getServiceCategory)
+                .orElseGet(() ->
+                        Optional.ofNullable(getKnowledgeLevel()).map(KnowledgeLevel::getServiceCategory).orElse(null));
+
     }
 
     public ValidationType getDeliveryValidationType() {

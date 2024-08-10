@@ -1,15 +1,18 @@
 package com.futuredyme.Dto.Generic.Types;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.ValidationType;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.ValidationTypeDto;
+import com.futuredyme.Dto.ValidationTypeDto;
 import org.javatozod.GenerateZodSchema;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.Serializable;
 import java.util.Optional;
@@ -21,12 +24,18 @@ import java.util.Optional;
 @GenerateZodSchema
 public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType, WorkTaskTypeDto> {
 
+    @Nullable
     private final String name;
     private final Long id;
+    @Nullable
     private final Long serviceCategoryId;
+    @Nullable
     private final String shortCode;
+    @Nullable
     private final KnowledgeDomainDto knowledgeDomain;
+    @Nullable
     private final KnowledgeLevelDto knowledgeLevel;
+    @Nullable
     private final ValidationTypeDto validationType;
 
     public WorkTaskTypeDto(WorkTaskType workTaskType) {
@@ -34,7 +43,7 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
                 workTaskType.getId(),
                 workTaskType.getName(),
                 workTaskType.getShortCode(),
-                workTaskType.getServiceCategory().getId(),
+                Optional.ofNullable(workTaskType.getServiceCategory()).map(ServiceCategory::getId).orElse(null),
                 Optional.ofNullable(workTaskType.getKnowledgeDomain()).map(KnowledgeDomain::convertToDto).orElse(null),
                 Optional.ofNullable(workTaskType.getKnowledgeLevel()).map(KnowledgeLevel::convertToDto).orElse(null),
                 Optional.ofNullable(workTaskType.getDeliveryValidationType()).map(ValidationType::convertToDto).orElse(null)
@@ -43,12 +52,12 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
 
     public WorkTaskTypeDto(
             Long id,
-            String name,
-            String shortCode,
-            Long serviceCategoryId,
-            KnowledgeDomainDto knowledgeDomainDto,
-            KnowledgeLevelDto knowledgeLevelDto,
-            ValidationTypeDto validationTypeDto
+            @Nullable String name,
+            @Nullable String shortCode,
+            @Nullable Long serviceCategoryId,
+            @Nullable KnowledgeDomainDto knowledgeDomainDto,
+            @Nullable KnowledgeLevelDto knowledgeLevelDto,
+            @Nullable ValidationTypeDto validationTypeDto
     ) {
         this.name = name;
         this.id = id;
@@ -64,7 +73,7 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
         return this;
     }
 
-    public String getName() {
+    public @Nullable String getName() {
         return name;
     }
 
@@ -72,52 +81,51 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
         return id;
     }
 
-
-    public Long getServiceCategoryId() {
+    public @Nullable Long getServiceCategoryId() {
         return serviceCategoryId;
     }
-
+    @JsonIgnore
     public String getKnowledgeDomainName() {
         return getKnowledgeDomain().getName();
     }
-
+    @JsonIgnore
     public Long getKnowledgeDomainId() {
         return getKnowledgeDomain().getId();
     }
-
+    @JsonIgnore
     public String getKnowledgeLevelName() {
         return getKnowledgeLevel().getName();
     }
-
+    @JsonIgnore
     public Integer getKnowledgeLevelLevelOrdinal() {
         return getKnowledgeLevel().getLevelOrdinal();
     }
-
+    @JsonIgnore
     public Long getKnowledgeLevelId() {
         return getKnowledgeLevel().getId();
     }
-
+    @JsonIgnore
     public String getDeliveryValidationTypeName() {
         return getValidationType().name();
     }
-
+    @JsonIgnore
     public Long getDeliveryValidationTypeId() {
         return getValidationType().id();
     }
 
-    public String getShortCode() {
+    public @Nullable String getShortCode() {
         return shortCode;
     }
 
-    public KnowledgeDomainDto getKnowledgeDomain() {
+    public @Nullable KnowledgeDomainDto getKnowledgeDomain() {
         return knowledgeDomain;
     }
 
-    public KnowledgeLevelDto getKnowledgeLevel() {
+    public @Nullable KnowledgeLevelDto getKnowledgeLevel() {
         return knowledgeLevel;
     }
 
-    public ValidationTypeDto getValidationType() {
+    public @Nullable ValidationTypeDto getValidationType() {
         return validationType;
     }
 

@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation;
 
+import com.futuredyme.Dto.ValidationTypeDto;
 import jakarta.persistence.*;
 
 import static com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService.NOT_IMPLEMENTED;

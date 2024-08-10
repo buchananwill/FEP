@@ -1,4 +1,7 @@
-package com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation;
+package com.futuredyme.Dto;
+
+import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.ValidationType;
+import org.javatozod.GenerateZodSchema;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -7,6 +10,7 @@ import java.util.Objects;
 /**
  * DTO for {@link ValidationType}
  */
+@GenerateZodSchema
 public class ValidationTypeDto implements Serializable {
     @Serial
     private static final long serialVersionUID = 0L;

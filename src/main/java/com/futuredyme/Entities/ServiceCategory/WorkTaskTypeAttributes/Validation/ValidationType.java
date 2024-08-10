@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation;
 
+import com.futuredyme.Dto.ValidationTypeDto;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import jakarta.persistence.*;

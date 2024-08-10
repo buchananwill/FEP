@@ -28,6 +28,11 @@ import static com.futuredyme.AcademicServer.UPDATE_ACADEMIC;
 @Profile(value = {"init-judd", UPDATE_ACADEMIC})
 public class DtoParser {
 
+    public static void main(String[] args) {
+        DtoParser dtoParser = new DtoParser();
+        dtoParser.init();
+    }
+
     private static final Logger dtoParserLogger = LoggerFactory.getLogger(DtoParser.class);
     public static final String Z_STRING = "z.string()";
     public static final String Z_NUMBER = "z.number()";
@@ -52,7 +57,7 @@ public class DtoParser {
              `${uniqueGraphName}-%s`,
                 `${uniqueGraphName}-%s-listener`
               );
-              """;
+            """;
 
     public DtoParser() {
     }
