@@ -9,6 +9,8 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.ValidationType;
+import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.WorkTaskTypeName;
+import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.WorkTaskTypeNameRepository;
 import com.futuredyme.ServiceLayers.Repositories.ValidationTypeRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.Utils.IntersectionGenerator;
@@ -18,6 +20,7 @@ import com.futuredyme.ServiceLayers.V2.Services.AbstractTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.NameSearchHandler;
 import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.KnowledgeDomainService;
 import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.KnowledgeLevelService;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -44,13 +47,16 @@ public class WorkTaskTypeService extends AbstractTypeService<
     private final KnowledgeLevelService knowledgeLevelService;
 
     private final ValidationTypeRepository validationTypeRepository;
+    private final WorkTaskTypeNameRepository workTaskTypeNameRepository;
 
-    public WorkTaskTypeService(WorkTaskTypeRepository workTaskTypeRepository, KnowledgeDomainService knowledgeDomainService, KnowledgeLevelService knowledgeLevelService, ValidationTypeRepository validationTypeRepository) {
+    public WorkTaskTypeService(WorkTaskTypeRepository workTaskTypeRepository, KnowledgeDomainService knowledgeDomainService, KnowledgeLevelService knowledgeLevelService, ValidationTypeRepository validationTypeRepository,
+                               WorkTaskTypeNameRepository workTaskTypeNameRepository) {
         this.workTaskTypeRepository = workTaskTypeRepository;
         this.knowledgeDomainService = knowledgeDomainService;
         this.knowledgeLevelService = knowledgeLevelService;
         this.validationTypeRepository = validationTypeRepository;
         nameSearchHandler = new NameSearchHandler<>(workTaskTypeRepository);
+        this.workTaskTypeNameRepository = workTaskTypeNameRepository;
     }
 
 
@@ -61,12 +67,17 @@ public class WorkTaskTypeService extends AbstractTypeService<
             Long knowledgeDomainId = dto.getKnowledgeDomainId();
             String name = dto.getName();
 
+            WorkTaskTypeName workTaskTypeName = findOrCreateName(name);
             KnowledgeDomain knowledgeDomain = Optional.ofNullable(dto.getKnowledgeDomainId()).map(knowledgeDomainService::getEntityById).orElse(null);
             KnowledgeLevel knowledgeLevel = Optional.ofNullable(dto.getKnowledgeLevelId()).map(knowledgeLevelService::getEntityById).orElse(null);
             ValidationType validationType = Optional.ofNullable(dto.getDeliveryValidationTypeId()).flatMap(validationTypeRepository::findById).orElse(null);
 
-            return new WorkTaskType(name, knowledgeDomain, knowledgeLevel, validationType);
+            return new WorkTaskType(workTaskTypeName, knowledgeDomain, knowledgeLevel, validationType);
         });
+    }
+
+    protected @NotNull WorkTaskTypeName findOrCreateName(@NotNull String name) {
+        return workTaskTypeNameRepository.findByName(name).orElseGet(() -> workTaskTypeNameRepository.save(new WorkTaskTypeName(name)));
     }
 
     @Override
@@ -123,7 +134,7 @@ public class WorkTaskTypeService extends AbstractTypeService<
                         (knowledgeLevel ->
                                 (counter) -> {
                                     String name = String.format("%s: %s (%s)", knowledgeDomain.getName(), knowledgeLevel.getName(), counter);
-                                    return new WorkTaskType(name, knowledgeDomain, knowledgeLevel, validationType);
+                                    return new WorkTaskType(findOrCreateName(name), knowledgeDomain, knowledgeLevel, validationType);
                                 }))
         );
         List<WorkTaskType> workTaskTypes = intersectionGenerator.generateFromMatrix(knowledgeDomainKnowledgeLevelIntersectionGeneratorMatrix);

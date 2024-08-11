@@ -8,6 +8,7 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -38,7 +39,7 @@ import java.util.Objects;
         @UniqueConstraint(columnNames = {"name"}),
         @UniqueConstraint(name = "uc_knowledge_level", columnNames = {"level_ordinal", "service_category_id"})
 })
-
+@Audited
 public class KnowledgeLevel implements LongIdentifiable, SelfSerializing<KnowledgeLevel, KnowledgeLevelDto, Long> {
     @Basic(fetch = FetchType.EAGER)
     String name;

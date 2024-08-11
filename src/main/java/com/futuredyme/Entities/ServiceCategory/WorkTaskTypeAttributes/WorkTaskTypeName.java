@@ -4,23 +4,32 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.envers.Audited;
 
 @Entity
-@Table(name = "work_task_type_label")
-public class WorkTaskTypeLabel {
+@Table(name = "work_task_type_name")
+@Audited
+public class WorkTaskTypeName {
     @Id
     @Column(name = "id", nullable = false)
     private Long id;
 
-    @Column(name = "label")
-    private String label;
+    @Column(name = "name")
+    private String name;
 
-    public String getLabel() {
-        return label;
+    public WorkTaskTypeName() {
     }
 
-    public void setLabel(String label) {
-        this.label = label;
+    public WorkTaskTypeName(String name) {
+        this.name = name;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
     }
 
     public Long getId() {

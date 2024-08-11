@@ -16,19 +16,14 @@ import java.util.Objects;
 public class ServiceCategoryDto implements Serializable, DtoWrapper<ServiceCategory, ServiceCategoryDto,Long> {
     private final String name;
     private final Long id;
-    private final String knowledgeDomainDescriptor;
     private final String knowledgeLevelDescriptor;
-    private final List<Long> knowledgeDomainIds;
     private final List<Long> knowledgeLevelIds;
 
-    public ServiceCategoryDto(Long id, String name, String knowledgeDomainDescriptor, String knowledgeLevelDescriptor,
-                              List<Long> knowledgeDomainIds,
+    public ServiceCategoryDto(Long id, String name, String knowledgeLevelDescriptor,
                               List<Long> knowledgeLevelIds) {
         this.name = name;
         this.id = id;
-        this.knowledgeDomainDescriptor = knowledgeDomainDescriptor;
         this.knowledgeLevelDescriptor = knowledgeLevelDescriptor;
-        this.knowledgeDomainIds = knowledgeDomainIds;
         this.knowledgeLevelIds = knowledgeLevelIds;
     }
 
@@ -44,9 +39,6 @@ public class ServiceCategoryDto implements Serializable, DtoWrapper<ServiceCateg
         return id;
     }
 
-    public String getKnowledgeDomainDescriptor() {
-        return knowledgeDomainDescriptor;
-    }
 
     public String getKnowledgeLevelDescriptor() {
         return knowledgeLevelDescriptor;
@@ -59,13 +51,12 @@ public class ServiceCategoryDto implements Serializable, DtoWrapper<ServiceCateg
         ServiceCategoryDto entity = (ServiceCategoryDto) o;
         return Objects.equals(this.name, entity.name) &&
                 Objects.equals(this.id, entity.id) &&
-                Objects.equals(this.knowledgeDomainDescriptor, entity.knowledgeDomainDescriptor) &&
                 Objects.equals(this.knowledgeLevelDescriptor, entity.knowledgeLevelDescriptor);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(name, id, knowledgeDomainDescriptor, knowledgeLevelDescriptor);
+        return Objects.hash(name, id, knowledgeLevelDescriptor);
     }
 
     @Override
@@ -73,7 +64,6 @@ public class ServiceCategoryDto implements Serializable, DtoWrapper<ServiceCateg
         return getClass().getSimpleName() + "(" +
                 "name = " + name + ", " +
                 "id = " + id + ", " +
-                "knowledgeDomainDescriptor = " + knowledgeDomainDescriptor + ", " +
                 "knowledgeLevelDescriptor = " + knowledgeLevelDescriptor + ")";
     }
 
@@ -82,9 +72,6 @@ public class ServiceCategoryDto implements Serializable, DtoWrapper<ServiceCateg
         return this;
     }
 
-    public Collection<Long> getKnowledgeDomainIds() {
-        return knowledgeDomainIds;
-    }
 
     public Collection<Long> getKnowledgeLevelIds() {
         return knowledgeLevelIds;

@@ -29,7 +29,6 @@ public class InitializeServiceCategoryLabels implements Consumer<Session> {
         // UK Education in General
         ServiceCategory ukEducationServiceCategory = categoryBuilder
                 .setKnowledgeLevelDescriptor(AcademicConstants.STAGE)
-                .setKnowledgeDomainDescriptor(AcademicConstants.CURRICULUM)
                 .setName(AcademicConstants.UK_EDUCATION_SYSTEM)
                 .build();
         session.persist(ukEducationServiceCategory);
@@ -58,7 +57,6 @@ public class InitializeServiceCategoryLabels implements Consumer<Session> {
         // Secondary Education specifically
         ServiceCategory secondaryEducation = categoryBuilder
                 .setKnowledgeLevelDescriptor(ACADEMIC_YEAR)
-                .setKnowledgeDomainDescriptor(ACADEMIC_SUBJECT)
                 .setName(SECONDARY)
                 .build();
         session.persist(secondaryEducation);
@@ -66,7 +64,6 @@ public class InitializeServiceCategoryLabels implements Consumer<Session> {
         // I.e. the using of emotional intelligence to care for the individual.
         ServiceCategory pastoralSupport = categoryBuilder
                 .setKnowledgeLevelDescriptor(SUPPORT_LEVEL)
-                .setKnowledgeDomainDescriptor(SUPPORT_TYPE)
                 .setName(PASTORAL_SUPPORT)
                 .build();
         session.persist(pastoralSupport);

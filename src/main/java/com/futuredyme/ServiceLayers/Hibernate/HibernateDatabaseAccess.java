@@ -183,7 +183,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(WorkTaskTypeCycleLayerExclusion.class)
                 .addAnnotatedClass(WorkTaskTypeResourceRequirement.class)
                 .addAnnotatedClass(ResourceRequirementItem.class)
-                .addAnnotatedClass(WorkTaskTypeClosure.class)
                 .addAnnotatedClass(WorkTaskUtilization.class)
                 // PostgreSQL
                 .setProperty("hibernate.connection.url", DATABASE_URL)

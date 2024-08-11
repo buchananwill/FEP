@@ -6,14 +6,15 @@ import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 import java.util.*;
 
 @Entity
 @Table(name = "service_category")
+@Audited
 public class ServiceCategory implements LongIdentifiable, Nameable, SelfSerializing<ServiceCategory, ServiceCategoryDto, Long> {
 
     @Column(unique = true)
@@ -21,9 +22,6 @@ public class ServiceCategory implements LongIdentifiable, Nameable, SelfSerializ
     @Id
     @GeneratedValue
     private Long id;
-    private String knowledgeDomainDescriptor;
-    @OneToMany(mappedBy = "serviceCategory", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    private Collection<KnowledgeDomain> knowledgeDomains = new HashSet<>();
     private String knowledgeLevelDescriptor;
     @OneToMany(mappedBy = "serviceCategory", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private Collection<KnowledgeLevel> knowledgeLevels = new HashSet<>();
@@ -40,7 +38,6 @@ public class ServiceCategory implements LongIdentifiable, Nameable, SelfSerializ
 
     private ServiceCategory(Builder builder) {
         setName(builder.getName());
-        setKnowledgeDomainDescriptor(builder.getKnowledgeDomainDescriptor());
         setKnowledgeLevelDescriptor(builder.getKnowledgeLevelDescriptor());
     }
 
@@ -70,23 +67,12 @@ public class ServiceCategory implements LongIdentifiable, Nameable, SelfSerializ
         return "ServiceCategory{" + "'" + name + '\'' + '}';
     }
 
-    public String getKnowledgeDomainDescriptor() {
-        return knowledgeDomainDescriptor;
-    }
-
-    public void setKnowledgeDomainDescriptor(String knowledgeDomainDescriptor) {
-        this.knowledgeDomainDescriptor = knowledgeDomainDescriptor;
-    }
-
     public String getKnowledgeLevelDescriptor() {
         return knowledgeLevelDescriptor;
     }
 
     public void setKnowledgeLevelDescriptor(String knowledgeLevelDescriptor) {
         this.knowledgeLevelDescriptor = knowledgeLevelDescriptor;
-    }
-
-    public void setServiceProductCategoryInstances(Set<KnowledgeDomain> conceptualAssetsOfType) {
     }
 
     public Long getId() {
@@ -112,49 +98,31 @@ public class ServiceCategory implements LongIdentifiable, Nameable, SelfSerializ
         this.knowledgeLevels = knowledgeLevels;
     }
 
-    public Collection<KnowledgeDomain> getKnowledgeDomains() {
-        return knowledgeDomains;
-    }
 
-    protected void setKnowledgeDomains(Collection<KnowledgeDomain> knowledgeDomains) {
-        this.knowledgeDomains = knowledgeDomains;
-    }
-
-    public ServiceCategory(String name, String knowledgeDomainDescriptor, String knowledgeLevelDescriptor) {
+    public ServiceCategory(String name, String knowledgeLevelDescriptor) {
         this.name = name;
-        this.knowledgeDomainDescriptor = knowledgeDomainDescriptor;
         this.knowledgeLevelDescriptor = knowledgeLevelDescriptor;
     }
 
     @Override
     public ServiceCategoryDto convertToDto() {
-        List<Long> knowledgeDomainIdList = getKnowledgeDomains().stream().map(KnowledgeDomain::getId).toList();
         List<Long> knowledgeLevelIdList = getKnowledgeLevels().stream().map(KnowledgeLevel::getId).toList();
         return new ServiceCategoryDto(
-                this.getId(), this.getName(),
-                getKnowledgeDomainDescriptor(),
+                this.getId(),
+                this.getName(),
                 getKnowledgeLevelDescriptor(),
-                knowledgeDomainIdList,
                 knowledgeLevelIdList
         );
     }
 
     public static class Builder{
         private String name = null;
-        private String knowledgeDomainDescriptor;
         private String knowledgeLevelDescriptor;
 
         public Builder() {
         }
 
-        private String getKnowledgeDomainDescriptor() {
-            return knowledgeDomainDescriptor;
-        }
 
-        public Builder setKnowledgeDomainDescriptor(String knowledgeDomainDescriptor) {
-            this.knowledgeDomainDescriptor = knowledgeDomainDescriptor;
-            return this;
-        }
 
         private String getKnowledgeLevelDescriptor() {
             return knowledgeLevelDescriptor;

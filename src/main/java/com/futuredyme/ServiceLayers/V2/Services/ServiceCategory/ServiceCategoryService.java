@@ -30,17 +30,14 @@ public class ServiceCategoryService extends AbstractBaseService<ServiceCategory,
     @Override
     protected Function<ServiceCategoryDto, ServiceCategory> getEntityCreationFunction() {
         return (serviceCategoryDto -> new ServiceCategory(
-                serviceCategoryDto.getName(),
-                serviceCategoryDto.getKnowledgeDomainDescriptor(),
-                serviceCategoryDto.getKnowledgeLevelDescriptor()
+                serviceCategoryDto.getName()
         ));
     }
 
     @Override
     protected PatchFromDto<ServiceCategory, ServiceCategoryDto> getPatchingFunction() {
         return ((serviceCategory, serviceCategoryDto) -> {
-            if (!serviceCategory.getKnowledgeDomainDescriptor().equals(serviceCategoryDto.getKnowledgeDomainDescriptor()))
-                serviceCategory.setKnowledgeDomainDescriptor(serviceCategoryDto.getKnowledgeDomainDescriptor());
+
             if (!serviceCategory.getName().equals(serviceCategoryDto.getName()))
                 serviceCategory.setName(serviceCategoryDto.getName());
             if (!serviceCategory.getKnowledgeLevelDescriptor().equals(serviceCategoryDto.getKnowledgeLevelDescriptor()))

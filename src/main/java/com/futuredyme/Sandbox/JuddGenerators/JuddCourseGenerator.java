@@ -280,7 +280,6 @@ public class JuddCourseGenerator {
         List<WorkTaskType> workTaskTypes = workTaskTypeListHashMap.get(knowledgeLevelOrdinal);
         Map<String, WorkProjectSeriesSchema> subjectNameCourseMap = new HashMap<>();
         for (WorkTaskType subjectWorkTaskType : workTaskTypes) {
-            if (subjectWorkTaskType.getKnowledgeDomain().getServiceCategory().getName().equals(UK_EDUCATION_SYSTEM)) continue; // Ignoring the "UK Education System" service category
             if (!subjectWorkTaskType.getKnowledgeDomain().getName().equals(AcademicConstants.GENERAL)) {
                 WorkProjectSeriesSchema workProjectSeriesSchema = new WorkProjectSeriesSchema(subjectWorkTaskType);
                 if (specificLessonAllocation(workProjectSeriesSchema)) {

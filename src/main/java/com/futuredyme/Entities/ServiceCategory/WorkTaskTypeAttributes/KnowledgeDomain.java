@@ -10,6 +10,7 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,24 +18,14 @@ import java.util.*;
 
 
 @Entity
-@Table(name = "knowledge_domain", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_knowledgedomain", columnNames = {"service_category_id", "name"})
-})
+@Table(name = "knowledge_domain")
 @NamedEntityGraph(
         name = "KnowledgeDomain",
         attributeNodes = {
                 @NamedAttributeNode(value = "name"),
-                @NamedAttributeNode(value = "serviceCategory", subgraph = "serviceCategory.WithName")
-        },
-        subgraphs = {
-                @NamedSubgraph(
-                        name = "serviceCategory.WithName",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "name"),
-                        }
-                )
         }
 )
+@Audited
 public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<KnowledgeDomain, KnowledgeDomainDto, Long>, ClosureNode<KnowledgeDomain, KnowledgeDomainClosure> {
 
     @Transient
@@ -45,9 +36,10 @@ public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<Knowle
     @GeneratedValue
     @Column(name = "id")
     private Long id;
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "service_category_id")
-    private ServiceCategory serviceCategory;
+
+    @Column(name = "short_code", length = 2, unique = true)
+    private String shortCode;
+
     @OneToMany(mappedBy = "knowledgeDomain", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Set<ProviderRole> providerRoles = new LinkedHashSet<>();
     @OneToMany(mappedBy = "knowledgeDomain", cascade = CascadeType.REMOVE, orphanRemoval = true)
@@ -100,14 +92,15 @@ public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<Knowle
 
     @Override
     public int hashCode() {
-        return Objects.hash(name, serviceCategory);
+        return Objects.hash(name
+        );
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof KnowledgeDomain that)) return false;
-        return Objects.equals(name, that.getName()) && Objects.equals(serviceCategory, that.getServiceCategory());
+        return Objects.equals(name, that.getName());
     }
 
     @Basic
@@ -115,12 +108,8 @@ public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<Knowle
         return name;
     }
 
-    public ServiceCategory getServiceCategory() {
-        return serviceCategory;
-    }
 
     public void setServiceCategory(ServiceCategory serviceCategory) {
-        this.serviceCategory = serviceCategory;
     }
 
     public void setName(@NotNull String name) {
@@ -165,5 +154,13 @@ public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<Knowle
 
     public void setId(Long subjectId) {
         this.id = subjectId;
+    }
+
+    public String getShortCode() {
+        return shortCode;
+    }
+
+    public void setShortCode(String shortCode) {
+        this.shortCode = shortCode;
     }
 }
