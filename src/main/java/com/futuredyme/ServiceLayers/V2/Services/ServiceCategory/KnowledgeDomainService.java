@@ -43,8 +43,7 @@ public class KnowledgeDomainService extends AbstractBaseService<KnowledgeDomain,
     @Override
     protected Specification<KnowledgeDomain> createSpecFromDto(KnowledgeDomainDto knowledgeDomainDto) {
         String domainDtoName = knowledgeDomainDto.getName();
-        Specification<KnowledgeDomain> specName = SpecificationUtils.createSpecification(root -> root.get("name"), domainDtoName);
-        return specName;
+        return SpecificationUtils.createSpecification(root -> root.get("name"), domainDtoName);
     }
 
     @Override

@@ -20,6 +20,7 @@ import com.futuredyme.ServiceLayers.V2.Services.AbstractTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.NameSearchHandler;
 import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.KnowledgeDomainService;
 import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.KnowledgeLevelService;
+import io.github.classgraph.ClassGraph;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -39,8 +40,6 @@ public class WorkTaskTypeService extends AbstractTypeService<
         WorkTaskTypeDto
         > implements NamedEntitySearch<WorkTaskType, WorkTaskTypeDto, Long> {
 
-    private final NameSearchHandler<WorkTaskType, WorkTaskTypeDto, Long> nameSearchHandler;
-
     private final WorkTaskTypeRepository workTaskTypeRepository;
 
     private final KnowledgeDomainService knowledgeDomainService;
@@ -55,7 +54,6 @@ public class WorkTaskTypeService extends AbstractTypeService<
         this.knowledgeDomainService = knowledgeDomainService;
         this.knowledgeLevelService = knowledgeLevelService;
         this.validationTypeRepository = validationTypeRepository;
-        nameSearchHandler = new NameSearchHandler<>(workTaskTypeRepository);
         this.workTaskTypeNameRepository = workTaskTypeNameRepository;
     }
 
@@ -103,12 +101,12 @@ public class WorkTaskTypeService extends AbstractTypeService<
 
     @Override
     public List<WorkTaskType> getEntitiesByNameLike(String typeNameLike) {
-        return nameSearchHandler.getEntitiesByNameLike(typeNameLike);
+        return workTaskTypeRepository.findByName_NameLike(typeNameLike);
     }
 
     @Override
     public List<WorkTaskTypeDto> getDtoListByNameLike(String typeNameLike) {
-        return nameSearchHandler.getDtoListByNameLike(typeNameLike);
+        return getEntitiesByNameLike(typeNameLike).stream().map(WorkTaskType::convertToDto).toList();
     }
 
     @Transactional
@@ -121,7 +119,7 @@ public class WorkTaskTypeService extends AbstractTypeService<
 
     @Transactional
     public List<WorkTaskType> generateWorkTaskTypesFromMatrix(IntersectionGeneratorMatrix<KnowledgeDomainDto, KnowledgeLevelDto> generatorMatrix, ValidationType validationType) {
-        Predicate<String> nameExists = workTaskTypeRepository::existsByName;
+        Predicate<String> nameExists = workTaskTypeRepository::existsByName_Name;
         Predicate<WorkTaskType> workTaskTypeNameExists = (WorkTaskType wtt) -> nameExists.test(wtt.getName());
         List<List<Integer>> matrix = generatorMatrix.getGeneratorMatrix();
         List<KnowledgeLevelDto> columnReferenceList = generatorMatrix.getColumnReferenceList();
@@ -148,7 +146,7 @@ public class WorkTaskTypeService extends AbstractTypeService<
         if (collect.containsKey(true)) {
 
             List<String> nameList = collect.get(true).stream().map(WorkTaskType::getName).toList();
-            Map<String, WorkTaskType> nameToExistingTaskMap = workTaskTypeRepository.findByNameIn(nameList).stream().collect(Collectors.toMap(
+            Map<String, WorkTaskType> nameToExistingTaskMap = workTaskTypeRepository.findByName_NameIn(nameList).stream().collect(Collectors.toMap(
                     WorkTaskType::getName,
                     Function.identity()
             ));

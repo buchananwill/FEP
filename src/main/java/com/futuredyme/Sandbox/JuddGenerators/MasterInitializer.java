@@ -71,14 +71,14 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
 
     public void init() {
         this.initializeTypes.run(); // 1
-        this.juddTimetableConstants.run(); // 5
-        runInit(this.initializeServiceCategoryLabels); // 2
-        runInit(this.initializeWorkTaskTypes); // 3
-        this.juddCoursePresets.run(); // 4
-        this.juddStudentsGenerator.run(); // 7
-        runInit(this.hierarchyTestGenerator); // 8
-        initFromJsonProviderRole.initEntitiesFromJson(PROVIDER_ROLE_INIT_JSON);
-        assetRoleInitFromJson.initEntitiesFromJson(ASSET_ROLE_INIT_JSON);
+        this.juddTimetableConstants.run(); // 2
+        runInit(this.initializeServiceCategoryLabels); // 3
+        runInit(this.initializeWorkTaskTypes); // 4
+        this.juddCoursePresets.run(); // 5
+        this.juddStudentsGenerator.run(); // 6
+        runInit(this.hierarchyTestGenerator); // 7
+        initFromJsonProviderRole.initEntitiesFromJson(PROVIDER_ROLE_INIT_JSON); // 8
+        assetRoleInitFromJson.initEntitiesFromJson(ASSET_ROLE_INIT_JSON); // 9
     }
 
     public void runInit(Consumer<Session> initConsumer) {

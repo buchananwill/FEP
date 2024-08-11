@@ -100,7 +100,7 @@ public class JuddCourseGenerator {
                 if (shortCodeParser.isPresent()) {
                     Map<String, String> shortCodeMap = shortCodeParser.get().getShortCodeMap();
                     for (WorkProjectSeriesSchema schema : allCourses) {
-                        String foundName = schema.getWorkTaskType().getName();
+                        String foundName = schema.getWorkTaskType().getKnowledgeDomain().getName();
                         for (String workTaskTypeName : shortCodeMap.keySet()) {
                             if (foundName.contains(workTaskTypeName)) {
                                 if (foundName.contains("Maths")) {
@@ -254,9 +254,7 @@ public class JuddCourseGenerator {
     }
 
     private void compileSubjectAsCategoryMap(Session session) {
-        session.createSelectionQuery("from KnowledgeDomain kd " +
-                        "where kd.serviceCategory = :secondaryEducation", KnowledgeDomain.class)
-                .setParameter("secondaryEducation", this.secondaryEducationService)
+        session.createSelectionQuery("from KnowledgeDomain kd ", KnowledgeDomain.class)
                 .getResultList()
                 .forEach(subject -> {
                     nameToSubjectMap.put(subject.getName(), subject);
@@ -286,7 +284,7 @@ public class JuddCourseGenerator {
                     this.setLessonBandwidth(workProjectSeriesSchema);
                     workProjectSeriesSchema.constructSchemaName();
                     subjectNameCourseMap.put(
-                            subjectWorkTaskType.getName(),
+                            subjectWorkTaskType.getNameSpaceIdentifier(),
                             workProjectSeriesSchema
                     );
                 }
@@ -313,8 +311,8 @@ public class JuddCourseGenerator {
         return nameToSubjectMap.get(subjectName);
     }
 
-    private boolean specificLessonAllocation(WorkProjectSeriesSchema builder) {
-        WorkTaskType workTaskType = builder.getWorkTaskType();
+    private boolean specificLessonAllocation(WorkProjectSeriesSchema workProjectSeriesSchema) {
+        WorkTaskType workTaskType = workProjectSeriesSchema.getWorkTaskType();
 
 
         String name = workTaskType.getKnowledgeDomain().getName();
@@ -338,7 +336,7 @@ public class JuddCourseGenerator {
 
 
         if (totalAllocation == null) return false;
-        else builder.addDeliveryAllocations(totalAllocation);
+        else workProjectSeriesSchema.addDeliveryAllocations(totalAllocation);
 
         return true;
     }

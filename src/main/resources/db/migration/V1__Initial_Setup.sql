@@ -2542,9 +2542,6 @@ create table public.work_task_type
         primary key,
     duration_in_cycle_subspans             integer not null,
     duration_in_minutes                    integer,
-    name                                   varchar(255)
-        constraint uk_a3s0otqjny7km1irnsglorrbq
-            unique,
     short_code                             varchar(2),
     knowledge_domain_id                    bigint
         constraint fkflvqqbc203n0wcyq6s42tgcwy

@@ -32,6 +32,7 @@ public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<Knowle
     private final ClosureManager<KnowledgeDomain, KnowledgeDomainClosure> closureManager = new ClosureManager<>(this, KnowledgeDomainClosure::new);
     @Basic(fetch = FetchType.EAGER)
     String name;
+
     @Id
     @GeneratedValue
     @Column(name = "id")

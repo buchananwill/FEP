@@ -13,7 +13,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 
-public interface WorkTaskTypeRepository extends JpaRepository<WorkTaskType, Long>, JpaSpecificationExecutor<WorkTaskType>, NameSearchRepository<WorkTaskType, Long> {
+    public interface WorkTaskTypeRepository extends JpaRepository<WorkTaskType, Long>, JpaSpecificationExecutor<WorkTaskType> {
 
     List<WorkTaskType> findByWorkProjectSeriesSchemaIdList(List<UUID> idList);
 
@@ -24,12 +24,12 @@ public interface WorkTaskTypeRepository extends JpaRepository<WorkTaskType, Long
 
     List<WorkTaskType> findByKnowledgeLevelIn(Collection<KnowledgeLevel> knowledgeLevels);
 
-    WorkTaskType findByName(String name);
 
-    List<WorkTaskType> findByNameLikeIgnoreCase(String name);
 
-    boolean existsByName(String name);
 
-    List<WorkTaskType> findByNameIn(Collection<String> names);
+    boolean existsByName_Name(String name);
 
-}
+    List<WorkTaskType> findByName_NameIn(Collection<String> names);
+
+        List<WorkTaskType> findByName_NameLike(String name);
+    }

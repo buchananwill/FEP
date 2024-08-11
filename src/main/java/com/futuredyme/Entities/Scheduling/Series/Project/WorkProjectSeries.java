@@ -52,7 +52,6 @@ import java.util.*;
                         name = "knowledgeDomain.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "name"),
-                                @NamedAttributeNode(value = "serviceCategory", subgraph = "serviceCategory.subgraph")
                         }
                 ),
                 @NamedSubgraph(
@@ -61,12 +60,6 @@ import java.util.*;
                                 @NamedAttributeNode(value = "levelOrdinal")
                         }
                 ),
-                @NamedSubgraph(
-                        name = "serviceCategory.subgraph",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "name")
-                        }
-                )
         }
 )
 @Entity

@@ -27,6 +27,6 @@ public class WorkTaskTypeSpec {
     }
 
     public static Specification<WorkTaskType> hasName(String name) {
-        return createSpecification(root -> root.get("name"), name);
+        return createSpecification(root -> root.get("name").get("name"), name);
     }
 }

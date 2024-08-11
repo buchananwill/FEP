@@ -82,6 +82,7 @@ public class WorkTaskType implements
 {
 
     public static final String CAMEL_CASE = "workTaskType";
+    public static final int NO_KNOWLEDGE_LEVEL = -1;
 
     @Transient
     Integer cachedHashcode = null;
@@ -230,6 +231,10 @@ public class WorkTaskType implements
         return getName();
     }
 
+    public String getNameSpaceIdentifier() {
+        return String.format("%s:%s:%s", getName(), getKnowledgeDomain().getName(), getKnowledgeLevelOrdinal());
+    }
+
     public String getName() {
         return name.getName();
     }
@@ -303,5 +308,10 @@ public class WorkTaskType implements
     public Collection<WorkTask> getEntities() {
         return entities;
     }
+
+    public Integer getKnowledgeLevelOrdinal() {
+        return Optional.ofNullable(getKnowledgeLevel()).map(KnowledgeLevel::getLevelOrdinal).orElse(NO_KNOWLEDGE_LEVEL);
+    }
+
 
 }

@@ -2,14 +2,20 @@ package com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes;
 
 import com.futuredyme.Entities.Closures.Closure;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 import java.util.List;
 
 @Entity
-@Table(name = "knowledge_domain_closure")
+@Table(name = "knowledge_domain_closure", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_knowledge_domain_closure", columnNames = {"parent_id", "child_id"}),
+        @UniqueConstraint(name = "uc_knowledge_domain_closure", columnNames = {"depth", "child_id"})
+})
+@Audited
 public class KnowledgeDomainClosure implements Closure<KnowledgeDomain, KnowledgeDomainClosure> {
     @Id
     @Column(name = "id", nullable = false)
+    @GeneratedValue
     private Long id;
 
     @ManyToOne(optional = false)

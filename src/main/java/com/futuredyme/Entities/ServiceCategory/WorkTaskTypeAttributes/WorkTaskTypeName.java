@@ -1,9 +1,6 @@
 package com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
 @Entity
@@ -12,6 +9,7 @@ import org.hibernate.envers.Audited;
 public class WorkTaskTypeName {
     @Id
     @Column(name = "id", nullable = false)
+    @GeneratedValue
     private Long id;
 
     @Column(name = "name")

@@ -265,7 +265,7 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     }
 
     public void constructSchemaName() {
-        String wttName = getWorkTaskType().getName();
+        String wttName = getWorkTaskType().getNameSpaceIdentifier();
 
         String constructedName = wttName + " " + getDeliveryAllocationsPerCycle() + " periods per cycle as: " + getDeliveryAllocations();
         setName(constructedName);

@@ -36,6 +36,10 @@ public class ServiceCategory implements LongIdentifiable, Nameable, SelfSerializ
     protected ServiceCategory() {
     }
 
+    public ServiceCategory(String name) {
+        this.name = name;
+    }
+
     private ServiceCategory(Builder builder) {
         setName(builder.getName());
         setKnowledgeLevelDescriptor(builder.getKnowledgeLevelDescriptor());

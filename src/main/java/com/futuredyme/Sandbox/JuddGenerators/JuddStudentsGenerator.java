@@ -100,8 +100,8 @@ public class JuddStudentsGenerator {
 
 
             // General Teaching work task type
-            List<WorkTaskType> general = openSession.createSelectionQuery("from WorkTaskType spt " +
-                            "where spt.knowledgeDomain.name = :general", WorkTaskType.class)
+            List<WorkTaskType> general = openSession.createSelectionQuery("from WorkTaskType wtt " +
+                            "where wtt.knowledgeDomain.name = :general", WorkTaskType.class)
                     .setParameter("general", AcademicConstants.GENERAL)
                     .getResultList();
             general.forEach(serviceProductType -> knowledgeLevelServiceProductTypeHashMap.put(serviceProductType.getKnowledgeLevel(), serviceProductType));
