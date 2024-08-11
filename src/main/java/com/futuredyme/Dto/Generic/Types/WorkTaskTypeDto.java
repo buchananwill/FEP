@@ -12,7 +12,7 @@ import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeL
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.ValidationType;
 import com.futuredyme.Dto.ValidationTypeDto;
 import org.javatozod.GenerateZodSchema;
-import org.jetbrains.annotations.Nullable;
+import javax.annotation.Nullable;
 
 import java.io.Serializable;
 import java.util.Optional;
@@ -24,7 +24,6 @@ import java.util.Optional;
 @GenerateZodSchema
 public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType, WorkTaskTypeDto> {
 
-    @Nullable
     private final String name;
     private final Long id;
     @Nullable
@@ -52,7 +51,7 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
 
     public WorkTaskTypeDto(
             Long id,
-            @Nullable String name,
+            String name,
             @Nullable String shortCode,
             @Nullable Long serviceCategoryId,
             @Nullable KnowledgeDomainDto knowledgeDomainDto,
@@ -73,7 +72,7 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
         return this;
     }
 
-    public @Nullable String getName() {
+    public String getName() {
         return name;
     }
 

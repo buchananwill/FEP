@@ -8,6 +8,7 @@ import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import org.javatozod.GenerateZodSchema;
 
+import javax.annotation.Nullable;
 import java.io.Serializable;
 import java.util.Objects;
 import java.util.Optional;
@@ -20,6 +21,7 @@ public class OrganizationDto implements Serializable, DtoWrapper<Organization, O
     private final Long id;
     private final String name;
     private final OrganizationTypeDto type;
+    @Nullable
     private final WorkSchemaNodeAssignmentDto workSchemaNodeAssignment;
 
     @Override

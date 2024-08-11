@@ -20,7 +20,9 @@ import static com.futuredyme.ServiceLayers.V2.Controllers.Carousel.CarouselGroup
 @RestController
 @RequestMapping(CAROUSEL_GROUPS_ENDPOINT + "/orders/items")
 public class CarouselOrderItemController extends AbstractCrudControllerForBiIntersections<
-        CarouselOrderItem, CarouselOrderItemDto, CarouselOrder,
+        CarouselOrderItem,
+        CarouselOrderItemDto,
+        CarouselOrder,
         UUID,
         WorkProjectSeriesSchema,
         UUID> {

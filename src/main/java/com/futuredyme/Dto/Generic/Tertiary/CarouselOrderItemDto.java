@@ -6,7 +6,7 @@ import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import org.javatozod.GenerateZodSchema;
-import org.jetbrains.annotations.Nullable;
+import javax.annotation.Nullable;
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -21,13 +21,12 @@ public class CarouselOrderItemDto implements Serializable, LongIdentifiable, Dto
     private final Long id;
     private final UUID carouselOrderId;
     private final UUID workProjectSeriesSchemaId;
-    @Nullable
     private final Integer preferencePosition;
     private final Boolean active;
     @Nullable
     private final Long carouselOptionId;
 
-    public CarouselOrderItemDto(Long id, UUID carouselOrderId, UUID workProjectSeriesSchemaId, @Nullable Integer preferencePosition, Boolean active, @Nullable Long carouselOptionId) {
+    public CarouselOrderItemDto(Long id, UUID carouselOrderId, UUID workProjectSeriesSchemaId, Integer preferencePosition, Boolean active, @Nullable Long carouselOptionId) {
         this.id = id;
         this.carouselOrderId = carouselOrderId;
         this.workProjectSeriesSchemaId = workProjectSeriesSchemaId;

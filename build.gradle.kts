@@ -1,6 +1,8 @@
 import cz.habarta.typescript.generator.JsonLibrary
+import cz.habarta.typescript.generator.OptionalPropertiesDeclaration
 import cz.habarta.typescript.generator.TypeScriptFileType
 import cz.habarta.typescript.generator.TypeScriptOutputKind
+import org.jetbrains.annotations.Nullable
 
 plugins {
     id("org.springframework.boot") version "3.2.2"
@@ -112,5 +114,7 @@ tasks {
         outputKind = TypeScriptOutputKind.module
         outputFileType = TypeScriptFileType.implementationFile
         outputFile = "D:\\Coding\\FEP\\out\\typescript\\generated-types.ts"
+        optionalAnnotations = mutableListOf("javax.annotation.Nullable")
+        optionalPropertiesDeclaration = OptionalPropertiesDeclaration.questionMark
     }
 }
