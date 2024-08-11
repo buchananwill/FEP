@@ -50,36 +50,18 @@ public class InitializeWorkTaskTypes implements Consumer<Session> {
         session.persist(new ResourceRequirementItem(workTaskTypeResourceRequirement, teacherRoleType, classroomRoleType));
 
 
-        WorkTaskType teaching = new WorkTaskType(findOrCreateWorkTaskTypeName(session, TEACHING), knowledgeDomainMap.get(GENERAL), knowledgeLevelMap.get(SECONDARY), attendance);
+        WorkTaskTypeName teaching = findOrCreateWorkTaskTypeName(session);
 
         List<WorkTaskType> workTaskTypes = new ArrayList<>();
-        workTaskTypes.add(teaching);
-
-        Map<KnowledgeDomain, WorkTaskType> subjectBaseTypeMap = new HashMap<>();
 
         for (KnowledgeLevel knowledgeLevel : knowledgeLevelMap.values()) {
             if (!knowledgeLevel.getServiceCategory().equals(secondaryServiceCategory)) continue;
             for (KnowledgeDomain knowledgeDomain : knowledgeDomainMap.values()) {
                 if (knowledgeDomain.getName().equals(AcademicConstants.GENERAL)) continue;
-                WorkTaskType subjectLessonBaseType = subjectBaseTypeMap.computeIfAbsent(knowledgeDomain, k -> {
-                    String name = String.format("%s", knowledgeDomain.getName());
-                    WorkTaskTypeName taskTypeName = findOrCreateWorkTaskTypeName(session, name);
-                    WorkTaskType workTaskType = new WorkTaskType(taskTypeName, k, null, attendance);
-                    session.persist(workTaskType);
-                    return workTaskType;
-                });
-                WorkTaskType workTaskType = new WorkTaskType(findOrCreateWorkTaskTypeName(session, String.format("%s: %s", subjectLessonBaseType.getName(), knowledgeLevel.getLevelOrdinal())), knowledgeDomain, knowledgeLevel, attendance);
+
+                WorkTaskType workTaskType = new WorkTaskType(teaching, knowledgeDomain, knowledgeLevel, attendance);
                 session.persist(workTaskType);
                 workTaskTypes.add(workTaskType);
-                if (knowledgeDomain.getName().equalsIgnoreCase(AcademicConstants.MATHS) && (knowledgeLevel.getName().contains(AcademicConstants.YEAR_12.toString()) || knowledgeLevel.getName().contains(AcademicConstants.YEAR_13.toString()))) {
-                    WorkTaskType fMaths1 = new WorkTaskType(findOrCreateWorkTaskTypeName(session, String.format("%s: %s", AcademicConstants.FURTHER_MATHS_1, knowledgeLevel.getLevelOrdinal())), knowledgeDomain, knowledgeLevel, attendance);
-                    session.persist(fMaths1);
-                    WorkTaskType fMaths2 = new WorkTaskType(findOrCreateWorkTaskTypeName(session, String.format("%s: %s", AcademicConstants.FURTHER_MATHS_2, knowledgeLevel.getLevelOrdinal())), knowledgeDomain, knowledgeLevel, attendance);
-
-                    session.persist(fMaths2);
-                    workTaskTypes.add(fMaths1);
-                    workTaskTypes.add(fMaths2);
-                }
             }
 
         }
@@ -91,9 +73,9 @@ public class InitializeWorkTaskTypes implements Consumer<Session> {
         Create.persistEntityList(session, workTaskTypes);
     }
 
-    private static @NotNull WorkTaskTypeName findOrCreateWorkTaskTypeName(Session session, String name) {
-        return Optional.ofNullable(Find.findUniquelyNamedEntityByName(session, name, WorkTaskTypeName.class)).orElseGet(() -> {
-            WorkTaskTypeName workTaskTypeName = new WorkTaskTypeName(name);
+    private static @NotNull WorkTaskTypeName findOrCreateWorkTaskTypeName(Session session) {
+        return Optional.ofNullable(Find.findUniquelyNamedEntityByName(session, AcademicConstants.TEACHING, WorkTaskTypeName.class)).orElseGet(() -> {
+            WorkTaskTypeName workTaskTypeName = new WorkTaskTypeName(AcademicConstants.TEACHING);
             session.persist(workTaskTypeName);
             return workTaskTypeName;
         });
