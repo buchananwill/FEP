@@ -4,8 +4,6 @@ import com.futuredyme.Entities.CarouselScheduling.*;
 import com.futuredyme.Entities.Party.Graph.PartyNode;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeClosure;
 import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Scheduling.Carousel.Matrix.CarouselElement;

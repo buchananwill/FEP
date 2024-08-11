@@ -147,26 +147,6 @@ public class WorkTaskType implements
     @OneToMany(mappedBy = "workTaskType", cascade = {CascadeType.MERGE, CascadeType.REMOVE, CascadeType.REFRESH, CascadeType.DETACH}, orphanRemoval = true)
     private List<WorkTaskTypeCycleLayerExclusion> workTaskTypeCycleLayerExclusions = new ArrayList<>();
 
-    public static @NotNull Set<WorkTaskTypeResourceRequirement> getWorkTaskTypeResourceRequirements(Set<WorkTaskType> workTaskTypes) {
-        return workTaskTypes.stream().map(WorkTaskType::getWorkTaskTypeResourceRequirement).filter(Objects::nonNull).collect(Collectors.toSet());
-    }
-
-    public List<WorkTaskTypeCycleLayerExclusion> getWorkTaskTypeCycleLayerPermissions() {
-        return workTaskTypeCycleLayerExclusions;
-    }
-
-    public void setWorkTaskTypeCycleLayerPermissions(List<WorkTaskTypeCycleLayerExclusion> workTaskTypeCycleLayerExclusions) {
-        this.workTaskTypeCycleLayerExclusions = workTaskTypeCycleLayerExclusions;
-    }
-
-    public String getShortCode() {
-        return shortCode;
-    }
-
-    public void setShortCode(String shortCode) {
-        this.shortCode = shortCode;
-    }
-
     /**
      * For <strong>Hibernate</strong>.
      */
@@ -184,12 +164,32 @@ public class WorkTaskType implements
         if (validationType != null) validationType.getWorkTaskTypes().add(this);
     }
 
+    public static @NotNull Set<WorkTaskTypeResourceRequirement> getWorkTaskTypeResourceRequirements(Set<WorkTaskType> workTaskTypes) {
+        return workTaskTypes.stream().map(WorkTaskType::getWorkTaskTypeResourceRequirement).filter(Objects::nonNull).collect(Collectors.toSet());
+    }
+
     public WorkTaskTypeResourceRequirement getWorkTaskTypeResourceRequirement() {
         return workTaskTypeResourceRequirement;
     }
 
     public void setWorkTaskTypeResourceRequirement(WorkTaskTypeResourceRequirement workTaskTypeResourceRequirement) {
         this.workTaskTypeResourceRequirement = workTaskTypeResourceRequirement;
+    }
+
+    public List<WorkTaskTypeCycleLayerExclusion> getWorkTaskTypeCycleLayerPermissions() {
+        return workTaskTypeCycleLayerExclusions;
+    }
+
+    public void setWorkTaskTypeCycleLayerPermissions(List<WorkTaskTypeCycleLayerExclusion> workTaskTypeCycleLayerExclusions) {
+        this.workTaskTypeCycleLayerExclusions = workTaskTypeCycleLayerExclusions;
+    }
+
+    public String getShortCode() {
+        return shortCode;
+    }
+
+    public void setShortCode(String shortCode) {
+        this.shortCode = shortCode;
     }
 
     public Set<WorkTaskSeries> getWorkTaskSeries() {
@@ -267,14 +267,22 @@ public class WorkTaskType implements
         return knowledgeDomainServiceCategory != null ? knowledgeDomainServiceCategory : knowledgeLevelServiceCategory;
     }
 
+    private @Nullable ServiceCategory getKnowledgeLevelServiceCategory() {
+        return Optional.ofNullable(getKnowledgeLevel()).map(KnowledgeLevel::getServiceCategory).orElse(null);
+    }
+
     private @Nullable ServiceCategory getKnowledgeDomainServiceCategory() {
         return Optional.ofNullable(getKnowledgeDomain())
                 .map(KnowledgeDomain::getServiceCategory)
                 .orElse(null);
     }
 
-    private @Nullable ServiceCategory getKnowledgeLevelServiceCategory() {
-        return Optional.ofNullable(getKnowledgeLevel()).map(KnowledgeLevel::getServiceCategory).orElse(null);
+    public KnowledgeLevel getKnowledgeLevel() {
+        return knowledgeLevel;
+    }
+
+    public KnowledgeDomain getKnowledgeDomain() {
+        return knowledgeDomain;
     }
 
     public ValidationType getValidationType() {
@@ -340,17 +348,9 @@ public class WorkTaskType implements
         return getKnowledgeDomain();
     }
 
-    public KnowledgeDomain getKnowledgeDomain() {
-        return knowledgeDomain;
-    }
-
     @Override
     public KnowledgeLevel getEntityB() {
         return getKnowledgeLevel();
-    }
-
-    public KnowledgeLevel getKnowledgeLevel() {
-        return knowledgeLevel;
     }
 
     public Collection<WorkTask> getEntities() {
