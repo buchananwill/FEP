@@ -34,21 +34,17 @@ public class KnowledgeDomainService extends AbstractBaseService<KnowledgeDomain,
     @Override
     protected Function<KnowledgeDomainDto, KnowledgeDomain> getEntityCreationFunction() {
         return (knowledgeDomainDto -> {
-            Long serviceCategoryId = knowledgeDomainDto.getServiceCategoryId();
             String name = knowledgeDomainDto.getName();
-            ServiceCategory referenceById = getServiceCategoryReference(serviceCategoryId);
-            return new KnowledgeDomain(name, referenceById);
+            return new KnowledgeDomain(name);
 
         });
     }
 
     @Override
     protected Specification<KnowledgeDomain> createSpecFromDto(KnowledgeDomainDto knowledgeDomainDto) {
-        Long serviceCategoryId = knowledgeDomainDto.getServiceCategoryId();
         String domainDtoName = knowledgeDomainDto.getName();
         Specification<KnowledgeDomain> specName = SpecificationUtils.createSpecification(root -> root.get("name"), domainDtoName);
-        Specification<KnowledgeDomain> specServiceCategory = SpecificationUtils.createSpecification(root -> root.get("serviceCategory").get("id"), serviceCategoryId);
-        return specName.and(specServiceCategory);
+        return specName;
     }
 
     @Override
@@ -75,11 +71,6 @@ public class KnowledgeDomainService extends AbstractBaseService<KnowledgeDomain,
             String name = knowledgeDomainDto.getName();
             if (!knowledgeDomain.getName().equals(name))
                 knowledgeDomain.setName(name);
-            Long serviceCategoryId = knowledgeDomainDto.getServiceCategoryId();
-            if (!knowledgeDomain.getServiceCategory().getId().equals(serviceCategoryId)) {
-                ServiceCategory serviceCategoryReference = getServiceCategoryReference(serviceCategoryId);
-                knowledgeDomain.setServiceCategory(serviceCategoryReference);
-            }
             return knowledgeDomain;
         });
     }

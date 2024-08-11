@@ -208,8 +208,6 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
                     shortCode, serviceCategoryId,
                     new KnowledgeDomainDto(
                     knowledgeDomainId,
-                    serviceCategoryId,
-                    null,
                     knowledgeDomainName
                     ),
                     new KnowledgeLevelDto(

@@ -36,7 +36,7 @@ public class InitializeServiceCategoryLabels implements Consumer<Session> {
 
         List<KnowledgeDomain> knowledgeDomains = new ArrayList<>();
         for (String domain : List.of(ACADEMIC, PSHE)) {
-            KnowledgeDomain knowledgeDomain = new KnowledgeDomain(domain, ukEducationServiceCategory);
+            KnowledgeDomain knowledgeDomain = new KnowledgeDomain(domain);
             knowledgeDomains.add(knowledgeDomain);
         }
 
@@ -72,7 +72,7 @@ public class InitializeServiceCategoryLabels implements Consumer<Session> {
         session.persist(pastoralSupport);
 
         // Work Task Types
-        KnowledgeDomain generalKnowledge = new KnowledgeDomain(GENERAL, secondaryEducation);
+        KnowledgeDomain generalKnowledge = new KnowledgeDomain(GENERAL);
         session.persist(generalKnowledge);
 
 
@@ -80,7 +80,7 @@ public class InitializeServiceCategoryLabels implements Consumer<Session> {
         knowledgeLevels.clear();
         knowledgeDomains.clear();
         for (String subject : SUBJECTS) {
-            knowledgeDomains.add(new KnowledgeDomain(subject, secondaryEducation));
+            knowledgeDomains.add(new KnowledgeDomain(subject));
         }
 
         int yearOrdinal = 7;

@@ -60,10 +60,8 @@ public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<Knowle
         this.workSchemaNodes = workSchemaNodes;
     }
 
-    public KnowledgeDomain(String name, ServiceCategory serviceCategory) {
+    public KnowledgeDomain(String name) {
         setName(name);
-        this.serviceCategory = serviceCategory;
-        serviceCategory.getKnowledgeDomains().add(this);
     }
 
     protected KnowledgeDomain() {
@@ -101,7 +99,6 @@ public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<Knowle
     @Override
     public String toString() {
         return "KnowledgeDomain{" +
-                serviceCategory.getName() +
                 ": '" + name + "'" +
                 '}';
     }
@@ -127,8 +124,6 @@ public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<Knowle
     public KnowledgeDomainDto convertToDto() {
         return new KnowledgeDomainDto(
                 getId(),
-                getServiceCategory().getId(),
-                getServiceCategory().getKnowledgeDomainDescriptor(),
                 getName()
         );
     }
