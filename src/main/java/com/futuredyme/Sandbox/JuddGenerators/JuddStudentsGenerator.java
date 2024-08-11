@@ -218,13 +218,13 @@ public class JuddStudentsGenerator {
                 List<WorkTaskType> allWorkTaskTypes = Find.findAllWorkTaskTypes(session);
                 Set<WorkTaskType> superfluousWtt = allWorkTaskTypes.stream()
                         .filter(wtt -> wtt.getWorkProjectSeriesSchemas().isEmpty())
-                        .filter(wtt -> wtt.getClosuresAsParent().size() == 1)
+//                        .filter(wtt -> wtt.getClosuresAsParent().size() == 1)
                         .collect(Collectors.toSet());
-                Set<WorkTaskTypeClosure> workTaskTypeClosures = superfluousWtt.stream().map(WorkTaskType::getAllClosures).flatMap(List::stream).collect(Collectors.toSet());
-                GraphDtoUpdater.removeClosuresFromNodeLists(workTaskTypeClosures);
-                for (WorkTaskTypeClosure workTaskTypeClosure : workTaskTypeClosures) {
-                    session.remove(workTaskTypeClosure);
-                }
+//                Set<WorkTaskTypeClosure> workTaskTypeClosures = superfluousWtt.stream().map(WorkTaskType::getAllClosures).flatMap(List::stream).collect(Collectors.toSet());
+//                GraphDtoUpdater.removeClosuresFromNodeLists(workTaskTypeClosures);
+//                for (WorkTaskTypeClosure workTaskTypeClosure : workTaskTypeClosures) {
+//                    session.remove(workTaskTypeClosure);
+//                }
                 for (WorkTaskType workTaskType : superfluousWtt) {
                     session.remove(workTaskType);
                 }
