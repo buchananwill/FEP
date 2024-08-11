@@ -4,7 +4,8 @@ import jakarta.persistence.*;
 
 @Entity
 @Table(name = "domain_alias", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_domain_alias", columnNames = {"domain_alias_set_id", "alias"})
+        @UniqueConstraint(name = "uc_domain_alias", columnNames = {"domain_alias_set_id", "alias"}),
+        @UniqueConstraint(name = "uc_domain_aliased_entity", columnNames = {"domain_alias_set_id", "aliased_entity_id"})
 })
 public class DomainAlias {
     @Id
@@ -17,6 +18,10 @@ public class DomainAlias {
 
     @Column(name = "alias", nullable = false)
     private String alias;
+    @ManyToOne(optional = false)
+
+    @JoinColumn(name = "aliased_entity_id", nullable = false)
+    private AliasedEntity aliasedEntity;
 
     public DomainAliasSet getDomainAliasSet() {
         return domainAliasSet;
@@ -33,10 +38,6 @@ public class DomainAlias {
     public void setId(Long id) {
         this.id = id;
     }
-
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "aliased_entity_id", nullable = false)
-    private AliasedEntity aliasedEntity;
 
     public String getAlias() {
         return alias;
