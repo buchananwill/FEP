@@ -52,6 +52,11 @@ public class WorkProjectSeriesService extends AbstractBaseService<WorkProjectSer
     }
 
     public List<WorkProjectSeriesWithSchemaLabelsDto> getDtosWithSchemaLabels(List<UUID> uuidList) {
-        return workProjectSeriesRepository.findAllById(uuidList).stream().map(WorkProjectSeries::convertToWorkProjectSeriesWithLabelsDto).toList();
+        List<WorkProjectSeries> workProjectSeries = workProjectSeriesRepository
+                .findAllById(uuidList);
+        List<WorkProjectSeriesWithSchemaLabelsDto> list = workProjectSeries.stream()
+                .map(WorkProjectSeries::convertToWorkProjectSeriesWithLabelsDto)
+                .toList();
+        return list;
     }
 }

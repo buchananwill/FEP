@@ -32,7 +32,7 @@ public record WorkTaskDto(Long id,
                 workTask.getDueDate(),
                 workTask.getType().getId(),
                 workTask.getType().getName(),
-                new WorkTaskTypeDto(workTask.getType()),
+                WorkTaskTypeDto.extract(workTask.getType()),
                 workTask.getType().getDurationInCycleSubspans(),
                 workTask.getCompletedDate(),
                 workTask.getNotes()

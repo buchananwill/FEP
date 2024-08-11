@@ -262,14 +262,22 @@ public class WorkTaskType implements
 
     @Nullable
     public ServiceCategory getServiceCategory() {
-        return Optional.ofNullable(getKnowledgeDomain())
-                .map(KnowledgeDomain::getServiceCategory)
-                .orElseGet(() ->
-                        Optional.ofNullable(getKnowledgeLevel()).map(KnowledgeLevel::getServiceCategory).orElse(null));
-
+        ServiceCategory knowledgeLevelServiceCategory = getKnowledgeLevelServiceCategory();
+        ServiceCategory knowledgeDomainServiceCategory = getKnowledgeDomainServiceCategory();
+        return knowledgeDomainServiceCategory != null ? knowledgeDomainServiceCategory : knowledgeLevelServiceCategory;
     }
 
-    public ValidationType getDeliveryValidationType() {
+    private @Nullable ServiceCategory getKnowledgeDomainServiceCategory() {
+        return Optional.ofNullable(getKnowledgeDomain())
+                .map(KnowledgeDomain::getServiceCategory)
+                .orElse(null);
+    }
+
+    private @Nullable ServiceCategory getKnowledgeLevelServiceCategory() {
+        return Optional.ofNullable(getKnowledgeLevel()).map(KnowledgeLevel::getServiceCategory).orElse(null);
+    }
+
+    public ValidationType getValidationType() {
         return validationType;
     }
 
@@ -320,7 +328,7 @@ public class WorkTaskType implements
 
     @Override
     public WorkTaskTypeDto convertToDto() {
-        return new WorkTaskTypeDto(this);
+        return WorkTaskTypeDto.extract(this);
     }
 
     public Collection<ProviderRoleTypeWorkTaskTypeSuitability> getProviderRoleTypeWorkTaskTypeSuitabilities() {

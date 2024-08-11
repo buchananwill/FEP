@@ -92,15 +92,15 @@ buildscript {
 
 flyway {
     url =
-//        "jdbc:postgresql://localhost:5432/future_education_paradigm" // local
-        "jdbc:postgresql://aws-0-eu-west-2.pooler.supabase.com:6543/postgres" // supabase
+        "jdbc:postgresql://localhost:5432/future_education_paradigm" // local
+//        "jdbc:postgresql://aws-0-eu-west-2.pooler.supabase.com:6543/postgres" // supabase
     driver = "org.postgresql.Driver"
     user =
-//        "postgres" // local
-        "postgres.huuxdnfroxnqfpjqhemd" // supabase
+        "postgres" // local
+//        "postgres.huuxdnfroxnqfpjqhemd" // supabase
     password =
-//        "pbl1mbl3S" // local
-        "j7Q%zcufE3hHMnF" // supabase
+        "pbl1mbl3S" // local
+//        "j7Q%zcufE3hHMnF" // supabase
     baselineOnMigrate = true
     schemas = (arrayOf("public"))
     locations = arrayOf("filesystem:src/main/resources/db/migration")

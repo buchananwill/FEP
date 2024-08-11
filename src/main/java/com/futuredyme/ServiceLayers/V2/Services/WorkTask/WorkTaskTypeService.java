@@ -144,7 +144,7 @@ public class WorkTaskTypeService extends AbstractTypeService<
             List<WorkTaskType> stillNeedSaving = new ArrayList<>();
             for (WorkTaskType workTaskType : collect.get(true)) {
                 WorkTaskType workTaskTypePrior = nameToExistingTaskMap.get(workTaskType.getName());
-                if (workTaskTypePrior.getDeliveryValidationType().equals(workTaskType.getDeliveryValidationType())) {
+                if (workTaskTypePrior.getValidationType().equals(workTaskType.getValidationType())) {
                     responseTypes.add(workTaskTypePrior);
                 } else {
                     String duplicateName = workTaskType.getName();
