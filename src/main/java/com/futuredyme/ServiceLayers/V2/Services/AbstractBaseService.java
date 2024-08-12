@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity, Dto, IdClass>,
         Dto extends DtoWrapper<Entity, Dto, IdClass>,
@@ -148,9 +149,9 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
 
     @Override
     public List<Dto> getDtosFromIdList(List<IdClass> idList) {
-        HashSet<IdClass> idSet = new HashSet<>(idList);
-        List<Entity> allById = getEntitiesByIdList(idSet);
-        if (allById.size() == idSet.size()) {
+        Set<IdClass> nonNullIdSet = idList.stream().filter(Objects::nonNull).collect(Collectors.toSet());
+        List<Entity> allById = getEntitiesByIdList(nonNullIdSet);
+        if (allById.size() == nonNullIdSet.size()) {
             return allById.stream().map(Entity::convertToDto).toList();
         } else {
             throw new EntityNotFoundException();

@@ -9,6 +9,8 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import jakarta.persistence.*;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 
 import java.util.*;
@@ -51,6 +53,7 @@ public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<
     private String name;
 
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "carousel", orphanRemoval = true)
+    @Fetch(FetchMode.SUBSELECT)
     private List<CarouselOption> carouselOptions = new ArrayList<>();
 
     /** Carousel Ordinal is one-indexed
