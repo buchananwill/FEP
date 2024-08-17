@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Controllers;
 
+import com.futuredyme.Dto.GenericNestedDto;
 import com.futuredyme.Dto.Generic.Graph.GraphDto;
 import com.futuredyme.Dto.Generic.Graph.GraphDtoPutRequestBody;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
@@ -69,6 +70,17 @@ public abstract class AbstractCrudControllerForGraphs<
     public ResponseEntity<GraphDto<Dto>> getGraphByNodeIdList(@RequestBody List<Long> idList) {
         return processWithDefaultExceptionHandling(
                 () -> ResponseEntity.ok(getGraphService().getGraph(idList)),
+                getLogger()
+        );
+    }
+
+    /**
+     * POST a graph using a nested JSON structure.
+     * */
+    @PostMapping("/graphs/byNestedDto")
+    public ResponseEntity<GraphDto<Dto>> postByNestedDto(@RequestBody GenericNestedDto<Dto> nestedDto) {
+        return processWithDefaultExceptionHandling(
+                () -> ResponseEntity.ok(getGraphService().postNestedEntityTree(nestedDto)),
                 getLogger()
         );
     }

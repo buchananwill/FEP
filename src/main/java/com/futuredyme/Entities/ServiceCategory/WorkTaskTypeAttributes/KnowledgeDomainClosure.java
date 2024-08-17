@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
 import java.util.List;
+import java.util.Objects;
 
 @Entity
 @Table(name = "knowledge_domain_closure", uniqueConstraints = {
@@ -85,4 +86,16 @@ public class KnowledgeDomainClosure implements Closure<KnowledgeDomain, Knowledg
         this.id = id;
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof KnowledgeDomainClosure that)) return false;
+        if (getId() != null && that.getId() != null) return Objects.equals(getId(), that.getId());
+        return Objects.equals(getParent(), that.getParent()) && Objects.equals(getChild(), that.getChild());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getParent(), getChild());
+    }
 }

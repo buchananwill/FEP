@@ -49,9 +49,11 @@ public class Asset implements
     @ManyToOne()
     @JoinColumn(name = "owner_id")
     private Party owner;
+
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")
     private List<AssetClosure> closuresAsParent = new ArrayList<>();
+
     @OneToMany(mappedBy = "child", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @OrderBy("depth ASC")
     private List<AssetClosure> closuresAsChild = new ArrayList<>();

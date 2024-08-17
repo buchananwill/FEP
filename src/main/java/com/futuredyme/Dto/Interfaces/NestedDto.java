@@ -4,6 +4,8 @@ import java.util.List;
 
 public interface NestedDto<T> {
 
-    List<T> getChildren();
+    T getData();
+
+    List<NestedDto<T>> getChildren();
 
 }
