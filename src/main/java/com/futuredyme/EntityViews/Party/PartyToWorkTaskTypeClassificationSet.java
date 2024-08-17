@@ -54,7 +54,7 @@ public class PartyToWorkTaskTypeClassificationSet implements Classification<Part
 
     @Override
     public Set<Party> getSetOfT() {
-        return getPartyToWorkTaskTypeClassifications().stream().map(PartyToWorkTaskTypeClassification::getId).collect(Collectors.toSet());
+        return getPartyToWorkTaskTypeClassifications().stream().map(PartyToWorkTaskTypeClassification::getParty).collect(Collectors.toSet());
     }
 
     @Override

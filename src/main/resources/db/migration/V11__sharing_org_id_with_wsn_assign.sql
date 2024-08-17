@@ -13,10 +13,11 @@ ALTER TABLE user_role_aud
 ALTER TABLE work_task_aud
     DROP CONSTRAINT fk_work_task_aud_on_idre;
 
-CREATE SEQUENCE IF NOT EXISTS knowledge_domain_closure_seq START WITH 1 INCREMENT BY 50;
+ALTER TABLE node_assignment_feasibility
+    DROP CONSTRAINT fkcxsnt0ilv1ax69l925mi0x8r1;
 
-ALTER TABLE knowledge_domain_closure
-    ADD CONSTRAINT uc_knowledge_domain_closure UNIQUE (parent_id, child_id);
+ALTER TABLE node_assignment_feasibility
+    ADD CONSTRAINT FK_NODE_ASSIGNMENT_FEASIBILITY_ON_WORK_SCHEMA_NODE_ASSIGNMENT FOREIGN KEY (work_schema_node_assignment_id) REFERENCES work_schema_node_assignment (organization_id);
 
 ALTER TABLE organization_aud
     ADD CONSTRAINT FK_ORGANIZATION_AUD_ON_IDRE FOREIGN KEY (id, rev) REFERENCES party_aud (id, rev);
@@ -33,3 +34,10 @@ ALTER TABLE user_role_aud
 ALTER TABLE work_task_aud
     ADD CONSTRAINT FK_WORK_TASK_AUD_ON_IDRE FOREIGN KEY (id, rev) REFERENCES event_reason_aud (id, rev);
 
+ALTER TABLE work_schema_node_assignment
+    DROP COLUMN id;
+
+DROP SEQUENCE work_schema_node_assignment_seq CASCADE;
+
+ALTER TABLE work_schema_node_assignment
+    ADD CONSTRAINT pk_work_schema_node_assignment PRIMARY KEY (organization_id);

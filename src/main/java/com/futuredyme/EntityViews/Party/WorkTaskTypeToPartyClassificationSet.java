@@ -18,9 +18,11 @@ import java.util.stream.Collectors;
 @Immutable
 @Table(name = "work_task_type_to_party_classification_set")
 public class WorkTaskTypeToPartyClassificationSet implements Classification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>> {
+
     @Id
     @Column(name = "id")
     private Long id;
+
     @OneToMany(mappedBy = "workTaskTypeToPartyClassificationSet")
     private Collection<PartyToWorkTaskTypeToPartyClassification> partyToWorkTaskTypeToPartyClassifications;
 
@@ -52,7 +54,7 @@ public class WorkTaskTypeToPartyClassificationSet implements Classification<Work
 
     @Override
     public Set<WorkTaskType> getSetOfT() {
-        return getWorkTaskTypeToPartyClassifications().stream().map(WorkTaskTypeToPartyClassification::getId).collect(Collectors.toSet());
+        return getWorkTaskTypeToPartyClassifications().stream().map(WorkTaskTypeToPartyClassification::getWorkTaskType).collect(Collectors.toSet());
     }
 
     @Override

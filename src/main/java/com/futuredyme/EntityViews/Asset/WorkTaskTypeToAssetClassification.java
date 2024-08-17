@@ -13,10 +13,14 @@ import java.util.Objects;
 @Immutable
 @Table(name = "work_task_type_to_asset_classification")
 public class WorkTaskTypeToAssetClassification {
-    @Id
-    @JoinColumn(name = "id")
+
     @OneToOne
+    @MapsId
     private WorkTaskType workTaskType;
+
+    @Id
+    @Column(name = "id", nullable = false, unique = true)
+    private Long id;
 
     @Override
     public boolean equals(Object o) {
@@ -33,6 +37,14 @@ public class WorkTaskTypeToAssetClassification {
     @JoinColumn(name = "classification_set_id")
     @ManyToOne
     private WorkTaskTypeToAssetClassificationSet classificationSet;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
 
     public WorkTaskType getWorkTaskType() {
         return workTaskType;

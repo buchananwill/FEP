@@ -122,26 +122,6 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
         // for Hibernate
     }
 
-
-
-
-
-    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
-        return this.workProjectSeriesSchema;
-    }
-
-    public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        this.workProjectSeriesSchema = workProjectSeriesSchema;
-    }
-
-    public Schedule getSchedule() {
-        return schedule;
-    }
-
-    public void setSchedule(Schedule schedule) {
-        this.schedule = schedule;
-    }
-
     public Collection<WorkTaskSeries> getWorkTaskSeriesSetView() {
         return cycleSubspanManager.getWorkTaskSeriesSetView();
     }
@@ -164,14 +144,6 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
 
     public Set<CycleSubspan> getCycleSubspanSetView() {
         return cycleSubspanManager.getCycleSubspanSetView();
-    }
-
-    public boolean getCompletedStatus() {
-        return this.completedStatus;
-    }
-
-    public void setCompletedStatus(boolean buildStatus) {
-        this.completedStatus = buildStatus;
     }
 
     public KnowledgeDomain getKnowledgeDomain() {
@@ -224,6 +196,14 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
         return getWorkProjectSeriesSchema().getWorkTaskType();
     }
 
+    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
+        return this.workProjectSeriesSchema;
+    }
+
+    public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
+        this.workProjectSeriesSchema = workProjectSeriesSchema;
+    }
+
     @Override
     public WorkProjectSeriesDto convertToDto() {
         return WorkProjectSeriesDto.extract(this);
@@ -256,5 +236,21 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
                 getCompletedStatus(),
                 nestedDto
         );
+    }
+
+    public Schedule getSchedule() {
+        return schedule;
+    }
+
+    public void setSchedule(Schedule schedule) {
+        this.schedule = schedule;
+    }
+
+    public boolean getCompletedStatus() {
+        return this.completedStatus;
+    }
+
+    public void setCompletedStatus(boolean buildStatus) {
+        this.completedStatus = buildStatus;
     }
 }
