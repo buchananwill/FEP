@@ -26,15 +26,6 @@ public class PartyGraph implements FepGraph<PartyNode, PartyNodeRelationship> {
         this.graphName = graphName;
     }
 
-    @Override
-    public PartyNode getRepresentativeNode() {
-        return representativeNode;
-    }
-
-    public void setRepresentativeNode(PartyNode representativeNode) {
-        this.representativeNode = representativeNode;
-    }
-
     public Long getId() {
         return id;
     }
@@ -48,7 +39,14 @@ public class PartyGraph implements FepGraph<PartyNode, PartyNodeRelationship> {
         return getRepresentativeNode().closureManager.findLocalRoot();
     }
 
+    @Override
+    public PartyNode getRepresentativeNode() {
+        return representativeNode;
+    }
 
+    public void setRepresentativeNode(PartyNode representativeNode) {
+        this.representativeNode = representativeNode;
+    }
 
     @Override
     public String getName() {
