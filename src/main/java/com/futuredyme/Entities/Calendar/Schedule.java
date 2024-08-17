@@ -2,7 +2,6 @@ package com.futuredyme.Entities.Calendar;
 
 import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
-import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
@@ -54,8 +53,6 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
 
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<Event> events = new LinkedHashSet<>();
-    @OneToOne(mappedBy = "schedule")
-    private BuildMetric buildMetric;
 
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkProjectSeries> workProjectSeries = new LinkedHashSet<>();
@@ -187,14 +184,6 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
 
     public void setFromDate(LocalDateTime fromDate) {
         this.fromDate = fromDate;
-    }
-
-    public BuildMetric getBuildMetric() {
-        return buildMetric;
-    }
-
-    public void setBuildMetric(BuildMetric buildMetric) {
-        this.buildMetric = buildMetric;
     }
 
     @Override

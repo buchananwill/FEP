@@ -13,14 +13,14 @@ import java.util.UUID;
  * DTO for {@link com.futuredyme.Entities.Metrics.BuildMetric}
  */
 @GenerateZodSchema
-public class BuildMetricDto implements Serializable, DtoWrapper<BuildMetric, BuildMetricDto, UUID> {
-    private final UUID id;
+public class BuildMetricDto implements Serializable, DtoWrapper<BuildMetric, BuildMetricDto, Long> {
+    private final Long id;
     private final String finalState;
     private final Integer totalAllocationLoops;
     private final Long scheduleId;
     private final List<QueueTreeNodeDto> queueTreeNodes;
 
-    public BuildMetricDto(UUID id, String finalState, Integer totalAllocationLoops, Long scheduleId, List<QueueTreeNodeDto> queueTreeNodes) {
+    public BuildMetricDto(Long id, String finalState, Integer totalAllocationLoops, Long scheduleId, List<QueueTreeNodeDto> queueTreeNodes) {
         this.id = id;
         this.finalState = finalState;
         this.totalAllocationLoops = totalAllocationLoops;
@@ -32,7 +32,7 @@ public class BuildMetricDto implements Serializable, DtoWrapper<BuildMetric, Bui
         return queueTreeNodes;
     }
 
-    public UUID getId() {
+    public Long getId() {
         return id;
     }
 
