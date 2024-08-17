@@ -43,12 +43,12 @@ public class WorkProjectSeriesService extends AbstractBaseService<WorkProjectSer
         return workProjectSeriesRepository;
     }
 
-    public List<WorkProjectSeriesWithSchemaLabelsDto> getDtosByBuildMetricId(UUID id) {
+    public List<WorkProjectSeriesWithSchemaLabelsDto> getDtosByBuildMetricId(Long id) {
         return getEntitiesByBuildMetricId(id).stream().map(WorkProjectSeries::convertToWorkProjectSeriesWithLabelsDto).toList();
     }
 
-    private List<WorkProjectSeries> getEntitiesByBuildMetricId(UUID id) {
-        return workProjectSeriesRepository.findBySchedule_BuildMetric_Id(id);
+    private List<WorkProjectSeries> getEntitiesByBuildMetricId(Long id) {
+        return workProjectSeriesRepository.findBySchedule_Id(id);
     }
 
     public List<WorkProjectSeriesWithSchemaLabelsDto> getDtosWithSchemaLabels(List<UUID> uuidList) {

@@ -9,10 +9,10 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface BuildMetricRepository extends JpaRepository<BuildMetric, UUID>, JpaSpecificationExecutor<BuildMetric> {
+public interface BuildMetricRepository extends JpaRepository<BuildMetric, Long>, JpaSpecificationExecutor<BuildMetric> {
 
     @Override
     @NotNull
     @EntityGraph(BuildMetric.GRAPH)
-    Optional<BuildMetric> findById(@NotNull UUID uuid);
+    Optional<BuildMetric> findById(@NotNull Long uuid);
 }

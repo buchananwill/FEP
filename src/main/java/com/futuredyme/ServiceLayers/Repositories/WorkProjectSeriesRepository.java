@@ -11,12 +11,11 @@ import java.util.List;
 import java.util.UUID;
 
 public interface WorkProjectSeriesRepository extends JpaRepository<WorkProjectSeries, UUID>, JpaSpecificationExecutor<WorkProjectSeries> {
-
-    @EntityGraph(WorkProjectSeries.GRAPH)
-    List<WorkProjectSeries> findBySchedule_BuildMetric_Id(UUID id);
-
     @Override
     @EntityGraph(WorkProjectSeries.GRAPH)
     @NotNull
     List<WorkProjectSeries> findAllById(@NotNull Iterable<UUID> uuids);
+
+    @EntityGraph(WorkProjectSeries.GRAPH)
+    List<WorkProjectSeries> findBySchedule_Id(Long id);
 }

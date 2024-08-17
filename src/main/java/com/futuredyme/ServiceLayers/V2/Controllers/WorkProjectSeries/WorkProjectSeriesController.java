@@ -48,7 +48,7 @@ public class WorkProjectSeriesController extends AbstractCrudBatchController<Wor
     }
 
     @GetMapping("/byBuildMetricId/{id}")
-    public ResponseEntity<List<WorkProjectSeriesWithSchemaLabelsDto>> getWorkProjectSeriesListByBuildMetricId(@PathVariable UUID id) {
+    public ResponseEntity<List<WorkProjectSeriesWithSchemaLabelsDto>> getWorkProjectSeriesListByBuildMetricId(@PathVariable Long id) {
         return processResponseWithDefaultErrorHandling(
                 () -> ResponseEntity.ok(workProjectSeriesService.getDtosByBuildMetricId(id)),
                 getLogger()

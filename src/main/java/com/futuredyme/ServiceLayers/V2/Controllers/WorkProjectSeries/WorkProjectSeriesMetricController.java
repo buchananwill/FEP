@@ -46,7 +46,7 @@ public class WorkProjectSeriesMetricController extends AbstractCrudBatchControll
     }
 
     @GetMapping("/heatMapTable/{buildMetricId}")
-    public ResponseEntity<GenericTableRecord<WorkProjectSeriesWithSchemaLabelsDto, CycleSubspanWithJoinsListDto, WorkProjectSeriesMetricDto, UUID, Long, Long, List<Long>>> getMetricListWithScheduleId(@PathVariable UUID buildMetricId) {
+    public ResponseEntity<GenericTableRecord<WorkProjectSeriesWithSchemaLabelsDto, CycleSubspanWithJoinsListDto, WorkProjectSeriesMetricDto, UUID, Long, Long, List<Long>>> getMetricListWithScheduleId(@PathVariable Long buildMetricId) {
         return processResponseWithNotFoundSadPath(
                 () -> ResponseEntity.ok(workProjectSeriesMetricService.getWorkProjectSeriesMetricTable(buildMetricId)),
                 getLogger()

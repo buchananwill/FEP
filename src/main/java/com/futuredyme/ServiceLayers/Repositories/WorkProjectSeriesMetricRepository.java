@@ -17,7 +17,7 @@ public interface WorkProjectSeriesMetricRepository extends EntityGraphJpaReposit
     List<WorkProjectSeriesMetric> findByWorkProjectSeries_Schedule_Id(Long id);
 
     @EntityGraph(WorkProjectSeriesMetric.GRAPH)
-    List<WorkProjectSeriesMetric> findByBuildMetric_Id(UUID id);
+    List<WorkProjectSeriesMetric> findByBuildMetric_Id(Long id);
 
     @Override
     @NotNull
