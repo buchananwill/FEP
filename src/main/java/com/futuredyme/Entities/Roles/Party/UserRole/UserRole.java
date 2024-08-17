@@ -41,12 +41,13 @@ import java.util.*;
 public class UserRole extends Role implements PartyRole<UserRole>, EntityWithType<UserRole, UserRoleType, UserRoleTypeDto>, SelfSerializing<UserRole, UserRoleDto, Long> {
 
     public static final String USER_ROLE = "userRole";
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "service_category_id", nullable = false)
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private ServiceCategory serviceCategory;
-    @OneToMany(mappedBy = "toPartyRole")
 
+    @OneToMany(mappedBy = "toPartyRole")
     private Collection<PartyRoleRelationship> partyRoleRelationships = new HashSet<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
