@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
         @NamedQuery(name = "CarouselOrder.findByServiceUserId", query = "select s from CarouselOrder s where s.userRole.id in :serviceUserIdSet")
 })
 @NamedEntityGraph(
-        name = "graph.workProjectSeriesOrder",
+        name = CarouselOrder.GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "carouselOrderItems", subgraph = "subgraph.carouselOrderItems"),
@@ -51,6 +51,7 @@ import java.util.stream.Collectors;
 public class CarouselOrder implements CollectionEntity<CarouselOrder, CarouselOrderItem, WorkProjectSeriesSchema>, SelfSerializing<CarouselOrder, CarouselOrderDto, UUID> {
 
     public static final String CAMEL_CASE = "carouselOrder";
+    public static final String GRAPH = "graph.carouselOrder";
 
     @Id
     private UUID id;

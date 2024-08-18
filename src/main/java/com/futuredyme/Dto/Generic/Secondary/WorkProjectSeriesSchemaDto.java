@@ -17,13 +17,14 @@ import java.util.stream.IntStream;
  * DTO for {@link WorkProjectSeriesSchema}
  */
 @GenerateZodSchema
-public record WorkProjectSeriesSchemaDto(UUID id,
-                                         String name,
-                                         Long workTaskTypeId,
-                                         Map<Integer, DeliveryAllocationDto> deliveryAllocations,
-                                         int workProjectBandwidth,
-                                         float userToProviderRatio,
-                                         String shortCode) implements Serializable, DtoWrapper<WorkProjectSeriesSchema, WorkProjectSeriesSchemaDto, UUID>, CollectionDto<DeliveryAllocationDto, Long> {
+public record WorkProjectSeriesSchemaDto(
+        UUID id,
+        String name,
+        Long workTaskTypeId,
+        Map<Integer, DeliveryAllocationDto> deliveryAllocations,
+        int workProjectBandwidth,
+        float userToProviderRatio
+) implements Serializable, DtoWrapper<WorkProjectSeriesSchema, WorkProjectSeriesSchemaDto, UUID>, CollectionDto<DeliveryAllocationDto, Long> {
     public static WorkProjectSeriesSchemaDto extract(WorkProjectSeriesSchema workProjectSeriesSchema) {
         return new WorkProjectSeriesSchemaDto(
                 workProjectSeriesSchema.getId(),
@@ -34,32 +35,8 @@ public record WorkProjectSeriesSchemaDto(UUID id,
                         Function.identity()
                 )),
                 workProjectSeriesSchema.getWorkProjectBandwidth(),
-                workProjectSeriesSchema.getUserToProviderRatio(),
-                workProjectSeriesSchema.getShortCode()
+                workProjectSeriesSchema.getUserToProviderRatio()
         );
-    }
-
-    public static Function<WorkProjectSeriesSchemaDto, WorkProjectSeriesSchema> getHydrator(Map<Long, WorkTaskType> workTaskTypeMap) {
-        return (WorkProjectSeriesSchemaDto schemaDto) -> {
-            List<Integer> deliveryAllocations = schemaDto.convertAllocationToIntegerList();
-
-            WorkProjectSeriesSchema schema = new WorkProjectSeriesSchema(workTaskTypeMap.get(schemaDto.workTaskTypeId()));
-                    schema.addDeliveryAllocations(deliveryAllocations);
-                    schema.setWorkProjectBandwidth(schemaDto.workProjectBandwidth());
-                    schema.setUserToProviderRatio(schemaDto.userToProviderRatio());
-            return schema;
-        };
-    }
-
-    @NotNull
-    public List<Integer> convertAllocationToIntegerList() {
-        return this.deliveryAllocations.values().stream()
-                .flatMapToInt(deliveryAllocationDto ->
-                        IntStream.generate(deliveryAllocationDto::deliveryAllocationSize)
-                                .limit(deliveryAllocationDto.count())
-                )
-                .boxed()
-                .collect(Collectors.toCollection(ArrayList::new));
     }
 
     @Override

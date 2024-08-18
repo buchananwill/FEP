@@ -143,10 +143,7 @@ public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<Knowle
 
     @Override
     public KnowledgeDomainDto convertToDto() {
-        return new KnowledgeDomainDto(
-                getId(),
-                getName()
-        );
+        return KnowledgeDomainDto.extract(this);
     }
 
     public Long getId() {

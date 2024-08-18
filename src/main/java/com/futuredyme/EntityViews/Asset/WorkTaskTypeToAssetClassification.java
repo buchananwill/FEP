@@ -16,6 +16,7 @@ public class WorkTaskTypeToAssetClassification {
 
     @OneToOne
     @MapsId
+    @JoinColumn(name = "id")
     private WorkTaskType workTaskType;
 
     @Id

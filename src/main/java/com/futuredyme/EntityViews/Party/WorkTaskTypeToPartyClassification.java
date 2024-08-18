@@ -11,8 +11,10 @@ import org.hibernate.annotations.Immutable;
 @Immutable
 @Table(name = "work_task_type_to_party_classification")
 public class WorkTaskTypeToPartyClassification {
+
     @OneToOne
     @MapsId
+    @JoinColumn(name = "id")
     private WorkTaskType workTaskType;
 
     @Id

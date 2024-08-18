@@ -24,9 +24,8 @@ import java.util.stream.Collectors;
 })
 
 @NamedEntityGraph(
-        name = "graph.carouselWithAssociatedOptions",
+        name = Carousel.GRAPH_CAROUSEL_WITH_ASSOCIATED_OPTIONS,
         attributeNodes = {
-                @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "name"),
                 @NamedAttributeNode(value = "carouselOrdinal"),
                 @NamedAttributeNode(value = "carouselOptions", subgraph = "subgraph.carouselOptions")
@@ -35,17 +34,16 @@ import java.util.stream.Collectors;
                 @NamedSubgraph(
                         name = "subgraph.carouselOptions",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "carousel"),
                                 @NamedAttributeNode(value = "workProjectSeriesSchema"),
                         }
-                )
-        }
+                )}
 )
 @Audited
 public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<Carousel, CarouselOption, WorkProjectSeriesSchema>, SelfSerializing<Carousel, CarouselDto, UUID> {
 
     public static final String CAMEL_CASE = "carousel";
+    public static final String GRAPH_CAROUSEL_WITH_ASSOCIATED_OPTIONS = "graph.carouselWithAssociatedOptions";
 
     @Id
     @Column(name = "id", nullable = false)
@@ -141,12 +139,12 @@ public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<
 
     public CarouselOption getOption(WorkTaskType workTaskType) {
         for (CarouselOption carouselOption : carouselOptions) {
-            WorkProjectSeriesSchema serviceProductCycleSchema = carouselOption.getWorkProjectSeriesSchema();
-            if (serviceProductCycleSchema== null) {
+            WorkProjectSeriesSchema workProjectSeriesSchema = carouselOption.getWorkProjectSeriesSchema();
+            if (workProjectSeriesSchema== null) {
                     System.out.println("about to error");
                     throw new NullPointerException();
             }
-            if (serviceProductCycleSchema.getWorkTaskType().equals(workTaskType)) {
+            if (workProjectSeriesSchema.getWorkTaskType().equals(workTaskType)) {
                 return Optional.of(carouselOption).get();
             }
         }

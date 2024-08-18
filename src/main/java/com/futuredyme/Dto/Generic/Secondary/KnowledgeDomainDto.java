@@ -14,10 +14,13 @@ import java.util.Objects;
 public class KnowledgeDomainDto implements Serializable, DtoWrapper<KnowledgeDomain, KnowledgeDomainDto, Long> {
     private final Long id;
     private final String name;
+    private final String shortCode;
 
-    public KnowledgeDomainDto(Long id, String name) {
+    public KnowledgeDomainDto(Long id, String name,
+                              String shortCode) {
         this.id = id;
         this.name = name;
+        this.shortCode = shortCode;
     }
 
     public Long getId() {
@@ -53,12 +56,17 @@ public class KnowledgeDomainDto implements Serializable, DtoWrapper<KnowledgeDom
     public static KnowledgeDomainDto extract(KnowledgeDomain knowledgeDomain) {
         return new KnowledgeDomainDto(
                 knowledgeDomain.getId(),
-                knowledgeDomain.getName()
+                knowledgeDomain.getName(),
+                knowledgeDomain.getShortCode()
         );
     }
 
     @Override
     public KnowledgeDomainDto unWrapDto() {
         return this;
+    }
+
+    public String getShortCode() {
+        return shortCode;
     }
 }

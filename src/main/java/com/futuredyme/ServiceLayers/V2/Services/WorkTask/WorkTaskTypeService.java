@@ -61,8 +61,6 @@ public class WorkTaskTypeService extends AbstractTypeService<
     @Override
     protected Function<WorkTaskTypeDto, WorkTaskType> getEntityCreationFunction() {
         return (dto -> {
-            Long deliveryValidationTypeId = dto.getDeliveryValidationTypeId();
-            Long knowledgeDomainId = dto.getKnowledgeDomainId();
             String name = dto.getName();
 
             WorkTaskTypeName workTaskTypeName = findOrCreateName(name);
@@ -73,6 +71,8 @@ public class WorkTaskTypeService extends AbstractTypeService<
             return new WorkTaskType(workTaskTypeName, knowledgeDomain, knowledgeLevel, validationType);
         });
     }
+
+
 
     protected @NotNull WorkTaskTypeName findOrCreateName(@NotNull String name) {
         return workTaskTypeNameRepository.findByName(name).orElseGet(() -> workTaskTypeNameRepository.save(new WorkTaskTypeName(name)));

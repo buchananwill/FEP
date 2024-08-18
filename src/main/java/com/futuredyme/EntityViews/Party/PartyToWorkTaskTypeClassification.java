@@ -14,6 +14,7 @@ public class PartyToWorkTaskTypeClassification {
 
     @OneToOne
     @MapsId
+    @JoinColumn(name = "id")
     private Party party;
 
     @Id

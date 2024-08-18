@@ -29,30 +29,15 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
     @Nullable
     private final Long serviceCategoryId;
     @Nullable
-    private final String shortCode;
-    @Nullable
     private final KnowledgeDomainDto knowledgeDomain;
     @Nullable
     private final KnowledgeLevelDto knowledgeLevel;
     @Nullable
     private final ValidationTypeDto validationType;
 
-    public static WorkTaskTypeDto extract(WorkTaskType workTaskType) {
-        return new WorkTaskTypeDto(
-                workTaskType.getId(),
-                workTaskType.getName(),
-                workTaskType.getShortCode(),
-                Optional.ofNullable(workTaskType.getServiceCategory()).map(ServiceCategory::getId).orElse(null),
-                Optional.ofNullable(workTaskType.getKnowledgeDomain()).map(KnowledgeDomain::convertToDto).orElse(null),
-                Optional.ofNullable(workTaskType.getKnowledgeLevel()).map(KnowledgeLevel::convertToDto).orElse(null),
-                Optional.ofNullable(workTaskType.getValidationType()).map(ValidationType::convertToDto).orElse(null)
-        );
-    }
-
     public WorkTaskTypeDto(
             Long id,
             String name,
-            @Nullable String shortCode,
             @Nullable Long serviceCategoryId,
             @Nullable KnowledgeDomainDto knowledgeDomainDto,
             @Nullable KnowledgeLevelDto knowledgeLevelDto,
@@ -60,11 +45,21 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
     ) {
         this.name = name;
         this.id = id;
-        this.shortCode = shortCode;
         this.serviceCategoryId = serviceCategoryId;
         this.knowledgeDomain = knowledgeDomainDto;
         this.knowledgeLevel = knowledgeLevelDto;
         this.validationType = validationTypeDto;
+    }
+
+    public static WorkTaskTypeDto extract(WorkTaskType workTaskType) {
+        return new WorkTaskTypeDto(
+                workTaskType.getId(),
+                workTaskType.getName(),
+                Optional.ofNullable(workTaskType.getServiceCategory()).map(ServiceCategory::getId).orElse(null),
+                Optional.ofNullable(workTaskType.getKnowledgeDomain()).map(KnowledgeDomain::convertToDto).orElse(null),
+                Optional.ofNullable(workTaskType.getKnowledgeLevel()).map(KnowledgeLevel::convertToDto).orElse(null),
+                Optional.ofNullable(workTaskType.getValidationType()).map(ValidationType::convertToDto).orElse(null)
+        );
     }
 
     @Override
@@ -129,10 +124,6 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
     @JsonIgnore
     public Long getDeliveryValidationTypeId() {
         return getValidationType() != null ? getValidationType().id() : null;
-    }
-
-    public @Nullable String getShortCode() {
-        return shortCode;
     }
 
     // Builder inner class
@@ -205,10 +196,11 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
         public WorkTaskTypeDto build() {
             return new WorkTaskTypeDto(
                     id, name,
-                    shortCode, serviceCategoryId,
+                    serviceCategoryId,
                     new KnowledgeDomainDto(
                     knowledgeDomainId,
-                    knowledgeDomainName
+                    knowledgeDomainName,
+                    shortCode
                     ),
                     new KnowledgeLevelDto(
                     knowledgeLevelId,
@@ -221,6 +213,10 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
                     deliveryValidationTypeName
                     )
             );
+        }
+
+        public void setShortCode(String shortCode) {
+            this.shortCode = shortCode;
         }
     }
 

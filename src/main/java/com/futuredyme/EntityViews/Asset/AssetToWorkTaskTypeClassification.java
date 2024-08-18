@@ -16,17 +16,18 @@ public class AssetToWorkTaskTypeClassification {
 
     @OneToOne
     @MapsId
+    @JoinColumn(name = "id")
     private Asset asset;
 
     @Id
     @Column(name = "id", nullable = false, unique = true)
     private Long id;
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof AssetToWorkTaskTypeClassification that)) return false;
-        return Objects.equals(getAsset(), that.getAsset()) && Objects.equals(getClassificationSet(), that.getClassificationSet());
+    @ManyToOne
+    @JoinColumn(name = "classification_set_id")
+    private AssetToWorkTaskTypeClassificationSet classificationSet;
+
+    protected AssetToWorkTaskTypeClassification() {
     }
 
     @Override
@@ -34,15 +35,12 @@ public class AssetToWorkTaskTypeClassification {
         return Objects.hash(getAsset(), getClassificationSet());
     }
 
-    @ManyToOne
-    @JoinColumn(name = "classification_set_id")
-    private AssetToWorkTaskTypeClassificationSet classificationSet;
-
-    public Long getId() {
-        return id;
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof AssetToWorkTaskTypeClassification that)) return false;
+        return Objects.equals(getAsset(), that.getAsset()) && Objects.equals(getClassificationSet(), that.getClassificationSet());
     }
-
-
 
     public Asset getAsset() {
         return asset;
@@ -52,6 +50,7 @@ public class AssetToWorkTaskTypeClassification {
         return classificationSet.getId();
     }
 
-    protected AssetToWorkTaskTypeClassification() {
+    public Long getId() {
+        return id;
     }
 }

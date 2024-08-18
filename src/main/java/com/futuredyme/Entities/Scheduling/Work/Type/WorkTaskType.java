@@ -95,8 +95,6 @@ public class WorkTaskType implements
     @GeneratedValue
     private Long id;
 
-
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "knowledge_domain_id", nullable = false)
     private KnowledgeDomain knowledgeDomain;

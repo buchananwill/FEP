@@ -32,14 +32,18 @@ public class AssetRoleTypeWorkTaskTypeSuitability implements
     @Id
     @Column(name = "id", nullable = false)
     private Long id;
+
     @Column(name = "rating", nullable = false)
     private Float rating = 0F;
+
     @ManyToOne(optional = false)
     @JoinColumn(name = "asset_role_type_id", nullable = false)
     private AssetRoleType assetRoleType;
+
     @ManyToOne(optional = false)
     @JoinColumn(name = "work_task_type_id", nullable = false)
     private WorkTaskType workTaskType;
+
     @ManyToOne(optional = false)
     @JoinColumn(name = "asset_id", nullable = false)
     private Asset asset;
