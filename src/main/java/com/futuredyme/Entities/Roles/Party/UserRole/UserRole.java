@@ -43,7 +43,7 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
     public static final String USER_ROLE = "userRole";
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "service_category_id", nullable = false)
+    @JoinColumn(name = "knowledge_level_series_id", nullable = false)
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private KnowledgeLevelSeries knowledgeLevelSeries;
 

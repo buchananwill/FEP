@@ -92,7 +92,6 @@ public class JuddStudentsGenerator {
             Transaction transaction = openSession.beginTransaction();
 
             // Types of Organization already in the database.
-            this.studentGroupType = Find.findUniquelyNamedEntityByName(openSession, PartyAndRoleTypes.STUDENT_USER_ROLE_TYPE_NAME, OrganizationType.class);
             this.studentUserRoleType = Find.findUniquelyNamedEntityByName(openSession, PartyAndRoleTypes.STUDENT_USER_ROLE_TYPE_NAME, UserRoleType.class);
             this.yearGroupCohort = Find.findUniquelyNamedEntityByName(openSession, PartyAndRoleTypes.YEAR_GROUP_COHORT_TYPE_NAME, OrganizationType.class);
 

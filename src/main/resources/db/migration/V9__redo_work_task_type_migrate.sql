@@ -68,18 +68,18 @@ CREATE TABLE knowledge_level_aud
     name                VARCHAR(255),
     id                  BIGINT  NOT NULL,
     level_ordinal       INTEGER,
-    service_category_id BIGINT,
+    knowledge_level_series_id BIGINT,
     CONSTRAINT pk_knowledge_level_aud PRIMARY KEY (rev, id)
 );
 
-CREATE TABLE service_category_aud
+CREATE TABLE knowledge_level_series_aud
 (
     rev                        INTEGER NOT NULL,
     revtype                    SMALLINT,
     name                       VARCHAR(255),
     id                         BIGINT  NOT NULL,
     knowledge_level_descriptor VARCHAR(255),
-    CONSTRAINT pk_service_category_aud PRIMARY KEY (rev, id)
+    CONSTRAINT pk_knowledge_level_series_aud PRIMARY KEY (rev, id)
 );
 
 CREATE TABLE work_task_type_name
@@ -143,8 +143,8 @@ ALTER TABLE person_aud
 ALTER TABLE provider_role_aud
     ADD CONSTRAINT FK_PROVIDER_ROLE_AUD_ON_IDRE FOREIGN KEY (id, rev) REFERENCES role_aud (id, rev);
 
-ALTER TABLE service_category_aud
-    ADD CONSTRAINT FK_SERVICE_CATEGORY_AUD_ON_REV FOREIGN KEY (rev) REFERENCES revinfo (rev);
+ALTER TABLE knowledge_level_series_aud
+    ADD CONSTRAINT FK_knowledge_level_series_AUD_ON_REV FOREIGN KEY (rev) REFERENCES revinfo (rev);
 
 ALTER TABLE user_role_aud
     ADD CONSTRAINT FK_USER_ROLE_AUD_ON_IDRE FOREIGN KEY (id, rev) REFERENCES role_aud (id, rev);

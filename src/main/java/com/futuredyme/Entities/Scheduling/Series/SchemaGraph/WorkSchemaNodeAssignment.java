@@ -14,7 +14,7 @@ import org.hibernate.envers.Audited;
 @Audited
 public class WorkSchemaNodeAssignment implements IntersectionEntityRead<Organization, WorkSchemaNode>, SelfSerializing<WorkSchemaNodeAssignment, WorkSchemaNodeAssignmentDto, Long>, IdSettable<Long> {
     @Id
-    @Column(name = "id", nullable = false)
+    @Column(name = "organization_id", nullable = false)
     private Long id;
 
     @OneToOne(optional = false)

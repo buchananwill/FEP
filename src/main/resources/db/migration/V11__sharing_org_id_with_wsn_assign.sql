@@ -34,10 +34,3 @@ ALTER TABLE user_role_aud
 ALTER TABLE work_task_aud
     ADD CONSTRAINT FK_WORK_TASK_AUD_ON_IDRE FOREIGN KEY (id, rev) REFERENCES event_reason_aud (id, rev);
 
-ALTER TABLE work_schema_node_assignment
-    DROP COLUMN id;
-
-DROP SEQUENCE work_schema_node_assignment_seq CASCADE;
-
-ALTER TABLE work_schema_node_assignment
-    ADD CONSTRAINT pk_work_schema_node_assignment PRIMARY KEY (organization_id);

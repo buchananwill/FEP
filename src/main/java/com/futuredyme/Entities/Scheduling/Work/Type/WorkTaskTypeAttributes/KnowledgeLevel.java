@@ -34,7 +34,7 @@ import java.util.Objects;
 )
 @Table(name = "knowledge_level", uniqueConstraints = {
         @UniqueConstraint(columnNames = {"name"}),
-        @UniqueConstraint(name = "uc_knowledge_level", columnNames = {"level_ordinal", "service_category_id"})
+        @UniqueConstraint(name = "uc_knowledge_level", columnNames = {"level_ordinal", "knowledge_level_series_id"})
 })
 @Audited
 public class KnowledgeLevel implements LongIdentifiable, SelfSerializing<KnowledgeLevel, KnowledgeLevelDto, Long> {
@@ -52,7 +52,7 @@ public class KnowledgeLevel implements LongIdentifiable, SelfSerializing<Knowled
 
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "service_category_id")
+    @JoinColumn(name = "knowledge_level_series_id")
     private KnowledgeLevelSeries knowledgeLevelSeries;
 
     @OneToMany(mappedBy = "knowledgeLevel", orphanRemoval = true, cascade = CascadeType.REMOVE, fetch = FetchType.LAZY)
