@@ -162,7 +162,7 @@ DROP TABLE work_task_type_closure CASCADE;
 
 DROP TABLE work_task_type_closure_aud CASCADE;
 
-ALTER TABLE service_category
+ALTER TABLE knowledge_level_series
     DROP COLUMN knowledge_domain_descriptor;
 
 ALTER TABLE knowledge_domain

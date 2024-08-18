@@ -9,8 +9,8 @@ public class WorkTaskTypeSpec {
     public static Specification<WorkTaskType> hasKnowledgeLevelOrdinal(Integer levelOrdinal) {
         return createSpecification(root -> root.get("knowledgeLevel").get("levelOrdinal"), levelOrdinal);
     }
-    public static Specification<WorkTaskType> hasServiceCategoryId(Long id) {
-        return createSpecification((root -> root.get("knowledgeLevel").get("serviceCategory").get("id")), id);
+    public static Specification<WorkTaskType> hasKnowledgeLevelSeriesId(Long id) {
+        return createSpecification((root -> root.get("knowledgeLevel").get("knowledgeLevelSeries").get("id")), id);
     }
 
     public static Specification<WorkTaskType> hasKnowledgeDomainId(Long id) {

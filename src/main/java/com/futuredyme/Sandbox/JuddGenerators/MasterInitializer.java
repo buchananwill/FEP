@@ -38,7 +38,7 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
     private final JuddTimetableConstants juddTimetableConstants;
     private final SessionFactory sessionFactory;
     private final HierarchyTestGenerator hierarchyTestGenerator;
-    private final InitializeServiceCategoryLabels initializeServiceCategoryLabels;
+    private final InitializeKnowledgeLabels initializeKnowledgeLabels;
     private final InitializeWorkTaskTypes initializeWorkTaskTypes;
     private final InitFromJson<ProviderRolePostRequest, ProviderRole> initFromJsonProviderRole;
     private final InitFromJson<AssetRolePostRequest, AssetRole> assetRoleInitFromJson;
@@ -51,7 +51,7 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
             JuddTimetableConstants juddTimetableConstants,
             SessionFactory sessionFactory,
             HierarchyTestGenerator hierarchyTestGenerator,
-            InitializeServiceCategoryLabels initializeServiceCategoryLabels,
+            InitializeKnowledgeLabels initializeKnowledgeLabels,
             InitializeWorkTaskTypes initializeWorkTaskTypes,
             ProviderRoleInitProcessor initFromJsonProviderRole,
             InitFromJson<AssetRolePostRequest, AssetRole> assetRoleInitFromJson) {
@@ -63,7 +63,7 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
         this.juddTimetableConstants = juddTimetableConstants;
         this.sessionFactory = sessionFactory;
         this.hierarchyTestGenerator = hierarchyTestGenerator;
-        this.initializeServiceCategoryLabels = initializeServiceCategoryLabels;
+        this.initializeKnowledgeLabels = initializeKnowledgeLabels;
         this.initializeWorkTaskTypes = initializeWorkTaskTypes;
         this.initFromJsonProviderRole = initFromJsonProviderRole;
         this.assetRoleInitFromJson = assetRoleInitFromJson;
@@ -72,7 +72,7 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
     public void init() {
         this.initializeTypes.run(); // 1
         this.juddTimetableConstants.run(); // 2
-        runInit(this.initializeServiceCategoryLabels); // 3
+        runInit(this.initializeKnowledgeLabels); // 3
         runInit(this.initializeWorkTaskTypes); // 4
         this.juddCoursePresets.run(); // 5
         this.juddStudentsGenerator.run(); // 6

@@ -1,6 +1,6 @@
 package com.futuredyme.Dto;
 
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.ValidationType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.ValidationType;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serial;

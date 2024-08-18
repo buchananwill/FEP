@@ -17,7 +17,7 @@ import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Poi.Xssf.CourseSummaryXlsxWriter;
 import com.futuredyme.Poi.Xssf.OptionsParser;
 import com.futuredyme.Poi.Xssf.XssfReadWrite;
@@ -58,11 +58,11 @@ public class JuddStudentsGenerator {
     public static final int FURTHEST_GRADUATION_YEAR = LocalDateTime.now().getMonth().getValue() > 8 ? LocalDateTime.now().getYear() + 7 : LocalDateTime.now().getYear() + 6;
 
     private final SessionFactory sessionFactory;
-    private final Map<Integer, KnowledgeLevel> yearGroupServiceCategoryMap = new HashMap<>();
+    private final Map<Integer, KnowledgeLevel> yearGroupKnowledgeLevelMap = new HashMap<>();
 
     private final List<PartyNode> partyNodeList = new ArrayList<>();
 
-    private final Map<KnowledgeLevel, WorkTaskType> knowledgeLevelServiceProductTypeHashMap = new HashMap<>();
+    private final Map<KnowledgeLevel, WorkTaskType> knowledgeLevelWorkTaskTypeHashMap = new HashMap<>();
     private final Map<Integer, Organization> yearGroupCohortMap = new HashMap<>();
     private final Map<Integer, List<Person>> yearGroupPersonCohortMap = new HashMap<>();
     private final Map<Integer, List<ProviderRole>> formGroupMap = new HashMap<>();
@@ -74,10 +74,8 @@ public class JuddStudentsGenerator {
     private final List<Organization> allOrganizations = new ArrayList<>();
 
     private final Map<Party, PartyNode> partyNodeMap = new HashMap<>();
-    private OrganizationType studentGroupType;
     private int currentYearGroupInit = 0;
 
-    private final AtomicInteger formGroupCounter = new AtomicInteger();
     private OrganizationType yearGroupCohort;
     private final Map<UserRole, CarouselOrder> personElectiveRankingMap = new HashMap<>();
     private JuddCourseCacheFromDatabase juddCourses;
@@ -104,7 +102,7 @@ public class JuddStudentsGenerator {
                             "where wtt.knowledgeDomain.name = :general", WorkTaskType.class)
                     .setParameter("general", AcademicConstants.GENERAL)
                     .getResultList();
-            general.forEach(serviceProductType -> knowledgeLevelServiceProductTypeHashMap.put(serviceProductType.getKnowledgeLevel(), serviceProductType));
+            general.forEach(serviceProductType -> knowledgeLevelWorkTaskTypeHashMap.put(serviceProductType.getKnowledgeLevel(), serviceProductType));
 
             // All WorkProjectSchemas
             List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = openSession.createSelectionQuery("from WorkProjectSeriesSchema ", WorkProjectSeriesSchema.class).getResultList();
@@ -120,7 +118,7 @@ public class JuddStudentsGenerator {
 
             // Caching the schemas by year group.
             for (int i = 7; i < 14; i++) {
-                yearGroupServiceCategoryMap.put(i, juddCourses.getKnowledgeLevel(i));
+                yearGroupKnowledgeLevelMap.put(i, juddCourses.getKnowledgeLevel(i));
             }
 
             for (int i = 7; i < 14; i++) {
@@ -174,7 +172,7 @@ public class JuddStudentsGenerator {
                         .forEach(wpss -> new CarouselGroupOption(carouselGroup, wpss));
                 if (i == 12)continue;
                 List<UserRole> userRoleList = new ArrayList<>(this.getStudentsInCohort(i));
-                Map<UserRole, List<WorkProjectSeriesSchema>> nextElectives = Utils.randomiseElectives(userRoleList, randomElectiveSubjects, this.yearGroupServiceCategoryMap.get(i), howMany, personElectiveRankingMap);
+                Map<UserRole, List<WorkProjectSeriesSchema>> nextElectives = Utils.randomiseElectives(userRoleList, randomElectiveSubjects, this.yearGroupKnowledgeLevelMap.get(i), howMany, personElectiveRankingMap);
             }
 
             ArrayList<CarouselOrder> carouselOrders = new ArrayList<>(personElectiveRankingMap.values());
@@ -326,9 +324,9 @@ public class JuddStudentsGenerator {
     }
 
     private UserRole registerStudent(Person person) {
-        KnowledgeLevel knowledgeLevel = this.yearGroupServiceCategoryMap.get(this.currentYearGroupInit);
+        KnowledgeLevel knowledgeLevel = this.yearGroupKnowledgeLevelMap.get(this.currentYearGroupInit);
 
-        UserRole userRole = new UserRole(knowledgeLevel.getServiceCategory(), person);
+        UserRole userRole = new UserRole(knowledgeLevel.getKnowledgeLevelSeries(), person);
         userRole.setName(PartyAndRoleTypes.STUDENT_USER_ROLE_TYPE_NAME);
         userRole.setUserRoleType(studentUserRoleType);
         return userRole;

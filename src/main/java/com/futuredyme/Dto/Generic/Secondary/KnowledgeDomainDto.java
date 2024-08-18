@@ -1,7 +1,7 @@
 package com.futuredyme.Dto.Generic.Secondary;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;

@@ -51,19 +51,15 @@ import com.futuredyme.Entities.Scheduling.Work.Projects.WorkProject;
 import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask;
 import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization;
 import com.futuredyme.Entities.Scheduling.Work.Type.*;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.*;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.*;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.CycleSubspanGroupSnapshot;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.NodeAssignmentFeasibility;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.WorkSchemaNodeFeasibility;
-import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomainClosure;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.InteractionBasedValidation;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.OutcomeBasedValidation;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.ValidationType;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.WorkTaskTypeName;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.InteractionBasedValidation;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.OutcomeBasedValidation;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.ValidationType;
 import com.futuredyme.Entities.Time.*;
 import com.futuredyme.ServiceLayers.Hibernate.InitBeans.CamelCaseToUnderscoresImplicitNamingStrategy;
 import org.hibernate.SessionFactory;
@@ -152,7 +148,7 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(QueueTreeNode.class)
                 .addAnnotatedClass(Role.class)
                 .addAnnotatedClass(Schedule.class)
-                .addAnnotatedClass(ServiceCategory.class)
+                .addAnnotatedClass(KnowledgeLevelSeries.class)
                 .addAnnotatedClass(StaticDeliveryAllocation.class)
                 .addAnnotatedClass(StaticDeliveryAllocationItem.class)
                 .addAnnotatedClass(TaskSequenceSchema.class)

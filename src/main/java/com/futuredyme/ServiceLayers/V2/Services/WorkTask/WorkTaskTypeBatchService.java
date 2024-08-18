@@ -2,9 +2,9 @@ package com.futuredyme.ServiceLayers.V2.Services.WorkTask;
 
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.ValidationType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.ValidationType;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeDomainRepository;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeLevelRepository;
 import com.futuredyme.ServiceLayers.Repositories.ValidationTypeRepository;
@@ -71,9 +71,9 @@ public class WorkTaskTypeBatchService extends AbstractBatchService<
 
 
     @Transactional
-    public List<WorkTaskTypeDto> findWithAndFilters(Long serviceCategoryId, Long knowledgeDomainId, Integer knowledgeLevelOrdinal, Long validationTypeId) {
+    public List<WorkTaskTypeDto> findWithAndFilters(Long knowledgeLevelSeriesId, Long knowledgeDomainId, Integer knowledgeLevelOrdinal, Long validationTypeId) {
         Specification<WorkTaskType> spec = Specification.where(null);
-        spec = spec.and(WorkTaskTypeSpec.hasServiceCategoryId(serviceCategoryId))
+        spec = spec.and(WorkTaskTypeSpec.hasKnowledgeLevelSeriesId(knowledgeLevelSeriesId))
                 .and(WorkTaskTypeSpec.hasKnowledgeLevelOrdinal(knowledgeLevelOrdinal))
                 .and(WorkTaskTypeSpec.hasKnowledgeDomainId(knowledgeDomainId))
                 .and(WorkTaskTypeSpec.hasValidationTypeId(validationTypeId));

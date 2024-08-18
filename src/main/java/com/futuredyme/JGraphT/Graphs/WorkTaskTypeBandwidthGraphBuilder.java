@@ -7,7 +7,7 @@ import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.SuitabilityEntity;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeResourceRequirement;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeToAssetClassificationSetRepository;
 import com.futuredyme.JGraphT.Nodes.ClassificationNode;
 import com.futuredyme.JGraphT.Nodes.GenericClassificationNode;

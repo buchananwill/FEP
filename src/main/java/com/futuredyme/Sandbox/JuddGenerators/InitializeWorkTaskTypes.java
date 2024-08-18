@@ -2,14 +2,14 @@ package com.futuredyme.Sandbox.JuddGenerators;
 
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
-import com.futuredyme.Entities.Scheduling.Work.Type.ResourceRequirementItem;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
-import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.ValidationType;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.WorkTaskTypeName;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeResourceRequirement;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.ValidationType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeName;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
 import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
@@ -41,7 +41,7 @@ public class InitializeWorkTaskTypes implements Consumer<Session> {
                 KnowledgeLevel::getName,
                 Function.identity()
         ));
-        ServiceCategory secondaryServiceCategory = Find.findUniquelyNamedEntityByName(session, SECONDARY, ServiceCategory.class);
+        KnowledgeLevelSeries secondaryKnowledgeLevelSeries = Find.findUniquelyNamedEntityByName(session, SECONDARY, KnowledgeLevelSeries.class);
         ValidationType attendance = Find.findUniquelyNamedEntityByName(session, ServiceConstants.ATTENDANCE, ValidationType.class);
         ProviderRoleType teacherRoleType = Find.findUniquelyNamedEntityByName(session, PartyAndRoleTypes.TEACHER_PROVIDER_ROLE_TYPE_NAME, ProviderRoleType.class);
         AssetRoleType classroomRoleType = Find.findUniquelyNamedEntityByName(session, AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME, AssetRoleType.class);
@@ -55,7 +55,7 @@ public class InitializeWorkTaskTypes implements Consumer<Session> {
         List<WorkTaskType> workTaskTypes = new ArrayList<>();
 
         for (KnowledgeLevel knowledgeLevel : knowledgeLevelMap.values()) {
-            if (!knowledgeLevel.getServiceCategory().equals(secondaryServiceCategory)) continue;
+            if (!knowledgeLevel.getKnowledgeLevelSeries().equals(secondaryKnowledgeLevelSeries)) continue;
             for (KnowledgeDomain knowledgeDomain : knowledgeDomainMap.values()) {
                 if (knowledgeDomain.getName().equals(AcademicConstants.GENERAL)) continue;
 

@@ -10,7 +10,7 @@ import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
 import com.futuredyme.Scheduling.Build.Jank.WorkTaskTypeBandwidthLimitSource;
 import com.futuredyme.ServiceLayers.Repositories.FeasibilityReportRepository;
 import com.futuredyme.ServiceLayers.Repositories.ScheduleRepository;
-import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.FeasibilityReportFulfillment;
+import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.FeasibilityReportFulfillment;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

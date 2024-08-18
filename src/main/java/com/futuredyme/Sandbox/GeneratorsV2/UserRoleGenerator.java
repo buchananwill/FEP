@@ -7,7 +7,7 @@ import com.futuredyme.Entities.CarouselScheduling.CarouselOrder;
 import com.futuredyme.Entities.Party.Person.Person;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
-import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
 import com.futuredyme.ServiceLayers.Repositories.CarouselGroupRepository;
 import com.futuredyme.ServiceLayers.Repositories.CarouselOptionRepository;
 import com.futuredyme.ServiceLayers.Repositories.CarouselOrderRepository;
@@ -15,7 +15,7 @@ import com.futuredyme.ServiceLayers.Repositories.UserRoleRepository;
 import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselOrderService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleTypeService;
-import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.ServiceCategoryService;
+import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSeriesService;
 import jakarta.persistence.EntityNotFoundException;
 import org.hibernate.SessionFactory;
 import org.springframework.stereotype.Component;
@@ -37,7 +37,7 @@ public class UserRoleGenerator {
 
 
     private final CarouselGroupRepository carouselGroupRepository;
-    private final ServiceCategoryService serviceCategoryService;
+    private final KnowledgeLevelSeriesService knowledgeLevelSeriesService;
     private final CarouselOrderRepository carouselOrderRepository;
 
     private final CarouselOrderService carouselOrderService;
@@ -46,10 +46,10 @@ public class UserRoleGenerator {
     private final PersonGenerator personGenerator;
     private final UserRoleTypeService userRoleTypeService;
 
-    public UserRoleGenerator(CarouselGroupRepository carouselGroupRepository, PersonGenerator personGenerator, ServiceCategoryService serviceCategoryService, CarouselOrderRepository carouselOrderRepository, UserRoleService userRoleService, UserRoleRepository userRoleRepository, UserRoleTypeService userRoleTypeService, SessionFactory sessionFactory, CarouselOrderService carouselOrderService, CarouselOptionRepository carouselOptionRepository) {
+    public UserRoleGenerator(CarouselGroupRepository carouselGroupRepository, PersonGenerator personGenerator, KnowledgeLevelSeriesService knowledgeLevelSeriesService, CarouselOrderRepository carouselOrderRepository, UserRoleService userRoleService, UserRoleRepository userRoleRepository, UserRoleTypeService userRoleTypeService, SessionFactory sessionFactory, CarouselOrderService carouselOrderService, CarouselOptionRepository carouselOptionRepository) {
         this.carouselGroupRepository = carouselGroupRepository;
         this.personGenerator = personGenerator;
-        this.serviceCategoryService = serviceCategoryService;
+        this.knowledgeLevelSeriesService = knowledgeLevelSeriesService;
         this.carouselOrderRepository = carouselOrderRepository;
         this.userRoleRepository = userRoleRepository;
         this.userRoleTypeService = userRoleTypeService;
@@ -57,9 +57,9 @@ public class UserRoleGenerator {
         this.carouselOptionRepository = carouselOptionRepository;
     }
 
-    public List<UserRoleDto> generateUserRolesWithCarouselOrders(String userRoleTypeName, Long serviceCategoryId, int howMany, Map<String, Integer> orderItemFrequencyMap, List<Predicate<CarouselOrder>> orderValidationPredicates, Integer knowledgeLevelOrdinal) {
-        List<UserRole> userRoles = generateUserRoles(userRoleTypeName, serviceCategoryId, howMany);
-        Optional<CarouselGroup> carouselGroup = carouselGroupRepository.findByKnowledgeLevel_LevelOrdinalAndKnowledgeLevel_ServiceCategory_Id(knowledgeLevelOrdinal, serviceCategoryId);
+    public List<UserRoleDto> generateUserRolesWithCarouselOrders(String userRoleTypeName, Long knowledgeLevelSeries, int howMany, Map<String, Integer> orderItemFrequencyMap, List<Predicate<CarouselOrder>> orderValidationPredicates, Integer knowledgeLevelOrdinal) {
+        List<UserRole> userRoles = generateUserRoles(userRoleTypeName, knowledgeLevelSeries, howMany);
+        Optional<CarouselGroup> carouselGroup = carouselGroupRepository.findByKnowledgeLevel_LevelOrdinalAndKnowledgeLevel_KnowledgeLevelSeries_Id(knowledgeLevelOrdinal, knowledgeLevelSeries);
         if (carouselGroup.isEmpty()) {
             return userRoles.stream().map(UserRole::convertToDto).toList();
         }
@@ -74,14 +74,14 @@ public class UserRoleGenerator {
 
     }
 
-    public List<UserRole> generateUserRoles(String userRoleTypeName, Long serviceCategoryId, int howMany) {
+    public List<UserRole> generateUserRoles(String userRoleTypeName, Long knowledgeLevelSeriesId, int howMany) {
         UserRoleType userRoleType = userRoleTypeService.getOrCreateEntity(new UserRoleTypeDto(null, userRoleTypeName));
-        ServiceCategory serviceCategory = serviceCategoryService.getEntityById(serviceCategoryId);
-        if (serviceCategory == null)
-            throw new EntityNotFoundException(String.format("Could not find Service Category named: %s", serviceCategoryId));
+        KnowledgeLevelSeries knowledgeLevelSeries = knowledgeLevelSeriesService.getEntityById(knowledgeLevelSeriesId);
+        if (knowledgeLevelSeries == null)
+            throw new EntityNotFoundException(String.format("Could not find Service Category named: %s", knowledgeLevelSeriesId));
         List<UserRole> userRoleList = new ArrayList<>();
         for (int i = 0; i < howMany; i++) {
-            userRoleList.add(generateUserRole(userRoleType, serviceCategory));
+            userRoleList.add(generateUserRole(userRoleType, knowledgeLevelSeries));
         }
         return userRoleRepository.saveAll(userRoleList);
     }
@@ -91,9 +91,9 @@ public class UserRoleGenerator {
         return userRoles.stream().map(carouselOrderGenerator::generateOrder).toList();
     }
 
-    public UserRole generateUserRole(UserRoleType userRoleType, ServiceCategory serviceCategory) {
+    public UserRole generateUserRole(UserRoleType userRoleType, KnowledgeLevelSeries knowledgeLevelSeries) {
         Person person = personGenerator.get();
-        return UserRoleService.createUserRole(userRoleType, serviceCategory, person);
+        return UserRoleService.createUserRole(userRoleType, knowledgeLevelSeries, person);
     }
 
 

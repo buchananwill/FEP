@@ -9,12 +9,9 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchemaItem;
 import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.ValidationType;
-import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.*;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.ValidationType;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.WorkTaskTypeName;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
@@ -52,7 +49,7 @@ import java.util.stream.Collectors;
                                 @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "name"),
                                 @NamedAttributeNode(value = "levelOrdinal"),
-                                @NamedAttributeNode(value = "serviceCategory")
+                                @NamedAttributeNode(value = "knowledgeLevelSeries")
                         }
                 ),
                 @NamedSubgraph(
@@ -250,12 +247,8 @@ public class WorkTaskType implements
     }
 
     @Nullable
-    public ServiceCategory getServiceCategory() {
-        return getKnowledgeLevelServiceCategory();
-    }
-
-    private @Nullable ServiceCategory getKnowledgeLevelServiceCategory() {
-        return Optional.ofNullable(getKnowledgeLevel()).map(KnowledgeLevel::getServiceCategory).orElse(null);
+    public KnowledgeLevelSeries getKnowledgeLevelSeries() {
+        return Optional.ofNullable(getKnowledgeLevel()).map(KnowledgeLevel::getKnowledgeLevelSeries).orElse(null);
     }
 
     public KnowledgeLevel getKnowledgeLevel() {

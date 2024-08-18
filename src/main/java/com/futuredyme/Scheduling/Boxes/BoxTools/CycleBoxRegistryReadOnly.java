@@ -1,7 +1,7 @@
 package com.futuredyme.Scheduling.Boxes.BoxTools;
 
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

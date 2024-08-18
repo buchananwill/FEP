@@ -51,12 +51,12 @@ public class WorkTaskTypeController extends AbstractCrudBatchController<WorkTask
 
     @GetMapping("/withFilters")
     public ResponseEntity<List<WorkTaskTypeDto>> getWorkTaskTypesByFilterCriteria(
-            @RequestParam(value = "serviceCategoryId", required = false) Long serviceCategoryId,
+            @RequestParam(value = "knowledgeLevelSeriesId", required = false) Long knowledgeLevelSeriesId,
             @RequestParam(value = "knowledgeDomain", required = false) Long knowledgeDomainId,
             @RequestParam(value = "knowledgeLevelOrdinal", required = false) Integer levelOrdinal,
             @RequestParam(value = "validationTypeId", required = false) Long validationTypeId
     ) {
-        return ResponseEntity.ok(workTaskTypeBatchService.findWithAndFilters(serviceCategoryId, knowledgeDomainId, levelOrdinal, validationTypeId));
+        return ResponseEntity.ok(workTaskTypeBatchService.findWithAndFilters(knowledgeLevelSeriesId, knowledgeDomainId, levelOrdinal, validationTypeId));
     }
 
     @PostMapping("/byWorkProjectSeriesSchemaIdList")

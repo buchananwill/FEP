@@ -2,7 +2,7 @@ package com.futuredyme.EntityViews.Asset;
 
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeResourceRequirement;
 import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Fetch;

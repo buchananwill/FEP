@@ -1713,7 +1713,7 @@ create table public.schedule_aud
 alter table public.schedule_aud
     owner to postgres;
 
-create table public.service_category
+create table public.knowledge_level_series
 (
     id                          bigint not null
         primary key,
@@ -1724,7 +1724,7 @@ create table public.service_category
     knowledge_level_descriptor  varchar(255)
 );
 
-alter table public.service_category
+alter table public.knowledge_level_series
     owner to postgres;
 
 create table public.knowledge_domain
@@ -1734,7 +1734,7 @@ create table public.knowledge_domain
     name                varchar(255),
     service_category_id bigint
         constraint fkn0g5vje0ercqkek5px85qb13i
-            references public.service_category,
+            references public.knowledge_level_series,
     constraint uc_knowledgedomain
         unique (service_category_id, name)
 );
@@ -1752,7 +1752,7 @@ create table public.knowledge_level
             unique,
     service_category_id bigint
         constraint fkfqclim6up7d9rn5rjl0sg4wco
-            references public.service_category,
+            references public.knowledge_level_series,
     constraint uc_knowledge_level
         unique (level_ordinal, service_category_id)
 );
@@ -2126,7 +2126,7 @@ create table public.user_role
             references public.party,
     service_category_id bigint not null
         constraint fkjh3rj8e3n5t6vi5n06paxnu8w
-            references public.service_category,
+            references public.knowledge_level_series,
     user_role_type_id   bigint
         constraint fkhu4a3dfodlpwpl8griotuej6
             references public.user_role_type

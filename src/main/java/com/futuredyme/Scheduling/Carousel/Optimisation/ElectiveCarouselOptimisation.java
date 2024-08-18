@@ -4,7 +4,7 @@ import com.futuredyme.Entities.CarouselScheduling.*;
 import com.futuredyme.Entities.Party.Graph.PartyNode;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Scheduling.Carousel.Matrix.CarouselElement;
 import com.futuredyme.Scheduling.Carousel.Matrix.CarouselMatrix;
@@ -101,9 +101,9 @@ public class ElectiveCarouselOptimisation {
     }
 
     public static void initialiseAndPersistCarousels(Session session, Integer yearGroupCohortInt, int knowledgeLevelOrdinal, CarouselGroup carouselGroup) {
-        List<KnowledgeLevel> knowledgeLevelByServiceCategoryName = Find.findKnowledgeLevelByServiceCategoryName(session, AcademicConstants.SECONDARY);
+        List<KnowledgeLevel> knowledgeLevelByKnowledgeLevelSeriesName = Find.findKnowledgeLevelByKnowledgeLevelSeriesName(session, AcademicConstants.SECONDARY);
 
-        Optional<KnowledgeLevel> first = knowledgeLevelByServiceCategoryName.stream().filter(kl -> kl.getLevelOrdinal().equals(knowledgeLevelOrdinal)).findFirst();
+        Optional<KnowledgeLevel> first = knowledgeLevelByKnowledgeLevelSeriesName.stream().filter(kl -> kl.getLevelOrdinal().equals(knowledgeLevelOrdinal)).findFirst();
         if (first.isEmpty()) return;
         KnowledgeLevel knowledgeLevel = first.get();
 

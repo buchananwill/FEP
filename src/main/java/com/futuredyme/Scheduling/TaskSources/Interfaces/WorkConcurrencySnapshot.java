@@ -1,7 +1,7 @@
 package com.futuredyme.Scheduling.TaskSources.Interfaces;
 
 import com.futuredyme.Entities.Time.CycleSubspan;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 
 import java.util.List;
 

@@ -6,10 +6,10 @@ import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.ValidationType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.ValidationType;
 import com.futuredyme.Dto.ValidationTypeDto;
 import org.javatozod.GenerateZodSchema;
 import javax.annotation.Nullable;
@@ -27,7 +27,7 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
     private final String name;
     private final Long id;
     @Nullable
-    private final Long serviceCategoryId;
+    private final Long knowledgeLevelSeriesId;
     @Nullable
     private final KnowledgeDomainDto knowledgeDomain;
     @Nullable
@@ -38,14 +38,14 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
     public WorkTaskTypeDto(
             Long id,
             String name,
-            @Nullable Long serviceCategoryId,
+            @Nullable Long knowledgeLevelSeriesId,
             @Nullable KnowledgeDomainDto knowledgeDomainDto,
             @Nullable KnowledgeLevelDto knowledgeLevelDto,
             @Nullable ValidationTypeDto validationTypeDto
     ) {
         this.name = name;
         this.id = id;
-        this.serviceCategoryId = serviceCategoryId;
+        this.knowledgeLevelSeriesId = knowledgeLevelSeriesId;
         this.knowledgeDomain = knowledgeDomainDto;
         this.knowledgeLevel = knowledgeLevelDto;
         this.validationType = validationTypeDto;
@@ -55,7 +55,7 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
         return new WorkTaskTypeDto(
                 workTaskType.getId(),
                 workTaskType.getName(),
-                Optional.ofNullable(workTaskType.getServiceCategory()).map(ServiceCategory::getId).orElse(null),
+                Optional.ofNullable(workTaskType.getKnowledgeLevelSeries()).map(KnowledgeLevelSeries::getId).orElse(null),
                 Optional.ofNullable(workTaskType.getKnowledgeDomain()).map(KnowledgeDomain::convertToDto).orElse(null),
                 Optional.ofNullable(workTaskType.getKnowledgeLevel()).map(KnowledgeLevel::convertToDto).orElse(null),
                 Optional.ofNullable(workTaskType.getValidationType()).map(ValidationType::convertToDto).orElse(null)
@@ -75,8 +75,8 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
         return id;
     }
 
-    public @Nullable Long getServiceCategoryId() {
-        return serviceCategoryId;
+    public @Nullable Long getKnowledgeLevelSeriesId() {
+        return knowledgeLevelSeriesId;
     }
 
     @JsonIgnore
@@ -130,7 +130,7 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
     public static class Builder {
         private String name;
         private Long id;
-        private Long serviceCategoryId;
+        private Long knowledgeLevelSeriesId;
         private String knowledgeDomainName;
         private Long knowledgeDomainId;
         private String knowledgeLevelName;
@@ -153,8 +153,8 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
             return this;
         }
 
-        public Builder withServiceCategoryId(Long serviceCategoryId) {
-            this.serviceCategoryId = serviceCategoryId;
+        public Builder withKnowledgeLevelSeriesId(Long knowledgeLevelSeriesId) {
+            this.knowledgeLevelSeriesId = knowledgeLevelSeriesId;
             return this;
         }
 
@@ -196,7 +196,7 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
         public WorkTaskTypeDto build() {
             return new WorkTaskTypeDto(
                     id, name,
-                    serviceCategoryId,
+                    knowledgeLevelSeriesId,
                     new KnowledgeDomainDto(
                     knowledgeDomainId,
                     knowledgeDomainName,
@@ -206,7 +206,7 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
                     knowledgeLevelId,
                     knowledgeLevelName,
                     knowledgeLevelLevelOrdinal,
-                            serviceCategoryId
+                            knowledgeLevelSeriesId
                     ),
                     new ValidationTypeDto(
                     deliveryValidationTypeId,

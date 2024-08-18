@@ -3,9 +3,9 @@ package com.futuredyme.Sandbox.JuddGenerators;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Poi.Xssf.CourseSummaryXlsxWriter;
 import com.futuredyme.Poi.Xssf.ShortCodeParser;
 import com.futuredyme.Poi.Xssf.XssfReadWrite;
@@ -51,7 +51,7 @@ public class JuddCourseGenerator {
     private final List<WorkProjectSeriesSchema> carouselMap = new ArrayList<>();
     private final AddGamesStaticAllocationHelper addGamesStaticAllocationHelper;
 
-    private ServiceCategory secondaryEducationService;
+    private KnowledgeLevelSeries secondaryEducationService;
 
 
     public JuddCourseGenerator(SessionFactory sessionFactory, AddGamesStaticAllocationHelper addGamesStaticAllocationHelper) {
@@ -68,7 +68,7 @@ public class JuddCourseGenerator {
             Transaction tx = null;
             tx = session.beginTransaction();
             try {
-                this.secondaryEducationService = Find.findUniquelyNamedEntityByName(session, AcademicConstants.SECONDARY, ServiceCategory.class);
+                this.secondaryEducationService = Find.findUniquelyNamedEntityByName(session, AcademicConstants.SECONDARY, KnowledgeLevelSeries.class);
 
                 compileAllocationMaps();
                 compileLevelMap(session);
@@ -264,7 +264,7 @@ public class JuddCourseGenerator {
 
     private void compileLevelMap(Session session) {
         session.createSelectionQuery("from KnowledgeLevel kl " +
-                        "where kl.serviceCategory = :secondaryEducation", KnowledgeLevel.class)
+                        "where kl.knowledgeLevelSeries = :secondaryEducation", KnowledgeLevel.class)
                 .setParameter("secondaryEducation", this.secondaryEducationService)
                 .getResultList()
                 .forEach(knowledgeLevel -> {
