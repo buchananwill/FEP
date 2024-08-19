@@ -85,7 +85,7 @@ public class WorkTaskType implements
     Integer cachedHashcode = null;
 
     @JoinColumn(name = "name")
-    @ManyToOne(cascade = CascadeType.PERSIST)
+    @ManyToOne(cascade = CascadeType.PERSIST, optional = false)
     private WorkTaskTypeName name;
 
     @Id
@@ -95,15 +95,19 @@ public class WorkTaskType implements
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "knowledge_domain_id", nullable = false)
     private KnowledgeDomain knowledgeDomain;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "knowledge_level_id")
     private KnowledgeLevel knowledgeLevel;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @NotAudited
     @JoinColumn(name = "validation_type_id")
     private ValidationType validationType;
+
     @Column(name = "duration_in_cycle_subspans", nullable = false)
     private Integer durationInCycleSubspans = 1;
+
     @Column(name = "duration_in_minutes")
     private Integer durationInMinutes;
 
