@@ -1,5 +1,7 @@
 package com.futuredyme.Sandbox.CoreTypes;
 
+import com.sun.jna.WString;
+
 public class AcademicConstants {
 
     public static final String ACADEMIC_YEAR = "Academic Year";
@@ -15,6 +17,14 @@ public class AcademicConstants {
     public static final String GCSE_YEAR_11 = "11: GCSE";
     public static final String A_LEVEL_YEAR_12 = "12: A-Level";
     public static final String A_LEVEL_YEAR_13 = "13: A-Level";
+    public static final String NURSERY = "Nursery";
+    public static final String RECEPTION = "Reception";
+    public static final String YEAR_1 = "Year 1";
+    public static final String YEAR_2 = "Year 2";
+    public static final String YEAR_3 = "Year 3";
+    public static final String YEAR_4 = "Year 4";
+    public static final String YEAR_5 = "Year 5";
+    public static final String YEAR_6 = "Year 6";
 
     public static String[] ACADEMIC_YEARS = {
             KS_3_YEAR_7,

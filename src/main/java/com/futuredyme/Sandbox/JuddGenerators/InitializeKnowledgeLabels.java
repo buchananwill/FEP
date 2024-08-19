@@ -24,14 +24,14 @@ public class InitializeKnowledgeLabels implements Consumer<Session> {
     @Override
     public void accept(Session session) {
 
-        KnowledgeLevelSeries.Builder categoryBuilder = new KnowledgeLevelSeries.Builder();
+        KnowledgeLevelSeries.Builder levelSeriesBuilder = new KnowledgeLevelSeries.Builder();
 
         // UK Education in General
-        KnowledgeLevelSeries ukEducationKnowledgeLevelSeries = categoryBuilder
-                .setKnowledgeLevelDescriptor(AcademicConstants.STAGE)
-                .setName(AcademicConstants.UK_EDUCATION_SYSTEM)
+        KnowledgeLevelSeries primary = levelSeriesBuilder
+                .setKnowledgeLevelDescriptor(ACADEMIC_YEAR)
+                .setName(PRIMARY)
                 .build();
-        session.persist(ukEducationKnowledgeLevelSeries);
+        session.persist(primary);
 
         List<KnowledgeDomain> knowledgeDomains = new ArrayList<>();
         for (String domain : List.of(ACADEMIC, PSHE)) {
@@ -40,9 +40,9 @@ public class InitializeKnowledgeLabels implements Consumer<Session> {
         }
 
         List<KnowledgeLevel> knowledgeLevels = new ArrayList<>();
-        int stageOrdinal = 1;
-        for (String stage : List.of(EARLY_YEARS, PRIMARY, SECONDARY, FURTHER, HIGHER)) {
-            KnowledgeLevel knowledgeLevel = new KnowledgeLevel(stage, stageOrdinal, ukEducationKnowledgeLevelSeries);
+        int stageOrdinal = -1;
+        for (String stage : List.of(NURSERY, RECEPTION, YEAR_1, YEAR_2, YEAR_3, YEAR_4, YEAR_5, YEAR_6)) {
+            KnowledgeLevel knowledgeLevel = new KnowledgeLevel(stage, stageOrdinal, primary);
             stageOrdinal++;
             knowledgeLevels.add(knowledgeLevel);
         }
@@ -55,18 +55,12 @@ public class InitializeKnowledgeLabels implements Consumer<Session> {
 
 
         // Secondary Education specifically
-        KnowledgeLevelSeries secondaryEducation = categoryBuilder
+        KnowledgeLevelSeries secondaryEducation = levelSeriesBuilder
                 .setKnowledgeLevelDescriptor(ACADEMIC_YEAR)
                 .setName(SECONDARY)
                 .build();
         session.persist(secondaryEducation);
 
-        // I.e. the using of emotional intelligence to care for the individual.
-        KnowledgeLevelSeries pastoralSupport = categoryBuilder
-                .setKnowledgeLevelDescriptor(SUPPORT_LEVEL)
-                .setName(PASTORAL_SUPPORT)
-                .build();
-        session.persist(pastoralSupport);
 
         // Work Task Types
         KnowledgeDomain generalKnowledge = new KnowledgeDomain(GENERAL);
