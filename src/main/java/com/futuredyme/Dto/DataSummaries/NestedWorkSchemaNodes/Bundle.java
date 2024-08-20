@@ -1,7 +1,6 @@
 package com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes;
 
 import java.util.List;
-import java.util.Objects;
 
 public final class Bundle implements DeliveryAllocationBase, NodeWithChildren {
     private final List<? extends DeliveryAllocationBase> children;

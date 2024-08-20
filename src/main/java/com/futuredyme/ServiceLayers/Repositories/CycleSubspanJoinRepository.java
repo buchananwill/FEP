@@ -19,7 +19,7 @@ public interface CycleSubspanJoinRepository extends JpaRepository<CycleSubspanJo
     @Query("select csj from CycleSubspanJoin csj " +
             "join fetch CycleSubspanGroup csg on csj.cycleSubspanGroup = csg " +
             "join fetch CycleSubspan cs on csj.cycleSubspan = cs " +
-            "where cs.parentCycle.id = :cycleId")
+            "where cs.cycle.id = :cycleId")
     List<CycleSubspanJoin> findAllWithGraph(Long cycleId);
 
 

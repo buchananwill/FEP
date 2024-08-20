@@ -1,13 +1,13 @@
 package com.futuredyme.Entities.Time;
 
 import com.futuredyme.Dto.Generic.Primary.CycleDto;
+import com.futuredyme.Entities.Calendar.Schedule;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Schema.IntegerScalarProduct;
 import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.CycleSubspanGroupSnapshot;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.Scheduling.Cache.CycleModel;
-import com.futuredyme.Entities.Calendar.Schedule;
-import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
@@ -30,7 +30,7 @@ import java.util.stream.Stream;
                         attributeNodes = {
                                 @NamedAttributeNode(value = "cycleSubspanJoins", subgraph = "cycleSubspanJoinsGraph"),
                                 @NamedAttributeNode(value = "timeSpan", subgraph = "timeSpanGraph"),
-                                @NamedAttributeNode(value = "parentCycle"),
+                                @NamedAttributeNode(value = "cycle"),
                         }
 
                 ),
@@ -69,8 +69,8 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
     @GeneratedValue
     private Long id;
 
-    @OneToMany(cascade = {CascadeType.REMOVE}, mappedBy = "parentCycle", fetch = FetchType.LAZY, orphanRemoval = true)
-    @Fetch(FetchMode.SUBSELECT)
+    @OneToMany(cascade = {CascadeType.REMOVE}, mappedBy = "cycle", fetch = FetchType.LAZY, orphanRemoval = true)
+//    @Fetch(FetchMode.SUBSELECT)
     private List<CycleSubspan> cycleSubspans = new ArrayList<>();
 
     @Column(name = "cycle_length_in_weeks")
@@ -87,6 +87,18 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
     @OneToMany(mappedBy = "cycle", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
     private List<StaticDeliveryAllocation> staticDeliveryAllocations = new ArrayList<>();
 
+    public Cycle(int cycleLengthInWeeks) {
+        setCycleLengthInWeeks(cycleLengthInWeeks);
+    }
+
+    public Cycle(int cycleLengthInWeeks, DayOfWeek cycleDayZero) {
+        this.cycleLengthInWeeks = cycleLengthInWeeks;
+        this.cycleDayZero = cycleDayZero;
+    }
+
+    public Cycle() {
+    }
+
     public List<StaticDeliveryAllocation> getStaticDeliveryAllocations() {
         return staticDeliveryAllocations;
     }
@@ -102,19 +114,6 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
     public void setSchedules(List<Schedule> schedules) {
         this.schedules = schedules;
     }
-
-    public Cycle(int cycleLengthInWeeks) {
-        setCycleLengthInWeeks(cycleLengthInWeeks);
-    }
-
-    public Cycle(int cycleLengthInWeeks, DayOfWeek cycleDayZero) {
-        this.cycleLengthInWeeks = cycleLengthInWeeks;
-        this.cycleDayZero = cycleDayZero;
-    }
-
-    public Cycle() {
-    }
-
 
     @Override
     public int hashCode() {
@@ -135,6 +134,26 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    @Override
+    public CycleDto convertToDto() {
+        return new CycleDto(
+                getId(),
+                getCycleLengthInDays(),
+                getCycleDayZero(),
+                getMaxGroupSize(),
+                getCycleLengthInWeeks(),
+                getValidCycleSubspanGroupSizes().stream().sorted(Comparator.comparing(Integer::intValue)).toList()
+        );
+    }
+
+    public DayOfWeek getCycleDayZero() {
+        return cycleDayZero;
+    }
+
+    public Integer getMaxGroupSize() {
+        return maxGroupSize;
     }
 
     @Override
@@ -161,19 +180,18 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
         return cycleLengthInWeeks * 7;
     }
 
-
-
     @Override
     public long getCycleLengthInSeconds() {
         return Duration.ofDays(getCycleLengthInDays()).toSeconds();
     }
 
     public Set<Integer> getValidCycleSubspanGroupSizes() {
-        Set<Integer> sizesSet = new HashSet<>();
-        for (int i = 1 ; i <= maxGroupSize; i++) {
-            sizesSet.add(i);
-        }
-        return sizesSet;
+        return getCycleSubSpans().stream()
+                .map(CycleSubspan::getCycleSubspanJoins)
+                .flatMap(List::stream)
+                .map(CycleSubspanJoin::getCycleSubspanGroup)
+                .map(CycleSubspanGroup::getSize)
+                .collect(Collectors.toSet());
     }
 
     @Override
@@ -196,25 +214,6 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
 
     public void setCycleStartDay(DayOfWeek cycleDayZero) {
         this.cycleDayZero = cycleDayZero;
-    }
-
-    @Override
-    public CycleDto convertToDto() {
-        return new CycleDto(
-                getId(),
-                getCycleLengthInDays(),
-                getCycleDayZero(),
-                getMaxGroupSize(),
-                getCycleLengthInWeeks()
-        );
-    }
-
-    public DayOfWeek getCycleDayZero() {
-        return cycleDayZero;
-    }
-
-    public Integer getMaxGroupSize() {
-        return maxGroupSize;
     }
 
     public void setMaxGroupSize(Integer maxGroupSize) {

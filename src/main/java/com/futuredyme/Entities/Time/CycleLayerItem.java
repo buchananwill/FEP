@@ -37,7 +37,7 @@ public class CycleLayerItem {
     }
 
     private static void validateParentCycle(CycleLayer cycleLayer, CycleSubspanGroup cycleSubspanGroup) {
-        if (!cycleLayer.getCycle().equals(cycleSubspanGroup.getParentCycle().orElseThrow())) throw new IllegalArgumentException("Cycle layer items must come from the same Cycle.");
+        if (!cycleLayer.getCycle().equals(cycleSubspanGroup.getCycle().orElseThrow())) throw new IllegalArgumentException("Cycle layer items must come from the same Cycle.");
     }
 
     public CycleLayer getCycleLayer() {

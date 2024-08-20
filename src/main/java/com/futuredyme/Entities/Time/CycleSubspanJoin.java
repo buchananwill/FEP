@@ -27,7 +27,7 @@ import java.util.Objects;
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "timeSpan", subgraph = "timeSpan.subgraph"),
-                                @NamedAttributeNode(value = "parentCycle"),
+                                @NamedAttributeNode(value = "cycle"),
                                 @NamedAttributeNode(value = "zeroIndexedCycleDay"),
                         }
                 ),
@@ -117,7 +117,7 @@ public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>, ItemEntit
     }
 
     private void validateSharedParentCycle(CycleSubspan cycleSubspan, CycleSubspanGroup cycleSubspanGroup) {
-        Boolean parentCyclesMatch = cycleSubspanGroup.getParentCycle().map(cycle -> cycle.equals(cycleSubspan.getParentCycle())).orElse(true);
+        Boolean parentCyclesMatch = cycleSubspanGroup.getCycle().map(cycle -> cycle.equals(cycleSubspan.getCycle())).orElse(true);
         if (!parentCyclesMatch) throw new IllegalArgumentException("Parent cycles of every cycleSubspan in a group must match");
     }
 

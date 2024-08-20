@@ -1,21 +1,27 @@
 package com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes;
 
+import com.futuredyme.Dto.Generic.Primary.CycleDto;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeNameDto;
 
 import java.util.List;
 import java.util.Objects;
 
 public final class KnowledgeLevelGroup implements DeliveryAllocationBase, NodeWithChildren {
     private final KnowledgeLevelDto knowledgeLevel;
+    private final WorkTaskTypeNameDto workTaskTypeName;
+    private final CycleDto cycleDto;
     private final List<Bundle> children;
     private String id;
     public KnowledgeLevelGroup(
             String id,
-            KnowledgeLevelDto knowledgeLevel,
+            KnowledgeLevelDto knowledgeLevel, WorkTaskTypeNameDto workTaskTypeName, CycleDto cycleDto,
             List<Bundle> children
     ) {
         this.id = id;
         this.knowledgeLevel = knowledgeLevel;
+        this.workTaskTypeName = workTaskTypeName;
+        this.cycleDto = cycleDto;
         this.children = children;
     }
 
@@ -64,5 +70,12 @@ public final class KnowledgeLevelGroup implements DeliveryAllocationBase, NodeWi
                 "children=" + children + ']';
     }
 
+    public WorkTaskTypeNameDto getWorkTaskTypeName() {
+        return workTaskTypeName;
+    }
+
+    public CycleDto getCycleDto() {
+        return cycleDto;
+    }
 }
 

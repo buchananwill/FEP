@@ -77,18 +77,18 @@ public class CycleSubspanService extends AbstractBaseWithTypeService<
                 .map(TimeSpanDto::getId)
                 .map(id -> SpecificationUtils.createSpecification(timespanPath.andThen(path -> path.get("id")), id));
         Long parentCycleId = cycleSubspanDto.getParentCycleId();
-        Specification<CycleSubspan> specificationParentCycleId = SpecificationUtils.createSpecification(root -> root.get("parentCycle").get("id"), parentCycleId);
+        Specification<CycleSubspan> specificationCycleId = SpecificationUtils.createSpecification(root -> root.get("cycle").get("id"), parentCycleId);
         Specification<CycleSubspan> zeroIndexedCycleDay = SpecificationUtils.createSpecification(root -> root.get("zeroIndexedCycleDay"), (cycleSubspanDto.getZeroIndexedCycleDay()));
-        if (timespanIdOrNull.isPresent()) specificationParentCycleId = specificationParentCycleId.or(timespanIdOrNull.get());
-        return specificationParentCycleId.and(zeroIndexedCycleDay);
+        if (timespanIdOrNull.isPresent()) specificationCycleId = specificationCycleId.or(timespanIdOrNull.get());
+        return specificationCycleId.and(zeroIndexedCycleDay);
 
     }
 
     @Transactional(readOnly = true)
     public List<CycleSubspanWithJoinsListDto> getCycleSubspansWithJoinsListDtos(Long cycleId) {
-        return cycleSubspanRepository.findByParentCycle_Id(cycleId)
-                .stream()
-                .sorted(CycleSubspan::compareTo)
+        List<CycleSubspan> list = cycleSubspanRepository.findByCycle_Id(cycleId);
+                return list.stream()
+//                .sorted(CycleSubspan::compareTo)
                 .map(CycleSubspanWithJoinsListDto::extract)
                 .toList();
     }

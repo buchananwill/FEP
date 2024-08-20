@@ -172,8 +172,8 @@ public class CycleSubspanGroup implements
         return cycleSubspanJoins.stream().findFirst().get().getCycleSubspan().getDayOfWeek();
     }
 
-    public Optional<Cycle> getParentCycle() {
-        return cycleSubspanJoins.stream().findFirst().map(CycleSubspanJoin::getCycleSubspan).map(CycleSubspan::getParentCycle);
+    public Optional<Cycle> getCycle() {
+        return cycleSubspanJoins.stream().findFirst().map(CycleSubspanJoin::getCycleSubspan).map(CycleSubspan::getCycle);
     }
 
     @Override

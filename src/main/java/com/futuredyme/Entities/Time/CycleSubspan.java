@@ -21,7 +21,7 @@ import java.util.*;
         name = CycleSubspan.GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "timeSpan", subgraph = "timeSpan.subgraph"),
-                @NamedAttributeNode(value = "parentCycle"),
+                @NamedAttributeNode(value = "cycle"),
                 @NamedAttributeNode(value = "name"),
                 @NamedAttributeNode(value = "zeroIndexedCycleDay"),
                 @NamedAttributeNode(value = "cycleSubspanJoins", subgraph = "cycleSubspanJoin.subgraph")
@@ -56,7 +56,7 @@ public class CycleSubspan implements
         EntityWithType<CycleSubspan, TimeSpan, TimeSpanDto>, Nameable
 {
 
-    public static final String GRAPH = "cycleSubspansAndTimeSpansAndParentCycle";
+    public static final String GRAPH = "cycleSubspansAndTimeSpansAndCycle";
     public static final String CAMEL_CASE = "cycleSubspan";
 
     @Basic
@@ -70,7 +70,7 @@ public class CycleSubspan implements
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_id")
-    private Cycle parentCycle;
+    private Cycle cycle;
 
     @Basic
     private String name;
@@ -87,8 +87,8 @@ public class CycleSubspan implements
     @NotNull
     private Integer zeroIndexedCycleDay;
 
-    public CycleSubspan(TimeSpan timeSpan, int zeroIndexedDayNumber, String name, Cycle parentCycle) {
-        this.setParentCycle(parentCycle);
+    public CycleSubspan(TimeSpan timeSpan, int zeroIndexedDayNumber, String name, Cycle cycle) {
+        this.setCycle(cycle);
         this.timeSpan = timeSpan;
         zeroIndexedCycleDay = zeroIndexedDayNumber;
         this.setName(name);
@@ -130,12 +130,12 @@ public class CycleSubspan implements
         return id;
     }
 
-    public Cycle getParentCycle() {
-        return parentCycle;
+    public Cycle getCycle() {
+        return cycle;
     }
 
-    private void setParentCycle(Cycle parentCycle) {
-        this.parentCycle = parentCycle;
+    private void setCycle(Cycle cycle) {
+        this.cycle = cycle;
     }
 
     public Duration getDuration() {
@@ -145,7 +145,7 @@ public class CycleSubspan implements
     @Override
     public int hashCode() {
 
-            return Objects.hash(timeSpan, zeroIndexedCycleDay, parentCycle);
+            return Objects.hash(timeSpan, zeroIndexedCycleDay, cycle);
     }
 
     @Override
@@ -158,7 +158,7 @@ public class CycleSubspan implements
         else return
                 this.getZeroIndexedCycleDay().equals(other.getZeroIndexedCycleDay()) &&
                         this.timeSpan.equals(other.getTimeSpan()) &&
-                            this.parentCycle.equals(other.getParentCycle());
+                            this.cycle.equals(other.getCycle());
         } else return false;
     }
 
@@ -172,7 +172,7 @@ public class CycleSubspan implements
     }
 
     public DayOfWeek getDayOfWeek() {
-        int valueOfCycleStartDay = parentCycle.getCycleDayZero().getValue();
+        int valueOfCycleStartDay = cycle.getCycleDayZero().getValue();
         return DayOfWeek.of((zeroIndexedCycleDay + valueOfCycleStartDay) % 7);
     }
 
@@ -214,6 +214,6 @@ public class CycleSubspan implements
     }
 
     public Integer getDayOrdinal() {
-        return getParentCycle().getDayOrdinal(this);
+        return getCycle().getDayOrdinal(this);
     }
 }

@@ -32,7 +32,7 @@ import java.util.List;
                 @NamedSubgraph(
                         name = "cycleSubspan.subgraph",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "parentCycle"),
+                                @NamedAttributeNode(value = "cycle"),
                         }
                 ),
                 @NamedSubgraph(

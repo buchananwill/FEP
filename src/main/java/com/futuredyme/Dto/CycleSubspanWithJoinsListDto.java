@@ -31,7 +31,7 @@ public record CycleSubspanWithJoinsListDto(
     return new CycleSubspanWithJoinsListDto(
             cycleSubspan.getId(),
             timeSpanDto,
-            cycleSubspan.getParentCycle().getId(),
+            cycleSubspan.getCycle().getId(),
             cycleSubspan.getName(),
             cycleSubspan.getCycleSubspanJoins().stream().map(CycleSubspanJoinNestedDto::extract).collect(Collectors.toMap(
                     CycleSubspanJoinNestedDto::cycleSubspanGroupSize,

@@ -10,8 +10,8 @@ import java.util.List;
 
 public interface CycleSubspanRepository extends JpaRepository<CycleSubspan, Long>, JpaSpecificationExecutor<CycleSubspan> {
 
-    @EntityGraph(CycleSubspan.GRAPH)
-    List<CycleSubspan> findByParentCycle_Id(Long id);
+    @EntityGraph(value = CycleSubspan.GRAPH, type = EntityGraph.EntityGraphType.LOAD)
+    List<CycleSubspan> findByCycle_Id(Long id);
 
-    List<CycleSubspan> findByParentCycle(Cycle parentCycle);
+    List<CycleSubspan> findByCycle(Cycle parentCycle);
 }
