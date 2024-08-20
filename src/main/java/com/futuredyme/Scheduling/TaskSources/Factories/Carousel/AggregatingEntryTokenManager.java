@@ -6,6 +6,7 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.LinkedList;
@@ -24,6 +25,15 @@ public class AggregatingEntryTokenManager extends GenericEntryTokenManager<WorkP
                 .map(LinkedList::new)
                 .peek(list -> list.sort((token1, token2) -> token2.size() - token1.size()))
                 .toList();
+        extracted(tokenListList);
+    }
+
+    private void extracted(List<LinkedList<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>>> tokenListList) {
+        List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> entryTokenList = createAggregateList(tokenListList);
+        this.addAll(entryTokenList);
+    }
+
+    public static @NotNull List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> createAggregateList(List<LinkedList<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>>> tokenListList) {
         List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> entryTokenList = new ArrayList<>();
         boolean listsHaveTokens = true;
         while (listsHaveTokens) {
@@ -39,7 +49,7 @@ public class AggregatingEntryTokenManager extends GenericEntryTokenManager<WorkP
                 entryTokenList.add(new EntryToken<>(largestTokenSize));
             }
         }
-        this.addAll(entryTokenList);
+        return entryTokenList;
     }
 
 }

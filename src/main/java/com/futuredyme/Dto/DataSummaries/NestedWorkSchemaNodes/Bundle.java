@@ -3,12 +3,12 @@ package com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes;
 import java.util.List;
 import java.util.Objects;
 
-public final class Bundle implements DeliveryAllocationBase {
-    private final List<KnowledgeDomainGroup> children;
+public final class Bundle implements DeliveryAllocationBase, NodeWithChildren {
+    private final List<? extends DeliveryAllocationBase> children;
     private String id;
     public Bundle(
             String id,
-            List<KnowledgeDomainGroup> children
+            List<? extends DeliveryAllocationBase> children
     ) {
         this.id = id;
         this.children = children;
@@ -22,6 +22,7 @@ public final class Bundle implements DeliveryAllocationBase {
     @Override
     public void setId(String id) {
         this.id = id;
+        new ChildIdUpdater(this);
     }
 
     @Override
@@ -29,23 +30,10 @@ public final class Bundle implements DeliveryAllocationBase {
         return "bundle";
     }
 
-    public List<KnowledgeDomainGroup> children() {
+    public List<? extends DeliveryAllocationBase> getChildren() {
         return children;
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, children);
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (obj == this) return true;
-        if (obj == null || obj.getClass() != this.getClass()) return false;
-        var that = (Bundle) obj;
-        return Objects.equals(this.id, that.id) &&
-                Objects.equals(this.children, that.children);
-    }
 
     @Override
     public String toString() {

@@ -1,13 +1,22 @@
 package com.futuredyme.Entities.CarouselScheduling;
 
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
+import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.DeliveryAllocationLeaf;
+import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.DeliveryAllocationList;
 import com.futuredyme.Dto.Generic.Secondary.CarouselDto;
+import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
 import com.futuredyme.Entities.Interfaces.CollectionEntity;
 import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.TaskSources.Factories.Carousel.AggregatingEntryTokenManager;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
@@ -206,5 +215,32 @@ public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<
                 getCarouselGroup().getId(),
                 carouselOptions.stream().map(CarouselOption::convertToDto).toList()
         );
+    }
+
+    public static List<DeliveryAllocationList> getAggregateDeliveryAllocations(Collection<WorkProjectSeriesSchema> workProjectSeriesSchemaList) {
+        List<LinkedList<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>>> list = workProjectSeriesSchemaList.stream()
+                .map(WorkProjectSeriesSchema::getAllocationEntryTokens)
+                .map(LinkedList::new)
+                .toList();
+        List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> aggregateList = AggregatingEntryTokenManager.createAggregateList(list);
+        Map<Integer, List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>>> collect = aggregateList.stream()
+                .collect(Collectors.groupingBy(EntryToken::size));
+        return collect.keySet().stream()
+                .sorted(Comparator.comparing(Integer::intValue))
+                .map(sizeInt -> {
+                    List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> entryTokens = collect.get(sizeInt);
+                    List<DeliveryAllocationLeaf> deliveryAllocationLeaves = entryTokens.stream().map(DeliveryAllocation::convertToLeaf)
+                            .toList();
+                    return DeliveryAllocationList.extract(deliveryAllocationLeaves);
+                })
+                .toList();
+
+    }
+
+    public static List<KnowledgeDomainDto> getKnowledgeDomainDtoList(Collection<WorkProjectSeriesSchema> workProjectSeriesSchemas) {
+        return workProjectSeriesSchemas.stream()
+                .map(WorkProjectSeriesSchema::getKnowledgeDomain)
+                .map(KnowledgeDomain::convertToDto)
+                .toList();
     }
 }

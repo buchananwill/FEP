@@ -152,7 +152,11 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     }
 
     public List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> getAllocationEntryTokens() {
-        return deliveryAllocations.stream().flatMap(deliveryAllocation -> Stream.generate(() -> new EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>(deliveryAllocation.getSize())).limit(deliveryAllocation.getCount())).toList();
+        return deliveryAllocations
+                .stream()
+                .sorted(Comparator.comparing(DeliveryAllocation::getSize))
+                .flatMap(deliveryAllocation -> Stream.generate(() -> new EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>(deliveryAllocation.getSize())).limit(deliveryAllocation.getCount()))
+                .toList();
     }
 
     public void addDeliveryAllocations(List<Integer> lessonsTokens) {

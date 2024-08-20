@@ -199,11 +199,11 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
 
     public List<DeliveryAllocationLeaf> convertToAllocationLeafList() {
         return convertToEntryToken()
-                .stream().map(this::convertToLeaf)
+                .stream().map(DeliveryAllocation::convertToLeaf)
                 .toList();
     }
 
-    private DeliveryAllocationLeaf convertToLeaf(EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping> entryToken) {
+    public static DeliveryAllocationLeaf convertToLeaf(EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping> entryToken) {
         return new DeliveryAllocationLeaf(
                 UUID.randomUUID().toString(),
                 entryToken.size()

@@ -394,4 +394,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
                                         resolveAllowBundleRollup() ? OPEN : SERIAL;
     }
 
+    public String getOrGenerateName() {
+        return Optional.ofNullable(getName()).orElseGet(() -> String.format("WorkSchemaNode %d", getId()));
+    }
 }
