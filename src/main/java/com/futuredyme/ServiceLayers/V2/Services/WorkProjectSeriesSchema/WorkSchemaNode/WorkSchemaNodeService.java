@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode;
 
+import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.DeliveryAllocationBase;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
@@ -90,6 +91,7 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
 //            throw new IllegalArgumentException("Dto did not supply a suitable constructor argument for a WorkSchemaNode");
         return factory;
     }
+
 
     private record WorkSchemaNodeFactory<T, U>(Function<WorkSchemaNodeDto, T> dtoTFunction,
                                                Function<T, U> dtoParameterToConstructorParameter,

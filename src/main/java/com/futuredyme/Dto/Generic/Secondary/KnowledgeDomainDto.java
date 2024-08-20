@@ -6,6 +6,7 @@ import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * DTO for {@link KnowledgeDomain}
@@ -68,5 +69,9 @@ public class KnowledgeDomainDto implements Serializable, DtoWrapper<KnowledgeDom
 
     public String getShortCode() {
         return shortCode;
+    }
+
+    public String shortCodeOrName() {
+        return Optional.ofNullable(shortCode).orElse(name);
     }
 }

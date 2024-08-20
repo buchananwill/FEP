@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.WorkSeriesProjectSchema;
 
+import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.DeliveryAllocationBase;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
@@ -13,6 +14,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -55,4 +57,6 @@ public class WorkSchemaNodeController extends AbstractCrudBatchController<WorkSc
                 getLogger()
         );
     }
+
+
 }

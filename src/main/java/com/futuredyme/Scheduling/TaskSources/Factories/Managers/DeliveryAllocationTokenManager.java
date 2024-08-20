@@ -34,11 +34,15 @@ public class DeliveryAllocationTokenManager extends GenericEntryTokenManager<Wor
 
 
     private @NotNull List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> convertDeliveryAllocationToEntryTokens(DeliveryAllocation deliveryAllocation) {
-        List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> list = Stream.generate(getEntryTokenSupplier(deliveryAllocation))
-                .limit(deliveryAllocation.getCount())
-                .toList();
+        List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> list = convertAllocationToEntryToken(deliveryAllocation);
         list.forEach(token -> tokenToDeliveryAllocationMap.put(token, deliveryAllocation));
         return list;
+    }
+
+    public static @NotNull List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> convertAllocationToEntryToken(DeliveryAllocation deliveryAllocation) {
+        return Stream.generate(getEntryTokenSupplier(deliveryAllocation))
+                .limit(deliveryAllocation.getCount())
+                .toList();
     }
 
     public void validateTokens(WorkProjectSeriesSchema workProjectSeriesSchema) {
