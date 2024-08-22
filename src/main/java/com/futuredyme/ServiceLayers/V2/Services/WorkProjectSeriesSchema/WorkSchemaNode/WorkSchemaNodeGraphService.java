@@ -22,12 +22,14 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
     private final WorkSchemaNodeBatchService workSchemaNodeBatchService;
 
     private final GenericClosureService<WorkSchemaNode> workSchemaNodeGenericClosureService;
+    private final WorkSchemaNodeTransformer workSchemaNodeTransformer;
 
-    public WorkSchemaNodeGraphService(WorkSchemaClosureRepository workSchemaClosureRepository, WorkSchemaNodeService workSchemaNodeService, WorkSchemaNodeBatchService workSchemaNodeBatchService, GenericClosureService<WorkSchemaNode> workSchemaNodeGenericClosureService) {
+    public WorkSchemaNodeGraphService(WorkSchemaClosureRepository workSchemaClosureRepository, WorkSchemaNodeService workSchemaNodeService, WorkSchemaNodeBatchService workSchemaNodeBatchService, GenericClosureService<WorkSchemaNode> workSchemaNodeGenericClosureService, WorkSchemaNodeTransformer workSchemaNodeTransformer) {
         this.workSchemaClosureRepository = workSchemaClosureRepository;
         this.workSchemaNodeService = workSchemaNodeService;
         this.workSchemaNodeBatchService = workSchemaNodeBatchService;
         this.workSchemaNodeGenericClosureService = workSchemaNodeGenericClosureService;
+        this.workSchemaNodeTransformer = workSchemaNodeTransformer;
     }
 
     @Override
@@ -62,11 +64,13 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
 
     public GenericNestedNode<?> getNestedWorkSchemaNodeGraph(Long rootId) {
         WorkSchemaNode rootNode = workSchemaNodeService.getEntityById(rootId);
-        DeliveryAllocationBase deliveryAllocationBase = new DeliveryAllocationBuilder(rootNode).build();
+        DeliveryAllocationBase deliveryAllocationBase = new BundleBuilder(rootNode).build();
         return GenericNestedNode.wrap(deliveryAllocationBase);
     }
 
 
-
-
+    public GenericNestedNode<?> postKnowledgeLevelSeriesGroup(KnowledgeLevelSeriesGroup knowledgeLevelSeriesGroup) {
+        WorkSchemaNode apply = workSchemaNodeTransformer.apply(knowledgeLevelSeriesGroup);
+        return GenericNestedNode.wrap(new BundleBuilder(apply).build());
+    }
 }

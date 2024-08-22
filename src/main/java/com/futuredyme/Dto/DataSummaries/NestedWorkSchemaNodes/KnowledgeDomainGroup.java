@@ -27,10 +27,10 @@ public final class KnowledgeDomainGroup implements DeliveryAllocationBase, NodeW
         createId(knowledgeDomainDtos);
     }
 
-    private void createId(List<KnowledgeDomainDto> knowledgeDomainDtos) {
+    public static String createId(List<KnowledgeDomainDto> knowledgeDomainDtos) {
         String created = knowledgeDomainDtos.stream().map(KnowledgeDomainDto::shortCodeOrName)
                 .collect(Collectors.joining(","));
-        setId(created);
+        return created;
     }
 
     public void setId(String id) {
@@ -79,5 +79,10 @@ public final class KnowledgeDomainGroup implements DeliveryAllocationBase, NodeW
                 "children=" + children + ']';
     }
 
+    public String getName() {
+        String joinedKdomainNames = knowledgeDomains.stream().map(KnowledgeDomainDto::getName)
+                .collect(Collectors.joining(","));
+        return joinedKdomainNames + id;
+    }
 }
 

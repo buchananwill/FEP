@@ -7,7 +7,7 @@ public final class Bundle implements DeliveryAllocationBase, NodeWithChildren {
     private String id;
     public Bundle(
             String id,
-            List<? extends DeliveryAllocationBase> children
+            List<KnowledgeDomainGroup> children
     ) {
         this.id = id;
         this.children = children;

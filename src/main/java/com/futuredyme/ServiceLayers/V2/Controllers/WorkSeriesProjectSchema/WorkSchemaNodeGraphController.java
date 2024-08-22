@@ -1,7 +1,11 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.WorkSeriesProjectSchema;
 
 import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.DeliveryAllocationBase;
+import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.GenericNestedNode;
+import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.KnowledgeLevelSeriesGroup;
+import com.futuredyme.Dto.Generic.Graph.GraphDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
+import com.futuredyme.Dto.GenericNestedDto;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
@@ -11,10 +15,7 @@ import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSche
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping(ApiV2.API_V_2 + "/workSchemaNode")
@@ -39,9 +40,17 @@ public class WorkSchemaNodeGraphController extends AbstractCrudControllerForGrap
     }
 
     @GetMapping("/nestedWorkSchemaNodeGraph/{rootId}")
-    public ResponseEntity<Object> getNestedWorkSchemaNodeGraph(@PathVariable Long rootId) {
+    public ResponseEntity<GenericNestedNode<?>> getNestedWorkSchemaNodeGraph(@PathVariable Long rootId) {
         return processWithDefaultExceptionHandling(
                 () -> ResponseEntity.ok(workSchemaNodeGraphService.getNestedWorkSchemaNodeGraph(rootId)),
+                getLogger()
+        );
+    }
+
+    @PostMapping("/knowledgeLevelSeriesGroup")
+    public ResponseEntity<GenericNestedNode<?>> postKnowledgeLevelSeriesGroup(@RequestBody KnowledgeLevelSeriesGroup knowledgeLevelSeriesGroup) {
+        return processWithDefaultExceptionHandling(
+                () -> ResponseEntity.ok(workSchemaNodeGraphService.postKnowledgeLevelSeriesGroup(knowledgeLevelSeriesGroup)),
                 getLogger()
         );
     }

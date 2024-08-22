@@ -1,6 +1,8 @@
 package com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes;
 
 
+import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
+
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -48,5 +50,14 @@ public final class DeliveryAllocationList implements DeliveryAllocationBase, Nod
                 "children=" + children + ']';
     }
 
+    public DeliveryAllocationDto toDeliveryAllocationDto() {
+        return new DeliveryAllocationDto(
+                null,
+                children.stream().findAny().map(DeliveryAllocationLeaf::getSize).orElse(0),
+                children.size(),
+                null,
+                null
+        );
+    }
 }
 

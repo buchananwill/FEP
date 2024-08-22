@@ -1,7 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode;
 
 import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.Bundle;
-import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.DeliveryAllocationBase;
 import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.DeliveryAllocationList;
 import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.KnowledgeDomainGroup;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
@@ -19,45 +18,55 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-public class DeliveryAllocationBuilder {
+public class BundleBuilder {
 
     private final WorkSchemaNode rootNode;
 
-    public DeliveryAllocationBuilder(WorkSchemaNode rootNode) {
+    public BundleBuilder(WorkSchemaNode rootNode) {
         this.rootNode = rootNode;
     }
 
-    private @NotNull DeliveryAllocationBase getDeliveryAllocationBase(WorkSchemaNode rootNode) {
-        switch (rootNode.getResolutionMode()) {
+    private @NotNull List<KnowledgeDomainGroup> getChildren(WorkSchemaNode node) {
+        switch (node.getResolutionMode()) {
             case LEAF, CAROUSEL_OPTION -> {
-                return this.createKnowledgeDomainGroup(rootNode.getWorkProjectSeriesSchema());
+                return List.of(this.createKnowledgeDomainGroup(node.getWorkProjectSeriesSchema()));
             } case CAROUSEL -> {
-                return this.createCarouselKnowledgeDomainGroup(rootNode);
+                return List.of(this.createCarouselKnowledgeDomainGroup(node));
             } case CAROUSEL_GROUP -> {
-                return this.createBundle(rootNode.getCarouselGroup());
+                return getKnowledgeDomainGroups(node.getCarouselGroup());
             } case OPEN -> {
-                return this.createBundle(rootNode);
+                return getKnowledgeDomainGroups(node);
             }
             default -> throw new UnsupportedOperationException();
         }
     }
 
     private Bundle createBundle(WorkSchemaNode rootNode) {
-        List<DeliveryAllocationBase> list = rootNode.getClosureManager().getChildren(1)
-                .stream().map(this::getDeliveryAllocationBase)
-                .toList();
+        List<KnowledgeDomainGroup> list = getKnowledgeDomainGroups(rootNode);
         return new Bundle(rootNode.getOrGenerateName(), list);
     }
 
+    private @NotNull List<KnowledgeDomainGroup> getKnowledgeDomainGroups(WorkSchemaNode rootNode) {
+        return rootNode.getClosureManager().getChildren(1)
+                .stream()
+                .map(this::getChildren)
+                .flatMap(List::stream)
+                .toList();
+    }
+
     private Bundle createBundle(CarouselGroup carouselGroup) {
-        List<? extends DeliveryAllocationBase> list = carouselGroup.getCarousels()
+        List<KnowledgeDomainGroup> list = getKnowledgeDomainGroups(carouselGroup);
+        String carouselGroupName = carouselGroup.getName();
+        return new Bundle(carouselGroupName, list);
+
+    }
+
+    private @NotNull List<KnowledgeDomainGroup> getKnowledgeDomainGroups(CarouselGroup carouselGroup) {
+        return carouselGroup.getCarousels()
                 .stream()
                 .map(Carousel::getWorkSchemaNode)
                 .map(this::createCarouselKnowledgeDomainGroup)
                 .toList();
-        String carouselGroupName = carouselGroup.getName();
-        return new Bundle(carouselGroupName, list);
-
     }
 
     private KnowledgeDomainGroup createCarouselKnowledgeDomainGroup(WorkSchemaNode carouselNode) {
@@ -96,7 +105,12 @@ public class DeliveryAllocationBuilder {
 
     }
 
-    public DeliveryAllocationBase build() {
-        return getDeliveryAllocationBase(rootNode);
+    public Bundle build() {
+        WorkSchemaNodeTypes resolutionMode = rootNode.getResolutionMode();
+        if (resolutionMode.equals(WorkSchemaNodeTypes.CAROUSEL_GROUP)) {
+            return createBundle(rootNode.getCarouselGroup());
+        } else if (resolutionMode.equals(WorkSchemaNodeTypes.OPEN)) {
+            return createBundle(rootNode);
+        } else throw new IllegalArgumentException("Only supporting bundles.");
     }
 }
