@@ -10,18 +10,18 @@ import java.util.Objects;
 public final class KnowledgeLevelGroup implements DeliveryAllocationBase, NodeWithChildren {
     private final KnowledgeLevelDto knowledgeLevel;
     private final WorkTaskTypeNameDto workTaskTypeName;
-    private final CycleDto cycleDto;
+    private final CycleDto cycle;
     private final List<Bundle> children;
     private String id;
     public KnowledgeLevelGroup(
             String id,
-            KnowledgeLevelDto knowledgeLevel, WorkTaskTypeNameDto workTaskTypeName, CycleDto cycleDto,
+            KnowledgeLevelDto knowledgeLevel, WorkTaskTypeNameDto workTaskTypeName, CycleDto cycle,
             List<Bundle> children
     ) {
         this.id = id;
         this.knowledgeLevel = knowledgeLevel;
         this.workTaskTypeName = workTaskTypeName;
-        this.cycleDto = cycleDto;
+        this.cycle = cycle;
         this.children = children;
     }
 
@@ -82,8 +82,8 @@ public final class KnowledgeLevelGroup implements DeliveryAllocationBase, NodeWi
         return workTaskTypeName;
     }
 
-    public CycleDto getCycleDto() {
-        return cycleDto;
+    public CycleDto getCycle() {
+        return cycle;
     }
 }
 

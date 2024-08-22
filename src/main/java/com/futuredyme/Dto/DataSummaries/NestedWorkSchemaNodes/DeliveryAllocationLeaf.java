@@ -1,17 +1,27 @@
 package com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes;
 
 
+import javax.annotation.Nullable;
 import java.util.Objects;
 
 public final class DeliveryAllocationLeaf implements DeliveryAllocationBase {
     private final int size;
     private String id;
+
+    @Nullable
+    public StartTime getStartTime() {
+        return startTime;
+    }
+
+    @Nullable
+    private final StartTime startTime;
     public DeliveryAllocationLeaf(
             String id,
-            int size
+            int size, StartTime startTime
     ) {
         this.id = id;
         this.size = size;
+        this.startTime = startTime;
     }
 
     public void setId(String id) {
@@ -53,4 +63,7 @@ public final class DeliveryAllocationLeaf implements DeliveryAllocationBase {
                 "size=" + size + ']';
     }
 
+    public boolean hasStartTime() {
+        return startTime != null;
+    }
 }

@@ -5,6 +5,7 @@ import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 public final class DeliveryAllocationList implements DeliveryAllocationBase, NodeWithChildren {
     private final List<DeliveryAllocationLeaf> children;
@@ -67,6 +68,10 @@ public final class DeliveryAllocationList implements DeliveryAllocationBase, Nod
                 null,
                 null
         );
+    }
+
+    public Stream<DeliveryAllocationLeaf> stream() {
+        return children.stream();
     }
 }
 

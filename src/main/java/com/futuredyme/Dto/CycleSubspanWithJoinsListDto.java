@@ -8,6 +8,7 @@ import org.javatozod.GenerateZodSchema;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.Serializable;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -23,22 +24,27 @@ public record CycleSubspanWithJoinsListDto(
         String name,
         Map<Integer, CycleSubspanJoinNestedDto> cycleSubspanJoins,
         @NotNull Integer zeroIndexedCycleDay,
-        @NotNull Integer dayOrdinal
-) implements Serializable, Identifiable<Long> {
+        @NotNull Integer dayOrdinal,
+        Map<Integer, List<CycleSubspanJoinNestedDto>> joinsIfNotFirst) implements Serializable, Identifiable<Long> {
 
   // Common method to avoid code duplication
   private static CycleSubspanWithJoinsListDto createDto(CycleSubspan cycleSubspan, @Nullable TimeSpanDto timeSpanDto) {
+    Map<Boolean, List<CycleSubspanJoinNestedDto>> trueIfFirst = cycleSubspan.getCycleSubspanJoins().stream().map(CycleSubspanJoinNestedDto::extract).collect(Collectors.partitioningBy(cycleSubspanJoinNestedDto -> cycleSubspanJoinNestedDto.joinOrdinal().equals(1)));
+    Map<Integer, CycleSubspanJoinNestedDto> joinsWhereFirst = trueIfFirst.get(true).stream().collect(Collectors.toMap(
+            CycleSubspanJoinNestedDto::cycleSubspanGroupSize,
+            Function.identity()
+    ));
+    Map<Integer, List<CycleSubspanJoinNestedDto>> otherJoins = trueIfFirst.get(false).stream().collect(Collectors.groupingBy(CycleSubspanJoinNestedDto::cycleSubspanGroupSize));
+
     return new CycleSubspanWithJoinsListDto(
             cycleSubspan.getId(),
             timeSpanDto,
             cycleSubspan.getCycle().getId(),
             cycleSubspan.getName(),
-            cycleSubspan.getCycleSubspanJoins().stream().map(CycleSubspanJoinNestedDto::extract).collect(Collectors.toMap(
-                    CycleSubspanJoinNestedDto::cycleSubspanGroupSize,
-                    Function.identity()
-            )),
+            joinsWhereFirst,
             cycleSubspan.getZeroIndexedCycleDay(),
-            cycleSubspan.getDayOrdinal()
+            cycleSubspan.getDayOrdinal(),
+            otherJoins
     );
   }
 

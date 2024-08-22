@@ -206,7 +206,8 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
     public static DeliveryAllocationLeaf convertToLeaf(EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping> entryToken) {
         return new DeliveryAllocationLeaf(
                 UUID.randomUUID().toString(),
-                entryToken.size()
+                entryToken.size(),
+                null
         );
     }
 
