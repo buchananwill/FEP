@@ -3,7 +3,7 @@ package com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes;
 import java.util.List;
 
 public final class Bundle implements DeliveryAllocationBase, NodeWithChildren {
-    private final List<? extends DeliveryAllocationBase> children;
+    private final List<KnowledgeDomainGroup> children;
     private String id;
     public Bundle(
             String id,
@@ -31,6 +31,17 @@ public final class Bundle implements DeliveryAllocationBase, NodeWithChildren {
 
     public List<? extends DeliveryAllocationBase> getChildren() {
         return children;
+    }
+
+    @Override
+    public void normalizeIds(DeliveryAllocationBase parent, Integer i) {
+        if (parent != null) {
+            setId(parent.getId() +":"+ i);
+        }
+        for (int j = 0; j < children.size(); j++) {
+            KnowledgeDomainGroup child = children.get(j);
+            child.normalizeIds(this, j);
+        }
     }
 
 

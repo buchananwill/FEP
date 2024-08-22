@@ -92,7 +92,7 @@ public class BundleBuilder {
             knowledgeDomainDtoList = Carousel.getKnowledgeDomainDtoList(workProjectSeriesSchemas);
 
         }
-        return new KnowledgeDomainGroup(knowledgeDomainDtoList, aggregateDeliveryAllocations);
+        return new KnowledgeDomainGroup(KnowledgeDomainGroup.createId(knowledgeDomainDtoList), knowledgeDomainDtoList, aggregateDeliveryAllocations);
     }
 
     private KnowledgeDomainGroup createKnowledgeDomainGroup(WorkProjectSeriesSchema workProjectSeriesSchema) {
@@ -101,16 +101,20 @@ public class BundleBuilder {
                 .stream().map(DeliveryAllocation::convertToAllocationLeafList)
                 .map(DeliveryAllocationList::extract)
                 .toList();
-        return new KnowledgeDomainGroup(List.of(workTaskType.getKnowledgeDomain().convertToDto()), list);
+        List<KnowledgeDomainDto> knowledgeDomainDtos = List.of(workTaskType.getKnowledgeDomain().convertToDto());
+        return new KnowledgeDomainGroup(KnowledgeDomainGroup.createId(knowledgeDomainDtos), knowledgeDomainDtos, list);
 
     }
 
     public Bundle build() {
         WorkSchemaNodeTypes resolutionMode = rootNode.getResolutionMode();
+        Bundle bundle;
         if (resolutionMode.equals(WorkSchemaNodeTypes.CAROUSEL_GROUP)) {
-            return createBundle(rootNode.getCarouselGroup());
+            bundle = createBundle(rootNode.getCarouselGroup());
         } else if (resolutionMode.equals(WorkSchemaNodeTypes.OPEN)) {
-            return createBundle(rootNode);
+            bundle = createBundle(rootNode);
         } else throw new IllegalArgumentException("Only supporting bundles.");
+        bundle.normalizeIds(null, null);
+        return bundle;
     }
 }

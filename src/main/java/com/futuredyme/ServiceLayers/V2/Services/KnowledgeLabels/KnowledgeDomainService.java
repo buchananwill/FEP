@@ -35,8 +35,9 @@ public class KnowledgeDomainService extends AbstractBaseService<KnowledgeDomain,
     protected Function<KnowledgeDomainDto, KnowledgeDomain> getEntityCreationFunction() {
         return (knowledgeDomainDto -> {
             String name = knowledgeDomainDto.getName();
-            return new KnowledgeDomain(name);
-
+            KnowledgeDomain knowledgeDomain = new KnowledgeDomain(name);
+            getPatchingFunction().apply(knowledgeDomain, knowledgeDomainDto);
+            return knowledgeDomain;
         });
     }
 
@@ -65,6 +66,9 @@ public class KnowledgeDomainService extends AbstractBaseService<KnowledgeDomain,
             String name = knowledgeDomainDto.getName();
             if (!knowledgeDomain.getName().equals(name))
                 knowledgeDomain.setName(name);
+            if (knowledgeDomain.getShortCode() == null || !knowledgeDomain.getShortCode().equals(knowledgeDomainDto.getShortCode())) {
+                knowledgeDomain.setShortCode(knowledgeDomainDto.getShortCode());
+            }
             return knowledgeDomain;
         });
     }

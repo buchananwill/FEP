@@ -48,6 +48,14 @@ public final class KnowledgeLevelGroup implements DeliveryAllocationBase, NodeWi
     }
 
     @Override
+    public void normalizeIds(DeliveryAllocationBase parent, Integer i) {
+        setId(parent.getId() +":"+ i);
+        for (int j = 0; j < children.size(); j++) {
+            children.get(j).normalizeIds(this, j);
+        }
+    }
+
+    @Override
     public int hashCode() {
         return Objects.hash(id, knowledgeLevel, children);
     }

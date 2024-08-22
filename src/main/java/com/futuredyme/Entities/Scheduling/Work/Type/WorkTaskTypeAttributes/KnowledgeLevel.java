@@ -7,6 +7,8 @@ import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import jakarta.persistence.*;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
 
@@ -56,6 +58,7 @@ public class KnowledgeLevel implements LongIdentifiable, SelfSerializing<Knowled
     private KnowledgeLevelSeries knowledgeLevelSeries;
 
     @OneToMany(mappedBy = "knowledgeLevel", orphanRemoval = true, cascade = CascadeType.REMOVE, fetch = FetchType.LAZY)
+    @Fetch(FetchMode.SUBSELECT)
     private List<WorkTaskType> workTaskTypes = new ArrayList<>();
 
     @OneToMany(mappedBy = "knowledgeLevel", cascade = CascadeType.REMOVE, orphanRemoval = true, fetch = FetchType.LAZY)

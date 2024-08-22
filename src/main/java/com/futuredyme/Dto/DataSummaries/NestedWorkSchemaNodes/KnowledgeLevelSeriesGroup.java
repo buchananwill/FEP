@@ -43,6 +43,17 @@ public final class KnowledgeLevelSeriesGroup implements DeliveryAllocationBase, 
     }
 
     @Override
+    public void normalizeIds(DeliveryAllocationBase parent, Integer i) {
+        if (parent != null) {
+            setId(parent.getId() +":"+ i);
+        }
+        for (int j = 0; j < children.size(); j++) {
+            KnowledgeLevelGroup child = children.get(i);
+            child.normalizeIds(this, i);
+        }
+    }
+
+    @Override
     public int hashCode() {
         return Objects.hash(id,  knowledgeLevelSeries, children);
     }

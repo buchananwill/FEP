@@ -173,7 +173,7 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
     public N findLocalRoot() {
         return child.getClosuresAsChild()
                 .stream()
-                .min((c1, c2) -> c2.getParent().getClosuresAsParent().size() - c1.getParent().getClosuresAsParent().size())
+                .max(Comparator.comparingInt(c -> c.getParent().getClosuresAsParent().size()))
                 .map(Closure::getParent)
                 .orElse(child);
     }
@@ -213,5 +213,13 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
 
     public boolean hasNoChildren() {
         return getChild().getClosuresAsParent().size() == 1 && getChild().getClosuresAsParent().get(0).getChild().equals(getChild());
+    }
+
+    public N findFurthestAncestor() {
+        return child.getClosuresAsChild()
+                .stream()
+                .max(Comparator.comparing(Closure::getDepth))
+                .map(C::getParent)
+                .orElseThrow();
     }
 }

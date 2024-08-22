@@ -4,7 +4,6 @@ package com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes;
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 
 public final class DeliveryAllocationList implements DeliveryAllocationBase, NodeWithChildren {
@@ -41,6 +40,16 @@ public final class DeliveryAllocationList implements DeliveryAllocationBase, Nod
         return children;
     }
 
+    @Override
+    public void normalizeIds(DeliveryAllocationBase parent, Integer i) {
+        if (parent != null) {
+            setId(parent.getId() +":"+ (children.isEmpty() ? 0 : children.get(0).getSize()));
+        }
+        for (int j = 0; j < children.size(); j++) {
+            DeliveryAllocationLeaf child = children.get(j);
+            child.setId(this.id +":"+ j);
+        }
+    }
 
 
     @Override

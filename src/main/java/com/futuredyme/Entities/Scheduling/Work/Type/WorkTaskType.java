@@ -28,12 +28,18 @@ import java.util.stream.Collectors;
 @NamedEntityGraph(
         name = WorkTaskType.CAMEL_CASE,
         attributeNodes = {
-                @NamedAttributeNode(value = "name"),
+                @NamedAttributeNode(value = "name", subgraph = "workTaskType.name"),
                 @NamedAttributeNode(value = "knowledgeDomain", subgraph = "knowledgeDomain.subgraph"),
                 @NamedAttributeNode(value = "knowledgeLevel", subgraph = "knowledgeLevel.subgraph"),
                 @NamedAttributeNode(value = "validationType", subgraph = "deliveryValidationType.subgraph")
         },
         subgraphs = {
+                @NamedSubgraph(
+                        name = "workTaskType.name",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "name")
+                        }
+                ),
                 @NamedSubgraph(
                         name = "knowledgeDomain.subgraph",
                         type = KnowledgeDomain.class,
@@ -309,4 +315,7 @@ public class WorkTaskType implements
     }
 
 
+    public WorkTaskTypeName getWorkTaskTypeName() {
+        return name;
+    }
 }

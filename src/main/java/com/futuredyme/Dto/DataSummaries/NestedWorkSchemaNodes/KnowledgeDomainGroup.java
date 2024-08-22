@@ -21,16 +21,9 @@ public final class KnowledgeDomainGroup implements DeliveryAllocationBase, NodeW
         this.children = children;
     }
 
-    public KnowledgeDomainGroup(List<KnowledgeDomainDto> knowledgeDomainDtos, List<DeliveryAllocationList> list) {
-        this.knowledgeDomains = knowledgeDomainDtos;
-        this.children = list;
-        createId(knowledgeDomainDtos);
-    }
-
     public static String createId(List<KnowledgeDomainDto> knowledgeDomainDtos) {
-        String created = knowledgeDomainDtos.stream().map(KnowledgeDomainDto::shortCodeOrName)
+        return knowledgeDomainDtos.stream().map(KnowledgeDomainDto::shortCodeOrName)
                 .collect(Collectors.joining(","));
-        return created;
     }
 
     public void setId(String id) {
@@ -54,6 +47,17 @@ public final class KnowledgeDomainGroup implements DeliveryAllocationBase, NodeW
 
     public List<DeliveryAllocationList> getChildren() {
         return children;
+    }
+
+    @Override
+    public void normalizeIds(DeliveryAllocationBase parent, Integer i) {
+        if (parent != null) {
+            setId(parent.getId() +":"+ i);
+        }
+        for (int j = 0; j < children.size(); j++) {
+            DeliveryAllocationList child = children.get(j);
+            child.normalizeIds(this, j);
+        }
     }
 
     @Override

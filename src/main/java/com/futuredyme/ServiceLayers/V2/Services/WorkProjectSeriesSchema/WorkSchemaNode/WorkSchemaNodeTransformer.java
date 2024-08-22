@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSch
 
 import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.*;
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
+import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
@@ -11,6 +12,7 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.*;
 import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeRepository;
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSeriesService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
@@ -18,9 +20,12 @@ import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+
+import static com.futuredyme.ServiceLayers.Utils.MappingFunctions.TRANSIENT_ID_OFFSET;
 
 @Component
 public class WorkSchemaNodeTransformer {
@@ -48,41 +53,48 @@ public class WorkSchemaNodeTransformer {
         this.workSchemaNodeRepository = workSchemaNodeRepository;
     }
 
-    public WorkSchemaNode apply(KnowledgeLevelSeriesGroup knowledgeLevelSeriesGroup) {
+    public List<WorkSchemaNode> apply(KnowledgeLevelSeriesGroup knowledgeLevelSeriesGroup) {
         levelMap = new HashMap<>();
         workTaskTypeNameMap = new HashMap<>();
         workTaskTypeMap = new HashMap<>();
         workSchemaNodeMap = new HashMap<>();
         knowledgeLevelSeries = knowledgeLevelSeriesService.getOrCreateEntity(knowledgeLevelSeriesGroup.getKnowledgeLevelSeries());
-
+        List<WorkSchemaNode> workSchemaNodeList = new ArrayList<>();
         for (KnowledgeLevelGroup child : knowledgeLevelSeriesGroup.getChildren()) {
             KnowledgeLevel knowledgeLevel = getOrCreateT(child::getKnowledgeLevel, levelMap, knowledgeLevelService::getOrCreateEntity);
             Function<WorkTaskTypeNameDto, WorkTaskTypeName> utNameFunction = (WorkTaskTypeNameDto dto)  -> workTaskTypeNameRepository.findByName(dto.name()).orElseGet(() -> workTaskTypeNameRepository.saveAndFlush(new WorkTaskTypeName(dto.name())));
             WorkTaskTypeName workTaskTypeName = getOrCreateT(child::getWorkTaskTypeName, workTaskTypeNameMap, utNameFunction);
             for (Bundle bundle : child.getChildren()) {
-                resolve(bundle, knowledgeLevel, workTaskTypeName);
+                List<WorkSchemaNode> workSchemaNodes = resolve(bundle, knowledgeLevel, workTaskTypeName);
+                workSchemaNodeList.addAll(workSchemaNodes);
             }
 
         }
-        return null;
+
+
+        return workSchemaNodeList;
     }
 
-    private void resolve(Bundle bundle, KnowledgeLevel knowledgeLevel, WorkTaskTypeName workTaskTypeName) {
+    private List<WorkSchemaNode> resolve(Bundle bundle, KnowledgeLevel knowledgeLevel, WorkTaskTypeName workTaskTypeName) {
         String bundleName = bundle.getType() + bundle.getId();
-        WorkSchemaNode bundleWorkSchemaNode = getOrCreateT(() -> WorkSchemaNodeDto.buildWithName(bundleName), workSchemaNodeMap, workSchemaNodeService::getOrCreateEntity);
+        Function<KnowledgeDomainDto, WorkTaskTypeDto> workTaskTypeDtoFunction = (knowledgeDomainDto) -> new WorkTaskTypeDto(
+                null,
+                workTaskTypeName.getName(),
+                knowledgeLevel.getKnowledgeLevelSeries().getId(),
+                knowledgeDomainDto,
+                knowledgeLevel.convertToDto(),
+                null);
+        WorkSchemaNode bundleWorkSchemaNode = getOrCreateTWithCustomKey(() -> WorkSchemaNodeDto.buildWithNameAndId(bundleName), workSchemaNodeMap, workSchemaNodeService::getOrCreateEntity, bundleName);
         for (DeliveryAllocationBase bundleChild : bundle.getChildren()) {
             if (bundleChild instanceof Bundle innerBundle) {
-                resolve(innerBundle, knowledgeLevel, workTaskTypeName);
+                List<WorkSchemaNode> resolve = resolve(innerBundle, knowledgeLevel, workTaskTypeName);
+                for (WorkSchemaNode workSchemaNode : resolve) {
+                    workSchemaNode.getClosureManager().attachToParent(bundleWorkSchemaNode);
+                }
             } else if (bundleChild instanceof KnowledgeDomainGroup knowledgeDomainGroup) {
                 List<WorkTaskType> list = knowledgeDomainGroup.getKnowledgeDomains().stream()
                         .map(knowledgeDomainDto -> getOrCreateTWithCustomKey(
-                                () -> new WorkTaskTypeDto(
-                                        null,
-                                        workTaskTypeName.getName(),
-                                        knowledgeLevel.getKnowledgeLevelSeries().getId(),
-                                        knowledgeDomainDto,
-                                        knowledgeLevel.convertToDto(),
-                                        null),
+                                () -> workTaskTypeDtoFunction.apply(knowledgeDomainDto),
                                 workTaskTypeMap,
                                 workTaskTypeService::getOrCreateEntity,
                                 String.format("%s:%s", knowledgeDomainDto.getName(), knowledgeLevel.getLevelOrdinal())
@@ -97,24 +109,42 @@ public class WorkSchemaNodeTransformer {
                         ));
                 List<WorkSchemaNode> workSchemaNodeList = new ArrayList<>();
                 for (WorkTaskType workTaskType : list) {
+                    UUID wpssId = UUID.randomUUID();
+                    AtomicInteger atomicInteger = new AtomicInteger();
+                    Map<Integer, DeliveryAllocationDto> localMap = MappingFunctions.replaceValuesKeepKeys(
+                            integerDeliveryAllocationDtoMap,
+                            deliveryAllocationDto -> new DeliveryAllocationDto(
+                                    TRANSIENT_ID_OFFSET + atomicInteger.incrementAndGet(),
+                                    deliveryAllocationDto.deliveryAllocationSize(),
+                                    deliveryAllocationDto.count(),
+                                    wpssId,
+                                    null
+                            )
+                    );
                     WorkProjectSeriesSchema workProjectSeriesSchema = workProjectSeriesSchemaService.getOrCreateEntity(new WorkProjectSeriesSchemaDto(
-                            UUID.randomUUID(),
+                            wpssId,
                             null,
                             workTaskType.getId(),
-                            integerDeliveryAllocationDtoMap,
+                            localMap,
                             1,
                             30
                     ));
+                    workProjectSeriesSchema.constructSchemaName();
                     WorkSchemaNode workSchemaNode = workSchemaNodeRepository.save(new WorkSchemaNode(workProjectSeriesSchema));
                     workSchemaNodeList.add(workSchemaNode);
-                    workSchemaNode.getClosureManager().attachToParent(bundleWorkSchemaNode);
                 }
                 if (workSchemaNodeList.size() > 1) {
-                    bundleWorkSchemaNode.setAllowBundle(false);
+                    WorkSchemaNode carouselNode = workSchemaNodeRepository.save(new WorkSchemaNode(knowledgeDomainGroup.getKnowledgeDomains().stream().map(KnowledgeDomainDto::getName).collect(Collectors.joining(","))));
+                    carouselNode.setAllowBundle(false);
+                    workSchemaNodeList.forEach(wsn -> wsn.getClosureManager().attachToParent(carouselNode));
+                    carouselNode.getClosureManager().attachToParent(bundleWorkSchemaNode);
+                } else {
+                    workSchemaNodeList.forEach(wsn -> wsn.getClosureManager().attachToParent(bundleWorkSchemaNode));
                 }
 
             }
         }
+        return List.of(bundleWorkSchemaNode);
     }
 
 

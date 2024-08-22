@@ -1,9 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.WorkSeriesProjectSchema;
 
-import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.DeliveryAllocationBase;
 import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.GenericNestedNode;
 import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.KnowledgeLevelSeriesGroup;
-import com.futuredyme.Dto.Generic.Graph.GraphDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Dto.GenericNestedDto;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure;
@@ -48,9 +46,17 @@ public class WorkSchemaNodeGraphController extends AbstractCrudControllerForGrap
     }
 
     @PostMapping("/knowledgeLevelSeriesGroup")
-    public ResponseEntity<GenericNestedNode<?>> postKnowledgeLevelSeriesGroup(@RequestBody KnowledgeLevelSeriesGroup knowledgeLevelSeriesGroup) {
+    public ResponseEntity<Boolean> postKnowledgeLevelSeriesGroup(@RequestBody KnowledgeLevelSeriesGroup knowledgeLevelSeriesGroup) {
         return processWithDefaultExceptionHandling(
                 () -> ResponseEntity.ok(workSchemaNodeGraphService.postKnowledgeLevelSeriesGroup(knowledgeLevelSeriesGroup)),
+                getLogger()
+        );
+    }
+
+    @GetMapping("/nestedWorkSchemaNodeGraph/byKnowledgeLevelSeries/{id}")
+    public ResponseEntity<GenericNestedNode<KnowledgeLevelSeriesGroup>> getByKLSGroup(@PathVariable Long id, @RequestParam String workTaskTypeName) {
+        return processWithDefaultExceptionHandling(
+                () -> ResponseEntity.ok(workSchemaNodeGraphService.getKnowledgeLevelSeriesGroupAndWorkTaskTypeName(id, workTaskTypeName)),
                 getLogger()
         );
     }

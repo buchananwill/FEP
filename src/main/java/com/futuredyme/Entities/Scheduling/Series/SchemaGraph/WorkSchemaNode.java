@@ -397,4 +397,8 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     public String getOrGenerateName() {
         return Optional.ofNullable(getName()).orElseGet(() -> String.format("WorkSchemaNode %d", getId()));
     }
+
+    public WorkSchemaNode getRoot() {
+        return getClosureManager().findFurthestAncestor();
+    }
 }

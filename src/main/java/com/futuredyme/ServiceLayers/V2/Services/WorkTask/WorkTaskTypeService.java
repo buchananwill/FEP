@@ -59,8 +59,8 @@ public class WorkTaskTypeService extends AbstractTypeService<
             String name = dto.getName();
 
             WorkTaskTypeName workTaskTypeName = findOrCreateName(name);
-            KnowledgeDomain knowledgeDomain = Optional.ofNullable(dto.getKnowledgeDomainId()).map(knowledgeDomainService::getEntityById).orElse(null);
-            KnowledgeLevel knowledgeLevel = Optional.ofNullable(dto.getKnowledgeLevelId()).map(knowledgeLevelService::getEntityById).orElse(null);
+            KnowledgeDomain knowledgeDomain = Optional.ofNullable(dto.getKnowledgeDomain()).map(knowledgeDomainService::getOrCreateEntity).orElseThrow();
+            KnowledgeLevel knowledgeLevel = Optional.ofNullable(dto.getKnowledgeLevel()).map(knowledgeLevelService::getOrCreateEntity).orElse(null);
             ValidationType validationType = Optional.ofNullable(dto.getDeliveryValidationTypeId()).flatMap(validationTypeRepository::findById).orElse(null);
 
             return new WorkTaskType(workTaskTypeName, knowledgeDomain, knowledgeLevel, validationType);
