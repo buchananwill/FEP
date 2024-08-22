@@ -69,7 +69,7 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
     @GeneratedValue
     private Long id;
 
-    @OneToMany(cascade = {CascadeType.REMOVE}, mappedBy = "cycle", fetch = FetchType.LAZY, orphanRemoval = true)
+    @OneToMany(cascade = {CascadeType.REMOVE, CascadeType.PERSIST}, mappedBy = "cycle", fetch = FetchType.LAZY, orphanRemoval = true)
 //    @Fetch(FetchMode.SUBSELECT)
     private List<CycleSubspan> cycleSubspans = new ArrayList<>();
 
@@ -152,6 +152,10 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
         return cycleDayZero;
     }
 
+    /**
+     * Need to create a view to compute this.
+     * */
+    @Deprecated
     public Integer getMaxGroupSize() {
         return maxGroupSize;
     }
@@ -216,6 +220,7 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
         this.cycleDayZero = cycleDayZero;
     }
 
+    @Deprecated
     public void setMaxGroupSize(Integer maxGroupSize) {
         this.maxGroupSize = maxGroupSize;
     }

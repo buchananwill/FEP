@@ -64,7 +64,7 @@ public class CycleSubspan implements
     @GeneratedValue
     private Long id;
 
-    @ManyToOne (fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST})
     @NotNull
     private TimeSpan timeSpan;
 
@@ -216,4 +216,9 @@ public class CycleSubspan implements
     public Integer getDayOrdinal() {
         return getCycle().getDayOrdinal(this);
     }
+
+    public boolean overlapsWith(LocalTime startTime, LocalTime endTime, Integer zeroIndexedCycleDay) {
+        return zeroIndexedCycleDay.equals(getZeroIndexedCycleDay()) && startTime.isBefore(getEndTime()) && endTime.isAfter(getStartTime());
+    }
+
 }

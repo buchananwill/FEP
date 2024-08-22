@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Time;
 
+import com.futuredyme.Dto.Generic.Primary.CycleInitDto;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Dto.Generic.Primary.CycleDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
@@ -10,6 +11,9 @@ import com.futuredyme.ServiceLayers.V2.Services.Time.CycleBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -41,5 +45,13 @@ public class CycleController extends AbstractCrudBatchController<Cycle, CycleDto
     @Override
     protected BaseBatchService<Cycle, CycleDto, Long> getBatchingService() {
         return cycleBatchService;
+    }
+
+    @PostMapping("/createFromInitDto")
+    public ResponseEntity<CycleDto> createFromInitDto(@RequestBody CycleInitDto initDto) {
+        return processResponseWithDefaultErrorHandling(
+                () -> ResponseEntity.ok(cycleService.createFromInitDto(initDto)),
+                getLogger()
+        );
     }
 }
