@@ -126,7 +126,6 @@ public class WorkSchemaNodeTransformer {
         Function<KnowledgeDomainDto, WorkTaskTypeDto> workTaskTypeDtoFunction = (knowledgeDomainDto) -> new WorkTaskTypeDto(
                 null,
                 workTaskTypeName.getName(),
-                knowledgeLevel.getKnowledgeLevelSeries().getId(),
                 knowledgeDomainDto,
                 knowledgeLevel.convertToDto(),
                 null);

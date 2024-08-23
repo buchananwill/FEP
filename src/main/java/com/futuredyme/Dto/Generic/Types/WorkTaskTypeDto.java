@@ -6,7 +6,6 @@ import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.ValidationType;
@@ -27,8 +26,6 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
     private final String name;
     private final Long id;
     @Nullable
-    private final Long knowledgeLevelSeriesId;
-    @Nullable
     private final KnowledgeDomainDto knowledgeDomain;
     @Nullable
     private final KnowledgeLevelDto knowledgeLevel;
@@ -38,14 +35,12 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
     public WorkTaskTypeDto(
             Long id,
             String name,
-            @Nullable Long knowledgeLevelSeriesId,
             @Nullable KnowledgeDomainDto knowledgeDomainDto,
             @Nullable KnowledgeLevelDto knowledgeLevelDto,
             @Nullable ValidationTypeDto validationTypeDto
     ) {
         this.name = name;
         this.id = id;
-        this.knowledgeLevelSeriesId = knowledgeLevelSeriesId;
         this.knowledgeDomain = knowledgeDomainDto;
         this.knowledgeLevel = knowledgeLevelDto;
         this.validationType = validationTypeDto;
@@ -55,7 +50,6 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
         return new WorkTaskTypeDto(
                 workTaskType.getId(),
                 workTaskType.getName(),
-                Optional.ofNullable(workTaskType.getKnowledgeLevelSeries()).map(KnowledgeLevelSeries::getId).orElse(null),
                 Optional.ofNullable(workTaskType.getKnowledgeDomain()).map(KnowledgeDomain::convertToDto).orElse(null),
                 Optional.ofNullable(workTaskType.getKnowledgeLevel()).map(KnowledgeLevel::convertToDto).orElse(null),
                 Optional.ofNullable(workTaskType.getValidationType()).map(ValidationType::convertToDto).orElse(null)
@@ -76,7 +70,7 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
     }
 
     public @Nullable Long getKnowledgeLevelSeriesId() {
-        return knowledgeLevelSeriesId;
+        return Optional.ofNullable(knowledgeLevel).map(KnowledgeLevelDto::getKnowledgeLevelSeriesId).orElse(null);
     }
 
     @JsonIgnore
@@ -196,7 +190,6 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
         public WorkTaskTypeDto build() {
             return new WorkTaskTypeDto(
                     id, name,
-                    knowledgeLevelSeriesId,
                     new KnowledgeDomainDto(
                     knowledgeDomainId,
                     knowledgeDomainName,

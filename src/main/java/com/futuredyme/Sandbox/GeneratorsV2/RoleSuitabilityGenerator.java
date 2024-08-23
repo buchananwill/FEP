@@ -49,7 +49,6 @@ public class RoleSuitabilityGenerator<BaseEntity, RoleEntity, RoleSuitabilityEnt
         List<WorkTaskType> entitiesFromDtoExampleList = workTaskTypeService.getEntitiesFromDtoExampleList(List.of(new WorkTaskTypeDto(
                 null,
                 null,
-                null,
                 new KnowledgeDomainDto(
                 knowledgeDomainId,
                 null,
