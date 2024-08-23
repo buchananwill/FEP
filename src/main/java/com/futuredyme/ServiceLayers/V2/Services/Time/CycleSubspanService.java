@@ -88,7 +88,7 @@ public class CycleSubspanService extends AbstractBaseWithTypeService<
     public List<CycleSubspanWithJoinsListDto> getCycleSubspansWithJoinsListDtos(Long cycleId) {
         List<CycleSubspan> list = cycleSubspanRepository.findByCycle_Id(cycleId);
                 return list.stream()
-//                .sorted(CycleSubspan::compareTo)
+                .sorted(CycleSubspan::compareTo)
                 .map(CycleSubspanWithJoinsListDto::extract)
                 .toList();
     }

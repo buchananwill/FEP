@@ -62,9 +62,6 @@ public class StaticDeliveryAllocation {
         return staticDeliveryAllocationItems;
     }
 
-    public void setStaticDeliveryAllocationItems(List<StaticDeliveryAllocationItem> staticDeliveryAllocationItems) {
-        this.staticDeliveryAllocationItems = staticDeliveryAllocationItems;
-    }
 
     public StaticDeliveryAllocationItem addItem(@NotNull CycleSubspanGroup cycleSubspanGroup) {
         validateAllConditions(cycleSubspanGroup);

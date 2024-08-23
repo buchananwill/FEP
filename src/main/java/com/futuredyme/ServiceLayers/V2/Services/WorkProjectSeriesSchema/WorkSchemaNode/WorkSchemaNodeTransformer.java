@@ -10,10 +10,12 @@ import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Entities.Interfaces.Identifiable;
+import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItem;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.*;
+import com.futuredyme.ServiceLayers.Repositories.StaticDeliveryAllocationItemRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeRepository;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSeriesService;
@@ -52,9 +54,11 @@ public class WorkSchemaNodeTransformer {
     private Map<String, KnowledgeLevel> levelMap;
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
     private Map<Integer, Map<LocalTime, CycleSubspanWithJoinsListDto>> zicdToTimeToCycleSubspanMapMap;
+    private final StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository;
 
     public WorkSchemaNodeTransformer(KnowledgeLevelSeriesService knowledgeLevelSeriesService, KnowledgeLevelService knowledgeLevelService, WorkTaskTypeService workTaskTypeService, WorkTaskTypeNameRepository workTaskTypeNameRepository, WorkSchemaNodeService workSchemaNodeService, WorkProjectSeriesSchemaService workProjectSeriesSchemaService,
-                                     WorkSchemaNodeRepository workSchemaNodeRepository, CycleSubspanService cycleSubspanService, StaticDeliveryAllocationItemService staticDeliveryAllocationItemService, CycleSubspanGroupService cycleSubspanGroupService) {
+                                     WorkSchemaNodeRepository workSchemaNodeRepository, CycleSubspanService cycleSubspanService, StaticDeliveryAllocationItemService staticDeliveryAllocationItemService, CycleSubspanGroupService cycleSubspanGroupService,
+                                     StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository) {
         this.knowledgeLevelSeriesService = knowledgeLevelSeriesService;
         this.knowledgeLevelService = knowledgeLevelService;
         this.workTaskTypeService = workTaskTypeService;
@@ -65,6 +69,7 @@ public class WorkSchemaNodeTransformer {
         this.cycleSubspanService = cycleSubspanService;
         this.staticDeliveryAllocationItemService = staticDeliveryAllocationItemService;
         this.cycleSubspanGroupService = cycleSubspanGroupService;
+        this.staticDeliveryAllocationItemRepository = staticDeliveryAllocationItemRepository;
     }
 
     public List<WorkSchemaNode> apply(KnowledgeLevelSeriesGroup knowledgeLevelSeriesGroup) {
@@ -192,8 +197,10 @@ public class WorkSchemaNodeTransformer {
                     .map(CycleSubspanJoinNestedDto::cycleSubspanGroupId)
                     .ifPresent(cycleSubspanGroupIdList::add);
         }
-        cycleSubspanGroupService.getEntitiesByIdList(cycleSubspanGroupIdList)
-                .forEach(workProjectSeriesSchema::addStaticDeliveryAllocationItem);
+        List<StaticDeliveryAllocationItem> staticDeliveryAllocationItems = cycleSubspanGroupService.getEntitiesByIdList(cycleSubspanGroupIdList)
+                .stream().map(workProjectSeriesSchema::addStaticDeliveryAllocationItem)
+                .toList();
+        staticDeliveryAllocationItemRepository.saveAllAndFlush(staticDeliveryAllocationItems);
     }
 
 

@@ -10,6 +10,7 @@ import org.jetbrains.annotations.Nullable;
 import java.io.Serializable;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -61,5 +62,17 @@ public record CycleSubspanWithJoinsListDto(
   @Override
   public Long getId() {
     return id();
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (this == o) return true;
+    if (!(o instanceof CycleSubspanWithJoinsListDto that)) return false;
+    return Objects.equals(getId(), that.getId()) && Objects.equals(name, that.name) && Objects.equals(parentCycleId, that.parentCycleId) && Objects.equals(dayOrdinal, that.dayOrdinal) && Objects.equals(timeSpan, that.timeSpan) && Objects.equals(zeroIndexedCycleDay, that.zeroIndexedCycleDay) && Objects.equals(cycleSubspanJoins, that.cycleSubspanJoins) && Objects.equals(joinsIfNotFirst, that.joinsIfNotFirst);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(getId(), timeSpan, parentCycleId, name, cycleSubspanJoins, zeroIndexedCycleDay, dayOrdinal, joinsIfNotFirst);
   }
 }

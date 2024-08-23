@@ -54,7 +54,7 @@ public class CycleSubspanGroupService extends AbstractCollectionBatchService<Cyc
 
     @Override
     protected Function<CycleSubspanGroupDto, CycleSubspanGroup> getEntityCreationWithoutItemsFunction() {
-        return (cycleSubspanGroupDto -> new CycleSubspanGroup());
+        return (cycleSubspanGroupDto -> new CycleSubspanGroup(UUID.randomUUID()));
     }
 
     @Override
@@ -79,7 +79,7 @@ public class CycleSubspanGroupService extends AbstractCollectionBatchService<Cyc
 
     @Override
     protected BiFunction<CycleSubspanGroup, CycleSubspan, CycleSubspanJoin> getCollectionElementItemMapper() {
-        return ((cycleSubspanGroup, cycleSubspan) -> new CycleSubspanJoin(cycleSubspan, cycleSubspanGroup));
+        return (CycleSubspanGroup::addCycleSubspanJoin);
     }
 
     @Override
