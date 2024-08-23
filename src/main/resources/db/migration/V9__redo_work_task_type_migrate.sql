@@ -34,7 +34,7 @@ CREATE TABLE knowledge_domain_aud
     rev        INTEGER NOT NULL,
     revtype    SMALLINT,
     id         BIGINT  NOT NULL,
-    short_code VARCHAR(2),
+    short_code VARCHAR(3),
     name       VARCHAR(255),
     CONSTRAINT pk_knowledge_domain_aud PRIMARY KEY (rev, id)
 );
@@ -108,7 +108,7 @@ ALTER TABLE work_task_type
     ADD name BIGINT;
 
 ALTER TABLE knowledge_domain
-    ADD short_code VARCHAR(2);
+    ADD short_code VARCHAR(3);
 
 ALTER TABLE knowledge_domain_closure
     ADD CONSTRAINT uc_knowledge_domain_closure UNIQUE (parent_id, child_id);

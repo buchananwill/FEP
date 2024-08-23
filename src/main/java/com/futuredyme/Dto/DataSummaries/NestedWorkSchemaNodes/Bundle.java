@@ -4,13 +4,20 @@ import java.util.List;
 
 public final class Bundle implements DeliveryAllocationBase, NodeWithChildren {
     private final List<KnowledgeDomainGroup> children;
+
+    public String getName() {
+        return name;
+    }
+
+    private final String name;
     private String id;
     public Bundle(
             String id,
-            List<KnowledgeDomainGroup> children
+            List<KnowledgeDomainGroup> children, String name
     ) {
         this.id = id;
         this.children = children;
+        this.name = name;
     }
 
     @Override

@@ -67,9 +67,9 @@ public class OrganizationService extends AbstractBaseWithTypeService<
             // If present, the assignment entity must be instantiated even if the assignment itself is null.
             Optional.ofNullable(dto.getWorkSchemaNodeAssignment())
                     .ifPresent(assignmentDto -> {
-                        WorkSchemaNode workSeriesSchemaBundle = Optional.ofNullable(assignmentDto.getWorkSchemaNodeId())
+                        WorkSchemaNode workSchemaNode = Optional.ofNullable(assignmentDto.getWorkSchemaNodeId())
                                 .flatMap(workSchemaNodeRepository::findById).orElse(null);
-                        new WorkSchemaNodeAssignment(organization, workSeriesSchemaBundle);
+                        new WorkSchemaNodeAssignment(organization, workSchemaNode);
                     });
             return organization;
         };

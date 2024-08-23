@@ -1,5 +1,6 @@
 package com.futuredyme.Dto.Generic.Primary;
 
+import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
 import org.javatozod.GenerateZodSchema;
@@ -8,6 +9,7 @@ import java.io.Serializable;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * DTO for {@link KnowledgeLevelSeries}
@@ -17,14 +19,14 @@ public class KnowledgeLevelSeriesDto implements Serializable, DtoWrapper<Knowled
     private final String name;
     private final Long id;
     private final String knowledgeLevelDescriptor;
-    private final List<Long> knowledgeLevelIds;
+    private final List<KnowledgeLevelDto> knowledgeLevels;
 
     public KnowledgeLevelSeriesDto(Long id, String name, String knowledgeLevelDescriptor,
-                                   List<Long> knowledgeLevelIds) {
+                                   List<KnowledgeLevelDto> knowledgeLevels) {
         this.name = name;
         this.id = id;
         this.knowledgeLevelDescriptor = knowledgeLevelDescriptor;
-        this.knowledgeLevelIds = knowledgeLevelIds;
+        this.knowledgeLevels = knowledgeLevels;
     }
 
     public static KnowledgeLevelSeriesDto extract(KnowledgeLevelSeries knowledgeLevelSeries) {
@@ -73,7 +75,7 @@ public class KnowledgeLevelSeriesDto implements Serializable, DtoWrapper<Knowled
     }
 
 
-    public Collection<Long> getKnowledgeLevelIds() {
-        return knowledgeLevelIds;
+    public List<KnowledgeLevelDto> getKnowledgeLevels() {
+        return knowledgeLevels;
     }
 }

@@ -78,11 +78,7 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
 
     @Override
     public Entity getOrCreateEntity(Dto dto) {
-        // Try to find by ID first
-        Optional<Entity> byIdPresent = Optional.ofNullable(dto.getId())
-                .map(id -> getRepository().findById(id))
-                .flatMap(optional -> optional);
-        if (byIdPresent.isEmpty()) {
+
             try {
                 List<Entity> entitiesFromDtoExampleList = getEntitiesFromDtoExampleList(List.of(dto));
                 if (entitiesFromDtoExampleList.size() == 1) return entitiesFromDtoExampleList.get(0);
@@ -94,7 +90,7 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
                 }
             }
             return getEntityCreateAndSaveFunction().apply(dto);
-        } else return byIdPresent.get();
+//        } else return byIdPresent.get();
     }
 
     @Override

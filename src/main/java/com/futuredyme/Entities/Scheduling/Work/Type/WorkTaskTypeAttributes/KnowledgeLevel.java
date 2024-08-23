@@ -74,10 +74,6 @@ public class KnowledgeLevel implements LongIdentifiable, SelfSerializing<Knowled
         knowledgeLevelSeries.getKnowledgeLevels().add(this);
     }
 
-    public KnowledgeLevel(Integer levelOrdinal, KnowledgeLevelSeries knowledgeLevelSeries) {
-        this.levelOrdinal = levelOrdinal;
-        this.knowledgeLevelSeries = knowledgeLevelSeries;
-    }
 
     protected KnowledgeLevel() {
     }

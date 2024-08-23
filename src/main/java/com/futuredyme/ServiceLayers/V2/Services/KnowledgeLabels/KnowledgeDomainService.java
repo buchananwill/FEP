@@ -44,21 +44,10 @@ public class KnowledgeDomainService extends AbstractBaseService<KnowledgeDomain,
     @Override
     protected Specification<KnowledgeDomain> createSpecFromDto(KnowledgeDomainDto knowledgeDomainDto) {
         String domainDtoName = knowledgeDomainDto.getName();
-        return SpecificationUtils.createSpecification(root -> root.get("name"), domainDtoName);
+        Specification<KnowledgeDomain> name = SpecificationUtils.createSpecification(root -> root.get("name"), domainDtoName);
+        return name;
     }
 
-    @Override
-    @Transactional
-    public KnowledgeDomain getOrCreateEntity(KnowledgeDomainDto knowledgeDomainDto) {
-        Long id = knowledgeDomainDto.getId();
-        if (id != null) {
-            Optional<KnowledgeDomain> byId = getRepository().findById(id);
-            if (byId.isPresent()) return byId.get();
-        }
-        List<KnowledgeDomain> entitiesFromDtoExampleList = getEntitiesFromDtoExampleList(List.of(knowledgeDomainDto));
-        if (!entitiesFromDtoExampleList.isEmpty()) return entitiesFromDtoExampleList.get(0);
-        return getEntityCreateAndSaveFunction().apply(knowledgeDomainDto);
-    }
 
     @Override
     protected PatchFromDto<KnowledgeDomain, KnowledgeDomainDto> getPatchingFunction() {

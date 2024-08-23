@@ -36,7 +36,7 @@ public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<Knowle
     @Column(name = "id")
     private Long id;
 
-    @Column(name = "short_code", length = 2, unique = true)
+    @Column(name = "short_code", length = 3, unique = true)
     private String shortCode;
 
     @OneToMany(mappedBy = "knowledgeDomain", cascade = CascadeType.REMOVE, orphanRemoval = true)

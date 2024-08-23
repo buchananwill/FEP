@@ -96,6 +96,7 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
     @Transactional
     public boolean postKnowledgeLevelSeriesGroup(KnowledgeLevelSeriesGroup knowledgeLevelSeriesGroup) {
         List<WorkSchemaNode> nodes = workSchemaNodeTransformer.apply(knowledgeLevelSeriesGroup);
+
 //        workSchemaNodeRepository.saveAllAndFlush(nodes);
         return true;
     }
@@ -125,6 +126,7 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
         KnowledgeLevelSeriesGroup knowledgeLevelSeriesGroup = new KnowledgeLevelSeriesGroup(
                 id.toString(),
                 knowledgeLevelSeries.convertToDto(),
+                null,
                 knowledgeLevelGroupList
         );
         knowledgeLevelSeriesGroup.normalizeIds(null, 0);

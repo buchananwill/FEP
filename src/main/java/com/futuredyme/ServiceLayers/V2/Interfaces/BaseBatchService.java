@@ -13,7 +13,7 @@ public interface BaseBatchService<Entity extends SelfSerializing<Entity, Dto, Id
         IdClass> {
 
     @Transactional
-    List<Dto> createAndSaveEntitiesFromDtoList(List<Dto> dtoList);
+    List<Dto> createSaveAndFlushEntitiesFromDtoList(List<Dto> dtoList);
 
     @NotNull List<Entity> createAndSaveEntities(List<Dto> entityDto);
 

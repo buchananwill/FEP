@@ -59,7 +59,7 @@ public abstract class AbstractBiIntersectionService<
     }
 
     @Override
-    public List<CellDto> createAndSaveEntitiesFromDtoList(List<CellDto> dtoList) {
+    public List<CellDto> createSaveAndFlushEntitiesFromDtoList(List<CellDto> dtoList) {
         return getIntersectionHandler().createIntersectionEntitiesFromDtoList(
                 dtoList,
                 getIntersectionMapper(),

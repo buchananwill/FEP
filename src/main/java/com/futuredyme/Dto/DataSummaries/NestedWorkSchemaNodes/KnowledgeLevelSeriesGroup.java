@@ -2,21 +2,31 @@ package com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes;
 
 import com.futuredyme.Dto.Generic.Primary.KnowledgeLevelSeriesDto;
 
+import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Objects;
 
 public final class KnowledgeLevelSeriesGroup implements DeliveryAllocationBase, NodeWithChildren {
 
     private final KnowledgeLevelSeriesDto knowledgeLevelSeries;
+
+
+    public String getOrganizationTypeName() {
+        return organizationTypeName != null ? organizationTypeName : "Work Group";
+    }
+
+    @Nullable
+    private final String organizationTypeName;
     private final List<KnowledgeLevelGroup> children;
     private String id;
     public KnowledgeLevelSeriesGroup(
             String id,
-            KnowledgeLevelSeriesDto knowledgeLevelSeries,
+            KnowledgeLevelSeriesDto knowledgeLevelSeries, @org.jetbrains.annotations.Nullable String organizationTypeName,
             List<KnowledgeLevelGroup> children
     ) {
         this.id = id;
         this.knowledgeLevelSeries = knowledgeLevelSeries;
+        this.organizationTypeName = organizationTypeName;
         this.children = children;
     }
 

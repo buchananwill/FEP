@@ -43,7 +43,7 @@ public class BundleBuilder {
 
     private Bundle createBundle(WorkSchemaNode rootNode) {
         List<KnowledgeDomainGroup> list = getKnowledgeDomainGroups(rootNode);
-        return new Bundle(rootNode.getOrGenerateName(), list);
+        return new Bundle(rootNode.getOrGenerateName(), list, rootNode.getOrGenerateName());
     }
 
     private @NotNull List<KnowledgeDomainGroup> getKnowledgeDomainGroups(WorkSchemaNode rootNode) {
@@ -57,7 +57,7 @@ public class BundleBuilder {
     private Bundle createBundle(CarouselGroup carouselGroup) {
         List<KnowledgeDomainGroup> list = getKnowledgeDomainGroups(carouselGroup);
         String carouselGroupName = carouselGroup.getName();
-        return new Bundle(carouselGroupName, list);
+        return new Bundle(carouselGroupName, list, carouselGroupName);
 
     }
 

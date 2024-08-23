@@ -6,6 +6,7 @@ import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.*;
 import com.futuredyme.Dto.Generic.Primary.CycleDto;
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
+import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
@@ -78,6 +79,7 @@ public class WorkSchemaNodeTransformer {
         workTaskTypeMap = new HashMap<>();
         workSchemaNodeMap = new HashMap<>();
         knowledgeLevelSeries = knowledgeLevelSeriesService.getOrCreateEntity(knowledgeLevelSeriesGroup.getKnowledgeLevelSeries());
+        Long knowledgeLevelSeriesId = knowledgeLevelSeries.getId();
         List<WorkSchemaNode> workSchemaNodeList = new ArrayList<>();
         CycleDto cycleDto = null;
         for (KnowledgeLevelGroup child : knowledgeLevelSeriesGroup.getChildren()) {
@@ -94,7 +96,7 @@ public class WorkSchemaNodeTransformer {
                                 ))
                         ));
             }
-            KnowledgeLevel knowledgeLevel = getOrCreateT(child::getKnowledgeLevel, levelMap, knowledgeLevelService::getOrCreateEntity);
+            KnowledgeLevel knowledgeLevel = getOrCreateT(() -> fixKnowledgeLevelSeriesId(child, knowledgeLevelSeriesId), levelMap, knowledgeLevelService::getOrCreateEntity);
             Function<WorkTaskTypeNameDto, WorkTaskTypeName> utNameFunction = (WorkTaskTypeNameDto dto)  -> workTaskTypeNameRepository.findByName(dto.name()).orElseGet(() -> workTaskTypeNameRepository.saveAndFlush(new WorkTaskTypeName(dto.name())));
             WorkTaskTypeName workTaskTypeName = getOrCreateT(child::getWorkTaskTypeName, workTaskTypeNameMap, utNameFunction);
             for (Bundle bundle : child.getChildren()) {
@@ -108,8 +110,19 @@ public class WorkSchemaNodeTransformer {
         return workSchemaNodeList;
     }
 
+    private KnowledgeLevelDto fixKnowledgeLevelSeriesId(KnowledgeLevelGroup child, Long knowledgeLevelSeriesId) {
+        KnowledgeLevelDto knowledgeLevel = child.getKnowledgeLevel();
+        return new KnowledgeLevelDto(
+                knowledgeLevel.getId(),
+                knowledgeLevel.getName(),
+                knowledgeLevel.getLevelOrdinal(),
+                knowledgeLevelSeriesId
+        );
+
+    }
+
     private List<WorkSchemaNode> resolve(Bundle bundle, KnowledgeLevel knowledgeLevel, WorkTaskTypeName workTaskTypeName) {
-        String bundleName = bundle.getType() + bundle.getId();
+        String bundleName = bundle.getName() != null ? bundle.getName() : bundle.getType() + bundle.getId();
         Function<KnowledgeDomainDto, WorkTaskTypeDto> workTaskTypeDtoFunction = (knowledgeDomainDto) -> new WorkTaskTypeDto(
                 null,
                 workTaskTypeName.getName(),

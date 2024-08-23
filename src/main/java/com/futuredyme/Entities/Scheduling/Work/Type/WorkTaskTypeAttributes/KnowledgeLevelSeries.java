@@ -22,7 +22,7 @@ public class KnowledgeLevelSeries implements LongIdentifiable, Nameable, SelfSer
     @GeneratedValue
     private Long id;
     private String knowledgeLevelDescriptor;
-    @OneToMany(mappedBy = "knowledgeLevelSeries", cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+    @OneToMany(mappedBy = "knowledgeLevelSeries", cascade = {CascadeType.REMOVE})
     private Collection<KnowledgeLevel> knowledgeLevels = new HashSet<>();
 
     @OneToMany(mappedBy = "knowledgeLevelSeries", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -88,7 +88,7 @@ public class KnowledgeLevelSeries implements LongIdentifiable, Nameable, SelfSer
 
     @PrePersist
     public void setGenericName() {
-        if (name.isEmpty()) name = "unnamed service category";
+        if (name == null || name.isEmpty()) name = "unnamed knowledge level series";
     }
 
 
@@ -96,11 +96,6 @@ public class KnowledgeLevelSeries implements LongIdentifiable, Nameable, SelfSer
     public Collection<KnowledgeLevel> getKnowledgeLevels() {
         return knowledgeLevels;
     }
-
-    protected void setKnowledgeLevels(Collection<KnowledgeLevel> knowledgeLevels) {
-        this.knowledgeLevels = knowledgeLevels;
-    }
-
 
     public KnowledgeLevelSeries(String name, String knowledgeLevelDescriptor) {
         this.name = name;
@@ -114,7 +109,7 @@ public class KnowledgeLevelSeries implements LongIdentifiable, Nameable, SelfSer
                 this.getId(),
                 this.getName(),
                 getKnowledgeLevelDescriptor(),
-                knowledgeLevelIdList
+                getKnowledgeLevels().stream().map(KnowledgeLevel::convertToDto).toList()
         );
     }
 
