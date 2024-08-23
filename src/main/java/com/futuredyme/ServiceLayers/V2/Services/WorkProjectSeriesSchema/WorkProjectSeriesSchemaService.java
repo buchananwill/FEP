@@ -41,8 +41,6 @@ public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchServi
         DeliveryAllocationDto
         > {
 
-    protected Function<Root<WorkProjectSeriesSchema>, Path<WorkTaskType>> WORK_TASK_TYPE_PATH_FUNCTION = root -> root.get("workTaskType");
-
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
 
     private final DeliveryAllocationRepository deliveryAllocationRepository;
@@ -78,7 +76,7 @@ public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchServi
     @Override
     protected Function<WorkProjectSeriesSchemaDto, WorkProjectSeriesSchema> getEntityCreationWithoutItemsFunction() {
         return (workProjectSeriesSchemaDto -> {
-            WorkTaskType workTaskType = workTaskTypeService.getEntityById(workProjectSeriesSchemaDto.workTaskTypeId());
+            WorkTaskType workTaskType = workTaskTypeService.getOrCreateEntity(workProjectSeriesSchemaDto.workTaskType());
             if (workProjectSeriesSchemaDto.id()==null)
                 return new WorkProjectSeriesSchema(
                         workProjectSeriesSchemaDto.name(),
@@ -106,10 +104,36 @@ public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchServi
     }
 
     @Override
-    protected Specification<WorkProjectSeriesSchema> createSpecFromDto(WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto) {
-        Long workTaskTypeId = workProjectSeriesSchemaDto.workTaskTypeId();
-            return SpecificationUtils.createSpecification(root -> root.get("workTaskType").get("id"), workTaskTypeId);
+    public WorkProjectSeriesSchema getOrCreateEntity(WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto) {
+        WorkTaskType workTaskType = workTaskTypeService.getOrCreateEntity(workProjectSeriesSchemaDto.workTaskType());
+        WorkProjectSeriesSchema entity = null;
+        if (workProjectSeriesSchemaDto.id() != null) {
+            Optional<WorkProjectSeriesSchema> workProjectSeriesSchema = workProjectSeriesSchemaRepository.findById(workProjectSeriesSchemaDto.id());
+            if (workProjectSeriesSchema.isPresent() && workProjectSeriesSchema.get().getWorkTaskType().equals(workTaskType)) {
+                entity = workProjectSeriesSchema.get();
+            }
+        }
+        if (entity == null) {
 
+            entity = getEntityCreateAndSaveFunction().apply(new WorkProjectSeriesSchemaDto(
+                     workProjectSeriesSchemaDto.id(),
+                     workProjectSeriesSchemaDto.name(),
+                     workProjectSeriesSchemaDto.deliveryAllocations(),
+                     workProjectSeriesSchemaDto.workProjectBandwidth(),
+                     workProjectSeriesSchemaDto.userToProviderRatio(),
+                     workTaskType.convertToDto()
+             ));
+        }
+        return entity;
+    }
+
+    @Override
+    protected Specification<WorkProjectSeriesSchema> createSpecFromDto(WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto) {
+        return workTaskTypeService.getEntitiesFromDtoExampleList(List.of(workProjectSeriesSchemaDto.workTaskType()))
+                .stream()
+                .map(wtt -> SpecificationUtils.<WorkProjectSeriesSchema, WorkTaskType>createSpecification(root -> root.get("workTaskType"), wtt))
+                .reduce(Specification::or)
+                .orElseThrow();
     }
 
     @Override

@@ -1,17 +1,15 @@
 package com.futuredyme.Dto.Generic.Secondary;
 
+import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import org.javatozod.GenerateZodSchema;
-import org.jetbrains.annotations.NotNull;
 
 import java.io.Serializable;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 /**
  * DTO for {@link WorkProjectSeriesSchema}
@@ -20,23 +18,26 @@ import java.util.stream.IntStream;
 public record WorkProjectSeriesSchemaDto(
         UUID id,
         String name,
-        Long workTaskTypeId,
         Map<Integer, DeliveryAllocationDto> deliveryAllocations,
         int workProjectBandwidth,
-        float userToProviderRatio
-) implements Serializable, DtoWrapper<WorkProjectSeriesSchema, WorkProjectSeriesSchemaDto, UUID>, CollectionDto<DeliveryAllocationDto, Long> {
+        float userToProviderRatio,
+        WorkTaskTypeDto workTaskType) implements Serializable, DtoWrapper<WorkProjectSeriesSchema, WorkProjectSeriesSchemaDto, UUID>, CollectionDto<DeliveryAllocationDto, Long> {
     public static WorkProjectSeriesSchemaDto extract(WorkProjectSeriesSchema workProjectSeriesSchema) {
         return new WorkProjectSeriesSchemaDto(
                 workProjectSeriesSchema.getId(),
                 workProjectSeriesSchema.getName(),
-                workProjectSeriesSchema.getWorkTaskType().getId(),
                 workProjectSeriesSchema.getDeliveryAllocations().stream().map(DeliveryAllocationDto::extract).collect(Collectors.toMap(
                         DeliveryAllocationDto::deliveryAllocationSize,
                         Function.identity()
                 )),
                 workProjectSeriesSchema.getWorkProjectBandwidth(),
-                workProjectSeriesSchema.getUserToProviderRatio()
+                workProjectSeriesSchema.getUserToProviderRatio(),
+                workProjectSeriesSchema.getWorkTaskType().convertToDto()
         );
+    }
+
+    public Long workTaskTypeId() {
+        return Optional.of(workTaskType()).map(WorkTaskTypeDto::getId).orElse(null);
     }
 
     @Override

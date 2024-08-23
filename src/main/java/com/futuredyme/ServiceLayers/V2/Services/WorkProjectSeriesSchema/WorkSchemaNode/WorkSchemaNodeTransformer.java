@@ -173,10 +173,10 @@ public class WorkSchemaNodeTransformer {
                     WorkProjectSeriesSchema workProjectSeriesSchema = workProjectSeriesSchemaService.getOrCreateEntity(new WorkProjectSeriesSchemaDto(
                             wpssId,
                             null,
-                            workTaskType.getId(),
                             localMap,
                             1,
-                            30
+                            30,
+                            workTaskType.convertToDto()
                     ));
                     workProjectSeriesSchema.constructSchemaName();
                     addStaticAllocations(leavesWithStartTimes, workProjectSeriesSchema);

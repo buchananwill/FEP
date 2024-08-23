@@ -3,6 +3,7 @@ package com.futuredyme.Entities.Scheduling.Series.Project;
 
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Dto.Generic.WorkProjectSeriesDto;
+import com.futuredyme.Dto.WorkProjectSeriesSchemaWithLabelsDto;
 import com.futuredyme.Dto.WorkProjectSeriesWithSchemaLabelsDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric;
@@ -223,7 +224,7 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
     public WorkProjectSeriesWithSchemaLabelsDto convertToWorkProjectSeriesWithLabelsDto() {
         WorkProjectSeriesSchema workProjectSeriesSchemaVariable = getWorkProjectSeriesSchema();
         WorkTaskTypeDto workTaskTypeDto = workProjectSeriesSchemaVariable.getWorkTaskType().convertToDto();
-        WorkProjectSeriesWithSchemaLabelsDto.WorkProjectSeriesSchemaWithLabelsDto nestedDto = new WorkProjectSeriesWithSchemaLabelsDto.WorkProjectSeriesSchemaWithLabelsDto(
+        WorkProjectSeriesSchemaWithLabelsDto nestedDto = new WorkProjectSeriesSchemaWithLabelsDto(
                 workProjectSeriesSchemaVariable.getId(),
                 workProjectSeriesSchemaVariable.getName(),
                 workTaskTypeDto,
