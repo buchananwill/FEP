@@ -401,4 +401,5 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     public WorkSchemaNode getRoot() {
         return getClosureManager().findFurthestAncestor();
     }
+
 }

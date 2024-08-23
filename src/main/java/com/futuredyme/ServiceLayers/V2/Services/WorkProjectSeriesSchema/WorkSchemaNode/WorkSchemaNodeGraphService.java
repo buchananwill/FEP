@@ -43,9 +43,10 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
     private final KnowledgeLevelService knowledgeLevelService;
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
     private final WorkTaskTypeNameRepository workTaskTypeNameRepository;
+    private final OrganizationTransformer organizationTransformer;
 
     public WorkSchemaNodeGraphService(WorkSchemaClosureRepository workSchemaClosureRepository, WorkSchemaNodeService workSchemaNodeService, WorkSchemaNodeBatchService workSchemaNodeBatchService, GenericClosureService<WorkSchemaNode> workSchemaNodeGenericClosureService, WorkSchemaNodeTransformer workSchemaNodeTransformer, KnowledgeLevelSeriesService knowledgeLevelSeriesService, KnowledgeLevelService knowledgeLevelService,
-                                      WorkSchemaNodeRepository workSchemaNodeRepository, WorkTaskTypeNameRepository workTaskTypeNameRepository, WorkTaskTypeNameRepository workTaskTypeNameRepository1) {
+                                      WorkSchemaNodeRepository workSchemaNodeRepository, WorkTaskTypeNameRepository workTaskTypeNameRepository, WorkTaskTypeNameRepository workTaskTypeNameRepository1, OrganizationTransformer organizationTransformer) {
         this.workSchemaClosureRepository = workSchemaClosureRepository;
         this.workSchemaNodeService = workSchemaNodeService;
         this.workSchemaNodeBatchService = workSchemaNodeBatchService;
@@ -55,6 +56,7 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
         this.knowledgeLevelService = knowledgeLevelService;
         this.workSchemaNodeRepository = workSchemaNodeRepository;
         this.workTaskTypeNameRepository = workTaskTypeNameRepository1;
+        this.organizationTransformer = organizationTransformer;
     }
 
     @Override
@@ -96,7 +98,7 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
     @Transactional
     public boolean postKnowledgeLevelSeriesGroup(KnowledgeLevelSeriesGroup knowledgeLevelSeriesGroup) {
         List<WorkSchemaNode> nodes = workSchemaNodeTransformer.apply(knowledgeLevelSeriesGroup);
-
+        organizationTransformer.accept(nodes, knowledgeLevelSeriesGroup);
 //        workSchemaNodeRepository.saveAllAndFlush(nodes);
         return true;
     }

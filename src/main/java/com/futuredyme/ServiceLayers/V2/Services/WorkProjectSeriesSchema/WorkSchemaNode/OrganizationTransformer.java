@@ -28,6 +28,7 @@ public class OrganizationTransformer {
     public void accept(List<WorkSchemaNode> workSchemaNodes, KnowledgeLevelSeriesGroup knowledgeLevelSeriesGroup) {
         OrganizationType orCreateEntity = organizationTypeService.getOrCreateEntity(new OrganizationTypeDto(0L, knowledgeLevelSeriesGroup.getOrganizationTypeName()));
         workSchemaNodes.stream()
+                .filter(WorkSchemaNode::isUniqueRoot)
                 .collect(Collectors.toMap(
                         Function.identity(),
                         node -> createNewOrg(node, orCreateEntity)
