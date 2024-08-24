@@ -8,11 +8,14 @@ import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
+import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeRepository;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationRepository;
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeAssignmentService;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
@@ -58,6 +61,12 @@ public class OrganizationService extends AbstractBaseWithTypeService<
     @Override
     protected TypeService<Organization, OrganizationType, OrganizationTypeDto> getTypeService() {
         return organizationTypeService;
+    }
+
+    @Override
+    protected Specification<Organization> createSpecFromDto(OrganizationDto organizationDto) {
+
+        return SpecificationUtils.createSpecificationWithOptional(root -> root.get("type").get("name"), Optional.of(organizationDto).map(OrganizationDto::getType).map(OrganizationTypeDto::getName));
     }
 
     @Override

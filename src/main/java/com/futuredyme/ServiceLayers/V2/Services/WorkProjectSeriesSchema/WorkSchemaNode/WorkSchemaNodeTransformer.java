@@ -130,6 +130,7 @@ public class WorkSchemaNodeTransformer {
                 knowledgeLevel.convertToDto(),
                 null);
         WorkSchemaNode bundleWorkSchemaNode = getOrCreateTWithCustomKey(() -> WorkSchemaNodeDto.buildWithNameAndId(bundleName), workSchemaNodeMap, workSchemaNodeService::getOrCreateEntity, bundleName);
+        bundleWorkSchemaNode.setKnowledgeLevel(knowledgeLevel);
         for (DeliveryAllocationBase bundleChild : bundle.getChildren()) {
             if (bundleChild instanceof Bundle innerBundle) {
                 List<WorkSchemaNode> resolve = resolve(innerBundle, knowledgeLevel, workTaskTypeName);
