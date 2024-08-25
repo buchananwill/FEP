@@ -114,7 +114,7 @@ public class BundleBuilder {
         } else if (resolutionMode.equals(WorkSchemaNodeTypes.OPEN)) {
             bundle = createBundle(rootNode);
         } else throw new IllegalArgumentException("Only supporting bundles.");
-        bundle.normalizeIds(null, null);
+        bundle.normalizePaths(null, null);
         return bundle;
     }
 }

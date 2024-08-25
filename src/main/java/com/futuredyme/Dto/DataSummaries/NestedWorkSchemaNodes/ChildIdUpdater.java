@@ -13,9 +13,9 @@ public class ChildIdUpdater {
 
     private void updateChildrenId() {
         List<? extends DeliveryAllocationBase> children = parent.getChildren();
-        String id = parent.getId();
+        String id = parent.getPath();
         for (int i = 0; i < children.size(); i++) {
-                children.get(i).setId(id + ":" + i);
+                children.get(i).setPath(id + "/" + i);
             }
 
     }

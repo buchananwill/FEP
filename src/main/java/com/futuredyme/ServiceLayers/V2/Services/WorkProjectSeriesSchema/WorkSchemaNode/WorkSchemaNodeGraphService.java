@@ -2,12 +2,8 @@ package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSch
 
 import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.*;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
-import com.futuredyme.Entities.Closures.ClosureManager;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeTypes;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeName;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeNameDto;
@@ -131,7 +127,7 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
                 null,
                 knowledgeLevelGroupList
         );
-        knowledgeLevelSeriesGroup.normalizeIds(null, 0);
+        knowledgeLevelSeriesGroup.normalizePaths(null, 0);
         return GenericNestedNode.wrap(knowledgeLevelSeriesGroup);
 
     }

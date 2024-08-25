@@ -9,34 +9,33 @@ import java.util.Objects;
 public final class KnowledgeLevelSeriesGroup implements DeliveryAllocationBase, NodeWithChildren {
 
     private final KnowledgeLevelSeriesDto knowledgeLevelSeries;
-
-
-    public String getOrganizationTypeName() {
-        return organizationTypeName != null ? organizationTypeName : "Work Group";
-    }
-
     @Nullable
     private final String organizationTypeName;
     private final List<KnowledgeLevelGroup> children;
-    private String id;
+    private String path;
     public KnowledgeLevelSeriesGroup(
-            String id,
+            String path,
             KnowledgeLevelSeriesDto knowledgeLevelSeries, @org.jetbrains.annotations.Nullable String organizationTypeName,
             List<KnowledgeLevelGroup> children
     ) {
-        this.id = id;
+        this.path = path;
         this.knowledgeLevelSeries = knowledgeLevelSeries;
         this.organizationTypeName = organizationTypeName;
         this.children = children;
     }
 
-    @Override
-    public String getId() {
-        return id;
+    public String getOrganizationTypeName() {
+        return organizationTypeName != null ? organizationTypeName : "Work Group";
     }
 
-    public void setId(String id) {
-        this.id = id;
+    @Override
+    public String getPath() {
+        return path;
+    }
+
+    @Override
+    public void setPath(String path) {
+        this.path = path;
     }
 
     @Override
@@ -53,19 +52,19 @@ public final class KnowledgeLevelSeriesGroup implements DeliveryAllocationBase, 
     }
 
     @Override
-    public void normalizeIds(DeliveryAllocationBase parent, Integer i) {
+    public void normalizePaths(DeliveryAllocationBase parent, Integer i) {
         if (parent != null) {
-            setId(parent.getId() +":"+ i);
+            setPath(parent.getPath() +"/"+ i);
         }
         for (int j = 0; j < children.size(); j++) {
             KnowledgeLevelGroup child = children.get(i);
-            child.normalizeIds(this, i);
+            child.normalizePaths(this, i);
         }
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id,  knowledgeLevelSeries, children);
+        return Objects.hash(path,  knowledgeLevelSeries, children);
     }
 
     @Override
@@ -73,7 +72,7 @@ public final class KnowledgeLevelSeriesGroup implements DeliveryAllocationBase, 
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
         var that = (KnowledgeLevelSeriesGroup) obj;
-        return Objects.equals(this.id, that.id) &&
+        return Objects.equals(this.path, that.path) &&
                 Objects.equals(this.knowledgeLevelSeries, that.knowledgeLevelSeries) &&
                 Objects.equals(this.children, that.children);
     }
@@ -81,7 +80,7 @@ public final class KnowledgeLevelSeriesGroup implements DeliveryAllocationBase, 
     @Override
     public String toString() {
         return "KnowledgeLevelSeriesGroup[" +
-                "id=" + id + ", " +
+                "id=" + path + ", " +
                 "knowledgeLevelSeries=" + knowledgeLevelSeries + ", " +
                 "children=" + children + ", " +
                 ']';

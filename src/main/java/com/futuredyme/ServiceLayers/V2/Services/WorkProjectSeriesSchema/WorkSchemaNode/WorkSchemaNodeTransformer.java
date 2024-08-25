@@ -122,7 +122,7 @@ public class WorkSchemaNodeTransformer {
     }
 
     private List<WorkSchemaNode> resolve(Bundle bundle, KnowledgeLevel knowledgeLevel, WorkTaskTypeName workTaskTypeName) {
-        String bundleName = bundle.getName() != null ? bundle.getName() : bundle.getType() + bundle.getId();
+        String bundleName = bundle.getName() != null ? bundle.getName() : bundle.getType() + bundle.getPath();
         Function<KnowledgeDomainDto, WorkTaskTypeDto> workTaskTypeDtoFunction = (knowledgeDomainDto) -> new WorkTaskTypeDto(
                 null,
                 workTaskTypeName.getName(),

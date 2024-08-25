@@ -4,11 +4,6 @@ import java.util.List;
 
 public final class Bundle implements DeliveryAllocationBase, NodeWithChildren {
     private final List<KnowledgeDomainGroup> children;
-
-    public String getName() {
-        return name;
-    }
-
     private final String name;
     private String id;
     public Bundle(
@@ -20,14 +15,18 @@ public final class Bundle implements DeliveryAllocationBase, NodeWithChildren {
         this.name = name;
     }
 
+    public String getName() {
+        return name;
+    }
+
     @Override
-    public String getId() {
+    public String getPath() {
         return id;
     }
 
     @Override
-    public void setId(String id) {
-        this.id = id;
+    public void setPath(String path) {
+        this.id = path;
         new ChildIdUpdater(this);
     }
 
@@ -41,13 +40,13 @@ public final class Bundle implements DeliveryAllocationBase, NodeWithChildren {
     }
 
     @Override
-    public void normalizeIds(DeliveryAllocationBase parent, Integer i) {
+    public void normalizePaths(DeliveryAllocationBase parent, Integer i) {
         if (parent != null) {
-            setId(parent.getId() +":"+ i);
+            setPath(parent.getPath() +"/"+ i);
         }
         for (int j = 0; j < children.size(); j++) {
             KnowledgeDomainGroup child = children.get(j);
-            child.normalizeIds(this, j);
+            child.normalizePaths(this, j);
         }
     }
 

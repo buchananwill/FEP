@@ -5,5 +5,5 @@ import java.util.List;
 public interface NodeWithChildren extends DeliveryAllocationBase {
     List<? extends DeliveryAllocationBase> getChildren();
 
-    void normalizeIds(DeliveryAllocationBase parent, Integer i);
+    void normalizePaths(DeliveryAllocationBase parent, Integer i);
 }

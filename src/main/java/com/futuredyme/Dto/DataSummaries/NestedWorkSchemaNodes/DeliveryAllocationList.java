@@ -9,12 +9,12 @@ import java.util.stream.Stream;
 
 public final class DeliveryAllocationList implements DeliveryAllocationBase, NodeWithChildren {
     private final List<DeliveryAllocationLeaf> children;
-    private String id;
+    private String path;
     public DeliveryAllocationList(
-            String id,
+            String path,
             List<DeliveryAllocationLeaf> children
     ) {
-        this.id = id;
+        this.path = path;
         this.children = children;
     }
 
@@ -22,14 +22,14 @@ public final class DeliveryAllocationList implements DeliveryAllocationBase, Nod
         return new DeliveryAllocationList(UUID.randomUUID().toString(), deliveryAllocationLeaves);
     }
 
-    public void setId(String id) {
-        this.id = id;
+    public void setPath(String path) {
+        this.path = path;
         new ChildIdUpdater(this);
     }
 
     @Override
-    public String getId() {
-        return id;
+    public String getPath() {
+        return path;
     }
 
     @Override
@@ -42,13 +42,13 @@ public final class DeliveryAllocationList implements DeliveryAllocationBase, Nod
     }
 
     @Override
-    public void normalizeIds(DeliveryAllocationBase parent, Integer i) {
+    public void normalizePaths(DeliveryAllocationBase parent, Integer i) {
         if (parent != null) {
-            setId(parent.getId() +":"+ (children.isEmpty() ? 0 : children.get(0).getSize()));
+            setPath(parent.getPath() +"/"+ (children.isEmpty() ? 0 : children.get(0).getSize()));
         }
         for (int j = 0; j < children.size(); j++) {
             DeliveryAllocationLeaf child = children.get(j);
-            child.setId(this.id +":"+ j);
+            child.setPath(this.path +"/"+ j);
         }
     }
 
@@ -56,7 +56,7 @@ public final class DeliveryAllocationList implements DeliveryAllocationBase, Nod
     @Override
     public String toString() {
         return "DeliveryAllocationList[" +
-                "id=" + id + ", " +
+                "id=" + path + ", " +
                 "children=" + children + ']';
     }
 

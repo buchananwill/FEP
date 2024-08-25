@@ -11,11 +11,13 @@ import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationT
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Component
-public class OrganizationTransformer {
+public class OrganizationTransformer implements BiConsumer<List<WorkSchemaNode>, KnowledgeLevelSeriesGroup> {
 
     private final OrganizationService organizationService;
     private final OrganizationTypeService organizationTypeService;
@@ -40,7 +42,7 @@ public class OrganizationTransformer {
     private OrganizationDto createNewOrg(WorkSchemaNode node, OrganizationType orgType) {
         return organizationService.createEntity(new OrganizationDto(
                 0L,
-                orgType.getName() + ": " + node.getOrGenerateName(),
+                node.getOrGenerateName(),
                 orgType.convertToDto(),
                 new WorkSchemaNodeAssignmentDto(0L, 0L, node.getId())
         ));

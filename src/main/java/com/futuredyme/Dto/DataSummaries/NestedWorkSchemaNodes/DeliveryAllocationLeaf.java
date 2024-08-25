@@ -6,7 +6,7 @@ import java.util.Objects;
 
 public final class DeliveryAllocationLeaf implements DeliveryAllocationBase {
     private final int size;
-    private String id;
+    private String path;
 
     @Nullable
     public StartTime getStartTime() {
@@ -16,21 +16,21 @@ public final class DeliveryAllocationLeaf implements DeliveryAllocationBase {
     @Nullable
     private final StartTime startTime;
     public DeliveryAllocationLeaf(
-            String id,
+            String path,
             int size, StartTime startTime
     ) {
-        this.id = id;
+        this.path = path;
         this.size = size;
         this.startTime = startTime;
     }
 
-    public void setId(String id) {
-        this.id = id;
+    public void setPath(String path) {
+        this.path = path;
     }
 
     @Override
-    public String getId() {
-        return id;
+    public String getPath() {
+        return path;
     }
 
     @Override
@@ -44,7 +44,7 @@ public final class DeliveryAllocationLeaf implements DeliveryAllocationBase {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, size);
+        return Objects.hash(path, size);
     }
 
     @Override
@@ -52,14 +52,14 @@ public final class DeliveryAllocationLeaf implements DeliveryAllocationBase {
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
         var that = (DeliveryAllocationLeaf) obj;
-        return Objects.equals(this.id, that.id) &&
+        return Objects.equals(this.path, that.path) &&
                 this.size == that.size;
     }
 
     @Override
     public String toString() {
         return "DeliveryAllocationLeaf[" +
-                "id=" + id + ", " +
+                "id=" + path + ", " +
                 "size=" + size + ']';
     }
 

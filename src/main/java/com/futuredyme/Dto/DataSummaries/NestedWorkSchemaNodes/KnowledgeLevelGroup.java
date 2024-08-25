@@ -12,13 +12,13 @@ public final class KnowledgeLevelGroup implements DeliveryAllocationBase, NodeWi
     private final WorkTaskTypeNameDto workTaskTypeName;
     private final CycleDto cycle;
     private final List<Bundle> children;
-    private String id;
+    private String path;
     public KnowledgeLevelGroup(
-            String id,
+            String path,
             KnowledgeLevelDto knowledgeLevel, WorkTaskTypeNameDto workTaskTypeName, CycleDto cycle,
             List<Bundle> children
     ) {
-        this.id = id;
+        this.path = path;
         this.knowledgeLevel = knowledgeLevel;
         this.workTaskTypeName = workTaskTypeName;
         this.cycle = cycle;
@@ -26,12 +26,12 @@ public final class KnowledgeLevelGroup implements DeliveryAllocationBase, NodeWi
     }
 
     @Override
-    public String getId() {
-        return id;
+    public String getPath() {
+        return path;
     }
 
-    public void setId(String id) {
-        this.id = id;
+    public void setPath(String path) {
+        this.path = path;
     }
 
     @Override
@@ -48,16 +48,16 @@ public final class KnowledgeLevelGroup implements DeliveryAllocationBase, NodeWi
     }
 
     @Override
-    public void normalizeIds(DeliveryAllocationBase parent, Integer i) {
-        setId(parent.getId() +":"+ i);
+    public void normalizePaths(DeliveryAllocationBase parent, Integer i) {
+        setPath(parent.getPath() +"/"+ i);
         for (int j = 0; j < children.size(); j++) {
-            children.get(j).normalizeIds(this, j);
+            children.get(j).normalizePaths(this, j);
         }
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, knowledgeLevel, children);
+        return Objects.hash(path, knowledgeLevel, children);
     }
 
     @Override
@@ -65,7 +65,7 @@ public final class KnowledgeLevelGroup implements DeliveryAllocationBase, NodeWi
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
         var that = (KnowledgeLevelGroup) obj;
-        return Objects.equals(this.id, that.id) &&
+        return Objects.equals(this.path, that.path) &&
                 Objects.equals(this.knowledgeLevel, that.knowledgeLevel) &&
                 Objects.equals(this.children, that.children);
     }
@@ -73,7 +73,7 @@ public final class KnowledgeLevelGroup implements DeliveryAllocationBase, NodeWi
     @Override
     public String toString() {
         return "KnowledgeLevelGroup[" +
-                "id=" + id + ", " +
+                "id=" + path + ", " +
                 "knowledgeLevel=" + knowledgeLevel + ", " +
                 "children=" + children + ']';
     }

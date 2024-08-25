@@ -26,13 +26,13 @@ public final class KnowledgeDomainGroup implements DeliveryAllocationBase, NodeW
                 .collect(Collectors.joining(","));
     }
 
-    public void setId(String id) {
-        this.id = id;
+    public void setPath(String path) {
+        this.id = path;
         new ChildIdUpdater(this);
     }
 
     @Override
-    public String getId() {
+    public String getPath() {
         return id;
     }
 
@@ -50,13 +50,13 @@ public final class KnowledgeDomainGroup implements DeliveryAllocationBase, NodeW
     }
 
     @Override
-    public void normalizeIds(DeliveryAllocationBase parent, Integer i) {
+    public void normalizePaths(DeliveryAllocationBase parent, Integer i) {
         if (parent != null) {
-            setId(parent.getId() +":"+ i);
+            setPath(parent.getPath() +"/"+ i);
         }
         for (int j = 0; j < children.size(); j++) {
             DeliveryAllocationList child = children.get(j);
-            child.normalizeIds(this, j);
+            child.normalizePaths(this, j);
         }
     }
 
