@@ -15,10 +15,8 @@ import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSeriesService;
-import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -34,25 +32,20 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
     private final WorkSchemaNodeBatchService workSchemaNodeBatchService;
 
     private final GenericClosureService<WorkSchemaNode> workSchemaNodeGenericClosureService;
-    private final WorkSchemaNodeTransformer workSchemaNodeTransformer;
     private final KnowledgeLevelSeriesService knowledgeLevelSeriesService;
-    private final KnowledgeLevelService knowledgeLevelService;
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
     private final WorkTaskTypeNameRepository workTaskTypeNameRepository;
-    private final OrganizationTransformer organizationTransformer;
 
-    public WorkSchemaNodeGraphService(WorkSchemaClosureRepository workSchemaClosureRepository, WorkSchemaNodeService workSchemaNodeService, WorkSchemaNodeBatchService workSchemaNodeBatchService, GenericClosureService<WorkSchemaNode> workSchemaNodeGenericClosureService, WorkSchemaNodeTransformer workSchemaNodeTransformer, KnowledgeLevelSeriesService knowledgeLevelSeriesService, KnowledgeLevelService knowledgeLevelService,
-                                      WorkSchemaNodeRepository workSchemaNodeRepository, WorkTaskTypeNameRepository workTaskTypeNameRepository, WorkTaskTypeNameRepository workTaskTypeNameRepository1, OrganizationTransformer organizationTransformer) {
+
+    public WorkSchemaNodeGraphService(WorkSchemaClosureRepository workSchemaClosureRepository, WorkSchemaNodeService workSchemaNodeService, WorkSchemaNodeBatchService workSchemaNodeBatchService, GenericClosureService<WorkSchemaNode> workSchemaNodeGenericClosureService, KnowledgeLevelSeriesService knowledgeLevelSeriesService,
+                                      WorkSchemaNodeRepository workSchemaNodeRepository, WorkTaskTypeNameRepository workTaskTypeNameRepository1) {
         this.workSchemaClosureRepository = workSchemaClosureRepository;
         this.workSchemaNodeService = workSchemaNodeService;
         this.workSchemaNodeBatchService = workSchemaNodeBatchService;
         this.workSchemaNodeGenericClosureService = workSchemaNodeGenericClosureService;
-        this.workSchemaNodeTransformer = workSchemaNodeTransformer;
         this.knowledgeLevelSeriesService = knowledgeLevelSeriesService;
-        this.knowledgeLevelService = knowledgeLevelService;
         this.workSchemaNodeRepository = workSchemaNodeRepository;
         this.workTaskTypeNameRepository = workTaskTypeNameRepository1;
-        this.organizationTransformer = organizationTransformer;
     }
 
     @Override
@@ -91,13 +84,7 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
         return GenericNestedNode.wrap(deliveryAllocationBase);
     }
 
-    @Transactional
-    public boolean postKnowledgeLevelSeriesGroup(KnowledgeLevelSeriesGroup knowledgeLevelSeriesGroup) {
-        List<WorkSchemaNode> nodes = workSchemaNodeTransformer.apply(knowledgeLevelSeriesGroup);
-        organizationTransformer.accept(nodes, knowledgeLevelSeriesGroup);
-//        workSchemaNodeRepository.saveAllAndFlush(nodes);
-        return true;
-    }
+
 
     public GenericNestedNode<KnowledgeLevelSeriesGroup> getKnowledgeLevelSeriesGroupAndWorkTaskTypeName(Long id, String workTaskTypeName) {
         List<WorkSchemaNode> workSchemaNodes = workSchemaNodeRepository.findByWorkProjectSeriesSchema_WorkTaskType_KnowledgeLevel_KnowledgeLevelSeries_IdAndWorkProjectSeriesSchema_WorkTaskType_Name_Name(id,workTaskTypeName);
@@ -131,4 +118,5 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
         return GenericNestedNode.wrap(knowledgeLevelSeriesGroup);
 
     }
+
 }

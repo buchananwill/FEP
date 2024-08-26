@@ -83,12 +83,14 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     @Column(name = "dominance_factor", nullable = false)
     private Float dominanceFactor = 1F;
 
-    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<WorkSchemaClosure> closuresAsParent = new ArrayList<>();
-    @OneToMany(mappedBy = "child", cascade = CascadeType.ALL)
+
+    @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<WorkSchemaClosure> closuresAsChild = new ArrayList<>();
+
     @OneToMany(mappedBy = "workSchemaNode", fetch = FetchType.LAZY)
-    private List<WorkSchemaNodeAssignment> workSchemaNodeAssignment = new ArrayList<>();
+    private List<WorkSchemaNodeAssignment> workSchemaNodeAssignments = new ArrayList<>();
 
     @OneToMany(mappedBy = "sourceNode", orphanRemoval = true)
     private List<WorkProjectSeriesAssignment> workProjectSeriesAssignments = new ArrayList<>();
@@ -309,7 +311,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         UUID carouselGroupId = carouselGroup != null ? carouselGroup.getId() : null;
         UUID carouselId = carousel != null ? carousel.getId() : null;
         Long carouselOptionId = carouselOption != null ? carouselOption.getId() : null;
-        List<Long> workSchemaNodeAssignmentIds = workSchemaNodeAssignment.stream()
+        List<Long> workSchemaNodeAssignmentIds = workSchemaNodeAssignments.stream()
                 .map(WorkSchemaNodeAssignment::getId)
                 .collect(Collectors.toList());
 
@@ -353,7 +355,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     }
 
     public List<WorkSchemaNodeAssignment> getWorkSchemaNodeAssignments() {
-        return workSchemaNodeAssignment;
+        return workSchemaNodeAssignments;
     }
 
     public boolean isUniqueRoot() {
@@ -400,6 +402,11 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
 
     public WorkSchemaNode getRoot() {
         return getClosureManager().findFurthestAncestor();
+    }
+
+    @PreRemove
+    public void onDelete() {
+        workSchemaNodeAssignments.forEach(workSchemaNodeAssignment -> workSchemaNodeAssignment.setWorkSchemaNode(null));
     }
 
 }

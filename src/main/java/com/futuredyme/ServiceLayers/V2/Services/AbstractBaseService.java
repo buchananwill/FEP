@@ -159,7 +159,7 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
         return getRepository().findAllById(idSet);
     }
 
-    public List<Entity> getEntitiesByDtoList(List<Dto> dtoList) {
+    public List<Entity> getEntitiesByDtosWithIdList(List<Dto> dtoList) {
         return MappingFunctions.getEntityListFromDtoListPreserveOrder(dtoList, getRepository()::findAllById);
     }
 

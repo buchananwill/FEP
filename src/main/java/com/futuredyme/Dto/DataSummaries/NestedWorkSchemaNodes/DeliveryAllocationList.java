@@ -24,7 +24,6 @@ public final class DeliveryAllocationList implements DeliveryAllocationBase, Nod
 
     public void setPath(String path) {
         this.path = path;
-        new ChildIdUpdater(this);
     }
 
     @Override
@@ -44,12 +43,9 @@ public final class DeliveryAllocationList implements DeliveryAllocationBase, Nod
     @Override
     public void normalizePaths(DeliveryAllocationBase parent, Integer i) {
         if (parent != null) {
-            setPath(parent.getPath() +"/"+ (children.isEmpty() ? 0 : children.get(0).getSize()));
+            setPath(parent.getPath() +"/"+ (children.isEmpty() ? i : children.get(0).getSize()));
         }
-        for (int j = 0; j < children.size(); j++) {
-            DeliveryAllocationLeaf child = children.get(j);
-            child.setPath(this.path +"/"+ j);
-        }
+        new ChildPathNormalizer(this);
     }
 
 

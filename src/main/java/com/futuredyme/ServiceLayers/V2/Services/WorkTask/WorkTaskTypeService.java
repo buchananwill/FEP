@@ -119,8 +119,8 @@ public class WorkTaskTypeService extends AbstractTypeService<
         List<List<Integer>> matrix = generatorMatrix.getGeneratorMatrix();
         List<KnowledgeLevelDto> columnReferenceList = generatorMatrix.getColumnReferenceList();
         List<KnowledgeDomainDto> rowReferenceList = generatorMatrix.getRowReferenceList();
-        List<KnowledgeLevel> knowledgeLevelList = knowledgeLevelService.getEntitiesByDtoList(columnReferenceList);
-        List<KnowledgeDomain> knowledgeDomainList = knowledgeDomainService.getEntitiesByDtoList(rowReferenceList);
+        List<KnowledgeLevel> knowledgeLevelList = knowledgeLevelService.getEntitiesByDtosWithIdList(columnReferenceList);
+        List<KnowledgeDomain> knowledgeDomainList = knowledgeDomainService.getEntitiesByDtosWithIdList(rowReferenceList);
         IntersectionGeneratorMatrix<KnowledgeDomain, KnowledgeLevel> knowledgeDomainKnowledgeLevelIntersectionGeneratorMatrix = new IntersectionGeneratorMatrix<>(knowledgeDomainList, knowledgeLevelList, matrix);
         IntersectionGenerator<KnowledgeDomain, KnowledgeLevel, WorkTaskType> intersectionGenerator = new IntersectionGenerator<>(
                 (knowledgeDomain ->

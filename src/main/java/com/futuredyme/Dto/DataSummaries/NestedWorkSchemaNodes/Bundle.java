@@ -27,7 +27,7 @@ public final class Bundle implements DeliveryAllocationBase, NodeWithChildren {
     @Override
     public void setPath(String path) {
         this.id = path;
-        new ChildIdUpdater(this);
+        new ChildPathNormalizer(this);
     }
 
     @Override

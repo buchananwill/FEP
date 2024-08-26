@@ -65,8 +65,10 @@ public class OrganizationService extends AbstractBaseWithTypeService<
 
     @Override
     protected Specification<Organization> createSpecFromDto(OrganizationDto organizationDto) {
+        Specification<Organization> specificationType = SpecificationUtils.createSpecificationWithOptional(root -> root.get("type").get("name"), Optional.of(organizationDto).map(OrganizationDto::getType).map(OrganizationTypeDto::getName));
+        Specification<Organization> specificationName = SpecificationUtils.createSpecificationWithOptional(root -> root.get("name"), Optional.of(organizationDto).map(OrganizationDto::getName));
 
-        return SpecificationUtils.createSpecificationWithOptional(root -> root.get("type").get("name"), Optional.of(organizationDto).map(OrganizationDto::getType).map(OrganizationTypeDto::getName));
+        return specificationType.and(specificationName);
     }
 
     @Override

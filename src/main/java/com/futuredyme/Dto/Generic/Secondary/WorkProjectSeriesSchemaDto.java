@@ -61,4 +61,56 @@ public record WorkProjectSeriesSchemaDto(
         longs.add(workTaskTypeId());
         return longs;
     }
+
+    public static class Builder {
+        private UUID id;
+        private String name;
+        private Map<Integer, DeliveryAllocationDto> deliveryAllocations;
+        private int workProjectBandwidth;
+        private float userToProviderRatio;
+        private WorkTaskTypeDto workTaskType;
+
+
+        public Builder withId(UUID id) {
+            this.id = id;
+            return this;
+        }
+
+        public Builder withName(String name) {
+            this.name = name;
+            return this;
+        }
+
+        public Builder withDeliveryAllocations(Map<Integer, DeliveryAllocationDto> deliveryAllocations) {
+            this.deliveryAllocations = deliveryAllocations;
+            return this;
+        }
+
+        public Builder withWorkProjectBandwidth(int workProjectBandwidth) {
+            this.workProjectBandwidth = workProjectBandwidth;
+            return this;
+        }
+
+        public Builder withUserToProviderRatio(float userToProviderRatio) {
+            this.userToProviderRatio = userToProviderRatio;
+            return this;
+        }
+
+        public Builder withWorkTaskType(WorkTaskTypeDto workTaskType) {
+            this.workTaskType = workTaskType;
+            return this;
+        }
+
+        public WorkProjectSeriesSchemaDto build() {
+            return new WorkProjectSeriesSchemaDto(
+                    id,
+                    name,
+                    deliveryAllocations,
+                    workProjectBandwidth,
+                    userToProviderRatio,
+                    workTaskType
+            );
+        }
+    }
+
 }

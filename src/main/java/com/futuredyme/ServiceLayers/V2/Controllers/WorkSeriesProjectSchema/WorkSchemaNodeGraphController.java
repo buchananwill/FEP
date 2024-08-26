@@ -10,6 +10,7 @@ import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForGraphs;
 import com.futuredyme.ServiceLayers.V2.Interfaces.GraphService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeGraphService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeTransformer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -22,9 +23,11 @@ public class WorkSchemaNodeGraphController extends AbstractCrudControllerForGrap
     private final WorkSchemaNodeGraphService workSchemaNodeGraphService;
 
     private static final Logger logger = LoggerFactory.getLogger(WorkSchemaNodeGraphController.class);
+    private final WorkSchemaNodeTransformer workSchemaNodeTransformer;
 
-    public WorkSchemaNodeGraphController(WorkSchemaNodeGraphService workSchemaNodeGraphService) {
+    public WorkSchemaNodeGraphController(WorkSchemaNodeGraphService workSchemaNodeGraphService, WorkSchemaNodeTransformer workSchemaNodeTransformer) {
         this.workSchemaNodeGraphService = workSchemaNodeGraphService;
+        this.workSchemaNodeTransformer = workSchemaNodeTransformer;
     }
 
     @Override
@@ -48,7 +51,7 @@ public class WorkSchemaNodeGraphController extends AbstractCrudControllerForGrap
     @PostMapping("/knowledgeLevelSeriesGroup")
     public ResponseEntity<Boolean> postKnowledgeLevelSeriesGroup(@RequestBody KnowledgeLevelSeriesGroup knowledgeLevelSeriesGroup) {
         return processWithDefaultExceptionHandling(
-                () -> ResponseEntity.ok(workSchemaNodeGraphService.postKnowledgeLevelSeriesGroup(knowledgeLevelSeriesGroup)),
+                () -> ResponseEntity.ok(workSchemaNodeTransformer.postKnowledgeLevelSeriesGroup(knowledgeLevelSeriesGroup)),
                 getLogger()
         );
     }

@@ -9,14 +9,14 @@ import java.util.stream.Collectors;
 public final class KnowledgeDomainGroup implements DeliveryAllocationBase, NodeWithChildren {
     private final List<KnowledgeDomainDto> knowledgeDomains;
     private final List<DeliveryAllocationList> children;
-    private String id;
+    private String path;
 
     public KnowledgeDomainGroup(
-            String id,
+            String path,
             List<KnowledgeDomainDto> knowledgeDomains,
             List<DeliveryAllocationList> children
     ) {
-        this.id = id;
+        this.path = path;
         this.knowledgeDomains = knowledgeDomains;
         this.children = children;
     }
@@ -27,13 +27,13 @@ public final class KnowledgeDomainGroup implements DeliveryAllocationBase, NodeW
     }
 
     public void setPath(String path) {
-        this.id = path;
-        new ChildIdUpdater(this);
+        this.path = path;
+        new ChildPathNormalizer(this);
     }
 
     @Override
     public String getPath() {
-        return id;
+        return path;
     }
 
     @Override
@@ -54,15 +54,12 @@ public final class KnowledgeDomainGroup implements DeliveryAllocationBase, NodeW
         if (parent != null) {
             setPath(parent.getPath() +"/"+ i);
         }
-        for (int j = 0; j < children.size(); j++) {
-            DeliveryAllocationList child = children.get(j);
-            child.normalizePaths(this, j);
-        }
+        new ChildPathNormalizer(this);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, knowledgeDomains, children);
+        return Objects.hash(path, knowledgeDomains, children);
     }
 
     @Override
@@ -70,7 +67,7 @@ public final class KnowledgeDomainGroup implements DeliveryAllocationBase, NodeW
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
         var that = (KnowledgeDomainGroup) obj;
-        return Objects.equals(this.id, that.id) &&
+        return Objects.equals(this.path, that.path) &&
                 Objects.equals(this.knowledgeDomains, that.knowledgeDomains) &&
                 Objects.equals(this.children, that.children);
     }
@@ -78,7 +75,7 @@ public final class KnowledgeDomainGroup implements DeliveryAllocationBase, NodeW
     @Override
     public String toString() {
         return "KnowledgeDomainGroup[" +
-                "id=" + id + ", " +
+                "id=" + path + ", " +
                 "knowledgeDomains=" + knowledgeDomains + ", " +
                 "children=" + children + ']';
     }
@@ -86,7 +83,7 @@ public final class KnowledgeDomainGroup implements DeliveryAllocationBase, NodeW
     public String getName() {
         String joinedKdomainNames = knowledgeDomains.stream().map(KnowledgeDomainDto::getName)
                 .collect(Collectors.joining(","));
-        return joinedKdomainNames + id;
+        return joinedKdomainNames + path;
     }
 }
 

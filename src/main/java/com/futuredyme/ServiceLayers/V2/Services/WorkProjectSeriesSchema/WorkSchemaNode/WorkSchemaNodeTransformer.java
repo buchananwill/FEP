@@ -3,6 +3,8 @@ package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSch
 import com.futuredyme.Dto.CycleSubspanJoinNestedDto;
 import com.futuredyme.Dto.CycleSubspanWithJoinsListDto;
 import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.*;
+import com.futuredyme.Dto.Generic.Graph.GraphDto;
+import com.futuredyme.Dto.Generic.Graph.GraphDtoPutRequestBody;
 import com.futuredyme.Dto.Generic.Primary.CycleDto;
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
@@ -10,9 +12,12 @@ import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
+import com.futuredyme.Entities.Closures.Closure;
+import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItem;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.*;
@@ -23,10 +28,10 @@ import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSe
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanGroupService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.StaticDeliveryAllocationItemService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalTime;
 import java.util.*;
@@ -37,7 +42,7 @@ import java.util.stream.Collectors;
 
 import static com.futuredyme.ServiceLayers.Utils.MappingFunctions.TRANSIENT_ID_OFFSET;
 
-@Component
+@Service
 public class WorkSchemaNodeTransformer {
     private final KnowledgeLevelSeriesService knowledgeLevelSeriesService;
     private final KnowledgeLevelService knowledgeLevelService;
@@ -46,8 +51,8 @@ public class WorkSchemaNodeTransformer {
     private final WorkSchemaNodeService workSchemaNodeService;
     private final WorkProjectSeriesSchemaService workProjectSeriesSchemaService;
     private final CycleSubspanService cycleSubspanService;
-    private final StaticDeliveryAllocationItemService staticDeliveryAllocationItemService;
     private final CycleSubspanGroupService cycleSubspanGroupService;
+    private final WorkSchemaNodeGraphService workSchemaNodeGraphService;
     private Map<String, WorkTaskType> workTaskTypeMap;
     private KnowledgeLevelSeries knowledgeLevelSeries;
     private Map<String, WorkSchemaNode> workSchemaNodeMap;
@@ -56,10 +61,11 @@ public class WorkSchemaNodeTransformer {
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
     private Map<Integer, Map<LocalTime, CycleSubspanWithJoinsListDto>> zicdToTimeToCycleSubspanMapMap;
     private final StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository;
+    private final OrganizationTransformer organizationTransformer;
 
     public WorkSchemaNodeTransformer(KnowledgeLevelSeriesService knowledgeLevelSeriesService, KnowledgeLevelService knowledgeLevelService, WorkTaskTypeService workTaskTypeService, WorkTaskTypeNameRepository workTaskTypeNameRepository, WorkSchemaNodeService workSchemaNodeService, WorkProjectSeriesSchemaService workProjectSeriesSchemaService,
-                                     WorkSchemaNodeRepository workSchemaNodeRepository, CycleSubspanService cycleSubspanService, StaticDeliveryAllocationItemService staticDeliveryAllocationItemService, CycleSubspanGroupService cycleSubspanGroupService,
-                                     StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository) {
+                                     WorkSchemaNodeRepository workSchemaNodeRepository, CycleSubspanService cycleSubspanService, CycleSubspanGroupService cycleSubspanGroupService,
+                                     StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository, WorkSchemaNodeGraphService workSchemaNodeGraphService, OrganizationTransformer organizationTransformer) {
         this.knowledgeLevelSeriesService = knowledgeLevelSeriesService;
         this.knowledgeLevelService = knowledgeLevelService;
         this.workTaskTypeService = workTaskTypeService;
@@ -68,9 +74,10 @@ public class WorkSchemaNodeTransformer {
         this.workProjectSeriesSchemaService = workProjectSeriesSchemaService;
         this.workSchemaNodeRepository = workSchemaNodeRepository;
         this.cycleSubspanService = cycleSubspanService;
-        this.staticDeliveryAllocationItemService = staticDeliveryAllocationItemService;
         this.cycleSubspanGroupService = cycleSubspanGroupService;
         this.staticDeliveryAllocationItemRepository = staticDeliveryAllocationItemRepository;
+        this.workSchemaNodeGraphService = workSchemaNodeGraphService;
+        this.organizationTransformer = organizationTransformer;
     }
 
     public List<WorkSchemaNode> apply(KnowledgeLevelSeriesGroup knowledgeLevelSeriesGroup) {
@@ -99,15 +106,31 @@ public class WorkSchemaNodeTransformer {
             KnowledgeLevel knowledgeLevel = getOrCreateT(() -> fixKnowledgeLevelSeriesId(child, knowledgeLevelSeriesId), levelMap, knowledgeLevelService::getOrCreateEntity);
             Function<WorkTaskTypeNameDto, WorkTaskTypeName> utNameFunction = (WorkTaskTypeNameDto dto)  -> workTaskTypeNameRepository.findByName(dto.name()).orElseGet(() -> workTaskTypeNameRepository.saveAndFlush(new WorkTaskTypeName(dto.name())));
             WorkTaskTypeName workTaskTypeName = getOrCreateT(child::getWorkTaskTypeName, workTaskTypeNameMap, utNameFunction);
+            Set<WorkSchemaNode> workSchemaNodesSet = new HashSet<>();
             for (Bundle bundle : child.getChildren()) {
                 List<WorkSchemaNode> workSchemaNodes = resolve(bundle, knowledgeLevel, workTaskTypeName);
                 workSchemaNodeList.addAll(workSchemaNodes);
+                workSchemaNodesSet.addAll(workSchemaNodes);
             }
+            List<WorkSchemaNode> deletedRootNodes = knowledgeLevel.getWorkSchemaNodes()
+                    .stream()
+                    .filter(WorkSchemaNode::isUniqueRoot)
+                    .filter(wsn -> !workSchemaNodesSet.contains(wsn))
+                    .toList();
+            deletedRootNodes.forEach(this::clearPreviousChildren);
+            deleteNodes(deletedRootNodes);
 
         }
 
 
         return workSchemaNodeList;
+    }
+
+    @Transactional
+    public boolean postKnowledgeLevelSeriesGroup(KnowledgeLevelSeriesGroup knowledgeLevelSeriesGroup) {
+        List<WorkSchemaNode> nodes = this.apply(knowledgeLevelSeriesGroup);
+        organizationTransformer.accept(nodes, knowledgeLevelSeriesGroup);
+        return true;
     }
 
     private KnowledgeLevelDto fixKnowledgeLevelSeriesId(KnowledgeLevelGroup child, Long knowledgeLevelSeriesId) {
@@ -129,7 +152,8 @@ public class WorkSchemaNodeTransformer {
                 knowledgeDomainDto,
                 knowledgeLevel.convertToDto(),
                 null);
-        WorkSchemaNode bundleWorkSchemaNode = getOrCreateTWithCustomKey(() -> WorkSchemaNodeDto.buildWithNameAndId(bundleName), workSchemaNodeMap, workSchemaNodeService::getOrCreateEntity, bundleName);
+        WorkSchemaNode bundleWorkSchemaNode = getOrCreateTWithCustomKey(() -> WorkSchemaNodeDto.buildWithName(bundleName), workSchemaNodeMap, workSchemaNodeService::getOrCreateEntity, bundleName);
+        clearPreviousChildren(bundleWorkSchemaNode);
         bundleWorkSchemaNode.setKnowledgeLevel(knowledgeLevel);
         for (DeliveryAllocationBase bundleChild : bundle.getChildren()) {
             if (bundleChild instanceof Bundle innerBundle) {
@@ -153,6 +177,7 @@ public class WorkSchemaNodeTransformer {
                                 DeliveryAllocationDto::deliveryAllocationSize,
                                 Function.identity()
                         ));
+                if (integerDeliveryAllocationDtoMap.isEmpty()) continue;
                 List<DeliveryAllocationLeaf> leavesWithStartTimes = knowledgeDomainGroup.getChildren().stream()
                         .flatMap(DeliveryAllocationList::stream)
                         .filter(DeliveryAllocationLeaf::hasStartTime)
@@ -196,6 +221,30 @@ public class WorkSchemaNodeTransformer {
             }
         }
         return List.of(bundleWorkSchemaNode);
+    }
+
+    private void clearPreviousChildren(WorkSchemaNode bundleWorkSchemaNode) {
+        if (bundleWorkSchemaNode.getClosuresAsParent().size() > 1) {
+            List<WorkSchemaNode> list = bundleWorkSchemaNode.getClosuresAsParent()
+                    .stream().filter(c -> c.getDepth() > 0)
+                    .map(Closure::getChild)
+                    .toList();
+            deleteNodes(list);
+        }
+    }
+
+    private void deleteNodes(List<WorkSchemaNode> list) {
+        List<Long> nodeIdList = list.stream().map(WorkSchemaNode::getId).toList();
+        List<Long> closureIdList = list.stream().map(WorkSchemaNode::getClosureManager).map(ClosureManager::getAllClosures).flatMap(Collection::stream)
+                .map(WorkSchemaClosure::getId)
+                .distinct()
+                .toList();
+        GraphDtoPutRequestBody<WorkSchemaNodeDto> requestBody = new GraphDtoPutRequestBody<>(
+                new GraphDto<>(new ArrayList<>(), new ArrayList<>()),
+                nodeIdList,
+                closureIdList
+        );
+        workSchemaNodeGraphService.putGraphDto(requestBody);
     }
 
     private void addStaticAllocations(List<DeliveryAllocationLeaf> leavesWithStartTimes, WorkProjectSeriesSchema workProjectSeriesSchema) {

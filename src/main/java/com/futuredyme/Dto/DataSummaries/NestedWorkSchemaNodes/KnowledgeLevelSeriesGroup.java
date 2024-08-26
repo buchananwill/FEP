@@ -56,10 +56,8 @@ public final class KnowledgeLevelSeriesGroup implements DeliveryAllocationBase, 
         if (parent != null) {
             setPath(parent.getPath() +"/"+ i);
         }
-        for (int j = 0; j < children.size(); j++) {
-            KnowledgeLevelGroup child = children.get(i);
-            child.normalizePaths(this, i);
-        }
+        new ChildPathNormalizer(this);
+
     }
 
     @Override

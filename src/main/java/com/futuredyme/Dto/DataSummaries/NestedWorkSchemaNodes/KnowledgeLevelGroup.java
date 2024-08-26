@@ -50,9 +50,7 @@ public final class KnowledgeLevelGroup implements DeliveryAllocationBase, NodeWi
     @Override
     public void normalizePaths(DeliveryAllocationBase parent, Integer i) {
         setPath(parent.getPath() +"/"+ i);
-        for (int j = 0; j < children.size(); j++) {
-            children.get(j).normalizePaths(this, j);
-        }
+        new ChildPathNormalizer(this);
     }
 
     @Override

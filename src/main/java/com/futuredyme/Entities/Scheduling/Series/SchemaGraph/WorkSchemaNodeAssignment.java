@@ -22,8 +22,8 @@ public class WorkSchemaNodeAssignment implements IntersectionEntityRead<Organiza
     @MapsId
     private Organization organization;
 
-    @ManyToOne
-    @JoinColumn(name = "work_schema_node_id")
+    @ManyToOne(optional = true)
+    @JoinColumn(name = "work_schema_node_id", nullable = true)
     private WorkSchemaNode workSchemaNode;
 
     public WorkSchemaNode getWorkSchemaNode() {

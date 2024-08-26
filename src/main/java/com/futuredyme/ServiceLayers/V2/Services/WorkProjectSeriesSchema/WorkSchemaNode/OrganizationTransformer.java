@@ -40,11 +40,11 @@ public class OrganizationTransformer implements BiConsumer<List<WorkSchemaNode>,
     }
 
     private OrganizationDto createNewOrg(WorkSchemaNode node, OrganizationType orgType) {
-        return organizationService.createEntity(new OrganizationDto(
+        return organizationService.getOrCreateEntity(new OrganizationDto(
                 0L,
                 node.getOrGenerateName(),
                 orgType.convertToDto(),
                 new WorkSchemaNodeAssignmentDto(0L, 0L, node.getId())
-        ));
+        )).convertToDto();
     }
 }

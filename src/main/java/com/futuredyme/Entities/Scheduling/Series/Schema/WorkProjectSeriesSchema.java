@@ -124,6 +124,13 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     protected WorkProjectSeriesSchema() {
     }
 
+    public static @org.jetbrains.annotations.NotNull Predicate<WorkProjectSeriesSchema> getDeliveryAllocationSizeAndCountPredicate(WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto) {
+        return wpss ->
+                workProjectSeriesSchemaDto.deliveryAllocations().values().stream().allMatch(
+                        deliveryAllocationDto -> wpss.getDeliveryAllocation(deliveryAllocationDto.deliveryAllocationSize())
+                                .map(deliveryAllocation -> deliveryAllocation.getCount().equals(deliveryAllocationDto.count())).isPresent());
+    }
+
     public List<CarouselGroupOption> getCarouselGroupOptions() {
         return carouselGroupOptions;
     }
@@ -186,16 +193,16 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     }
 
     public StaticDeliveryAllocationItem addStaticDeliveryAllocationItem(CycleSubspanGroup cycleSubspanGroup) {
-        DeliveryAllocation deliveryAllocation = getDeliveryAllocation(cycleSubspanGroup.getSize());
+        DeliveryAllocation deliveryAllocation = getDeliveryAllocation(cycleSubspanGroup.getSize()).orElseThrow();
         return deliveryAllocation.addStaticAllocation(cycleSubspanGroup);
     }
 
-    private DeliveryAllocation getDeliveryAllocation(Integer size) {
+    public Optional<DeliveryAllocation> getDeliveryAllocation(Integer size) {
         Predicate<DeliveryAllocation> sizePredicate = DeliveryAllocation.getSizePredicate(size);
         return getDeliveryAllocations()
                 .stream()
                 .filter(sizePredicate)
-                .findFirst().orElseThrow();
+                .findFirst();
     }
 
     @Override

@@ -4,6 +4,7 @@ import com.futuredyme.Dto.Bespoke.LessonAllocationInit;
 import com.futuredyme.Dto.Bespoke.SchoolYearPlanInitDto;
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.Schema.IntegerScalarProduct;
@@ -13,11 +14,11 @@ import com.futuredyme.ServiceLayers.Repositories.DeliveryAllocationRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
+import com.futuredyme.ServiceLayers.Utils.FieldMapper;
+import com.futuredyme.ServiceLayers.Utils.SelectiveCloner;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
 import com.futuredyme.Utils.StringUtils;
-import jakarta.persistence.criteria.Path;
-import jakarta.persistence.criteria.Root;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -29,7 +30,7 @@ import java.util.*;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Function;
-import java.util.stream.Collectors;
+import java.util.function.Supplier;
 
 @Service
 public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchService<
@@ -114,8 +115,19 @@ public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchServi
             }
         }
         if (entity == null) {
+            WorkProjectSeriesSchemaDto.Builder builder = new WorkProjectSeriesSchemaDto.Builder();
+            FieldMapper<WorkProjectSeriesSchemaDto, WorkTaskTypeDto, WorkProjectSeriesSchemaDto.Builder> fieldMapper = new FieldMapper<>(WorkProjectSeriesSchemaDto::workTaskType, builder::withWorkTaskType);
+            SelectiveCloner<WorkProjectSeriesSchemaDto, WorkProjectSeriesSchemaDto.Builder> selectiveCloner = new SelectiveCloner<>(
+                    workProjectSeriesSchemaDto,
+                    List.of(fieldMapper),
+                    WorkProjectSeriesSchemaDto.Builder::build
+            );
+            Optional<WorkProjectSeriesSchema> workProjectSeriesSchema = getEntitiesFromDtoExampleList(List.of(selectiveCloner.produceSelectiveClone())).stream()
+                    .filter(WorkProjectSeriesSchema.getDeliveryAllocationSizeAndCountPredicate(workProjectSeriesSchemaDto))
+                    .findFirst();
+            
 
-            entity = getEntityCreateAndSaveFunction().apply(new WorkProjectSeriesSchemaDto(
+            Supplier<WorkProjectSeriesSchema> schemaSupplier = () -> getEntityCreateAndSaveFunction().apply(new WorkProjectSeriesSchemaDto(
                      workProjectSeriesSchemaDto.id(),
                      workProjectSeriesSchemaDto.name(),
                      workProjectSeriesSchemaDto.deliveryAllocations(),
@@ -123,6 +135,7 @@ public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchServi
                      workProjectSeriesSchemaDto.userToProviderRatio(),
                      workTaskType.convertToDto()
              ));
+            entity = workProjectSeriesSchema.orElseGet(schemaSupplier);
         }
         return entity;
     }
