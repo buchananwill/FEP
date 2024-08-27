@@ -155,7 +155,8 @@ public class CycleSubspanService extends AbstractBaseWithTypeService<
     }
 
     public List<CycleSubspan> getCycleSubspansWithinRange(DayOfWeek day, LocalTime startTime, LocalTime endTime) {
-        List<CycleSubspan> cycleSubspans = cycleSubspanRepository.findByTimeSpan_StartTimeDivision_InstantAfterAndTimeSpan_EndTimeDivision_InstantBefore(startTime, endTime);
+        List<CycleSubspan> cycleSubspans =
+        cycleSubspanRepository.findByTimeSpan_StartTimeDivision_InstantGreaterThanEqualAndTimeSpan_EndTimeDivision_InstantLessThanEqual(startTime, endTime);
         return cycleSubspans.stream()
                 .filter(cs -> cs.getDayOfWeek().equals(day))
                 .toList();

@@ -17,4 +17,6 @@ public interface CycleSubspanRepository extends JpaRepository<CycleSubspan, Long
     List<CycleSubspan> findByCycle(Cycle parentCycle);
 
     List<CycleSubspan> findByTimeSpan_StartTimeDivision_InstantAfterAndTimeSpan_EndTimeDivision_InstantBefore(LocalTime instant, LocalTime instant1);
+
+    List<CycleSubspan> findByTimeSpan_StartTimeDivision_InstantGreaterThanEqualAndTimeSpan_EndTimeDivision_InstantLessThanEqual(LocalTime instant, LocalTime instant1);
 }

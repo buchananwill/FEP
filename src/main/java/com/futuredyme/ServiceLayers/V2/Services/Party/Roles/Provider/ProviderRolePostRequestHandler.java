@@ -3,10 +3,12 @@ package com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider;
 import com.futuredyme.Dto.Generic.Primary.PersonDto;
 import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleDto;
 import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
-import com.futuredyme.Entities.Interfaces.RatingEntity;
 import com.futuredyme.Entities.Party.Person.Person;
 import com.futuredyme.Entities.Roles.AvailabilityCode;
-import com.futuredyme.Entities.Roles.Party.Provider.*;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleAvailabilityRepository;
@@ -14,13 +16,14 @@ import com.futuredyme.ServiceLayers.Repositories.ProviderRoleTypeWorkTaskTypeSui
 import com.futuredyme.ServiceLayers.V2.Services.Party.Person.PersonService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
 @Service
-public class ProviderRolePostRequestHandler extends RolePostRequestHandler<PersonDto, Person, ProviderRole> {
+public class ProviderRolePostRequestHandler extends RolePostRequestHandler<PersonDto, Person, ProviderRole, ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleAvailability> {
 
     private final PersonService personService;
     private final WorkTaskTypeService workTaskTypeService;
@@ -52,14 +55,11 @@ public class ProviderRolePostRequestHandler extends RolePostRequestHandler<Perso
         return personService::getOrCreateEntity;
     }
 
+
     @Override
-    protected BiFunction<Person, String, Function<WorkTaskType, RatingEntity>> suitabilityPipelineFunction() {
-        return ((person, s) -> (workTaskType -> {
-            ProviderRoleType orCreateEntity = providerRoleTypeService.getOrCreateEntity(new ProviderRoleTypeDto(s, null));
-            return providerRoleTypeWorkTaskTypeSuitabilityRepository.save(
-                    new ProviderRoleTypeWorkTaskTypeSuitability(person, orCreateEntity, workTaskType)
-            );
-        }));
+    protected ProviderRoleTypeWorkTaskTypeSuitability suitabilityPipelineWithoutSave(Person person, String providerRoleTypeName, WorkTaskType workTaskType) {
+        ProviderRoleType orCreateEntity = providerRoleTypeService.getOrCreateEntity(new ProviderRoleTypeDto(providerRoleTypeName, null));
+        return new ProviderRoleTypeWorkTaskTypeSuitability(person, orCreateEntity, workTaskType);
     }
 
     @Override
@@ -81,7 +81,19 @@ public class ProviderRolePostRequestHandler extends RolePostRequestHandler<Perso
     }
 
     @Override
-    protected BiFunction<ProviderRole, CycleSubspan, RoleAvailability<ProviderRole>> availabilityBiFunction() {
-        return (providerRole, cycleSubspan) ->providerRoleAvailabilityRepository.save(new ProviderRoleAvailability(providerRole, cycleSubspan, AvailabilityCode.MAYBE));
+    protected ProviderRoleAvailability createWithoutSave(ProviderRole providerRole, CycleSubspan cycleSubspan, AvailabilityCode availabilityCode) {
+        return new ProviderRoleAvailability(providerRole, cycleSubspan, availabilityCode);
     }
+
+    @Override
+    protected JpaRepository<ProviderRoleTypeWorkTaskTypeSuitability, ?> getSuitabilityRepository() {
+        return providerRoleTypeWorkTaskTypeSuitabilityRepository;
+    }
+
+    @Override
+    protected JpaRepository<ProviderRoleAvailability, ?> getAvailabilityRepository() {
+        return providerRoleAvailabilityRepository;
+    }
+
+
 }

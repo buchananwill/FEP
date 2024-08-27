@@ -93,4 +93,14 @@ public class ProviderRoleController extends AbstractCrudBatchWithTypeController<
                 getLogger()
         );
     }
+    @PostMapping("/createFromRolePostRequestBulk")
+    public ResponseEntity<?> createFromPostRequest(@RequestBody List<RolePostRequest<PersonDto>> requests) {
+        return processResponseWithDefaultErrorHandling(
+                () -> {
+                    requests.forEach(providerRolePostRequestHandler::handlePostRequest);
+                    return ResponseEntity.ok().build();
+                },
+                getLogger()
+        );
+    }
 }

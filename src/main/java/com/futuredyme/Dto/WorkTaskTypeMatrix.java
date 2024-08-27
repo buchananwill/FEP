@@ -3,10 +3,7 @@ package com.futuredyme.Dto;
 import com.futuredyme.Dto.Generic.Primary.KnowledgeLevelSeriesDto;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
 
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 public class WorkTaskTypeMatrix {
 
@@ -24,19 +21,19 @@ public class WorkTaskTypeMatrix {
     }
 
     public Set<KnowledgeLevelSeriesDto> getKnowledgeLevelSeriesDtoSet() {
-        return knowledgeLevelSeriesDtoSet;
+        return new HashSet<>(knowledgeLevelSeriesDtoSet);
     }
 
     public Set<KnowledgeDomainDto> getKnowledgeDomainDtoInclusionSet() {
-        return knowledgeDomainDtoInclusionSet;
+        return new HashSet<>(knowledgeDomainDtoInclusionSet);
     }
 
     public Set<KnowledgeDomainDto> getKnowledgeDomainDtoExclusionSet() {
-        return knowledgeDomainDtoExclusionSet;
+        return new HashSet<>(knowledgeDomainDtoExclusionSet);
     }
 
     public Set<String> getWorkTaskTypeNames() {
-        return workTaskTypeNames;
+        return new HashSet<>(workTaskTypeNames);
     }
 
     private final Set<KnowledgeLevelSeriesDto> knowledgeLevelSeriesDtoSet = new HashSet<>();
@@ -50,9 +47,9 @@ public class WorkTaskTypeMatrix {
             List<KnowledgeDomainDto> knowledgeDomainDtoExclusions,
             List<String> workTaskTypeNameList
     ) {
-        addKnowledgeDomainExclusions(knowledgeDomainDtoExclusions);
-        addKnowledgeDomainInclusions(knowledgeDomainDtoInclusions);
-        addKnowledgeLevelSeries(knowledgeLevelSeriesDtoList);
-        addWorkTaskTypeNames(workTaskTypeNameList);
+        Optional.ofNullable(knowledgeLevelSeriesDtoList).ifPresent(this::addKnowledgeLevelSeries);
+        Optional.ofNullable(knowledgeDomainDtoInclusions).ifPresent(this::addKnowledgeDomainInclusions);
+        Optional.ofNullable(knowledgeDomainDtoExclusions).ifPresent(this::addKnowledgeDomainExclusions);
+        Optional.ofNullable(workTaskTypeNameList).ifPresent(this::addWorkTaskTypeNames);
     }
 }

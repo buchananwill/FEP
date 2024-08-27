@@ -4,36 +4,22 @@ import com.futuredyme.Dto.AvailabilityPostRequest;
 import com.futuredyme.Dto.RolePostRequest;
 import com.futuredyme.Dto.SuitabilityPostRequest;
 import com.futuredyme.Entities.Interfaces.RatingEntity;
+import com.futuredyme.Entities.Roles.AvailabilityCode;
 import com.futuredyme.Entities.Roles.Party.Provider.RoleAvailability;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
 
-public abstract class RolePostRequestHandler<BaseEntityDto, BaseEntity, RoleEntity> {
-
-    protected abstract CycleSubspanService cycleSubspanService();
-
-
-
-    protected abstract Function<BaseEntityDto, BaseEntity> baseEntityDtoPersister();
-    protected abstract BiFunction<
-            BaseEntity, String,
-            Function<WorkTaskType, RatingEntity>
-            > suitabilityPipelineFunction();
-protected abstract WorkTaskTypeService workTaskTypeService();
-    protected abstract BiFunction<BaseEntity, String, RoleEntity> roleEntityBiFunction();
-    protected abstract BiFunction<RoleEntity, CycleSubspan, RoleAvailability<RoleEntity>> availabilityBiFunction();
-
-    private List<CycleSubspan> getCycleSubspans(AvailabilityPostRequest availabilityPostRequest) {
-        return cycleSubspanService().getCycleSubspansWithinRange(availabilityPostRequest.day(), availabilityPostRequest.startTime(), availabilityPostRequest.endTime());
-    }
+public abstract class RolePostRequestHandler<BaseEntityDto, BaseEntity, RoleEntity, Suitability extends RatingEntity, Availability extends RoleAvailability<RoleEntity>> {
 
     @Transactional
     public void handlePostRequest(RolePostRequest<BaseEntityDto> request) {
@@ -42,30 +28,53 @@ protected abstract WorkTaskTypeService workTaskTypeService();
         createAvailabilities(request.getAvailabilities(), baseEntity);
     }
 
+    protected abstract Function<BaseEntityDto, BaseEntity> baseEntityDtoPersister();
+
+    private void createSuitabilities(List<SuitabilityPostRequest> suitabilities, BaseEntity baseEntity) {
+        List<Suitability> suitabilityList = new ArrayList<>();
+        for (SuitabilityPostRequest suitability : suitabilities) {
+            List<WorkTaskType> workTaskTypes = workTaskTypeService().getOrCreateWorkTaskTypes(suitability.workTaskTypeMatrix().getSetMatrix());
+            suitability.roleTypeNames().stream()
+                    .flatMap(string ->
+                        workTaskTypes.stream().map(wtt -> suitabilityPipelineWithoutSave(baseEntity, string, wtt))
+                    )
+                    .forEach(rating -> {
+                        rating.setRating(suitability.rating());
+                        suitabilityList.add(rating);
+                    });
+        }
+        getSuitabilityRepository().saveAllAndFlush(suitabilityList);
+    }
+
     private void createAvailabilities(List<AvailabilityPostRequest> availabilities, BaseEntity baseEntity) {
+        List<Availability> availabilityList = new ArrayList<>();
         for (AvailabilityPostRequest availability : availabilities) {
             List<CycleSubspan> cycleSubspans = getCycleSubspans(availability);
             availability.roleTypeNames().stream()
                     .map(typeName -> roleEntityBiFunction().apply(baseEntity, typeName))
-                    .flatMap(role -> cycleSubspans.stream().map(cs -> availabilityBiFunction().apply(role, cs)))
-                    .forEach(roleAvailability -> roleAvailability.setAvailabilityCode(availability.availabilityCode()));
-
-
-
+                    .flatMap(role -> cycleSubspans.stream().map(cs -> createWithoutSave(role, cs, availability.availabilityCode())))
+                    .forEach(availabilityList::add);
         }
+        getAvailabilityRepository().saveAllAndFlush(availabilityList);
     }
 
-    private void createSuitabilities(List<SuitabilityPostRequest> suitabilities, BaseEntity baseEntity) {
-        for (SuitabilityPostRequest suitability : suitabilities) {
-            List<WorkTaskType> workTaskTypes = workTaskTypeService().getWorkTaskTypes(suitability.workTaskTypeMatrix());
-            List<Function<WorkTaskType, RatingEntity>> secondFunctionList = suitability.roleTypes().stream()
-                    .map(string -> suitabilityPipelineFunction().apply(baseEntity, string))
-                    .toList();
-            workTaskTypes.stream()
-                    .flatMap(wtt -> secondFunctionList.stream().map(fun -> fun.apply(wtt)))
-                    .forEach(rating -> rating.setRating(suitability.rating()));
-        }
+protected abstract WorkTaskTypeService workTaskTypeService();
+
+    protected abstract Suitability suitabilityPipelineWithoutSave(BaseEntity baseEntity, String providerRoleTypeName, WorkTaskType workTaskType);
+
+    protected abstract JpaRepository<Suitability, ?> getSuitabilityRepository();
+
+    private List<CycleSubspan> getCycleSubspans(AvailabilityPostRequest availabilityPostRequest) {
+        return cycleSubspanService().getCycleSubspansWithinRange(availabilityPostRequest.day(), availabilityPostRequest.startTime(), availabilityPostRequest.endTime());
     }
+
+    protected abstract BiFunction<BaseEntity, String, RoleEntity> roleEntityBiFunction();
+
+    protected abstract Availability createWithoutSave(RoleEntity roleEntity, CycleSubspan cycleSubspan, AvailabilityCode availabilityCode);
+
+    protected abstract JpaRepository<Availability, ?> getAvailabilityRepository();
+
+    protected abstract CycleSubspanService cycleSubspanService();
 
 
 }

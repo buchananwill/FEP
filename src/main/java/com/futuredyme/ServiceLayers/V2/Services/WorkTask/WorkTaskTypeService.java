@@ -6,6 +6,7 @@ import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Dto.WorkTaskTypeMatrix;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.*;
@@ -49,9 +50,10 @@ public class WorkTaskTypeService extends AbstractTypeService<
     private final WorkTaskTypeNameRepository workTaskTypeNameRepository;
     private final KnowledgeDomainGraphService knowledgeDomainGraphService;
     private final KnowledgeLevelSeriesService knowledgeLevelSeriesService;
+    private final WorkTaskTypeMatrixHandler workTaskTypeMatrixHandler;
 
     public WorkTaskTypeService(WorkTaskTypeRepository workTaskTypeRepository, KnowledgeDomainService knowledgeDomainService, KnowledgeLevelService knowledgeLevelService, ValidationTypeRepository validationTypeRepository,
-                               WorkTaskTypeNameRepository workTaskTypeNameRepository, KnowledgeDomainGraphService knowledgeDomainGraphService, KnowledgeLevelSeriesService knowledgeLevelSeriesService) {
+                               WorkTaskTypeNameRepository workTaskTypeNameRepository, KnowledgeDomainGraphService knowledgeDomainGraphService, KnowledgeLevelSeriesService knowledgeLevelSeriesService, WorkTaskTypeMatrixHandler workTaskTypeMatrixHandler) {
         this.workTaskTypeRepository = workTaskTypeRepository;
         this.knowledgeDomainService = knowledgeDomainService;
         this.knowledgeLevelService = knowledgeLevelService;
@@ -59,6 +61,7 @@ public class WorkTaskTypeService extends AbstractTypeService<
         this.workTaskTypeNameRepository = workTaskTypeNameRepository;
         this.knowledgeDomainGraphService = knowledgeDomainGraphService;
         this.knowledgeLevelSeriesService = knowledgeLevelSeriesService;
+        this.workTaskTypeMatrixHandler = workTaskTypeMatrixHandler;
     }
 
 
@@ -184,14 +187,19 @@ public class WorkTaskTypeService extends AbstractTypeService<
     }
 
     public List<WorkTaskType> getWorkTaskTypes(WorkTaskTypeMatrix workTaskTypeMatrix) {
-        List<KnowledgeDomain> list = getKnowledgeDomainList(workTaskTypeMatrix);
+        List<KnowledgeDomain> list = workTaskTypeMatrixHandler.getKnowledgeDomainList(workTaskTypeMatrix);
         List<KnowledgeDomainDto> finalKDtoList = list.stream().map(KnowledgeDomain::convertToDto).toList();
         List<KnowledgeLevelDto> knowledgeLevelDtos = workTaskTypeMatrix.getKnowledgeLevelSeriesDtoSet()
-                .stream().map(this::getKnowledgeLevels)
+                .stream().map(workTaskTypeMatrixHandler::getKnowledgeLevels)
                 .flatMap(List::stream)
                 .map(KnowledgeLevel::convertToDto)
                 .toList();
-        List<WorkTaskTypeDto> crossProduct = finalKDtoList.stream()
+        List<WorkTaskTypeDto> crossProduct = getWorkTaskTypeDtos(workTaskTypeMatrix, finalKDtoList, knowledgeLevelDtos);
+        return getEntitiesFromDtoExampleList(crossProduct);
+    }
+
+    private static @NotNull List<WorkTaskTypeDto> getWorkTaskTypeDtos(WorkTaskTypeMatrix workTaskTypeMatrix, List<KnowledgeDomainDto> finalKDtoList, List<KnowledgeLevelDto> knowledgeLevelDtos) {
+        return finalKDtoList.stream()
                 .flatMap(knowledgeDomainDto ->
                         knowledgeLevelDtos.stream().flatMap(knowledgeLevelDto ->
                                 workTaskTypeMatrix.getWorkTaskTypeNames().stream().map(name ->
@@ -204,31 +212,21 @@ public class WorkTaskTypeService extends AbstractTypeService<
                                         )
                                 )
                         )).toList();
-        return getEntitiesFromDtoExampleList(crossProduct);
     }
 
-    private @NotNull List<KnowledgeDomain> getKnowledgeDomainList(WorkTaskTypeMatrix workTaskTypeMatrix) {
-        @NotNull List<KnowledgeDomain> dtosFromExampleList = knowledgeDomainService.getEntitiesFromDtoExampleList(new ArrayList<>(workTaskTypeMatrix.getKnowledgeDomainDtoInclusionSet()));
-        List<KnowledgeDomainDto> excludedKnowledgeDomains = knowledgeDomainService.getDtosFromExampleList(new ArrayList<>(workTaskTypeMatrix.getKnowledgeDomainDtoExclusionSet()));
-        HashSet<Long> excludedIdSet = new HashSet<>(MappingFunctions.getIds(excludedKnowledgeDomains));
-        List<KnowledgeDomain> list = dtosFromExampleList.stream()
-                .map(KnowledgeDomain::getClosuresAsParent)
-                .flatMap(List::stream)
-                .map(KnowledgeDomainClosure::getChild)
-                .filter(kd -> !excludedIdSet.contains(kd.getId()))
+    public List<WorkTaskType> getOrCreateWorkTaskTypes(WorkTaskTypeMatrix workTaskTypeMatrix) {
+        List<KnowledgeDomain> knowledgeDomains = workTaskTypeMatrixHandler.getOrCreateKnowledgeDomains(workTaskTypeMatrix);
+        List<KnowledgeLevel> knowledgeLevels = workTaskTypeMatrixHandler.getOrCreateKnowledgeLevels(workTaskTypeMatrix.getKnowledgeLevelSeriesDtoSet());
+        List<KnowledgeDomainDto> knowledgeDomainDtos = MappingFunctions.listToOtherList(knowledgeDomains, SelfSerializing::convertToDto);
+        List<KnowledgeLevelDto> knowledgeLevelDtos = MappingFunctions.listToOtherList(knowledgeLevels, SelfSerializing::convertToDto);
+        List<WorkTaskTypeDto> workTaskTypeDtos = getWorkTaskTypeDtos(workTaskTypeMatrix, knowledgeDomainDtos, knowledgeLevelDtos);
+        return workTaskTypeDtos.stream()
+                .map(this::getOrCreateEntity)
                 .toList();
-        return list;
+
     }
 
-    private List<KnowledgeLevel> getKnowledgeLevels(KnowledgeLevelSeriesDto knowledgeLevelSeriesDto) {
-        if (knowledgeLevelSeriesDto.getKnowledgeLevels().isEmpty()) {
-            KnowledgeLevelSeries entityById = knowledgeLevelSeriesService.getEntityById(knowledgeLevelSeriesDto.getId());
-            if (entityById == null) {
-                entityById = knowledgeLevelSeriesService.getEntitiesFromDtoExampleList(List.of(knowledgeLevelSeriesDto)).stream().findFirst().orElseThrow();
-            }
-            return new ArrayList<>(entityById.getKnowledgeLevels());
-        } else {
-            return knowledgeLevelService.getEntitiesFromDtoExampleList(knowledgeLevelSeriesDto.getKnowledgeLevels());
-        }
-    }
+
+
+
 }
