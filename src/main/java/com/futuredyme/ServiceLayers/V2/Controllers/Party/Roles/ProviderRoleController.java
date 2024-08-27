@@ -1,7 +1,10 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Party.Roles;
 
+import com.futuredyme.Dto.Generic.Primary.PersonDto;
 import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleDto;
 import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
+import com.futuredyme.Dto.RolePostRequest;
+import com.futuredyme.Entities.Party.Person.Person;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
@@ -10,10 +13,7 @@ import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseWithTypeService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BatchWithTypeService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
-import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleBatchService;
-import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleService;
-import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleTypeBatchService;
-import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleTypeService;
+import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -39,12 +39,14 @@ public class ProviderRoleController extends AbstractCrudBatchWithTypeController<
 
     private final ProviderRoleTypeService providerRoleTypeService;
     private final ProviderRoleTypeBatchService providerRoleTypeBatchService;
+    private final ProviderRolePostRequestHandler providerRolePostRequestHandler;
 
-    public ProviderRoleController(ProviderRoleBatchService providerRoleBatchService, ProviderRoleService providerRoleService, ProviderRoleTypeService providerRoleTypeService, ProviderRoleTypeBatchService providerRoleTypeBatchService) {
+    public ProviderRoleController(ProviderRoleBatchService providerRoleBatchService, ProviderRoleService providerRoleService, ProviderRoleTypeService providerRoleTypeService, ProviderRoleTypeBatchService providerRoleTypeBatchService, ProviderRolePostRequestHandler providerRolePostRequestHandler) {
         this.providerRoleBatchService = providerRoleBatchService;
         this.providerRoleService = providerRoleService;
         this.providerRoleTypeService = providerRoleTypeService;
         this.providerRoleTypeBatchService = providerRoleTypeBatchService;
+        this.providerRolePostRequestHandler = providerRolePostRequestHandler;
     }
 
     private static final Logger logger = LoggerFactory.getLogger(ProviderRoleController.class);
@@ -77,6 +79,17 @@ public class ProviderRoleController extends AbstractCrudBatchWithTypeController<
     public ResponseEntity<Map<Long, List<ProviderRoleDto>>> generateProviderRoles(@RequestBody Map<Long, Integer> knowledgeDomainCountMap, @PathVariable String providerRoleTypeName) {
         return processResponseWithDefaultErrorHandling(
                 () -> ResponseEntity.ok(providerRoleService.generateProviderRolesFromKnowledgeDomainMap(knowledgeDomainCountMap, providerRoleTypeName)),
+                getLogger()
+        );
+    }
+
+    @PostMapping("/createFromRolePostRequest")
+    public ResponseEntity<?> createFromPostRequest(@RequestBody RolePostRequest<PersonDto> request) {
+        return processResponseWithDefaultErrorHandling(
+                () -> {
+                    providerRolePostRequestHandler.handlePostRequest(request);
+                    return ResponseEntity.ok().build();
+                },
                 getLogger()
         );
     }

@@ -19,9 +19,8 @@ import java.util.function.Predicate;
 })
 @Audited
 public class ProviderRoleAvailability implements
-        IntersectionEntityRead<ProviderRole, CycleSubspan>,
         SelfSerializing<ProviderRoleAvailability, ProviderRoleAvailabilityDto, Long>,
-        LongIdentifiable, IdSettable<Long> {
+        LongIdentifiable, IdSettable<Long>, RoleAvailability<ProviderRole> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -61,10 +60,12 @@ public class ProviderRoleAvailability implements
 
     }
 
+    @Override
     public AvailabilityCode getAvailabilityCode() {
         return availabilityCode;
     }
 
+    @Override
     public boolean setAvailabilityCode(AvailabilityCode availabilityCode) {
 
         if (this.availabilityCode != availabilityCode) {

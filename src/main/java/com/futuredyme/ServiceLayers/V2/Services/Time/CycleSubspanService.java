@@ -22,6 +22,8 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.DayOfWeek;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -150,5 +152,12 @@ public class CycleSubspanService extends AbstractBaseWithTypeService<
             cycleSubspan.setName(cycleSubspanDto.getName());
             return cycleSubspan;
         };
+    }
+
+    public List<CycleSubspan> getCycleSubspansWithinRange(DayOfWeek day, LocalTime startTime, LocalTime endTime) {
+        List<CycleSubspan> cycleSubspans = cycleSubspanRepository.findByTimeSpan_StartTimeDivision_InstantAfterAndTimeSpan_EndTimeDivision_InstantBefore(startTime, endTime);
+        return cycleSubspans.stream()
+                .filter(cs -> cs.getDayOfWeek().equals(day))
+                .toList();
     }
 }
