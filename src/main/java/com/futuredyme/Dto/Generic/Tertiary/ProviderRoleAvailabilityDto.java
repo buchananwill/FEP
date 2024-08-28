@@ -8,7 +8,6 @@ import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
-import java.util.Optional;
 
 /**
  * DTO for {@link ProviderRoleAvailability}
@@ -19,13 +18,13 @@ public record ProviderRoleAvailabilityDto(
         Long id,
         Long providerRoleId,
         Long partyId,
-        Long cycleSubspanId,
-        Integer availabilityCode
+        Long getCycleSubspanId,
+        Integer getAvailabilityCode
 ) implements
         Serializable,
         DtoWrapper<ProviderRoleAvailability, ProviderRoleAvailabilityDto, Long>,
         LongIdentifiable,
-        IntersectionDto<Long, Long>, AvailabilityDto {
+        IntersectionDto<Long, Long>, RoleAvailabilityDto {
     public static ProviderRoleAvailabilityDto extract(ProviderRoleAvailability providerRoleAvailability) {
         return new ProviderRoleAvailabilityDto(
                 providerRoleAvailability.getId(),
@@ -53,6 +52,21 @@ public record ProviderRoleAvailabilityDto(
 
     @Override
     public Long getIdEntityB() {
-        return cycleSubspanId();
+        return getCycleSubspanId();
+    }
+
+    @Override
+    public Long getBaseEntityId() {
+        return partyId();
+    }
+
+    @Override
+    public Long getRoleEntityId() {
+        return providerRoleId();
+    }
+
+    @Override
+    public String getType() {
+        return "provider";
     }
 }

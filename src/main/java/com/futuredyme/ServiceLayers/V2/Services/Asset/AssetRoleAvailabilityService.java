@@ -59,6 +59,6 @@ public class AssetRoleAvailabilityService extends GenericRoleAvailabilityService
 
     @Override
     protected String getEntityAFieldName() {
-        return ProviderRole.CAMEL_CASE;
+        return AssetRole.CAMEL_CASE;
     }
 }

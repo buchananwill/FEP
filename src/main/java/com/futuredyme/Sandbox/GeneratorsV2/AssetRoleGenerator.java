@@ -55,7 +55,7 @@ public class AssetRoleGenerator {
         KnowledgeDomain knowledgeDomain = knowledgeDomainService.getEntityById(knowledgeDomainId);
         AssetType assetType = assetTypeService.getOrCreateEntity(new AssetTypeDto(null, assetTypeName, isMoveable));
         Function<Integer, Asset> integerAssetFunction = (Integer i) -> {
-            AssetDto assetDto = new AssetDto(null, knowledgeDomain.getName() + " " + assetTypeName + " " +  i, assetType.getId(), assetType.getName(), assetType.getMoveable(), null, 0);
+            AssetDto assetDto = new AssetDto(null, knowledgeDomain.getName() + " " + assetTypeName + " " +  i, null, assetType.convertToDto());
             return assetService.getOrCreateEntity(assetDto);
         };
 

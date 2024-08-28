@@ -79,7 +79,7 @@ public class AssetRolePostRequestHandler extends RolePostRequestHandler<AssetDto
 
     @Override
     protected AssetRoleAvailability createWithoutSave(AssetRole assetRole, CycleSubspan cycleSubspan, AvailabilityCode availabilityCode) {
-        return new AssetRoleAvailability(assetRole, cycleSubspan, AvailabilityCode.FALSE);
+        return new AssetRoleAvailability(assetRole, cycleSubspan, availabilityCode);
     }
 
     @Override

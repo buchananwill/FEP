@@ -5,6 +5,7 @@ import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
 import org.javatozod.GenerateZodSchema;
 
+import javax.annotation.Nullable;
 import java.io.Serializable;
 import java.util.Collection;
 import java.util.List;
@@ -18,10 +19,11 @@ import java.util.stream.Collectors;
 public class KnowledgeLevelSeriesDto implements Serializable, DtoWrapper<KnowledgeLevelSeries, KnowledgeLevelSeriesDto,Long> {
     private final String name;
     private final Long id;
+    @Nullable
     private final String knowledgeLevelDescriptor;
     private final List<KnowledgeLevelDto> knowledgeLevels;
 
-    public KnowledgeLevelSeriesDto(Long id, String name, String knowledgeLevelDescriptor,
+    public KnowledgeLevelSeriesDto(Long id, String name, @Nullable String knowledgeLevelDescriptor,
                                    List<KnowledgeLevelDto> knowledgeLevels) {
         this.name = name;
         this.id = id;

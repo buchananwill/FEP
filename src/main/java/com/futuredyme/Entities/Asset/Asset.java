@@ -63,16 +63,21 @@ public class Asset implements
     private List<AssetRoleTypeWorkTaskTypeSuitability> assetRoleTypeWorkTaskTypeSuitabilities = new ArrayList<>();
     @OneToMany(mappedBy = "asset")
     private Collection<AssetRole> assetRoles = new ArrayList<>();
-
-
+    @OneToMany(mappedBy = "asset")
+    private Collection<AssetRoleAvailability> assetRoleAvailabilities = new ArrayList<>();
 
     protected Asset() {
     }
+
 
     public Asset(String name) {
         withName(name);
     }
 
+    private void withName(String name) {
+        this.name = name;
+        closureManager.addRecursiveRelationship();
+    }
 
     public Asset(String name, AssetType type) {
         withName(name);
@@ -83,11 +88,6 @@ public class Asset implements
         withName(name);
         withType(type);
         this.owner = owner;
-    }
-
-    private void withName(String name) {
-        this.name = name;
-        closureManager.addRecursiveRelationship();
     }
 
     private void withType(AssetType type) {
@@ -126,26 +126,21 @@ public class Asset implements
         return this.closureManager;
     }
 
-
     public List<AssetClosure> getAllClosures() {
         return closureManager.getAllClosures();
     }
-
 
     public void addClosure(@NotNull AssetClosure closure) {
         closureManager.addClosure(closure);
     }
 
-
     public void attachToParent(Asset parent) {
         closureManager.attachToParent(parent);
     }
 
-
     public List<AssetClosure> detachFromParents() {
         return closureManager.detachFromParents();
     }
-
 
     public Set<Asset> getAllNodes() {
         return closureManager.getAllNodes();
@@ -208,18 +203,15 @@ public class Asset implements
         return AssetDto.extract(this);
     }
 
-    public Collection<AssetRole> getAssetRoles() {
-        return assetRoles;
-    }
-
     public Optional<AssetRole> getAssetRole(AssetRoleType assetRoleType) {
         return getAssetRoles().stream()
                 .filter(pr -> pr.getType().equals(assetRoleType))
                 .findFirst();
     }
 
-    @OneToMany(mappedBy = "asset")
-    private Collection<AssetRoleAvailability> assetRoleAvailabilities;
+    public Collection<AssetRole> getAssetRoles() {
+        return assetRoles;
+    }
 
     public Collection<AssetRoleAvailability> getAssetRoleAvailabilities() {
         return assetRoleAvailabilities;

@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services;
 
-import com.futuredyme.Dto.Generic.Tertiary.AvailabilityDto;
+import com.futuredyme.Dto.Generic.Tertiary.RoleAvailabilityDto;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Interfaces.IntersectionDto;
@@ -22,7 +22,7 @@ import java.util.function.Predicate;
 public abstract class GenericRoleAvailabilityService<
         Role extends LongIdentifiable & SelfSerializing<Role, ?, Long>,
         A extends RoleAvailability<Role>& SelfSerializing<A, Dto, Long> & IdSettable<Long>, 
-        Dto extends DtoWrapper<A, Dto, Long> & IntersectionDto<Long, Long> & AvailabilityDto>
+        Dto extends DtoWrapper<A, Dto, Long> & IntersectionDto<Long, Long> & RoleAvailabilityDto>
         extends AbstractBiIntersectionService<A, Dto, Role,Long, CycleSubspan, Long> {
 
     protected abstract JpaRepository<A, Long> availabilityRepository();
@@ -37,7 +37,7 @@ public abstract class GenericRoleAvailabilityService<
     @Override
     protected PatchFromDto<A, Dto> getPatchingFunction() {
         return (providerRoleAvailability, providerRoleAvailabilityDto) -> {
-            providerRoleAvailability.setAvailabilityCode(AvailabilityCode.values()[providerRoleAvailabilityDto.availabilityCode()]);
+            providerRoleAvailability.setAvailabilityCode(AvailabilityCode.values()[providerRoleAvailabilityDto.getAvailabilityCode()]);
             return providerRoleAvailability;
         };
     }
@@ -75,7 +75,7 @@ public abstract class GenericRoleAvailabilityService<
 
     @Override
     protected Predicate<Dto> getSaveTransientEntityPredicate() {
-        return providerRoleAvailabilityDto -> !AvailabilityCode.values()[(providerRoleAvailabilityDto.availabilityCode())].equals(AvailabilityCode.FALSE);
+        return providerRoleAvailabilityDto -> !AvailabilityCode.values()[(providerRoleAvailabilityDto.getAvailabilityCode())].equals(AvailabilityCode.FALSE);
     }
 
     @Override

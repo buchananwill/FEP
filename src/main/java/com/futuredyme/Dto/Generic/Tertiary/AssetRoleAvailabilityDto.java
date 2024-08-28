@@ -1,5 +1,6 @@
 package com.futuredyme.Dto.Generic.Tertiary;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Interfaces.IntersectionDto;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleAvailability;
@@ -10,8 +11,13 @@ import java.io.Serializable;
 /**
  * DTO for {@link AssetRoleAvailability}
  */
-public record AssetRoleAvailabilityDto(Long id, Long assetRoleId, Long assetId, Long cycleSubspanId,
-                                       Integer availabilityCode) implements Serializable, DtoWrapper<AssetRoleAvailability, AssetRoleAvailabilityDto, Long>, IntersectionDto<Long, Long>, AvailabilityDto {
+public record AssetRoleAvailabilityDto(
+        Long id,
+        Long assetRoleId,
+        Long assetId,
+        Long cycleSubspanId,
+        Integer availabilityCode
+) implements Serializable, DtoWrapper<AssetRoleAvailability, AssetRoleAvailabilityDto, Long>, IntersectionDto<Long, Long>, RoleAvailabilityDto {
   public static AssetRoleAvailabilityDto extract(AssetRoleAvailability assetRoleAvailability) {
     return new AssetRoleAvailabilityDto(
             assetRoleAvailability.getId(),
@@ -20,6 +26,18 @@ public record AssetRoleAvailabilityDto(Long id, Long assetRoleId, Long assetId, 
             assetRoleAvailability.getCycleSubspan().getId(),
             assetRoleAvailability.getAvailabilityCode().ordinal()
     );
+  }
+
+  @Override
+  @JsonIgnore
+  public Integer getAvailabilityCode() {
+    return availabilityCode();
+  }
+
+  @Override
+  @JsonIgnore
+  public Long getCycleSubspanId() {
+    return cycleSubspanId();
   }
 
   @Override
@@ -42,5 +60,20 @@ public record AssetRoleAvailabilityDto(Long id, Long assetRoleId, Long assetId, 
   @Override
   public Long getIdEntityB() {
     return cycleSubspanId();
+  }
+
+  @Override
+  public Long getBaseEntityId() {
+    return assetId();
+  }
+
+  @Override
+  public Long getRoleEntityId() {
+    return assetRoleId();
+  }
+
+  @Override
+  public String getType() {
+    return "asset";
   }
 }
