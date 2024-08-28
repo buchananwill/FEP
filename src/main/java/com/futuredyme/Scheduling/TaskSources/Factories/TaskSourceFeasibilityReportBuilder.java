@@ -29,8 +29,9 @@ public class TaskSourceFeasibilityReportBuilder implements Supplier<WorkSchemaNo
     public WorkSchemaNodeFeasibility get() {
         WorkSchemaNodeFeasibility workSchemaNodeFeasibility = new WorkSchemaNodeFeasibility(abstractSchemaNodeFactory.getWorkSchemaNode(), feasibilityReport);
         List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> entryTokens = abstractSchemaNodeFactory.getEntryTokenManager().peekUnusedTokenQueue();
-        Integer cycleSubspansRequired = entryTokens.stream().map(EntryToken::size).reduce(Integer::sum).orElse(0);
-        workSchemaNodeFeasibility.setCycleSubspansRequirement(cycleSubspansRequired);
+        Integer cycleSubspansYetToBeAllocated = entryTokens.stream().map(EntryToken::size).reduce(Integer::sum).orElse(0);
+        int staticallyAllocatedCycleSubspans = abstractSchemaNodeFactory.getCanTessellate().getSize();
+        workSchemaNodeFeasibility.setCycleSubspansRequirement(cycleSubspansYetToBeAllocated+staticallyAllocatedCycleSubspans);
         List<CycleSubspanGroupSnapshot> list = entryTokens.stream()
                 .collect(Collectors.groupingBy(EntryToken::size))
                 .entrySet().stream()
