@@ -1,8 +1,7 @@
-package com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider;
+package com.futuredyme.ServiceLayers.V2.Services;
 
 import com.futuredyme.Dto.Generic.Tertiary.AvailabilityDto;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
-import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Interfaces.IntersectionDto;
 import com.futuredyme.Entities.Interfaces.IdSettable;
@@ -10,17 +9,13 @@ import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.AvailabilityCode;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Roles.Party.Provider.RoleAvailability;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;
-import com.futuredyme.ServiceLayers.Repositories.ProviderRoleRepository;
-import com.futuredyme.ServiceLayers.V2.Services.AbstractBiIntersectionService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
-import java.util.function.BiFunction;
 import java.util.function.Predicate;
 
 @Service
@@ -30,10 +25,10 @@ public abstract class GenericRoleAvailabilityService<
         Dto extends DtoWrapper<A, Dto, Long> & IntersectionDto<Long, Long> & AvailabilityDto>
         extends AbstractBiIntersectionService<A, Dto, Role,Long, CycleSubspan, Long> {
 
-    protected abstract JpaRepository<A, Long> providerRoleAvailabilityRepository();
-    protected abstract JpaSpecificationExecutor<A> providerRoleSpecificationExecutor();
+    protected abstract JpaRepository<A, Long> availabilityRepository();
+    protected abstract JpaSpecificationExecutor<A> roleSpecificationExecutor();
 
-    protected abstract JpaRepository<Role, Long> providerRoleRepository();
+    protected abstract JpaRepository<Role, Long> roleRepository();
 
     protected abstract CycleSubspanRepository cycleSubspanRepository();
 
@@ -49,12 +44,12 @@ public abstract class GenericRoleAvailabilityService<
 
     @Override
     protected JpaRepository<A, Long> getRepository() {
-        return providerRoleAvailabilityRepository();
+        return availabilityRepository();
     }
 
     @Override
     protected JpaSpecificationExecutor<A> getSpecificationExecutor() {
-        return providerRoleSpecificationExecutor();
+        return roleSpecificationExecutor();
     }
 
 
@@ -70,7 +65,7 @@ public abstract class GenericRoleAvailabilityService<
 
     @Override
     protected JpaRepository<Role, Long> getRowEntityUJpaRepository() {
-        return providerRoleRepository();
+        return roleRepository();
     }
 
     @Override
