@@ -29,13 +29,13 @@ public record AssetRoleAvailabilityDto(
   }
 
   @Override
-  @JsonIgnore
+  @JSONPropertyIgnore
   public Integer getAvailabilityCode() {
     return availabilityCode();
   }
 
   @Override
-  @JsonIgnore
+  @JSONPropertyIgnore
   public Long getCycleSubspanId() {
     return cycleSubspanId();
   }
