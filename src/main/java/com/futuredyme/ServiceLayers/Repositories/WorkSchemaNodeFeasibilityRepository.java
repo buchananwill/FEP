@@ -10,6 +10,7 @@ import java.util.List;
 
 public interface WorkSchemaNodeFeasibilityRepository extends JpaRepository<WorkSchemaNodeFeasibility, Long>, JpaSpecificationExecutor<WorkSchemaNodeFeasibility> {
 
+    // 28/8/24 - commented out while debugging feasibility report fetching.
 //    @Query("""
 //    select wsnf from WorkSchemaNodeFeasibility wsnf
 //    join fetch FeasibilityReport fr on wsnf.feasibilityReport = fr

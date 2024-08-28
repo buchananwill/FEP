@@ -62,11 +62,9 @@ public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory,
     private Schedule schedule;
 
     @OneToMany(mappedBy = "buildMetric", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    @Fetch(FetchMode.SUBSELECT)
     private Set<WorkProjectSeriesMetric> workProjectSeriesMetrics = new HashSet<>();
 
     @OneToMany(mappedBy = "buildMetric", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    @Fetch(FetchMode.SUBSELECT)
     private Set<QueueTreeNode> queueTreeNodes = new HashSet<>();
 
     @Enumerated(EnumType.STRING)
