@@ -64,7 +64,8 @@ public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentif
     public Double compareComponentTraversal(ClassificationComponentTraversalMap<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>> concurrencyDeltaAndLimitMap, CycleSubspanGroup cycleSubspanGroup) {
         if (concurrencyDeltaAndLimitMap.isEmpty()) {
             logger.warn("Empty concurrencyDeltaAndLimit map.");
-            return Double.POSITIVE_INFINITY;
+//            return Double.POSITIVE_INFINITY;
+            return 0D;
         };
         if (traversalQueryCacheMap.containsKey(concurrencyDeltaAndLimitMap, cycleSubspanGroup)) return traversalQueryCacheMap.get(concurrencyDeltaAndLimitMap, cycleSubspanGroup);
 
