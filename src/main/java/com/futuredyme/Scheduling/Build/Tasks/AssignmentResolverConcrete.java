@@ -15,7 +15,9 @@ import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class AssignmentResolverConcrete implements AssignmentResolver {
 
@@ -35,8 +37,8 @@ public class AssignmentResolverConcrete implements AssignmentResolver {
 
 
     @Override
-    public List<WorkSchemaNodeTaskSource> apply(WorkSchemaNodeAssignment workSchemaNodeAssignment) {
-        return workSchemaNodeAssignment.getWorkSchemaNode().resolve(this::createFactory);
+    public List<WorkSchemaNodeTaskSource> apply(@NotNull WorkSchemaNodeAssignment workSchemaNodeAssignment) {
+        return Optional.ofNullable(workSchemaNodeAssignment.getWorkSchemaNode()).map(wsn -> wsn.resolve(this::createFactory)).orElse(new ArrayList<>());
     }
 
     private WorkProjectSeriesFactory createFactory(WorkProjectSeriesSchema workProjectSeriesSchema, WorkSchemaNode workSchemaNode) {

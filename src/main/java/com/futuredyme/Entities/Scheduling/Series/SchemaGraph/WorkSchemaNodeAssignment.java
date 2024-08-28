@@ -26,6 +26,7 @@ public class WorkSchemaNodeAssignment implements IntersectionEntityRead<Organiza
     @JoinColumn(name = "work_schema_node_id", nullable = true)
     private WorkSchemaNode workSchemaNode;
 
+    @Nullable
     public WorkSchemaNode getWorkSchemaNode() {
         return workSchemaNode;
     }

@@ -6,6 +6,8 @@ import com.futuredyme.Scheduling.Build.Tasks.AssignmentResolverConcrete;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.*;
 
@@ -14,6 +16,7 @@ public class AssignmentForestGrower {
     private final PartyBoxCache partyBoxCache;
     private final TaskSourceBoxCache taskSourceBoxCache;
     private final AssignmentResolverConcrete assignmentResolverConcrete;
+    private static final Logger logger = LoggerFactory.getLogger(AssignmentForestGrower.class);
 
     public AssignmentForestGrower(PartyBoxCache partyBoxCache, AssignmentResolverConcrete assignmentResolverConcrete) {
         this.partyBoxCache = partyBoxCache;
@@ -40,7 +43,14 @@ public class AssignmentForestGrower {
             Organization parent = organizationListEntry.getKey();
             List<Organization> children = organizationListEntry.getValue();
             growTree(parent);
-            children.forEach(this::growTree);
+            for (Organization child : children) {
+                try {
+                    growTree(child);
+                } catch (Exception e) {
+                    logger.error(e.getMessage());
+                    throw new RuntimeException(e);
+                }
+            }
         }
     }
 
