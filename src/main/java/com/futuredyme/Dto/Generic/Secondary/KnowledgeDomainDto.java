@@ -4,6 +4,7 @@ import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import org.javatozod.GenerateZodSchema;
 
+import javax.annotation.Nullable;
 import java.io.Serializable;
 import java.util.Objects;
 import java.util.Optional;
@@ -15,10 +16,11 @@ import java.util.Optional;
 public class KnowledgeDomainDto implements Serializable, DtoWrapper<KnowledgeDomain, KnowledgeDomainDto, Long> {
     private final Long id;
     private final String name;
+    @Nullable
     private final String shortCode;
 
     public KnowledgeDomainDto(Long id, String name,
-                              String shortCode) {
+                              @Nullable String shortCode) {
         this.id = id;
         this.name = name;
         this.shortCode = shortCode;

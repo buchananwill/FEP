@@ -21,7 +21,7 @@ public class WorkSchemaNodeAssignmentDto implements Serializable, DtoWrapper<Wor
     @Nullable
     private final Long workSchemaNodeId;
 
-    public WorkSchemaNodeAssignmentDto(Long id, Long organizationId, Long workSchemaNodeId) {
+    public WorkSchemaNodeAssignmentDto(Long id, Long organizationId, @Nullable Long workSchemaNodeId) {
         this.id = id;
         this.organizationId = organizationId;
         this.workSchemaNodeId = workSchemaNodeId;
