@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Roles.Asset;
 
+import com.futuredyme.Dto.Generic.Tertiary.AssetRoleAvailabilityDto;
 import com.futuredyme.Entities.Interfaces.IdSettable;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Asset.Asset;

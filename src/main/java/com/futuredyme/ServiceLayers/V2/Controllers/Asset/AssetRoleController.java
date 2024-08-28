@@ -23,10 +23,11 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping(ApiV2.API_V_2 + "/assets/roles")
+@RequestMapping(AssetRoleController.ASSET_ROLE_CONTROLLER_ENDPOINT)
 public class AssetRoleController extends AbstractCrudBatchWithTypeController<AssetRole, AssetRoleDto, Long, AssetRoleType, AssetRoleTypeDto> {
 
     private static final Logger logger = LoggerFactory.getLogger(AssetRoleController.class);
+    public static final String ASSET_ROLE_CONTROLLER_ENDPOINT = ApiV2.API_V_2 + "/assets/roles";
 
     private final AssetRoleService assetRoleService;
     private final AssetRoleBatchService assetRoleBatchService;
