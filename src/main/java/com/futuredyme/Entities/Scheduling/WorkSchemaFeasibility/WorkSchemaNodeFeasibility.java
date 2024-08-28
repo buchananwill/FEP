@@ -37,7 +37,6 @@ public class WorkSchemaNodeFeasibility {
     private Integer cycleSubspansRequirement = 0;
 
     @OneToMany(mappedBy = "workSchemaNodeFeasibility", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
-    @Fetch(FetchMode.SUBSELECT)
     private List<CycleSubspanGroupSnapshot> cycleSubspanGroupRequirements = new ArrayList<>();
 
     @OneToMany(mappedBy = "parent", cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
@@ -133,5 +132,15 @@ public class WorkSchemaNodeFeasibility {
 
     public boolean hasNoParent() {
         return parent == null;
+    }
+
+    @Override
+    public String toString() {
+        return "WorkSchemaNodeFeasibility{" +
+                "workSchemaNode=" + workSchemaNode.getOrGenerateName() +
+                ", cycleSubspansRequirement=" + cycleSubspansRequirement +
+                ", feasibilityReport=" + feasibilityReport.getId() +
+                ", cycleSubspanGroupRequirements=" + cycleSubspanGroupRequirements.size() +
+                '}';
     }
 }

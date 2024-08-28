@@ -6,6 +6,8 @@ import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityRepor
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.WorkSchemaNodeFeasibility;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.CycleSubspanGroupSnapshot;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.function.Supplier;
@@ -13,6 +15,7 @@ import java.util.stream.Collectors;
 
 public class TaskSourceFeasibilityReportBuilder implements Supplier<WorkSchemaNodeFeasibility> {
 
+    private static final Logger log = LoggerFactory.getLogger(TaskSourceFeasibilityReportBuilder.class);
     private final AbstractSchemaNodeFactory abstractSchemaNodeFactory;
 
     private final FeasibilityReport feasibilityReport;
@@ -33,6 +36,7 @@ public class TaskSourceFeasibilityReportBuilder implements Supplier<WorkSchemaNo
                 .entrySet().stream()
                 .map(entry -> new CycleSubspanGroupSnapshot(new IntegerScalarProduct(entry.getValue().size(), entry.getKey()), workSchemaNodeFeasibility))
                 .toList();
+        log.debug(workSchemaNodeFeasibility.toString());
         return workSchemaNodeFeasibility;
     }
 

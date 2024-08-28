@@ -66,6 +66,11 @@ public class AsyncBuildCompleter {
     @Async
     @Transactional
     public CompletableFuture<FeasibilityReport> completeReport(FeasibilityReportDto feasibilityReport, Supplier<ScheduleBuilderBean> scheduleBuilderBeanSupplier) {
-        return CompletableFuture.completedFuture( feasibilityReportFulfillment.fulfillReport(scheduleBuilderBeanSupplier.get(), feasibilityReport));
+        try {
+            return CompletableFuture.completedFuture( feasibilityReportFulfillment.fulfillReport(scheduleBuilderBeanSupplier.get(), feasibilityReport));
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            throw new RuntimeException(e);
+        }
     }
 }

@@ -89,7 +89,7 @@ public class FeasibilityReportService extends AbstractBaseService<FeasibilityRep
         List<WorkSchemaNodeFeasibility> byFeasibilityReportId = workSchemaNodeFeasibilityRepository.findByFeasibilityReport_Id(feasibilityReportId);
         List<WorkSchemaNodeFeasibility> rootFeasibilities = byFeasibilityReportId.stream().filter(WorkSchemaNodeFeasibility::hasNoParent).toList();
         Map<WorkSchemaNodeFeasibility, List<CycleSubspanGroupSnapshot>> wsnToCsgsListMap = byFeasibilityReportId.stream().collect(Collectors.toMap(Function.identity(), WorkSchemaNodeFeasibility::getCycleSubspanGroupRequirements));
-        Map<WorkSchemaNodeFeasibility, List<WorkSchemaNodeFeasibility>> parentToChildrenMap = byFeasibilityReportId.stream().collect(Collectors.groupingBy(WorkSchemaNodeFeasibility::getParent));
+        Map<WorkSchemaNodeFeasibility, List<WorkSchemaNodeFeasibility>> parentToChildrenMap = byFeasibilityReportId.stream().filter(wsnf -> !wsnf.hasNoParent()).collect(Collectors.groupingBy(WorkSchemaNodeFeasibility::getParent));
         return rootFeasibilities.stream()
                 .map(workSchemaNodeFeasibility -> getDtoWithParentToChildrenMapAndCsgsMap(workSchemaNodeFeasibility, parentToChildrenMap, wsnToCsgsListMap))
                 .toList();

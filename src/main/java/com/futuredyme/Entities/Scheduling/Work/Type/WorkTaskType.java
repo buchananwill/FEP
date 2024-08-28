@@ -233,7 +233,7 @@ public class WorkTaskType implements
 
     @Override
     public String toString() {
-        return getName();
+        return getNameSpaceIdentifier();
     }
 
     public String getNameSpaceIdentifier() {
