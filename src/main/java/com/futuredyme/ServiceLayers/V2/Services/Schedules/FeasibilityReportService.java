@@ -28,7 +28,6 @@ public class FeasibilityReportService extends AbstractBaseService<FeasibilityRep
     private final SingletonBuildManager singletonBuildManager;
     private final FeasibilityReportRepository feasibilityReportRepository;
     private final WorkSchemaNodeFeasibilityRepository workSchemaNodeFeasibilityRepository;
-    private final CycleSubspanGroupSnapshotRepository cycleSubspanGroupSnapshotRepository;
     private final NodeAssignmentFeasibilityRepository nodeAssignmentFeasibilityRepository;
     private final TaskTypeClassificationRepository taskTypeClassificationRepository;
     private final TaskTypeClassificationFeasibilityRepository taskTypeClassificationFeasibilityRepository;
@@ -38,13 +37,12 @@ public class FeasibilityReportService extends AbstractBaseService<FeasibilityRep
             SingletonBuildManager singletonBuildManager,
             FeasibilityReportRepository feasibilityReportRepository,
             WorkSchemaNodeFeasibilityRepository workSchemaNodeFeasibilityRepository,
-            CycleSubspanGroupSnapshotRepository cycleSubspanGroupSnapshotRepository, NodeAssignmentFeasibilityRepository nodeAssignmentFeasibilityRepository,
+            NodeAssignmentFeasibilityRepository nodeAssignmentFeasibilityRepository,
             TaskTypeClassificationRepository taskTypeClassificationRepository,
             TaskTypeClassificationFeasibilityRepository taskTypeClassificationFeasibilityRepository) {
         this.singletonBuildManager = singletonBuildManager;
         this.feasibilityReportRepository = feasibilityReportRepository;
         this.workSchemaNodeFeasibilityRepository = workSchemaNodeFeasibilityRepository;
-        this.cycleSubspanGroupSnapshotRepository = cycleSubspanGroupSnapshotRepository;
         this.nodeAssignmentFeasibilityRepository = nodeAssignmentFeasibilityRepository;
         this.taskTypeClassificationRepository = taskTypeClassificationRepository;
         this.taskTypeClassificationFeasibilityRepository = taskTypeClassificationFeasibilityRepository;

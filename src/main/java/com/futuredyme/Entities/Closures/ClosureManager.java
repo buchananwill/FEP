@@ -8,19 +8,20 @@ import java.util.stream.Collectors;
 public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>> implements ClosureManagerInterface<N, C>{
     private final N child;
     private final BiFunction<N, N, C> closureConstructor;
-    private boolean pathCompression = true;
+    private boolean shortestPath = true;
 
     public ClosureManager(N child, BiFunction<N, N, C> parentChildClosureConstructor) {
         this.child = child;
         this.closureConstructor = parentChildClosureConstructor;
     }
 
-    public boolean isPathCompression() {
-        return pathCompression;
+    public boolean isShortestPath() {
+        return shortestPath;
     }
 
-    public void setPathCompression(boolean pathCompression) {
-        this.pathCompression = pathCompression;
+    public ClosureManager<N, C> setShortestPath(boolean shortestPath) {
+        this.shortestPath = shortestPath;
+        return this;
     }
 
     public void addRecursiveRelationship() {
@@ -90,7 +91,7 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
                 C closureOrNull = existingClosureMap.get(parent);
                 if (closureOrNull != null) {
                     // Either update the shortest path
-                    depthCounter = pathCompression ? Math.min(closureOrNull.getDepth(), depthCounter) : Math.max(closureOrNull.getDepth(), depthCounter);
+                    depthCounter = shortestPath ? Math.min(closureOrNull.getDepth(), depthCounter) : Math.max(closureOrNull.getDepth(), depthCounter);
                     closureOrNull.setDepth(depthCounter);
                 } else {
                     // Or cache a new closure until the hierarchy is loop-free
@@ -116,7 +117,7 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
                 C closureOrNull = mapOfExistingClosures.get(closure.getParent());
                 if (closureOrNull != null) {
                     Integer currentDepth = closureOrNull.getDepth();
-                    int updatedPath = pathCompression ? Math.min(childDepthOffset, currentDepth) : Math.max(childDepthOffset, currentDepth);
+                    int updatedPath = shortestPath ? Math.min(childDepthOffset, currentDepth) : Math.max(childDepthOffset, currentDepth);
                     closureOrNull.setDepth(updatedPath);
                 } else {
                 newClosures.add(tClosure.getChild().getClosureManager().attachToClosure(closure.getParent(), childDepthOffset));
@@ -188,17 +189,19 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
                 .toList();
 
         return leafNodes.stream()
-                .allMatch(n -> {
-            List<C> list = n.getClosuresAsChild().stream()
-                    .sorted(Comparator.comparingInt(C::getDepth).reversed())
-                    .toList();
-            C closureDeepest = list.get(0);
-            if (list.size() == 1 && closureDeepest.getParent().equals(localChild)) return true;
-            C closureSecondDeepest = list.get(1);
-            if (closureSecondDeepest.getDepth().equals(closureDeepest.getDepth())) return false;
-            else return closureDeepest.getParent().equals(localChild);
-        });
+                .allMatch(n -> compareFurthestParents(n, localChild));
 
+    }
+
+    private boolean compareFurthestParents(N n, N localChild) {
+        List<C> list = n.getClosuresAsChild().stream()
+                .sorted(Comparator.comparingInt(C::getDepth).reversed())
+                .toList();
+        C closureDeepest = list.get(0);
+        if (list.size() == 1 && closureDeepest.getParent().equals(localChild)) return true;
+        C closureSecondDeepest = list.get(1);
+        if (closureSecondDeepest.getDepth().equals(closureDeepest.getDepth())) return false;
+        else return closureDeepest.getParent().equals(localChild);
     }
 
     @Override
