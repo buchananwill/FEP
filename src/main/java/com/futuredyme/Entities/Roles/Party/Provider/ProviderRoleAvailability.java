@@ -14,8 +14,8 @@ import org.hibernate.envers.Audited;
 import java.util.function.Predicate;
 
 @Entity
-@Table(name = "role_availability", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_provider_availability", columnNames = {"party_id", "cycle_subspan_id"})
+@Table(name = "provider_role_availability", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_provider_role_availability", columnNames = {"party_id", "cycle_subspan_id"})
 })
 @Audited
 public class ProviderRoleAvailability implements

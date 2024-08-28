@@ -127,8 +127,11 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     public static @org.jetbrains.annotations.NotNull Predicate<WorkProjectSeriesSchema> getDeliveryAllocationSizeAndCountPredicate(WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto) {
         return wpss ->
                 workProjectSeriesSchemaDto.deliveryAllocations().values().stream().allMatch(
-                        deliveryAllocationDto -> wpss.getDeliveryAllocation(deliveryAllocationDto.deliveryAllocationSize())
-                                .map(deliveryAllocation -> deliveryAllocation.getCount().equals(deliveryAllocationDto.count())).isPresent());
+                        deliveryAllocationDto ->
+                                wpss.getDeliveryAllocation(deliveryAllocationDto.deliveryAllocationSize())
+                                .map(deliveryAllocation -> deliveryAllocation.getCount().equals(deliveryAllocationDto.count()))
+                                        .orElse(false)
+                );
     }
 
     public List<CarouselGroupOption> getCarouselGroupOptions() {

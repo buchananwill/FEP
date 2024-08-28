@@ -11,6 +11,7 @@ import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 
@@ -102,5 +103,16 @@ public class AssetRole implements SelfSerializing<AssetRole, AssetRoleDto, Long>
 
     public Integer getMaximumAllocationPerCycle(Cycle cycle) {
         return cycle.getCycleSubSpans().size();
+    }
+
+    @OneToMany(mappedBy = "assetRole")
+    private Collection<AssetRoleAvailability> assetRoleAvailabilities;
+
+    public Collection<AssetRoleAvailability> getAssetRoleAvailabilities() {
+        return assetRoleAvailabilities;
+    }
+
+    public void setAssetRoleAvailabilities(Collection<AssetRoleAvailability> assetRoleAvailabilities) {
+        this.assetRoleAvailabilities = assetRoleAvailabilities;
     }
 }

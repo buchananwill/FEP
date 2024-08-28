@@ -26,14 +26,14 @@ public final class KnowledgeDomainGroup implements DeliveryAllocationBase, NodeW
                 .collect(Collectors.joining(","));
     }
 
-    public void setPath(String path) {
-        this.path = path;
-        new ChildPathNormalizer(this);
-    }
-
     @Override
     public String getPath() {
         return path;
+    }
+
+    public void setPath(String path) {
+        this.path = path;
+        new ChildPathNormalizer(this);
     }
 
     @Override

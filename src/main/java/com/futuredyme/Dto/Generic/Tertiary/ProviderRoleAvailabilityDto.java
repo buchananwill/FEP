@@ -25,7 +25,7 @@ public record ProviderRoleAvailabilityDto(
         Serializable,
         DtoWrapper<ProviderRoleAvailability, ProviderRoleAvailabilityDto, Long>,
         LongIdentifiable,
-        IntersectionDto<Long, Long> {
+        IntersectionDto<Long, Long>, AvailabilityDto {
     public static ProviderRoleAvailabilityDto extract(ProviderRoleAvailability providerRoleAvailability) {
         return new ProviderRoleAvailabilityDto(
                 providerRoleAvailability.getId(),

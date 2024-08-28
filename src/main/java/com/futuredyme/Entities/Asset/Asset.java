@@ -7,6 +7,7 @@ import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
+import com.futuredyme.Entities.Roles.Asset.AssetRoleAvailability;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Dto.Generic.Secondary.AssetDto;
@@ -215,5 +216,16 @@ public class Asset implements
         return getAssetRoles().stream()
                 .filter(pr -> pr.getType().equals(assetRoleType))
                 .findFirst();
+    }
+
+    @OneToMany(mappedBy = "asset")
+    private Collection<AssetRoleAvailability> assetRoleAvailabilities;
+
+    public Collection<AssetRoleAvailability> getAssetRoleAvailabilities() {
+        return assetRoleAvailabilities;
+    }
+
+    public void setAssetRoleAvailabilities(Collection<AssetRoleAvailability> assetRoleAvailabilities) {
+        this.assetRoleAvailabilities = assetRoleAvailabilities;
     }
 }
