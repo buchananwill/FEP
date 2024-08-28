@@ -57,8 +57,8 @@ public class ProviderRolePostRequestHandler extends RolePostRequestHandler<Perso
 
 
     @Override
-    protected ProviderRoleTypeWorkTaskTypeSuitability suitabilityPipelineWithoutSave(Person person, String providerRoleTypeName, WorkTaskType workTaskType) {
-        ProviderRoleType orCreateEntity = providerRoleTypeService.getOrCreateEntity(new ProviderRoleTypeDto(providerRoleTypeName, null));
+    protected ProviderRoleTypeWorkTaskTypeSuitability suitabilityPipelineWithoutSave(Person person, String roleTypeName, WorkTaskType workTaskType) {
+        ProviderRoleType orCreateEntity = providerRoleTypeService.getOrCreateEntity(new ProviderRoleTypeDto(roleTypeName, null));
         return new ProviderRoleTypeWorkTaskTypeSuitability(person, orCreateEntity, workTaskType);
     }
 
@@ -68,7 +68,7 @@ public class ProviderRolePostRequestHandler extends RolePostRequestHandler<Perso
     }
 
     @Override
-    protected BiFunction<Person, String, ProviderRole> roleEntityBiFunction() {
+    protected BiFunction<Person, String, ProviderRole> roleEntityFromBaseAndTypeName() {
         return (person, str) -> providerRoleService.getOrCreateEntity(new ProviderRoleDto(
                 null,
                 null,

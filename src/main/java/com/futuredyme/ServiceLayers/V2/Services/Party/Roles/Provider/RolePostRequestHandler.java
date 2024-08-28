@@ -51,7 +51,7 @@ public abstract class RolePostRequestHandler<BaseEntityDto, BaseEntity, RoleEnti
         for (AvailabilityPostRequest availability : availabilities) {
             List<CycleSubspan> cycleSubspans = getCycleSubspans(availability);
             availability.roleTypeNames().stream()
-                    .map(typeName -> roleEntityBiFunction().apply(baseEntity, typeName))
+                    .map(typeName -> roleEntityFromBaseAndTypeName().apply(baseEntity, typeName))
                     .flatMap(role -> cycleSubspans.stream().map(cs -> createWithoutSave(role, cs, availability.availabilityCode())))
                     .forEach(availabilityList::add);
         }
@@ -60,7 +60,7 @@ public abstract class RolePostRequestHandler<BaseEntityDto, BaseEntity, RoleEnti
 
 protected abstract WorkTaskTypeService workTaskTypeService();
 
-    protected abstract Suitability suitabilityPipelineWithoutSave(BaseEntity baseEntity, String providerRoleTypeName, WorkTaskType workTaskType);
+    protected abstract Suitability suitabilityPipelineWithoutSave(BaseEntity baseEntity, String roleTypeName, WorkTaskType workTaskType);
 
     protected abstract JpaRepository<Suitability, ?> getSuitabilityRepository();
 
@@ -68,7 +68,7 @@ protected abstract WorkTaskTypeService workTaskTypeService();
         return cycleSubspanService().getCycleSubspansWithinRange(availabilityPostRequest.day(), availabilityPostRequest.startTime(), availabilityPostRequest.endTime());
     }
 
-    protected abstract BiFunction<BaseEntity, String, RoleEntity> roleEntityBiFunction();
+    protected abstract BiFunction<BaseEntity, String, RoleEntity> roleEntityFromBaseAndTypeName();
 
     protected abstract Availability createWithoutSave(RoleEntity roleEntity, CycleSubspan cycleSubspan, AvailabilityCode availabilityCode);
 
