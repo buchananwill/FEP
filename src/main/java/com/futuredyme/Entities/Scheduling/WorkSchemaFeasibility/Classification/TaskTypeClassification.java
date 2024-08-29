@@ -209,7 +209,7 @@ public class TaskTypeClassification {
         return joinAndTruncate(
                 taskTypeClassificationItems.stream()
                         .map(TaskTypeClassificationItem::getWorkTaskType)
-                        .map(WorkTaskType::getName));
+                        .map(WorkTaskType::getNameSpaceIdentifier));
     }
 
     public Long getId() {

@@ -32,7 +32,6 @@ public class TaskTypeFeasibility {
 
     @OneToMany(mappedBy = "taskTypeFeasibility", orphanRemoval = true, cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
     @OrderBy("layerOrdinal asc")
-    @Fetch(FetchMode.SUBSELECT)
     private List<BandwidthFeasibilityLayer> bandwidthFeasibilityLayers = new ArrayList<>();
 
     public TaskTypeFeasibility(FeasibilityReport feasibilityReport, TaskTypeClassification rootTaskTypeClassification) {

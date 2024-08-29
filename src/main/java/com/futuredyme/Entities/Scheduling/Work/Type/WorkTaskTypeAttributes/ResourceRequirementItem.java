@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes;
 
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import jakarta.persistence.*;
@@ -14,7 +15,7 @@ import org.hibernate.envers.Audited;
         @UniqueConstraint(name = "uc_resource_requirement_item_asset", columnNames = {"work_task_type_resource_requirement_id", "asset_role_type_id"})
 })
 @Audited
-public class ResourceRequirementItem {
+public class ResourceRequirementItem implements SelfSerializing<ResourceRequirementItem, ResourceRequirementItemDto, Long> {
     @ManyToOne(optional = false)
     @JoinColumn(name = "work_task_type_resource_requirement_id", nullable = false)
     private WorkTaskTypeResourceRequirement workTaskTypeResourceRequirement;
@@ -49,6 +50,12 @@ public class ResourceRequirementItem {
         this.assetRoleType = assetRoleType;
     }
 
+    public ResourceRequirementItem(ProviderRoleType providerRoleType, AssetRoleType assetRoleType, Integer numberRequired) {
+        this.providerRoleType = providerRoleType;
+        this.assetRoleType = assetRoleType;
+        this.numberRequired = numberRequired;
+    }
+
     protected ResourceRequirementItem() {
     }
 
@@ -81,7 +88,13 @@ public class ResourceRequirementItem {
     }
 
     public void setWorkTaskTypeResourceRequirement(WorkTaskTypeResourceRequirement workTaskTypeResourceRequirement) {
+        if (this.workTaskTypeResourceRequirement != null) {
+            this.workTaskTypeResourceRequirement.getResourceRequirementItems().remove(this);
+        }
         this.workTaskTypeResourceRequirement = workTaskTypeResourceRequirement;
+        if (workTaskTypeResourceRequirement != null) {
+            workTaskTypeResourceRequirement.getResourceRequirementItems().add(this);
+        }
     }
 
     public Long getId() {
@@ -92,4 +105,14 @@ public class ResourceRequirementItem {
         this.id = id;
     }
 
+    @Override
+    public ResourceRequirementItemDto convertToDto() {
+        return new ResourceRequirementItemDto(
+                this.workTaskTypeResourceRequirement.getId(),
+                this.providerRoleType.convertToDto(),
+                this.assetRoleType.convertToDto(),
+                this.numberRequired,
+                this.getId()
+        );
+    }
 }

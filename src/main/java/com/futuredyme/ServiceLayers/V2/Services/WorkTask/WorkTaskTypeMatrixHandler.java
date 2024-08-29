@@ -2,6 +2,8 @@ package com.futuredyme.ServiceLayers.V2.Services.WorkTask;
 
 import com.futuredyme.Dto.Generic.Primary.KnowledgeLevelSeriesDto;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
+import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
+import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Dto.WorkTaskTypeMatrix;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomainClosure;
@@ -15,7 +17,6 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Component
 public class WorkTaskTypeMatrixHandler {
@@ -28,6 +29,22 @@ public class WorkTaskTypeMatrixHandler {
         this.knowledgeDomainService = knowledgeDomainService;
         this.knowledgeLevelSeriesService = knowledgeLevelSeriesService;
         this.knowledgeLevelService = knowledgeLevelService;
+    }
+
+    static @NotNull List<WorkTaskTypeDto> generateWorkTaskTypeCrossProduct(Set<String> workTaskTypeNames, List<KnowledgeDomainDto> finalKDtoList, List<KnowledgeLevelDto> knowledgeLevelDtos) {
+        return finalKDtoList.stream()
+                .flatMap(knowledgeDomainDto ->
+                        knowledgeLevelDtos.stream().flatMap(knowledgeLevelDto ->
+                                workTaskTypeNames.stream().map(name ->
+                                        new WorkTaskTypeDto(
+                                                null,
+                                                name,
+                                                knowledgeDomainDto,
+                                                knowledgeLevelDto,
+                                                null
+                                        )
+                                )
+                        )).toList();
     }
 
     public @NotNull List<KnowledgeDomain> getKnowledgeDomainList(WorkTaskTypeMatrix workTaskTypeMatrix) {
@@ -70,6 +87,14 @@ public class WorkTaskTypeMatrixHandler {
         } else {
             return knowledgeLevelService.getEntitiesFromDtoExampleList(knowledgeLevelSeriesDto.getKnowledgeLevels());
         }
+    }
+
+    public  @NotNull List<KnowledgeLevelDto> getKnowledgeLevelDtos(WorkTaskTypeMatrix workTaskTypeMatrix) {
+        return workTaskTypeMatrix.getKnowledgeLevelSeriesDtoSet()
+                .stream().map(this::getKnowledgeLevels)
+                .flatMap(List::stream)
+                .map(KnowledgeLevel::convertToDto)
+                .toList();
     }
 
     public List<KnowledgeDomain> getOrCreateKnowledgeDomains(WorkTaskTypeMatrix workTaskTypeMatrix) {

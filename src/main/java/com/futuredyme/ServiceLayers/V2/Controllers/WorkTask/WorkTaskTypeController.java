@@ -4,6 +4,7 @@ import com.futuredyme.Dto.Bespoke.IntersectionGeneratorMatrix;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
+import com.futuredyme.Dto.WorkTaskTypeResourceRequirementPostRequest;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeNameDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
@@ -50,15 +51,6 @@ public class WorkTaskTypeController extends AbstractCrudBatchController<WorkTask
         return logger;
     }
 
-    @GetMapping("/withFilters")
-    public ResponseEntity<List<WorkTaskTypeDto>> getWorkTaskTypesByFilterCriteria(
-            @RequestParam(value = "knowledgeLevelSeriesId", required = false) Long knowledgeLevelSeriesId,
-            @RequestParam(value = "knowledgeDomain", required = false) Long knowledgeDomainId,
-            @RequestParam(value = "knowledgeLevelOrdinal", required = false) Integer levelOrdinal,
-            @RequestParam(value = "validationTypeId", required = false) Long validationTypeId
-    ) {
-        return ResponseEntity.ok(workTaskTypeBatchService.findWithAndFilters(knowledgeLevelSeriesId, knowledgeDomainId, levelOrdinal, validationTypeId));
-    }
 
     @PostMapping("/byWorkProjectSeriesSchemaIdList")
     public ResponseEntity<?> getWorkTaskTypesBySchemaIdList(@RequestBody List<UUID> uuidList) {
@@ -83,6 +75,16 @@ public class WorkTaskTypeController extends AbstractCrudBatchController<WorkTask
                 getLogger()
         );
     }
+
+    @PostMapping("/resourceRequirements")
+    public ResponseEntity<List<WorkTaskTypeDto>> createResourceRequirementsWithMatrix(@RequestBody WorkTaskTypeResourceRequirementPostRequest request) {
+        return processResponseWithDefaultErrorHandling(
+                () -> ResponseEntity.ok(workTaskTypeService.createResourceRequirements(request)),
+                getLogger()
+        );
+    }
+
+
 
 
 

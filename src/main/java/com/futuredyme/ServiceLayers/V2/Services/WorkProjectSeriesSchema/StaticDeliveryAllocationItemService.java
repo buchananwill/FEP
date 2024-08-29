@@ -78,7 +78,7 @@ public class StaticDeliveryAllocationItemService extends AbstractBaseService<Sta
                 .map(WorkProjectSeriesSchema::getId)
                 .collect(Collectors.toSet());
         List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = workProjectSeriesSchemaService.findAllWithGraph();
-        List<WorkProjectSeriesSchemaDto> workProjectSeriesSchemaDtos = new ArrayList<>(MappingFunctions.listToOtherList(workProjectSeriesSchemaList, WorkProjectSeriesSchema::convertToDto));
+        List<WorkProjectSeriesSchemaDto> workProjectSeriesSchemaDtos = new ArrayList<>(toDtoList(workProjectSeriesSchemaList));
         workProjectSeriesSchemaDtos.sort(Comparator.comparing(WorkProjectSeriesSchemaDto::name));
         List<CycleSubspanWithJoinsListDto> cycleSubspansWithJoinsListDtos = cycleSubspanService.getCycleSubspansWithJoinsListDtos(cycleId);
         Map<Long, CycleSubspanWithJoinsListDto> longCycleSubspanWithJoinsListDtoMap = MappingFunctions.mapIdsToEntities(cycleSubspansWithJoinsListDtos);

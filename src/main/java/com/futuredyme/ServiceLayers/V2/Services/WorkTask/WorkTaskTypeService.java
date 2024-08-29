@@ -1,26 +1,23 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkTask;
 
 import com.futuredyme.Dto.Bespoke.IntersectionGeneratorMatrix;
-import com.futuredyme.Dto.Generic.Primary.KnowledgeLevelSeriesDto;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Dto.WorkTaskTypeMatrix;
-import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.Dto.WorkTaskTypeResourceRequirementPostRequest;
 import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.*;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.ValidationType;
 import com.futuredyme.ServiceLayers.Repositories.ValidationTypeRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeResourceRequirementRepository;
 import com.futuredyme.ServiceLayers.Utils.IntersectionGenerator;
-import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.Utils.Specifications.WorkTaskTypeSpec;
 import com.futuredyme.ServiceLayers.V2.Interfaces.NamedEntitySearch;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractTypeService;
-import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainService;
-import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSeriesService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
@@ -48,20 +45,21 @@ public class WorkTaskTypeService extends AbstractTypeService<
 
     private final ValidationTypeRepository validationTypeRepository;
     private final WorkTaskTypeNameRepository workTaskTypeNameRepository;
-    private final KnowledgeDomainGraphService knowledgeDomainGraphService;
-    private final KnowledgeLevelSeriesService knowledgeLevelSeriesService;
     private final WorkTaskTypeMatrixHandler workTaskTypeMatrixHandler;
+    private final ResourceRequirementItemService resourceRequirementItemService;
+    private final WorkTaskTypeResourceRequirementRepository workTaskTypeResourceRequirementRepository;
 
     public WorkTaskTypeService(WorkTaskTypeRepository workTaskTypeRepository, KnowledgeDomainService knowledgeDomainService, KnowledgeLevelService knowledgeLevelService, ValidationTypeRepository validationTypeRepository,
-                               WorkTaskTypeNameRepository workTaskTypeNameRepository, KnowledgeDomainGraphService knowledgeDomainGraphService, KnowledgeLevelSeriesService knowledgeLevelSeriesService, WorkTaskTypeMatrixHandler workTaskTypeMatrixHandler) {
+                               WorkTaskTypeNameRepository workTaskTypeNameRepository, WorkTaskTypeMatrixHandler workTaskTypeMatrixHandler, ResourceRequirementItemService resourceRequirementItemService,
+                               WorkTaskTypeResourceRequirementRepository workTaskTypeResourceRequirementRepository) {
         this.workTaskTypeRepository = workTaskTypeRepository;
         this.knowledgeDomainService = knowledgeDomainService;
         this.knowledgeLevelService = knowledgeLevelService;
         this.validationTypeRepository = validationTypeRepository;
         this.workTaskTypeNameRepository = workTaskTypeNameRepository;
-        this.knowledgeDomainGraphService = knowledgeDomainGraphService;
-        this.knowledgeLevelSeriesService = knowledgeLevelSeriesService;
         this.workTaskTypeMatrixHandler = workTaskTypeMatrixHandler;
+        this.resourceRequirementItemService = resourceRequirementItemService;
+        this.workTaskTypeResourceRequirementRepository = workTaskTypeResourceRequirementRepository;
     }
 
 
@@ -186,47 +184,36 @@ public class WorkTaskTypeService extends AbstractTypeService<
         return workTaskTypeNameRepository.findAll().stream().map(WorkTaskTypeNameDto::extract).toList();
     }
 
-    public List<WorkTaskType> getWorkTaskTypes(WorkTaskTypeMatrix workTaskTypeMatrix) {
-        List<KnowledgeDomain> list = workTaskTypeMatrixHandler.getKnowledgeDomainList(workTaskTypeMatrix);
-        List<KnowledgeDomainDto> finalKDtoList = list.stream().map(KnowledgeDomain::convertToDto).toList();
-        List<KnowledgeLevelDto> knowledgeLevelDtos = workTaskTypeMatrix.getKnowledgeLevelSeriesDtoSet()
-                .stream().map(workTaskTypeMatrixHandler::getKnowledgeLevels)
-                .flatMap(List::stream)
-                .map(KnowledgeLevel::convertToDto)
-                .toList();
-        List<WorkTaskTypeDto> crossProduct = getWorkTaskTypeDtos(workTaskTypeMatrix, finalKDtoList, knowledgeLevelDtos);
+    public List<WorkTaskType> findWorkTaskTypes(WorkTaskTypeMatrix workTaskTypeMatrix) {
+        List<WorkTaskTypeDto> crossProduct = getWorkTaskTypeCrossProduct(workTaskTypeMatrix);
         return getEntitiesFromDtoExampleList(crossProduct);
     }
 
-    private static @NotNull List<WorkTaskTypeDto> getWorkTaskTypeDtos(WorkTaskTypeMatrix workTaskTypeMatrix, List<KnowledgeDomainDto> finalKDtoList, List<KnowledgeLevelDto> knowledgeLevelDtos) {
-        return finalKDtoList.stream()
-                .flatMap(knowledgeDomainDto ->
-                        knowledgeLevelDtos.stream().flatMap(knowledgeLevelDto ->
-                                workTaskTypeMatrix.getWorkTaskTypeNames().stream().map(name ->
-                                        new WorkTaskTypeDto(
-                                                null,
-                                                name,
-                                                knowledgeDomainDto,
-                                                knowledgeLevelDto,
-                                                null
-                                        )
-                                )
-                        )).toList();
+    private @NotNull List<WorkTaskTypeDto> getWorkTaskTypeCrossProduct(WorkTaskTypeMatrix workTaskTypeMatrix) {
+        List<KnowledgeDomainDto> list = workTaskTypeMatrixHandler.getKnowledgeDomainList(workTaskTypeMatrix).stream().map(KnowledgeDomain::convertToDto).toList();
+        List<KnowledgeLevelDto> knowledgeLevelDtos = workTaskTypeMatrixHandler.getKnowledgeLevelDtos(workTaskTypeMatrix);
+        return WorkTaskTypeMatrixHandler.generateWorkTaskTypeCrossProduct(workTaskTypeMatrix.getWorkTaskTypeNames(), list, knowledgeLevelDtos);
     }
 
+
     public List<WorkTaskType> getOrCreateWorkTaskTypes(WorkTaskTypeMatrix workTaskTypeMatrix) {
-        List<KnowledgeDomain> knowledgeDomains = workTaskTypeMatrixHandler.getOrCreateKnowledgeDomains(workTaskTypeMatrix);
-        List<KnowledgeLevel> knowledgeLevels = workTaskTypeMatrixHandler.getOrCreateKnowledgeLevels(workTaskTypeMatrix.getKnowledgeLevelSeriesDtoSet());
-        List<KnowledgeDomainDto> knowledgeDomainDtos = MappingFunctions.listToOtherList(knowledgeDomains, SelfSerializing::convertToDto);
-        List<KnowledgeLevelDto> knowledgeLevelDtos = MappingFunctions.listToOtherList(knowledgeLevels, SelfSerializing::convertToDto);
-        List<WorkTaskTypeDto> workTaskTypeDtos = getWorkTaskTypeDtos(workTaskTypeMatrix, knowledgeDomainDtos, knowledgeLevelDtos);
+        List<KnowledgeDomainDto> knowledgeDomains = workTaskTypeMatrixHandler.getOrCreateKnowledgeDomains(workTaskTypeMatrix).stream().map(KnowledgeDomain::convertToDto).toList();
+        List<KnowledgeLevelDto> knowledgeLevels = workTaskTypeMatrixHandler.getOrCreateKnowledgeLevels(workTaskTypeMatrix.getKnowledgeLevelSeriesDtoSet()).stream().map(KnowledgeLevel::convertToDto).toList();
+        List<WorkTaskTypeDto> workTaskTypeDtos = WorkTaskTypeMatrixHandler.generateWorkTaskTypeCrossProduct(workTaskTypeMatrix.getWorkTaskTypeNames(), knowledgeDomains, knowledgeLevels);
         return workTaskTypeDtos.stream()
                 .map(this::getOrCreateEntity)
                 .toList();
-
     }
 
 
-
-
+    @Transactional
+    public List<WorkTaskTypeDto> createResourceRequirements(WorkTaskTypeResourceRequirementPostRequest request) {
+        List<WorkTaskType> workTaskTypes = getOrCreateWorkTaskTypes(request.workTaskTypeMatrix());
+        WorkTaskTypeResourceRequirement workTaskTypeResourceRequirement = workTaskTypeResourceRequirementRepository.save(new WorkTaskTypeResourceRequirement());
+        request.resourceRequirementItemRequests().stream()
+                .map(resourceRequirementItemService::create)
+                .forEach(resourceRequirementItem -> resourceRequirementItem.setWorkTaskTypeResourceRequirement(workTaskTypeResourceRequirement));
+        workTaskTypes.forEach(wtt -> wtt.setWorkTaskTypeResourceRequirement(workTaskTypeResourceRequirement));
+        return toDtoList(workTaskTypes);
+    }
 }

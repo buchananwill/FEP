@@ -154,6 +154,6 @@ public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderR
 
     @Override
     public ProviderRoleTypeDto convertToDto() {
-        return new ProviderRoleTypeDto(getName(), getId());
+        return new ProviderRoleTypeDto(getId(), getName());
     }
 }

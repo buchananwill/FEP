@@ -17,7 +17,9 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity, Dto, IdClass>,
@@ -92,6 +94,14 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
             return getEntityCreateAndSaveFunction().apply(dto);
 //        } else return byIdPresent.get();
     }
+
+    protected <DtoField, EntityField> void applyUpdate(Supplier<DtoField> dtoFieldSupplier,
+                                                       Function<DtoField, EntityField> transformer,
+                                                       Consumer<EntityField> entityFieldConsumer,
+                                                       EntityField fallback) {
+        MappingFunctions.updateFromDtoWithFallback(dtoFieldSupplier, transformer, entityFieldConsumer, fallback);
+    }
+
 
     @Override
     @Transactional(readOnly = true)
@@ -171,5 +181,9 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
     @org.jetbrains.annotations.NotNull
     protected List<Entity> getEntitiesWithSpecification(Specification<Entity> combinedSpec) {
         return getSpecificationExecutor().findAll(combinedSpec);
+    }
+
+    protected <AnyEntity extends SelfSerializing<AnyEntity, AnyDto, ?>, AnyDto extends DtoWrapper<AnyEntity, AnyDto, ?>> List<AnyDto> toDtoList(Collection<AnyEntity> entityCollection) {
+        return entityCollection.stream().filter(Objects::nonNull).map(SelfSerializing::convertToDto).toList();
     }
 }

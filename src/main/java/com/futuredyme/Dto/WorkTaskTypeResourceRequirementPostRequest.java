@@ -2,7 +2,7 @@ package com.futuredyme.Dto;
 
 import java.util.List;
 
-public record WorkTaskTypeResourceRequirementPutRequest(
+public record WorkTaskTypeResourceRequirementPostRequest(
         List<ResourceRequirementItemRequest> resourceRequirementItemRequests,
         WorkTaskTypeMatrix workTaskTypeMatrix
 ) {

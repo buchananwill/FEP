@@ -1,10 +1,7 @@
 package com.futuredyme.ServiceLayers.Utils;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
-import com.futuredyme.Dto.Interfaces.IntersectionDto;
-import com.futuredyme.Entities.Interfaces.IdSettable;
 import com.futuredyme.Entities.Interfaces.Identifiable;
-import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.Entities.Party.Organization.Organization;
@@ -14,6 +11,7 @@ import com.futuredyme.ServiceLayers.Utils.Graph.GraphDtoBuilder;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -130,4 +128,9 @@ public class MappingFunctions {
         }
         return setUsetTMap;
     }
+
+    public static <DtoField, EntityField> void updateFromDtoWithFallback(Supplier<DtoField> tSupplier, Function<DtoField, EntityField> transformer, Consumer<EntityField> tConsumer, EntityField fallback) {
+        Optional.ofNullable(tSupplier.get()).map(transformer).ifPresentOrElse(tConsumer, () -> tConsumer.accept(fallback));
+    }
+
 }

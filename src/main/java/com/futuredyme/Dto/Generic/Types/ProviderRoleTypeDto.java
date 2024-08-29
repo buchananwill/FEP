@@ -2,8 +2,6 @@ package com.futuredyme.Dto.Generic.Types;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.futuredyme.Dto.Interfaces.TypeDto;
-import com.futuredyme.Entities.Interfaces.HasName;
-import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import org.javatozod.GenerateZodSchema;
 
@@ -19,7 +17,7 @@ public class ProviderRoleTypeDto implements Serializable, TypeDto<ProviderRoleTy
     private final String name;
     private final Long id;
 
-    public ProviderRoleTypeDto(String name, Long id) {
+    public ProviderRoleTypeDto(Long id, String name) {
         this.name = name;
         this.id = id;
     }
