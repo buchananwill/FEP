@@ -4,6 +4,6 @@ import java.util.List;
 
 public record WorkTaskTypeResourceRequirementPostRequest(
         List<ResourceRequirementItemRequest> resourceRequirementItemRequests,
-        WorkTaskTypeMatrix workTaskTypeMatrix
+        WorkTaskTypeListMatrix workTaskTypeMatrix
 ) {
 }

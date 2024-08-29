@@ -125,19 +125,26 @@ public class FeasibilityReportFulfillment {
             ttc.setFeasibilityReport(savedReport);
             AssetRoleSuitabilityClassification providerRoleSuitabilityClassification = ttc.getAssetRoleSuitabilityClassification();
             Set<WorkTaskTypeResourceRequirement> classificationReference = providerRoleSuitabilityClassification.getClassificationReference();
+            Predicate<AssetRole> rolePredicate = role ->
+                    matchAssetRoleAgainstClassificationReference(role, classificationReference);
             Predicate<Collection<AssetRole>> roleListPredicate = (Collection<AssetRole> list) ->
-                    list.stream().anyMatch(role ->
-                            classificationReference.stream().anyMatch(workTaskTypeResourceRequirement ->
-                                    workTaskTypeResourceRequirement.matchAssetRoleType(role.getType())));
+                    list.stream().anyMatch(rolePredicate);
             Set<Asset> setOfT = providerRoleSuitabilityClassification.getSetOfT();
-            // TODO Look at this logic more closely. How do we determine the bounds for availability when parties may have multiple permitted roles?? This method may be double counting?
+            // TODO Look at this logic more closely. How do we determine the bounds for availability when ASSETs may have multiple permitted roles?? This method may be double counting?
+            Function<Collection<AssetRole>, List<AssetRole>> removeUnmatchingRoles = (list) -> list.stream().filter(rolePredicate).toList();
             int countRelevantAvailabilities = setOfT.stream()
                     .map(Asset::getAssetRoles)
-                    .filter(roleListPredicate)
-                    .mapToInt(list -> savedReport.getCycle().getCycleSubSpans().size())
+                    .map(removeUnmatchingRoles)
+                    .filter(list -> !list.isEmpty())
+                    .mapToInt(list -> list.stream().map(AssetRole::getAssetRoleAvailabilities).mapToInt(Collection::size).sum())
                     .sum();
             ttc.setCycleSubspanTotal(countRelevantAvailabilities);
         });
+    }
+
+    private static boolean matchAssetRoleAgainstClassificationReference(AssetRole role, Set<WorkTaskTypeResourceRequirement> classificationReference) {
+        return classificationReference.stream().anyMatch(workTaskTypeResourceRequirement ->
+                workTaskTypeResourceRequirement.matchAssetRoleType(role.getType()));
     }
 
 

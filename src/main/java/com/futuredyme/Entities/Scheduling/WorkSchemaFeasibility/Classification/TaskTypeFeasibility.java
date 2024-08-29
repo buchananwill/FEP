@@ -94,7 +94,7 @@ public class TaskTypeFeasibility {
         Map<Boolean, List<BandwidthFeasibilityLayer>> collect = getBandwidthFeasibilityLayers().subList(0, cutoffLayer)
                 .stream()
                 .collect(Collectors.partitioningBy(bfl -> getLayerParity(bfl.getLayerOrdinal()) == 0));
-        Map<Boolean, Integer> requirementsTrueAvailableFalseMap = collect.entrySet()
+        Map<Boolean, Integer> availableResourcesIsFalseRequirementsIsTrue = collect.entrySet()
                 .stream()
                 .collect(Collectors.toMap(
                         Map.Entry::getKey,
@@ -103,7 +103,7 @@ public class TaskTypeFeasibility {
                                 .reduce(Integer::sum)
                                 .orElse(0)
                 ));
-        return requirementsTrueAvailableFalseMap.get(false) - requirementsTrueAvailableFalseMap.get(true);
+        return availableResourcesIsFalseRequirementsIsTrue.get(false) - availableResourcesIsFalseRequirementsIsTrue.get(true);
 
 
     }

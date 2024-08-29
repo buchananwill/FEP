@@ -17,6 +17,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
+import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
@@ -56,6 +57,7 @@ public class AsyncBuildCompleter {
                     builderBean.completeScheduling(scheduleDto);
                 } catch (Exception e) {
                     log.error(e.getMessage());
+                    log.error(Arrays.toString(e.getStackTrace()));
                     throw new RuntimeException(e);
                 }
             }});

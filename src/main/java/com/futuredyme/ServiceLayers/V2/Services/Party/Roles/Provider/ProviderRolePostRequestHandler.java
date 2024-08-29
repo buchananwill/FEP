@@ -5,26 +5,30 @@ import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleDto;
 import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
 import com.futuredyme.Entities.Party.Person.Person;
 import com.futuredyme.Entities.Roles.AvailabilityCode;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
+import com.futuredyme.Entities.Roles.Party.Provider.*;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleAvailabilityRepository;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleTypeWorkTaskTypeSuitabilityRepository;
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Person.PersonService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class ProviderRolePostRequestHandler extends RolePostRequestHandler<PersonDto, Person, ProviderRole, ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleAvailability> {
 
+    public static final int SECONDS_PER_HOUR = 3600;
     private final PersonService personService;
     private final WorkTaskTypeService workTaskTypeService;
     private final ProviderRoleTypeWorkTaskTypeSuitabilityRepository providerRoleTypeWorkTaskTypeSuitabilityRepository;
@@ -37,6 +41,14 @@ public class ProviderRolePostRequestHandler extends RolePostRequestHandler<Perso
     @Override
     protected CycleSubspanService cycleSubspanService() {
         return cycleSubspanService;
+    }
+
+    @Override
+    protected void postAvailabilityCreation(List<ProviderRoleAvailability> providerRoleAvailabilities) {
+        Map<ProviderRole, List<ProviderRoleAvailability>> providerRoleListMap = providerRoleAvailabilities.stream().collect(Collectors.groupingBy(RoleAvailability::getEntityA));
+        Map<ProviderRole, Optional<Duration>> providerRoleOptionalMap = MappingFunctions.replaceValuesKeepKeys(providerRoleListMap, list -> list.stream().map(ProviderRoleAvailability::getCycleSubspan).map(CycleSubspan::getDuration).reduce(Duration::plus));
+        providerRoleOptionalMap.forEach((role, duration) -> role.setMaximumWeeklyHours(duration.map(Duration::getSeconds).map(seconds -> (double) seconds / SECONDS_PER_HOUR).map(Double::floatValue).orElse(0F)));
+        super.postAvailabilityCreation(providerRoleAvailabilities);
     }
 
     public ProviderRolePostRequestHandler(PersonService personService, WorkTaskTypeService workTaskTypeService, ProviderRoleTypeWorkTaskTypeSuitabilityRepository providerRoleTypeWorkTaskTypeSuitabilityRepository, ProviderRoleTypeService providerRoleTypeService, ProviderRoleService providerRoleService,

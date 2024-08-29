@@ -115,7 +115,9 @@ public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentif
     public Comparator<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>> getWorkTaskTypeClassificationComparator() {
         return Comparator.comparing(workTaskTypeTSetClassification -> {
             Set<WorkProjectSeries> workProjectSeriesSet = classificationSetMap.get(workTaskTypeTSetClassification);
-            Integer taskVolume = workProjectSeriesSet.stream()
+            Integer taskVolume = Optional.ofNullable(workProjectSeriesSet)
+                    .orElse(new HashSet<>())
+                    .stream()
                     .map(workProjectSeries -> workProjectSeries.getWorkProjectSeriesSchema().getDeliveryAllocationsPerCycle())
                     .reduce(Integer::sum)
                     .orElse(0);

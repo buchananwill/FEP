@@ -208,7 +208,7 @@ public class WorkTaskTypeService extends AbstractTypeService<
 
     @Transactional
     public List<WorkTaskTypeDto> createResourceRequirements(WorkTaskTypeResourceRequirementPostRequest request) {
-        List<WorkTaskType> workTaskTypes = getOrCreateWorkTaskTypes(request.workTaskTypeMatrix());
+        List<WorkTaskType> workTaskTypes = getOrCreateWorkTaskTypes(request.workTaskTypeMatrix().getSetMatrix());
         WorkTaskTypeResourceRequirement workTaskTypeResourceRequirement = workTaskTypeResourceRequirementRepository.save(new WorkTaskTypeResourceRequirement());
         request.resourceRequirementItemRequests().stream()
                 .map(resourceRequirementItemService::create)

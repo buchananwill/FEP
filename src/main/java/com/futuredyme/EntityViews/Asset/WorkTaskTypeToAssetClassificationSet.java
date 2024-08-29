@@ -5,11 +5,14 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeResourceRequirement;
 import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import jakarta.persistence.*;
+import org.apache.poi.sl.draw.geom.GuideIf;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import org.hibernate.annotations.Immutable;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -57,7 +60,7 @@ public class WorkTaskTypeToAssetClassificationSet implements Classification<Work
 
     @Override
     public Set<WorkTaskType> getSetOfT() {
-        return workTaskTypeToAssetClassifications.stream()
+        return Optional.ofNullable(getWorkTaskTypeToAssetClassifications()).orElse(new ArrayList<>()).stream()
                 .map(WorkTaskTypeToAssetClassification::getWorkTaskType)
                 .collect(Collectors.toSet());
     }
@@ -69,7 +72,7 @@ public class WorkTaskTypeToAssetClassificationSet implements Classification<Work
 
     @Override
     public Set<Asset> getSetOfU() {
-        return assetToWorkTaskTypeToAssetClassifications.stream()
+        return Optional.ofNullable(getAssetToWorkTaskTypeToAssetClassificationSet()).orElse(new ArrayList<>()).stream()
                 .map(AssetToWorkTaskTypeToAssetClassification::getAsset)
                 .collect(Collectors.toSet());
     }

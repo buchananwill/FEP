@@ -55,6 +55,7 @@ public abstract class RolePostRequestHandler<BaseEntityDto, BaseEntity, RoleEnti
                     .flatMap(role -> cycleSubspans.stream().map(cs -> createWithoutSave(role, cs, availability.availabilityCode())))
                     .forEach(availabilityList::add);
         }
+        postAvailabilityCreation(availabilityList);
         getAvailabilityRepository().saveAllAndFlush(availabilityList);
     }
 
@@ -75,6 +76,10 @@ protected abstract WorkTaskTypeService workTaskTypeService();
     protected abstract JpaRepository<Availability, ?> getAvailabilityRepository();
 
     protected abstract CycleSubspanService cycleSubspanService();
+
+    protected void postAvailabilityCreation(List<Availability> availabilities) {
+
+    }
 
 
 }

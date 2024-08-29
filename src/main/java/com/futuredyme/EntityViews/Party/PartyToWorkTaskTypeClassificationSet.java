@@ -7,7 +7,9 @@ import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Immutable;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -54,7 +56,7 @@ public class PartyToWorkTaskTypeClassificationSet implements Classification<Part
 
     @Override
     public Set<Party> getSetOfT() {
-        return getPartyToWorkTaskTypeClassifications().stream().map(PartyToWorkTaskTypeClassification::getParty).collect(Collectors.toSet());
+        return Optional.ofNullable(getPartyToWorkTaskTypeClassifications()).orElse(new ArrayList<>()).stream().map(PartyToWorkTaskTypeClassification::getParty).collect(Collectors.toSet());
     }
 
     @Override
@@ -64,7 +66,7 @@ public class PartyToWorkTaskTypeClassificationSet implements Classification<Part
 
     @Override
     public Set<WorkTaskType> getSetOfU() {
-        return getWorkTaskTypeToPartyToWorkTaskTypeClassifications().stream().map(WorkTaskTypeToPartyToWorkTaskTypeClassification::getId).map(WorkTaskTypeToPartyToWorkTaskTypeClassificationId::getId).collect(Collectors.toSet());
+        return Optional.ofNullable(getWorkTaskTypeToPartyToWorkTaskTypeClassifications()).orElse(new ArrayList<>()).stream().map(WorkTaskTypeToPartyToWorkTaskTypeClassification::getId).map(WorkTaskTypeToPartyToWorkTaskTypeClassificationId::getId).collect(Collectors.toSet());
     }
 
     @Override

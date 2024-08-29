@@ -157,7 +157,11 @@ public class WorkTaskType implements
     }
 
     public static @NotNull Set<WorkTaskTypeResourceRequirement> getWorkTaskTypeResourceRequirements(Set<WorkTaskType> workTaskTypes) {
-        return workTaskTypes.stream().map(WorkTaskType::getWorkTaskTypeResourceRequirement).filter(Objects::nonNull).collect(Collectors.toSet());
+        return Optional.ofNullable(workTaskTypes).orElse(new HashSet<>())
+                .stream()
+                .map(WorkTaskType::getWorkTaskTypeResourceRequirement)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
     }
 
     public WorkTaskTypeResourceRequirement getWorkTaskTypeResourceRequirement() {
