@@ -9,6 +9,7 @@ import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 
+import java.beans.Transient;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.*;
@@ -30,6 +31,9 @@ public class CycleSubspanGroup implements
         CollectionEntity<CycleSubspanGroup, CycleSubspanJoin, CycleSubspan>,
         SelfSerializing<CycleSubspanGroup, CycleSubspanGroupDto, UUID> {
     public static final String CYCLE_SUBSPAN_GROUP = "cycleSubspanGroup";
+
+    @Transient
+    private final Map<CycleSubspanGroup, Boolean> overlapsCacheMap = new HashMap<>();
 
     @Column(name = "size", nullable = false)
     private Integer size;
@@ -188,5 +192,14 @@ public class CycleSubspanGroup implements
     @Override
     public CycleSubspanGroupDto convertToDto() {
         return CycleSubspanGroupDto.extract(this);
+    }
+
+    public boolean overlaps(CycleSubspanGroup cycleSubspanGroup) {
+        return overlapsCacheMap.computeIfAbsent(cycleSubspanGroup, k -> computeOverlaps(cycleSubspanGroup));
+    }
+
+    private Boolean computeOverlaps(CycleSubspanGroup cycleSubspanGroup) {
+        Set<CycleSubspan> cycleSubSpans = getCycleSubSpans();
+        return cycleSubspanGroup.getCycleSubSpans().stream().noneMatch(cycleSubSpans::contains);
     }
 }
