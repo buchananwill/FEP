@@ -44,12 +44,12 @@ public class OverlapSliceList implements CycleSlice, OverlapSlice {
     /**
      * Validating Constructor takes O(n) time.
      * */
-    public OverlapSliceList(List<CycleSlice> cycleSlices, CycleSlice cycleSlice) {
-        this.cycleSlice = cycleSlice;
-        boolean allMatch = cycleSlices.stream()
-                .allMatch(cycleSlice::overlaps);
+    public OverlapSliceList(List<CycleSlice> overlappingSlices, CycleSlice overlapBoundaries) {
+        this.cycleSlice = overlapBoundaries;
+        boolean allMatch = overlappingSlices.stream()
+                .allMatch(overlapBoundaries::overlaps);
         if (!allMatch) throw new IllegalArgumentException("Non overlapping cycle slice added. OverlapSlice must represent a CycleSlice where the given set are ALL concurrent");
-        this.cycleSlices = cycleSlices;
+        this.cycleSlices = overlappingSlices;
     }
 
 

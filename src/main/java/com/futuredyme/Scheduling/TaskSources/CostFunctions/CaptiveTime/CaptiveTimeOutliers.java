@@ -1,11 +1,11 @@
 package com.futuredyme.Scheduling.TaskSources.CostFunctions.CaptiveTime;
 
-import com.futuredyme.Entities.Time.CycleSubspanGroup;
+import com.futuredyme.Entities.Time.CycleSlice;
 
 import java.time.Duration;
 
 public interface CaptiveTimeOutliers {
 
-    Duration computeCaptiveTimeDelta(CycleSubspanGroup cycleSubspanGroup);
+    Duration computeCaptiveTimeDelta(CycleSlice cycleSlice);
 
 }

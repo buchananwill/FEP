@@ -7,7 +7,6 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocation
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
-import java.beans.Transient;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.*;
