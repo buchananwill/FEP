@@ -1,10 +1,12 @@
 package com.futuredyme.Scheduling.TaskSources.CostFunctions.CaptiveTime;
 
-import com.futuredyme.Entities.Time.CycleSubspan;
+import com.futuredyme.Entities.Time.CycleSlice;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 
 import java.time.Duration;
+import java.time.LocalTime;
 import java.util.*;
+import java.util.function.Function;
 
 /**
  * Needs to answer in the following way:
@@ -21,24 +23,20 @@ public class CaptiveTimeOutliersConcrete implements CaptiveTimeOutliers{
 
     private final List<Set<OutlierPair>> outlierPairsByOverlapCount;
 
-    private final Map<Integer, Map<CycleSubspan, Set<CycleSubspanGroup>>> zeroIndexedCycleDayCycleSubspanToGroupMap;
-
-    private CycleSubspanGroup earliestCycleSubspanGroup;
-
-    private CycleSubspanGroup latestCycleSubspanGroup;
-
-    private CycleSubspanGroup earliestOverlappingCycleSubspanGroup;
-
-    private CycleSubspanGroup latestOverlappingCycleSubspanGroup;
+    private final Map<Integer, List<OverlapSlice>> cycleDayToStartTimeToCycleSliceMap;
 
     @Override
     public Duration computeCaptiveTimeDelta(CycleSubspanGroup cycleSubspanGroup) {
-        List<Set<CycleSubspanGroup>> cycleSubspanGroups = getOverlappingGroupsCouldBeNull(cycleSubspanGroup);
-        return compareCycleSubspanWithOutliers(cycleSubspanGroup, cycleSubspanGroups);
+        return computeCaptiveTimeDeltaFromCycleSlice(cycleSubspanGroup);
     }
 
-    private Duration compareCycleSubspanWithOutliers(CycleSubspanGroup cycleSubspanGroup, List<Set<CycleSubspanGroup>> cycleSubspanGroups) {
-        int outlierCount = cycleSubspanGroups == null ? 0 : cycleSubspanGroups.stream().mapToInt(Set::size).max().orElse(0);
+    public Duration computeCaptiveTimeDeltaFromCycleSlice(CycleSlice cycleSlice) {
+        List<OverlapSlice> cycleSubspanGroups = getOverlappingSlicesCouldBeNull(cycleSlice);
+        return compareCycleSubspanWithOutliers(cycleSlice, cycleSubspanGroups);
+    }
+
+    private Duration compareCycleSubspanWithOutliers(CycleSlice cycleSubspanGroup, List<OverlapSlice> overlapSlices) {
+        int outlierCount = overlapSlices == null ? 0 : overlapSlices.stream().mapToInt(OverlapSlice::getOverlapCount).max().orElse(0);
         if (outlierCount >= getHighestOverlapCount()) return Duration.between(cycleSubspanGroup.getStartTime(), cycleSubspanGroup.getEndTime());
         Set<OutlierPair> comparableOutliers = outlierPairsByOverlapCount.get(outlierCount);
         /*
@@ -46,7 +44,27 @@ public class CaptiveTimeOutliersConcrete implements CaptiveTimeOutliers{
         *  1. Figure out how to filter out the equal concurrency outliers which overlap (therefore couldn't be combined),
         *  2. and establish whether the remaining narrowest outlier pair would need to be enlarged.
         * */
+        Function<CycleSlice, LocalTime> startTimeRef = CycleSlice::getStartTime;
+        Function<OutlierPair, CycleSlice> outlierRefEarliest = OutlierPair::earliest;
+        Comparator<CycleSlice> latestStartComparatorForMax = Comparator.comparing(CycleSlice::getStartTime);
+        Function<CycleSlice, LocalTime> endTimeRef = CycleSlice::getStartTime;
+        Function<OutlierPair, CycleSlice> outlierRefLatest = OutlierPair::earliest;
+        Comparator<CycleSlice> earliestEndComparatorForMax = Comparator.comparing(CycleSlice::getEndTime).reversed();
 
+        Duration deltaOutlierStart = getDeltaOutlier(cycleSubspanGroup, comparableOutliers, outlierRefEarliest, latestStartComparatorForMax, startTimeRef);
+        Duration deltaOutlierEnd = getDeltaOutlier(cycleSubspanGroup, comparableOutliers, outlierRefLatest, earliestEndComparatorForMax, endTimeRef);
+        return deltaOutlierStart.plus(deltaOutlierEnd);
+
+    }
+
+    private static Duration getDeltaOutlier(CycleSlice cycleSubspanGroup, Set<OutlierPair> comparableOutliers, Function<OutlierPair, CycleSlice> outlierRef, Comparator<CycleSlice> csgComparator, Function<CycleSlice, LocalTime> startTimeRef) {
+        return comparableOutliers.stream()
+                .map(outlierRef)
+                .filter(csg -> !csg.overlaps(cycleSubspanGroup))
+                .max(csgComparator)
+                .map(startTimeRef)
+                .map(prevOutlierStart -> prevOutlierStart.isAfter(startTimeRef.apply(cycleSubspanGroup)) ? Duration.between(startTimeRef.apply(cycleSubspanGroup), prevOutlierStart) : Duration.ZERO)
+                .orElse(Duration.ZERO);
     }
 
     private int getHighestOverlapCount() {
@@ -54,21 +72,20 @@ public class CaptiveTimeOutliersConcrete implements CaptiveTimeOutliers{
     }
 
 
-    private List<Set<CycleSubspanGroup>> getOverlappingGroupsCouldBeNull(CycleSubspanGroup cycleSubspanGroup) {
-        Map<CycleSubspan, Set<CycleSubspanGroup>> dayMap = getDayMap(cycleSubspanGroup.getCycleDay());
+    private List<OverlapSlice> getOverlappingSlicesCouldBeNull(CycleSlice cycleSlice) {
+        List<OverlapSlice> dayMap = getDayMap(cycleSlice.getCycleDay());
         if (dayMap == null) return null;
-        return cycleSubspanGroup.getCycleSubSpans().stream()
-                .map(dayMap::get)
-                .filter(Objects::nonNull)
+        return dayMap.stream().
+                filter(value -> value.overlaps(cycleSlice))
                 .toList();
     }
 
-    private Map<CycleSubspan,Set<CycleSubspanGroup>> getDayMap(int cycleDay) {
-        return zeroIndexedCycleDayCycleSubspanToGroupMap.get(cycleDay);
+    private List<OverlapSlice> getDayMap(int cycleDay) {
+        return cycleDayToStartTimeToCycleSliceMap.get(cycleDay);
     }
 
-    public CaptiveTimeOutliersConcrete(List<Set<OutlierPair>> outlierPairsByOverlapCount, Map<Integer, Map<CycleSubspan, Set<CycleSubspanGroup>>> zeroIndexedCycleDayCycleSubspanToGroupBiMap) {
+    public CaptiveTimeOutliersConcrete(List<Set<OutlierPair>> outlierPairsByOverlapCount, Map<Integer, List<OverlapSlice>> cycleDayToOverlapSliceListMap) {
         this.outlierPairsByOverlapCount = outlierPairsByOverlapCount;
-        this.zeroIndexedCycleDayCycleSubspanToGroupMap = zeroIndexedCycleDayCycleSubspanToGroupBiMap;
+        this.cycleDayToStartTimeToCycleSliceMap = cycleDayToOverlapSliceListMap;
     }
 }

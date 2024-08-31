@@ -29,11 +29,13 @@ import java.util.stream.Stream;
 public class CycleSubspanGroup implements
         Comparable<CycleSubspanGroup>,
         CollectionEntity<CycleSubspanGroup, CycleSubspanJoin, CycleSubspan>,
-        SelfSerializing<CycleSubspanGroup, CycleSubspanGroupDto, UUID> {
+        SelfSerializing<CycleSubspanGroup, CycleSubspanGroupDto, UUID>,
+        CycleSlice
+{
     public static final String CYCLE_SUBSPAN_GROUP = "cycleSubspanGroup";
 
     @Transient
-    private final Map<CycleSubspanGroup, Boolean> overlapsCacheMap = new HashMap<>();
+    private final Map<CycleSlice, Boolean> overlapsCacheMap = new HashMap<>();
 
     @Column(name = "size", nullable = false)
     private Integer size;
@@ -84,6 +86,7 @@ public class CycleSubspanGroup implements
         this.staticDeliveryAllocationItems = staticDeliveryAllocationItems;
     }
 
+    @Override
     public LocalTime getStartTime() {
         return getCycleSubSpans().stream().sorted().toList().get(0).getStartTime();
     }
@@ -92,6 +95,7 @@ public class CycleSubspanGroup implements
         return cycleSubspanJoins.stream().map(CycleSubspanJoin::getCycleSubspan).collect(Collectors.toSet());
     }
 
+    @Override
     public LocalTime getEndTime() {
         List<CycleSubspan> periodList = getCycleSubSpans().stream().sorted().toList();
         return periodList.get(periodList.size() - 1).getEndTime();
@@ -194,12 +198,15 @@ public class CycleSubspanGroup implements
         return CycleSubspanGroupDto.extract(this);
     }
 
-    public boolean overlaps(CycleSubspanGroup cycleSubspanGroup) {
-        return overlapsCacheMap.computeIfAbsent(cycleSubspanGroup, k -> computeOverlaps(cycleSubspanGroup));
+    @Override
+    public boolean overlaps(CycleSlice other) {
+        return overlapsCacheMap.computeIfAbsent(other, k -> computeOverlaps(other));
     }
 
-    private Boolean computeOverlaps(CycleSubspanGroup cycleSubspanGroup) {
-        Set<CycleSubspan> cycleSubSpans = getCycleSubSpans();
-        return cycleSubspanGroup.getCycleSubSpans().stream().noneMatch(cycleSubSpans::contains);
+    private Boolean computeOverlaps(CycleSlice otherSlice) {
+        if (otherSlice.equals(this)) return true;
+        if (cycleSubspanJoins.isEmpty()) return false;
+        if (otherSlice.getCycleDay() != this.getCycleDay()) return false;
+        return otherSlice.getStartTime().isBefore(this.getEndTime()) && otherSlice.getEndTime().isAfter(this.getStartTime());
     }
 }

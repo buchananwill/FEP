@@ -1,13 +1,13 @@
 package com.futuredyme.Scheduling.TaskSources.CostFunctions.CaptiveTime;
 
-import com.futuredyme.Entities.Time.CycleSubspanGroup;
+import com.futuredyme.Entities.Time.CycleSlice;
 
 import java.time.LocalTime;
 
-public record OutlierPair(CycleSubspanGroup earliest, CycleSubspanGroup latest) {
+public record OutlierPair(CycleSlice earliest, CycleSlice latest) implements CycleSlice {
 
-    public boolean overlapsWith(CycleSubspanGroup cycleSubspanGroup) {
-        return cycleSubspanGroup.overlaps(cycleSubspanGroup);
+    public boolean overlapsWith(CycleSlice cycleSlice) {
+        return cycleSlice.overlaps(cycleSlice);
     }
 
     public LocalTime getEarliestStartTime() {
@@ -16,4 +16,21 @@ public record OutlierPair(CycleSubspanGroup earliest, CycleSubspanGroup latest) 
     public LocalTime getEarliestEndTime() {
         return latest.getEndTime();
     };
+
+    @Override
+    public LocalTime getStartTime() {
+        return earliest().getStartTime();
+    }
+
+    @Override
+    public int getCycleDay() {
+        return earliest().getCycleDay();
+    }
+
+    @Override
+    public LocalTime getEndTime() {
+        return latest().getEndTime();
+    }
+
+
 }
