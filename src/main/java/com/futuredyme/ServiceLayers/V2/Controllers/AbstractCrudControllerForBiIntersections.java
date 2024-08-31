@@ -103,13 +103,13 @@ public abstract class AbstractCrudControllerForBiIntersections<
     }
 
     /**
-     * Returns the given rows filtered to only include the given columns, but without transient padding.
+     * Returns a generic dto table for the given rows.
      *
      * @return {@link GenericTableRecord}
      */
     @Transactional(readOnly = true)
-    @PostMapping(value = "/dtoTableByRowListAndColumnList")
-    public ResponseEntity<GenericTableRecord<Object, Object, W, U, I, Long, Long>> getGenericDtoTable(@RequestBody List<U> rowIdList) {
+    @PostMapping(value = "/dtoTableByRowList")
+    public ResponseEntity<GenericTableRecord<Object, Object, W, U, I, Long, Long>> generateGenericDtoTable(@RequestBody List<U> rowIdList) {
         return processResponseWithDefaultErrorHandling(
                 () -> ResponseEntity.ok(
                         getIntersectionService().getGenericDtoTable(

@@ -14,6 +14,7 @@ import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanGroupService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanService;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
@@ -77,28 +78,18 @@ public class StaticDeliveryAllocationItemService extends AbstractBaseService<Sta
                 .map(WorkProjectSeriesSchema::getId)
                 .collect(Collectors.toSet());
         List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = workProjectSeriesSchemaService.findAllWithGraph();
-        List<WorkProjectSeriesSchemaDto> workProjectSeriesSchemaDtos = new ArrayList<>(MappingFunctions.listToOtherList(workProjectSeriesSchemaList, WorkProjectSeriesSchema::convertToDto));
+        List<WorkProjectSeriesSchemaDto> workProjectSeriesSchemaDtos = new ArrayList<>(toDtoList(workProjectSeriesSchemaList));
         workProjectSeriesSchemaDtos.sort(Comparator.comparing(WorkProjectSeriesSchemaDto::name));
         List<CycleSubspanWithJoinsListDto> cycleSubspansWithJoinsListDtos = cycleSubspanService.getCycleSubspansWithJoinsListDtos(cycleId);
         Map<Long, CycleSubspanWithJoinsListDto> longCycleSubspanWithJoinsListDtoMap = MappingFunctions.mapIdsToEntities(cycleSubspansWithJoinsListDtos);
         Map<WorkProjectSeriesSchema, List<StaticDeliveryAllocationItem>> schemaToStaticItemsMap = staticDeliveryAllocationItems.stream().collect(Collectors.groupingBy(StaticDeliveryAllocationItem::getWorkProjectSeriesSchema));
 
-        Map<WorkProjectSeriesSchema, Map<List<CycleSubspanWithJoinsListDto>, StaticDeliveryAllocationItem>> schemaStaticItemCycleSubspanMap = MappingFunctions.replaceValuesKeepKeys(schemaToStaticItemsMap, list -> list.stream().collect(Collectors.toMap(
-                staticDeliveryAllocationItem -> staticDeliveryAllocationItem.getCycleSubspans().stream().map(CycleSubspan::getId).map(longCycleSubspanWithJoinsListDtoMap::get).toList(),
-                Function.identity()
-        )));
+        Map<WorkProjectSeriesSchema, Map<List<CycleSubspanWithJoinsListDto>, StaticDeliveryAllocationItem>> schemaStaticItemCycleSubspanMap = MappingFunctions.replaceValuesKeepKeys(schemaToStaticItemsMap,
+                list -> csListToItemMap(list, longCycleSubspanWithJoinsListDtoMap));
+
         Map<WorkProjectSeriesSchema, Map<CycleSubspanWithJoinsListDto, StaticDeliveryAllocationItem>> flattenedReversedMap = MappingFunctions.replaceValuesKeepKeys(
                 schemaStaticItemCycleSubspanMap,
-                map -> map.entrySet().stream().map(innerEntry -> innerEntry.getKey().stream()
-                                .collect(Collectors.toMap(
-                                        item -> item,
-                                        item -> innerEntry.getValue()
-                                ))).map(Map::entrySet)
-                        .flatMap(Collection::stream)
-                        .collect(Collectors.toMap(
-                                Map.Entry::getKey,
-                                Map.Entry::getValue
-                        )));
+                StaticDeliveryAllocationItemService::reverseAndFlattenMap);
         Map<WorkProjectSeriesSchema, Map<Long, Long>> workProjectSeriesSchemaLongLongMap = MappingFunctions.replaceValuesKeepKeys(flattenedReversedMap, map -> map.entrySet().stream()
                 .collect(Collectors.toMap(
                         entry -> entry.getKey().getId(),
@@ -111,5 +102,37 @@ public class StaticDeliveryAllocationItemService extends AbstractBaseService<Sta
                 uuidLongLongMap,
                 longStaticDeliveryAllocationItemDtoMap
         );
+
+    }
+
+    private static @NotNull Map<List<CycleSubspanWithJoinsListDto>, StaticDeliveryAllocationItem> csListToItemMap(List<StaticDeliveryAllocationItem> list, Map<Long, CycleSubspanWithJoinsListDto> longCycleSubspanWithJoinsListDtoMap) {
+        return list.stream().collect(Collectors.toMap(
+                staticDeliveryAllocationItem -> staticDeliveryAllocationItem.getCycleSubspans().stream().map(CycleSubspan::getId).map(longCycleSubspanWithJoinsListDtoMap::get).toList(),
+                Function.identity()
+        ));
+    }
+
+    private static @NotNull Map<CycleSubspanWithJoinsListDto, StaticDeliveryAllocationItem> reverseAndFlattenMap(Map<List<CycleSubspanWithJoinsListDto>, StaticDeliveryAllocationItem> map) {
+        Map<CycleSubspanWithJoinsListDto, StaticDeliveryAllocationItem> result = new HashMap<>();
+        for (Map.Entry<List<CycleSubspanWithJoinsListDto>, StaticDeliveryAllocationItem> innerEntry : map.entrySet()) {
+            Set<Map.Entry<CycleSubspanWithJoinsListDto, StaticDeliveryAllocationItem>> entrySet = getEntrySet(innerEntry);
+            for (Map.Entry<CycleSubspanWithJoinsListDto, StaticDeliveryAllocationItem> entry : entrySet) {
+                if (result.put(entry.getKey(), entry.getValue()) != null) {
+                    throw new IllegalStateException("Duplicate key");
+                }
+            }
+        }
+        return result;
+    }
+
+    private static @NotNull Set<Map.Entry<CycleSubspanWithJoinsListDto, StaticDeliveryAllocationItem>> getEntrySet(Map.Entry<List<CycleSubspanWithJoinsListDto>, StaticDeliveryAllocationItem> innerEntry) {
+        Map<CycleSubspanWithJoinsListDto, StaticDeliveryAllocationItem> collect = new HashMap<>();
+        List<CycleSubspanWithJoinsListDto> csList = innerEntry.getKey();
+        for (CycleSubspanWithJoinsListDto item : csList) {
+            if (collect.put(item, innerEntry.getValue()) != null) {
+                throw new IllegalStateException("Duplicate key");
+            }
+        }
+        return collect.entrySet();
     }
 }

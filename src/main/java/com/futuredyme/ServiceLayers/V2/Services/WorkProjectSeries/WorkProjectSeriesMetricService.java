@@ -66,7 +66,7 @@ public class WorkProjectSeriesMetricService extends AbstractBaseService<WorkProj
     /**
      * TODO Split this method down into sections and optimize.
      * */
-    public GenericTableRecord<WorkProjectSeriesWithSchemaLabelsDto, CycleSubspanWithJoinsListDto, WorkProjectSeriesMetricDto, UUID, Long, Long, List<Long>> getWorkProjectSeriesMetricTable(UUID buildMetricId){
+    public GenericTableRecord<WorkProjectSeriesWithSchemaLabelsDto, CycleSubspanWithJoinsListDto, WorkProjectSeriesMetricDto, UUID, Long, Long, List<Long>> getWorkProjectSeriesMetricTable(Long buildMetricId){
         List<WorkProjectSeriesMetric> metricsWithScheduleId = getMetricsWithParentMetricId(buildMetricId);
         return createTableFromMetricList(metricsWithScheduleId);
 
@@ -124,7 +124,7 @@ public class WorkProjectSeriesMetricService extends AbstractBaseService<WorkProj
         );
     }
 
-    private List<WorkProjectSeriesMetric> getMetricsWithParentMetricId(UUID buildMetricId) {
+    private List<WorkProjectSeriesMetric> getMetricsWithParentMetricId(Long buildMetricId) {
         return workProjectSeriesMetricRepository.findByBuildMetric_Id(buildMetricId);
     }
 

@@ -1,9 +1,9 @@
 package com.futuredyme.Scheduling.DataAnalysis;
 
 import com.futuredyme.Entities.Asset.Asset;
-import com.futuredyme.Entities.Scheduling.Work.Type.ResourceRequirementItem;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeResourceRequirement;
 
 import java.util.Map;
 import java.util.Set;

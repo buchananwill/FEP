@@ -21,7 +21,7 @@ public abstract class AbstractBatchService<Entity extends SelfSerializing<Entity
 
     @Transactional
     @Override
-    public List<Dto> createAndSaveEntitiesFromDtoList(List<Dto> entityDto) {
+    public List<Dto> createSaveAndFlushEntitiesFromDtoList(List<Dto> entityDto) {
         List<Entity> createdEntities = createAndSaveEntities(entityDto);
         getAbstractBaseService().getRepository().flush();
         return createdEntities.stream().map(Entity::convertToDto).toList();

@@ -54,7 +54,7 @@ public class CycleSubspanGroupService extends AbstractCollectionBatchService<Cyc
 
     @Override
     protected Function<CycleSubspanGroupDto, CycleSubspanGroup> getEntityCreationWithoutItemsFunction() {
-        return (cycleSubspanGroupDto -> new CycleSubspanGroup());
+        return (cycleSubspanGroupDto -> new CycleSubspanGroup(UUID.randomUUID()));
     }
 
     @Override
@@ -79,7 +79,7 @@ public class CycleSubspanGroupService extends AbstractCollectionBatchService<Cyc
 
     @Override
     protected BiFunction<CycleSubspanGroup, CycleSubspan, CycleSubspanJoin> getCollectionElementItemMapper() {
-        return ((cycleSubspanGroup, cycleSubspan) -> new CycleSubspanJoin(cycleSubspan, cycleSubspanGroup));
+        return (CycleSubspanGroup::addCycleSubspanJoin);
     }
 
     @Override
@@ -126,7 +126,7 @@ public class CycleSubspanGroupService extends AbstractCollectionBatchService<Cyc
                     cycleSubspanDto.getName(),
                     cycleSubspanDto.getZeroIndexedCycleDay(),
                     sizesList,
-                    entry.getKey().getParentCycle().getMaxGroupSize()
+                    entry.getKey().getCycle().getMaxGroupSize()
             );
         }).toList();
     }
@@ -134,7 +134,7 @@ public class CycleSubspanGroupService extends AbstractCollectionBatchService<Cyc
     @NotNull
     private Map<CycleSubspan, List<CycleSubspanJoin>> getJoinOrdinalOneListMap(Long cycleId) {
         List<CycleSubspanJoin> allWithGraph = cycleSubspanJoinRepository.findAllWithGraph(cycleId);
-        List<CycleSubspan> allCycleSubspans = cycleSubspanRepository.findByParentCycle_Id(cycleId);
+        List<CycleSubspan> allCycleSubspans = cycleSubspanRepository.findByCycle_Id(cycleId);
         Map<CycleSubspan, List<CycleSubspanJoin>> cycleSubspanListMap = allWithGraph.stream()
                 .collect(Collectors.groupingBy(CycleSubspanJoin::getCycleSubspan))
                 .entrySet().stream()
@@ -157,7 +157,7 @@ public class CycleSubspanGroupService extends AbstractCollectionBatchService<Cyc
         Map<Long, CycleSubspanGroupEditDto> longCycleSubspanGroupEditDtoMap = MappingFunctions.mapIdsToEntities(dtoList);
         Map<Long, CycleSubspan> longCycleSubspanMap = MappingFunctions.mapIdsToEntities(cycleSubspanRepository.findAllById(longCycleSubspanGroupEditDtoMap.keySet()));
         Map<CycleSubspanGroupEditDto, CycleSubspan> cycleSubspanGroupEditDtoCycleSubspanMap = MappingFunctions.joinMapsOnCommonKey(longCycleSubspanGroupEditDtoMap, longCycleSubspanMap);
-        List<CycleSubspan> cycleSubspans = cycleSubspanRepository.findByParentCycle_Id(parentCycleId);
+        List<CycleSubspan> cycleSubspans = cycleSubspanRepository.findByCycle_Id(parentCycleId);
         cycleSubspans.sort(Comparator.naturalOrder());
 
         // From the DTO list, make any CycleSubspanGroups that don't yet exist.

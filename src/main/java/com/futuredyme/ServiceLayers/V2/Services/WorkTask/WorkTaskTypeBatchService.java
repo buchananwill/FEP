@@ -2,21 +2,18 @@ package com.futuredyme.ServiceLayers.V2.Services.WorkTask;
 
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.ValidationType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.ValidationType;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeDomainRepository;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeLevelRepository;
 import com.futuredyme.ServiceLayers.Repositories.ValidationTypeRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
-import com.futuredyme.ServiceLayers.Utils.Specifications.WorkTaskTypeSpec;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import org.jetbrains.annotations.NotNull;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
 import java.util.List;
@@ -57,7 +54,7 @@ public class WorkTaskTypeBatchService extends AbstractBatchService<
         Map<Long, WorkTaskType> newWorkTaskTypeMap = new HashMap<>();
         for (WorkTaskTypeDto workTaskTypeDto : workTaskTypeDtoList) {
             WorkTaskType newWorkTaskType = new WorkTaskType(
-                    workTaskTypeDto.getName(),
+                    workTaskTypeService.findOrCreateName(workTaskTypeDto.getName()),
                     idToKnowledgeDomainMap.get(workTaskTypeDto.getKnowledgeDomainId()),
                     idToKnowledgeLevelMap.get(workTaskTypeDto.getKnowledgeLevelId()),
                     idToValidationTypeMap.get(workTaskTypeDto.getDeliveryValidationTypeId())
@@ -66,19 +63,6 @@ public class WorkTaskTypeBatchService extends AbstractBatchService<
             newWorkTaskTypeMap.put(workTaskTypeDto.getId(), newWorkTaskType);
         }
         return newWorkTaskTypeMap;
-    }
-
-
-
-    @Transactional
-    public List<WorkTaskTypeDto> findWithAndFilters(Long serviceCategoryId, Long knowledgeDomainId, Integer knowledgeLevelOrdinal, Long validationTypeId) {
-        Specification<WorkTaskType> spec = Specification.where(null);
-        spec = spec.and(WorkTaskTypeSpec.hasServiceCategoryId(serviceCategoryId))
-                .and(WorkTaskTypeSpec.hasKnowledgeLevelOrdinal(knowledgeLevelOrdinal))
-                .and(WorkTaskTypeSpec.hasKnowledgeDomainId(knowledgeDomainId))
-                .and(WorkTaskTypeSpec.hasValidationTypeId(validationTypeId));
-        List<WorkTaskType> workTaskTypeList = workTaskTypeRepository.findAll(spec);
-        return workTaskTypeList.stream().map(WorkTaskType::convertToDto).toList();
     }
 
 

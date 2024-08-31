@@ -4,7 +4,7 @@ import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.Algorithms.Tessellation.TessellationSolver;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Scheduling.Boxes.BoxTools.CycleBoxTessellator;

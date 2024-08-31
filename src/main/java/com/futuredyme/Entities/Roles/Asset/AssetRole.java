@@ -3,6 +3,7 @@ package com.futuredyme.Entities.Roles.Asset;
 import com.futuredyme.Dto.Generic.Secondary.AssetRoleDto;
 import com.futuredyme.Dto.Generic.Types.AssetRoleTypeDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
+import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization;
@@ -11,14 +12,16 @@ import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 
 @Entity
 @Table(name = "asset_role")
 @Audited
-public class AssetRole implements SelfSerializing<AssetRole, AssetRoleDto, Long>, EntityWithType<AssetRole, AssetRoleType, AssetRoleTypeDto> {
+public class AssetRole implements SelfSerializing<AssetRole, AssetRoleDto, Long>, EntityWithType<AssetRole, AssetRoleType, AssetRoleTypeDto>, LongIdentifiable {
 
+    public static final String CAMEL_CASE = "assetRole";
     @ManyToOne
     private Asset asset; // The asset associated with this role.
 
@@ -33,10 +36,8 @@ public class AssetRole implements SelfSerializing<AssetRole, AssetRoleDto, Long>
 
     @OneToMany(mappedBy = "assetRole", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<WorkTaskUtilization> workTaskUtilizations = new ArrayList<>();
-
-    public List<WorkTaskUtilization> getWorkTaskUtilizations() {
-        return workTaskUtilizations;
-    }
+    @OneToMany(mappedBy = "assetRole")
+    private Collection<AssetRoleAvailability> assetRoleAvailabilities = new ArrayList<>();
 
     public AssetRole(Asset asset, String name, AssetRoleType type) {
         this.asset = asset;
@@ -45,6 +46,10 @@ public class AssetRole implements SelfSerializing<AssetRole, AssetRoleDto, Long>
     }
 
     public AssetRole() {
+    }
+
+    public List<WorkTaskUtilization> getWorkTaskUtilizations() {
+        return workTaskUtilizations;
     }
 
     public Asset getAsset() {
@@ -63,16 +68,6 @@ public class AssetRole implements SelfSerializing<AssetRole, AssetRoleDto, Long>
         this.name = name;
     }
 
-
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     @Override
     public int hashCode() {
         return Objects.hash(id);
@@ -83,6 +78,14 @@ public class AssetRole implements SelfSerializing<AssetRole, AssetRoleDto, Long>
         if (this == o) return true;
         if (!(o instanceof AssetRole assetRole)) return false;
         return Objects.equals(id, assetRole.getId());
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     @Override
@@ -102,5 +105,13 @@ public class AssetRole implements SelfSerializing<AssetRole, AssetRoleDto, Long>
 
     public Integer getMaximumAllocationPerCycle(Cycle cycle) {
         return cycle.getCycleSubSpans().size();
+    }
+
+    public Collection<AssetRoleAvailability> getAssetRoleAvailabilities() {
+        return assetRoleAvailabilities;
+    }
+
+    public void setAssetRoleAvailabilities(Collection<AssetRoleAvailability> assetRoleAvailabilities) {
+        this.assetRoleAvailabilities = assetRoleAvailabilities;
     }
 }

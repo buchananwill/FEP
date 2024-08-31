@@ -11,7 +11,7 @@ import com.futuredyme.Algorithms.QueueTree.BuildMetricExtractor;
 import java.util.*;
 
 public class CycleBuildMetricExtractor implements BuildMetricExtractor<WorkProjectSeriesFactory, CycleWorkerGrouping, BuildMetric> {
-    private final BuildMetric buildMetric = new BuildMetric(UUID.randomUUID());
+    private final BuildMetric buildMetric = new BuildMetric();
 
     private final Map<Integer, Integer> successMap = new HashMap<>();
     private final Map<Integer, Integer> failureMap = new HashMap<>();

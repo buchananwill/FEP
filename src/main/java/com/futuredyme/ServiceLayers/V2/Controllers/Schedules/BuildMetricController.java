@@ -17,7 +17,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping(ApiV2.API_V_2 + "/schedule/buildMetric")
-public class BuildMetricController extends AbstractCrudBatchController<BuildMetric, BuildMetricDto, UUID> {
+public class BuildMetricController extends AbstractCrudBatchController<BuildMetric, BuildMetricDto, Long> {
 
     private final BuildMetricService buildMetricService;
     private final BuildMetricBatchService buildMetricBatchService;
@@ -34,12 +34,12 @@ public class BuildMetricController extends AbstractCrudBatchController<BuildMetr
     }
 
     @Override
-    protected BaseBatchService<BuildMetric, BuildMetricDto, UUID> getBatchingService() {
+    protected BaseBatchService<BuildMetric, BuildMetricDto, Long> getBatchingService() {
         return buildMetricBatchService;
     }
 
     @Override
-    protected BaseService<BuildMetric, BuildMetricDto, UUID> getBaseService() {
+    protected BaseService<BuildMetric, BuildMetricDto, Long> getBaseService() {
         return buildMetricService;
     }
 

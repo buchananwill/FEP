@@ -6,7 +6,7 @@ import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Party.Person.Person;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
-import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
@@ -23,8 +23,8 @@ public record UserRoleDto(
         Long id, String name,
         LocalDateTime startDate,
         LocalDateTime thruDate,
-        String serviceCategoryName,
-        Long serviceCategoryId,
+        String knowledgeLevelSeriesName,
+        Long knowledgeLevelSeriesId,
         String partyName,
         Long partyId,
         String partyType,
@@ -35,8 +35,8 @@ public record UserRoleDto(
                 userRole.getId(), userRole.getName(),
                 userRole.getStartDate(),
                 userRole.getThruDate(),
-                userRole.getServiceCategory().getName(),
-                userRole.getServiceCategory().getId(),
+                userRole.getKnowledgeLevelSeries().getName(),
+                userRole.getKnowledgeLevelSeries().getId(),
                 userRole.getParty().getName(),
                 userRole.getParty().getId(),
                 userRole.getParty().getPartyType(),
@@ -47,22 +47,6 @@ public record UserRoleDto(
 
     public static UserRoleDto extract(UserRole userRole) {
         return new UserRoleDto(userRole);
-    }
-
-    public static UserRoleDto fromPersonTypeAndServiceCategory(Person person, UserRoleType userRoleType, ServiceCategory serviceCategory) {
-        return new UserRoleDto(
-                null,
-                userRoleType.getName(),
-                LocalDateTime.now(),
-                null,
-                serviceCategory.getName(),
-                serviceCategory.getId(),
-                person.getName(),
-                person.getId(),
-                person.getPartyType(),
-                person.getDateOfBirth(),
-                userRoleType.convertToDto()
-        );
     }
 
     @Override

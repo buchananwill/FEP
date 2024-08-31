@@ -3,6 +3,7 @@ package com.futuredyme.Entities.Scheduling.Series.Project;
 
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Dto.Generic.WorkProjectSeriesDto;
+import com.futuredyme.Dto.WorkProjectSeriesSchemaWithLabelsDto;
 import com.futuredyme.Dto.WorkProjectSeriesWithSchemaLabelsDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric;
@@ -14,7 +15,7 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import jakarta.persistence.*;
@@ -52,7 +53,6 @@ import java.util.*;
                         name = "knowledgeDomain.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "name"),
-                                @NamedAttributeNode(value = "serviceCategory", subgraph = "serviceCategory.subgraph")
                         }
                 ),
                 @NamedSubgraph(
@@ -61,12 +61,6 @@ import java.util.*;
                                 @NamedAttributeNode(value = "levelOrdinal")
                         }
                 ),
-                @NamedSubgraph(
-                        name = "serviceCategory.subgraph",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "name")
-                        }
-                )
         }
 )
 @Entity
@@ -129,26 +123,6 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
         // for Hibernate
     }
 
-
-
-
-
-    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
-        return this.workProjectSeriesSchema;
-    }
-
-    public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        this.workProjectSeriesSchema = workProjectSeriesSchema;
-    }
-
-    public Schedule getSchedule() {
-        return schedule;
-    }
-
-    public void setSchedule(Schedule schedule) {
-        this.schedule = schedule;
-    }
-
     public Collection<WorkTaskSeries> getWorkTaskSeriesSetView() {
         return cycleSubspanManager.getWorkTaskSeriesSetView();
     }
@@ -171,14 +145,6 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
 
     public Set<CycleSubspan> getCycleSubspanSetView() {
         return cycleSubspanManager.getCycleSubspanSetView();
-    }
-
-    public boolean getCompletedStatus() {
-        return this.completedStatus;
-    }
-
-    public void setCompletedStatus(boolean buildStatus) {
-        this.completedStatus = buildStatus;
     }
 
     public KnowledgeDomain getKnowledgeDomain() {
@@ -231,6 +197,14 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
         return getWorkProjectSeriesSchema().getWorkTaskType();
     }
 
+    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
+        return this.workProjectSeriesSchema;
+    }
+
+    public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
+        this.workProjectSeriesSchema = workProjectSeriesSchema;
+    }
+
     @Override
     public WorkProjectSeriesDto convertToDto() {
         return WorkProjectSeriesDto.extract(this);
@@ -250,7 +224,7 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
     public WorkProjectSeriesWithSchemaLabelsDto convertToWorkProjectSeriesWithLabelsDto() {
         WorkProjectSeriesSchema workProjectSeriesSchemaVariable = getWorkProjectSeriesSchema();
         WorkTaskTypeDto workTaskTypeDto = workProjectSeriesSchemaVariable.getWorkTaskType().convertToDto();
-        WorkProjectSeriesWithSchemaLabelsDto.WorkProjectSeriesSchemaWithLabelsDto nestedDto = new WorkProjectSeriesWithSchemaLabelsDto.WorkProjectSeriesSchemaWithLabelsDto(
+        WorkProjectSeriesSchemaWithLabelsDto nestedDto = new WorkProjectSeriesSchemaWithLabelsDto(
                 workProjectSeriesSchemaVariable.getId(),
                 workProjectSeriesSchemaVariable.getName(),
                 workTaskTypeDto,
@@ -263,5 +237,21 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
                 getCompletedStatus(),
                 nestedDto
         );
+    }
+
+    public Schedule getSchedule() {
+        return schedule;
+    }
+
+    public void setSchedule(Schedule schedule) {
+        this.schedule = schedule;
+    }
+
+    public boolean getCompletedStatus() {
+        return this.completedStatus;
+    }
+
+    public void setCompletedStatus(boolean buildStatus) {
+        this.completedStatus = buildStatus;
     }
 }

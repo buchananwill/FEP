@@ -6,7 +6,7 @@ import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeResourceRequirement;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.JGraphT.Graphs.ClassificationGraph;
@@ -64,7 +64,8 @@ public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentif
     public Double compareComponentTraversal(ClassificationComponentTraversalMap<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>> concurrencyDeltaAndLimitMap, CycleSubspanGroup cycleSubspanGroup) {
         if (concurrencyDeltaAndLimitMap.isEmpty()) {
             logger.warn("Empty concurrencyDeltaAndLimit map.");
-            return Double.POSITIVE_INFINITY;
+//            return Double.POSITIVE_INFINITY;
+            return 0D;
         };
         if (traversalQueryCacheMap.containsKey(concurrencyDeltaAndLimitMap, cycleSubspanGroup)) return traversalQueryCacheMap.get(concurrencyDeltaAndLimitMap, cycleSubspanGroup);
 
@@ -114,7 +115,9 @@ public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentif
     public Comparator<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>> getWorkTaskTypeClassificationComparator() {
         return Comparator.comparing(workTaskTypeTSetClassification -> {
             Set<WorkProjectSeries> workProjectSeriesSet = classificationSetMap.get(workTaskTypeTSetClassification);
-            Integer taskVolume = workProjectSeriesSet.stream()
+            Integer taskVolume = Optional.ofNullable(workProjectSeriesSet)
+                    .orElse(new HashSet<>())
+                    .stream()
                     .map(workProjectSeries -> workProjectSeries.getWorkProjectSeriesSchema().getDeliveryAllocationsPerCycle())
                     .reduce(Integer::sum)
                     .orElse(0);

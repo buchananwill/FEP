@@ -37,20 +37,9 @@ public abstract class AbstractCollectionBatchService<
     protected abstract Function<Map<CollectionE, List<ItemEntity>>, List<DtoForCollection>> getMapToDtoListFunction();
 
 
-//    @Override
-//    public List<DtoForCollection> getDtosFromIdList(List<UUID> idList) {
-//        Map<UUID, List<ItemEntity>> collectionIdToItemEntityList = getCollectionIdToItemEntityList(idList);
-//        Map<CollectionE, List<ItemEntity>> collect = getRepository().findAllById(idList).stream().collect(Collectors.toMap(
-//                Function.identity(),
-//                collection -> Optional.ofNullable(collectionIdToItemEntityList.get(collection.getId())).orElseGet(ArrayList::new)
-//        ));
-//        return getMapToDtoListFunction().apply(collect);
-//
-//    }
-
     @Transactional
     @Override
-    public List<DtoForCollection> createAndSaveEntitiesFromDtoList(List<DtoForCollection> entityDtoList) {
+    public List<DtoForCollection> createSaveAndFlushEntitiesFromDtoList(List<DtoForCollection> entityDtoList) {
         List<CollectionE> updatedCollections = createAndSaveEntities(entityDtoList);
         getRepository().saveAllAndFlush(updatedCollections);
         return updatedCollections.stream().map(CollectionE::convertToDto).toList();

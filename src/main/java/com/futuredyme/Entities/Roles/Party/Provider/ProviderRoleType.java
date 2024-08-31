@@ -4,7 +4,7 @@ import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
 import com.futuredyme.Entities.Interfaces.TypeFor;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
-import com.futuredyme.Entities.Scheduling.Work.Type.ResourceRequirementItem;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -154,6 +154,6 @@ public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderR
 
     @Override
     public ProviderRoleTypeDto convertToDto() {
-        return new ProviderRoleTypeDto(getName(), getId());
+        return new ProviderRoleTypeDto(getId(), getName());
     }
 }

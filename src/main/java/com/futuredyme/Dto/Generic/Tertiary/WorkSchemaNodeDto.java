@@ -251,4 +251,10 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
             return new WorkSchemaNodeDto(this);
         }
     }
+
+    public static WorkSchemaNodeDto buildWithName(String name) {
+        return new WorkSchemaNodeDto.Builder()
+                .withName(name)
+                .build();
+    }
 }

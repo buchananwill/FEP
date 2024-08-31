@@ -8,11 +8,14 @@ import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
+import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeRepository;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationRepository;
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeAssignmentService;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
@@ -61,15 +64,23 @@ public class OrganizationService extends AbstractBaseWithTypeService<
     }
 
     @Override
+    protected Specification<Organization> createSpecFromDto(OrganizationDto organizationDto) {
+        Specification<Organization> specificationType = SpecificationUtils.createSpecificationWithOptional(root -> root.get("type").get("name"), Optional.of(organizationDto).map(OrganizationDto::getType).map(OrganizationTypeDto::getName));
+        Specification<Organization> specificationName = SpecificationUtils.createSpecificationWithOptional(root -> root.get("name"), Optional.of(organizationDto).map(OrganizationDto::getName));
+
+        return specificationType.and(specificationName);
+    }
+
+    @Override
     protected BiFunction<OrganizationType, OrganizationDto, Organization> getCreateEntityWithTypeAndDtoFunction() {
         return (type, dto) -> {
             Organization organization = new Organization(dto.getName(), type);
             // If present, the assignment entity must be instantiated even if the assignment itself is null.
             Optional.ofNullable(dto.getWorkSchemaNodeAssignment())
                     .ifPresent(assignmentDto -> {
-                        WorkSchemaNode workSeriesSchemaBundle = Optional.ofNullable(assignmentDto.getWorkSchemaNodeId())
+                        WorkSchemaNode workSchemaNode = Optional.ofNullable(assignmentDto.getWorkSchemaNodeId())
                                 .flatMap(workSchemaNodeRepository::findById).orElse(null);
-                        new WorkSchemaNodeAssignment(organization, workSeriesSchemaBundle);
+                        new WorkSchemaNodeAssignment(organization, workSchemaNode);
                     });
             return organization;
         };

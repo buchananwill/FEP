@@ -43,8 +43,8 @@ public class TimetableQuery {
         this.cycleSubspanJoinSet = Collections.unmodifiableSet(new HashSet<>(cycleSubspanJoinList));
         this.cycleSubspanGroups = cycleSubspanJoinList.stream().map(CycleSubspanJoin::getCycleSubspanGroup).collect(Collectors.toSet());
         this.cycleSubspans = cycleSubspanJoinList.stream().map(CycleSubspanJoin::getCycleSubspan).collect(Collectors.toSet());
-        this.cycleLengthInSeconds = cycleSubspans.stream().findFirst().orElseThrow().getParentCycle().getCycleLengthInSeconds();
-        this.cycle = this.cycleSubspans.stream().findFirst().orElseThrow().getParentCycle();
+        this.cycleLengthInSeconds = cycleSubspans.stream().findFirst().orElseThrow().getCycle().getCycleLengthInSeconds();
+        this.cycle = this.cycleSubspans.stream().findFirst().orElseThrow().getCycle();
 
         cachePhaseDifferenceValues();
         cacheSeedSequence();

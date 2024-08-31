@@ -4,7 +4,9 @@ import com.futuredyme.Dto.Bespoke.IntersectionGeneratorMatrix;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
+import com.futuredyme.Dto.WorkTaskTypeResourceRequirementPostRequest;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeNameDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchController;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;
@@ -49,15 +51,6 @@ public class WorkTaskTypeController extends AbstractCrudBatchController<WorkTask
         return logger;
     }
 
-    @GetMapping("/withFilters")
-    public ResponseEntity<List<WorkTaskTypeDto>> getWorkTaskTypesByFilterCriteria(
-            @RequestParam(value = "serviceCategoryId", required = false) Long serviceCategoryId,
-            @RequestParam(value = "knowledgeDomain", required = false) Long knowledgeDomainId,
-            @RequestParam(value = "knowledgeLevelOrdinal", required = false) Integer levelOrdinal,
-            @RequestParam(value = "validationTypeId", required = false) Long validationTypeId
-    ) {
-        return ResponseEntity.ok(workTaskTypeBatchService.findWithAndFilters(serviceCategoryId, knowledgeDomainId, levelOrdinal, validationTypeId));
-    }
 
     @PostMapping("/byWorkProjectSeriesSchemaIdList")
     public ResponseEntity<?> getWorkTaskTypesBySchemaIdList(@RequestBody List<UUID> uuidList) {
@@ -74,6 +67,24 @@ public class WorkTaskTypeController extends AbstractCrudBatchController<WorkTask
                 getLogger()
         );
     }
+
+    @GetMapping("/names")
+    public ResponseEntity<List<WorkTaskTypeNameDto>> getWorkTaskTypeNames() {
+        return processResponseWithDefaultErrorHandling(
+                () -> ResponseEntity.ok(workTaskTypeService.getNames()),
+                getLogger()
+        );
+    }
+
+    @PostMapping("/resourceRequirements")
+    public ResponseEntity<List<WorkTaskTypeDto>> createResourceRequirementsWithMatrix(@RequestBody WorkTaskTypeResourceRequirementPostRequest request) {
+        return processResponseWithDefaultErrorHandling(
+                () -> ResponseEntity.ok(workTaskTypeService.createResourceRequirements(request)),
+                getLogger()
+        );
+    }
+
+
 
 
 

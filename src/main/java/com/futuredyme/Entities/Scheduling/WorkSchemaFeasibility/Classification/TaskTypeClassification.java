@@ -5,7 +5,7 @@ import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeResourceRequirement;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.Scheduling.DataAnalysis.AssetRoleSuitabilityClassification;
 import com.futuredyme.Scheduling.DataAnalysis.Classification;
@@ -209,7 +209,7 @@ public class TaskTypeClassification {
         return joinAndTruncate(
                 taskTypeClassificationItems.stream()
                         .map(TaskTypeClassificationItem::getWorkTaskType)
-                        .map(WorkTaskType::getName));
+                        .map(WorkTaskType::getNameSpaceIdentifier));
     }
 
     public Long getId() {

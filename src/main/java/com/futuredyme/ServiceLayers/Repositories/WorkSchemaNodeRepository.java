@@ -25,4 +25,9 @@ public interface WorkSchemaNodeRepository extends JpaRepository<WorkSchemaNode, 
     List<WorkSchemaNode> findNodesWithOneParentAndExactAssignmentCount(@Param("assignmentCount") long assignmentCount);
 
 
+    List<WorkSchemaNode> findByWorkProjectSeriesSchema_WorkTaskType_KnowledgeLevel_KnowledgeLevelSeries_Id(Long id);
+
+    List<WorkSchemaNode> findByKnowledgeLevel_KnowledgeLevelSeries_IdAndWorkProjectSeriesSchema_WorkTaskType_Name_Name(Long id, String name);
+
+    List<WorkSchemaNode> findByWorkProjectSeriesSchema_WorkTaskType_KnowledgeLevel_KnowledgeLevelSeries_IdAndWorkProjectSeriesSchema_WorkTaskType_Name_Name(Long id, String name);
 }

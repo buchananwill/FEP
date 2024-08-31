@@ -14,14 +14,13 @@ import org.hibernate.envers.Audited;
 import java.util.function.Predicate;
 
 @Entity
-@Table(name = "role_availability", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_provider_availability", columnNames = {"party_id", "cycle_subspan_id"})
+@Table(name = "provider_role_availability", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_provider_role_availability", columnNames = {"party_id", "cycle_subspan_id"})
 })
 @Audited
 public class ProviderRoleAvailability implements
-        IntersectionEntityRead<ProviderRole, CycleSubspan>,
         SelfSerializing<ProviderRoleAvailability, ProviderRoleAvailabilityDto, Long>,
-        LongIdentifiable, IdSettable<Long> {
+        LongIdentifiable, IdSettable<Long>, RoleAvailability<ProviderRole> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -61,10 +60,12 @@ public class ProviderRoleAvailability implements
 
     }
 
+    @Override
     public AvailabilityCode getAvailabilityCode() {
         return availabilityCode;
     }
 
+    @Override
     public boolean setAvailabilityCode(AvailabilityCode availabilityCode) {
 
         if (this.availabilityCode != availabilityCode) {

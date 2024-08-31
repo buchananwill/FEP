@@ -1,18 +1,20 @@
 package com.futuredyme.Entities.Scheduling.Series.Schema;
 
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
+import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.DeliveryAllocationLeaf;
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Entities.Interfaces.ItemEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
+import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.TaskSources.Factories.Managers.DeliveryAllocationTokenManager;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Predicate;
 
 @NamedEntityGraphs(value = {
@@ -178,7 +180,7 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
     }
 
     public StaticDeliveryAllocationItem addStaticAllocation(CycleSubspanGroup cycleSubspanGroup) {
-        StaticDeliveryAllocation staticDeliveryAllocation = getStaticDeliveryAllocation(cycleSubspanGroup.getParentCycle().orElseThrow());
+        StaticDeliveryAllocation staticDeliveryAllocation = getStaticDeliveryAllocation(cycleSubspanGroup.getCycle().orElseThrow());
         return staticDeliveryAllocation.addItem(cycleSubspanGroup);
     }
 
@@ -189,6 +191,24 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
                 .filter(cyclePredicate)
                 .findFirst()
                 .orElseGet(() -> new StaticDeliveryAllocation(parentCycle, this));
+    }
+
+    private List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> convertToEntryToken() {
+        return DeliveryAllocationTokenManager.convertAllocationToEntryToken(this);
+    }
+
+    public List<DeliveryAllocationLeaf> convertToAllocationLeafList() {
+        return convertToEntryToken()
+                .stream().map(DeliveryAllocation::convertToLeaf)
+                .toList();
+    }
+
+    public static DeliveryAllocationLeaf convertToLeaf(EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping> entryToken) {
+        return new DeliveryAllocationLeaf(
+                UUID.randomUUID().toString(),
+                entryToken.size(),
+                null
+        );
     }
 
     public static class DtoBuilder {

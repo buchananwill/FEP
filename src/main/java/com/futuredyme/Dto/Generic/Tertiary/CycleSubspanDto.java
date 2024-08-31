@@ -34,7 +34,7 @@ public class CycleSubspanDto implements Serializable, DtoWrapper<CycleSubspan, C
         return new CycleSubspanDto(
                 cycleSubspan.getId(),
                 cycleSubspan.getTimeSpan().convertToDto(),
-                cycleSubspan.getParentCycle().getId(),
+                cycleSubspan.getCycle().getId(),
                 cycleSubspan.getName(),
                 cycleSubspan.getZeroIndexedCycleDay(),
                 getDayOrdinal(cycleSubspan)
@@ -42,7 +42,7 @@ public class CycleSubspanDto implements Serializable, DtoWrapper<CycleSubspan, C
     }
 
     private static Integer getDayOrdinal(CycleSubspan cycleSubspan) {
-        return cycleSubspan.getParentCycle().getDayOrdinal(cycleSubspan);
+        return cycleSubspan.getCycle().getDayOrdinal(cycleSubspan);
     }
 
     public Integer getDayOrdinal() {

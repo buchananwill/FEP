@@ -62,9 +62,6 @@ public class StaticDeliveryAllocation {
         return staticDeliveryAllocationItems;
     }
 
-    public void setStaticDeliveryAllocationItems(List<StaticDeliveryAllocationItem> staticDeliveryAllocationItems) {
-        this.staticDeliveryAllocationItems = staticDeliveryAllocationItems;
-    }
 
     public StaticDeliveryAllocationItem addItem(@NotNull CycleSubspanGroup cycleSubspanGroup) {
         validateAllConditions(cycleSubspanGroup);
@@ -80,7 +77,7 @@ public class StaticDeliveryAllocation {
     }
 
     private void validateAgainstReferenceCycle(@NotNull CycleSubspanGroup cycleSubspanGroup) {
-        if (!cycleSubspanGroup.getParentCycle().orElseThrow().equals(cycle)) throw new IllegalArgumentException("CycleSubspanGroup must belong to the referenced cycle of this entity");
+        if (!cycleSubspanGroup.getCycle().orElseThrow().equals(cycle)) throw new IllegalArgumentException("CycleSubspanGroup must belong to the referenced cycle of this entity");
     }
 
     private void validateAgainstDeliveryAllocationSize(@NotNull CycleSubspanGroup cycleSubspanGroup) {

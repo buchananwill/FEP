@@ -20,7 +20,7 @@ public abstract class AbstractCrudBatchController<Entity extends SelfSerializing
     @PostMapping
     public ResponseEntity<List<Dto>> createEntitiesFromDtoList(@RequestBody List<Dto> dtoList) {
         return processResponseWithErrorHandling(
-        () -> ResponseEntity.ok(getBatchingService().createAndSaveEntitiesFromDtoList(dtoList)),
+        () -> ResponseEntity.ok(getBatchingService().createSaveAndFlushEntitiesFromDtoList(dtoList)),
                 getExceptionResponseEntityFunction(getLogger())
         );
     }

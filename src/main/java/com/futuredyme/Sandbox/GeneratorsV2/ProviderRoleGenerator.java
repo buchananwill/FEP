@@ -9,7 +9,7 @@ import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleRepository;
@@ -17,7 +17,7 @@ import com.futuredyme.ServiceLayers.Repositories.ProviderRoleTypeWorkTaskTypeSui
 import com.futuredyme.ServiceLayers.V2.Services.Party.Person.PersonService;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleAvailabilityRepository;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleTypeService;
-import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.KnowledgeDomainService;
+import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Component;
@@ -58,7 +58,7 @@ public class ProviderRoleGenerator {
         
         // Retrieve existing data context
         KnowledgeDomain knowledgeDomain = knowledgeDomainService.getEntityById(knowledgeDomainId);
-        ProviderRoleType namedRoleType = providerRoleTypeService.getOrCreateEntity(new ProviderRoleTypeDto(providerRoleTypeName, null));
+        ProviderRoleType namedRoleType = providerRoleTypeService.getOrCreateEntity(new ProviderRoleTypeDto(null, providerRoleTypeName));
         Function<Person, ProviderRole> roleFromPerson = getRoleFromPersonFunction(knowledgeDomain, namedRoleType);
         RoleSuitabilityGenerator<Person, ProviderRole, ProviderRoleTypeWorkTaskTypeSuitability> roleSuitabilityGenerator = getRoleGenerator(namedRoleType, roleFromPerson);
 

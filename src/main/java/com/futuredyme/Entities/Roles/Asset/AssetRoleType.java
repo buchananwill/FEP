@@ -6,7 +6,7 @@ import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.TypeFor;
-import com.futuredyme.Entities.Scheduling.Work.Type.ResourceRequirementItem;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 

@@ -1,65 +1,43 @@
 package com.futuredyme.Dto.Generic.Secondary;
 
+import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import org.javatozod.GenerateZodSchema;
-import org.jetbrains.annotations.NotNull;
 
 import java.io.Serializable;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 /**
  * DTO for {@link WorkProjectSeriesSchema}
  */
 @GenerateZodSchema
-public record WorkProjectSeriesSchemaDto(UUID id,
-                                         String name,
-                                         Long workTaskTypeId,
-                                         Map<Integer, DeliveryAllocationDto> deliveryAllocations,
-                                         int workProjectBandwidth,
-                                         float userToProviderRatio,
-                                         String shortCode) implements Serializable, DtoWrapper<WorkProjectSeriesSchema, WorkProjectSeriesSchemaDto, UUID>, CollectionDto<DeliveryAllocationDto, Long> {
+public record WorkProjectSeriesSchemaDto(
+        UUID id,
+        String name,
+        Map<Integer, DeliveryAllocationDto> deliveryAllocations,
+        int workProjectBandwidth,
+        float userToProviderRatio,
+        WorkTaskTypeDto workTaskType) implements Serializable, DtoWrapper<WorkProjectSeriesSchema, WorkProjectSeriesSchemaDto, UUID>, CollectionDto<DeliveryAllocationDto, Long> {
     public static WorkProjectSeriesSchemaDto extract(WorkProjectSeriesSchema workProjectSeriesSchema) {
         return new WorkProjectSeriesSchemaDto(
                 workProjectSeriesSchema.getId(),
                 workProjectSeriesSchema.getName(),
-                workProjectSeriesSchema.getWorkTaskType().getId(),
                 workProjectSeriesSchema.getDeliveryAllocations().stream().map(DeliveryAllocationDto::extract).collect(Collectors.toMap(
                         DeliveryAllocationDto::deliveryAllocationSize,
                         Function.identity()
                 )),
                 workProjectSeriesSchema.getWorkProjectBandwidth(),
                 workProjectSeriesSchema.getUserToProviderRatio(),
-                workProjectSeriesSchema.getShortCode()
+                workProjectSeriesSchema.getWorkTaskType().convertToDto()
         );
     }
 
-    public static Function<WorkProjectSeriesSchemaDto, WorkProjectSeriesSchema> getHydrator(Map<Long, WorkTaskType> workTaskTypeMap) {
-        return (WorkProjectSeriesSchemaDto schemaDto) -> {
-            List<Integer> deliveryAllocations = schemaDto.convertAllocationToIntegerList();
-
-            WorkProjectSeriesSchema schema = new WorkProjectSeriesSchema(workTaskTypeMap.get(schemaDto.workTaskTypeId()));
-                    schema.addDeliveryAllocations(deliveryAllocations);
-                    schema.setWorkProjectBandwidth(schemaDto.workProjectBandwidth());
-                    schema.setUserToProviderRatio(schemaDto.userToProviderRatio());
-            return schema;
-        };
-    }
-
-    @NotNull
-    public List<Integer> convertAllocationToIntegerList() {
-        return this.deliveryAllocations.values().stream()
-                .flatMapToInt(deliveryAllocationDto ->
-                        IntStream.generate(deliveryAllocationDto::deliveryAllocationSize)
-                                .limit(deliveryAllocationDto.count())
-                )
-                .boxed()
-                .collect(Collectors.toCollection(ArrayList::new));
+    public Long workTaskTypeId() {
+        return Optional.of(workTaskType()).map(WorkTaskTypeDto::getId).orElse(null);
     }
 
     @Override
@@ -83,4 +61,56 @@ public record WorkProjectSeriesSchemaDto(UUID id,
         longs.add(workTaskTypeId());
         return longs;
     }
+
+    public static class Builder {
+        private UUID id;
+        private String name;
+        private Map<Integer, DeliveryAllocationDto> deliveryAllocations;
+        private int workProjectBandwidth;
+        private float userToProviderRatio;
+        private WorkTaskTypeDto workTaskType;
+
+
+        public Builder withId(UUID id) {
+            this.id = id;
+            return this;
+        }
+
+        public Builder withName(String name) {
+            this.name = name;
+            return this;
+        }
+
+        public Builder withDeliveryAllocations(Map<Integer, DeliveryAllocationDto> deliveryAllocations) {
+            this.deliveryAllocations = deliveryAllocations;
+            return this;
+        }
+
+        public Builder withWorkProjectBandwidth(int workProjectBandwidth) {
+            this.workProjectBandwidth = workProjectBandwidth;
+            return this;
+        }
+
+        public Builder withUserToProviderRatio(float userToProviderRatio) {
+            this.userToProviderRatio = userToProviderRatio;
+            return this;
+        }
+
+        public Builder withWorkTaskType(WorkTaskTypeDto workTaskType) {
+            this.workTaskType = workTaskType;
+            return this;
+        }
+
+        public WorkProjectSeriesSchemaDto build() {
+            return new WorkProjectSeriesSchemaDto(
+                    id,
+                    name,
+                    deliveryAllocations,
+                    workProjectBandwidth,
+                    userToProviderRatio,
+                    workTaskType
+            );
+        }
+    }
+
 }

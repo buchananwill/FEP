@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services.Carousel;
 
+import com.cosium.spring.data.jpa.entity.graph.domain2.NamedEntityGraph;
 import com.futuredyme.Dto.Generic.Secondary.CarouselDto;
 import com.futuredyme.Dto.Generic.Tertiary.CarouselOptionDto;
 import com.futuredyme.Entities.CarouselScheduling.Carousel;
@@ -12,15 +13,13 @@ import com.futuredyme.ServiceLayers.Repositories.CarouselOptionRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
@@ -96,17 +95,17 @@ public class CarouselService extends AbstractCollectionBatchService<
     }
 
     @Override
+    public @NotNull List<Carousel> getEntitiesByIdList(Collection<UUID> idSet) {
+        Iterable<Carousel> allById = carouselRepository.findAllById(idSet, NamedEntityGraph.loading(Carousel.GRAPH_CAROUSEL_WITH_ASSOCIATED_OPTIONS));
+        List<Carousel> response = new ArrayList<>();
+        allById.forEach(response::add);
+        return response;
+    }
+
+    @Override
     protected PatchFromDto<Carousel, CarouselDto> getPutEntityItselfFunction() {
         return (carousel, carouselDto) -> {
             carousel.setName(carouselDto.getName());
-//            UUID workProjectSeriesSchemaId = carouselDto.getWorkProjectSeriesSchemaId();
-//            if (workProjectSeriesSchemaId == null) {
-////                carousel.setWorkProjectSeriesSchema(null);
-//            } else if (carousel.getWorkProjectSeriesSchema() == null || !carousel.getWorkProjectSeriesSchema().getId().equals(workProjectSeriesSchemaId)) {
-//                Optional<WorkProjectSeriesSchema> byId = workProjectSeriesSchemaRepository.findById(workProjectSeriesSchemaId);
-//                WorkProjectSeriesSchema workProjectSeriesSchema = byId.orElseThrow();
-////                carousel.setWorkProjectSeriesSchema(workProjectSeriesSchema);
-//            }
             carousel.setCarouselOrdinal(carouselDto.getCarouselOrdinal());
             return carousel;
         };
@@ -117,8 +116,6 @@ public class CarouselService extends AbstractCollectionBatchService<
         return map -> map.keySet().stream().map(carousel -> new CarouselDto(
                 carousel.getId(),
                 carousel.getName(),
-                //Optional.ofNullable(carousel.getWorkProjectSeriesSchema()).map(WorkProjectSeriesSchema::getId).orElse(null),
-                //Optional.ofNullable(carousel.getWorkProjectSeriesSchema()).map(WorkProjectSeriesSchema::getName).orElse(null),
                 carousel.getCarouselOrdinal(),
                 carousel.getCarouselGroup().getId(),
                 map.get(carousel).stream().map(CarouselOption::convertToDto).toList()

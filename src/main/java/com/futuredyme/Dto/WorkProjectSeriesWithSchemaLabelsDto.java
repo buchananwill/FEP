@@ -1,6 +1,5 @@
 package com.futuredyme.Dto;
 
-import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 
@@ -21,14 +20,4 @@ public record WorkProjectSeriesWithSchemaLabelsDto(
         return id();
     }
 
-    /**
-     * DTO for {@link com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema}
-     */
-    public record WorkProjectSeriesSchemaWithLabelsDto(
-            UUID id,
-            String name,
-            WorkTaskTypeDto workTaskType,
-            int workProjectBandwidth,
-            float userToProviderRatio) implements Serializable {
-    }
 }

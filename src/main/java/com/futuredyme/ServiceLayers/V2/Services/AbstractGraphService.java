@@ -3,6 +3,7 @@ package com.futuredyme.ServiceLayers.V2.Services;
 import com.futuredyme.Dto.Generic.Graph.GraphDto;
 import com.futuredyme.Dto.Generic.Graph.GraphDtoPutRequestBody;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Dto.Interfaces.NestedDto;
 import com.futuredyme.Entities.Closures.Closure;
 import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
@@ -15,6 +16,7 @@ import org.jetbrains.annotations.Nullable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -26,25 +28,19 @@ public abstract class AbstractGraphService<
         Dto extends DtoWrapper<Entity, Dto, Long>,
         EntityClosure extends Closure<Entity, EntityClosure>> implements GraphService<Entity, Dto, EntityClosure> {
 
-    protected abstract GenericClosureService<Entity> getGenericClosureService();
-
-    protected abstract Class<Entity> getEntityClass();
-    protected abstract Class<EntityClosure> getEntityClosureClass();
-
-    @Override
-    public List<Dto> getDtoListOfRootNodes() {
-        return getGenericClosureService().findNodesWithOneParent(getEntityClass(), getEntityClosureClass())
-                .stream()
-                .map(Entity::convertToDto)
-                .toList();
+    private Entity createNextRoot(NestedDto<Dto> nestedDto) {
+        Entity orCreateEntity = getOrCreateFromNestedEntity(nestedDto);
+        List<Entity> entities = new ArrayList<>();
+        for (NestedDto<Dto> child : nestedDto.getChildren()) {
+            Entity childEntity = createNextRoot(child);
+            childEntity.getClosureManager().attachToParent(orCreateEntity);
+            entities.add(childEntity);
+        }
+        return orCreateEntity;
     }
 
-    @Override
-    public GraphDto<Dto> getGraphByRootId(Long id) {
-        Optional<Entity> byId = getBaseService().getRepository().findById(id);
-        if (byId.isEmpty()) return null;
-        Entity entity = byId.get();
-        return getGraphDtoBuilder().getGraphFromRoot(entity);
+    private Entity getOrCreateFromNestedEntity(NestedDto<Dto> dto) {
+        return getBaseService().getOrCreateEntity(dto.getData());
     }
 
     @Transactional(readOnly = true)
@@ -58,35 +54,49 @@ public abstract class AbstractGraphService<
         return getGraphDtoBuilder().getExhaustiveGraphDto(all);
     }
 
-    abstract protected AbstractBaseService<Entity, Dto, Long> getBaseService();
-
-    protected GraphDtoBuilder<Entity, EntityClosure, Dto> getGraphDtoBuilder() {
-        return new GraphDtoBuilder<>();
-    }
-
-    abstract protected AbstractBatchService<Entity, Dto, Long> getBatchingService();
-
-    ;
-
     @Transactional
     @Override
     public GraphDto<Dto> putGraphDto(GraphDtoPutRequestBody<Dto> graphDtoPutRequestBody) {
         return getGraphDtoUpdater().putGraphDto(graphDtoPutRequestBody);
     }
 
-    ;
-
-    protected GraphDtoUpdater<Entity, EntityClosure, Dto> getGraphDtoUpdater() {
-        JpaRepository<Entity, Long> repository = getBaseService().getRepository();
-        Function<List<Dto>, Map<Dto, Entity>> dtoToNewEntityMapFunction =
-                (List<Dto> dtoList) -> getBatchingService().createEntities(dtoList);
-        Function<List<Dto>, List<Entity>> dtoToUpdatedEntityMapFunction =
-                (List<Dto> dtoList) -> getBatchingService().updateEntities(dtoList);
-
-        return new GraphDtoUpdater<>(getClosureRepository(), repository, dtoToNewEntityMapFunction, dtoToUpdatedEntityMapFunction);
+    @Override
+    @Transactional
+    public GraphDto<Dto> postNestedEntityTree(NestedDto<Dto> nestedDto) {
+        Entity orCreateEntity = createNextRoot(nestedDto);
+//        getBaseService().getRepository().saveAndFlush(orCreateEntity);
+        return getGraphDtoBuilder().getGraphFromRoot(orCreateEntity);
     }
 
-    abstract protected JpaRepository<EntityClosure, Long> getClosureRepository();
+    @Override
+    public List<Dto> getDtoListOfRootNodes() {
+        return getGenericClosureService().findNodesWithOneParent(getEntityClass(), getEntityClosureClass())
+                .stream()
+                .map(Entity::convertToDto)
+                .toList();
+    }
+
+    protected abstract GenericClosureService<Entity> getGenericClosureService();
+
+    protected abstract Class<Entity> getEntityClass();
+
+    protected abstract Class<EntityClosure> getEntityClosureClass();
+
+    @Override
+    public GraphDto<Dto> getGraphByRootId(Long id) {
+        Optional<Entity> byId = getBaseService().getRepository().findById(id);
+        if (byId.isEmpty()) return null;
+        Entity entity = byId.get();
+        return getGraphDtoBuilder().getGraphFromRoot(entity);
+    }
+
+    abstract protected AbstractBaseService<Entity, Dto, Long> getBaseService();
+
+    protected GraphDtoBuilder<Entity, EntityClosure, Dto> getGraphDtoBuilder() {
+        return new GraphDtoBuilder<>();
+    }
+
+    ;
 
     @Override
     @Transactional
@@ -105,10 +115,26 @@ public abstract class AbstractGraphService<
         return graphDtoBuilder.getExhaustiveGraphDto(list);
     }
 
+    ;
+
     @Override
     public GraphDto<Dto> getGraph(List<Long> idList) {
         List<Entity> allById = getBaseService().getRepository().findAllById(idList);
         return getGraphDtoFromEntityList(allById);
     }
+
+    protected GraphDtoUpdater<Entity, EntityClosure, Dto> getGraphDtoUpdater() {
+        JpaRepository<Entity, Long> repository = getBaseService().getRepository();
+        Function<List<Dto>, Map<Dto, Entity>> dtoToNewEntityMapFunction =
+                (List<Dto> dtoList) -> getBatchingService().createEntities(dtoList);
+        Function<List<Dto>, List<Entity>> dtoToUpdatedEntityMapFunction =
+                (List<Dto> dtoList) -> getBatchingService().updateEntities(dtoList);
+
+        return new GraphDtoUpdater<>(getClosureRepository(), repository, dtoToNewEntityMapFunction, dtoToUpdatedEntityMapFunction);
+    }
+
+    abstract protected AbstractBatchService<Entity, Dto, Long> getBatchingService();
+
+    abstract protected JpaRepository<EntityClosure, Long> getClosureRepository();
 
 }

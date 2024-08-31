@@ -48,24 +48,23 @@ import java.util.*;
 )
 @Entity
 @Table(name = "build_metric")
-public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory, CycleWorkerGrouping>, SelfSerializing<BuildMetric, BuildMetricDto, UUID> {
+public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory, CycleWorkerGrouping>, SelfSerializing<BuildMetric, BuildMetricDto, Long> {
 
     private static final Logger logger = LoggerFactory.getLogger(BuildMetric.class);
     public static final String GRAPH = "BuildMetric.withQueueTreeNodes";
+
     @Id
     @Column(name = "id", nullable = false)
-    private UUID id;
+    private Long id;
 
     @OneToOne(fetch = FetchType.LAZY, orphanRemoval = true)
-    @JoinColumn(name = "schedule_id", nullable = false)
+    @MapsId
     private Schedule schedule;
 
     @OneToMany(mappedBy = "buildMetric", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    @Fetch(FetchMode.SUBSELECT)
     private Set<WorkProjectSeriesMetric> workProjectSeriesMetrics = new HashSet<>();
 
     @OneToMany(mappedBy = "buildMetric", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    @Fetch(FetchMode.SUBSELECT)
     private Set<QueueTreeNode> queueTreeNodes = new HashSet<>();
 
     @Enumerated(EnumType.STRING)
@@ -78,7 +77,7 @@ public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory,
     public BuildMetric() {
     }
 
-    public BuildMetric(UUID id) {
+    public BuildMetric(Long id) {
         this.id = id;
     }
 
@@ -102,13 +101,8 @@ public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory,
         return Objects.equals(id, that.getId());
     }
 
-    public UUID getId() {
+    public Long getId() {
         return id;
-    }
-
-    protected BuildMetric setId(UUID id) {
-        this.id = id;
-        return this;
     }
 
     @Override

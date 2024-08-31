@@ -63,7 +63,7 @@ public class Event {
         this.id = UUID.randomUUID();
         this.schedule = schedule;
         LocalDateTime fromDate = schedule.getFromDate();
-        ArrayList<CycleSubspanJoin> cycleSubspanJoins = new ArrayList<>(cycleSubspanGroup.getCycleSubspanJoins());
+        List<CycleSubspanJoin> cycleSubspanJoins = cycleSubspanGroup.getCycleSubspanJoins();
         cycleSubspanJoins.sort(Comparator.naturalOrder());
         Integer size = cycleSubspanGroup.getSize();
         CycleSubspan firstSubspan = cycleSubspanJoins.get(0).getCycleSubspan();

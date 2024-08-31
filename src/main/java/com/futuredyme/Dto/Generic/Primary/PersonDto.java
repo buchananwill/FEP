@@ -15,7 +15,6 @@ public record PersonDto (
         Long id,
         LocalDate dateOfBirth,
         String personalName,
-
         String familyName
 ) implements Serializable, DtoWrapper<Person, PersonDto, Long> {
 

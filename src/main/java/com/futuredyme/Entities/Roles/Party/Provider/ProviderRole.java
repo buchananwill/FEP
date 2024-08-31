@@ -2,16 +2,15 @@ package com.futuredyme.Entities.Roles.Party.Provider;
 
 import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleDto;
 import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
+import com.futuredyme.Entities.Calendar.Calendar;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Party;
-import com.futuredyme.Entities.Roles.AvailabilityCode;
-import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
-import com.futuredyme.Entities.Calendar.Calendar;
 import com.futuredyme.Entities.Roles.Party.PartyRole;
+import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
 import com.futuredyme.Entities.Roles.Party.Role;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import jakarta.persistence.*;
@@ -42,7 +41,11 @@ import java.util.stream.Collectors;
 @Entity
 @Table(name = "provider_role")
 @Audited
-public class ProviderRole extends Role implements PartyRole<ProviderRole>, EntityWithType<ProviderRole, ProviderRoleType, ProviderRoleTypeDto>, SelfSerializing<ProviderRole, ProviderRoleDto, Long> {
+public class ProviderRole
+        extends Role
+        implements PartyRole<ProviderRole>,
+        EntityWithType<ProviderRole, ProviderRoleType, ProviderRoleTypeDto>,
+        SelfSerializing<ProviderRole, ProviderRoleDto, Long>{
 
     public static final String CAMEL_CASE = "providerRole";
     public static final int SECONDS_IN_AN_HOUR = 3_600;
@@ -127,10 +130,12 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole>, Entit
     }
 
 
+    @Override
     public ProviderRoleType getType() {
         return type;
     }
 
+    @Override
     public void setType(ProviderRoleType type) {
         this.type = type;
     }
@@ -209,4 +214,6 @@ public class ProviderRole extends Role implements PartyRole<ProviderRole>, Entit
     public ProviderRoleDto convertToDto() {
         return ProviderRoleDto.extract(this);
     }
+
+
 }

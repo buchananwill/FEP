@@ -2,12 +2,14 @@ package com.futuredyme.EntityViews.Party;
 
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeResourceRequirement;
 import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Immutable;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -18,9 +20,11 @@ import java.util.stream.Collectors;
 @Immutable
 @Table(name = "work_task_type_to_party_classification_set")
 public class WorkTaskTypeToPartyClassificationSet implements Classification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>> {
+
     @Id
     @Column(name = "id")
     private Long id;
+
     @OneToMany(mappedBy = "workTaskTypeToPartyClassificationSet")
     private Collection<PartyToWorkTaskTypeToPartyClassification> partyToWorkTaskTypeToPartyClassifications;
 
@@ -52,7 +56,7 @@ public class WorkTaskTypeToPartyClassificationSet implements Classification<Work
 
     @Override
     public Set<WorkTaskType> getSetOfT() {
-        return getWorkTaskTypeToPartyClassifications().stream().map(WorkTaskTypeToPartyClassification::getId).collect(Collectors.toSet());
+        return Optional.ofNullable(getWorkTaskTypeToPartyClassifications()).orElse(new ArrayList<>()).stream().map(WorkTaskTypeToPartyClassification::getWorkTaskType).collect(Collectors.toSet());
     }
 
     @Override
@@ -62,7 +66,7 @@ public class WorkTaskTypeToPartyClassificationSet implements Classification<Work
 
     @Override
     public Set<Party> getSetOfU() {
-        return getPartyToWorkTaskTypeToPartyClassifications().stream().map(PartyToWorkTaskTypeToPartyClassification::getId).map(PartyToWorkTaskTypeToPartyClassificationId::getId).collect(Collectors.toSet());
+        return Optional.ofNullable(getPartyToWorkTaskTypeToPartyClassifications()).orElse(new ArrayList<>()).stream().map(PartyToWorkTaskTypeToPartyClassification::getId).map(PartyToWorkTaskTypeToPartyClassificationId::getId).collect(Collectors.toSet());
     }
 
     @Override

@@ -238,10 +238,10 @@ create sequence public.schedule_seq
 
 alter sequence public.schedule_seq owner to postgres;
 
-create sequence public.service_category_seq
+create sequence public.knowledge_level_series_seq
     increment by 50;
 
-alter sequence public.service_category_seq owner to postgres;
+alter sequence public.knowledge_level_series_seq owner to postgres;
 
 create sequence public.static_delivery_allocation_item_seq
     increment by 50;
@@ -317,11 +317,6 @@ create sequence public.work_schema_closure_seq
     increment by 50;
 
 alter sequence public.work_schema_closure_seq owner to postgres;
-
-create sequence public.work_schema_node_assignment_seq
-    increment by 50;
-
-alter sequence public.work_schema_node_assignment_seq owner to postgres;
 
 create sequence public.work_schema_node_seq
     increment by 50;
@@ -1713,7 +1708,7 @@ create table public.schedule_aud
 alter table public.schedule_aud
     owner to postgres;
 
-create table public.service_category
+create table public.knowledge_level_series
 (
     id                          bigint not null
         primary key,
@@ -1724,7 +1719,7 @@ create table public.service_category
     knowledge_level_descriptor  varchar(255)
 );
 
-alter table public.service_category
+alter table public.knowledge_level_series
     owner to postgres;
 
 create table public.knowledge_domain
@@ -1734,7 +1729,7 @@ create table public.knowledge_domain
     name                varchar(255),
     service_category_id bigint
         constraint fkn0g5vje0ercqkek5px85qb13i
-            references public.service_category,
+            references public.knowledge_level_series,
     constraint uc_knowledgedomain
         unique (service_category_id, name)
 );
@@ -1750,11 +1745,11 @@ create table public.knowledge_level
     name                varchar(255)
         constraint ukfrdkhw4yw341akfjh82hfbt8u
             unique,
-    service_category_id bigint
+    knowledge_level_series_id bigint
         constraint fkfqclim6up7d9rn5rjl0sg4wco
-            references public.service_category,
+            references public.knowledge_level_series,
     constraint uc_knowledge_level
-        unique (level_ordinal, service_category_id)
+        unique (level_ordinal, knowledge_level_series_id)
 );
 
 alter table public.knowledge_level
@@ -2093,7 +2088,7 @@ create table public.user_role_aud
     id                  bigint  not null,
     rev                 integer not null,
     party_id            bigint,
-    service_category_id bigint,
+    knowledge_level_series_id bigint,
     user_role_type_id   bigint,
     primary key (rev, id),
     constraint fk_user_role_aud_on_idre
@@ -2124,9 +2119,9 @@ create table public.user_role
     party_id            bigint
         constraint fkb8wkpxc7n0nnjrpp845sc0u4e
             references public.party,
-    service_category_id bigint not null
+    knowledge_level_series_id bigint not null
         constraint fkjh3rj8e3n5t6vi5n06paxnu8w
-            references public.service_category,
+            references public.knowledge_level_series,
     user_role_type_id   bigint
         constraint fkhu4a3dfodlpwpl8griotuej6
             references public.user_role_type
@@ -2348,15 +2343,15 @@ alter table public.work_schema_closure_aud
 
 create table public.work_schema_node_assignment_aud
 (
-    id                  bigint  not null,
+    organization_id     bigint not null,
     rev                 integer not null
         constraint fkbcejjf0rf7rg7wl11nbhqh3g0
             references public.revinfo,
     revtype             smallint,
-    organization_id     bigint,
     work_schema_node_id bigint,
-    primary key (rev, id)
+    primary key (rev, organization_id)
 );
+
 
 alter table public.work_schema_node_assignment_aud
     owner to postgres;
@@ -2542,9 +2537,6 @@ create table public.work_task_type
         primary key,
     duration_in_cycle_subspans             integer not null,
     duration_in_minutes                    integer,
-    name                                   varchar(255)
-        constraint uk_a3s0otqjny7km1irnsglorrbq
-            unique,
     short_code                             varchar(2),
     knowledge_domain_id                    bigint
         constraint fkflvqqbc203n0wcyq6s42tgcwy
@@ -2989,13 +2981,10 @@ alter table public.work_schema_closure
 
 create table public.work_schema_node_assignment
 (
-    id                  bigint not null
-        primary key,
     organization_id     bigint not null
-        constraint uk_i6j5exhsmdne13386pnt15oam
-            unique
+        primary key
         constraint fk4rxo5j1a4lbcx8965wrhqeabs
-            references public.organization,
+            references public.organization(id),
     work_schema_node_id bigint
         constraint fk1civhwjtnclt77f4jltmvgapf
             references public.work_schema_node

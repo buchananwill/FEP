@@ -11,23 +11,32 @@ import org.hibernate.annotations.Immutable;
 @Immutable
 @Table(name = "party_to_work_task_type_classification")
 public class PartyToWorkTaskTypeClassification {
-    @Id
-    @JoinColumn(name = "id")
+
     @OneToOne
-    private Party id;
+    @MapsId
+    @JoinColumn(name = "id")
+    private Party party;
+
+    @Id
+    @Column(name = "id", nullable = false, unique = true)
+    private Long id;
 
     @ManyToOne
     @JoinColumn(name = "classification_set_id")
     private PartyToWorkTaskTypeClassificationSet classificationSetId;
 
-    public Party getId() {
+    protected PartyToWorkTaskTypeClassification() {
+    }
+
+    public Long getId() {
         return id;
+    }
+
+    public Party getParty() {
+        return party;
     }
 
     public PartyToWorkTaskTypeClassificationSet getClassificationSetId() {
         return classificationSetId;
-    }
-
-    protected PartyToWorkTaskTypeClassification() {
     }
 }

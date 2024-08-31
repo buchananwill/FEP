@@ -1,19 +1,22 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode;
 
+import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.DeliveryAllocationBase;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
+import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselGroupService;
 import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselOptionService;
 import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselService;
-import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.KnowledgeDomainService;
-import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.KnowledgeLevelService;
+import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainService;
+import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
 
 import org.jetbrains.annotations.NotNull;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
@@ -91,6 +94,7 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
         return factory;
     }
 
+
     private record WorkSchemaNodeFactory<T, U>(Function<WorkSchemaNodeDto, T> dtoTFunction,
                                                Function<T, U> dtoParameterToConstructorParameter,
                                                Function<U, WorkSchemaNode> uWorkSchemaNodeFunction) implements Function<WorkSchemaNodeDto, WorkSchemaNode> {
@@ -132,5 +136,11 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
     @Override
     protected JpaSpecificationExecutor<WorkSchemaNode> getSpecificationExecutor() {
         return this.workSchemaNodeRepository;
+    }
+
+    @Override
+    protected Specification<WorkSchemaNode> createSpecFromDto(WorkSchemaNodeDto workSchemaNodeDto) {
+        Optional<String> name = Optional.ofNullable(workSchemaNodeDto.getName());
+        return SpecificationUtils.createSpecificationWithOptional(workSchemaNodeRoot -> workSchemaNodeRoot.get("name"), name);
     }
 }

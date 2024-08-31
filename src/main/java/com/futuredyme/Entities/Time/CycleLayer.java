@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.Time;
 
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeCycleLayerExclusion;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeCycleLayerExclusion;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 

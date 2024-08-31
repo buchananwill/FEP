@@ -27,7 +27,7 @@ import java.util.Objects;
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id"),
                                 @NamedAttributeNode(value = "timeSpan", subgraph = "timeSpan.subgraph"),
-                                @NamedAttributeNode(value = "parentCycle"),
+                                @NamedAttributeNode(value = "cycle"),
                                 @NamedAttributeNode(value = "zeroIndexedCycleDay"),
                         }
                 ),
@@ -107,17 +107,15 @@ public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>, ItemEntit
     protected CycleSubspanJoin() {
     }
 
-    public CycleSubspanJoin(CycleSubspan cycleSubspan, CycleSubspanGroup cycleSubspanGroup) {
+    protected CycleSubspanJoin(CycleSubspan cycleSubspan, CycleSubspanGroup cycleSubspanGroup) {
         validateSharedParentCycle(cycleSubspan, cycleSubspanGroup);
         this.cycleSubspan = cycleSubspan;
         this.cycleSubspanGroup = cycleSubspanGroup;
-        cycleSubspanGroup.getCycleSubspanJoins().add(this);
         cycleSubspan.getCycleSubspanJoins().add(this);
-        cycleSubspanGroup.onJoinsChange();
     }
 
     private void validateSharedParentCycle(CycleSubspan cycleSubspan, CycleSubspanGroup cycleSubspanGroup) {
-        Boolean parentCyclesMatch = cycleSubspanGroup.getParentCycle().map(cycle -> cycle.equals(cycleSubspan.getParentCycle())).orElse(true);
+        Boolean parentCyclesMatch = cycleSubspanGroup.getCycle().map(cycle -> cycle.equals(cycleSubspan.getCycle())).orElse(true);
         if (!parentCyclesMatch) throw new IllegalArgumentException("Parent cycles of every cycleSubspan in a group must match");
     }
 
@@ -133,10 +131,6 @@ public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>, ItemEntit
         return id;
     }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     @Override
     public int hashCode() {
         return Objects.hash(cycleSubspan, cycleSubspanGroup);
@@ -146,6 +140,7 @@ public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>, ItemEntit
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof CycleSubspanJoin that)) return false;
+        if (getId() != null && that.getId() != null) return getId().equals(that.getId());
         return Objects.equals(cycleSubspan, that.getCycleSubspan()) && Objects.equals(cycleSubspanGroup, that.getCycleSubspanGroup());
     }
 

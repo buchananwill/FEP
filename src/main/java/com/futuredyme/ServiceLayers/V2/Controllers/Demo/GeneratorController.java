@@ -33,11 +33,11 @@ public class GeneratorController {
     }
 
     @PostMapping("/studentsWithCarouselOrders")
-    public ResponseEntity<List<UserRoleDto>> generateStudentsWithCarouselOrders(@RequestParam Long serviceCategoryId, @RequestParam Integer levelOrdinal, @RequestParam Integer howMany, @RequestBody Map<String, Integer> itemFrequencyMap) {
+    public ResponseEntity<List<UserRoleDto>> generateStudentsWithCarouselOrders(@RequestParam Long knowledgeLevelSeriesId, @RequestParam Integer levelOrdinal, @RequestParam Integer howMany, @RequestBody Map<String, Integer> itemFrequencyMap) {
         try {
         return ResponseEntity.ok(juddStudentsGeneratorV2.generateYearGroup(
                 levelOrdinal,
-                serviceCategoryId,
+                knowledgeLevelSeriesId,
                 itemFrequencyMap,
                 howMany
                 ));

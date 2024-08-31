@@ -15,8 +15,8 @@ import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.UuidIdentifiable;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import org.hibernate.annotations.Fetch;
@@ -124,6 +124,16 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     protected WorkProjectSeriesSchema() {
     }
 
+    public static @org.jetbrains.annotations.NotNull Predicate<WorkProjectSeriesSchema> getDeliveryAllocationSizeAndCountPredicate(WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto) {
+        return wpss ->
+                workProjectSeriesSchemaDto.deliveryAllocations().values().stream().allMatch(
+                        deliveryAllocationDto ->
+                                wpss.getDeliveryAllocation(deliveryAllocationDto.deliveryAllocationSize())
+                                .map(deliveryAllocation -> deliveryAllocation.getCount().equals(deliveryAllocationDto.count()))
+                                        .orElse(false)
+                );
+    }
+
     public List<CarouselGroupOption> getCarouselGroupOptions() {
         return carouselGroupOptions;
     }
@@ -152,7 +162,11 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     }
 
     public List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> getAllocationEntryTokens() {
-        return deliveryAllocations.stream().flatMap(deliveryAllocation -> Stream.generate(() -> new EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>(deliveryAllocation.getSize())).limit(deliveryAllocation.getCount())).toList();
+        return deliveryAllocations
+                .stream()
+                .sorted(Comparator.comparing(DeliveryAllocation::getSize))
+                .flatMap(deliveryAllocation -> Stream.generate(() -> new EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>(deliveryAllocation.getSize())).limit(deliveryAllocation.getCount()))
+                .toList();
     }
 
     public void addDeliveryAllocations(List<Integer> lessonsTokens) {
@@ -182,16 +196,16 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     }
 
     public StaticDeliveryAllocationItem addStaticDeliveryAllocationItem(CycleSubspanGroup cycleSubspanGroup) {
-        DeliveryAllocation deliveryAllocation = getDeliveryAllocation(cycleSubspanGroup.getSize());
+        DeliveryAllocation deliveryAllocation = getDeliveryAllocation(cycleSubspanGroup.getSize()).orElseThrow();
         return deliveryAllocation.addStaticAllocation(cycleSubspanGroup);
     }
 
-    private DeliveryAllocation getDeliveryAllocation(Integer size) {
+    public Optional<DeliveryAllocation> getDeliveryAllocation(Integer size) {
         Predicate<DeliveryAllocation> sizePredicate = DeliveryAllocation.getSizePredicate(size);
         return getDeliveryAllocations()
                 .stream()
                 .filter(sizePredicate)
-                .findFirst().orElseThrow();
+                .findFirst();
     }
 
     @Override
@@ -265,7 +279,7 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     }
 
     public void constructSchemaName() {
-        String wttName = getWorkTaskType().getName();
+        String wttName = getWorkTaskType().getNameSpaceIdentifier();
 
         String constructedName = wttName + " " + getDeliveryAllocationsPerCycle() + " periods per cycle as: " + getDeliveryAllocations();
         setName(constructedName);

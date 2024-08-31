@@ -50,7 +50,7 @@ public abstract class AbstractTriIntersectionService<
     }
 
     @Override
-    public List<W> createAndSaveEntitiesFromDtoList(List<W> dtoList) {
+    public List<W> createSaveAndFlushEntitiesFromDtoList(List<W> dtoList) {
         List<CellEntity> cellEntities = createAndSaveEntities(dtoList);
         return cellEntities.stream().map(CellEntity::convertToDto).toList();
 

@@ -12,12 +12,12 @@ import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.ServiceLayers.Repositories.AssetRoleWorkTaskSuitabilityRepository;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.ServiceLayers.Repositories.AssetRoleRepository;
 import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetRoleTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetService;
 import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetTypeService;
-import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.KnowledgeDomainService;
+import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Component;
@@ -55,7 +55,7 @@ public class AssetRoleGenerator {
         KnowledgeDomain knowledgeDomain = knowledgeDomainService.getEntityById(knowledgeDomainId);
         AssetType assetType = assetTypeService.getOrCreateEntity(new AssetTypeDto(null, assetTypeName, isMoveable));
         Function<Integer, Asset> integerAssetFunction = (Integer i) -> {
-            AssetDto assetDto = new AssetDto(null, knowledgeDomain.getName() + " " + assetTypeName + " " +  i, assetType.getId(), assetType.getName(), assetType.getMoveable(), null, 0);
+            AssetDto assetDto = new AssetDto(null, knowledgeDomain.getName() + " " + assetTypeName + " " +  i, null, assetType.convertToDto());
             return assetService.getOrCreateEntity(assetDto);
         };
 

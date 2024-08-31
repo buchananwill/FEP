@@ -11,17 +11,30 @@ import org.hibernate.annotations.Immutable;
 @Immutable
 @Table(name = "work_task_type_to_party_classification")
 public class WorkTaskTypeToPartyClassification {
-    @Id
-    @JoinColumn(name = "id")
+
     @OneToOne
-    private WorkTaskType id;
+    @MapsId
+    @JoinColumn(name = "id")
+    private WorkTaskType workTaskType;
+
+    @Id
+    @Column(name = "id", nullable = false, unique = true)
+    private Long id;
 
     @ManyToOne
     @JoinColumn(name = "classification_set_id")
     private WorkTaskTypeToPartyClassificationSet classificationSetId;
 
-    public WorkTaskType getId() {
+    public Long getId() {
         return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public WorkTaskType getWorkTaskType() {
+        return workTaskType;
     }
 
     public WorkTaskTypeToPartyClassificationSet getClassificationSetId() {

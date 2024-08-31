@@ -26,7 +26,7 @@ public class Organization extends Party implements ClosureNode<Organization, Org
     public static final String PASCAL_CASE = "Organization";
     public static final String CAMEL_CASE = "organization";
     @Transient
-    private final ClosureManager<Organization, OrganizationRelationship> closureManager = new ClosureManager<>(this, OrganizationRelationship::new);
+    private final ClosureManager<Organization, OrganizationRelationship> closureManager = new ClosureManager<>(this, OrganizationRelationship::new).setShortestPath(false);
     @Basic
     @Column(unique = true)
     private String name;

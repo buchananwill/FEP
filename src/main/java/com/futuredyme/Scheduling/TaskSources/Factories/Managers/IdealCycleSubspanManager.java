@@ -1,7 +1,7 @@
 package com.futuredyme.Scheduling.TaskSources.Factories.Managers;
 
 import com.futuredyme.Scheduling.Cache.TimetableQuery;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Time.CycleSubspan;
 
 import java.util.ArrayDeque;

@@ -189,6 +189,8 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
         return (carouselOrder, carouselOrderDto) -> carouselOrder;
     }
 
+
+
     @Override
 
     protected Function<Map<CarouselOrder, List<CarouselOrderItem>>, List<CarouselOrderDto>> getMapToDtoListFunction() {

@@ -1,11 +1,10 @@
 package com.futuredyme.ServiceLayers.Repositories;
 
+import com.cosium.spring.data.jpa.entity.graph.repository.EntityGraphJpaRepository;
+import com.cosium.spring.data.jpa.entity.graph.repository.EntityGraphJpaSpecificationExecutor;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
-import com.futuredyme.ServiceLayers.Repositories.Interface.NameSearchRepository;
 import org.jetbrains.annotations.NotNull;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.EntityGraph;
 
 import java.util.Collection;
 import java.util.List;
@@ -13,7 +12,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 
-public interface WorkTaskTypeRepository extends JpaRepository<WorkTaskType, Long>, JpaSpecificationExecutor<WorkTaskType>, NameSearchRepository<WorkTaskType, Long> {
+public interface WorkTaskTypeRepository extends EntityGraphJpaRepository<WorkTaskType, Long>, EntityGraphJpaSpecificationExecutor<WorkTaskType> {
 
     List<WorkTaskType> findByWorkProjectSeriesSchemaIdList(List<UUID> idList);
 
@@ -21,15 +20,14 @@ public interface WorkTaskTypeRepository extends JpaRepository<WorkTaskType, Long
     @NotNull
     Optional<WorkTaskType> findById(@NotNull Long aLong);
 
+    @Override
+    @NotNull
+    @EntityGraph(WorkTaskType.CAMEL_CASE)
+    List<WorkTaskType> findAllById(@NotNull Iterable<Long> longs);
 
-    List<WorkTaskType> findByKnowledgeLevelIn(Collection<KnowledgeLevel> knowledgeLevels);
+    boolean existsByName_Name(String name);
 
-    WorkTaskType findByName(String name);
+    List<WorkTaskType> findByName_NameIn(Collection<String> names);
 
-    List<WorkTaskType> findByNameLikeIgnoreCase(String name);
-
-    boolean existsByName(String name);
-
-    List<WorkTaskType> findByNameIn(Collection<String> names);
-
-}
+        List<WorkTaskType> findByName_NameLike(String name);
+    }

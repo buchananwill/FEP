@@ -1,9 +1,11 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Entities.Time.Cycle;
-import com.futuredyme.Entities.Time.CycleSubspan;
-import com.futuredyme.Entities.Time.CycleSubspanGroup;
-import com.futuredyme.Entities.Time.TimeSpan;
+import com.futuredyme.Dto.Generic.Primary.BreakDto;
+import com.futuredyme.Dto.Generic.Primary.CycleInitDto;
+import com.futuredyme.Dto.Generic.Tertiary.TimeSpanDto;
+import com.futuredyme.Entities.Time.*;
+import com.futuredyme.ServiceLayers.V2.Services.Time.TimeSpanService;
+import org.jetbrains.annotations.NotNull;
 
 import java.time.DayOfWeek;
 import java.time.Duration;
@@ -11,29 +13,92 @@ import java.time.LocalTime;
 import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 public class CycleModelGenerator {
 
-   private final List<TimeSpan> timeSpanList = new ArrayList<>();
     private final Cycle cycle;
 
-    public CycleModelGenerator(LocalTime cycleDayStartTime, LocalTime cycleDayEndTime, Integer timespanLengthInMinutes, Integer cycleLengthInWeeks, DayOfWeek cycleStartDay) {
-        cycle = new Cycle(cycleLengthInWeeks);
-        cycle.setCycleStartDay(cycleStartDay);
-        generateTimeSpans(cycleDayStartTime, cycleDayEndTime, timespanLengthInMinutes);
+    private final TimeSpanService timeSpanService;
+
+    public CycleModelGenerator(CycleInitDto initDto, TimeSpanService timeSpanService) {
+        cycle = initCycle(initDto.durationInWeeks(), initDto.startDay());
+        this.timeSpanService = timeSpanService;
+        generateCycleSubspans(initDto);
+        addCycleSubspanGroupSizes(initDto.groupSizes(), initDto.breaks());
     }
 
-    public static void main(String[] args) {
-        LocalTime startTime = LocalTime.of(7,0);
-        LocalTime endTime = LocalTime.of(19,0);
-        CycleModelGenerator cycleModelGenerator = new CycleModelGenerator(startTime, endTime, 15, 1, DayOfWeek.MONDAY);
-        for (int i = 0; i < 5; i++) {
-            cycleModelGenerator.addDay(i, startTime, endTime);
+    private @NotNull Cycle initCycle(Integer cycleLengthInWeeks, DayOfWeek cycleStartDay) {
+        final Cycle cycle;
+        cycle = new Cycle(cycleLengthInWeeks);
+        cycle.setCycleStartDay(cycleStartDay);
+        return cycle;
+    }
+
+    private void generateCycleSubspans(CycleInitDto initDto) {
+        Map<LocalTime, TimeSpan> startTimeToTimeSpanMap = new HashMap<>();
+        Map<Integer, LocalTime> exceptionsStart = Optional.ofNullable(initDto.startOfDay().exceptions()).orElseGet(HashMap::new);
+        Map<Integer, LocalTime> exceptionsEnd = Optional.ofNullable(initDto.endOfDay().exceptions()).orElseGet(HashMap::new);
+        List<Integer> omittedDays = initDto.omitDays();
+        for (int i = 0; i < initDto.durationInWeeks() * 7; i++) {
+            if (omittedDays.contains(i)) continue;
+            LocalTime startDivision = exceptionsStart.getOrDefault(i, initDto.startOfDay().defaultTime());
+            LocalTime endOfDayTime = exceptionsEnd.getOrDefault(i, initDto.endOfDay().defaultTime());
+            LocalTime endDivision = startDivision.plusMinutes(initDto.cycleSubspanDuration());
+            int periodNum = 0;
+            while (startDivision.isBefore(endOfDayTime)) {
+                int finalPeriodNum = periodNum;
+                periodNum++;
+                LocalTime finalStartDivision = startDivision;
+                LocalTime finalEndDivision = endDivision;
+                TimeSpan timeSpan = startTimeToTimeSpanMap.computeIfAbsent(startDivision, k -> getOrCreateTimeSpan(finalStartDivision, finalEndDivision));
+                cycle.createCycleSubspan(timeSpan, i, String.format("Period %s.%s", i, finalPeriodNum));
+                startDivision = LocalTime.of(endDivision.getHour(), endDivision.getMinute());
+                endDivision = endDivision.plusMinutes(initDto.cycleSubspanDuration());
+            }
+
         }
-        Cycle generatedCycle = cycleModelGenerator.getCycle();
-        generatedCycle.getCycleSubSpans().stream().sorted().forEach(System.out::println);
+
+
+    }
+
+    private TimeSpan getOrCreateTimeSpan(LocalTime finalStartDivision, LocalTime finalEndDivision) {
+        return timeSpanService.getOrCreateEntity(new TimeSpanDto(
+                null,
+                null,
+                finalStartDivision,
+                null,
+                finalEndDivision,
+                null
+        ));
+    }
+
+    public Cycle getCycle() {
+        return cycle;
+    }
+
+
+    public void addCycleSubspanGroupSizes(List<Integer> integers, Map<Integer, List<BreakDto>> breaks) {
+        Function<List<CycleSubspan>, Boolean> continuousGroupCalculator = CycleModelGenerator.getContinuousLessonCalculator(this.cycle, new HashSet<>());
+        ArrayList<CycleSubspan> cycleSubspans = new ArrayList<>(cycle.getCycleSubSpans());
+
+        Predicate<CycleSubspan> potentialGroupPredicate = (cycleSubspan) -> {
+            List<BreakDto> breakDtos = breaks.get(cycleSubspan.getZeroIndexedCycleDay());
+            if (breakDtos == null) return true;
+            return breakDtos.stream().noneMatch(breakDto -> cycleSubspan.overlapsWith(breakDto.startTime(), breakDto.endTime(), cycleSubspan.getZeroIndexedCycleDay()));
+        };
+
+        List<CycleSubspan> filteredList = cycleSubspans.stream().filter(potentialGroupPredicate).toList();
+
+        Set<CycleSubspanGroup> validCycleSubspanGroups = integers.stream()
+                .flatMap(size -> IntStream.range(0, filteredList.size() - size + 1)
+                        .mapToObj(i -> new ArrayList<>(filteredList.subList(i, i + size)))
+                        .filter(continuousGroupCalculator::apply)
+                        .map(CycleSubspanGroup::new))
+                .collect(Collectors.toSet());
+
     }
 
     public static Function<List<CycleSubspan>, Boolean> getContinuousLessonCalculator(Cycle cycle, Set<LocalTime> exceptionExclusions){
@@ -76,46 +141,5 @@ public class CycleModelGenerator {
 
             return totalTimeForwards.compareTo(totalTimeBackwards) < 0 ? totalTimeForwards : totalTimeBackwards;
         });
-    }
-
-    private void generateTimeSpans(LocalTime cycleDayStartTime, LocalTime cycleDayEndTime, Integer timespanLengthInMinutes) {
-        LocalTime startDivision = cycleDayStartTime;
-        LocalTime endDivision = cycleDayStartTime.plusMinutes(timespanLengthInMinutes);
-        while (startDivision.isBefore(cycleDayEndTime)) {
-            timeSpanList.add(new TimeSpan(startDivision, endDivision));
-            startDivision = LocalTime.of(endDivision.getHour(), endDivision.getMinute());
-            endDivision = endDivision.plusMinutes(timespanLengthInMinutes);
-        }
-    }
-
-    public Cycle getCycle() {
-        return cycle;
-    }
-
-    public void addDay(int dayNumber, LocalTime dayStartTime, LocalTime dayEndTime) {
-        for (TimeSpan timeSpan : timeSpanList) {
-            LocalTime startTime = timeSpan.getStartTime();
-            LocalTime endTime = timeSpan.getEndTime();
-            boolean startWithinBounds = startTime.equals(dayStartTime) || startTime.isAfter(dayStartTime);
-            boolean endWithinBounds = endTime.equals(dayEndTime) || endTime.isBefore(dayEndTime);
-            if (startWithinBounds && endWithinBounds) {
-                DayOfWeek dayOfWeek = cycle.getCycleDayZero().plus(dayNumber);
-                String description = dayOfWeek + ": " + startTime + "-" + endTime;
-                cycle.createCycleSubspan(timeSpan, dayNumber, description);
-            }
-        }
-    }
-
-    public void addCycleSubspanGroupSizes(List<Integer> integers) {
-        Function<List<CycleSubspan>, Boolean> continuousGroupCalculator = CycleModelGenerator.getContinuousLessonCalculator(this.cycle, new HashSet<>());
-
-
-        Set<CycleSubspanGroup> validCycleSubspanGroups = integers.stream()
-                .flatMap(size -> IntStream.range(0, cycle.getCycleSubSpans().size() - size + 1)
-                        .mapToObj(i -> cycle.getCycleSubSpans().subList(i, i + size))
-                        .filter(continuousGroupCalculator::apply)
-                        .map(CycleSubspanGroup::new))
-                .collect(Collectors.toSet());
-
     }
 }

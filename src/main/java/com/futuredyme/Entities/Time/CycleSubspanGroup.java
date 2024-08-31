@@ -5,8 +5,6 @@ import com.futuredyme.Entities.Interfaces.CollectionEntity;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItem;
 import jakarta.persistence.*;
-import org.hibernate.annotations.Fetch;
-import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 
 import java.beans.Transient;
@@ -41,8 +39,8 @@ public class CycleSubspanGroup implements
     private Integer size;
 
     @OneToMany(cascade = {CascadeType.ALL}, fetch = FetchType.LAZY, mappedBy = "cycleSubspanGroup")
-    @Fetch(FetchMode.SUBSELECT)
-    private List<CycleSubspanJoin> cycleSubspanJoins = new ArrayList<>();
+//    @Fetch(FetchMode.SUBSELECT)
+    private Set<CycleSubspanJoin> cycleSubspanJoins = new LinkedHashSet<>();
 
     @Id
     private UUID id;
@@ -53,6 +51,10 @@ public class CycleSubspanGroup implements
     @OneToMany(mappedBy = "cycleSubspanGroup", cascade = {CascadeType.MERGE, CascadeType.REMOVE, CascadeType.REFRESH, CascadeType.DETACH}, orphanRemoval = true)
     private List<CycleLayerItem> cycleLayerItems = new ArrayList<>();
 
+    public CycleSubspanGroup(UUID uuid) {
+        id = uuid;
+    }
+
     public List<CycleLayerItem> getCycleLayerItems() {
         return cycleLayerItems;
     }
@@ -62,20 +64,23 @@ public class CycleSubspanGroup implements
     }
 
     public CycleSubspanGroup(List<CycleSubspan> cycleSubspanList) {
+        setId(UUID.randomUUID());
         ArrayList<CycleSubspan> cycleSubspans = new ArrayList<>(cycleSubspanList);
         cycleSubspans.sort(Comparator.naturalOrder());
         cycleSubspanList.forEach(this::addCycleSubspanJoin);
-        setId(UUID.randomUUID());
     }
 
-    private void addCycleSubspanJoin(CycleSubspan cycleSubspan) {
+    public CycleSubspanJoin addCycleSubspanJoin(CycleSubspan cycleSubspan) {
         CycleSubspanJoin cycleSubspanJoin = new CycleSubspanJoin(cycleSubspan, this);
+        cycleSubspanJoins.add(cycleSubspanJoin);
+        onJoinsChange();
+        return cycleSubspanJoin;
 
 
     }
 
     /** For <strong>Hibernate</strong> */
-    public CycleSubspanGroup() {
+    protected CycleSubspanGroup() {
     }
 
     public List<StaticDeliveryAllocationItem> getStaticDeliveryAllocationItems() {
@@ -120,14 +125,14 @@ public class CycleSubspanGroup implements
     }
 
     public List<CycleSubspan> getCycleSubspansList() {
-        return this.streamPeriods().toList();
+        return this.streamCycleSubspans().toList();
     }
 
     public UUID getId() {
         return id;
     }
 
-    public Stream<CycleSubspan> streamPeriods() {
+    public Stream<CycleSubspan> streamCycleSubspans() {
         return cycleSubspanJoins.stream().sorted().map(CycleSubspanJoin::getCycleSubspan);
     }
 
@@ -180,8 +185,8 @@ public class CycleSubspanGroup implements
         return cycleSubspanJoins.stream().findFirst().get().getCycleSubspan().getDayOfWeek();
     }
 
-    public Optional<Cycle> getParentCycle() {
-        return cycleSubspanJoins.stream().findFirst().map(CycleSubspanJoin::getCycleSubspan).map(CycleSubspan::getParentCycle);
+    public Optional<Cycle> getCycle() {
+        return cycleSubspanJoins.stream().findFirst().map(CycleSubspanJoin::getCycleSubspan).map(CycleSubspan::getCycle);
     }
 
     @Override
@@ -190,7 +195,7 @@ public class CycleSubspanGroup implements
     }
 
     public List<CycleSubspanJoin> getCycleSubspanJoins() {
-        return cycleSubspanJoins;
+        return new ArrayList<>(cycleSubspanJoins);
     }
 
     @Override

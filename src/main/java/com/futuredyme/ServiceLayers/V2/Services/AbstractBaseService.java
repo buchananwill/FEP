@@ -17,7 +17,10 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity, Dto, IdClass>,
         Dto extends DtoWrapper<Entity, Dto, IdClass>,
@@ -77,11 +80,7 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
 
     @Override
     public Entity getOrCreateEntity(Dto dto) {
-        // Try to find by ID first
-        Optional<Entity> byIdPresent = Optional.ofNullable(dto.getId())
-                .map(id -> getRepository().findById(id))
-                .flatMap(optional -> optional);
-        if (byIdPresent.isEmpty()) {
+
             try {
                 List<Entity> entitiesFromDtoExampleList = getEntitiesFromDtoExampleList(List.of(dto));
                 if (entitiesFromDtoExampleList.size() == 1) return entitiesFromDtoExampleList.get(0);
@@ -93,8 +92,16 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
                 }
             }
             return getEntityCreateAndSaveFunction().apply(dto);
-        } else return byIdPresent.get();
+//        } else return byIdPresent.get();
     }
+
+    protected <DtoField, EntityField> void applyUpdate(Supplier<DtoField> dtoFieldSupplier,
+                                                       Function<DtoField, EntityField> transformer,
+                                                       Consumer<EntityField> entityFieldConsumer,
+                                                       EntityField fallback) {
+        MappingFunctions.updateFromDtoWithFallback(dtoFieldSupplier, transformer, entityFieldConsumer, fallback);
+    }
+
 
     @Override
     @Transactional(readOnly = true)
@@ -148,9 +155,9 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
 
     @Override
     public List<Dto> getDtosFromIdList(List<IdClass> idList) {
-        HashSet<IdClass> idSet = new HashSet<>(idList);
-        List<Entity> allById = getEntitiesByIdList(idSet);
-        if (allById.size() == idSet.size()) {
+        Set<IdClass> nonNullIdSet = idList.stream().filter(Objects::nonNull).collect(Collectors.toSet());
+        List<Entity> allById = getEntitiesByIdList(nonNullIdSet);
+        if (allById.size() == nonNullIdSet.size()) {
             return allById.stream().map(Entity::convertToDto).toList();
         } else {
             throw new EntityNotFoundException();
@@ -162,7 +169,7 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
         return getRepository().findAllById(idSet);
     }
 
-    public List<Entity> getEntitiesByDtoList(List<Dto> dtoList) {
+    public List<Entity> getEntitiesByDtosWithIdList(List<Dto> dtoList) {
         return MappingFunctions.getEntityListFromDtoListPreserveOrder(dtoList, getRepository()::findAllById);
     }
 
@@ -174,5 +181,9 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
     @org.jetbrains.annotations.NotNull
     protected List<Entity> getEntitiesWithSpecification(Specification<Entity> combinedSpec) {
         return getSpecificationExecutor().findAll(combinedSpec);
+    }
+
+    protected <AnyEntity extends SelfSerializing<AnyEntity, AnyDto, ?>, AnyDto extends DtoWrapper<AnyEntity, AnyDto, ?>> List<AnyDto> toDtoList(Collection<AnyEntity> entityCollection) {
+        return entityCollection.stream().filter(Objects::nonNull).map(SelfSerializing::convertToDto).toList();
     }
 }

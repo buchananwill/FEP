@@ -28,7 +28,6 @@ public class FeasibilityReportService extends AbstractBaseService<FeasibilityRep
     private final SingletonBuildManager singletonBuildManager;
     private final FeasibilityReportRepository feasibilityReportRepository;
     private final WorkSchemaNodeFeasibilityRepository workSchemaNodeFeasibilityRepository;
-    private final CycleSubspanGroupSnapshotRepository cycleSubspanGroupSnapshotRepository;
     private final NodeAssignmentFeasibilityRepository nodeAssignmentFeasibilityRepository;
     private final TaskTypeClassificationRepository taskTypeClassificationRepository;
     private final TaskTypeClassificationFeasibilityRepository taskTypeClassificationFeasibilityRepository;
@@ -38,13 +37,12 @@ public class FeasibilityReportService extends AbstractBaseService<FeasibilityRep
             SingletonBuildManager singletonBuildManager,
             FeasibilityReportRepository feasibilityReportRepository,
             WorkSchemaNodeFeasibilityRepository workSchemaNodeFeasibilityRepository,
-            CycleSubspanGroupSnapshotRepository cycleSubspanGroupSnapshotRepository, NodeAssignmentFeasibilityRepository nodeAssignmentFeasibilityRepository,
+            NodeAssignmentFeasibilityRepository nodeAssignmentFeasibilityRepository,
             TaskTypeClassificationRepository taskTypeClassificationRepository,
             TaskTypeClassificationFeasibilityRepository taskTypeClassificationFeasibilityRepository) {
         this.singletonBuildManager = singletonBuildManager;
         this.feasibilityReportRepository = feasibilityReportRepository;
         this.workSchemaNodeFeasibilityRepository = workSchemaNodeFeasibilityRepository;
-        this.cycleSubspanGroupSnapshotRepository = cycleSubspanGroupSnapshotRepository;
         this.nodeAssignmentFeasibilityRepository = nodeAssignmentFeasibilityRepository;
         this.taskTypeClassificationRepository = taskTypeClassificationRepository;
         this.taskTypeClassificationFeasibilityRepository = taskTypeClassificationFeasibilityRepository;
@@ -91,7 +89,7 @@ public class FeasibilityReportService extends AbstractBaseService<FeasibilityRep
         List<WorkSchemaNodeFeasibility> byFeasibilityReportId = workSchemaNodeFeasibilityRepository.findByFeasibilityReport_Id(feasibilityReportId);
         List<WorkSchemaNodeFeasibility> rootFeasibilities = byFeasibilityReportId.stream().filter(WorkSchemaNodeFeasibility::hasNoParent).toList();
         Map<WorkSchemaNodeFeasibility, List<CycleSubspanGroupSnapshot>> wsnToCsgsListMap = byFeasibilityReportId.stream().collect(Collectors.toMap(Function.identity(), WorkSchemaNodeFeasibility::getCycleSubspanGroupRequirements));
-        Map<WorkSchemaNodeFeasibility, List<WorkSchemaNodeFeasibility>> parentToChildrenMap = byFeasibilityReportId.stream().collect(Collectors.groupingBy(WorkSchemaNodeFeasibility::getParent));
+        Map<WorkSchemaNodeFeasibility, List<WorkSchemaNodeFeasibility>> parentToChildrenMap = byFeasibilityReportId.stream().filter(wsnf -> !wsnf.hasNoParent()).collect(Collectors.groupingBy(WorkSchemaNodeFeasibility::getParent));
         return rootFeasibilities.stream()
                 .map(workSchemaNodeFeasibility -> getDtoWithParentToChildrenMapAndCsgsMap(workSchemaNodeFeasibility, parentToChildrenMap, wsnToCsgsListMap))
                 .toList();

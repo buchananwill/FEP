@@ -11,10 +11,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
-import java.util.UUID;
 import java.util.function.Function;
 @Service
-public class BuildMetricService extends AbstractBaseService<BuildMetric, BuildMetricDto, UUID> {
+public class BuildMetricService extends AbstractBaseService<BuildMetric, BuildMetricDto, Long> {
 
     private final BuildMetricRepository buildMetricRepository;
 
@@ -33,7 +32,7 @@ public class BuildMetricService extends AbstractBaseService<BuildMetric, BuildMe
     }
 
     @Override
-    protected JpaRepository<BuildMetric, UUID> getRepository() {
+    protected JpaRepository<BuildMetric, Long> getRepository() {
         return buildMetricRepository;
     }
 

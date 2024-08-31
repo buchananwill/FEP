@@ -28,7 +28,7 @@ public record CycleSubspanLeanDto(Long id,
                 cycleSubspan.getEndTime(),
                 cycleSubspan.getZeroIndexedCycleDay(),
                 cycleSubspan.getTimeSpan().getId(),
-                cycleSubspan.getParentCycle().getId(),
+                cycleSubspan.getCycle().getId(),
                 cycleSubspan.getName()
         );
     }

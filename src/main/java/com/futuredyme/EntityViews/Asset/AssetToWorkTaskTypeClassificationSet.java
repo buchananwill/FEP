@@ -2,14 +2,16 @@ package com.futuredyme.EntityViews.Asset;
 
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeResourceRequirement;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeResourceRequirement;
 import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import org.hibernate.annotations.Immutable;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -25,11 +27,9 @@ public class AssetToWorkTaskTypeClassificationSet implements Classification<Asse
     private Long id;
 
     @OneToMany(mappedBy = "classificationSet")
-    @Fetch(FetchMode.SUBSELECT)
     private Collection<AssetToWorkTaskTypeClassification> assetToWorkTaskTypeClassifications;
 
     @OneToMany(mappedBy = "assetToWorkTaskTypeClassificationSet")
-    @Fetch(FetchMode.SUBSELECT)
     private Collection<WorkTaskTypeToAssetToWorkTaskTypeClassification> workTaskTypeToAssetToWorkTaskTypeClassifications;
 
     protected AssetToWorkTaskTypeClassificationSet() {
@@ -57,7 +57,9 @@ public class AssetToWorkTaskTypeClassificationSet implements Classification<Asse
 
     @Override
     public Set<Asset> getSetOfT() {
-        return   getAssetToWorkTaskTypeClassifications().stream()
+        return   Optional.ofNullable(getAssetToWorkTaskTypeClassifications())
+                .orElse(new ArrayList<>())
+                .stream()
                 .map(AssetToWorkTaskTypeClassification::getAsset)
                 .collect(Collectors.toSet());
     }
@@ -69,7 +71,9 @@ public class AssetToWorkTaskTypeClassificationSet implements Classification<Asse
 
     @Override
     public Set<WorkTaskType> getSetOfU() {
-        return getWorkTaskTypeToAssetToWorkTaskTypeClassifications().stream()
+        return Optional.ofNullable(getWorkTaskTypeToAssetToWorkTaskTypeClassifications())
+                .orElse(new ArrayList<>())
+                .stream()
                 .map(WorkTaskTypeToAssetToWorkTaskTypeClassification::getWorkTaskType)
                 .collect(Collectors.toSet());
     }

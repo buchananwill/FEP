@@ -10,7 +10,7 @@ import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Party.PartyRole;
 import com.futuredyme.Entities.Roles.Party.Role;
-import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
@@ -22,12 +22,12 @@ import java.util.*;
 @NamedEntityGraph(
         name = UserRole.USER_ROLE,
         attributeNodes = {
-                @NamedAttributeNode(value = "serviceCategory", subgraph = "serviceCategory.subgraph"),
+                @NamedAttributeNode(value = "knowledgeLevelSeries", subgraph = "knowledgeLevelSeries.subgraph"),
                 @NamedAttributeNode(value = "party"),
         },
         subgraphs = {
                 @NamedSubgraph(
-                        name = "serviceCategory.subgraph",
+                        name = "knowledgeLevelSeries.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "name"),
                         }
@@ -41,12 +41,13 @@ import java.util.*;
 public class UserRole extends Role implements PartyRole<UserRole>, EntityWithType<UserRole, UserRoleType, UserRoleTypeDto>, SelfSerializing<UserRole, UserRoleDto, Long> {
 
     public static final String USER_ROLE = "userRole";
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "service_category_id", nullable = false)
-    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
-    private ServiceCategory serviceCategory;
-    @OneToMany(mappedBy = "toPartyRole")
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "knowledge_level_series_id", nullable = false)
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
+    private KnowledgeLevelSeries knowledgeLevelSeries;
+
+    @OneToMany(mappedBy = "toPartyRole")
     private Collection<PartyRoleRelationship> partyRoleRelationships = new HashSet<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -58,8 +59,8 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
     @OneToMany(mappedBy = "userRole")
     private List<CarouselOrder> carouselOrders = new ArrayList<>();
 
-    public UserRole(ServiceCategory serviceCategory, Party party) {
-        setServiceCategory(serviceCategory);
+    public UserRole(KnowledgeLevelSeries knowledgeLevelSeries, Party party) {
+        setKnowledgeLevelSeries(knowledgeLevelSeries);
         setParty(party);
         setStartDate(LocalDateTime.now());
         getCalendars().add(new Calendar(this));
@@ -104,22 +105,22 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
 
     @Override
     public int hashCode() {
-        return Objects.hash(serviceCategory, getParty(), getStartDate());
+        return Objects.hash(knowledgeLevelSeries, getParty(), getStartDate());
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof UserRole that)) return false;
-        return Objects.equals(serviceCategory, that.getServiceCategory()) && Objects.equals(getParty(), that.getParty()) && Objects.equals(getStartDate(), that.getStartDate());
+        return Objects.equals(knowledgeLevelSeries, that.getKnowledgeLevelSeries()) && Objects.equals(getParty(), that.getParty()) && Objects.equals(getStartDate(), that.getStartDate());
     }
 
-    public ServiceCategory getServiceCategory() {
-        return serviceCategory;
+    public KnowledgeLevelSeries getKnowledgeLevelSeries() {
+        return knowledgeLevelSeries;
     }
 
-    protected void setServiceCategory(ServiceCategory serviceCategory) {
-        this.serviceCategory = serviceCategory;
+    protected void setKnowledgeLevelSeries(KnowledgeLevelSeries knowledgeLevelSeries) {
+        this.knowledgeLevelSeries = knowledgeLevelSeries;
     }
 
     @Override

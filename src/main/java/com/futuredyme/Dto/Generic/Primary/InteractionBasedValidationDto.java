@@ -2,7 +2,7 @@ package com.futuredyme.Dto.Generic.Primary;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.Validation.InteractionBasedValidation;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.InteractionBasedValidation;
 import com.futuredyme.Dto.ValidationTypeDto;
 import org.javatozod.GenerateZodSchema;
 

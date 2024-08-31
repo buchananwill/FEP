@@ -8,6 +8,8 @@ import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import jakarta.persistence.criteria.Path;
 import jakarta.persistence.criteria.Root;
+import org.slf4j.ILoggerFactory;
+import org.slf4j.Logger;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.util.Optional;
@@ -28,13 +30,17 @@ public abstract class AbstractTypeService<
         // Try to find by ID first
         Optional<TypeForE> typeForE = Optional.ofNullable(dto.getId()).flatMap(id -> getRepository().findById(id));
         if (typeForE.isPresent()) {
-            return typeForE.get();
+
+            TypeForE typeForEFound = typeForE.get();
+            if (typeForEFound.getName().equals(dto.getName())) return typeForEFound;
+            else System.out.println("WARNING: ID/NAME MISMATCH");
         }
 
+        Specification<TypeForE> specFromDto = createSpecFromDto(dto);
 
-        // If not found, try to find by name
-        Specification<TypeForE> specification = SpecificationUtils.createSpecification(TYPE_NAME_PATH_FUNCTION, dto.getName());
-        Optional<TypeForE> existingTypeByName = getSpecificationExecutor().findOne(specification);
+
+        // If not found, try to find by example
+        Optional<TypeForE> existingTypeByName = getSpecificationExecutor().findOne(specFromDto);
         return existingTypeByName.orElseGet(() -> getEntityCreateAndSaveFunction().apply(dto));
 
     }

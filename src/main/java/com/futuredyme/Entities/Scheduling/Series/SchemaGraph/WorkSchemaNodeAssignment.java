@@ -14,18 +14,19 @@ import org.hibernate.envers.Audited;
 @Audited
 public class WorkSchemaNodeAssignment implements IntersectionEntityRead<Organization, WorkSchemaNode>, SelfSerializing<WorkSchemaNodeAssignment, WorkSchemaNodeAssignmentDto, Long>, IdSettable<Long> {
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE)
-    @Column(name = "id", nullable = false)
+    @Column(name = "organization_id", nullable = false)
     private Long id;
 
     @OneToOne(optional = false)
     @JoinColumn(name = "organization_id")
+    @MapsId
     private Organization organization;
 
-    @ManyToOne
-    @JoinColumn(name = "work_schema_node_id")
+    @ManyToOne(optional = true)
+    @JoinColumn(name = "work_schema_node_id", nullable = true)
     private WorkSchemaNode workSchemaNode;
 
+    @Nullable
     public WorkSchemaNode getWorkSchemaNode() {
         return workSchemaNode;
     }

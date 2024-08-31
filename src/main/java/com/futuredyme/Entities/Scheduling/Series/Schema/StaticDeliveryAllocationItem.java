@@ -8,7 +8,10 @@ import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @NamedEntityGraph(
         name = StaticDeliveryAllocationItem.GRAPH,
@@ -32,7 +35,7 @@ import java.util.List;
                 @NamedSubgraph(
                         name = "cycleSubspan.subgraph",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "parentCycle"),
+                                @NamedAttributeNode(value = "cycle"),
                         }
                 ),
                 @NamedSubgraph(
@@ -70,6 +73,18 @@ public class StaticDeliveryAllocationItem implements SelfSerializing<StaticDeliv
     @JoinColumn(name = "cycle_subspan_group_id", nullable = false)
     private CycleSubspanGroup cycleSubspanGroup;
 
+    @OneToMany(mappedBy = "staticDeliveryAllocationItem", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
+    private Set<StaticDeliveryAllocationItemUnit> staticDeliveryAllocationItemUnits = new LinkedHashSet<>();
+
+    public Set<StaticDeliveryAllocationItemUnit> getStaticDeliveryAllocationItemUnits() {
+        return staticDeliveryAllocationItemUnits;
+    }
+
+    public void setStaticDeliveryAllocationItemUnits(Set<StaticDeliveryAllocationItemUnit> staticDeliveryAllocationItemUnits) {
+        this.staticDeliveryAllocationItemUnits = staticDeliveryAllocationItemUnits;
+    }
+
+
     public CycleSubspanGroup getCycleSubspanGroup() {
         return cycleSubspanGroup;
     }
@@ -80,6 +95,11 @@ public class StaticDeliveryAllocationItem implements SelfSerializing<StaticDeliv
     protected StaticDeliveryAllocationItem(StaticDeliveryAllocation staticDeliveryAllocation, CycleSubspanGroup cycleSubspanGroup) {
         this.staticDeliveryAllocation = staticDeliveryAllocation;
         this.cycleSubspanGroup = cycleSubspanGroup;
+        cycleSubspanGroup.streamCycleSubspans().forEach(this::addUnit);
+    }
+
+    private void addUnit(CycleSubspan cycleSubspan) {
+        this.staticDeliveryAllocationItemUnits.add(new StaticDeliveryAllocationItemUnit(cycleSubspan, this));
     }
 
     public void setCycleSubspanGroup(CycleSubspanGroup cycleSubspanGroup) {
@@ -88,10 +108,6 @@ public class StaticDeliveryAllocationItem implements SelfSerializing<StaticDeliv
 
     public StaticDeliveryAllocation getStaticDeliveryAllocation() {
         return staticDeliveryAllocation;
-    }
-
-    public void setStaticDeliveryAllocation(StaticDeliveryAllocation staticDeliveryAllocation) {
-        this.staticDeliveryAllocation = staticDeliveryAllocation;
     }
 
     public Long getId() {

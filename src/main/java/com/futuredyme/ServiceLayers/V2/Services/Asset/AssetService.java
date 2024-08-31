@@ -64,7 +64,7 @@ public class AssetService extends AbstractBaseWithTypeService<Asset, AssetDto, L
 
     @Override
     protected Function<AssetDto, AssetTypeDto> getTypeDtoFromDtoExtractor() {
-        return assetDto -> new AssetTypeDto(assetDto.assetTypeId(), assetDto.assetTypeName(), assetDto.assetTypeIsMoveable());
+        return AssetDto::type;
     }
 
     @Override

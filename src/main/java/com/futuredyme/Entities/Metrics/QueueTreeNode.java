@@ -65,7 +65,6 @@ public class QueueTreeNode {
     private BuildMetric buildMetric;
 
     @OneToMany(mappedBy = "queueTreeNode", cascade = {CascadeType.ALL})
-    @Fetch(FetchMode.SUBSELECT)
     private Set<WorkProjectSeriesNodeLink> workProjectSeriesNodeLinks = new HashSet<>();
 
     public QueueTreeNode() {

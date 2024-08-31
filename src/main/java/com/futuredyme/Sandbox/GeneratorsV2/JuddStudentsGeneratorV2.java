@@ -28,13 +28,13 @@ public class JuddStudentsGeneratorV2 {
     }
 
     @Transactional
-    public List<UserRoleDto> generateYearGroup(Integer levelOrdinal, Long serviceCategoryId, Map<String, Integer> itemFrequencyMap, int howMany) {
+    public List<UserRoleDto> generateYearGroup(Integer levelOrdinal, Long knowledgeLevelSeriesId, Map<String, Integer> itemFrequencyMap, int howMany) {
         List<Predicate<CarouselOrder>> predicateList = new ArrayList<>();
         predicateList.add(getALevelMathsPredicate());
         predicateList.add(getGCSEPredicate());
         return userRoleGenerator.generateUserRolesWithCarouselOrders(
                 PartyAndRoleTypes.STUDENT_USER_ROLE_TYPE_NAME,
-                serviceCategoryId,
+                knowledgeLevelSeriesId,
                 howMany,
                 itemFrequencyMap,
                 predicateList,

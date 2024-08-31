@@ -10,13 +10,14 @@ import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
 import com.futuredyme.Scheduling.Build.Jank.WorkTaskTypeBandwidthLimitSource;
 import com.futuredyme.ServiceLayers.Repositories.FeasibilityReportRepository;
 import com.futuredyme.ServiceLayers.Repositories.ScheduleRepository;
-import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.FeasibilityReportFulfillment;
+import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.FeasibilityReportFulfillment;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
+import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
@@ -56,6 +57,7 @@ public class AsyncBuildCompleter {
                     builderBean.completeScheduling(scheduleDto);
                 } catch (Exception e) {
                     log.error(e.getMessage());
+                    log.error(Arrays.toString(e.getStackTrace()));
                     throw new RuntimeException(e);
                 }
             }});
@@ -66,6 +68,11 @@ public class AsyncBuildCompleter {
     @Async
     @Transactional
     public CompletableFuture<FeasibilityReport> completeReport(FeasibilityReportDto feasibilityReport, Supplier<ScheduleBuilderBean> scheduleBuilderBeanSupplier) {
-        return CompletableFuture.completedFuture( feasibilityReportFulfillment.fulfillReport(scheduleBuilderBeanSupplier.get(), feasibilityReport));
+        try {
+            return CompletableFuture.completedFuture( feasibilityReportFulfillment.fulfillReport(scheduleBuilderBeanSupplier.get(), feasibilityReport));
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            throw new RuntimeException(e);
+        }
     }
 }

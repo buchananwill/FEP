@@ -3,6 +3,7 @@ package com.futuredyme.ServiceLayers.V2.Interfaces;
 import com.futuredyme.Dto.Generic.Graph.GraphDto;
 import com.futuredyme.Dto.Generic.Graph.GraphDtoPutRequestBody;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Dto.Interfaces.NestedDto;
 import com.futuredyme.Entities.Closures.Closure;
 import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
@@ -19,6 +20,9 @@ public interface GraphService<Entity extends SelfSerializing<Entity, Dto, Long> 
 
     @Transactional
     GraphDto<Dto> putGraphDto(GraphDtoPutRequestBody<Dto> graphDtoPutRequestBody);
+
+    @Transactional
+    GraphDto<Dto> postNestedEntityTree(NestedDto<Dto> nestedDto);
 
     List<Dto> getDtoListOfRootNodes();
 

@@ -9,6 +9,7 @@ import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import static com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeTypes.*;
@@ -34,6 +35,7 @@ public class WorkSchemaClosure implements Closure<WorkSchemaNode, WorkSchemaClos
     @ManyToOne(optional = false)
     @JoinColumn(name = "parent_id", nullable = false)
     private WorkSchemaNode parent;
+
     @ManyToOne(optional = false)
     @JoinColumn(name = "child_id", nullable = false)
     private WorkSchemaNode child;
@@ -96,6 +98,19 @@ public class WorkSchemaClosure implements Closure<WorkSchemaNode, WorkSchemaClos
         // Direct relationships must be validated.
         if (depth.equals(1) && !validateHierarchy(parent, child)) throw new IllegalArgumentException(String.format("Hierarchy of %s above %s not permitted.", parent.getResolutionMode(), child.getResolutionMode()));
         this.depth = depth;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof WorkSchemaClosure that)) return false;
+        if (Objects.nonNull(this.getId()) && Objects.nonNull(that.getId()))return Objects.equals(getId(), that.getId());
+        else return Objects.equals(getParent(), that.getParent()) && Objects.equals(getChild(), that.getChild());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getParent(), getChild());
     }
 
     @Override

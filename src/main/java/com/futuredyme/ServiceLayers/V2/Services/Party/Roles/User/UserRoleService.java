@@ -7,12 +7,12 @@ import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
 import com.futuredyme.ServiceLayers.Repositories.UserRoleTypeRepository;
-import com.futuredyme.Entities.ServiceCategory.ServiceCategory;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
 import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
 import com.futuredyme.ServiceLayers.Repositories.UserRoleRepository;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
-import com.futuredyme.ServiceLayers.V2.Services.ServiceCategory.ServiceCategoryService;
+import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSeriesService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -28,14 +28,14 @@ public class UserRoleService extends AbstractBaseWithTypeService<UserRole, UserR
 
     private final UserRoleTypeService userRoleTypeService;
 
-    private final ServiceCategoryService serviceCategoryService;
+    private final KnowledgeLevelSeriesService knowledgeLevelSeriesService;
 
     private final PartyRepository partyRepository;
 
-    public UserRoleService(UserRoleRepository userRoleRepository, UserRoleTypeRepository userRoleTypeRepository, UserRoleTypeService userRoleTypeService, ServiceCategoryService serviceCategoryService, PartyRepository partyRepository) {
+    public UserRoleService(UserRoleRepository userRoleRepository, UserRoleTypeRepository userRoleTypeRepository, UserRoleTypeService userRoleTypeService, KnowledgeLevelSeriesService knowledgeLevelSeriesService, PartyRepository partyRepository) {
         this.userRoleRepository = userRoleRepository;
         this.userRoleTypeService = userRoleTypeService;
-        this.serviceCategoryService = serviceCategoryService;
+        this.knowledgeLevelSeriesService = knowledgeLevelSeriesService;
         this.partyRepository = partyRepository;
     }
 
@@ -58,14 +58,14 @@ public class UserRoleService extends AbstractBaseWithTypeService<UserRole, UserR
     protected BiFunction<UserRoleType, UserRoleDto, UserRole> getCreateEntityWithTypeAndDtoFunction() {
         return ((userRoleType, userRoleDto) -> {
             Party party = partyRepository.findById(userRoleDto.partyId()).orElseThrow();
-            ServiceCategory serviceCategory = serviceCategoryService.getEntityById(userRoleDto.serviceCategoryId());
-            return createUserRole(userRoleType, serviceCategory, party);
+            KnowledgeLevelSeries knowledgeLevelSeries = knowledgeLevelSeriesService.getEntityById(userRoleDto.knowledgeLevelSeriesId());
+            return createUserRole(userRoleType, knowledgeLevelSeries, party);
         });
     }
 
     @NotNull
-    public static UserRole createUserRole(UserRoleType userRoleType, ServiceCategory serviceCategory, Party party) {
-        UserRole userRole = new UserRole(serviceCategory, party);
+    public static UserRole createUserRole(UserRoleType userRoleType, KnowledgeLevelSeries knowledgeLevelSeries, Party party) {
+        UserRole userRole = new UserRole(knowledgeLevelSeries, party);
         userRole.setType(userRoleType);
         return userRole;
     }

@@ -5,6 +5,7 @@ import jakarta.persistence.criteria.Root;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.util.Collection;
+import java.util.Optional;
 import java.util.function.Function;
 
 public class SpecificationUtils {
@@ -28,6 +29,10 @@ public class SpecificationUtils {
             Path<ID> path = rootPathFunction.apply(root);
             return path.in(collection); // Apply 'in' condition
         };
+    }
+
+    public static <T, U> Specification<T> createSpecificationWithOptional(Function<Root<T>, Path<U>> rootPathFunction, Optional<U> variable) {
+        return createSpecification(rootPathFunction, variable.orElse(null));
     }
 
 

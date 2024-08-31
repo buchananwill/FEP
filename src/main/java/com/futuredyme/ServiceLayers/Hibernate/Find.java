@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.Hibernate;
 
 import com.futuredyme.Entities.Asset.AssetType;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;
@@ -11,7 +11,7 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit;
-import com.futuredyme.Entities.ServiceCategory.WorkTaskTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import org.hibernate.Session;
 import org.hibernate.graph.GraphSemantic;
@@ -24,10 +24,10 @@ import java.util.stream.Collectors;
 
 public class Find {
 
-    public static List<KnowledgeLevel> findKnowledgeLevelByServiceCategoryName(Session openSession, String serviceCategory) {
+    public static List<KnowledgeLevel> findKnowledgeLevelByKnowledgeLevelSeriesName(Session openSession, String knowledgeLevelSeries) {
         return openSession.createSelectionQuery("from KnowledgeLevel kl " +
-                        "where kl.serviceCategory.name = :name", KnowledgeLevel.class)
-                .setParameter("name", serviceCategory)
+                        "where kl.knowledgeLevelSeries.name = :name", KnowledgeLevel.class)
+                .setParameter("name", knowledgeLevelSeries)
                 .getResultList();
     }
 

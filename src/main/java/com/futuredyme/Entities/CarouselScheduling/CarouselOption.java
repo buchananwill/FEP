@@ -67,7 +67,7 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
     @OneToMany(mappedBy = "assignedCarouselOption")
     private Set<CarouselOrderItem> assignedCarouselOptions = new HashSet<>();
 
-    @OneToOne(orphanRemoval = true, cascade = CascadeType.ALL)
+    @OneToOne(orphanRemoval = true, cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JoinColumn(name = "work_schema_node_id", unique = true)
     private WorkSchemaNode workSchemaNode;
 
