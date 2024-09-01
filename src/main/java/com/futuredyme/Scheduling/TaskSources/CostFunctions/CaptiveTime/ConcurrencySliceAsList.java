@@ -5,7 +5,7 @@ import com.futuredyme.Entities.Time.CycleSlice;
 import java.time.LocalTime;
 import java.util.List;
 
-public class OverlapSliceList implements CycleSlice, OverlapSlice {
+public class ConcurrencySliceAsList implements CycleSlice, ConcurrencySlice {
 
     @Override
     public List<CycleSlice> getCycleSlices() {
@@ -44,7 +44,7 @@ public class OverlapSliceList implements CycleSlice, OverlapSlice {
     /**
      * Validating Constructor takes O(n) time.
      * */
-    public OverlapSliceList(List<CycleSlice> overlappingSlices, CycleSlice overlapBoundaries) {
+    public ConcurrencySliceAsList(List<CycleSlice> overlappingSlices, CycleSlice overlapBoundaries) {
         this.cycleSlice = overlapBoundaries;
         boolean allMatch = overlappingSlices.stream()
                 .allMatch(overlapBoundaries::overlaps);

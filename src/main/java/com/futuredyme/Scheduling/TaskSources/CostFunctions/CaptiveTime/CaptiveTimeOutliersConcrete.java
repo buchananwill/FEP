@@ -20,23 +20,23 @@ public class CaptiveTimeOutliersConcrete implements CaptiveTimeOutliers{
 
     private final Map<Integer, List<Set<OutlierPair>>> outlierPairsByOverlapCount;
 
-    private final Map<Integer, List<OverlapSlice>> cycleDayToStartTimeToCycleSliceMap;
+    private final Map<Integer, List<ConcurrencySlice>> cycleDayToStartTimeToCycleSliceMap;
 
-    public CaptiveTimeOutliersConcrete(Map<Integer, List<Set<OutlierPair>>> outlierPairsByOverlapCount, Map<Integer, List<OverlapSlice>> cycleDayToOverlapSliceListMap) {
+    public CaptiveTimeOutliersConcrete(Map<Integer, List<Set<OutlierPair>>> outlierPairsByOverlapCount, Map<Integer, List<ConcurrencySlice>> cycleDayToOverlapSliceListMap) {
         this.outlierPairsByOverlapCount = outlierPairsByOverlapCount;
         this.cycleDayToStartTimeToCycleSliceMap = cycleDayToOverlapSliceListMap;
     }
 
     @Override
     public Duration computeCaptiveTimeDelta(CycleSlice cycleSlice) {
-        List<OverlapSlice> overlappingSlicesCouldBeNull = getOverlappingSlicesCouldBeNull(cycleSlice);
+        List<ConcurrencySlice> overlappingSlicesCouldBeNull = getOverlappingSlicesCouldBeNull(cycleSlice);
         return compareCycleSubspanWithOutliers(cycleSlice, overlappingSlicesCouldBeNull);
     }
 
 
 
-    private Duration compareCycleSubspanWithOutliers(CycleSlice cycleSlice, List<OverlapSlice> overlapSlices) {
-        int outlierCount = overlapSlices == null ? 0 : overlapSlices.stream().mapToInt(OverlapSlice::getOverlapCount).max().orElse(0);
+    private Duration compareCycleSubspanWithOutliers(CycleSlice cycleSlice, List<ConcurrencySlice> concurrencySlices) {
+        int outlierCount = concurrencySlices == null ? 0 : concurrencySlices.stream().mapToInt(ConcurrencySlice::getOverlapCount).max().orElse(0);
         if (outlierCount >= getMaxOutlierPairsCount(cycleSlice.getCycleDay())) return Duration.between(cycleSlice.getStartTime(), cycleSlice.getEndTime());
         Set<OutlierPair> comparableOutliers = outlierPairsByOverlapCount.get(cycleSlice.getCycleDay()).get(outlierCount);
         /*
@@ -67,15 +67,15 @@ public class CaptiveTimeOutliersConcrete implements CaptiveTimeOutliers{
         return outlierPairsByOverlapCount.getOrDefault(cycleDay, new ArrayList<>()).size();
     }
 
-    private List<OverlapSlice> getOverlappingSlicesCouldBeNull(CycleSlice cycleSlice) {
-        List<OverlapSlice> dayMap = getDayMap(cycleSlice.getCycleDay());
+    private List<ConcurrencySlice> getOverlappingSlicesCouldBeNull(CycleSlice cycleSlice) {
+        List<ConcurrencySlice> dayMap = getDayMap(cycleSlice.getCycleDay());
         if (dayMap == null) return null;
         return dayMap.stream().
                 filter(value -> value.overlaps(cycleSlice))
                 .toList();
     }
 
-    private List<OverlapSlice> getDayMap(int cycleDay) {
+    private List<ConcurrencySlice> getDayMap(int cycleDay) {
         return cycleDayToStartTimeToCycleSliceMap.get(cycleDay);
     }
 }

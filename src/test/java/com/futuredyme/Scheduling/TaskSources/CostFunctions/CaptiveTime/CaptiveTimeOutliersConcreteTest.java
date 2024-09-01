@@ -47,7 +47,7 @@ class CaptiveTimeOutliersConcreteTest {
     void testCaptiveTimeOutliersWithNoPriorOverlaps() {
         CaptiveTimeOutliersConcrete captiveTimeOutliersConcrete = new CaptiveTimeOutliersConcrete(
                 Map.of(TEST_CYCLE_DAY, List.of(Set.of(noOverlapPair))),
-                Map.of(TEST_CYCLE_DAY, List.of(new OverlapSliceList(List.of(earliestOutlier), earliestOutlier), new OverlapSliceList(List.of(latestOutlier), latestOutlier)))
+                Map.of(TEST_CYCLE_DAY, List.of(new ConcurrencySliceAsList(List.of(earliestOutlier), earliestOutlier), new ConcurrencySliceAsList(List.of(latestOutlier), latestOutlier)))
         );
 
         assertSame(captiveTimeOutliersConcrete.computeCaptiveTimeDelta(internalSlice), Duration.ZERO);
@@ -63,12 +63,12 @@ class CaptiveTimeOutliersConcreteTest {
         CaptiveTimeOutliersConcrete captiveTimeOutliersConcrete = new CaptiveTimeOutliersConcrete(
                 Map.of(TEST_CYCLE_DAY, List.of(Set.of(noOverlapPair), Set.of(noOverlapPair, innerOverlapPair))),
                 Map.of(TEST_CYCLE_DAY, List.of(
-                        new OverlapSliceList(List.of(earliestOutlier), new GenericCycleSlice(EARLIEST_OUTLIER_START, HALF_HOUR_LATER_START_TIME, TEST_CYCLE_DAY)),
-                        new OverlapSliceList(List.of(earliestOutlier, halfHourLaterEarlyOutlier), new GenericCycleSlice(HALF_HOUR_LATER_START_TIME, EARLIEST_OUTLIER_END, TEST_CYCLE_DAY)),
-                        new OverlapSliceList(List.of(halfHourLaterEarlyOutlier), new GenericCycleSlice(EARLIEST_OUTLIER_END, HALF_HOUR_LATER_END_OF_EARLY_OUTLIER, TEST_CYCLE_DAY)),
-                        new OverlapSliceList(List.of(halfHourEarlierLaterOutlier), new GenericCycleSlice(HALF_HOUR_EARLIER_START_OF_LATE_OUTLIER, LATEST_OUTLIER_START, TEST_CYCLE_DAY)),
-                        new OverlapSliceList(List.of(halfHourEarlierLaterOutlier, latestOutlier), new GenericCycleSlice(LATEST_OUTLIER_START, HALF_HOUR_EARLIER_END_TIME, TEST_CYCLE_DAY)),
-                        new OverlapSliceList(List.of(latestOutlier), new GenericCycleSlice(HALF_HOUR_EARLIER_END_TIME,LATEST_OUTLIER_END, TEST_CYCLE_DAY))
+                        new ConcurrencySliceAsList(List.of(earliestOutlier), new GenericCycleSlice(EARLIEST_OUTLIER_START, HALF_HOUR_LATER_START_TIME, TEST_CYCLE_DAY)),
+                        new ConcurrencySliceAsList(List.of(earliestOutlier, halfHourLaterEarlyOutlier), new GenericCycleSlice(HALF_HOUR_LATER_START_TIME, EARLIEST_OUTLIER_END, TEST_CYCLE_DAY)),
+                        new ConcurrencySliceAsList(List.of(halfHourLaterEarlyOutlier), new GenericCycleSlice(EARLIEST_OUTLIER_END, HALF_HOUR_LATER_END_OF_EARLY_OUTLIER, TEST_CYCLE_DAY)),
+                        new ConcurrencySliceAsList(List.of(halfHourEarlierLaterOutlier), new GenericCycleSlice(HALF_HOUR_EARLIER_START_OF_LATE_OUTLIER, LATEST_OUTLIER_START, TEST_CYCLE_DAY)),
+                        new ConcurrencySliceAsList(List.of(halfHourEarlierLaterOutlier, latestOutlier), new GenericCycleSlice(LATEST_OUTLIER_START, HALF_HOUR_EARLIER_END_TIME, TEST_CYCLE_DAY)),
+                        new ConcurrencySliceAsList(List.of(latestOutlier), new GenericCycleSlice(HALF_HOUR_EARLIER_END_TIME,LATEST_OUTLIER_END, TEST_CYCLE_DAY))
                 ))
         );
 
