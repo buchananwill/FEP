@@ -18,11 +18,11 @@ import java.util.*;
  * */
 public class CaptiveTimeOutliersConcrete implements CaptiveTimeOutliers{
 
-    private final Map<Integer, List<Set<OutlierPair>>> outlierPairsByOverlapCount;
+    private final Map<Integer, List<OutlierPair>> outlierPairsByOverlapCount;
 
     private final Map<Integer, List<ConcurrencySlice>> cycleDayToStartTimeToCycleSliceMap;
 
-    public CaptiveTimeOutliersConcrete(Map<Integer, List<Set<OutlierPair>>> outlierPairsByOverlapCount, Map<Integer, List<ConcurrencySlice>> cycleDayToOverlapSliceListMap) {
+    public CaptiveTimeOutliersConcrete(Map<Integer, List<OutlierPair>> outlierPairsByOverlapCount, Map<Integer, List<ConcurrencySlice>> cycleDayToOverlapSliceListMap) {
         this.outlierPairsByOverlapCount = outlierPairsByOverlapCount;
         this.cycleDayToStartTimeToCycleSliceMap = cycleDayToOverlapSliceListMap;
     }
@@ -38,7 +38,7 @@ public class CaptiveTimeOutliersConcrete implements CaptiveTimeOutliers{
     private Duration compareCycleSubspanWithOutliers(CycleSlice cycleSlice, List<ConcurrencySlice> concurrencySlices) {
         int outlierCount = concurrencySlices == null ? 0 : concurrencySlices.stream().mapToInt(ConcurrencySlice::getOverlapCount).max().orElse(0);
         if (outlierCount >= getMaxOutlierPairsCount(cycleSlice.getCycleDay())) return Duration.between(cycleSlice.getStartTime(), cycleSlice.getEndTime());
-        Set<OutlierPair> comparableOutliers = outlierPairsByOverlapCount.get(cycleSlice.getCycleDay()).get(outlierCount);
+        List<OutlierPair> comparableOutliers = outlierPairsByOverlapCount.get(cycleSlice.getCycleDay()).subList(0, outlierCount+1);
         /*
         * TODO :
         *  1. Figure out how to filter out the equal concurrency outliers which overlap (therefore couldn't be combined),

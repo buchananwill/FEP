@@ -46,7 +46,7 @@ class CaptiveTimeOutliersConcreteTest {
     @Test
     void testCaptiveTimeOutliersWithNoPriorOverlaps() {
         CaptiveTimeOutliersConcrete captiveTimeOutliersConcrete = new CaptiveTimeOutliersConcrete(
-                Map.of(TEST_CYCLE_DAY, List.of(Set.of(noOverlapPair))),
+                Map.of(TEST_CYCLE_DAY, List.of(noOverlapPair)),
                 Map.of(TEST_CYCLE_DAY, List.of(new ConcurrencySliceAsList(List.of(earliestOutlier), earliestOutlier), new ConcurrencySliceAsList(List.of(latestOutlier), latestOutlier)))
         );
 
@@ -61,7 +61,7 @@ class CaptiveTimeOutliersConcreteTest {
     @Test
     void testCaptiveTimeOutliersWithOnePriorOverlap() {
         CaptiveTimeOutliersConcrete captiveTimeOutliersConcrete = new CaptiveTimeOutliersConcrete(
-                Map.of(TEST_CYCLE_DAY, List.of(Set.of(noOverlapPair), Set.of(noOverlapPair, innerOverlapPair))),
+                Map.of(TEST_CYCLE_DAY, List.of(noOverlapPair, innerOverlapPair)),
                 Map.of(TEST_CYCLE_DAY, List.of(
                         new ConcurrencySliceAsList(List.of(earliestOutlier), new GenericCycleSlice(EARLIEST_OUTLIER_START, HALF_HOUR_LATER_START_TIME, TEST_CYCLE_DAY)),
                         new ConcurrencySliceAsList(List.of(earliestOutlier, halfHourLaterEarlyOutlier), new GenericCycleSlice(HALF_HOUR_LATER_START_TIME, EARLIEST_OUTLIER_END, TEST_CYCLE_DAY)),

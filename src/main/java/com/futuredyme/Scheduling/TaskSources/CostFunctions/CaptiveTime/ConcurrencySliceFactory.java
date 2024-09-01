@@ -11,7 +11,7 @@ import java.util.List;
 
 public class ConcurrencySliceFactory {
 
-    public List<ConcurrencySlice> create(List<CycleSlice> cycleSlices) {
+    public static List<ConcurrencySlice> create(List<CycleSlice> cycleSlices) {
         ArrayList<CycleSlice> cycleSliceSortedList = new ArrayList<>(cycleSlices);
         cycleSliceSortedList.sort(CycleSlice.comparator());
         List<ConcurrencySlice> concurrencySliceList = new ArrayList<>();
@@ -52,7 +52,7 @@ public class ConcurrencySliceFactory {
         return nextSlice.getStartTime().equals(lastCycleSlice.getStartTime());
     }
 
-    private void pollFirstWhileEndTimesMatchAndFreezeIntoConcurrencySlice(Deque<CycleSlice> stack, List<ConcurrencySlice> concurrencySliceList) {
+    private static void pollFirstWhileEndTimesMatchAndFreezeIntoConcurrencySlice(Deque<CycleSlice> stack, List<ConcurrencySlice> concurrencySliceList) {
         CycleSlice currSlice = stack.pollFirst();
         if (currSlice == null) throw new IllegalArgumentException("Cannot make slice from empty stack");
         LocalTime startTimeOfConcurrencySlice = !concurrencySliceList.isEmpty() ? concurrencySliceList.get(concurrencySliceList.size()-1).getEndTime() : currSlice.getStartTime();
@@ -74,7 +74,7 @@ public class ConcurrencySliceFactory {
         return stack.isEmpty() || !stack.peekFirst().getEndTime().equals(prevSlice.getEndTime()) ? null : stack.pollFirst();
     }
 
-    private ConcurrencySliceAsList freezeDequeAsRisingConcurrencySlice(List<CycleSlice> stack, LocalTime startTime) {
+    private static ConcurrencySliceAsList freezeDequeAsRisingConcurrencySlice(List<CycleSlice> stack, LocalTime startTime) {
         CycleSlice cycleSliceLast = stack.get(stack.size() - 1);
         return new ConcurrencySliceAsList(new ArrayList<>(stack), new GenericCycleSlice(cycleSliceLast.getStartTime(), startTime, cycleSliceLast.getCycleDay()));
     }
