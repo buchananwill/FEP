@@ -88,5 +88,26 @@ class CaptiveTimeOutliersConcreteTest {
         assertEquals(captiveTimeOutliersConcrete.computeCaptiveTimeDelta(OVERLAPPING_ONLY_THE_LATEST_END_TIME_REQUIRES_THE_EARLIER_END_TIME_TO_BE_REPLACED), Duration.between(HALF_HOUR_EARLIER_END_TIME, FIFTEEN_MINUTES_LATER_END_TIME));
 
     }
+   @Test
+    void testCaptiveTimeOutliersCreatedViaTheFactory() {
+       List<GenericCycleSlice> cycleSliceList = List.of(earliestOutlier, halfHourLaterEarlyOutlier, halfHourEarlierLaterOutlier, latestOutlier);
+       CaptiveTimeOutliers captiveTimeOutliers = CaptiveTimeOutliersFactory.create(cycleSliceList);
+
+       /*
+         * Re-testing assertions from no overlap test - for sanity!
+         * */
+        assertSame(captiveTimeOutliers.computeCaptiveTimeDelta(internalSlice), Duration.ZERO);
+        assertEquals(captiveTimeOutliers.computeCaptiveTimeDelta(oneHourEarlierStart), Duration.ofHours(1));
+        assertEquals(captiveTimeOutliers.computeCaptiveTimeDelta(oneHourLaterFinish), Duration.ofHours(1));
+        assertEquals(captiveTimeOutliers.computeCaptiveTimeDelta(earliestOutlier), Duration.between(earliestOutlier.getStartTime(), earliestOutlier.getEndTime()));
+        assertEquals(captiveTimeOutliers.computeCaptiveTimeDelta(differentCycleDay), Duration.between(differentCycleDay.getStartTime(), differentCycleDay.getEndTime()));
+
+        /*
+        * Testing that overlapping only the most extreme outliers requires the next inner set to be expanded.
+        * */
+        assertEquals(captiveTimeOutliers.computeCaptiveTimeDelta(OVERLAPPING_ONLY_THE_EARLIEST_START_REQUIRES_THE_LATER_START_TIME_TO_BE_REPLACED), Duration.between(FIFTEEN_MINUTES_BEFORE_EARLIEST_START, HALF_HOUR_LATER_START_TIME));
+        assertEquals(captiveTimeOutliers.computeCaptiveTimeDelta(OVERLAPPING_ONLY_THE_LATEST_END_TIME_REQUIRES_THE_EARLIER_END_TIME_TO_BE_REPLACED), Duration.between(HALF_HOUR_EARLIER_END_TIME, FIFTEEN_MINUTES_LATER_END_TIME));
+
+    }
 
 }

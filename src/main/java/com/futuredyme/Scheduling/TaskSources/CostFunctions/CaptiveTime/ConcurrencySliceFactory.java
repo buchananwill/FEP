@@ -53,21 +53,21 @@ public class ConcurrencySliceFactory {
     }
 
     private static void pollFirstWhileEndTimesMatchAndFreezeIntoConcurrencySlice(Deque<CycleSlice> stack, List<ConcurrencySlice> concurrencySliceList) {
-        CycleSlice currSlice = stack.pollFirst();
-        if (currSlice == null) throw new IllegalArgumentException("Cannot make slice from empty stack");
-        LocalTime startTimeOfConcurrencySlice = !concurrencySliceList.isEmpty() ? concurrencySliceList.get(concurrencySliceList.size()-1).getEndTime() : currSlice.getStartTime();
-        LocalTime endTimeOfConcurrencySlice = currSlice.getEndTime();
-        int cycleDay = currSlice.getCycleDay();
-        List<CycleSlice> slicesWithMatchingEndTimes = new ArrayList<>();
+        List<CycleSlice> slicesThatOverlap = new ArrayList<>(stack);
+        CycleSlice pollFirst = stack.pollFirst();
+        CycleSlice peekLastOrPollFirst = stack.isEmpty() ? pollFirst : stack.peekLast();
+        if (pollFirst == null || peekLastOrPollFirst == null) throw new IllegalArgumentException("Cannot make slice from empty stack");
+        LocalTime startTimeOfConcurrencySlice = peekLastOrPollFirst.getStartTime();
+        LocalTime endTimeOfConcurrencySlice = pollFirst.getEndTime();
+        int cycleDay = pollFirst.getCycleDay();
         CycleSlice prevSlice;
-        while (currSlice != null) {
-            slicesWithMatchingEndTimes.add(currSlice);
-            prevSlice = currSlice;
-            currSlice = nullIfDequeEmptyOrEndTimesNoLongerMatch(stack, prevSlice);
+        ConcurrencySliceAsList concurrencySliceAsList = new ConcurrencySliceAsList(slicesThatOverlap, new GenericCycleSlice(startTimeOfConcurrencySlice, endTimeOfConcurrencySlice, cycleDay));
+        concurrencySliceList.add(concurrencySliceAsList);
+        while (pollFirst != null) {
+            prevSlice = pollFirst;
+            pollFirst = nullIfDequeEmptyOrEndTimesNoLongerMatch(stack, prevSlice);
         }
 
-        ConcurrencySliceAsList concurrencySliceAsList = new ConcurrencySliceAsList(slicesWithMatchingEndTimes, new GenericCycleSlice(startTimeOfConcurrencySlice, endTimeOfConcurrencySlice, cycleDay));
-        concurrencySliceList.add(concurrencySliceAsList);
     }
 
     private static @Nullable CycleSlice nullIfDequeEmptyOrEndTimesNoLongerMatch(Deque<CycleSlice> stack, CycleSlice prevSlice) {

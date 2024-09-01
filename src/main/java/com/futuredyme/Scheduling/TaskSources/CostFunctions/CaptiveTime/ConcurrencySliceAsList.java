@@ -13,7 +13,7 @@ public class ConcurrencySliceAsList implements CycleSlice, ConcurrencySlice {
     }
 
     @Override
-    public int getOverlapCount() {
+    public int getConcurrencyCount() {
         return cycleSlices.size();
     }
 

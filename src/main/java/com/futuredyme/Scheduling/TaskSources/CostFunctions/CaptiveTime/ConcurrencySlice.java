@@ -6,5 +6,5 @@ import java.util.List;
 
 public interface ConcurrencySlice extends CycleSlice{
     List<CycleSlice> getCycleSlices();
-    int getOverlapCount();
+    int getConcurrencyCount();
 }

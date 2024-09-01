@@ -36,7 +36,7 @@ public class CaptiveTimeOutliersConcrete implements CaptiveTimeOutliers{
 
 
     private Duration compareCycleSubspanWithOutliers(CycleSlice cycleSlice, List<ConcurrencySlice> concurrencySlices) {
-        int outlierCount = concurrencySlices == null ? 0 : concurrencySlices.stream().mapToInt(ConcurrencySlice::getOverlapCount).max().orElse(0);
+        int outlierCount = concurrencySlices == null ? 0 : concurrencySlices.stream().mapToInt(ConcurrencySlice::getConcurrencyCount).max().orElse(0);
         if (outlierCount >= getMaxOutlierPairsCount(cycleSlice.getCycleDay())) return Duration.between(cycleSlice.getStartTime(), cycleSlice.getEndTime());
         List<OutlierPair> comparableOutliers = outlierPairsByOverlapCount.get(cycleSlice.getCycleDay()).subList(0, outlierCount+1);
         /*
