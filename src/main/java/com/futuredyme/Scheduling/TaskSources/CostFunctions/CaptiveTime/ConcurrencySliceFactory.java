@@ -4,10 +4,7 @@ import com.futuredyme.Entities.Time.CycleSlice;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalTime;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Deque;
-import java.util.List;
+import java.util.*;
 
 public class ConcurrencySliceFactory {
 
@@ -16,43 +13,48 @@ public class ConcurrencySliceFactory {
         cycleSliceSortedList.sort(CycleSlice.comparator());
         List<ConcurrencySlice> concurrencySliceList = new ArrayList<>();
         Deque<CycleSlice> stack = new ArrayDeque<>();
-        CycleSlice prevSlice = null;
-        LocalTime sliceStartTime = null;
-        LocalTime sliceEndTime = null;
-        /*
-         * 1. Equality scenario: keep adding slices
-         * 2. Overlap boundary:
-         *       i. overlaps everything: add the previous set of slices to a concurrency slice and push in the new slice.
-         *       ii. overlaps some: remove the un-overlapped slices and push in the new slice.
-         * 3. No overlap: start new stack
-         * */
+
         for (CycleSlice nextSlice : cycleSliceSortedList) {
-            CycleSlice firstSliceInDeque = stack.peekFirst();
-            CycleSlice lastSliceInDeque = stack.peekLast();
-            if (firstSliceInDeque == null || firstSliceInDeque.equals(nextSlice)) {
-                stack.push(nextSlice);
-            } else if (nextSlice.overlaps(firstSliceInDeque)) {
-                /*
-                * 1. Archive current deque state
-                */
-
-                ConcurrencySliceAsList outgoingConcurrencySlice = getOutgoingConcurrencySlice(nextSlice, stack);
-                concurrencySliceList.add(outgoingConcurrencySlice);
-
-                /*
-                * 2. Add new slice
-                * */
+            CycleSlice firstCycleSlice = stack.peekFirst();
+            CycleSlice lastCycleSlice = stack.peekLast();
+            if (firstCycleSlice == null) {
                 stack.addLast(nextSlice);
-
+            } else if (nextSlice.getStartTime().equals(lastCycleSlice.getStartTime())) {
+                stack.addLast(nextSlice);
+            } else if (nextSlice.overlaps(firstCycleSlice)){
+                concurrencySliceList.add(freezeDequeAsRisingConcurrencySlice(new ArrayList<>(stack), nextSlice.getStartTime()));
+                stack.addLast(nextSlice);
             } else {
-                ConcurrencySliceAsList outgoingConcurrencySlice = getOutgoingConcurrencySlice(nextSlice, stack);
-                concurrencySliceList.add(outgoingConcurrencySlice);
                 while (!stack.isEmpty() && !nextSlice.overlaps(stack.peekFirst())) {
-                    stack.pollFirst();
+                    pollFirstWithMatchingEndTimesAndFreezeIntoConcurrencySlice(stack, concurrencySliceList);
                 }
+                stack.addLast(nextSlice);
             }
-
         }
+        return concurrencySliceList;
+    }
+
+    private void pollFirstWithMatchingEndTimesAndFreezeIntoConcurrencySlice(Deque<CycleSlice> stack, List<ConcurrencySlice> concurrencySliceList) {
+        CycleSlice currSlice = stack.pollFirst();
+        if (currSlice == null) throw new IllegalArgumentException("Cannot make slice from empty stack");
+        LocalTime startTimeOfConcurrencySlice = !concurrencySliceList.isEmpty() ? concurrencySliceList.get(concurrencySliceList.size()-1).getStartTime() : currSlice.getStartTime();
+        LocalTime endTimeOfConcurrencySlice = currSlice.getEndTime();
+        int cycleDay = currSlice.getCycleDay();
+        List<CycleSlice> slicesWithMatchingEndTimes = new ArrayList<>();
+        CycleSlice prevSlice;
+        while (currSlice != null) {
+            slicesWithMatchingEndTimes.add(currSlice);
+            prevSlice = currSlice;
+            currSlice = stack.isEmpty() || !stack.peekFirst().getEndTime().equals(prevSlice.getEndTime()) ? null : stack.pollFirst();
+        }
+
+        ConcurrencySliceAsList concurrencySliceAsList = new ConcurrencySliceAsList(slicesWithMatchingEndTimes, new GenericCycleSlice(startTimeOfConcurrencySlice, endTimeOfConcurrencySlice, cycleDay));
+        concurrencySliceList.add(concurrencySliceAsList);
+    }
+
+    private ConcurrencySliceAsList freezeDequeAsRisingConcurrencySlice(List<CycleSlice> stack, LocalTime startTime) {
+        CycleSlice cycleSliceLast = stack.get(stack.size() - 1);
+        return new ConcurrencySliceAsList(new ArrayList<>(stack), new GenericCycleSlice(cycleSliceLast.getStartTime(), startTime, cycleSliceLast.getCycleDay()));
     }
 
     /**
