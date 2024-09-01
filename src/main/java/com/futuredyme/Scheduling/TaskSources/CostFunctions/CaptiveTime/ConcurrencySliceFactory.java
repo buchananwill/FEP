@@ -55,7 +55,10 @@ public class ConcurrencySliceFactory {
         }
     }
 
-
+    /**
+    * Outgoing slice needs to take account of deque slice removals and add new slices on the basis of the passing start boundaries.
+     * CONSULT THE PNG DIAGRAM.
+    * */
     private static @NotNull ConcurrencySliceAsList getOutgoingConcurrencySlice(CycleSlice slice, Deque<CycleSlice> stack) {
         if (stack.isEmpty()) throw new IllegalArgumentException("Cannot create slice from empty stack");
         CycleSlice peekLast = stack.peekLast();
