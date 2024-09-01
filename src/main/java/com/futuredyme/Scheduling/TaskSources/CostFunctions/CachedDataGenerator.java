@@ -4,11 +4,16 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.Cache.AllocationData;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.TaskSources.CostFunctions.CaptiveTime.CaptiveTimeCostFunction;
+import com.futuredyme.Scheduling.TaskSources.CostFunctions.CaptiveTime.CaptiveTimeOutliers;
+import com.futuredyme.Scheduling.TaskSources.CostFunctions.CaptiveTime.CaptiveTimeOutliersFactory;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
+import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
 
 import java.util.List;
 import java.util.Map;
@@ -55,18 +60,24 @@ public class CachedDataGenerator implements AllocationCostFunctionGenerator {
         WorkTaskType workTaskTypeThisRequest = workProjectSeriesFactory.getWorkTaskType(taskRequest);
         int teachersPerSubject = allocationData.getAbsoluteBandwidthLimit(workTaskTypeThisRequest);
         Map<WorkTaskType, Integer> taskRequestToWorkTaskTypeBandwidthMap = workProjectSeriesFactory.getTaskRequestToWorkTaskTypeBandwidthMap(taskRequest);
+        WorkTaskTypeConcurrencySnapshot<Party> partySnapshot = allocationData.getWorkProjectSeriesCache().getPartySnapshot();
+        List<CycleSubspanGroup> cycleSubspanGroupList = partySnapshot.getAllAllocatedCycleSubspanGroups(workTaskTypeThisRequest);
+        CaptiveTimeOutliers captiveTimeOutliers = CaptiveTimeOutliersFactory.create(cycleSubspanGroupList);
+
 
         PhaseCostFunction phaseCostFunction = new PhaseCostFunction(() -> workProjectSeriesFactory.getIdealCycleSubspanManager().peekIdealPeriod(), this.allocationData.getTimetableQuery());
-        DeltaOverlapCostFunction deltaOverlapCostFunction = new DeltaOverlapCostFunction(workProjectSeriesFactory.getWorkProjectSeries(), allocationData.getWorkProjectSeriesCache().getPartySnapshot(), teachersPerSubject,10D );
-        BandwidthGraphConcurrencyCostFunction<Party> partyBandwidthGraphConcurrencyCostFunction = new BandwidthGraphConcurrencyCostFunction<>(allocationData.getWorkProjectSeriesCache().getPartySnapshot(), workTaskTypeThisRequest, taskRequestToWorkTaskTypeBandwidthMap);
+        DeltaOverlapCostFunction deltaOverlapCostFunction = new DeltaOverlapCostFunction(workProjectSeriesFactory.getWorkProjectSeries(), partySnapshot, teachersPerSubject,10D );
+        BandwidthGraphConcurrencyCostFunction<Party> partyBandwidthGraphConcurrencyCostFunction = new BandwidthGraphConcurrencyCostFunction<>(partySnapshot, workTaskTypeThisRequest, taskRequestToWorkTaskTypeBandwidthMap);
         BandwidthGraphConcurrencyCostFunction<Asset> assetBandwidthGraphConcurrencyCostFunction = new BandwidthGraphConcurrencyCostFunction<>(allocationData.getWorkProjectSeriesCache().getAssetSnapshot(), workTaskTypeThisRequest, taskRequestToWorkTaskTypeBandwidthMap);
+        CaptiveTimeCostFunction captiveTimeCostFunction = new CaptiveTimeCostFunction(captiveTimeOutliers, 1D);
 
 
         return List.of(
                 assetBandwidthGraphConcurrencyCostFunction,
                 partyBandwidthGraphConcurrencyCostFunction,
                 deltaOverlapCostFunction,
-                phaseCostFunction
+                phaseCostFunction,
+                captiveTimeCostFunction
         );
     }
 

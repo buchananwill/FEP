@@ -11,6 +11,7 @@ import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import org.jgrapht.graph.DefaultWeightedEdge;
 
 import java.util.Comparator;
+import java.util.List;
 import java.util.Set;
 
 public interface WorkTaskTypeConcurrencySnapshot<T extends LongIdentifiable> {
@@ -22,4 +23,6 @@ public interface WorkTaskTypeConcurrencySnapshot<T extends LongIdentifiable> {
     Double compareComponentTraversal(ClassificationComponentTraversalMap<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>> concurrencyDeltaAndLimitMap, CycleSubspanGroup cycleSubspanGroup);
 
     Comparator<Classification<WorkTaskType,T, Set<WorkTaskTypeResourceRequirement>>> getWorkTaskTypeClassificationComparator();
+
+    List<CycleSubspanGroup> getAllAllocatedCycleSubspanGroups(WorkTaskType workTaskType);
 }

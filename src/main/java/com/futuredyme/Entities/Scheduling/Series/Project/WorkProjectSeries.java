@@ -254,4 +254,10 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
     public void setCompletedStatus(boolean buildStatus) {
         this.completedStatus = buildStatus;
     }
+
+    public List<CycleSubspanGroup> getCycleSubspanGroupListView() {
+        return cycleSubspanManager.getWorkTaskSeriesSetView().stream()
+                .map(WorkTaskSeries::getCycleSubspanGroup)
+                .toList();
+    }
 }

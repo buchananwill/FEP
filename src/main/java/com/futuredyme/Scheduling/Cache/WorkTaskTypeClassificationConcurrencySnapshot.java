@@ -129,6 +129,16 @@ public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentif
         });
     }
 
+    @Override
+    public List<CycleSubspanGroup> getAllAllocatedCycleSubspanGroups(WorkTaskType workTaskType) {
+        Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>> classification = classificationGraph.getClassificationA(workTaskType);
+        Set<WorkProjectSeries> workProjectSeries = classificationSetMap.get(classification);
+        return workProjectSeries.stream()
+                .map(WorkProjectSeries::getCycleSubspanGroupListView)
+                .flatMap(Collection::stream)
+                .toList();
+    }
+
 
     private Set<WorkProjectSeries> getWorkProjectSeriesSet(WorkTaskType workTaskType) {
         return workProjectSeriesSetFunction.apply(workTaskType);
