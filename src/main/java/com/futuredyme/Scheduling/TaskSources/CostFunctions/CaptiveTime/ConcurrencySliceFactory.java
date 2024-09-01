@@ -31,13 +31,16 @@ public class ConcurrencySliceFactory {
                 stack.addLast(nextSlice);
             }
         }
+        while (!stack.isEmpty()) {
+            pollFirstWithMatchingEndTimesAndFreezeIntoConcurrencySlice(stack, concurrencySliceList);
+        }
         return concurrencySliceList;
     }
 
     private void pollFirstWithMatchingEndTimesAndFreezeIntoConcurrencySlice(Deque<CycleSlice> stack, List<ConcurrencySlice> concurrencySliceList) {
         CycleSlice currSlice = stack.pollFirst();
         if (currSlice == null) throw new IllegalArgumentException("Cannot make slice from empty stack");
-        LocalTime startTimeOfConcurrencySlice = !concurrencySliceList.isEmpty() ? concurrencySliceList.get(concurrencySliceList.size()-1).getStartTime() : currSlice.getStartTime();
+        LocalTime startTimeOfConcurrencySlice = !concurrencySliceList.isEmpty() ? concurrencySliceList.get(concurrencySliceList.size()-1).getEndTime() : currSlice.getStartTime();
         LocalTime endTimeOfConcurrencySlice = currSlice.getEndTime();
         int cycleDay = currSlice.getCycleDay();
         List<CycleSlice> slicesWithMatchingEndTimes = new ArrayList<>();
