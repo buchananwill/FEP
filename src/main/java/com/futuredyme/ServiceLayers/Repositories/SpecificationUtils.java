@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.Repositories;
 
 import jakarta.persistence.criteria.Path;
 import jakarta.persistence.criteria.Root;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.util.Collection;
@@ -31,7 +32,7 @@ public class SpecificationUtils {
         };
     }
 
-    public static <T, U> Specification<T> createSpecificationWithOptional(Function<Root<T>, Path<U>> rootPathFunction, Optional<U> variable) {
+    public static <T, U> Specification<T> createSpecificationWithOptional(Function<Root<T>, Path<U>> rootPathFunction, @NotNull Optional<U> variable) {
         return createSpecification(rootPathFunction, variable.orElse(null));
     }
 

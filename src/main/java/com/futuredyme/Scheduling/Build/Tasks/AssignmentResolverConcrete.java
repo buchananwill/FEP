@@ -9,7 +9,7 @@ import com.futuredyme.Scheduling.Build.Jank.WorkTaskTypeBandwidthLimitSource;
 import com.futuredyme.Scheduling.Cache.AllocationData;
 import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
 import com.futuredyme.Scheduling.Cache.TimetableQuery;
-import com.futuredyme.Scheduling.TaskSources.CostFunctions.CachedDataGenerator;
+import com.futuredyme.Scheduling.TaskSources.CostFunctions.CachedDataCostFunctionCreator;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
@@ -32,7 +32,7 @@ public class AssignmentResolverConcrete implements AssignmentResolver {
         this.workProjectSeriesCache = workProjectSeriesCache;
         this.schedule = schedule;
         timetableQuery = timetableQueryProducer.apply(schedule.getCycle().getId());
-        costFunctionGenerator = new CachedDataGenerator(new AllocationData(workProjectSeriesCache, timetableQuery, bandwidthLimitSource ));
+        costFunctionGenerator = new CachedDataCostFunctionCreator(new AllocationData(workProjectSeriesCache, timetableQuery, bandwidthLimitSource ));
     }
 
 

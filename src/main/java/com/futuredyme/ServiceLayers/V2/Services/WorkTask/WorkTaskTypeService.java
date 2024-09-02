@@ -6,6 +6,8 @@ import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Dto.WorkTaskTypeMatrix;
 import com.futuredyme.Dto.WorkTaskTypeResourceRequirementPostRequest;
+import com.futuredyme.Entities.Interfaces.HasName;
+import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.*;
@@ -19,6 +21,7 @@ import com.futuredyme.ServiceLayers.V2.Interfaces.NamedEntitySearch;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelService;
+import org.apache.poi.sl.draw.geom.GuideIf;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -209,11 +212,43 @@ public class WorkTaskTypeService extends AbstractTypeService<
     @Transactional
     public List<WorkTaskTypeDto> createResourceRequirements(WorkTaskTypeResourceRequirementPostRequest request) {
         List<WorkTaskType> workTaskTypes = getOrCreateWorkTaskTypes(request.workTaskTypeMatrix().getSetMatrix());
-        WorkTaskTypeResourceRequirement workTaskTypeResourceRequirement = workTaskTypeResourceRequirementRepository.save(new WorkTaskTypeResourceRequirement());
+
+        Map<WorkTaskTypeResourceRequirement, List<ResourceRequirementItem>> requirementListMap = request.resourceRequirementItemRequests().stream()
+                .map(resourceRequirementItemService::getEntitiesByItemRequest)
+                .flatMap(Collection::stream)
+                .collect(Collectors.groupingBy(ResourceRequirementItem::getWorkTaskTypeResourceRequirement));
+        WorkTaskTypeResourceRequirement workTaskTypeResourceRequirement = requirementListMap.entrySet().stream()
+                .filter(entry -> entry.getValue().size() == request.resourceRequirementItemRequests().size())
+                .filter(entry -> entry.getValue().stream().allMatch(item -> this.matchAgainstRequestItem(request, item)))
+                .map(Map.Entry::getKey)
+                .findAny()
+                .orElse(null);
+
+        if (workTaskTypeResourceRequirement == null) {
+        workTaskTypeResourceRequirement = workTaskTypeResourceRequirementRepository.save(new WorkTaskTypeResourceRequirement());
+        WorkTaskTypeResourceRequirement finalWttRr = workTaskTypeResourceRequirement;
+
         request.resourceRequirementItemRequests().stream()
                 .map(resourceRequirementItemService::create)
-                .forEach(resourceRequirementItem -> resourceRequirementItem.setWorkTaskTypeResourceRequirement(workTaskTypeResourceRequirement));
-        workTaskTypes.forEach(wtt -> wtt.setWorkTaskTypeResourceRequirement(workTaskTypeResourceRequirement));
+                .forEach(resourceRequirementItem -> resourceRequirementItem.setWorkTaskTypeResourceRequirement(finalWttRr));
+        }
+
+        WorkTaskTypeResourceRequirement finalWttRr = workTaskTypeResourceRequirement;
+
+
+        workTaskTypes.forEach(wtt -> wtt.setWorkTaskTypeResourceRequirement(finalWttRr));
         return toDtoList(workTaskTypes);
+    }
+
+    private boolean matchAgainstRequestItem(WorkTaskTypeResourceRequirementPostRequest request, ResourceRequirementItem item) {
+        String assetRoleTypeName = Optional.ofNullable(item.getAssetRoleType()).map(HasName::getName).orElse(null);
+        String providerRoleTypeName = Optional.ofNullable(item.getProviderRoleType()).map(HasName::getName).orElse(null);
+        return request.resourceRequirementItemRequests().stream().
+                anyMatch(streamItem -> streamItem.requiredNumber().equals(item.getNumberRequired())
+                        && Optional.ofNullable(streamItem.assetRoleTypeName()).map(string -> string.equals(assetRoleTypeName)).orElse(assetRoleTypeName==null)
+                        && Optional.ofNullable(streamItem.providerRoleTypeName()).map(string -> string.equals(providerRoleTypeName)).orElse(providerRoleTypeName==null)
+                );
+
+
     }
 }

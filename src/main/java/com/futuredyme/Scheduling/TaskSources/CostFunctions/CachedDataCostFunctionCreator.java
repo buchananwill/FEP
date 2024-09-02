@@ -43,11 +43,11 @@ import java.util.Map;
 /** Requires constructing with a concrete data source to supply to the cost functions.
  * Applies the specific CycleFactory injected to the active set of CostFunctions and returns the list.
  * */
-public class CachedDataGenerator implements AllocationCostFunctionGenerator {
+public class CachedDataCostFunctionCreator implements AllocationCostFunctionGenerator {
 
     private final AllocationData allocationData;
 
-    public CachedDataGenerator(AllocationData registriesWithAllocationData) {
+    public CachedDataCostFunctionCreator(AllocationData registriesWithAllocationData) {
         this.allocationData = registriesWithAllocationData;
     }
 
@@ -76,7 +76,7 @@ public class CachedDataGenerator implements AllocationCostFunctionGenerator {
                 assetBandwidthGraphConcurrencyCostFunction,
                 partyBandwidthGraphConcurrencyCostFunction,
                 deltaOverlapCostFunction,
-                phaseCostFunction,
+//                phaseCostFunction,
                 captiveTimeCostFunction
         );
     }

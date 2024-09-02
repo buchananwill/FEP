@@ -18,6 +18,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -80,6 +81,13 @@ public class WorkTaskTypeController extends AbstractCrudBatchController<WorkTask
     public ResponseEntity<List<WorkTaskTypeDto>> createResourceRequirementsWithMatrix(@RequestBody WorkTaskTypeResourceRequirementPostRequest request) {
         return processResponseWithDefaultErrorHandling(
                 () -> ResponseEntity.ok(workTaskTypeService.createResourceRequirements(request)),
+                getLogger()
+        );
+    }
+    @PostMapping("/resourceRequirementsList")
+    public ResponseEntity<List<WorkTaskTypeDto>> createResourceRequirementsWithMatrixFromList(@RequestBody List<WorkTaskTypeResourceRequirementPostRequest> request) {
+        return processResponseWithDefaultErrorHandling(
+                () -> ResponseEntity.ok(request.stream().map(workTaskTypeService::createResourceRequirements).flatMap(Collection::stream).toList()),
                 getLogger()
         );
     }
