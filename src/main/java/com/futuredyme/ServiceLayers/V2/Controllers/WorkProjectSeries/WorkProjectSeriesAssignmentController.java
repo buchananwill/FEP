@@ -2,8 +2,11 @@ package com.futuredyme.ServiceLayers.V2.Controllers.WorkProjectSeries;
 
 import com.futuredyme.Dto.DataSummaries.GenericTableRecord;
 import com.futuredyme.Dto.DataSummaries.GenericTableRow;
+import com.futuredyme.Dto.Generic.Event;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
+import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesDto;
 import com.futuredyme.Dto.Generic.WorkProjectSeriesAssignmentDto;
+import com.futuredyme.Dto.WorkTaskSeriesEventDto;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchController;
@@ -18,6 +21,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @RequestMapping(ApiV2.API_V_2 + "/workProjectSeries/assignments")
@@ -56,4 +61,14 @@ public class WorkProjectSeriesAssignmentController extends AbstractCrudBatchCont
                 getLogger()
         );
     }
+
+    @GetMapping("/schedule/{scheduleId}/asEvents")
+    public ResponseEntity<List<WorkTaskSeriesEventDto>> getAssignmentsAsEvents(@PathVariable Long scheduleId) {
+        return processResponseWithNotFoundSadPath(
+                () -> ResponseEntity.ok(workProjectSeriesAssignmentService.getWorkTaskSeriesAsEvents(scheduleId)),
+                getLogger()
+        );
+    }
+
+
 }

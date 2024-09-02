@@ -5,6 +5,7 @@ import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesUnitDto;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import jakarta.persistence.*;
@@ -13,6 +14,11 @@ import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
 
+import java.time.DayOfWeek;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.temporal.TemporalAdjuster;
+import java.time.temporal.TemporalAdjusters;
 import java.util.*;
 
 @NamedEntityGraph(
@@ -189,5 +195,41 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
 
     public Integer getSize() {
         return getCycleSubspanGroup().getSize();
+    }
+
+    public LocalTime getStartTime() {
+        return getCycleSubspanGroup().getStartTime();
+    }
+
+    public LocalTime getEndTime() {
+        return getCycleSubspanGroup().getEndTime();
+    }
+
+    public LocalDateTime mapStartTimeToCycleBeginningThisWeek() {
+        LocalTime startTime = getStartTime();
+        return mapTimeToThisWeek(startTime);
+    }
+
+    private LocalDateTime mapTimeToThisWeek(LocalTime endTime) {
+        LocalDateTime now = LocalDateTime.now();
+        Cycle cycle = getCycle();
+        DayOfWeek cycleDayZero = cycle.getCycleDayZero();
+        TemporalAdjuster previousOrSame = TemporalAdjusters.previousOrSame(cycleDayZero);
+        LocalDateTime referenceStart = now.with(previousOrSame);
+        return referenceStart.with(endTime).plusDays(getCycleDay());
+    }
+
+    private int getCycleDay() {
+        List<CycleSubspan> cycleSubspans = getCycleSubspans();
+        return !cycleSubspans.isEmpty() ? cycleSubspans.get(0).getZeroIndexedCycleDay() : 0;
+    }
+
+    private Cycle getCycle() {
+        return getWorkProjectSeries().getSchedule().getCycle();
+    }
+
+    public LocalDateTime mapEndTimeToCycleBeginningThisWeek() {
+        LocalTime endTime = getEndTime();
+        return mapTimeToThisWeek(endTime);
     }
 }

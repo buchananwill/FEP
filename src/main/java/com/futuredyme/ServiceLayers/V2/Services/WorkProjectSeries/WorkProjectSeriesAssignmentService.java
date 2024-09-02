@@ -2,13 +2,17 @@ package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries;
 
 import com.futuredyme.Dto.DataSummaries.GenericTableRecord;
 import com.futuredyme.Dto.DataSummaries.GenericTableRow;
+import com.futuredyme.Dto.Generic.Event;
 import com.futuredyme.Dto.Generic.Secondary.OrganizationDto;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
+import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesDto;
 import com.futuredyme.Dto.Generic.WorkProjectSeriesAssignmentDto;
 import com.futuredyme.Dto.Generic.WorkProjectSeriesDto;
+import com.futuredyme.Dto.WorkTaskSeriesEventDto;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesAssignmentRepository;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
@@ -160,5 +164,15 @@ public class WorkProjectSeriesAssignmentService extends AbstractBaseService<Work
                 rowIdToColumnIdToCellIdMap,
                 assignmentIdToDtoMap
         );
+    }
+
+    public List<WorkTaskSeriesEventDto> getWorkTaskSeriesAsEvents(Long scheduleId) {
+        List<WorkProjectSeriesAssignment> byWorkProjectSeriesScheduleId = workProjectSeriesAssignmentRepository.findByWorkProjectSeries_Schedule_Id(scheduleId);
+        return byWorkProjectSeriesScheduleId.stream()
+                .map(WorkProjectSeriesAssignment::getWorkProjectSeries)
+                .map(WorkProjectSeries::getWorkTaskSeriesSetView)
+                .flatMap(Collection::stream)
+                .map(WorkTaskSeriesEventDto::extract)
+                .toList();
     }
 }
