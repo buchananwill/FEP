@@ -3,6 +3,7 @@ package com.futuredyme.JGraphT.Graphs;
 import com.futuredyme.DataStructures.BiMap;
 import com.futuredyme.DataStructures.HashBiMap;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.JGraphT.Nodes.BiPartiteNode;
 import com.futuredyme.JGraphT.Nodes.ClassificationNode;
 import com.futuredyme.Scheduling.Cache.ClassificationComponentTraversalMap;
@@ -187,6 +188,16 @@ public class GenericClassificationGraph<TypeA extends LongIdentifiable, TypeB ex
     }
 
 
+            /**
+             * This is a drastic oversimplification:
+             * 1. We cannot assume that there is a 1:1 correspondence between the numerical bandwidth of TypeA, and the number of TypeB this requires.
+             * 2. {@link ResourceRequirementItem} explicitly allows differing values of "numberRequired".
+             * 3. The Set<TypeA> of a Classification only requires that the TypeA items are draw on an identical pool of TypeB.
+             * 4. Each TypeA could have a separate numberRequired for both the RRIs that it has, and with respect to other TypeA's in the Classification.
+             * A proper resolution of this calculation requires:
+             * 1. A map splitting currentDelta by TypeA.
+             * 2. A function to ascertain whether given the number of TypeA, the accumulated set of TypeB can support this bandwidth.
+            * */
     @Override
     public ClassificationComponentTraversalMap<TypeA, TypeB, Reference> computeConcurrencyDeltaAndLimitMap(TypeA TypeAThisRequest, Map<TypeA, Integer> TypeABandwidthMap, Comparator<Classification<TypeA, TypeB, Reference>> comparator) {
         LinkedHashMap<Set<Classification<TypeA, TypeB, Reference>>, Set<Classification<TypeB, TypeA, Reference>>> breadthFirstConnectedComponent = getBreadthFirstConnectedComponent(TypeAThisRequest, comparator);
@@ -209,7 +220,6 @@ public class GenericClassificationGraph<TypeA extends LongIdentifiable, TypeB ex
             // Type B set is fine.
             Set<Classification<TypeB, TypeA, Reference>> value = setSetEntry.getValue();
 
-
             for (Classification<TypeA, TypeB, Reference> classification : keyAsList) {
                 Set<TypeA> setOfT = classification.getSetOfT();
                 Set<TypeB> setOfU = classification.getSetOfU();
@@ -218,7 +228,7 @@ public class GenericClassificationGraph<TypeA extends LongIdentifiable, TypeB ex
                     currentDelta += orDefault;
                 }
 
-                // For each classification in this layer, add the new TypeB bandwidth, checking against the TypeB items add throughout the traversal.
+                // For each classification in this layer, add the new TypeB bandwidth, checking against the TypeB items added throughout the traversal.
                 for (Classification<TypeB, TypeA, Reference> typeBClassification : value) {
                     Set<TypeB> setOfTypeB = typeBClassification.getSetOfT();
                     if (allTypeBInstances.containsAll(setOfTypeB)) continue;

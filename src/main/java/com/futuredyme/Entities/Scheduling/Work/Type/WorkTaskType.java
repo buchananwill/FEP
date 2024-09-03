@@ -241,7 +241,7 @@ public class WorkTaskType implements
     }
 
     public String getNameSpaceIdentifier() {
-        return String.format("%s:%s:%s", getName(), getKnowledgeDomain().getName(), getKnowledgeLevelOrdinal());
+        return String.format("%s:%s:%s", getName(), getKnowledgeDomain().getName(), getKnowledgeLevel().getName());
     }
 
     public String getName() {
