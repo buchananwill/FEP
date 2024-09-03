@@ -2,12 +2,15 @@ package com.futuredyme.ServiceLayers.V2.Controllers.WorkProjectSeries;
 
 import com.futuredyme.Dto.DataSummaries.GenericTableRecord;
 import com.futuredyme.Dto.DataSummaries.GenericTableRow;
+import com.futuredyme.Dto.EventSource;
 import com.futuredyme.Dto.Generic.Event;
+import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesDto;
 import com.futuredyme.Dto.Generic.WorkProjectSeriesAssignmentDto;
 import com.futuredyme.Dto.WorkTaskSeriesEventDto;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchController;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;
@@ -66,6 +69,14 @@ public class WorkProjectSeriesAssignmentController extends AbstractCrudBatchCont
     public ResponseEntity<List<WorkTaskSeriesEventDto>> getAssignmentsAsEvents(@PathVariable Long scheduleId) {
         return processResponseWithNotFoundSadPath(
                 () -> ResponseEntity.ok(workProjectSeriesAssignmentService.getWorkTaskSeriesAsEvents(scheduleId)),
+                getLogger()
+        );
+    }
+
+    @GetMapping("/schedule/{scheduleId}/asKnowledgeDomainEventSources")
+    public ResponseEntity<List<EventSource<KnowledgeDomainDto>>> getKnowledgeDomainEventSource(@PathVariable Long scheduleId) {
+        return processResponseWithNotFoundSadPath(
+                () -> ResponseEntity.ok(workProjectSeriesAssignmentService.getWorkTaskSeriesAsEventsByKnowledgeDomain(scheduleId)),
                 getLogger()
         );
     }

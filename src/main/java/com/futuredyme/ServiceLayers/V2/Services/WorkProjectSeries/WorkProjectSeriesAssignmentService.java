@@ -2,7 +2,9 @@ package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries;
 
 import com.futuredyme.Dto.DataSummaries.GenericTableRecord;
 import com.futuredyme.Dto.DataSummaries.GenericTableRow;
+import com.futuredyme.Dto.EventSource;
 import com.futuredyme.Dto.Generic.Event;
+import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
 import com.futuredyme.Dto.Generic.Secondary.OrganizationDto;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesDto;
@@ -14,6 +16,8 @@ import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesRepository;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesAssignmentRepository;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Time.CycleSubspan;
@@ -34,9 +38,12 @@ import java.util.stream.Collectors;
 public class WorkProjectSeriesAssignmentService extends AbstractBaseService<WorkProjectSeriesAssignment, WorkProjectSeriesAssignmentDto, Long> {
 
     private final WorkProjectSeriesAssignmentRepository workProjectSeriesAssignmentRepository;
+    private final WorkTaskSeriesRepository workTaskSeriesRepository;
 
-    public WorkProjectSeriesAssignmentService(WorkProjectSeriesAssignmentRepository workProjectSeriesAssignmentRepository) {
+    public WorkProjectSeriesAssignmentService(WorkProjectSeriesAssignmentRepository workProjectSeriesAssignmentRepository,
+                                              WorkTaskSeriesRepository workTaskSeriesRepository) {
         this.workProjectSeriesAssignmentRepository = workProjectSeriesAssignmentRepository;
+        this.workTaskSeriesRepository = workTaskSeriesRepository;
     }
 
     @Override
@@ -174,5 +181,11 @@ public class WorkProjectSeriesAssignmentService extends AbstractBaseService<Work
                 .flatMap(Collection::stream)
                 .map(WorkTaskSeriesEventDto::extract)
                 .toList();
+    }
+
+    public List<EventSource<KnowledgeDomainDto>> getWorkTaskSeriesAsEventsByKnowledgeDomain(Long scheduleId) {
+        List<WorkTaskSeries> tasksSeriesByScheduleId = workTaskSeriesRepository.findByWorkProjectSeries_Schedule_Id(scheduleId);
+        Map<KnowledgeDomain, List<WorkTaskSeries>> knowledgeDomainListMap = tasksSeriesByScheduleId.stream().collect(Collectors.groupingBy(workTaskSeries -> workTaskSeries.getWorkTaskType().getKnowledgeDomain()));
+        return knowledgeDomainListMap.entrySet().stream().map(EventSource::extract).toList();
     }
 }
