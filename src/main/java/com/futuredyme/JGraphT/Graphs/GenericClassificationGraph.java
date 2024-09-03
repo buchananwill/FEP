@@ -194,9 +194,13 @@ public class GenericClassificationGraph<TypeA extends LongIdentifiable, TypeB ex
              * 2. {@link ResourceRequirementItem} explicitly allows differing values of "numberRequired".
              * 3. The Set<TypeA> of a Classification only requires that the TypeA items are draw on an identical pool of TypeB.
              * 4. Each TypeA could have a separate numberRequired for both the RRIs that it has, and with respect to other TypeA's in the Classification.
+             * 5. <strong>We cannot usefully compute an absolute limit of TypeA, because it depends on the exact distribution of TypeA's and TypeB's</strong>.
+             * 6. Instead of a TypeB numerical erasure, we need to accumulate references to each TypeB set.
              * A proper resolution of this calculation requires:
-             * 1. A map splitting currentDelta by TypeA.
-             * 2. A function to ascertain whether given the number of TypeA, the accumulated set of TypeB can support this bandwidth.
+             * 1. A maps accumulating actual references to TypeA and TypeB sets.
+             * 2. A function to ascertain whether given the sets of TypeA, the accumulated sets of TypeB can support this bandwidth.
+             *
+             * @param TypeABandwidthMap is a map holding the number of each TypeA that is proposed for this concurrency check.
             * */
     @Override
     public ClassificationComponentTraversalMap<TypeA, TypeB, Reference> computeConcurrencyDeltaAndLimitMap(TypeA TypeAThisRequest, Map<TypeA, Integer> TypeABandwidthMap, Comparator<Classification<TypeA, TypeB, Reference>> comparator) {
