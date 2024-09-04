@@ -390,7 +390,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
 
     public WorkSchemaNodeTypes getResolutionMode() {
         return carouselOption != null ? CAROUSEL_OPTION :
-                workProjectSeriesSchema != null ? LEAF :
+                workProjectSeriesSchema != null || getClosuresAsParent().size() <= 1 ? LEAF :
                 carousel != null || (!resolveAllowBundleRollup() && isPreferCarousel()) ? CAROUSEL :
                                 carouselGroup != null ? (resolveAllowBundleRollup() ? CAROUSEL_GROUP : SERIAL) :
                                         resolveAllowBundleRollup() ? OPEN : SERIAL;
