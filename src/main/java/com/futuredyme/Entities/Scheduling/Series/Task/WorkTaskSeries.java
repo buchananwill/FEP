@@ -1,8 +1,10 @@
 package com.futuredyme.Entities.Scheduling.Series.Task;
 
+import com.futuredyme.Dto.Generic.Secondary.AssetRoleDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesUnitDto;
 import com.futuredyme.Entities.Party.Party;
+import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
@@ -245,14 +247,17 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
     }
 
 
+    public List<ProviderRole> getProviderRoles() {
+        return workTaskSeriesResourceRequirementItems.stream()
+                .map(WorkTaskSeriesResourceRequirementItem::getProviderRoleFulfillment)
+                .filter(Objects::nonNull)
+                .toList();
+    }
 
-
-
-
-
-
-
-
-
-
+    public List<AssetRole> getAssetRoles() {
+        return workTaskSeriesResourceRequirementItems.stream()
+                .map(WorkTaskSeriesResourceRequirementItem::getAssetRoleFulfillment)
+                .filter(Objects::nonNull)
+                .toList();
+    }
 }

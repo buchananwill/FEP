@@ -5,6 +5,7 @@ import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
+import jakarta.annotation.Nullable;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -40,6 +41,7 @@ public class WorkTaskSeriesResourceRequirementItem {
     @JoinColumn(name = "provider_role_fulfillment_id")
     private ProviderRole providerRoleFulfillment;
 
+    @Nullable
     public AssetRole getAssetRoleFulfillment() {
         return assetRoleFulfillment;
     }
@@ -48,6 +50,7 @@ public class WorkTaskSeriesResourceRequirementItem {
         this.assetRoleFulfillment = assetRoleFulfillment;
     }
 
+    @Nullable
     public ProviderRole getProviderRoleFulfillment() {
         return providerRoleFulfillment;
     }
@@ -65,6 +68,7 @@ public class WorkTaskSeriesResourceRequirementItem {
         setWorkTaskSeries(workTaskSeries);
     }
 
+    @Nullable
     public AssetRoleType getAssetRoleType() {
         return assetRoleType;
     }
@@ -73,6 +77,7 @@ public class WorkTaskSeriesResourceRequirementItem {
         this.assetRoleType = assetRoleType;
     }
 
+    @Nullable
     public ProviderRoleType getProviderRoleType() {
         return providerRoleType;
     }

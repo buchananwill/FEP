@@ -3,6 +3,7 @@ package com.futuredyme.Entities.Calendar;
 import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.ReportStatus;
@@ -213,5 +214,12 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
 
     public int getMultiUndoIncrement() {
         return getAutoBuildParameters().getMultiUndoIncrement();
+    }
+
+    public List<WorkTaskSeries> getWorkTaskSeries() {
+        return getWorkProjectSeries().stream()
+                .map(WorkProjectSeries::getWorkTaskSeriesSetView)
+                .flatMap(Collection::stream)
+                .toList();
     }
 }

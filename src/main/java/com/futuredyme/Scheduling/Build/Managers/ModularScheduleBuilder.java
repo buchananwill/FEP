@@ -13,6 +13,7 @@ import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.Entities.Party.Party;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
@@ -31,6 +32,7 @@ import com.futuredyme.Scheduling.Build.TasksWithBoxes.AssignmentForestGrower;
 import com.futuredyme.Scheduling.Build.TasksWithBoxes.TaskSourceBoxCache;
 import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
 import com.futuredyme.Scheduling.Cache.WorkTaskTypeGraphBasedCache;
+import com.futuredyme.Scheduling.ResourceFulfillment.SimpleWorkTaskSeriesResourceAssigner;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
@@ -209,12 +211,19 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         boolean isSuccess = processBuild.doBuild(schedule.getMultiUndoIncrement(), schedule.getMultiUnoTimeoutMs()) == Auction.AuctionState.SUCCESS;
         if (schedule.saveBuild()) {
             saveSchedule(isSuccess);
+            fulfillWorkTaskSeries(schedule);
         }
         if (!isSuccess || schedule.forceSaveMetrics()) {
             BuildMetric buildMetric = metricExtractor.getBuildMetric();
             buildMetric.setSchedule(schedule);
             buildMetricRepository.saveAndFlush(buildMetric);
         }
+    }
+
+    private void fulfillWorkTaskSeries(Schedule schedule) {
+        List<WorkTaskSeries> workTaskSeries = schedule.getWorkTaskSeries();
+        SimpleWorkTaskSeriesResourceAssigner simpleWorkTaskSeriesResourceAssigner = new SimpleWorkTaskSeriesResourceAssigner();
+        simpleWorkTaskSeriesResourceAssigner.assignFulfillments(new HashSet<>(workTaskSeries));
     }
 
     private void saveSchedule(boolean success) {
