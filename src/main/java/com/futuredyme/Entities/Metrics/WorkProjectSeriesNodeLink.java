@@ -43,7 +43,6 @@ public class WorkProjectSeriesNodeLink {
         this.queueTreeNode = queueTreeNode;
         this.outcome = cycleSubspanGroup;
         this.workProjectSeriesToString = workProjectSeries.toString();
-        workProjectSeries.getWorkProjectSeriesNodeLinks().add(this);
         queueTreeNode.getWorkProjectSeriesNodeLinks().add(this);
     }
 

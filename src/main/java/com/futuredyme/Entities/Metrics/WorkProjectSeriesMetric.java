@@ -87,7 +87,6 @@ public class WorkProjectSeriesMetric implements SelfSerializing<WorkProjectSerie
         this.infinityCostCount = infinityCount;
         this.finiteCostCount = finiteCount;
         this.workProjectSeries = workProjectSeries;
-        workProjectSeries.getWorkProjectSeriesMetric().add(this);
         buildMetric.getWorkProjectSeriesMetrics().add(this);
         this.buildMetric = buildMetric;
 

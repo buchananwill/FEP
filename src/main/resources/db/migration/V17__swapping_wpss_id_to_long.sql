@@ -120,11 +120,6 @@ ALTER TABLE delivery_allocation_aud
 ALTER TABLE static_delivery_allocation_item_unit
     ADD work_project_series_schema_id BIGINT NOT NULL;
 
-ALTER TABLE static_delivery_allocation_item_unit
-    ADD CONSTRAINT uc_static_delivery_allocation_item_unit UNIQUE (work_project_series_schema_id);
-
-ALTER TABLE static_delivery_allocation_item_unit
-    ADD CONSTRAINT FK_STATICDELIVERYALLOCATIONITEMUNIT_ON_WORKPROJECTSERIESSCHEMA FOREIGN KEY (work_project_series_schema_id) REFERENCES work_project_series_schema (id);
 
 ALTER TABLE static_delivery_allocation_item_unit_aud
     ADD work_project_series_schema_id BIGINT;
@@ -137,3 +132,8 @@ ALTER TABLE work_schema_node
 
 ALTER TABLE work_schema_node_aud
     ADD work_project_series_schema_id BIGINT;
+
+alter table public.static_delivery_allocation_item_unit
+    add constraint uc_static_delivery_allocation_item_unit
+        unique (work_project_series_schema_id, cycle_subspan_id);
+

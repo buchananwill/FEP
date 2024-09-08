@@ -262,7 +262,7 @@ public class WorkSchemaNodeTransformer {
         List<StaticDeliveryAllocationItem> staticDeliveryAllocationItems = cycleSubspanGroupService.getEntitiesByIdList(cycleSubspanGroupIdList)
                 .stream().map(workProjectSeriesSchema::addStaticDeliveryAllocationItem)
                 .toList();
-        staticDeliveryAllocationItemRepository.saveAllAndFlush(staticDeliveryAllocationItems);
+        staticDeliveryAllocationItemRepository.saveAll(staticDeliveryAllocationItems);
     }
 
 

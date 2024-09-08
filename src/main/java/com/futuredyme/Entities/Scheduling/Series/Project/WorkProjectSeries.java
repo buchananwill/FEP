@@ -6,7 +6,6 @@ import com.futuredyme.Dto.Generic.WorkProjectSeriesDto;
 import com.futuredyme.Dto.WorkProjectSeriesSchemaWithLabelsDto;
 import com.futuredyme.Dto.WorkProjectSeriesWithSchemaLabelsDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
-import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
@@ -94,12 +93,6 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
 
     private boolean completedStatus = false;
 
-    @OneToMany(mappedBy = "workProjectSeries", cascade = {CascadeType.REMOVE}, orphanRemoval = true)
-    private Set<WorkProjectSeriesNodeLink> workProjectSeriesNodeLinks = new HashSet<>();
-
-    @OneToMany(mappedBy = "workProjectSeries", cascade = CascadeType.REMOVE, orphanRemoval = true)
-    private Set<WorkProjectSeriesMetric> workProjectSeriesMetric = new HashSet<>();
-
 
     public WorkProjectSeries(@NotNull WorkProjectSeriesSchema workProjectSeriesSchema, @NotNull Schedule schedule) {
          this.workProjectSeriesSchema = workProjectSeriesSchema;
@@ -183,14 +176,6 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
                 .distinct()
                 .forEach(providerPartyRole -> new PartyRoleRelationship(workProjectSeriesSchema.getWorkTaskType(), providerPartyRole, userRole));
         this.workProjectSeriesEnrollments.add(new WorkProjectSeriesEnrollment(userRole, this, LocalDate.now()));
-    }
-
-    public Set<WorkProjectSeriesNodeLink> getWorkProjectSeriesNodeLinks() {
-        return workProjectSeriesNodeLinks;
-    }
-
-    public Set<WorkProjectSeriesMetric> getWorkProjectSeriesMetric() {
-        return workProjectSeriesMetric;
     }
 
     public WorkTaskType getWorkTaskType() {
