@@ -2,6 +2,7 @@ package com.futuredyme.Entities.Scheduling.Series.Task;
 
 import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesUnitDto;
+import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
@@ -77,15 +78,6 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
     public WorkTaskSeries(CycleSubspanGroup cycleSubspanGroup, WorkProjectSeries workProjectSeries) {
         this.workProjectSeries = workProjectSeries;;
         this.cycleSubspanGroup = cycleSubspanGroup;
-    }
-
-    public Set<WorkTaskSeriesUnit> clearDeliveries() {
-        HashSet<WorkTaskSeriesUnit> staleDeliveries = new HashSet<>();
-        if (!workTaskSeriesUnits.isEmpty()) {
-            staleDeliveries.addAll(workTaskSeriesUnits);
-            workTaskSeriesUnits.clear();
-        }
-        return staleDeliveries;
     }
 
     @Deprecated
@@ -175,22 +167,25 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
     }
 
     public void setProviderRole(ProviderRole providerRole) {
-        assert this.workTaskSeriesUnits.isEmpty();
+        List<WorkTaskSeriesUnit> taskSeriesUnitList = getWorkTaskSeriesUnits();
+        if (taskSeriesUnitList.isEmpty()) {
+            generateUnits();
+        }
         this.providerRole = providerRole;
         providerRole.getWorkTaskSeries().add(this);
-        generateDeliveries();
+        Party party = providerRole.getParty();
+        taskSeriesUnitList.forEach(workTaskSeriesUnit -> workTaskSeriesUnit.setParty(party));
     }
 
     /**
      * Deliveries must be cleared first.
      */
-    public List<WorkTaskSeriesUnit> generateDeliveries() {
-        List<WorkTaskSeriesUnit> workTaskSeriesUnitList = getWorkTaskSeriesUnits();
+    private void generateUnits() {
+        if (getCycleSubspanGroup() == null) throw new IllegalArgumentException("Cannot generate WorkTaskSeriesUnits before CycleSubspanGroup is set.");
         cycleSubspanGroup.getCycleSubSpans()
                 .stream()
                 .map(cycleSubspan -> new WorkTaskSeriesUnit(this, cycleSubspan))
-                .forEach(workTaskSeriesUnitList::add);
-        return new ArrayList<>(workTaskSeriesUnits);
+                .forEach(workTaskSeriesUnits::add);
     }
 
     public Integer getSize() {

@@ -4,11 +4,14 @@ package com.futuredyme.Entities.Scheduling.Series.Task;
 import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesUnitDto;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Party.Party;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
 import java.util.Objects;
+import java.util.Optional;
+
 @NamedEntityGraph(
         name = WorkTaskSeriesUnit.WORK_TASK_SERIES_UNIT_GRAPH,
         attributeNodes = {
@@ -31,7 +34,8 @@ import java.util.Objects;
 )
 @Entity
 @Table(name = "work_task_series_unit", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_work_task_series_unit", columnNames = {"schedule_id", "cycle_subspan_id", "party_id"})
+        @UniqueConstraint(name = "uc_work_task_series_unit", columnNames = {"schedule_id", "cycle_subspan_id", "party_id"}),
+        @UniqueConstraint(name = "uc_worktaskseriesunit", columnNames = {"work_task_series_id", "cycle_subspan_id"})
 })
 @Audited
 public class WorkTaskSeriesUnit {
@@ -53,19 +57,24 @@ public class WorkTaskSeriesUnit {
     @JoinColumn(name = "party_id", nullable = false)
     private Party party;
 
-    public WorkTaskSeriesUnit() {
+    /**
+     * For Hibernate.
+     * */
+    protected WorkTaskSeriesUnit() {
     }
 
     public WorkTaskSeriesUnit(WorkTaskSeries workTaskSeries, CycleSubspan cycleSubspan) {
         this.workTaskSeries = workTaskSeries;
         this.cycleSubspan = cycleSubspan;
         setSchedule(workTaskSeries.getWorkProjectSeries().getSchedule());
-        setParty(workTaskSeries.getProviderRole().getParty());
+        Optional.ofNullable(workTaskSeries.getProviderRole())
+                .map(ProviderRole::getParty)
+                .ifPresent(this::setParty);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(schedule, workTaskSeries, cycleSubspan);
+        return Objects.hash(workTaskSeries, cycleSubspan);
     }
 
     @Override
@@ -73,7 +82,11 @@ public class WorkTaskSeriesUnit {
         if (this == o) return true;
         if (!(o instanceof WorkTaskSeriesUnit that)) return false;
         if (id != null && that.getId() != null) return (id.equals(that.getId()));
-        return Objects.equals(schedule, that.getSchedule()) && Objects.equals(workTaskSeries, that.getWorkTaskSeries()) && Objects.equals(cycleSubspan, that.getCycleSubspan());
+        return Objects.equals(workTaskSeries, that.getWorkTaskSeries()) && Objects.equals(cycleSubspan, that.getCycleSubspan());
+    }
+
+    public Long getId() {
+        return id;
     }
 
     public Schedule getSchedule() {
@@ -87,29 +100,16 @@ public class WorkTaskSeriesUnit {
         this.schedule = schedule;
     }
 
-    public Party getParty() {
-        return party;
-    }
-
-    protected void setParty(Party party) {
-        this.party = party;
-        party.getWorkTaskSeriesUnits().add(this);
+    public WorkTaskSeries getWorkTaskSeries() {
+        return workTaskSeries;
     }
 
     public CycleSubspan getCycleSubspan() {
         return cycleSubspan;
     }
 
-    public Long getId() {
-        return id;
-    }
-
     protected void setId(Long id) {
         this.id = id;
-    }
-
-    public WorkTaskSeries getWorkTaskSeries() {
-        return workTaskSeries;
     }
 
     public WorkTaskSeriesUnitDto convertToDto() {
@@ -121,5 +121,21 @@ public class WorkTaskSeriesUnit {
                 getCycleSubspan().getId(),
                 partyId
         );
+    }
+
+    public Party getParty() {
+        return party;
+    }
+
+    protected void setParty(Party party) {
+        clearParty();
+        this.party = party;
+        party.getWorkTaskSeriesUnits().add(this);
+    }
+
+    private void clearParty() {
+        if (getParty() != null) {
+            getParty().getWorkTaskSeriesUnits().remove(this);
+        }
     }
 }
