@@ -10,6 +10,7 @@ import com.futuredyme.Entities.Roles.Party.PartyRole;
 import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
 import com.futuredyme.Entities.Roles.Party.Role;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesResourceRequirementItem;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspan;
@@ -72,6 +73,17 @@ public class ProviderRole
     @ManyToOne
     @JoinColumn(name = "type_id")
     private ProviderRoleType type;
+
+    @OneToMany(mappedBy = "providerRoleFulfillment", orphanRemoval = true)
+    private Set<WorkTaskSeriesResourceRequirementItem> workTaskSeriesResourceRequirementItems = new LinkedHashSet<>();
+
+    public Set<WorkTaskSeriesResourceRequirementItem> getWorkTaskSeriesResourceRequirementItems() {
+        return workTaskSeriesResourceRequirementItems;
+    }
+
+    public void setWorkTaskSeriesResourceRequirementItems(Set<WorkTaskSeriesResourceRequirementItem> workTaskSeriesResourceRequirementItems) {
+        this.workTaskSeriesResourceRequirementItems = workTaskSeriesResourceRequirementItems;
+    }
 
     public Float getMaximumWeeklyHours() {
         return maximumWeeklyHours;

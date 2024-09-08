@@ -6,15 +6,13 @@ import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Asset.Asset;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesResourceRequirementItem;
 import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization;
 import com.futuredyme.Entities.Time.Cycle;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 @Entity
 @Table(name = "asset_role")
@@ -38,6 +36,17 @@ public class AssetRole implements SelfSerializing<AssetRole, AssetRoleDto, Long>
     private List<WorkTaskUtilization> workTaskUtilizations = new ArrayList<>();
     @OneToMany(mappedBy = "assetRole")
     private Collection<AssetRoleAvailability> assetRoleAvailabilities = new ArrayList<>();
+
+    @OneToMany(mappedBy = "assetRoleFulfillment", orphanRemoval = true)
+    private Set<WorkTaskSeriesResourceRequirementItem> workTaskSeriesResourceRequirementItems = new LinkedHashSet<>();
+
+    public Set<WorkTaskSeriesResourceRequirementItem> getWorkTaskSeriesResourceRequirementItems() {
+        return workTaskSeriesResourceRequirementItems;
+    }
+
+    public void setWorkTaskSeriesResourceRequirementItems(Set<WorkTaskSeriesResourceRequirementItem> workTaskSeriesResourceRequirementItems) {
+        this.workTaskSeriesResourceRequirementItems = workTaskSeriesResourceRequirementItems;
+    }
 
     public AssetRole(Asset asset, String name, AssetRoleType type) {
         this.asset = asset;

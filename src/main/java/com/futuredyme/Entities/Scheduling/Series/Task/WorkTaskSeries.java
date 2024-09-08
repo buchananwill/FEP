@@ -6,6 +6,7 @@ import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
@@ -72,49 +73,42 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
     @OneToMany(mappedBy = "workTaskSeries", cascade = {CascadeType.ALL})
     @Fetch(FetchMode.SUBSELECT)
     private List<WorkTaskSeriesUnit> workTaskSeriesUnits = new ArrayList<>();
+
+    @OneToMany(mappedBy = "workTaskSeries", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<WorkTaskSeriesResourceRequirementItem> workTaskSeriesResourceRequirementItems = new LinkedHashSet<>();
+
     protected WorkTaskSeries() {
     }
 
     public WorkTaskSeries(CycleSubspanGroup cycleSubspanGroup, WorkProjectSeries workProjectSeries) {
-        this.workProjectSeries = workProjectSeries;;
+        this.workProjectSeries = workProjectSeries;
         this.cycleSubspanGroup = cycleSubspanGroup;
+        setWorkTaskType(workProjectSeries.getWorkTaskType());
+    }
+
+    private void addResourceRequirementItem(ResourceRequirementItem resourceRequirementItem) {
+        this.workTaskSeriesResourceRequirementItems.add(new WorkTaskSeriesResourceRequirementItem(this, resourceRequirementItem));
+    }
+
+    public WorkTaskSeries(WorkTaskType workTaskType, CycleSubspanGroup cycleSubspanGroup) {
+        setWorkTaskType(workTaskType);
+        this.cycleSubspanGroup = cycleSubspanGroup;
+    }
+
+    public Set<WorkTaskSeriesResourceRequirementItem> getWorkTaskSeriesResourceRequirementItems() {
+        return workTaskSeriesResourceRequirementItems;
+    }
+
+    public void setWorkTaskSeriesResourceRequirementItems(Set<WorkTaskSeriesResourceRequirementItem> workTaskSeriesResourceRequirementItems) {
+        this.workTaskSeriesResourceRequirementItems = workTaskSeriesResourceRequirementItems;
     }
 
     @Deprecated
     @Override
     public int compareTo(@NotNull WorkTaskSeries o) {
         throw new UnsupportedOperationException("This compare to method is deprecated and waiting to be removed.");
-    }
-
-    public CycleSubspanGroup getCycleSubspanGroup() {
+    }    public CycleSubspanGroup getCycleSubspanGroup() {
         return cycleSubspanGroup;
-    }
-
-    public WorkProjectSeries getWorkProjectSeries() {
-        return workProjectSeries;
-    }
-
-    public void setWorkProjectSeries(WorkProjectSeries workProjectSeries) {
-        this.workProjectSeries = workProjectSeries;
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(cycleSubspanGroup, workProjectSeries);
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof WorkTaskSeries that)) return false;
-        if (Objects.nonNull(this.getCycleSubspanGroup()) && Objects.nonNull(that.getCycleSubspanGroup()) && Objects.nonNull(this.getWorkProjectSeries()) && Objects.nonNull(that.getWorkProjectSeries()))
-            return cycleSubspanGroup.equals(that.getCycleSubspanGroup()) && workProjectSeries.equals(that.getWorkProjectSeries());
-        else return this.hashCode() == that.hashCode();
-    }
-
-    public List<CycleSubspan> getCycleSubspans() {
-        if (!workTaskSeriesUnits.isEmpty()) return workTaskSeriesUnits.stream().map(WorkTaskSeriesUnit::getCycleSubspan).toList();
-        else return new ArrayList<>(cycleSubspanGroup.getCycleSubSpans());
     }
 
     public WorkTaskSeriesDto convertToDto() {
@@ -129,26 +123,41 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
                 providerRoleId,
                 getWorkTaskSeriesUnitDtoList()
         );
+    }    public WorkProjectSeries getWorkProjectSeries() {
+        return workProjectSeries;
     }
 
     public ProviderRole getProviderRole() {
         return providerRole;
+    }    public void setWorkProjectSeries(WorkProjectSeries workProjectSeries) {
+        this.workProjectSeries = workProjectSeries;
     }
 
     public Long getId() {
         return id;
+    }    @Override
+    public int hashCode() {
+        return Objects.hash(cycleSubspanGroup, workProjectSeries);
     }
 
     public WorkTaskType getWorkTaskType() {
         return workTaskType != null ? workTaskType : getWorkProjectSeries().getWorkProjectSeriesSchema().getWorkTaskType();
+    }    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof WorkTaskSeries that)) return false;
+        if (Objects.nonNull(this.getCycleSubspanGroup()) && Objects.nonNull(that.getCycleSubspanGroup()) && Objects.nonNull(this.getWorkProjectSeries()) && Objects.nonNull(that.getWorkProjectSeries()))
+            return cycleSubspanGroup.equals(that.getCycleSubspanGroup()) && workProjectSeries.equals(that.getWorkProjectSeries());
+        else return this.hashCode() == that.hashCode();
     }
 
-    public void setWorkTaskType(WorkTaskType workTaskType) {
+    /**
+     * Immutable
+     * */
+    protected void setWorkTaskType(WorkTaskType workTaskType) {
         this.workTaskType = workTaskType;
-    }
-
-    public void setCycleSubspanGroup(CycleSubspanGroup cycleSubspanGroup) {
-        this.cycleSubspanGroup = cycleSubspanGroup;
+        workTaskType.getResourceRequirementItems()
+                .forEach(this::addResourceRequirementItem);
     }
 
     private List<WorkTaskSeriesUnitDto> getWorkTaskSeriesUnitDtoList() {
@@ -192,17 +201,15 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
         return getCycleSubspanGroup().getSize();
     }
 
-    public LocalTime getStartTime() {
-        return getCycleSubspanGroup().getStartTime();
-    }
-
-    public LocalTime getEndTime() {
-        return getCycleSubspanGroup().getEndTime();
-    }
-
     public LocalDateTime mapStartTimeToCycleBeginningThisWeek() {
         LocalTime startTime = getStartTime();
         return mapTimeToThisWeek(startTime);
+    }    public void setCycleSubspanGroup(CycleSubspanGroup cycleSubspanGroup) {
+        this.cycleSubspanGroup = cycleSubspanGroup;
+    }
+
+    public LocalTime getStartTime() {
+        return getCycleSubspanGroup().getStartTime();
     }
 
     private LocalDateTime mapTimeToThisWeek(LocalTime endTime) {
@@ -214,17 +221,38 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
         return referenceStart.with(endTime).plusDays(getCycleDay());
     }
 
+    private Cycle getCycle() {
+        return getWorkProjectSeries().getSchedule().getCycle();
+    }
+
     private int getCycleDay() {
         List<CycleSubspan> cycleSubspans = getCycleSubspans();
         return !cycleSubspans.isEmpty() ? cycleSubspans.get(0).getZeroIndexedCycleDay() : 0;
     }
 
-    private Cycle getCycle() {
-        return getWorkProjectSeries().getSchedule().getCycle();
+    public List<CycleSubspan> getCycleSubspans() {
+        if (!workTaskSeriesUnits.isEmpty()) return workTaskSeriesUnits.stream().map(WorkTaskSeriesUnit::getCycleSubspan).toList();
+        else return new ArrayList<>(cycleSubspanGroup.getCycleSubSpans());
     }
 
     public LocalDateTime mapEndTimeToCycleBeginningThisWeek() {
         LocalTime endTime = getEndTime();
         return mapTimeToThisWeek(endTime);
     }
+
+    public LocalTime getEndTime() {
+        return getCycleSubspanGroup().getEndTime();
+    }
+
+
+
+
+
+
+
+
+
+
+
+
 }
