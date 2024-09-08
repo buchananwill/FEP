@@ -11,7 +11,7 @@ import org.hibernate.envers.Audited;
 @Entity
 @Table(name = "work_task_series_resource_requirement_item", uniqueConstraints = {
         @UniqueConstraint(name = "uc_work_task_series_resource_requirement_item_provider", columnNames = {"work_task_series_id", "provider_role_fulfillment_id"}),
-        @UniqueConstraint(name = "uc_work_task_series_resource_requirement_item_asset", columnNames = {"work_task_series_id", "asset_role_id"})
+        @UniqueConstraint(name = "uc_work_task_series_resource_requirement_item_asset", columnNames = {"work_task_series_id", "asset_role_fulfillment_id"})
 })
 @Audited
 public class WorkTaskSeriesResourceRequirementItem {
