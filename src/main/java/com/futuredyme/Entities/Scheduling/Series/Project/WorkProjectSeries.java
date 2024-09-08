@@ -63,9 +63,7 @@ import java.util.*;
         }
 )
 @Entity
-@Table(
-        name = "work_project_series"
-)
+@Table(name = "work_project_series")
 @Audited
 public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, WorkProjectSeriesDto, UUID> {
 
