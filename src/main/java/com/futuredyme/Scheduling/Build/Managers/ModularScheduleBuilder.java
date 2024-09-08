@@ -4,18 +4,17 @@ import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Algorithms.QueueTree.BuildMetricExtractor;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.Dto.AutoBuildParametersDto;
+import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Calendar.AutoBuildParameters;
 import com.futuredyme.Entities.Calendar.Schedule;
-import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.Entities.Metrics.BuildMetric;
-import com.futuredyme.ServiceLayers.Repositories.BuildMetricRepository;
 import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeResourceRequirement;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.ReportStatus;
 import com.futuredyme.Entities.Time.Cycle;
@@ -35,6 +34,7 @@ import com.futuredyme.Scheduling.Cache.WorkTaskTypeGraphBasedCache;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
+import com.futuredyme.ServiceLayers.Repositories.BuildMetricRepository;
 import com.futuredyme.ServiceLayers.Repositories.ScheduleRepository;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleService;
@@ -52,8 +52,8 @@ import java.util.function.Function;
 public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     public static final String COLON_SEPARATOR = ":";
-    private final ClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> partySuitabilityBandwidthGraph;
-    private final ClassificationGraph<WorkTaskType, Asset, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> assetSuitabilityBandwidthGraph;
+    private final ClassificationGraph<WorkTaskType, Party, Set<ResourceRequirementItem>, DefaultWeightedEdge> partySuitabilityBandwidthGraph;
+    private final ClassificationGraph<WorkTaskType, Asset, Set<ResourceRequirementItem>, DefaultWeightedEdge> assetSuitabilityBandwidthGraph;
     private final BuildMetricExtractor<WorkProjectSeriesFactory, CycleWorkerGrouping, BuildMetric> metricExtractor;
     private final SchedulingWorkProjectSeriesCache workProjectSeriesCache;
     private final CycleService cycleService;
@@ -87,27 +87,27 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         this.buildMetricRepository = buildMetricRepository;
     }
 
-    private Integer getPartyCapacity(Party party, Set<WorkTaskTypeResourceRequirement> workTaskTypeResourceRequirements) {
-        return getRoleCapacity(party::getProviderRole, providerRole -> providerRole.getMaximumAllocationPerCycle(cycle), workTaskTypeResourceRequirements, WorkTaskTypeResourceRequirement::getProviderRoleTypes);
+    private Integer getPartyCapacity(Party party, Set<ResourceRequirementItem> workTaskTypeResourceRequirements) {
+        return getRoleCapacity(party::getProviderRole, providerRole -> providerRole.getMaximumAllocationPerCycle(cycle), workTaskTypeResourceRequirements, ResourceRequirementItem::getProviderRoleType);
     }
 
-    private <U, V> Integer getRoleCapacity(Function<U, Optional<V>> uvMapper, Function<V, Integer> vIntegerMapper, Set<WorkTaskTypeResourceRequirement> workTaskTypeResourceRequirements, Function<WorkTaskTypeResourceRequirement, List<U>> uFunction) {
+    private <RoleEntityType, RoleEntity> Integer getRoleCapacity(Function<RoleEntityType, Optional<RoleEntity>> roleEntityTypeOptionalFunction, Function<RoleEntity, Integer> roleEntityIntegerFunction, Set<ResourceRequirementItem> resourceRequirementItems, Function<ResourceRequirementItem, RoleEntityType> requirementToRoleTypeItem) {
         if (this.cycle == null) throw new IllegalStateException("Cannot calculate capacity before cycle is defined.");
-        Integer sumOfMatchingRoleTypeCapacities = workTaskTypeResourceRequirements.stream()
-                .map(uFunction)
-                .flatMap(List::stream)
-                .map(uvMapper)
+        Integer sumOfMatchingRoleTypeCapacities = resourceRequirementItems.stream()
+                .map(requirementToRoleTypeItem)
+                .filter(Objects::nonNull)
+                .map(roleEntityTypeOptionalFunction)
                 .filter(Optional::isPresent)
                 .map(Optional::get)
-                .map(vIntegerMapper)
+                .map(roleEntityIntegerFunction)
                 .reduce(Integer::sum)
                 .orElse(0);
         return Math.min(cycle.getCycleSubSpans().size(), sumOfMatchingRoleTypeCapacities);
 
     }
 
-    private Integer getAssetCapacity(Asset asset, Set<WorkTaskTypeResourceRequirement> assetRoleType) {
-        return getRoleCapacity(asset::getAssetRole, assetRole -> assetRole.getMaximumAllocationPerCycle(cycle), assetRoleType, WorkTaskTypeResourceRequirement::getAssetRoleTypes);
+    private Integer getAssetCapacity(Asset asset, Set<ResourceRequirementItem> resourceRequirementItems) {
+        return getRoleCapacity(asset::getAssetRole, assetRole -> assetRole.getMaximumAllocationPerCycle(cycle), resourceRequirementItems, ResourceRequirementItem::getAssetRoleType);
     }
 
     public static Comparator<Organization> getOrganizationNameComparator() {
@@ -147,7 +147,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     }
 
     @Override
-    public @NotNull ClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> getPartySuitabilityBandwidthGraph() {
+    public @NotNull ClassificationGraph<WorkTaskType, Party, Set<ResourceRequirementItem>, DefaultWeightedEdge> getPartySuitabilityBandwidthGraph() {
         return partySuitabilityBandwidthGraph;
     }
 

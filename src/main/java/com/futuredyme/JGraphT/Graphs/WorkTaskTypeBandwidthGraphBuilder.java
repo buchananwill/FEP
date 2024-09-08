@@ -7,20 +7,23 @@ import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.SuitabilityEntity;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeResourceRequirement;
-import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeToAssetClassificationSetRepository;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.JGraphT.Nodes.ClassificationNode;
 import com.futuredyme.JGraphT.Nodes.GenericClassificationNode;
 import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import com.futuredyme.ServiceLayers.Repositories.AssetToWorkTaskTypeClassificationSetRepository;
 import com.futuredyme.ServiceLayers.Repositories.PartyToWorkTaskTypeClassificationSetRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeToAssetClassificationSetRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeToPartyClassificationSetRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import org.jetbrains.annotations.NotNull;
 import org.jgrapht.graph.DefaultWeightedEdge;
 import org.springframework.stereotype.Component;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
@@ -48,29 +51,29 @@ public class WorkTaskTypeBandwidthGraphBuilder {
                 .toList();
     }
 
-    public @NotNull ClassificationGraph<WorkTaskType, Asset, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> getAssetSuitabilityBandwidthGraph() {
+    public @NotNull ClassificationGraph<WorkTaskType, Asset, Set<ResourceRequirementItem>, DefaultWeightedEdge> getAssetSuitabilityBandwidthGraph() {
         return handleGenericGraphCreation(this::getWorkTaskTypeToAssetClassificationSets, this::getAssetToWorkTaskTypeClassificationSets, WorkTaskTypeToAssetClassificationGraph::new);
 
     }
 
-    private static <T extends LongIdentifiable> @NotNull ClassificationGraph<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> handleGenericGraphCreation(
-            Supplier<Set<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>>> wttClassSetSupplier,
-            Supplier<Set<Classification<T, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>>> uClassSetSupplier,
-            Supplier<ClassificationGraph<WorkTaskType,T,Set<WorkTaskTypeResourceRequirement>,DefaultWeightedEdge>> graphSupplier
+    private static <T extends LongIdentifiable> @NotNull ClassificationGraph<WorkTaskType, T, Set<ResourceRequirementItem>, DefaultWeightedEdge> handleGenericGraphCreation(
+            Supplier<Set<Classification<WorkTaskType, T, Set<ResourceRequirementItem>>>> wttClassSetSupplier,
+            Supplier<Set<Classification<T, WorkTaskType, Set<ResourceRequirementItem>>>> uClassSetSupplier,
+            Supplier<ClassificationGraph<WorkTaskType,T,Set<ResourceRequirementItem>,DefaultWeightedEdge>> graphSupplier
     ) {
-        List<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>> classificationAList = new ArrayList<>(wttClassSetSupplier.get());
-        List<Classification<T, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>> classificationBList = new ArrayList<>(uClassSetSupplier.get());
-        List<ClassificationNode<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>> nodeAList = classificationAList.stream().map(classification -> (ClassificationNode<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>) new GenericClassificationNode<>(classification, null)).toList();
-        List<ClassificationNode<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>> nodeBList = classificationBList.stream().map(classification -> (ClassificationNode<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>) new GenericClassificationNode<>(null, classification)).toList();
+        List<Classification<WorkTaskType, T, Set<ResourceRequirementItem>>> classificationAList = new ArrayList<>(wttClassSetSupplier.get());
+        List<Classification<T, WorkTaskType, Set<ResourceRequirementItem>>> classificationBList = new ArrayList<>(uClassSetSupplier.get());
+        List<ClassificationNode<WorkTaskType, T, Set<ResourceRequirementItem>>> nodeAList = classificationAList.stream().map(classification -> (ClassificationNode<WorkTaskType, T, Set<ResourceRequirementItem>>) new GenericClassificationNode<>(classification, null)).toList();
+        List<ClassificationNode<WorkTaskType, T, Set<ResourceRequirementItem>>> nodeBList = classificationBList.stream().map(classification -> (ClassificationNode<WorkTaskType, T, Set<ResourceRequirementItem>>) new GenericClassificationNode<>(null, classification)).toList();
 
         return createClassificationBandwidthGraph(nodeAList, nodeBList, graphSupplier);
     }
 
-    private Set<Classification<WorkTaskType, Asset, Set<WorkTaskTypeResourceRequirement>>> getWorkTaskTypeToAssetClassificationSets() {
+    private Set<Classification<WorkTaskType, Asset, Set<ResourceRequirementItem>>> getWorkTaskTypeToAssetClassificationSets() {
         return new HashSet<>(workTaskTypeToAssetClassificationSetRepository.findAll());
     }
 
-    private Set<Classification<Asset, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>> getAssetToWorkTaskTypeClassificationSets() {
+    private Set<Classification<Asset, WorkTaskType, Set<ResourceRequirementItem>>> getAssetToWorkTaskTypeClassificationSets() {
         return new HashSet<>(assetToWorkTaskTypeClassificationSetRepository.findAll());
     }
 
@@ -94,16 +97,16 @@ public class WorkTaskTypeBandwidthGraphBuilder {
         return graph;
     }
 
-    public @NotNull ClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> getPartySuitabilityBandwidthGraph() {
+    public @NotNull ClassificationGraph<WorkTaskType, Party, Set<ResourceRequirementItem>, DefaultWeightedEdge> getPartySuitabilityBandwidthGraph() {
 
         return handleGenericGraphCreation(this::getWorkTaskTypeToPartyClassificationSets, this::getPartyToWorkTaskTypeClassificationSets, WorkTaskTypeToPartyClassificationGraph::new);
     }
 
-    private Set<Classification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>> getWorkTaskTypeToPartyClassificationSets() {
+    private Set<Classification<WorkTaskType, Party, Set<ResourceRequirementItem>>> getWorkTaskTypeToPartyClassificationSets() {
         return new HashSet<>(workTaskTypeToPartyClassificationSetRepository.findAll());
     }
 
-    private Set<Classification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>>> getPartyToWorkTaskTypeClassificationSets() {
+    private Set<Classification<Party, WorkTaskType, Set<ResourceRequirementItem>>> getPartyToWorkTaskTypeClassificationSets() {
         return new HashSet<>(partyToWorkTaskTypeClassificationSetRepository.findAll());
     }
 

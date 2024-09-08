@@ -181,7 +181,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(WorkTaskType.class)
                 .addAnnotatedClass(WorkTaskTypeName.class)
                 .addAnnotatedClass(WorkTaskTypeCycleLayerExclusion.class)
-                .addAnnotatedClass(WorkTaskTypeResourceRequirement.class)
                 .addAnnotatedClass(ResourceRequirementItem.class)
                 .addAnnotatedClass(WorkTaskUtilization.class)
                 // PostgreSQL

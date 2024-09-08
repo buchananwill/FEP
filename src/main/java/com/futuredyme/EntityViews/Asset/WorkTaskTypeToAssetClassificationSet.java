@@ -2,10 +2,9 @@ package com.futuredyme.EntityViews.Asset;
 
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeResourceRequirement;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import jakarta.persistence.*;
-import org.apache.poi.sl.draw.geom.GuideIf;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import org.hibernate.annotations.Immutable;
@@ -22,7 +21,7 @@ import java.util.stream.Collectors;
 @Entity
 @Immutable
 @Table(name = "work_task_type_to_asset_classification_set")
-public class WorkTaskTypeToAssetClassificationSet implements Classification<WorkTaskType, Asset, Set<WorkTaskTypeResourceRequirement>> {
+public class WorkTaskTypeToAssetClassificationSet implements Classification<WorkTaskType, Asset, Set<ResourceRequirementItem>> {
     @Id
     @Column(name = "id")
     private Long id;
@@ -66,8 +65,8 @@ public class WorkTaskTypeToAssetClassificationSet implements Classification<Work
     }
 
     @Override
-    public Set<WorkTaskTypeResourceRequirement> getClassificationReference() {
-        return WorkTaskType.getWorkTaskTypeResourceRequirements(getSetOfT());
+    public Set<ResourceRequirementItem> getClassificationReference() {
+        return WorkTaskType.getResourceRequirementItems(getSetOfT());
     }
 
     @Override

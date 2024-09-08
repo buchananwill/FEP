@@ -2,12 +2,10 @@ package com.futuredyme.Sandbox.JuddGenerators;
 
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeResourceRequirement;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.ValidationType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeName;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
@@ -21,12 +19,15 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.*;
+import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.SECONDARY;
 
 @Component
 @Profile("init-judd")
@@ -45,9 +46,7 @@ public class InitializeWorkTaskTypes implements Consumer<Session> {
         ValidationType attendance = Find.findUniquelyNamedEntityByName(session, ServiceConstants.ATTENDANCE, ValidationType.class);
         ProviderRoleType teacherRoleType = Find.findUniquelyNamedEntityByName(session, PartyAndRoleTypes.TEACHER_PROVIDER_ROLE_TYPE_NAME, ProviderRoleType.class);
         AssetRoleType classroomRoleType = Find.findUniquelyNamedEntityByName(session, AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME, AssetRoleType.class);
-        WorkTaskTypeResourceRequirement workTaskTypeResourceRequirement = new WorkTaskTypeResourceRequirement();
-        session.persist(workTaskTypeResourceRequirement);
-        session.persist(new ResourceRequirementItem(workTaskTypeResourceRequirement, teacherRoleType, classroomRoleType));
+
 
 
         WorkTaskTypeName teaching = findOrCreateWorkTaskTypeName(session);
@@ -66,7 +65,7 @@ public class InitializeWorkTaskTypes implements Consumer<Session> {
 
         }
         for (WorkTaskType workTaskType : workTaskTypes) {
-            workTaskType.setWorkTaskTypeResourceRequirement(workTaskTypeResourceRequirement);
+            workTaskType.addResourceRequirementItem(teacherRoleType, classroomRoleType);
         }
 
 

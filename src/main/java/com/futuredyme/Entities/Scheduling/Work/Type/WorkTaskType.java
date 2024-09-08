@@ -1,9 +1,12 @@
 package com.futuredyme.Entities.Scheduling.Work.Type;
 
+import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.TypeFor;
+import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
@@ -11,7 +14,6 @@ import com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchemaItem;
 import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.*;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.ValidationType;
-import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
@@ -117,10 +119,6 @@ public class WorkTaskType implements
     @Column(name = "duration_in_minutes")
     private Integer durationInMinutes;
 
-    @ManyToOne
-    @JoinColumn(name = "work_task_type_resource_requirement_id")
-    private WorkTaskTypeResourceRequirement workTaskTypeResourceRequirement;
-
     @OneToMany(mappedBy = "workTaskType")
     private Collection<WorkProjectSeriesSchema> workProjectSeriesSchemas = new HashSet<>();
     @OneToMany(mappedBy = "workTaskType")
@@ -140,6 +138,17 @@ public class WorkTaskType implements
     @OneToMany(mappedBy = "workTaskType", cascade = {CascadeType.MERGE, CascadeType.REMOVE, CascadeType.REFRESH, CascadeType.DETACH}, orphanRemoval = true)
     private List<WorkTaskTypeCycleLayerExclusion> workTaskTypeCycleLayerExclusions = new ArrayList<>();
 
+    @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<ResourceRequirementItem> resourceRequirementItems = new LinkedHashSet<>();
+
+    public Set<ResourceRequirementItem> getResourceRequirementItems() {
+        return resourceRequirementItems;
+    }
+
+    public void setResourceRequirementItems(Set<ResourceRequirementItem> resourceRequirementItems) {
+        this.resourceRequirementItems = resourceRequirementItems;
+    }
+
     /**
      * For <strong>Hibernate</strong>.
      */
@@ -156,20 +165,12 @@ public class WorkTaskType implements
         if (validationType != null) validationType.getWorkTaskTypes().add(this);
     }
 
-    public static @NotNull Set<WorkTaskTypeResourceRequirement> getWorkTaskTypeResourceRequirements(Set<WorkTaskType> workTaskTypes) {
+    public static @NotNull Set<ResourceRequirementItem> getResourceRequirementItems(Set<WorkTaskType> workTaskTypes) {
         return Optional.ofNullable(workTaskTypes).orElse(new HashSet<>())
                 .stream()
-                .map(WorkTaskType::getWorkTaskTypeResourceRequirement)
-                .filter(Objects::nonNull)
+                .map(WorkTaskType::getResourceRequirementItems)
+                .flatMap(Collection::stream)
                 .collect(Collectors.toSet());
-    }
-
-    public WorkTaskTypeResourceRequirement getWorkTaskTypeResourceRequirement() {
-        return workTaskTypeResourceRequirement;
-    }
-
-    public void setWorkTaskTypeResourceRequirement(WorkTaskTypeResourceRequirement workTaskTypeResourceRequirement) {
-        this.workTaskTypeResourceRequirement = workTaskTypeResourceRequirement;
     }
 
     public List<WorkTaskTypeCycleLayerExclusion> getWorkTaskTypeCycleLayerPermissions() {
@@ -321,5 +322,11 @@ public class WorkTaskType implements
 
     public WorkTaskTypeName getWorkTaskTypeName() {
         return name;
+    }
+
+    public ResourceRequirementItem addResourceRequirementItem(ProviderRoleType providerRoleType, AssetRoleType assetRoleType) {
+        ResourceRequirementItem resourceRequirementItem = new ResourceRequirementItem(this, providerRoleType, assetRoleType);
+        resourceRequirementItems.add(resourceRequirementItem);
+        return resourceRequirementItem;
     }
 }

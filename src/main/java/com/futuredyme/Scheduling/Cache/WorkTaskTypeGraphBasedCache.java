@@ -4,7 +4,7 @@ import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeResourceRequirement;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.JGraphT.Graphs.ClassificationGraph;
 import com.futuredyme.Scheduling.DataAnalysis.Classification;
@@ -14,7 +14,7 @@ import org.jgrapht.graph.DefaultWeightedEdge;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.*;
+import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 
@@ -26,10 +26,10 @@ public class WorkTaskTypeGraphBasedCache implements SchedulingWorkProjectSeriesC
     private final BandwidthClassificationGraphManager<Asset> assetGraphManager;
 
     public WorkTaskTypeGraphBasedCache(
-            ClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> workTaskTypeClassificationGraph,
-            ClassificationGraph<WorkTaskType, Asset, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> assetSuitabilityBandwidthGraph,
-            BiFunction<Asset, Set<WorkTaskTypeResourceRequirement>, Integer> assetCapacityFunction,
-            BiFunction<Party, Set<WorkTaskTypeResourceRequirement>, Integer> partyCapacityFunction) {
+            ClassificationGraph<WorkTaskType, Party, Set<ResourceRequirementItem>, DefaultWeightedEdge> workTaskTypeClassificationGraph,
+            ClassificationGraph<WorkTaskType, Asset, Set<ResourceRequirementItem>, DefaultWeightedEdge> assetSuitabilityBandwidthGraph,
+            BiFunction<Asset, Set<ResourceRequirementItem>, Integer> assetCapacityFunction,
+            BiFunction<Party, Set<ResourceRequirementItem>, Integer> partyCapacityFunction) {
         partyGraphManager = new BandwidthClassificationGraphManager<>(workTaskTypeClassificationGraph, partyCapacityFunction);
         assetGraphManager = new BandwidthClassificationGraphManager<>(assetSuitabilityBandwidthGraph, assetCapacityFunction);
 
@@ -85,7 +85,7 @@ public class WorkTaskTypeGraphBasedCache implements SchedulingWorkProjectSeriesC
 
 
     @Override
-    public Set<Classification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>> getAllPartyClassifications() {
+    public Set<Classification<WorkTaskType, Party, Set<ResourceRequirementItem>>> getAllPartyClassifications() {
         return partyGraphManager.getWorkTaskTypeClassificationGraph().getAllTypeAReferences();
     }
 }

@@ -6,7 +6,7 @@ import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeResourceRequirement;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.JGraphT.Graphs.ClassificationGraph;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
@@ -53,7 +53,7 @@ public class ScheduleBuilderBeanDataQueries implements BuildDataQueries{
     }
 
     @Override
-    public @NotNull ClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> getPartyBandwidthGraph() {
+    public @NotNull ClassificationGraph<WorkTaskType, Party, Set<ResourceRequirementItem>, DefaultWeightedEdge> getPartyBandwidthGraph() {
         return scheduleBuilderBean.getPartySuitabilityBandwidthGraph();
     }
 
@@ -76,17 +76,17 @@ public class ScheduleBuilderBeanDataQueries implements BuildDataQueries{
     }
 
     @Override
-    public Set<Classification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>>> getPartyBasedClassificationSet() {
+    public Set<Classification<WorkTaskType, Party, Set<ResourceRequirementItem>>> getPartyBasedClassificationSet() {
         return scheduleBuilderBean.getSchedulingCache().getAllPartyClassifications(); //TODO change this for going via the party snapshot?
     }
 
     @Override
-    public @NotNull ClassificationGraph<WorkTaskType, Asset, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> getAssetBandwidthGraph() {
+    public @NotNull ClassificationGraph<WorkTaskType, Asset, Set<ResourceRequirementItem>, DefaultWeightedEdge> getAssetBandwidthGraph() {
         return scheduleBuilderBean.getSchedulingCache().getAssetSnapshot().getBandwidthClassificationGraph();
     }
 
     @Override
-    public Set<Classification<WorkTaskType, Asset, Set<WorkTaskTypeResourceRequirement>>> getAssetBasedClassificationSet() {
+    public Set<Classification<WorkTaskType, Asset, Set<ResourceRequirementItem>>> getAssetBasedClassificationSet() {
         return scheduleBuilderBean.getSchedulingCache().getAssetSnapshot().getBandwidthClassificationGraph().getAllTypeAReferences();
     }
 }

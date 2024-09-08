@@ -2,7 +2,7 @@ package com.futuredyme.JGraphT.Graphs;
 
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeResourceRequirement;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
 import org.jgrapht.graph.DefaultWeightedEdge;
 
 import java.util.Set;
@@ -18,6 +18,6 @@ import java.util.Set;
  * 2. Classification holds a set of RoleType references.
  * 3. Requirement is remodelled to persist this data.
  * */
-public class WorkTaskTypeToAssetClassificationGraph extends GenericClassificationGraph<WorkTaskType, Asset, Set<WorkTaskTypeResourceRequirement>> implements WorkTaskTypeBandwidthGraph<Asset, DefaultWeightedEdge> {
+public class WorkTaskTypeToAssetClassificationGraph extends GenericClassificationGraph<WorkTaskType, Asset, Set<ResourceRequirementItem>> implements WorkTaskTypeBandwidthGraph<Asset, DefaultWeightedEdge> {
 
 }

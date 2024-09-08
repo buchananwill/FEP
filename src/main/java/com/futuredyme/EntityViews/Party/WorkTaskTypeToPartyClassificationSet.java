@@ -2,7 +2,7 @@ package com.futuredyme.EntityViews.Party;
 
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeResourceRequirement;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Immutable;
@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 @Entity
 @Immutable
 @Table(name = "work_task_type_to_party_classification_set")
-public class WorkTaskTypeToPartyClassificationSet implements Classification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>> {
+public class WorkTaskTypeToPartyClassificationSet implements Classification<WorkTaskType, Party, Set<ResourceRequirementItem>> {
 
     @Id
     @Column(name = "id")
@@ -60,8 +60,8 @@ public class WorkTaskTypeToPartyClassificationSet implements Classification<Work
     }
 
     @Override
-    public Set<WorkTaskTypeResourceRequirement> getClassificationReference() {
-        return WorkTaskType.getWorkTaskTypeResourceRequirements(getSetOfT());
+    public Set<ResourceRequirementItem> getClassificationReference() {
+        return WorkTaskType.getResourceRequirementItems(getSetOfT());
     }
 
     @Override

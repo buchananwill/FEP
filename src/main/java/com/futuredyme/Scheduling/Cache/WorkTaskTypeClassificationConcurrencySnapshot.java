@@ -6,7 +6,7 @@ import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeResourceRequirement;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.JGraphT.Graphs.ClassificationGraph;
@@ -25,21 +25,21 @@ public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentif
     private static final Logger logger = LoggerFactory.getLogger(WorkTaskTypeClassificationConcurrencySnapshot.class);
 
     private final Set<WorkProjectSeries> workProjectSeriesSnapshot;
-    private final Map<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>, Set<WorkProjectSeries>> classificationSetMap;
-    private final Map<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>, Map<CycleSubspan, Set<WorkProjectSeries>>> classificationAllocationCacheMap;
-    private final Map<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>, Map<CycleSubspanGroup, Set<WorkProjectSeries>>> workTaskTypeBandwidthClassificationMapMap = new HashMap<>();
+    private final Map<Classification<WorkTaskType, T, Set<ResourceRequirementItem>>, Set<WorkProjectSeries>> classificationSetMap;
+    private final Map<Classification<WorkTaskType, T, Set<ResourceRequirementItem>>, Map<CycleSubspan, Set<WorkProjectSeries>>> classificationAllocationCacheMap;
+    private final Map<Classification<WorkTaskType, T, Set<ResourceRequirementItem>>, Map<CycleSubspanGroup, Set<WorkProjectSeries>>> workTaskTypeBandwidthClassificationMapMap = new HashMap<>();
     private final Function<WorkTaskType, Set<WorkProjectSeries>> workProjectSeriesSetFunction;
-    private final ClassificationGraph<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> classificationGraph;
-    private final BiFunction<T, Set<WorkTaskTypeResourceRequirement>, Integer> tCapacityFunction;
-    private final BiMap<ClassificationComponentTraversalMap<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>, CycleSubspanGroup, Double> traversalQueryCacheMap = new HashBiMap<>();
+    private final ClassificationGraph<WorkTaskType, T, Set<ResourceRequirementItem>, DefaultWeightedEdge> classificationGraph;
+    private final BiFunction<T, Set<ResourceRequirementItem>, Integer> tCapacityFunction;
+    private final BiMap<ClassificationComponentTraversalMap<WorkTaskType, T, Set<ResourceRequirementItem>>, CycleSubspanGroup, Double> traversalQueryCacheMap = new HashBiMap<>();
 
     public WorkTaskTypeClassificationConcurrencySnapshot(
             Set<WorkProjectSeries> workProjectSeriesSnapshot,
-            Map<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>, Set<WorkProjectSeries>> classificationSetMap,
+            Map<Classification<WorkTaskType, T, Set<ResourceRequirementItem>>, Set<WorkProjectSeries>> classificationSetMap,
             ClassificationCacheMap<T> classificationAllocationCacheMap,
             Function<WorkTaskType, Set<WorkProjectSeries>> workProjectSeriesSetFunction,
-            ClassificationGraph<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> classificationGraph,
-            BiFunction<T, Set<WorkTaskTypeResourceRequirement>, Integer> tCapacityFunction
+            ClassificationGraph<WorkTaskType, T, Set<ResourceRequirementItem>, DefaultWeightedEdge> classificationGraph,
+            BiFunction<T, Set<ResourceRequirementItem>, Integer> tCapacityFunction
     ) {
         logger.debug("New snapshot");
         this.workProjectSeriesSnapshot = workProjectSeriesSnapshot;
@@ -56,12 +56,12 @@ public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentif
     }
 
     @Override
-    public ClassificationGraph<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> getBandwidthClassificationGraph() {
+    public ClassificationGraph<WorkTaskType, T, Set<ResourceRequirementItem>, DefaultWeightedEdge> getBandwidthClassificationGraph() {
         return classificationGraph;
     }
 
     @Override
-    public Double compareComponentTraversal(ClassificationComponentTraversalMap<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>> concurrencyDeltaAndLimitMap, CycleSubspanGroup cycleSubspanGroup) {
+    public Double compareComponentTraversal(ClassificationComponentTraversalMap<WorkTaskType, T, Set<ResourceRequirementItem>> concurrencyDeltaAndLimitMap, CycleSubspanGroup cycleSubspanGroup) {
         if (concurrencyDeltaAndLimitMap.isEmpty()) {
             logger.warn("Empty concurrencyDeltaAndLimit map.");
 //            return Double.POSITIVE_INFINITY;
@@ -74,11 +74,11 @@ public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentif
         Double currentConcurrency = 0D;
         Integer currentLimit;
         boolean firstLayer = true;
-        for (Map.Entry<Set<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>>, List<Integer>> setListEntry : concurrencyDeltaAndLimitMap.entrySet()) {
-            Set<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>> classificationSet = setListEntry.getKey();
+        for (Map.Entry<Set<Classification<WorkTaskType, T, Set<ResourceRequirementItem>>>, List<Integer>> setListEntry : concurrencyDeltaAndLimitMap.entrySet()) {
+            Set<Classification<WorkTaskType, T, Set<ResourceRequirementItem>>> classificationSet = setListEntry.getKey();
             List<Integer> deltaAndLimit = setListEntry.getValue();
             currentLimit = deltaAndLimit.get(1);
-            for (Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>> classification : classificationSet) {
+            for (Classification<WorkTaskType, T, Set<ResourceRequirementItem>> classification : classificationSet) {
                 int sumConcurrencyThisClassification;
                 Map<CycleSubspan, Set<WorkProjectSeries>> cycleSubspanSetMap = Optional.ofNullable(classificationAllocationCacheMap.get(classification))
                         .orElse(new HashMap<>());
@@ -112,7 +112,7 @@ public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentif
     }
 
     @Override
-    public Comparator<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>> getWorkTaskTypeClassificationComparator() {
+    public Comparator<Classification<WorkTaskType, T, Set<ResourceRequirementItem>>> getWorkTaskTypeClassificationComparator() {
         return Comparator.comparing(workTaskTypeTSetClassification -> {
             Set<WorkProjectSeries> workProjectSeriesSet = classificationSetMap.get(workTaskTypeTSetClassification);
             Integer taskVolume = Optional.ofNullable(workProjectSeriesSet)
@@ -131,7 +131,7 @@ public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentif
 
     @Override
     public List<CycleSubspanGroup> getAllAllocatedCycleSubspanGroups(WorkTaskType workTaskType) {
-        Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>> classification = classificationGraph.getClassificationA(workTaskType);
+        Classification<WorkTaskType, T, Set<ResourceRequirementItem>> classification = classificationGraph.getClassificationA(workTaskType);
         Set<WorkProjectSeries> workProjectSeries = classificationSetMap.get(classification);
         return workProjectSeries.stream()
                 .map(WorkProjectSeries::getCycleSubspanGroupListView)
@@ -148,12 +148,12 @@ public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentif
         return workProjectSeriesSnapshot.contains(workProjectSeries);
     }
 
-    public Set<WorkProjectSeries> getCycleOverlaps(Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>> subject, CycleSubspanGroup cycleSubSpanGroup) {
+    public Set<WorkProjectSeries> getCycleOverlaps(Classification<WorkTaskType, T, Set<ResourceRequirementItem>> subject, CycleSubspanGroup cycleSubSpanGroup) {
     Map<CycleSubspanGroup, Set<WorkProjectSeries>> subjectSpecificLessonTimeOverlaps = workTaskTypeBandwidthClassificationMapMap.computeIfAbsent(subject, k -> new HashMap<>());
     return subjectSpecificLessonTimeOverlaps.computeIfAbsent(cycleSubSpanGroup, k -> this.buildNewOverlapCache(subject, cycleSubSpanGroup));
     }
 
-    private Set<WorkProjectSeries> buildNewOverlapCache(Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>> subject, CycleSubspanGroup cycleSubSpanGroup) {
+    private Set<WorkProjectSeries> buildNewOverlapCache(Classification<WorkTaskType, T, Set<ResourceRequirementItem>> subject, CycleSubspanGroup cycleSubSpanGroup) {
         Map<CycleSubspan, Set<WorkProjectSeries>> subjectExclusionCache = classificationAllocationCacheMap.computeIfAbsent(subject, k -> new HashMap<>());
         Set<CycleSubspan> cycleSubSpans = cycleSubSpanGroup.getCycleSubSpans();
         Set<WorkProjectSeries> set = new HashSet<>();

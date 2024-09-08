@@ -1,11 +1,11 @@
 package com.futuredyme.Scheduling.Build.Jank;
 
 import com.futuredyme.Dto.AutoBuildParametersDto;
-import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Dto.ScheduleDto;
+import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeResourceRequirement;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.JGraphT.Graphs.ClassificationGraph;
 import com.futuredyme.Scheduling.Build.TasksWithBoxes.TaskSourceBoxCache;
@@ -21,7 +21,7 @@ public interface ScheduleBuilderBean {
     int TWO_HOURS_IN_SECONDS = 7200;
 
     @NotNull
-    ClassificationGraph<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> getPartySuitabilityBandwidthGraph();
+    ClassificationGraph<WorkTaskType, Party, Set<ResourceRequirementItem>, DefaultWeightedEdge> getPartySuitabilityBandwidthGraph();
 
     TaskSourceBoxCache getTaskSourceBoxCache(Long cycleId);
 

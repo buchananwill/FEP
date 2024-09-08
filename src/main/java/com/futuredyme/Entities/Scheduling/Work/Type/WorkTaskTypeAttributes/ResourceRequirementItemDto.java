@@ -9,8 +9,8 @@ import java.io.Serializable;
 /**
  * DTO for {@link ResourceRequirementItem}
  */
-public record ResourceRequirementItemDto(Long workTaskTypeResourceRequirementId, ProviderRoleTypeDto providerRoleType,
-                                         AssetRoleTypeDto assetRoleType, Integer numberRequired,
+public record ResourceRequirementItemDto(Long workTaskTypeId, ProviderRoleTypeDto providerRoleType,
+                                         AssetRoleTypeDto assetRoleType,
                                          Long id) implements Serializable, DtoWrapper<ResourceRequirementItem, ResourceRequirementItemDto, Long> {
   @Override
   public ResourceRequirementItemDto unWrapDto() {

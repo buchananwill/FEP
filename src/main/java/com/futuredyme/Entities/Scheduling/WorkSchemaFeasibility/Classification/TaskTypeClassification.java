@@ -5,7 +5,7 @@ import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeResourceRequirement;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.Scheduling.DataAnalysis.AssetRoleSuitabilityClassification;
 import com.futuredyme.Scheduling.DataAnalysis.Classification;
@@ -15,7 +15,10 @@ import jakarta.persistence.*;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -102,8 +105,7 @@ public class TaskTypeClassification {
         Set<WorkTaskType> workTaskTypes = getTaskTypeClassificationItems().stream().map(TaskTypeClassificationItem::getWorkTaskType).collect(Collectors.toSet());
         return new ProviderRoleSuitabilityClassification(
                 getPartyClassificationItems().stream().map(PartyClassificationItem::getParty).collect(Collectors.toSet()),
-                workTaskTypes,
-                workTaskTypes.stream().map(WorkTaskType::getWorkTaskTypeResourceRequirement).collect(Collectors.toSet())
+                workTaskTypes
         );
     }
 
@@ -132,8 +134,7 @@ public class TaskTypeClassification {
         Set<WorkTaskType> workTaskTypes = getTaskTypeClassificationItems().stream().map(TaskTypeClassificationItem::getWorkTaskType).collect(Collectors.toSet());
         return new AssetRoleSuitabilityClassification(
                 getAssetClassificationItems().stream().map(AssetClassificationItem::getAsset).collect(Collectors.toSet()),
-                workTaskTypes,
-                workTaskTypes.stream().map(WorkTaskType::getWorkTaskTypeResourceRequirement).collect(Collectors.toSet())
+                workTaskTypes
         );
     }
 
@@ -145,7 +146,7 @@ public class TaskTypeClassification {
         this.assetClassificationItems = assetClassificationItems;
     }
 
-    public Classification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>> getWorkTaskTypeBandwidthClassification() {
+        public Classification<WorkTaskType, Party, Set<ResourceRequirementItem>> getWorkTaskTypeBandwidthClassification() {
         if (!(getClassificationType().equals(ClassificationType.WORK_TASK_TYPE_TO_PARTY) || getClassificationType().equals(WORK_TASK_TYPE_TO_ASSET))) throw new IllegalArgumentException("Incorrect classification type for this entity");
         return new WorkTaskTypeClassification<>(
                 getTaskTypeClassificationItems().stream().map(TaskTypeClassificationItem::getWorkTaskType).collect(Collectors.toSet()),
@@ -252,11 +253,11 @@ public class TaskTypeClassification {
 
     public static class Factory {
 
-        public static TaskTypeClassification createWttToAssetClassification(Classification<WorkTaskType, Asset, Set<WorkTaskTypeResourceRequirement>> classification) {
+        public static TaskTypeClassification createWttToAssetClassification(Classification<WorkTaskType, Asset, Set<ResourceRequirementItem>> classification) {
             return Factory.create(classification, WORK_TASK_TYPE_TO_ASSET, Factory::getWorkTaskTypeConsumer, Factory::getAssetConsumer);
         }
 
-        private static <T extends LongIdentifiable, U> TaskTypeClassification create(Classification<T, U, Set<WorkTaskTypeResourceRequirement>> classification, ClassificationType type, Function<TaskTypeClassification, Consumer<T>> getTConsumer, Function<TaskTypeClassification, Consumer<U>> getUConsumer) {
+        private static <T extends LongIdentifiable, U> TaskTypeClassification create(Classification<T, U, Set<ResourceRequirementItem>> classification, ClassificationType type, Function<TaskTypeClassification, Consumer<T>> getTConsumer, Function<TaskTypeClassification, Consumer<U>> getUConsumer) {
             TaskTypeClassification taskTypeClassification = new TaskTypeClassification(type);
             classification.getSetOfT().forEach(getTConsumer.apply(taskTypeClassification));
             classification.getSetOfU().forEach(getUConsumer.apply(taskTypeClassification));
@@ -271,7 +272,7 @@ public class TaskTypeClassification {
             return taskTypeClassification::createAssetClassificationItem;
         }
 
-        public static TaskTypeClassification createWttToPartyClassification(Classification<WorkTaskType, Party, Set<WorkTaskTypeResourceRequirement>> classification) {
+        public static TaskTypeClassification createWttToPartyClassification(Classification<WorkTaskType, Party, Set<ResourceRequirementItem>> classification) {
             return Factory.create(classification, WORK_TASK_TYPE_TO_PARTY, Factory::getWorkTaskTypeConsumer, Factory::getPartyConsumer);
         }
 
@@ -279,11 +280,11 @@ public class TaskTypeClassification {
             return taskTypeClassification::createPartyClassificationItem;
         }
 
-        public static TaskTypeClassification createPartyToWttClassification(Classification<Party, WorkTaskType, Set<WorkTaskTypeResourceRequirement>> classification) {
+        public static TaskTypeClassification createPartyToWttClassification(Classification<Party, WorkTaskType, Set<ResourceRequirementItem>> classification) {
             return Factory.create(classification, PARTY_TO_WORK_TASK_TYPE, Factory::getPartyConsumer, Factory::getWorkTaskTypeConsumer);
         }
 
-        public static TaskTypeClassification createAssetToWttClassification(Classification<Asset, WorkTaskType, Set<WorkTaskTypeResourceRequirement>> classification) {
+        public static TaskTypeClassification createAssetToWttClassification(Classification<Asset, WorkTaskType, Set<ResourceRequirementItem>> classification) {
             return Factory.create(classification, ASSET_TO_WORK_TASK_TYPE, Factory::getAssetConsumer, Factory::getWorkTaskTypeConsumer);
         }
     }

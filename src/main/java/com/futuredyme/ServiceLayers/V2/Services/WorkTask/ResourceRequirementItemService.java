@@ -66,12 +66,7 @@ public class ResourceRequirementItemService extends AbstractBaseService<Resource
                     null
             );
 
-            applyUpdate(
-                    resourceRequirementItemDto::numberRequired,
-                    Function.identity(),
-                    resourceRequirementItem::setNumberRequired,
-                    resourceRequirementItem.getNumberRequired()
-            );
+
             return resourceRequirementItem;
         });
     }
@@ -107,7 +102,6 @@ public class ResourceRequirementItemService extends AbstractBaseService<Resource
                 null,
                 Optional.ofNullable(resourceRequirementItemRequest.providerRoleTypeName()).map(name -> new ProviderRoleTypeDto(null, name)).orElse(null),
                 Optional.ofNullable(resourceRequirementItemRequest.assetRoleTypeName()).map(name -> new AssetRoleTypeDto(null, name)).orElse(null),
-                resourceRequirementItemRequest.requiredNumber(),
                 null
         );
     }

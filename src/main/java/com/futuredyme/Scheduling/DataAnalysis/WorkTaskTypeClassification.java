@@ -1,37 +1,30 @@
 package com.futuredyme.Scheduling.DataAnalysis;
 
 import com.futuredyme.Entities.Asset.Asset;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeResourceRequirement;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.EntityViews.Asset.WorkTaskTypeToAssetClassificationSet;
+import jakarta.validation.constraints.NotNull;
 
-import java.util.*;
+import java.util.Collection;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 
-public class WorkTaskTypeClassification<U> extends AbstractClassification<WorkTaskType, U, Set<WorkTaskTypeResourceRequirement>> {
+/**
+ * TODO: Remove this class as it is duplicating the work of {@link WorkTaskTypeToAssetClassificationSet} and {@link com.futuredyme.EntityViews.Party.WorkTaskTypeToPartyClassificationSet}
+ * */
+public class WorkTaskTypeClassification<U> extends AbstractClassification<WorkTaskType, U, Set<ResourceRequirementItem>> {
     private final Set<WorkTaskType> setOfT;
     private Map.Entry<Map<ResourceRequirementItem, Set<U>>, Set<WorkTaskType>> classificationEntry;
     private final Set<U> setOfU;
-    private final Set<WorkTaskTypeResourceRequirement> classificationReference;
+    private final Set<ResourceRequirementItem> classificationReference;
 
     public WorkTaskTypeClassification(Set<WorkTaskType> tSet, Set<U> uSet) {
         this.setOfT = tSet;
         this.setOfU = uSet;
-        this.classificationReference = tSet.stream().map(WorkTaskType::getWorkTaskTypeResourceRequirement).filter(Objects::nonNull).collect(Collectors.toSet());
-    }
-
-    public WorkTaskTypeClassification(Map.Entry<Map<ResourceRequirementItem, Set<U>>, Set<WorkTaskType>> classificationEntry) {
-        this.setOfT = Set.copyOf(classificationEntry.getValue());
-        this.classificationEntry = classificationEntry;
-        classificationReference = classificationEntry.getKey().keySet()
-                .stream()
-                .map(ResourceRequirementItem::getWorkTaskTypeResourceRequirement)
-                .collect(Collectors.toSet());
-        setOfU = classificationEntry.getKey().values().stream()
-                .flatMap(Collection::stream)
-                .collect(Collectors.toSet());
+        this.classificationReference = tSet.stream().map(WorkTaskType::getResourceRequirementItems).flatMap(Collection::stream).collect(Collectors.toSet());
     }
 
     public Set<WorkTaskType> getSetOfT() {
@@ -39,7 +32,7 @@ public class WorkTaskTypeClassification<U> extends AbstractClassification<WorkTa
     }
 
     @Override
-    public Set<WorkTaskTypeResourceRequirement> getClassificationReference() {
+    public @NotNull Set<ResourceRequirementItem> getClassificationReference() {
         return classificationReference;
     }
 

@@ -3,7 +3,7 @@ package com.futuredyme.Scheduling.Cache;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeResourceRequirement;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.JGraphT.Graphs.ClassificationGraph;
 import com.futuredyme.Scheduling.DataAnalysis.Classification;
@@ -20,23 +20,23 @@ import java.util.stream.Collectors;
 public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
 
     private static final Logger log = LoggerFactory.getLogger(BandwidthClassificationGraphManager.class);
-    private final Map<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>, Set<WorkProjectSeries>> bandwidthClassificationWorkProjectSeriesMap = new HashMap<>();
+    private final Map<Classification<WorkTaskType, T, Set<ResourceRequirementItem>>, Set<WorkProjectSeries>> bandwidthClassificationWorkProjectSeriesMap = new HashMap<>();
     private final ClassificationCacheMap<T> cycleSubspanAllocationCache = new ClassificationCacheHashMap<>();
-    private final ClassificationGraph<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> workTaskTypeClassificationGraph;
+    private final ClassificationGraph<WorkTaskType, T, Set<ResourceRequirementItem>, DefaultWeightedEdge> workTaskTypeClassificationGraph;
     private WorkTaskTypeConcurrencySnapshot<T> currentSnapshot = null;
-    private final BiFunction<T, Set<WorkTaskTypeResourceRequirement>, Integer> capacityTFunction;
+    private final BiFunction<T, Set<ResourceRequirementItem>, Integer> capacityTFunction;
 
-    public BandwidthClassificationGraphManager(ClassificationGraph<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> workTaskTypeClassificationGraph, BiFunction<T, Set<WorkTaskTypeResourceRequirement>, Integer> capacityTFunction) {
+    public BandwidthClassificationGraphManager(ClassificationGraph<WorkTaskType, T, Set<ResourceRequirementItem>, DefaultWeightedEdge> workTaskTypeClassificationGraph, BiFunction<T, Set<ResourceRequirementItem>, Integer> capacityTFunction) {
         this.workTaskTypeClassificationGraph = workTaskTypeClassificationGraph;
         this.capacityTFunction = capacityTFunction;
     }
 
-    public ClassificationGraph<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>, DefaultWeightedEdge> getWorkTaskTypeClassificationGraph() {
+    public ClassificationGraph<WorkTaskType, T, Set<ResourceRequirementItem>, DefaultWeightedEdge> getWorkTaskTypeClassificationGraph() {
         return workTaskTypeClassificationGraph;
     }
 
     public void addEntry(@NotNull WorkProjectSeries workProjectSeries) {
-        Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>> classification = getClassification(workProjectSeries);
+        Classification<WorkTaskType, T, Set<ResourceRequirementItem>> classification = getClassification(workProjectSeries);
         boolean stateChange = bandwidthClassificationWorkProjectSeriesMap.computeIfAbsent(classification, k -> new HashSet<>()).add(workProjectSeries);
         if (stateChange) {
             voidSnapshot();
@@ -62,22 +62,22 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
         cycleSubspanAllocationCache.remove(getClassification(workProjectSeries));
     }
 
-    protected Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>> getClassification(@NotNull WorkProjectSeries workProjectSeries) {
+    protected Classification<WorkTaskType, T, Set<ResourceRequirementItem>> getClassification(@NotNull WorkProjectSeries workProjectSeries) {
         WorkTaskType workTaskType = workProjectSeries.getWorkTaskType();
         return getClassification(workTaskType);
     }
 
-    protected Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>> getClassification(WorkTaskType workTaskType) {
+    protected Classification<WorkTaskType, T, Set<ResourceRequirementItem>> getClassification(WorkTaskType workTaskType) {
         return workTaskTypeClassificationGraph.getClassificationA(workTaskType);
     }
 
     private void buildSnapshot() {
         // Start by making a fresh map
         ClassificationCacheMap<T> updatedAllocationCache = new ClassificationCacheHashMap<>();
-        Set<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>> existingSubjectCaches = cycleSubspanAllocationCache.keySet();
+        Set<Classification<WorkTaskType, T, Set<ResourceRequirementItem>>> existingSubjectCaches = cycleSubspanAllocationCache.keySet();
 
         // For the allocation caches that haven't been voided since the last snapshot, add them straight to the map.
-        for (Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>> classification : existingSubjectCaches) {
+        for (Classification<WorkTaskType, T, Set<ResourceRequirementItem>> classification : existingSubjectCaches) {
             updatedAllocationCache.put(classification, this.cycleSubspanAllocationCache.get(classification));
         }
 
@@ -95,11 +95,11 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
         }
 
         // Get the key set of all the classifications, which are now all up to date...
-        Set<Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>>> allClassificationsNowUpdated = new HashSet<>(updatedAllocationCache.keySet());
+        Set<Classification<WorkTaskType, T, Set<ResourceRequirementItem>>> allClassificationsNowUpdated = new HashSet<>(updatedAllocationCache.keySet());
         // ... but remove the ones we didn't need to update ...
         allClassificationsNowUpdated.removeAll(existingSubjectCaches);
         // ... and then add them to the master cache for next time
-        for (Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>> updatedSubject : allClassificationsNowUpdated) {
+        for (Classification<WorkTaskType, T, Set<ResourceRequirementItem>> updatedSubject : allClassificationsNowUpdated) {
             this.cycleSubspanAllocationCache.put(updatedSubject, updatedAllocationCache.get(updatedSubject));
         }
 
@@ -119,7 +119,7 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
             WorkProjectSeries workProjectSeries,
             ClassificationCacheMap<T> allocationCache
     ) {
-        Classification<WorkTaskType, T, Set<WorkTaskTypeResourceRequirement>> classification = getClassification(workProjectSeries);
+        Classification<WorkTaskType, T, Set<ResourceRequirementItem>> classification = getClassification(workProjectSeries);
         Map<CycleSubspan, Set<WorkProjectSeries>> classificationAllocationCache = allocationCache.computeIfAbsent(classification, k -> new HashMap<>());
         Set<WorkProjectSeries> allocatedSeriesAtThisCycleSubspan = classificationAllocationCache.computeIfAbsent(cycleSubspan, k -> new HashSet<>());
         allocatedSeriesAtThisCycleSubspan.add(workProjectSeries);
