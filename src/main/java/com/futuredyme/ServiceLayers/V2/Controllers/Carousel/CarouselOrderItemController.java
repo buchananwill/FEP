@@ -1,10 +1,9 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Carousel;
 
+import com.futuredyme.Dto.Generic.Tertiary.CarouselOrderItemDto;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrder;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem;
-import com.futuredyme.Dto.Generic.Tertiary.CarouselOrderItemDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForBiIntersections;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BiIntersectionService;
 import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselOrderItemService;
@@ -25,7 +24,7 @@ public class CarouselOrderItemController extends AbstractCrudControllerForBiInte
         CarouselOrder,
         UUID,
         WorkProjectSeriesSchema,
-        UUID> {
+        Long> {
 
     private static final Logger logger = LoggerFactory.getLogger(CarouselOrderItemController.class);
 
@@ -41,7 +40,7 @@ public class CarouselOrderItemController extends AbstractCrudControllerForBiInte
     }
 
     @Override
-    protected BiIntersectionService<CarouselOrderItem, CarouselOrderItemDto, CarouselOrder, UUID, WorkProjectSeriesSchema, UUID> getIntersectionService() {
+    protected BiIntersectionService<CarouselOrderItem, CarouselOrderItemDto, CarouselOrder, UUID, WorkProjectSeriesSchema, Long> getIntersectionService() {
         return carouselOrderItemService;
     }
 }

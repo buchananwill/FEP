@@ -6,10 +6,10 @@ import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Dto.StaticDeliveryAllocationItemDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItem;
-import com.futuredyme.ServiceLayers.Repositories.StaticDeliveryAllocationItemRepository;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
+import com.futuredyme.ServiceLayers.Repositories.StaticDeliveryAllocationItemRepository;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanGroupService;
@@ -69,11 +69,11 @@ public class StaticDeliveryAllocationItemService extends AbstractBaseService<Sta
         return staticDeliveryAllocationItemRepository;
     }
 
-    public GenericTableRecord<WorkProjectSeriesSchemaDto, CycleSubspanWithJoinsListDto, StaticDeliveryAllocationItemDto, UUID, Long, Long, Long> getTableDto(Long cycleId) {
+    public GenericTableRecord<WorkProjectSeriesSchemaDto, CycleSubspanWithJoinsListDto, StaticDeliveryAllocationItemDto, Long, Long, Long, Long> getTableDto(Long cycleId) {
         List<StaticDeliveryAllocationItem> staticDeliveryAllocationItems = staticDeliveryAllocationItemRepository.findByStaticDeliveryAllocation_Cycle_Id(cycleId);
         Map<Long, StaticDeliveryAllocationItem> longStaticDeliveryAllocationItemMap = MappingFunctions.mapIdsToEntities(staticDeliveryAllocationItems);
         Map<Long, StaticDeliveryAllocationItemDto> longStaticDeliveryAllocationItemDtoMap = MappingFunctions.replaceValuesKeepKeys(longStaticDeliveryAllocationItemMap, StaticDeliveryAllocationItem::convertToDto);
-        Set<UUID> uuidSet = staticDeliveryAllocationItems.stream()
+        Set<Long> uuidSet = staticDeliveryAllocationItems.stream()
                 .map(StaticDeliveryAllocationItem::getWorkProjectSeriesSchema)
                 .map(WorkProjectSeriesSchema::getId)
                 .collect(Collectors.toSet());
@@ -95,7 +95,7 @@ public class StaticDeliveryAllocationItemService extends AbstractBaseService<Sta
                         entry -> entry.getKey().getId(),
                         entry -> entry.getValue().getId()
                 )));
-        Map<UUID, Map<Long, Long>> uuidLongLongMap = MappingFunctions.replaceKeysKeepValues(workProjectSeriesSchemaLongLongMap, WorkProjectSeriesSchema::getId);
+        Map<Long, Map<Long, Long>> uuidLongLongMap = MappingFunctions.replaceKeysKeepValues(workProjectSeriesSchemaLongLongMap, WorkProjectSeriesSchema::getId);
 
         return new GenericTableRecord<>(
                 workProjectSeriesSchemaDtos, cycleSubspansWithJoinsListDtos,

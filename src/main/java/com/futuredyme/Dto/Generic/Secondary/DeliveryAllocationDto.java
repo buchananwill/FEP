@@ -19,9 +19,9 @@ public record DeliveryAllocationDto(
         Long id,
         Integer deliveryAllocationSize,
         Integer count,
-        UUID workProjectSeriesSchemaId,
+        Long workProjectSeriesSchemaId,
         Long workTaskTypeId
-) implements Serializable, DtoWrapper<DeliveryAllocation, DeliveryAllocationDto, Long>, IntersectionDto<UUID, Long> {
+) implements Serializable, DtoWrapper<DeliveryAllocation, DeliveryAllocationDto, Long> {
     public static DeliveryAllocationDto extract(DeliveryAllocation deliveryAllocation) {
         return new DeliveryAllocationDto(
                 deliveryAllocation.getId(),
@@ -37,15 +37,6 @@ public record DeliveryAllocationDto(
         return this;
     }
 
-    @Override
-    public UUID getIdEntityA() {
-        return workProjectSeriesSchemaId();
-    }
-
-    @Override
-    public Long getIdEntityB() {
-        return workTaskTypeId();
-    }
 
     @Override
     public Long getId() {

@@ -3,7 +3,6 @@ package com.futuredyme.Entities.Scheduling.Series.Schema;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.DeliveryAllocationLeaf;
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
-import com.futuredyme.Entities.Interfaces.ItemEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.Cycle;
@@ -40,7 +39,7 @@ import java.util.function.Predicate;
 @Entity
 @Table(name = "delivery_allocation")
 @Audited
-public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchema, DeliveryAllocation, WorkTaskType>, SelfSerializing<DeliveryAllocation, DeliveryAllocationDto, Long> {
+public class DeliveryAllocation implements SelfSerializing<DeliveryAllocation, DeliveryAllocationDto, Long> {
 
     public static final String CAMEL_CASE = "deliveryAllocation";
     public static final String ALLOCATION_AREA = "allocationArea";
@@ -75,18 +74,17 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
         this.staticDeliveryAllocations = staticDeliveryAllocations;
     }
 
-    public DeliveryAllocation() {
+    /**
+     * Mostly for Hibernate, and some legacy usage.
+     * */
+    protected DeliveryAllocation() {
     }
+
 
     public DeliveryAllocation(WorkProjectSeriesSchema workProjectSeriesSchema, IntegerScalarProduct allocationArea) {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
         this.allocationArea = allocationArea;
-        workProjectSeriesSchema.getDeliveryAllocations().add(this);
-    }
-
-    public DeliveryAllocation(WorkProjectSeriesSchema workProjectSeriesSchema, WorkTaskType workTaskType) {
-        this.workProjectSeriesSchema = workProjectSeriesSchema;
-        workProjectSeriesSchema.getDeliveryAllocations().add(this);
+        workProjectSeriesSchema.getDeliveryAllocations().add(this); // TODO: A better pattern would be that collection-style entities (e.g. here the WorkProjectSeriesSchema) should own the adding of back-references. There is some inconsistency in the codebase.
     }
 
     public static List<DeliveryAllocation> convertIntegerListToDeliveryAllocations(List<Integer> lessonsTokens) {
@@ -140,27 +138,21 @@ public class DeliveryAllocation implements ItemEntityRead<WorkProjectSeriesSchem
         DeliveryAllocation deliveryAllocation = new DeliveryAllocation();
         deliveryAllocation.setCount(getCount());
         deliveryAllocation.setSize(getSize());
-        deliveryAllocation.setCourse(schema);
+        deliveryAllocation.setWorkProjectSeriesSchema(schema);
         return deliveryAllocation;
     }
 
-    public void setCourse(WorkProjectSeriesSchema workProjectSeriesSchema) {
+    public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
     }
 
-    @Override
-    public WorkProjectSeriesSchema getEntityA() {
-        return getWorkProjectSeriesSchema();
-    }
+
 
     public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
         return workProjectSeriesSchema;
     }
 
-    @Override
-    public WorkTaskType getEntityB() {
-        return getWorkTaskType();
-    }
+
 
     public WorkTaskType getWorkTaskType() {
         return getWorkProjectSeriesSchema().getWorkTaskType();

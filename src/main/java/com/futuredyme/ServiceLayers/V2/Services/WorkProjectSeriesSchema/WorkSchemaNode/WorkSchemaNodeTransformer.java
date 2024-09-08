@@ -184,7 +184,7 @@ public class WorkSchemaNodeTransformer {
                         .toList();
                 List<WorkSchemaNode> workSchemaNodeList = new ArrayList<>();
                 for (WorkTaskType workTaskType : list) {
-                    UUID wpssId = UUID.randomUUID();
+
                     AtomicInteger atomicInteger = new AtomicInteger();
                     Map<Integer, DeliveryAllocationDto> localMap = MappingFunctions.replaceValuesKeepKeys(
                             integerDeliveryAllocationDtoMap,
@@ -192,12 +192,12 @@ public class WorkSchemaNodeTransformer {
                                     TRANSIENT_ID_OFFSET + atomicInteger.incrementAndGet(),
                                     deliveryAllocationDto.deliveryAllocationSize(),
                                     deliveryAllocationDto.count(),
-                                    wpssId,
+                                    null,
                                     null
                             )
                     );
                     WorkProjectSeriesSchema workProjectSeriesSchema = workProjectSeriesSchemaService.getOrCreateEntity(new WorkProjectSeriesSchemaDto(
-                            wpssId,
+                            null,
                             null,
                             localMap,
                             1,

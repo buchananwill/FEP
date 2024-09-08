@@ -1,11 +1,11 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Carousel;
 
 import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
+import com.futuredyme.Dto.Generic.Secondary.CarouselOrderDto;
 import com.futuredyme.Dto.Generic.Tertiary.CarouselOrderItemDto;
 import com.futuredyme.Dto.Generic.Utility.ChordMapWithMetaData;
 import com.futuredyme.Dto.Generic.Utility.HeatMapSeries;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrder;
-import com.futuredyme.Dto.Generic.Secondary.CarouselOrderDto;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForCollections;
@@ -21,11 +21,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 @RestController
 @RequestMapping(value = CarouselGroupController.CAROUSEL_GROUPS_ENDPOINT + "/orders")
-public class CarouselOrderController extends AbstractCrudControllerForCollections<CarouselOrder, CarouselOrderDto, CarouselOrderItem, WorkProjectSeriesSchema, UUID, CarouselOrderItemDto> {
+public class CarouselOrderController extends AbstractCrudControllerForCollections<CarouselOrder, CarouselOrderDto, CarouselOrderItem, WorkProjectSeriesSchema, Long, CarouselOrderItemDto> {
 
     private final Logger logger = LoggerFactory.getLogger(CarouselOrderController.class);
 
@@ -41,7 +40,7 @@ public class CarouselOrderController extends AbstractCrudControllerForCollection
     }
 
     @Override
-    protected CollectionBatchService<CarouselOrder, CarouselOrderItem, WorkProjectSeriesSchema, UUID, CarouselOrderDto, CarouselOrderItemDto> getCollectionBatchService() {
+    protected CollectionBatchService<CarouselOrder, CarouselOrderItem, WorkProjectSeriesSchema, Long, CarouselOrderDto, CarouselOrderItemDto> getCollectionBatchService() {
         return carouselOrderService;
     }
 

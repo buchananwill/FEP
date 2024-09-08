@@ -14,13 +14,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
+import java.util.Optional;
 import java.util.function.Function;
 
 @Service
 public class DeliveryAllocationService extends AbstractBaseService<DeliveryAllocation, DeliveryAllocationDto, Long> {
-
-    private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
 
     private final WorkProjectSeriesSchemaService workProjectSeriesSchemaService;
     private final DeliveryAllocationRepository deliveryAllocationRepository;
@@ -28,7 +26,6 @@ public class DeliveryAllocationService extends AbstractBaseService<DeliveryAlloc
 
     public DeliveryAllocationService(WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, WorkProjectSeriesSchemaService workProjectSeriesSchemaService,
                                      DeliveryAllocationRepository deliveryAllocationRepository, WorkTaskTypeService workTaskTypeService) {
-        this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.workProjectSeriesSchemaService = workProjectSeriesSchemaService;
         this.deliveryAllocationRepository = deliveryAllocationRepository;
     }
@@ -54,10 +51,12 @@ public class DeliveryAllocationService extends AbstractBaseService<DeliveryAlloc
 
     @Override
     protected Function<DeliveryAllocationDto, DeliveryAllocation> getEntityCreationFunction() {
-        return (deliveryAllocationDto -> workProjectSeriesSchemaService.getCollectionElementItemMapper().apply(
-                workProjectSeriesSchemaRepository.findById(deliveryAllocationDto.getIdEntityA()).orElseThrow(),
-                workProjectSeriesSchemaService.getEntityReferencedRepository().findById(deliveryAllocationDto.getIdEntityB()).orElseThrow()
-        ));
+        return deliveryAllocationDto ->
+        {
+            WorkProjectSeriesSchema workProjectSeriesSchema = workProjectSeriesSchemaService.getEntityById(deliveryAllocationDto.workProjectSeriesSchemaId());
+            return workProjectSeriesSchema.addDeliveryAllocation(deliveryAllocationDto);
+        };
+
     }
 
     @Override

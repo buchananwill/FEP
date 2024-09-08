@@ -15,9 +15,11 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-public abstract class AbstractBatchService<Entity extends SelfSerializing<Entity, Dto, IdClass>,
+public abstract class AbstractBatchService<
+        Entity extends SelfSerializing<Entity, Dto, IdClass>,
         Dto extends DtoWrapper<Entity, Dto, IdClass>,
-        IdClass> implements BaseBatchService<Entity, Dto, IdClass> {
+        IdClass
+        > implements BaseBatchService<Entity, Dto, IdClass> {
 
     @Transactional
     @Override

@@ -13,12 +13,12 @@ import java.util.UUID;
  * DTO for {@link CarouselGroupOption}
  */
 @GenerateZodSchema
-public class CarouselGroupOptionDto implements Serializable, DtoWrapper<CarouselGroupOption, CarouselGroupOptionDto, Long>, IntersectionDto<UUID, UUID> {
+public class CarouselGroupOptionDto implements Serializable, DtoWrapper<CarouselGroupOption, CarouselGroupOptionDto, Long>, IntersectionDto<UUID, Long> {
     private final Long id;
     private final UUID carouselGroupId;
-    private final UUID workProjectSeriesSchemaId;
+    private final Long workProjectSeriesSchemaId;
 
-    public CarouselGroupOptionDto(Long id, UUID carouselGroupId, UUID workProjectSeriesSchemaId) {
+    public CarouselGroupOptionDto(Long id, UUID carouselGroupId, Long workProjectSeriesSchemaId) {
         this.id = id;
         this.carouselGroupId = carouselGroupId;
         this.workProjectSeriesSchemaId = workProjectSeriesSchemaId;
@@ -83,11 +83,11 @@ public class CarouselGroupOptionDto implements Serializable, DtoWrapper<Carousel
      * {@link com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema}
      * */
     @Override
-    public UUID getIdEntityB() {
+    public Long getIdEntityB() {
         return getWorkProjectSeriesSchemaId();
     }
 
-    public UUID getWorkProjectSeriesSchemaId() {
+    public Long getWorkProjectSeriesSchemaId() {
         return workProjectSeriesSchemaId;
     }
 }

@@ -1,6 +1,5 @@
 package com.futuredyme.Entities.Scheduling.Series.Schema;
 
-import com.futuredyme.Dto.CycleSubspanWithJoinsListDto;
 import com.futuredyme.Dto.StaticDeliveryAllocationItemDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Time.CycleSubspan;
@@ -11,7 +10,6 @@ import org.hibernate.envers.Audited;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @NamedEntityGraph(
         name = StaticDeliveryAllocationItem.GRAPH,

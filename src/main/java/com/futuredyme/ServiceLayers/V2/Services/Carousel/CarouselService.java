@@ -29,7 +29,7 @@ public class CarouselService extends AbstractCollectionBatchService<
         CarouselDto,
         CarouselOption,
         WorkProjectSeriesSchema,
-        UUID,
+        Long,
         CarouselOptionDto
         > {
 
@@ -75,7 +75,7 @@ public class CarouselService extends AbstractCollectionBatchService<
     }
 
     @Override
-    protected JpaRepository<WorkProjectSeriesSchema, UUID> getEntityReferencedRepository() {
+    protected JpaRepository<WorkProjectSeriesSchema, Long> getEntityReferencedRepository() {
         return workProjectSeriesSchemaRepository;
     }
 

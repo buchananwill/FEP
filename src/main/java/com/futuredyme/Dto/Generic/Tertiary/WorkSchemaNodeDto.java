@@ -26,10 +26,10 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
     private final String name;
     private final UUID carouselGroupId;
     private final UUID carouselId;
-    private final UUID workProjectSeriesSchemaId;
+    private final Long workProjectSeriesSchemaId;
     private final String resolutionMode;
 
-    public WorkSchemaNodeDto(UUID workProjectSeriesSchemaId, Long id, String name, Long knowledgeLevelId, Long knowledgeDomainId, UUID carouselId, UUID carouselGroupId, List<Long> workSchemaNodeAssignmentIds,
+    public WorkSchemaNodeDto(Long workProjectSeriesSchemaId, Long id, String name, Long knowledgeLevelId, Long knowledgeDomainId, UUID carouselId, UUID carouselGroupId, List<Long> workSchemaNodeAssignmentIds,
                              Long carouselOptionId,
                              Boolean allowBundle,
                              Float priority,
@@ -72,7 +72,7 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
         return resolutionMode;
     }
 
-    public UUID getWorkProjectSeriesSchemaId() {
+    public Long getWorkProjectSeriesSchemaId() {
         return workProjectSeriesSchemaId;
     }
 
@@ -165,7 +165,7 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
     public static class Builder {
         public String resolutionMode;
         private Long carouselOptionId;
-        private UUID workProjectSeriesSchemaId;
+        private Long workProjectSeriesSchemaId;
         private Long id;
         private String name;
         private Long knowledgeLevelId;
@@ -178,7 +178,7 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
         private Float dominanceFactor;
         private Boolean preferCarousel;
 
-        public Builder withWorkProjectSeriesSchemaId(UUID workProjectSeriesSchemaId) {
+        public Builder withWorkProjectSeriesSchemaId(Long workProjectSeriesSchemaId) {
             this.workProjectSeriesSchemaId = workProjectSeriesSchemaId;
             return this;
         }

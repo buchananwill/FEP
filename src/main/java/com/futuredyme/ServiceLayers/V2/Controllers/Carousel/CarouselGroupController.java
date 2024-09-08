@@ -15,8 +15,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.UUID;
-
 @RestController
 @RequestMapping(CarouselGroupController.CAROUSEL_GROUPS_ENDPOINT)
 public class CarouselGroupController extends AbstractCrudControllerForCollections<
@@ -24,7 +22,7 @@ public class CarouselGroupController extends AbstractCrudControllerForCollection
         CarouselGroupDto,
         CarouselGroupOption,
         WorkProjectSeriesSchema,
-        UUID,
+        Long,
         CarouselGroupOptionDto
         > {
 
@@ -38,12 +36,12 @@ public class CarouselGroupController extends AbstractCrudControllerForCollection
     }
 
     @Override
-    protected CollectionService<CarouselGroup, CarouselGroupOption, WorkProjectSeriesSchema, UUID, CarouselGroupDto, CarouselGroupOptionDto> getBaseService() {
+    protected CollectionService<CarouselGroup, CarouselGroupOption, WorkProjectSeriesSchema, Long, CarouselGroupDto, CarouselGroupOptionDto> getBaseService() {
         return carouselGroupService;
     }
 
     @Override
-    protected CollectionBatchService<CarouselGroup, CarouselGroupOption, WorkProjectSeriesSchema, UUID, CarouselGroupDto, CarouselGroupOptionDto> getCollectionBatchService() {
+    protected CollectionBatchService<CarouselGroup, CarouselGroupOption, WorkProjectSeriesSchema, Long, CarouselGroupDto, CarouselGroupOptionDto> getCollectionBatchService() {
         return carouselGroupService;
     }
 

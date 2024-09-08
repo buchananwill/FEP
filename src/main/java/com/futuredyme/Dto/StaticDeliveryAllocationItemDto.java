@@ -26,7 +26,7 @@ public record StaticDeliveryAllocationItemDto(
         return id();
     }
 
-    public UUID getWorkProjectSeriesSchemaId() {
+    public Long getWorkProjectSeriesSchemaId() {
         return staticDeliveryAllocation().deliveryAllocation().workProjectSeriesSchemaId();
     }
 }

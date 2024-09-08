@@ -2,17 +2,15 @@ package com.futuredyme.Entities.Scheduling.Series.Schema;
 
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
+import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.Entities.Interfaces.*;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
-import com.futuredyme.Entities.Interfaces.CollectionEntity;
-import com.futuredyme.Entities.Interfaces.Nameable;
-import com.futuredyme.Entities.Interfaces.SelfSerializing;
-import com.futuredyme.Entities.Interfaces.UuidIdentifiable;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
@@ -58,13 +56,14 @@ import java.util.stream.Stream;
         @NamedQuery(name = WorkProjectSeriesSchema.WORK_PROJECT_SERIES_SCHEMA_FIND_BY_SERVICE_PRODUCT_TYPE, query = "select s from WorkProjectSeriesSchema s where s.workTaskType in :workTaskSeriesTypeSet")
 })
 @Audited
-public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, CollectionEntity<WorkProjectSeriesSchema, DeliveryAllocation, WorkTaskType>, SelfSerializing<WorkProjectSeriesSchema, WorkProjectSeriesSchemaDto, UUID> {
+public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, SelfSerializing<WorkProjectSeriesSchema, WorkProjectSeriesSchemaDto, Long> {
 
     public static final String CAMEL_CASE = "workProjectSeriesSchema";
     public static final String WORK_PROJECT_SERIES_SCHEMA_FIND_BY_SERVICE_PRODUCT_TYPE = "WorkProjectSeriesSchema.findByWorkTaskType";
     public static final String WORK_PROJECT_SERIES_SCHEMA_FIND_BY_ID_SET = "WorkProjectSeriesSchema.findByIdSet";
     @Id
-    private UUID id;
+    @GeneratedValue
+    private Long id;
     private String name;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -91,8 +90,8 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
     @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Collection<WorkSchemaNode> workSchemaNodes = new ArrayList<>();
 
-    public WorkProjectSeriesSchema(UUID id, String name, WorkTaskType workTaskType, int workProjectBandwidth, float userToProviderRatio) {
-        this.id = id;
+    public WorkProjectSeriesSchema(String name, WorkTaskType workTaskType, int workProjectBandwidth, float userToProviderRatio) {
+
         this.name = name;
         this.workTaskType = workTaskType;
         this.workProjectBandwidth = workProjectBandwidth;
@@ -100,20 +99,13 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
         workTaskType.getWorkProjectSeriesSchemas().add(this);
     }
 
-    public WorkProjectSeriesSchema(String name, WorkTaskType workTaskType, int workProjectBandwidth, float userToProviderRatio) {
-        setId(UUID.randomUUID());
-        this.name = name;
-        this.workTaskType = workTaskType;
-        this.workProjectBandwidth = workProjectBandwidth;
-        this.userToProviderRatio = userToProviderRatio;
-        workTaskType.getWorkProjectSeriesSchemas().add(this);
-    }
+
 
     /**
      * Constructor for use by application logic, via Builder.
      */
     public WorkProjectSeriesSchema(@NotNull WorkTaskType workTaskType) {
-        setId(UUID.randomUUID());
+
         setWorkTaskType(workTaskType);
         workTaskType.getWorkProjectSeriesSchemas().add(this);
     }
@@ -171,7 +163,7 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
 
     public void addDeliveryAllocations(List<Integer> lessonsTokens) {
         List<DeliveryAllocation> deliveryAllocationList = DeliveryAllocation.convertIntegerListToDeliveryAllocations(lessonsTokens);
-        deliveryAllocationList.forEach(deliveryAllocation -> deliveryAllocation.setCourse(this));
+        deliveryAllocationList.forEach(deliveryAllocation -> deliveryAllocation.setWorkProjectSeriesSchema(this));
         this.setDeliveryAllocations(deliveryAllocationList);
     }
 
@@ -220,13 +212,10 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
         return Objects.equals(id, workProjectSeriesSchema.getId());
     }
 
-    public UUID getId() {
+    public Long getId() {
         return id;
     }
 
-    protected void setId(UUID uuid) {
-        this.id = uuid;
-    }
 
     @Override
     public String toString() {
@@ -241,7 +230,7 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
         WorkProjectSeriesSchema schema = new WorkProjectSeriesSchema();
         schema.setName(this.getName() + "(Copy)");
         schema.setWorkProjectBandwidth(getWorkProjectBandwidth());
-        schema.setId(UUID.randomUUID());
+
         List<DeliveryAllocation> list = deliveryAllocations.stream().map(devAl -> devAl.copyTo(schema)).toList();
         schema.getDeliveryAllocations().addAll(list);
         schema.setUserToProviderRatio(getUserToProviderRatio());
@@ -273,7 +262,7 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
         this.userToProviderRatio = personToTeacherRatio;
     }
 
-    @Override
+
     public List<DeliveryAllocation> getIntersectionItems() {
         return getDeliveryAllocations();
     }
@@ -314,5 +303,9 @@ public class WorkProjectSeriesSchema implements UuidIdentifiable, Nameable, Coll
 
     protected void setWorkSchemaNodes(Collection<WorkSchemaNode> workSchemaNodes) {
         this.workSchemaNodes = workSchemaNodes;
+    }
+
+    public DeliveryAllocation addDeliveryAllocation(DeliveryAllocationDto deliveryAllocationDto) {
+        return new DeliveryAllocation(this, new IntegerScalarProduct(deliveryAllocationDto.count(), deliveryAllocationDto.deliveryAllocationSize()));
     }
 }

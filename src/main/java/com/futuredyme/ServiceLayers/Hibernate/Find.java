@@ -61,18 +61,6 @@ public class Find {
                 .getResultList();
     }
 
-    public static Map<UUID, List<DeliveryAllocation>> findDeliveryAllocationsByServiceProductCycleSchemaIds(Session session, Set<UUID> workProjectSeriesSchemaIds) {
-        RootGraph<DeliveryAllocation> entityGraph = session.createEntityGraph(DeliveryAllocation.class, DeliveryAllocation.CAMEL_CASE);
-        List<DeliveryAllocation> deliveryAllocationList = session.createSelectionQuery("from DeliveryAllocation sa " +
-                        "join WorkProjectSeriesSchema spcs on sa.workProjectSeriesSchema.id = spcs.id " +
-                        "where spcs.id in :idSet", DeliveryAllocation.class)
-                .setEntityGraph(entityGraph, GraphSemantic.LOAD)
-                .setParameter("idSet", workProjectSeriesSchemaIds)
-                .getResultList();
-
-        return deliveryAllocationList.stream().distinct().collect(Collectors.groupingBy(deliveryAllocation -> deliveryAllocation.getWorkProjectSeriesSchema().getId()));
-    }
-
     public static List<CycleSubspanJoin> findCycleSubspanJoinsBySubspanId(Session session, Long cycleSubspanId) {
         RootGraph<CycleSubspanJoin> cycleSubspanJoinRootGraph = session.createEntityGraph(CycleSubspanJoin.class, CycleSubspanJoin.CYCLE_SUBSPAN_JOIN_WITH_GROUPS_AND_SPANS_ID_ONLY);
         return session.createSelectionQuery("from CycleSubspanJoin csj " +
@@ -103,18 +91,7 @@ public class Find {
                 .uniqueResult();
     }
 
-    public static List<WorkTaskSeries> findServiceProductsFromCycleSubspanGroupAndScheduleId(Session session, CycleSubspanGroup firstCycleSubspanGroup, Long scheduleId) {
-        RootGraph<WorkTaskSeries> entityGraph = session.createEntityGraph(WorkTaskSeries.class, WorkTaskSeries.SERVICE_PRODUCT_GRAPH);
-        return session.createSelectionQuery("from WorkTaskSeries sp " +
-                        "join CycleSubspanGroup csg on sp.cycleSubSpanGroup = csg " +
-                        "join Schedule s on sp.workProjectSeries.schedule = s " +
-                        "where csg = :group1 " +
-                        "and s.id = :scheduleId", WorkTaskSeries.class)
-                .setParameter("group1", firstCycleSubspanGroup)
-                .setParameter("scheduleId", scheduleId)
-                .setEntityGraph(entityGraph, GraphSemantic.LOAD)
-                .getResultList();
-    }
+
 
     public static List<WorkTaskSeriesUnit> findServiceProductDeliveriesByServiceProductIds(Session session, Set<Long> workTaskSeriesIdSet) {
         RootGraph<WorkTaskSeriesUnit> entityGraph = session.createEntityGraph(WorkTaskSeriesUnit.class, WorkTaskSeriesUnit.WORK_TASK_SERIES_UNIT_GRAPH);

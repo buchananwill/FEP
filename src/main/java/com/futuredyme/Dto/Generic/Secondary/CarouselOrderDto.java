@@ -17,17 +17,17 @@ import java.util.*;
  * DTO for {@link CarouselOrder}
  */
 @GenerateZodSchema
-public class CarouselOrderDto implements Serializable, DtoWrapper<CarouselOrder, CarouselOrderDto, UUID>, CollectionDto<CarouselOrderItemDto, UUID> {
+public class CarouselOrderDto implements Serializable, DtoWrapper<CarouselOrder, CarouselOrderDto, UUID>, CollectionDto<CarouselOrderItemDto, Long> {
     @Nullable
     private final UUID id;
     @NotNull
-    private final Map<UUID, CarouselOrderItemDto> carouselOrderItems;
+    private final Map<Long, CarouselOrderItemDto> carouselOrderItems;
     @Nullable
     private final Long userRoleId;
     @Nullable
     private final UUID carouselGroupId;
 
-    public CarouselOrderDto(@Nullable UUID id, @Nullable Map<UUID, CarouselOrderItemDto> carouselOrderItems, @Nullable Long userRoleId,
+    public CarouselOrderDto(@Nullable UUID id, @Nullable Map<Long, CarouselOrderItemDto> carouselOrderItems, @Nullable Long userRoleId,
                             @Nullable UUID carouselGroupId) {
         this.id = id;
         this.carouselOrderItems = Optional.ofNullable(carouselOrderItems).orElse(new HashMap<>());
@@ -48,7 +48,7 @@ public class CarouselOrderDto implements Serializable, DtoWrapper<CarouselOrder,
         return id;
     }
 
-    public @NotNull Map<UUID, CarouselOrderItemDto> getCarouselOrderItems() {
+    public @NotNull Map<Long, CarouselOrderItemDto> getCarouselOrderItems() {
         return carouselOrderItems;
     }
 
@@ -92,7 +92,7 @@ public class CarouselOrderDto implements Serializable, DtoWrapper<CarouselOrder,
 
     @Override
     @JsonIgnore
-    public Set<UUID> getElementIdSet() {
+    public Set<Long> getElementIdSet() {
         return carouselOrderItems.keySet();
     }
 

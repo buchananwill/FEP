@@ -9,6 +9,7 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudController;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForCollections;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
 import org.springframework.http.ResponseEntity;
@@ -18,13 +19,12 @@ import java.util.List;
 
 @RestController
 @RequestMapping(WorkProjectSeriesSchemaController.WORK_PROJECT_SERIES_SCHEMA_URL)
-public class WorkProjectSeriesSchemaController extends AbstractCrudControllerForCollections<
+public class WorkProjectSeriesSchemaController extends AbstractCrudController<
         WorkProjectSeriesSchema,
         WorkProjectSeriesSchemaDto,
-        DeliveryAllocation,
-        WorkTaskType,
-        Long,
-        DeliveryAllocationDto> {
+
+        Long
+        > {
     public static final String WORK_PROJECT_SERIES_SCHEMA_URL = ApiV2.API_V_2 + "/workProjectSeriesSchemas";
 
     private final WorkProjectSeriesSchemaService workProjectSeriesSchemaService;
@@ -33,10 +33,8 @@ public class WorkProjectSeriesSchemaController extends AbstractCrudControllerFor
         this.workProjectSeriesSchemaService = workProjectSeriesSchemaService;
     }
 
-
-
     @Override
-    protected CollectionBatchService<WorkProjectSeriesSchema, DeliveryAllocation, WorkTaskType, Long, WorkProjectSeriesSchemaDto, DeliveryAllocationDto> getCollectionBatchService() {
+    protected BaseService<WorkProjectSeriesSchema, WorkProjectSeriesSchemaDto, Long> getBaseService() {
         return workProjectSeriesSchemaService;
     }
 

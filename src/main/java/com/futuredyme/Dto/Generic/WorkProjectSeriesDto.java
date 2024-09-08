@@ -17,7 +17,7 @@ public record WorkProjectSeriesDto(
         UUID id,
         Long scheduleId,
         List<WorkTaskSeriesDto> workTaskSeries,
-        UUID workProjectSeriesSchemaId,
+        Long workProjectSeriesSchemaId,
         Boolean completedStatus
 ) implements Serializable, DtoWrapper<WorkProjectSeries, WorkProjectSeriesDto, UUID> {
   public static WorkProjectSeriesDto extract(WorkProjectSeries workProjectSeries) {

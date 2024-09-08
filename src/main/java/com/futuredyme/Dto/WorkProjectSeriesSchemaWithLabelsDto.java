@@ -9,7 +9,7 @@ import java.util.UUID;
  * DTO for {@link com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema}
  */
 public record WorkProjectSeriesSchemaWithLabelsDto(
-        UUID id,
+        Long id,
         String name,
         WorkTaskTypeDto workTaskType,
         int workProjectBandwidth,

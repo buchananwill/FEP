@@ -42,7 +42,7 @@ public class AddGamesStaticAllocationHelper {
 
     @Transactional
     public void addGamesStaticAllocations(List<WorkProjectSeriesSchemaDto> workProjectSeriesSchemas) {
-        List<UUID> list = workProjectSeriesSchemas.stream()
+        List<Long> list = workProjectSeriesSchemas.stream()
                 .filter(workProjectSeriesSchemaDto -> workProjectSeriesSchemaDto.name().toLowerCase().contains(GAMES.toLowerCase()))
                 .map(WorkProjectSeriesSchemaDto::id)
                 .toList();

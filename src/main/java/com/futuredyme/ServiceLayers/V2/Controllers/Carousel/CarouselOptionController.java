@@ -20,7 +20,7 @@ public class CarouselOptionController extends AbstractCrudControllerForBiInterse
         CarouselOption, CarouselOptionDto, Carousel,
         UUID,
         WorkProjectSeriesSchema,
-        UUID
+        Long
         > {
     private final Logger logger = LoggerFactory.getLogger(CarouselOptionController.class);
     private final CarouselOptionService carouselOptionService;
@@ -35,7 +35,7 @@ public class CarouselOptionController extends AbstractCrudControllerForBiInterse
     }
 
     @Override
-    protected BiIntersectionService<CarouselOption, CarouselOptionDto, Carousel, UUID, WorkProjectSeriesSchema, UUID> getIntersectionService() {
+    protected BiIntersectionService<CarouselOption, CarouselOptionDto, Carousel, UUID, WorkProjectSeriesSchema, Long> getIntersectionService() {
         return carouselOptionService;
     }
 }

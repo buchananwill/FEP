@@ -18,7 +18,7 @@ import java.util.function.BiFunction;
 import java.util.function.Predicate;
 
 @Service
-public class CarouselGroupOptionService extends AbstractBiIntersectionService<CarouselGroupOption, CarouselGroupOptionDto, CarouselGroup, UUID, WorkProjectSeriesSchema, UUID> {
+public class CarouselGroupOptionService extends AbstractBiIntersectionService<CarouselGroupOption, CarouselGroupOptionDto, CarouselGroup, UUID, WorkProjectSeriesSchema, Long> {
 
     private final CarouselGroupOptionRepository carouselGroupOptionRepository;
 
@@ -58,7 +58,7 @@ public class CarouselGroupOptionService extends AbstractBiIntersectionService<Ca
     }
 
     @Override
-    protected JpaRepository<WorkProjectSeriesSchema, UUID> getColumnEntityJpaRepository() {
+    protected JpaRepository<WorkProjectSeriesSchema, Long> getColumnEntityJpaRepository() {
         return workProjectSeriesSchemaRepository;
     }
 

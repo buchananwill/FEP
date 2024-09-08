@@ -16,12 +16,12 @@ import java.util.stream.Collectors;
  */
 @GenerateZodSchema
 public record WorkProjectSeriesSchemaDto(
-        UUID id,
+        Long id,
         String name,
         Map<Integer, DeliveryAllocationDto> deliveryAllocations,
         int workProjectBandwidth,
         float userToProviderRatio,
-        WorkTaskTypeDto workTaskType) implements Serializable, DtoWrapper<WorkProjectSeriesSchema, WorkProjectSeriesSchemaDto, UUID>, CollectionDto<DeliveryAllocationDto, Long> {
+        WorkTaskTypeDto workTaskType) implements Serializable, DtoWrapper<WorkProjectSeriesSchema, WorkProjectSeriesSchemaDto, Long>, CollectionDto<DeliveryAllocationDto, Long> {
     public static WorkProjectSeriesSchemaDto extract(WorkProjectSeriesSchema workProjectSeriesSchema) {
         return new WorkProjectSeriesSchemaDto(
                 workProjectSeriesSchema.getId(),
@@ -46,7 +46,7 @@ public record WorkProjectSeriesSchemaDto(
     }
 
     @Override
-    public UUID getId() {
+    public Long getId() {
         return id;
     }
 
@@ -63,7 +63,7 @@ public record WorkProjectSeriesSchemaDto(
     }
 
     public static class Builder {
-        private UUID id;
+        private Long id;
         private String name;
         private Map<Integer, DeliveryAllocationDto> deliveryAllocations;
         private int workProjectBandwidth;
@@ -71,7 +71,7 @@ public record WorkProjectSeriesSchemaDto(
         private WorkTaskTypeDto workTaskType;
 
 
-        public Builder withId(UUID id) {
+        public Builder withId(Long id) {
             this.id = id;
             return this;
         }

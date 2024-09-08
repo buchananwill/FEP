@@ -26,7 +26,7 @@ public class CarouselOrderItemService extends AbstractBiIntersectionService<
         CarouselOrderItem, CarouselOrderItemDto, CarouselOrder,
         UUID,
         WorkProjectSeriesSchema,
-        UUID> {
+        Long> {
 
         private final CarouselOrderItemRepository carouselOrderItemRepository;
 
@@ -93,7 +93,7 @@ public class CarouselOrderItemService extends AbstractBiIntersectionService<
     }
 
     @Override
-    protected JpaRepository<WorkProjectSeriesSchema, UUID> getColumnEntityJpaRepository() {
+    protected JpaRepository<WorkProjectSeriesSchema, Long> getColumnEntityJpaRepository() {
         return workProjectSeriesSchemaRepository;
     }
     @Override

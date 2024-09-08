@@ -51,7 +51,7 @@ public class StaticDeliveryAllocationItemController extends AbstractCrudBatchCon
     }
 
     @GetMapping("/staticAllocationTable/{cycleId}")
-    public ResponseEntity<GenericTableRecord<WorkProjectSeriesSchemaDto, CycleSubspanWithJoinsListDto, StaticDeliveryAllocationItemDto, UUID, Long, Long, Long>> getStaticAllocationTable(@PathVariable Long cycleId) {
+    public ResponseEntity<GenericTableRecord<WorkProjectSeriesSchemaDto, CycleSubspanWithJoinsListDto, StaticDeliveryAllocationItemDto, Long, Long, Long, Long>> getStaticAllocationTable(@PathVariable Long cycleId) {
         return processResponseWithDefaultErrorHandling(
                 () -> ResponseEntity.ok(staticDeliveryAllocationItemService.getTableDto(cycleId)),
                 getLogger()

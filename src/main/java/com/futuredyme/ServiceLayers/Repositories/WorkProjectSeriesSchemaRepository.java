@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.UUID;
 
 
-public interface WorkProjectSeriesSchemaRepository extends JpaRepository<WorkProjectSeriesSchema, UUID>, JpaSpecificationExecutor<WorkProjectSeriesSchema> {
+public interface WorkProjectSeriesSchemaRepository extends JpaRepository<WorkProjectSeriesSchema, Long>, JpaSpecificationExecutor<WorkProjectSeriesSchema> {
     @Query("select w from WorkProjectSeriesSchema w where w.name in ?1")
     List<WorkProjectSeriesSchema> findByNameIn(Collection<String> names);
 
@@ -27,7 +27,7 @@ public interface WorkProjectSeriesSchemaRepository extends JpaRepository<WorkPro
     List<WorkProjectSeriesSchema> findByWorkTaskTypeIn(Collection<WorkTaskType> workTaskTypes);
 
     @EntityGraph(WorkProjectSeriesSchema.CAMEL_CASE)
-    List<WorkProjectSeriesSchema> findByIdIn(Collection<UUID> ids);
+    List<WorkProjectSeriesSchema> findByIdIn(Collection<Long> ids);
 
     @Override
     @NotNull

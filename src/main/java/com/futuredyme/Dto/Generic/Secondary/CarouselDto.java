@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
  * DTO for {@link Carousel}
  */
 @GenerateZodSchema
-public class CarouselDto implements Serializable, CollectionDto<CarouselOptionDto, UUID>, DtoWrapper<Carousel, CarouselDto, UUID> {
+public class CarouselDto implements Serializable, CollectionDto<CarouselOptionDto, Long>, DtoWrapper<Carousel, CarouselDto, UUID> {
     private final UUID id;
     private final String name;
     private final Integer carouselOrdinal;
@@ -81,7 +81,7 @@ public class CarouselDto implements Serializable, CollectionDto<CarouselOptionDt
     }
 
     @Override
-    public Set<UUID> getElementIdSet() {
+    public Set<Long> getElementIdSet() {
         return carouselOptionDtos.stream().map(CarouselOptionDto::getWorkProjectSeriesSchemaId).collect(Collectors.toSet());
     }
 

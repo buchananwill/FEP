@@ -16,35 +16,31 @@ import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaReposito
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.Utils.FieldMapper;
 import com.futuredyme.ServiceLayers.Utils.SelectiveCloner;
-import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
 import com.futuredyme.Utils.StringUtils;
-import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
 @Service
-public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchService<
+public class WorkProjectSeriesSchemaService extends AbstractBaseService<
         WorkProjectSeriesSchema,
         WorkProjectSeriesSchemaDto,
-        DeliveryAllocation,
-        WorkTaskType,
-        Long,
-        DeliveryAllocationDto
+        Long
         > {
 
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
-
-    private final DeliveryAllocationRepository deliveryAllocationRepository;
 
     private final WorkTaskTypeRepository workTaskTypeRepository;
 
@@ -54,49 +50,30 @@ public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchServi
 
     public WorkProjectSeriesSchemaService(WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, DeliveryAllocationRepository deliveryAllocationRepository, WorkTaskTypeRepository workTaskTypeRepository, WorkTaskTypeService workTaskTypeService) {
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
-        this.deliveryAllocationRepository = deliveryAllocationRepository;
         this.workTaskTypeRepository = workTaskTypeRepository;
         this.workTaskTypeService = workTaskTypeService;
     }
 
-    @Override
-    protected JpaRepository<WorkProjectSeriesSchema, UUID> getRepository() {
-        return workProjectSeriesSchemaRepository;
-    }
 
-    @Override
-    protected JpaSpecificationExecutor<WorkProjectSeriesSchema> getSpecificationExecutor() {
-        return workProjectSeriesSchemaRepository;
-    }
 
-    @Override
-    public @NotNull List<WorkProjectSeriesSchema> getEntitiesByIdList(Collection<UUID> idSet) {
-        return workProjectSeriesSchemaRepository.findByIdIn(idSet);
-    }
 
-    @Override
-    protected Function<WorkProjectSeriesSchemaDto, WorkProjectSeriesSchema> getEntityCreationWithoutItemsFunction() {
-        return (workProjectSeriesSchemaDto -> {
-            WorkTaskType workTaskType = workTaskTypeService.getOrCreateEntity(workProjectSeriesSchemaDto.workTaskType());
-            if (workProjectSeriesSchemaDto.id()==null)
+
+    private WorkProjectSeriesSchema createWithoutItems(WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto) {
+
+        WorkTaskType workTaskType = workTaskTypeService.getOrCreateEntity(workProjectSeriesSchemaDto.workTaskType());
+
+
                 return new WorkProjectSeriesSchema(
-                        workProjectSeriesSchemaDto.name(),
-                        workTaskType,
-                        workProjectSeriesSchemaDto.workProjectBandwidth(),
-                        workProjectSeriesSchemaDto.userToProviderRatio()
-                );
-            else
-                return new WorkProjectSeriesSchema(
-                        workProjectSeriesSchemaDto.id(),
                         workProjectSeriesSchemaDto.name(),
                         workTaskType,
                         workProjectSeriesSchemaDto.workProjectBandwidth(),
                         workProjectSeriesSchemaDto.userToProviderRatio()
                         );
-        });
+
+
     }
 
-    @Override
+
     protected BiConsumer<DeliveryAllocation, DeliveryAllocationDto> getMetaDataPatcher() {
         return ((deliveryAllocation, deliveryAllocationDto) -> {
             deliveryAllocation.setCount(deliveryAllocationDto.count());
@@ -141,41 +118,24 @@ public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchServi
     }
 
     @Override
-    protected Specification<WorkProjectSeriesSchema> createSpecFromDto(WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto) {
-        return workTaskTypeService.getEntitiesFromDtoExampleList(List.of(workProjectSeriesSchemaDto.workTaskType()))
-                .stream()
-                .map(wtt -> SpecificationUtils.<WorkProjectSeriesSchema, WorkTaskType>createSpecification(root -> root.get("workTaskType"), wtt))
-                .reduce(Specification::or)
-                .orElseThrow();
+    protected Function<WorkProjectSeriesSchemaDto, WorkProjectSeriesSchema> getEntityCreationFunction() {
+        return this::createWithoutItems;
     }
 
     @Override
-    protected JpaRepository<DeliveryAllocation, Long> getItemRepository() {
-        return deliveryAllocationRepository;
+    protected Function<WorkProjectSeriesSchemaDto, WorkProjectSeriesSchema> getEntityCreateAndSaveFunction() {
+        Function<WorkProjectSeriesSchemaDto, WorkProjectSeriesSchema> baseFunction = super.getEntityCreateAndSaveFunction();
+        return workProjectSeriesSchemaDto -> {
+            WorkProjectSeriesSchema workProjectSeriesSchema = baseFunction.apply(workProjectSeriesSchemaDto);
+            for (DeliveryAllocationDto deliveryAllocationDto : workProjectSeriesSchemaDto.deliveryAllocations().values()) {
+                workProjectSeriesSchema.addDeliveryAllocation(deliveryAllocationDto);
+            }
+            return workProjectSeriesSchema;
+        };
     }
 
     @Override
-    protected JpaRepository<WorkTaskType, Long> getEntityReferencedRepository() {
-        return workTaskTypeRepository;
-    }
-
-    @Override
-    protected JpaSpecificationExecutor<DeliveryAllocation> getItemExecutor() {
-        return deliveryAllocationRepository;
-    }
-
-    @Override
-    protected Specification<DeliveryAllocation> getCollectionIdItemSpecification(List<UUID> idList) {
-        return SpecificationUtils.createSpecificationIn(root -> root.get("workProjectSeriesSchema").get("id"), idList);
-    }
-
-    @Override
-    protected BiFunction<WorkProjectSeriesSchema, WorkTaskType, DeliveryAllocation> getCollectionElementItemMapper() {
-        return (DeliveryAllocation::new);
-    }
-
-    @Override
-    protected PatchFromDto<WorkProjectSeriesSchema, WorkProjectSeriesSchemaDto> getPutEntityItselfFunction() {
+    protected PatchFromDto<WorkProjectSeriesSchema, WorkProjectSeriesSchemaDto> getPatchingFunction() {
         return ((workProjectSeriesSchema, workProjectSeriesSchemaDto) -> {
             workProjectSeriesSchema.setWorkProjectBandwidth(workProjectSeriesSchemaDto.workProjectBandwidth());
             workProjectSeriesSchema.setName(workProjectSeriesSchemaDto.name());
@@ -184,9 +144,25 @@ public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchServi
         });
     }
 
-    public List<WorkProjectSeriesSchema> findByIdWithGraph(Collection<UUID> uuids) {
-        return workProjectSeriesSchemaRepository.findByIdIn(uuids);
+    @Override
+    protected JpaRepository<WorkProjectSeriesSchema, Long> getRepository() {
+        return workProjectSeriesSchemaRepository;
     }
+
+    @Override
+    protected JpaSpecificationExecutor<WorkProjectSeriesSchema> getSpecificationExecutor() {
+        return workProjectSeriesSchemaRepository;
+    }
+
+    @Override
+    protected Specification<WorkProjectSeriesSchema> createSpecFromDto(WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto) {
+        return workTaskTypeService.getEntitiesFromDtoExampleList(List.of(workProjectSeriesSchemaDto.workTaskType()))
+                .stream()
+                .map(wtt -> SpecificationUtils.<WorkProjectSeriesSchema, WorkTaskType>createSpecification(root -> root.get("workTaskType"), wtt))
+                .reduce(Specification::or)
+                .orElseThrow();
+    }
+
     public List<WorkProjectSeriesSchema> findAllWithGraph() {
         return workProjectSeriesSchemaRepository.findAll();
     }
@@ -196,10 +172,7 @@ public class WorkProjectSeriesSchemaService extends AbstractCollectionBatchServi
         return getSpecificationExecutor().findAll(specificationInWorkTaskTypeIdList).stream().map(WorkProjectSeriesSchema::convertToDto).toList();
     }
 
-    @Override
-    protected Function<Map<WorkProjectSeriesSchema, List<DeliveryAllocation>>, List<WorkProjectSeriesSchemaDto>> getMapToDtoListFunction() {
-        return map -> map.keySet().stream().map(WorkProjectSeriesSchema::convertToDto).toList();
-    }
+
 
     @Transactional
     public List<WorkProjectSeriesSchemaDto> createFromSchoolYearPlans(SchoolYearPlanInitDto schoolYearPlanInitDto) {

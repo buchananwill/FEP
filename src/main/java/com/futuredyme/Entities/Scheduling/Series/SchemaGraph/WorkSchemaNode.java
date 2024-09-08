@@ -305,7 +305,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
 
     @Override
     public WorkSchemaNodeDto convertToDto() {
-        UUID workProjectSeriesSchemaId = workProjectSeriesSchema != null ? workProjectSeriesSchema.getId() : carouselOption != null ? carouselOption.getWorkProjectSeriesSchema().getId() : null;
+        Long workProjectSeriesSchemaId = workProjectSeriesSchema != null ? workProjectSeriesSchema.getId() : carouselOption != null ? carouselOption.getWorkProjectSeriesSchema().getId() : null;
         Long knowledgeLevelId = knowledgeLevel != null ? knowledgeLevel.getId() : null;
         Long knowledgeDomainId = knowledgeDomain != null ? knowledgeDomain.getId() : null;
         UUID carouselGroupId = carouselGroup != null ? carouselGroup.getId() : null;

@@ -34,7 +34,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
-public class CarouselOrderService extends AbstractCollectionBatchService<CarouselOrder, CarouselOrderDto, CarouselOrderItem, WorkProjectSeriesSchema, UUID, CarouselOrderItemDto> {
+public class CarouselOrderService extends AbstractCollectionBatchService<CarouselOrder, CarouselOrderDto, CarouselOrderItem, WorkProjectSeriesSchema, Long, CarouselOrderItemDto> {
 
     public static final String KEYS = "keys";
     public static final String ENTITY_IDS = "entityIds";
@@ -165,7 +165,7 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
     }
 
     @Override
-    protected JpaRepository<WorkProjectSeriesSchema, UUID> getEntityReferencedRepository() {
+    protected JpaRepository<WorkProjectSeriesSchema, Long> getEntityReferencedRepository() {
         return workProjectSeriesSchemaRepository;
     }
 

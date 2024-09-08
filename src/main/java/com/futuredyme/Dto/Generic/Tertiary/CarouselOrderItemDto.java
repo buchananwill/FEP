@@ -17,16 +17,16 @@ import java.util.UUID;
  * DTO for {@link CarouselOrderItem}
  */
 @GenerateZodSchema
-public class CarouselOrderItemDto implements Serializable, LongIdentifiable, DtoWrapper<CarouselOrderItem, CarouselOrderItemDto, Long>, IntersectionDto<UUID, UUID> {
+public class CarouselOrderItemDto implements Serializable, LongIdentifiable, DtoWrapper<CarouselOrderItem, CarouselOrderItemDto, Long>, IntersectionDto<UUID, Long> {
     private final Long id;
     private final UUID carouselOrderId;
-    private final UUID workProjectSeriesSchemaId;
+    private final Long workProjectSeriesSchemaId;
     private final Integer preferencePosition;
     private final Boolean active;
     @Nullable
     private final Long carouselOptionId;
 
-    public CarouselOrderItemDto(Long id, UUID carouselOrderId, UUID workProjectSeriesSchemaId, Integer preferencePosition, Boolean active, @Nullable Long carouselOptionId) {
+    public CarouselOrderItemDto(Long id, UUID carouselOrderId, Long workProjectSeriesSchemaId, Integer preferencePosition, Boolean active, @Nullable Long carouselOptionId) {
         this.id = id;
         this.carouselOrderId = carouselOrderId;
         this.workProjectSeriesSchemaId = workProjectSeriesSchemaId;
@@ -53,7 +53,7 @@ public class CarouselOrderItemDto implements Serializable, LongIdentifiable, Dto
         return carouselOrderId;
     }
 
-    public UUID getWorkProjectSeriesSchemaId() {
+    public Long getWorkProjectSeriesSchemaId() {
         return workProjectSeriesSchemaId;
     }
 
@@ -115,7 +115,7 @@ public class CarouselOrderItemDto implements Serializable, LongIdentifiable, Dto
      * WorkProjectSeriesSchema
      */
     @Override
-    public UUID getIdEntityB() {
+    public Long getIdEntityB() {
         return workProjectSeriesSchemaId;
     }
 }

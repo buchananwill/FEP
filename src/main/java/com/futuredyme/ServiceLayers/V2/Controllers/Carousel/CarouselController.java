@@ -22,7 +22,7 @@ public class CarouselController extends AbstractCrudControllerForCollections<
         CarouselDto,
         CarouselOption,
         WorkProjectSeriesSchema,
-        UUID,
+        Long,
         CarouselOptionDto
         >{
 
@@ -40,7 +40,7 @@ public class CarouselController extends AbstractCrudControllerForCollections<
     }
 
     @Override
-    protected CollectionBatchService<Carousel, CarouselOption, WorkProjectSeriesSchema, UUID, CarouselDto, CarouselOptionDto> getCollectionBatchService() {
+    protected CollectionBatchService<Carousel, CarouselOption, WorkProjectSeriesSchema, Long, CarouselDto, CarouselOptionDto> getCollectionBatchService() {
         return carouselService;
     }
 
