@@ -8,6 +8,7 @@ import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItemDto;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
@@ -31,20 +32,23 @@ public class ResourceRequirementItemService extends AbstractBaseService<Resource
     private final ProviderRoleTypeService providerRoleTypeService;
     private final AssetRoleTypeService assetRoleTypeService;
     private final ResourceRequirementItemRepository resourceRequirementItemRepository;
+    private final WorkTaskTypeService workTaskTypeService;
 
-    public ResourceRequirementItemService(ProviderRoleTypeService providerRoleTypeService, AssetRoleTypeService assetRoleTypeService, ResourceRequirementItemRepository resourceRequirementItemRepository) {
+    public ResourceRequirementItemService(ProviderRoleTypeService providerRoleTypeService, AssetRoleTypeService assetRoleTypeService, ResourceRequirementItemRepository resourceRequirementItemRepository, WorkTaskTypeService workTaskTypeService) {
         super();
         this.providerRoleTypeService = providerRoleTypeService;
         this.assetRoleTypeService = assetRoleTypeService;
         this.resourceRequirementItemRepository = resourceRequirementItemRepository;
+        this.workTaskTypeService = workTaskTypeService;
     }
 
     @Override
     protected Function<ResourceRequirementItemDto, ResourceRequirementItem> getEntityCreationFunction() {
         return (resourceRequirementItemDto -> {
+            WorkTaskType workTaskType = workTaskTypeService.getEntityById(resourceRequirementItemDto.workTaskTypeId());
             ProviderRoleType providerRoleType = Optional.ofNullable(resourceRequirementItemDto.providerRoleType()).map(providerRoleTypeService::getOrCreateEntity).orElse(null);
             AssetRoleType assetRoleType = Optional.ofNullable(resourceRequirementItemDto.assetRoleType()).map(assetRoleTypeService::getOrCreateEntity).orElse(null);
-            return new ResourceRequirementItem(providerRoleType, assetRoleType, resourceRequirementItemDto.numberRequired());
+            return new ResourceRequirementItem(workTaskType, providerRoleType, assetRoleType);
         });
     }
 
@@ -75,11 +79,11 @@ public class ResourceRequirementItemService extends AbstractBaseService<Resource
     protected Specification<ResourceRequirementItem> createSpecFromDto(ResourceRequirementItemDto resourceRequirementItemDto) {
         Optional<String> assetRoleTypeName = Optional.ofNullable(resourceRequirementItemDto.assetRoleType()).map(HasName::getName);
         Optional<String> providerRoleTypeName = Optional.ofNullable(resourceRequirementItemDto.providerRoleType()).map(HasName::getName);
-        Integer numberRequired = resourceRequirementItemDto.numberRequired();
+
         Specification<ResourceRequirementItem> providerRoleTypeNameSpec = SpecificationUtils.createSpecificationWithOptional(root -> root.get("providerRoleType").get("name"), providerRoleTypeName);
         Specification<ResourceRequirementItem> assetRoleTypeNameSpec = SpecificationUtils.createSpecificationWithOptional(root -> root.get("assetRoleType").get("name"), assetRoleTypeName);
-        Specification<ResourceRequirementItem> numberRequiredSpec = SpecificationUtils.createSpecification(root -> root.get("numberRequired"), numberRequired);
-        return providerRoleTypeNameSpec.and(assetRoleTypeNameSpec).and(numberRequiredSpec);
+
+        return providerRoleTypeNameSpec.and(assetRoleTypeNameSpec);
     }
 
     @Override
