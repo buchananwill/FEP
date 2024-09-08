@@ -1,10 +1,9 @@
 import cz.habarta.typescript.generator.*
-import org.jetbrains.annotations.Nullable
 
 plugins {
-    id("org.springframework.boot") version "3.2.2"
+    id("org.springframework.boot") version "3.3.3"
     id("java")
-    id("org.hibernate.orm") version "6.4.3.Final"
+    id("org.hibernate.orm") version "6.6.0.Final"
     id("org.springdoc.openapi-gradle-plugin") version "1.8.0"
     id("cz.habarta.typescript-generator") version "3.2.1263"
     id("org.flywaydb.flyway") version "10.0.0"
@@ -22,7 +21,7 @@ repositories {
 
 
 dependencies {
-    implementation(platform("org.hibernate.orm:hibernate-platform:6.5.2.Final"))
+    implementation(platform("org.hibernate.orm:hibernate-platform:6.6.0.Final"))
     implementation("org.apache.poi:poi:5.3.0")
     implementation("org.apache.poi:poi-ooxml:5.3.0")
     implementation("org.apache.httpcomponents.client5:httpclient5:5.3")
@@ -39,9 +38,9 @@ dependencies {
     implementation("jakarta.transaction:jakarta.transaction-api")
     implementation("org.flywaydb:flyway-database-postgresql:10.17.0")
     implementation("org.postgresql:postgresql:42.7.3")
-    implementation("org.springframework.boot:spring-boot-starter-web:3.3.2")
+    implementation("org.springframework.boot:spring-boot-starter-web:3.3.3")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-    implementation("org.springframework.boot:spring-boot-starter-data-rest:3.3.2")
+    implementation("org.springframework.boot:spring-boot-starter-data-rest:3.3.3")
     implementation("com.cosium.spring.data:spring-data-jpa-entity-graph:3.2.2")
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.17.2")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.5.0")
