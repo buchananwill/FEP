@@ -4,7 +4,6 @@ import com.futuredyme.Dto.Generic.Types.AssetRoleTypeDto;
 import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
 import com.futuredyme.Dto.ResourceRequirementItemRequest;
 import com.futuredyme.Entities.Interfaces.HasName;
-import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
@@ -12,6 +11,7 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItemDto;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
+import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetRoleTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleTypeService;
@@ -32,23 +32,24 @@ public class ResourceRequirementItemService extends AbstractBaseService<Resource
     private final ProviderRoleTypeService providerRoleTypeService;
     private final AssetRoleTypeService assetRoleTypeService;
     private final ResourceRequirementItemRepository resourceRequirementItemRepository;
-    private final WorkTaskTypeService workTaskTypeService;
+    private final WorkTaskTypeRepository workTaskTypeRepository;
 
-    public ResourceRequirementItemService(ProviderRoleTypeService providerRoleTypeService, AssetRoleTypeService assetRoleTypeService, ResourceRequirementItemRepository resourceRequirementItemRepository, WorkTaskTypeService workTaskTypeService) {
+    public ResourceRequirementItemService(ProviderRoleTypeService providerRoleTypeService, AssetRoleTypeService assetRoleTypeService, ResourceRequirementItemRepository resourceRequirementItemRepository, WorkTaskTypeRepository workTaskTypeRepository) {
         super();
         this.providerRoleTypeService = providerRoleTypeService;
         this.assetRoleTypeService = assetRoleTypeService;
         this.resourceRequirementItemRepository = resourceRequirementItemRepository;
-        this.workTaskTypeService = workTaskTypeService;
+        this.workTaskTypeRepository = workTaskTypeRepository;
     }
 
     @Override
     protected Function<ResourceRequirementItemDto, ResourceRequirementItem> getEntityCreationFunction() {
         return (resourceRequirementItemDto -> {
-            WorkTaskType workTaskType = workTaskTypeService.getEntityById(resourceRequirementItemDto.workTaskTypeId());
+            Optional<WorkTaskType> workTaskTypeOptional = workTaskTypeRepository.findById(resourceRequirementItemDto.workTaskTypeId());
+            if (workTaskTypeOptional.isEmpty()) throw new IllegalArgumentException("Could not find WorkTaskType for supplied ID to create requirement");
             ProviderRoleType providerRoleType = Optional.ofNullable(resourceRequirementItemDto.providerRoleType()).map(providerRoleTypeService::getOrCreateEntity).orElse(null);
             AssetRoleType assetRoleType = Optional.ofNullable(resourceRequirementItemDto.assetRoleType()).map(assetRoleTypeService::getOrCreateEntity).orElse(null);
-            return new ResourceRequirementItem(workTaskType, providerRoleType, assetRoleType);
+            return new ResourceRequirementItem(workTaskTypeOptional.get(), providerRoleType, assetRoleType);
         });
     }
 

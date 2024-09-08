@@ -51,7 +51,7 @@ public class WorkSchemaClosure implements Closure<WorkSchemaNode, WorkSchemaClos
     public static boolean validateHierarchy(WorkSchemaNode parent, WorkSchemaNode child) {
         if (parent.equals(child)) return true;
         WorkSchemaNodeTypes childResolutionMode = child.getResolutionMode();
-        boolean typeValidation = parent.getPermittedChildTypes().contains(childResolutionMode);
+        boolean typeValidation = parent.getPermittedChildTypes().contains(childResolutionMode); // TODO there is a clash going on here related to nodes changing type...
         if (!typeValidation) return false;
 
         // Explicit CarouselGroup and Carousel entities are only allowed to attach to their own explicit children.
@@ -96,7 +96,9 @@ public class WorkSchemaClosure implements Closure<WorkSchemaNode, WorkSchemaClos
     @Override
     public void setDepth(Integer depth) {
         // Direct relationships must be validated.
-        if (depth.equals(1) && !validateHierarchy(parent, child)) throw new IllegalArgumentException(String.format("Hierarchy of %s above %s not permitted.", parent.getResolutionMode(), child.getResolutionMode()));
+         if (depth.equals(1) && !validateHierarchy(parent, child)) {
+             throw new IllegalArgumentException(String.format("Hierarchy of %s above %s not permitted.", parent.getResolutionMode(), child.getResolutionMode()));
+         };
         this.depth = depth;
     }
 

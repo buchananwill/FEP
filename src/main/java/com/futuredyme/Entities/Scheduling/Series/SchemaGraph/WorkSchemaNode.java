@@ -243,7 +243,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
 
     public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
         if (workProjectSeriesSchema != null) {
-            var proposedType = carouselOption == null ? LEAF : CAROUSEL_OPTION;
+            WorkSchemaNodeTypes proposedType = carouselOption == null ? LEAF : CAROUSEL_OPTION;
             validateProposedResolutionPath(proposedType);
         if (getClosuresAsParent().size() > 1)
             throw new IllegalArgumentException("WorkProjectSeriesSchema must be assigned to an open WorkSchemaNode with no children.");
@@ -270,7 +270,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
 
     private void validateProposedResolutionPath(WorkSchemaNodeTypes proposedType) {
         WorkSchemaNodeTypes currentResolutionType = getResolutionMode();
-        if (currentResolutionType != WorkSchemaNodeTypes.OPEN && currentResolutionType != proposedType)
+        if (!Set.of(OPEN, SERIAL).contains(currentResolutionType) && currentResolutionType != proposedType) // TODO Allowing serial nodes to change type, but maybe need to check if have children first? Need a proper permitted transformation map?
             throw new IllegalArgumentException(String.format("WorkSchemaNode is already connected to a resolution path: %s. Cannot accept %s", currentResolutionType.name(), proposedType.name()));
         boolean canAcceptChild = canBecomeChildAs(proposedType);
         if (!canAcceptChild)
@@ -390,7 +390,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
 
     public WorkSchemaNodeTypes getResolutionMode() {
         return carouselOption != null ? CAROUSEL_OPTION :
-                workProjectSeriesSchema != null || getClosuresAsParent().size() <= 1 ? LEAF :
+                workProjectSeriesSchema != null ? LEAF :
                 carousel != null || (!resolveAllowBundleRollup() && isPreferCarousel()) ? CAROUSEL :
                                 carouselGroup != null ? (resolveAllowBundleRollup() ? CAROUSEL_GROUP : SERIAL) :
                                         resolveAllowBundleRollup() ? OPEN : SERIAL;
