@@ -1,43 +1,47 @@
 package com.futuredyme.Dto.Generic.Secondary;
 
+import com.futuredyme.Entities.Calendar.DateAndTimeAndZone;
 import com.futuredyme.Entities.Calendar.Event;
-import org.javatozod.GenerateZodSchema;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 
 import java.io.Serializable;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.UUID;
+
+import static com.futuredyme.Entities.Calendar.DateAndTimeAndZone.EUROPE_LONDON_DEFAULT_TIME_ZONE;
 
 /**
  * DTO for {@link Event}
  */
-@GenerateZodSchema
 public record EventDto(
         UUID id,
-        String name,
+        String title,
         String description,
-        LocalDateTime eventEnd,
-        LocalDateTime eventStart,
-        UUID calendarId,
-        Long ownerRoleId
-        ) implements Serializable {
-    public static EventDto extract(Event event) {
-        LocalDateTime eventEnd = event.getEnd();
-        LocalDateTime eventStart = event.getStart();
-        String name = event.getTitle();
-        String eventDescription = event.getDescription();
-        UUID id = event.getId();
-        UUID calendarId = event.getCalendar().getId();
-        Long ownerRoleId = event.getCalendar().getOwnerRole().getId();
-
-
+        LocalDateTime creationTime,
+        DateAndTimeAndZoneDto start,
+        DateAndTimeAndZoneDto end,
+        UUID calendarId
+) implements Serializable {
+    public static EventDto extract(WorkTaskSeries workTaskSeries) {
         return new EventDto(
-                id,
-                name,
-                eventDescription,
-                eventEnd,
-                eventStart,
-                calendarId,
-                ownerRoleId
+                UUID.randomUUID(),
+                workTaskSeries.getWorkTaskType().getNameSpaceIdentifier(),
+                workTaskSeries.toString(),
+                LocalDateTime.now(),
+                new DateAndTimeAndZoneDto(workTaskSeries.mapStartTimeToCycleBeginningThisWeek(), null, ZoneId.of(EUROPE_LONDON_DEFAULT_TIME_ZONE)),
+                new DateAndTimeAndZoneDto(workTaskSeries.mapEndTimeToCycleBeginningThisWeek(), null, ZoneId.of(EUROPE_LONDON_DEFAULT_TIME_ZONE)),
+                null
         );
     }
+
+    /**
+     * DTO for {@link DateAndTimeAndZone}
+     */
+    public record DateAndTimeAndZoneDto(LocalDateTime dateTime, LocalDate date,
+                                        ZoneId timeZone) implements Serializable {
+    }
+
+
 }
