@@ -17,7 +17,6 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true)
 @GenerateZodSchema
 public record WorkTaskDto(Long id,
-                          List<EventDto> events,
                           LocalDateTime dueDate,
                           Long serviceProductSeriesSchemaId,
                           String workProjectSeriesSchemaName,
@@ -28,7 +27,6 @@ public record WorkTaskDto(Long id,
     public static WorkTaskDto extract(WorkTask workTask) {
         return new WorkTaskDto(
                 workTask.getId(),
-                workTask.getEvents().stream().map(EventDto::extract).sorted(Comparator.comparing(EventDto::eventStart)).toList(),
                 workTask.getDueDate(),
                 workTask.getType().getId(),
                 workTask.getType().getName(),

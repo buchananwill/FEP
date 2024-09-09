@@ -110,10 +110,8 @@ public class Event {
 
     @PrePersist
     public void validateBoundaries() {
-
         if (this.getStart().isAfter(this.getEnd()))
             throw new IllegalStateException("Event start must be before event end.");
-
     }
 
     public LocalDateTime getStart() {

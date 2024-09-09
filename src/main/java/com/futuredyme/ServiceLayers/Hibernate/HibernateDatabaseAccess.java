@@ -113,7 +113,6 @@ public class HibernateDatabaseAccess {
                 .addAnnotatedClass(DeliveryAllocation.class)
                 .addAnnotatedClass(Event.class)
                 .addAnnotatedClass(EventAttendance.class)
-                .addAnnotatedClass(EventReason.class)
                 .addAnnotatedClass(FeasibilityReport.class)
                 .addAnnotatedClass(ForceGraphAttributes.class)
                 .addAnnotatedClass(IntegerScalarProduct.class)

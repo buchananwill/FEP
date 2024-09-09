@@ -3,6 +3,7 @@
   <component name="JpbDataSourceConfig">
     <data-source-infos>
       <data-source-info id="b2424d2c-1b06-4a3e-9dc0-568058f937c4" persistence-unit-name="Default" />
+      <data-source-info id="b2424d2c-1b06-4a3e-9dc0-568058f937c4" persistence-unit-name="FEP.FutureEducationParadigm.main:entityManagerFactory" />
     </data-source-infos>
   </component>
 </project>

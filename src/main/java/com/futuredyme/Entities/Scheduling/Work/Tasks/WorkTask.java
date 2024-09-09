@@ -3,7 +3,6 @@ package com.futuredyme.Entities.Scheduling.Work.Tasks;
 
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Entities.Calendar.Event;
-import com.futuredyme.Entities.Calendar.EventReason;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Roles.Party.Role;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
@@ -18,9 +17,8 @@ import java.util.Set;
 
 @Entity
 @Table(name = "work_task")
-@DiscriminatorValue("T")
 @Audited
-public class WorkTask extends EventReason implements ReasonInterface<WorkTask>, EntityWithType<WorkTask, WorkTaskType, WorkTaskTypeDto> {
+public class WorkTask implements ReasonInterface<WorkTask>, EntityWithType<WorkTask, WorkTaskType, WorkTaskTypeDto> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -53,17 +51,6 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask>, 
 
     @OneToMany(mappedBy = "workTask", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkTaskUtilization> workTaskUtilizations = new LinkedHashSet<>();
-    @OneToMany(mappedBy = "eventReason", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<Event> events = new LinkedHashSet<>();
-
-    public Set<WorkTaskUtilization> getWorkTaskUtilizations() {
-        return workTaskUtilizations;
-    }
-
-    public void setWorkTaskUtilizations(Set<WorkTaskUtilization> workTaskUtilizations) {
-        this.workTaskUtilizations = workTaskUtilizations;
-    }
-
 
     public WorkTask() {
     }
@@ -73,6 +60,14 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask>, 
         this.dueDate = dueDate;
         this.createdDate = LocalDateTime.now();
         this.creator = creator;
+    }
+
+    public Set<WorkTaskUtilization> getWorkTaskUtilizations() {
+        return workTaskUtilizations;
+    }
+
+    public void setWorkTaskUtilizations(Set<WorkTaskUtilization> workTaskUtilizations) {
+        this.workTaskUtilizations = workTaskUtilizations;
     }
 
     public WorkTaskType getType() {
@@ -146,19 +141,11 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask>, 
         this.dueDate = dueDate;
     }
 
-    protected void setId(Long id) {
-        this.id = id;
-    }
-
-    public Set<Event> getEvents() {
-        return events;
-    }
-
-    public void setScheduleEvents(Set<Event> events) {
-        this.events = events;
-    }
-
     public Long getId() {
         return id;
+    }
+
+    protected void setId(Long id) {
+        this.id = id;
     }
 }

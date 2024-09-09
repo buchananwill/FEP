@@ -107,9 +107,7 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
         this.workProjectSeries = workProjectSeries;
     }
 
-    public void setScheduleEvents(Set<Event> events) {
-        this.events = events;
-    }
+
 
     public List<WorkTaskSeriesUnit> getWorkTaskSeriesUnits() {
         return workTaskSeriesUnits;
