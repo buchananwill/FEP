@@ -1,17 +1,16 @@
 package com.futuredyme.Entities.Calendar;
 
-import com.futuredyme.Scheduling.Cache.TimetableQuery;
-import com.futuredyme.Entities.Time.CycleSubspan;
-import com.futuredyme.Entities.Time.CycleSubspanGroup;
-import com.futuredyme.Entities.Time.CycleSubspanJoin;
+import com.futuredyme.Dto.Generic.Secondary.EventDto;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
-import org.hibernate.envers.RelationTargetAuditMode;
 
 import java.time.LocalDateTime;
-import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.*;
 
+/**
+ * DTO: {@link EventDto}
+ * */
 @Entity
 @Table(name = "event")
 @Audited
@@ -19,8 +18,9 @@ public class Event {
     @Id
     @Column(name = "id", nullable = false)
     private UUID id;
-    @Column(name = "name")
-    private String name;
+
+    @Column(name = "title")
+    private String title;
 
     @Lob
     @Column(name = "description")
@@ -29,59 +29,42 @@ public class Event {
     @Column(name = "creation_time", nullable = false)
     private LocalDateTime creationTime;
 
-    /**
-     * If present: identifies which automated schedule generated this Event.
-     * */
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    @JoinColumn(name = "schedule_id")
-    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
-    private Schedule schedule;
+    @Embedded
+    @AttributeOverrides({
+            @AttributeOverride(name = "dateTime", column = @Column(name = "start_date_time")),
+            @AttributeOverride(name = "date", column = @Column(name = "start_date")),
+            @AttributeOverride(name = "timeZone", column = @Column(name = "start_time_zone"))
+    })
+    private DateAndTimeAndZone start;
 
-    @Column(name = "event_start")
-    private LocalDateTime eventStart;
+    @Embedded
+    @AttributeOverrides({
+            @AttributeOverride(name = "dateTime", column = @Column(name = "end_date_time")),
+            @AttributeOverride(name = "date", column = @Column(name = "end_date")),
+            @AttributeOverride(name = "timeZone", column = @Column(name = "end_time_zone"))
+    })
+    private DateAndTimeAndZone end;
 
-    @Column(name = "event_end")
-    private LocalDateTime eventEnd;
-
-    /**
-     * If present: identifies a task or process that required this event.
-     * */
-    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.REMOVE})
-    @JoinColumn(name = "event_reason_id")
-    private EventReason eventReason;
-
-
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "calendar_id", nullable = false)
     private Calendar calendar;
 
-    @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "event", orphanRemoval = true)
     private Set<EventAttendance> eventAttendances = new LinkedHashSet<>();
-
-    public Event(Schedule schedule, CycleSubspanGroup cycleSubspanGroup) {
-        this.creationTime = LocalDateTime.now();
-        this.id = UUID.randomUUID();
-        this.schedule = schedule;
-        LocalDateTime fromDate = schedule.getFromDate();
-        List<CycleSubspanJoin> cycleSubspanJoins = cycleSubspanGroup.getCycleSubspanJoins();
-        cycleSubspanJoins.sort(Comparator.naturalOrder());
-        Integer size = cycleSubspanGroup.getSize();
-        CycleSubspan firstSubspan = cycleSubspanJoins.get(0).getCycleSubspan();
-        CycleSubspan lastSubspan = cycleSubspanJoins.get(size - 1).getCycleSubspan();
-        int daysOffsetInSeconds = firstSubspan.getZeroIndexedCycleDay() * TimetableQuery.SECONDS_IN_A_DAY;
-        LocalDateTime dayStart = fromDate.plusSeconds(daysOffsetInSeconds);
-        LocalTime startTime = firstSubspan.getStartTime();
-        LocalTime endTime = lastSubspan.getEndTime();
-        LocalDateTime eventStartTime = dayStart.plusHours(startTime.getHour()).plusMinutes(startTime.getMinute());
-        LocalDateTime eventEndTime = dayStart.plusHours(endTime.getHour()).plusMinutes(endTime.getMinute());
-        setEventStart(eventStartTime);
-        setEventEnd(eventEndTime);
-    }
+    
 
     /**
      * For Hibernate
      * */
     protected Event() {
+    }
+
+    public ZoneId getStartTimeZone() {
+        return start.getTimeZone();
+    }
+
+    public void setStartTimeZone(ZoneId timeZone) {
+        this.start.setTimeZone(timeZone);
     }
 
     public LocalDateTime getCreationTime() {
@@ -104,14 +87,6 @@ public class Event {
         this.calendar = calendar;
     }
 
-    public EventReason getEventReason() {
-        return eventReason;
-    }
-
-    public void setEventReason(EventReason eventReason) {
-        this.eventReason = eventReason;
-    }
-
     public Set<EventAttendance> getEventAttendances() {
         return eventAttendances;
     }
@@ -120,51 +95,51 @@ public class Event {
         this.eventAttendances = eventAttendances;
     }
 
-    public String getName() {
-        return name;
+    public String getTitle() {
+        return title;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setTitle(String name) {
+        this.title = name;
     }
 
     public UUID getId() {
         return id;
     }
 
-    public Schedule getSchedule() {
-        return schedule;
-    }
-
-
-
 
     @PrePersist
     public void validateBoundaries() {
 
-        if (this.getEventStart().isAfter(this.getEventEnd()))
+        if (this.getStart().isAfter(this.getEnd()))
             throw new IllegalStateException("Event start must be before event end.");
 
     }
 
-    public LocalDateTime getEventStart() {
-        return eventStart;
+    public LocalDateTime getStart() {
+        return start.getDateTime();
     }
 
-    public LocalDateTime getEventEnd() {
-        return eventEnd;
+    public LocalDateTime getEnd() {
+        return end.getDateTime();
+    }
+    
+    public void setEnd(LocalDateTime end) {
+        this.end.setDateTime(
+        end
+                
+        );  
     }
 
-    public void setEventEnd(LocalDateTime end) {
-        this.eventEnd = end;
-    }
 
 
 
 
-
-    public void setEventStart(LocalDateTime eventStart) {
-      this.eventStart = eventStart;
+    public void setStart(LocalDateTime eventStart) {
+      this.start.setDateTime(
+              
+        eventStart
+      );
     }
 
 

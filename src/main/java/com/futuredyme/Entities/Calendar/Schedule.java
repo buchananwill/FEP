@@ -53,9 +53,6 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
     private List<WorkTaskSeriesUnit> workTaskSeriesUnits = new ArrayList<>();
 
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<Event> events = new LinkedHashSet<>();
-
-    @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkProjectSeries> workProjectSeries = new LinkedHashSet<>();
 
     public AutoBuildParameters getAutoBuildParameters() {
@@ -108,10 +105,6 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
 
     public void setWorkProjectSeries(Set<WorkProjectSeries> workProjectSeries) {
         this.workProjectSeries = workProjectSeries;
-    }
-
-    public Set<Event> getScheduleEvents() {
-        return events;
     }
 
     public void setScheduleEvents(Set<Event> events) {

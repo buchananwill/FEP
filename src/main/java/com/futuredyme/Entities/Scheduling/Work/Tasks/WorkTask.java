@@ -2,6 +2,7 @@ package com.futuredyme.Entities.Scheduling.Work.Tasks;
 
 
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
+import com.futuredyme.Entities.Calendar.Event;
 import com.futuredyme.Entities.Calendar.EventReason;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Roles.Party.Role;
@@ -20,6 +21,10 @@ import java.util.Set;
 @DiscriminatorValue("T")
 @Audited
 public class WorkTask extends EventReason implements ReasonInterface<WorkTask>, EntityWithType<WorkTask, WorkTaskType, WorkTaskTypeDto> {
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
+    @Column(name = "id", nullable = false)
+    protected Long id;
     @Column(name = "due_date", nullable = false)
     private LocalDateTime dueDate;
 
@@ -48,6 +53,8 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask>, 
 
     @OneToMany(mappedBy = "workTask", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkTaskUtilization> workTaskUtilizations = new LinkedHashSet<>();
+    @OneToMany(mappedBy = "eventReason", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<Event> events = new LinkedHashSet<>();
 
     public Set<WorkTaskUtilization> getWorkTaskUtilizations() {
         return workTaskUtilizations;
@@ -90,7 +97,6 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask>, 
         this.workProject = workProject;
     }
 
-    @Override
     public Float getNormalisedOutcomeMeasure() {
         return completedDate != null ? 1F : 0F;
     }
@@ -142,5 +148,17 @@ public class WorkTask extends EventReason implements ReasonInterface<WorkTask>, 
 
     protected void setId(Long id) {
         this.id = id;
+    }
+
+    public Set<Event> getEvents() {
+        return events;
+    }
+
+    public void setScheduleEvents(Set<Event> events) {
+        this.events = events;
+    }
+
+    public Long getId() {
+        return id;
     }
 }

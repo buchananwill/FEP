@@ -16,6 +16,9 @@ public class Calendar {
     @Column(name = "id", nullable = false)
     private UUID id;
 
+    @Column(name = "name")
+    private String name;
+
     @ManyToOne()
     @JoinColumn(name = "owner_role_id")
     private Role ownerRole;
@@ -23,6 +26,14 @@ public class Calendar {
 
     @OneToMany(mappedBy = "calendar", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<Event> events = new LinkedHashSet<>();
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
 
     protected Calendar() {
     }

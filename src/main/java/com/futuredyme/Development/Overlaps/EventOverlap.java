@@ -22,7 +22,7 @@ public class EventOverlap {
     }
 
     public static List<EventBoundary> getEventBoundaries(Event event) {
-        return List.of(new EventBoundaryStart(event, event.getEventStart()), new EventBoundaryEnd(event, event.getEventEnd()));
+        return List.of(new EventBoundaryStart(event, event.getStart()), new EventBoundaryEnd(event, event.getEnd()));
     }
 
     @Override
@@ -50,11 +50,11 @@ public class EventOverlap {
     }
 
     public LocalDateTime getOverlapStart() {
-        return overlappingEvent.getEventStart();
+        return overlappingEvent.getStart();
     }
 
     public LocalDateTime getOverlapEnd() {
-        return precedingEvent.getEventEnd();
+        return precedingEvent.getEnd();
     }
 
     public Event getPrecedingEvent() {
