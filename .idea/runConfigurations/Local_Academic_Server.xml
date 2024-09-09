@@ -12,7 +12,7 @@
       <env name="ZOD_OUTPUT" value="D:\Coding\fep-dashboard-1.0.0\src\api\dtos" />
       <env name="CREATE_DTOS" value="false" />
     </envs>
-    <module name="com.futuredyme.FutureEducationParadigm.main" />
+    <module name="FEP.FutureEducationParadigm.main" />
     <option name="SPRING_BOOT_MAIN_CLASS" value="com.futuredyme.AcademicServer" />
     <method v="2">
       <option name="Make" enabled="true" />
