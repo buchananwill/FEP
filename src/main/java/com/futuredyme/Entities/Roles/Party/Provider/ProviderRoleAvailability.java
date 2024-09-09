@@ -75,6 +75,11 @@ public class ProviderRoleAvailability implements
         return false;
     }
 
+    @Override
+    public boolean isAvailable() {
+        return availabilityCode.equals(AvailabilityCode.TRUE);
+    }
+
     public Party getParty() {
         return party;
     }

@@ -3,9 +3,12 @@ package com.futuredyme.Entities.Roles.Party.Provider;
 import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleDto;
 import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
 import com.futuredyme.Entities.Calendar.Calendar;
+import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Party;
+import com.futuredyme.Entities.Roles.Asset.ResourceRole;
+import com.futuredyme.Entities.Roles.Asset.RoleCycleSubspanManager;
 import com.futuredyme.Entities.Roles.Party.PartyRole;
 import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
 import com.futuredyme.Entities.Roles.Party.Role;
@@ -46,10 +49,13 @@ public class ProviderRole
         extends Role
         implements PartyRole<ProviderRole>,
         EntityWithType<ProviderRole, ProviderRoleType, ProviderRoleTypeDto>,
-        SelfSerializing<ProviderRole, ProviderRoleDto, Long>{
+        SelfSerializing<ProviderRole, ProviderRoleDto, Long>, ResourceRole, HasEmail {
 
     public static final String CAMEL_CASE = "providerRole";
     public static final int SECONDS_IN_AN_HOUR = 3_600;
+
+    @Transient
+    private final RoleCycleSubspanManager roleCycleSubspanManager = new RoleCycleSubspanManager(this::getProviderAvailabilities, this::getWorkTaskSeriesResourceRequirementItems);
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "knowledge_domain_id")
@@ -228,4 +234,23 @@ public class ProviderRole
     }
 
 
+    @Override
+    public Set<CycleSubspan> getAllowableCycleSubspans() {
+        return roleCycleSubspanManager.getAllowableCycleSubspans();
+    }
+
+    @Override
+    public Set<CycleSubspan> getAllocatedCycleSubspans(Schedule schedule) {
+        return roleCycleSubspanManager.getAllocatedCycleSubspans(schedule);
+    }
+
+    @Override
+    public String getEmail() {
+        return "not@implemented.com";
+    }
+
+    @Override
+    public void setEmail(String email) {
+
+    }
 }

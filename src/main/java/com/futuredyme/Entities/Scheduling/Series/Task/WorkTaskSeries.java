@@ -3,6 +3,7 @@ package com.futuredyme.Entities.Scheduling.Series.Task;
 import com.futuredyme.Dto.Generic.Secondary.AssetRoleDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesUnitDto;
+import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
@@ -259,5 +260,16 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
                 .map(WorkTaskSeriesResourceRequirementItem::getAssetRoleFulfillment)
                 .filter(Objects::nonNull)
                 .toList();
+    }
+
+    /**
+     * TODO: If WorkTaskSeries is allowed to exist independently of a project, it needs to be attached to a Schedule directly.
+     * */
+    public Schedule getSchedule() {
+        return getWorkProjectSeries().getSchedule();
+    }
+
+    public String getSubject() {
+        return getWorkTaskType().getNameSpaceIdentifier();
     }
 }

@@ -55,6 +55,14 @@ dependencies {
     implementation("org.reflections:reflections:0.10.2")
     implementation("org.jgrapht:jgrapht-core:1.5.2")
     implementation("com.google.ortools:ortools-java:9.10.4067")
+    // https://mvnrepository.com/artifact/com.microsoft.graph/microsoft-graph
+    implementation("com.microsoft.graph:microsoft-graph:6.15.0")
+    // https://mvnrepository.com/artifact/com.microsoft.kiota/microsoft-kiota-serialization-json
+    implementation("com.microsoft.kiota:microsoft-kiota-serialization-json:1.3.0")
+    // https://mvnrepository.com/artifact/com.microsoft.kiota/microsoft-kiota-http-okHttp
+    implementation("com.microsoft.kiota:microsoft-kiota-http-okHttp:1.3.0")
+
+
 
     implementation("cz.habarta.typescript-generator:typescript-generator-core:3.2.1263")
 

@@ -10,6 +10,7 @@ import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesDto;
 import com.futuredyme.Dto.Generic.WorkProjectSeriesAssignmentDto;
 import com.futuredyme.Dto.Generic.WorkProjectSeriesDto;
+import com.futuredyme.Dto.Outlook.EventSourceOutlook;
 import com.futuredyme.Dto.WorkTaskSeriesEventDto;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
@@ -187,5 +188,10 @@ public class WorkProjectSeriesAssignmentService extends AbstractBaseService<Work
         List<WorkTaskSeries> tasksSeriesByScheduleId = workTaskSeriesRepository.findByWorkProjectSeries_Schedule_Id(scheduleId);
         Map<KnowledgeDomain, List<WorkTaskSeries>> knowledgeDomainListMap = tasksSeriesByScheduleId.stream().collect(Collectors.groupingBy(workTaskSeries -> workTaskSeries.getWorkTaskType().getKnowledgeDomain()));
         return knowledgeDomainListMap.entrySet().stream().map(EventSource::extract).toList();
+    }
+    public List<EventSourceOutlook<KnowledgeDomainDto>> getWorkTaskSeriesAsOutlookEventsByKnowledgeDomain(Long scheduleId) {
+        List<WorkTaskSeries> tasksSeriesByScheduleId = workTaskSeriesRepository.findByWorkProjectSeries_Schedule_Id(scheduleId);
+        Map<KnowledgeDomain, List<WorkTaskSeries>> knowledgeDomainListMap = tasksSeriesByScheduleId.stream().collect(Collectors.groupingBy(workTaskSeries -> workTaskSeries.getWorkTaskType().getKnowledgeDomain()));
+        return knowledgeDomainListMap.entrySet().stream().map(EventSourceOutlook::extract).toList();
     }
 }

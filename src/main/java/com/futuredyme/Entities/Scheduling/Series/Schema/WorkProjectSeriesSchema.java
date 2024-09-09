@@ -20,6 +20,7 @@ import jakarta.validation.constraints.NotNull;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
+import org.hibernate.envers.NotAudited;
 
 import java.util.*;
 import java.util.function.Predicate;
@@ -88,6 +89,7 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
 
 
     @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    @NotAudited
     private Collection<WorkSchemaNode> workSchemaNodes = new ArrayList<>();
 
     public WorkProjectSeriesSchema(String name, WorkTaskType workTaskType, int workProjectBandwidth, float userToProviderRatio) {

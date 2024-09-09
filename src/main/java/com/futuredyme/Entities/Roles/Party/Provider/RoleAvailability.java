@@ -8,4 +8,8 @@ public interface RoleAvailability<T> extends IntersectionEntityRead<T, CycleSubs
     AvailabilityCode getAvailabilityCode();
 
     boolean setAvailabilityCode(AvailabilityCode availabilityCode);
+
+    boolean isAvailable();
+
+    CycleSubspan getCycleSubspan();
 }

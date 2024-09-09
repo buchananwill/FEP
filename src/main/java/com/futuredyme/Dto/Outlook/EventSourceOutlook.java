@@ -1,0 +1,122 @@
+package com.futuredyme.Dto.Outlook;
+
+import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
+import com.futuredyme.Entities.Roles.Asset.AssetRole;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.microsoft.graph.models.Location;
+import com.microsoft.graph.models.*;
+import com.microsoft.kiota.serialization.KiotaJsonSerialization;
+
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.List;
+
+import static com.futuredyme.Entities.Calendar.DateAndTimeAndZone.EUROPE_LONDON_DEFAULT_TIME_ZONE;
+
+public class EventSourceOutlook<T> {
+    private final T sourceData;
+    private final List<Event> events;
+    private final String id;
+
+    public EventSourceOutlook(T sourceData, List<Event> events, String id) {
+        this.sourceData = sourceData;
+        this.events = events;
+        this.id = id;
+    }
+
+    public static EventSourceOutlook<KnowledgeDomainDto> extract(Map.Entry<KnowledgeDomain, List<WorkTaskSeries>> knowledgeDomainListEntry) {
+        KnowledgeDomainDto knowledgeDomainDto = knowledgeDomainListEntry.getKey().convertToDto();
+        List<Attendee> attendees = new ArrayList<>();
+        List<Event> workTaskSeriesEventDtos = knowledgeDomainListEntry.getValue().stream()
+                .map(EventSourceOutlook::extractWorkTaskSeries)
+                .toList();
+        workTaskSeriesEventDtos.stream().map(Event::getAttendees).filter(Objects::nonNull).forEach(attendees::addAll);
+        return new EventSourceOutlook<>(
+                knowledgeDomainDto,
+                workTaskSeriesEventDtos,
+                knowledgeDomainDto.getId().toString()
+        );
+    }
+
+    private static Event extractWorkTaskSeries(WorkTaskSeries workTaskSeries) {
+        Event event = new Event();
+        event.setSubject(workTaskSeries.getSubject());
+        ItemBody itemBody = new ItemBody();
+        itemBody.setContentType(BodyType.Text);
+        List<Attendee> attendees = workTaskSeries.getProviderRoles().stream()
+                .map(EventSourceOutlook::createAttendee)
+                .toList();
+        event.setAttendees(attendees);
+        StringJoiner joiner = new StringJoiner(",");
+        for (Attendee attendee : attendees) {
+            String s = null;
+            try {
+                s = KiotaJsonSerialization.serializeAsString(attendee);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+            joiner.add(s);
+        }
+        String attendeesStringified = joiner.toString();
+        String attendeesForBody = String.format("[%s]", attendeesStringified);
+        attendeesForBody = attendeesForBody.replace("\"", "\\\"");
+        itemBody.setContent(attendeesForBody);
+        event.setBody(itemBody);
+        event.setTransactionId(UUID.randomUUID().toString());
+        List<Location> locations = EventSourceOutlook.extractLocations(workTaskSeries.getAssetRoles());
+        if (locations.size() == 1) {
+            event.setLocation(locations.get(0));
+        } else if (locations.size() > 1) {
+            event.setLocations(locations);
+        }
+        DateTimeTimeZone start = EventSourceOutlook.mapToDateTimeTimeZone(workTaskSeries.mapStartTimeToCycleBeginningThisWeek());
+        event.setStart(start);
+        DateTimeTimeZone end = EventSourceOutlook.mapToDateTimeTimeZone(workTaskSeries.mapEndTimeToCycleBeginningThisWeek());
+        event.setEnd(end);
+        return event;
+    }
+
+    private static Attendee createAttendee(ProviderRole providerRole) {
+        Attendee attendee = new Attendee();
+        EmailAddress emailAddress = new EmailAddress();
+        emailAddress.setAddress(providerRole.getEmail());
+        emailAddress.setName(providerRole.getParty().getName());
+        attendee.setEmailAddress(emailAddress);
+        attendee.setType(AttendeeType.Required);
+        return attendee;
+    }
+
+    private static List<Location> extractLocations(List<AssetRole> assetRoles) {
+        return assetRoles.stream()
+                .filter(AssetRole::isLocation)
+                .map(assetRole -> {
+                    Location location = new Location();
+                    location.setDisplayName(String.format("%s - %s", assetRole.getAsset().getName(), Optional.ofNullable(assetRole.getName()).orElse(assetRole.getType().getName())));
+                    location.setLocationType(LocationType.ConferenceRoom);
+                    return location;
+                }).toList();
+
+    }
+
+    private static DateTimeTimeZone mapToDateTimeTimeZone(LocalDateTime localDateTime) {
+        DateTimeTimeZone dateTimeTimeZone = new DateTimeTimeZone();
+        dateTimeTimeZone.setDateTime(localDateTime.toString());
+        dateTimeTimeZone.setTimeZone(EUROPE_LONDON_DEFAULT_TIME_ZONE);
+        return dateTimeTimeZone;
+    }
+
+    public T getSourceData() {
+        return sourceData;
+    }
+
+    public List<Event> getEvents() {
+        return events;
+    }
+
+    public String getId() {
+        return id;
+    }
+}

@@ -76,6 +76,11 @@ public class AssetRoleAvailability implements
         return false;
     }
 
+    @Override
+    public boolean isAvailable() {
+        return availabilityCode.equals(AvailabilityCode.TRUE);
+    }
+
     public Asset getAsset() {
         return asset;
     }
@@ -92,6 +97,7 @@ public class AssetRoleAvailability implements
         return assetRole;
     }
 
+    @Override
     public CycleSubspan getCycleSubspan() {
         return cycleSubspan;
     }

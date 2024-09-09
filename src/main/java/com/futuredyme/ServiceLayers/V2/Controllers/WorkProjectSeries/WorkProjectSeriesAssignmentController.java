@@ -8,6 +8,7 @@ import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesDto;
 import com.futuredyme.Dto.Generic.WorkProjectSeriesAssignmentDto;
+import com.futuredyme.Dto.Outlook.EventSourceOutlook;
 import com.futuredyme.Dto.WorkTaskSeriesEventDto;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
@@ -77,6 +78,13 @@ public class WorkProjectSeriesAssignmentController extends AbstractCrudBatchCont
     public ResponseEntity<List<EventSource<KnowledgeDomainDto>>> getKnowledgeDomainEventSource(@PathVariable Long scheduleId) {
         return processResponseWithNotFoundSadPath(
                 () -> ResponseEntity.ok(workProjectSeriesAssignmentService.getWorkTaskSeriesAsEventsByKnowledgeDomain(scheduleId)),
+                getLogger()
+        );
+    }
+    @GetMapping("/schedule/{scheduleId}/asKnowledgeDomainEventSourcesOutlook")
+    public ResponseEntity<List<EventSourceOutlook<KnowledgeDomainDto>>> getKnowledgeDomainEventSourceOutlook(@PathVariable Long scheduleId) {
+        return processResponseWithNotFoundSadPath(
+                () -> ResponseEntity.ok(workProjectSeriesAssignmentService.getWorkTaskSeriesAsOutlookEventsByKnowledgeDomain(scheduleId)),
                 getLogger()
         );
     }

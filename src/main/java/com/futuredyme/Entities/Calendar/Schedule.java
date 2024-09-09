@@ -32,6 +32,7 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
     @Column(name = "creation_date_time", nullable = false)
     private LocalDateTime creationDateTime;
 
+    // TODO: Replace this with the embeddable time class.
     @Column(name = "from_date")
     private LocalDateTime fromDate;
 

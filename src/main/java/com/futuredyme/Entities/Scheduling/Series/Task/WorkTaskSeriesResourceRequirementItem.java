@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Scheduling.Series.Task;
 
+import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
@@ -48,6 +49,7 @@ public class WorkTaskSeriesResourceRequirementItem {
 
     public void setAssetRoleFulfillment(AssetRole assetRoleFulfillment) {
         this.assetRoleFulfillment = assetRoleFulfillment;
+        assetRoleFulfillment.getWorkTaskSeriesResourceRequirementItems().add(this);
     }
 
     @Nullable
@@ -102,4 +104,7 @@ public class WorkTaskSeriesResourceRequirementItem {
         this.id = id;
     }
 
+    public Schedule getSchedule() {
+        return getWorkTaskSeries().getSchedule();
+    }
 }

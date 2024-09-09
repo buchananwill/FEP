@@ -1,26 +1,23 @@
 package com.futuredyme.Scheduling.ResourceFulfillment;
 
+import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
+import com.futuredyme.Entities.Roles.Asset.ResourceRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesResourceRequirementItem;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesResourceRequirementItemDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Time.CycleSubspan;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class SimpleWorkTaskSeriesResourceAssigner implements WorkTaskSeriesResourceAssigner {
-    private static <RoleType> @NotNull Map<RoleType, List<WorkTaskSeriesResourceRequirementItem>> getRequirements(Stream<WorkTaskSeriesResourceRequirementItem> flatStreamFromSet, Function<WorkTaskSeriesResourceRequirementItem, RoleType> roleTypeFunction) {
-        return flatStreamFromSet
-                .filter(workTaskSeriesResourceRequirementItem -> roleTypeFunction.apply(workTaskSeriesResourceRequirementItem) != null)
-                .collect(Collectors.groupingBy(roleTypeFunction));
-    }
+
 
     @Override
     public List<WorkTaskSeriesResourceRequirementItemDto> assignFulfillments(Set<WorkTaskSeries> workTaskSeriesSet) {
@@ -41,21 +38,41 @@ public class SimpleWorkTaskSeriesResourceAssigner implements WorkTaskSeriesResou
             workTaskType.getAssetRoleTypeWorkTaskTypeSuitabilities()
                     .stream()
                     .filter(assetRoleTypeWorkTaskTypeSuitability -> assetRoleTypeWorkTaskTypeSuitability.getAssetRoleType().equals(assetRoleType))
-                    .max(Comparator.comparing(AssetRoleTypeWorkTaskTypeSuitability::getRating))
+                    .sorted(Comparator.comparing(AssetRoleTypeWorkTaskTypeSuitability::getRating))
                     .map(AssetRoleTypeWorkTaskTypeSuitability::getAsset)
-                    .flatMap(asset -> asset.getAssetRole(assetRoleType))
+                    .map(asset -> asset.getAssetRole(assetRoleType))
+                    .filter(Optional::isPresent)
+                    .map(Optional::get)
+                    .filter(assetRole -> this.checkIsAvailable(assetRole, workTaskSeriesResourceRequirementItem))
+                    .findFirst()
                     .ifPresent(workTaskSeriesResourceRequirementItem::setAssetRoleFulfillment);
         }
         if (providerRoleType != null) {
             workTaskType.getProviderRoleTypeWorkTaskTypeSuitabilities()
                     .stream()
                     .filter(providerRoleTypeWorkTaskTypeSuitability -> providerRoleTypeWorkTaskTypeSuitability.getProviderRoleType().equals(providerRoleType))
-                    .max(Comparator.comparing(ProviderRoleTypeWorkTaskTypeSuitability::getRating))
+                    .sorted(Comparator.comparing(ProviderRoleTypeWorkTaskTypeSuitability::getRating))
                     .map(ProviderRoleTypeWorkTaskTypeSuitability::getParty)
-                    .flatMap(party -> party.getProviderRole(providerRoleType))
+                    .map(party -> party.getProviderRole(providerRoleType))
+                    .filter(Optional::isPresent)
+                    .map(Optional::get)
+                    .filter(providerRole -> this.checkIsAvailable(providerRole, workTaskSeriesResourceRequirementItem))
+                    .findFirst()
                     .ifPresent(workTaskSeriesResourceRequirementItem::setProviderRoleFulfillment);
         }
         return WorkTaskSeriesResourceRequirementItemDto.extract(workTaskSeriesResourceRequirementItem);
+    }
+
+    private boolean checkIsAvailable(ResourceRole assetRole, WorkTaskSeriesResourceRequirementItem workTaskSeriesResourceRequirementItem) {
+        Schedule schedule = workTaskSeriesResourceRequirementItem.getSchedule();
+        List<CycleSubspan> cycleSubspans = workTaskSeriesResourceRequirementItem.getWorkTaskSeries().getCycleSubspans();
+        Set<CycleSubspan> allowableCycleSubspans = assetRole.getAllowableCycleSubspans();
+        Set<CycleSubspan> cycleSubspanSet = assetRole.getAllocatedCycleSubspans(schedule);
+
+        boolean anyOverlaps = cycleSubspans.stream().anyMatch(cycleSubspanSet::contains);
+        boolean allAvailable = allowableCycleSubspans.containsAll(cycleSubspans);
+
+        return !anyOverlaps && allAvailable;
     }
 
 
