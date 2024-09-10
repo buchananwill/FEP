@@ -16,6 +16,7 @@ public class MicrosoftGraphModule extends SimpleModule {
         // Register your serializer for specific types or even generically
         addSerializer(Event.class, new MicrosoftGraphSerializer<>(Event.class));
         addSerializer(Attendee.class, new MicrosoftGraphSerializer<>(Attendee.class));
+        addSerializer(EmailAddress.class, new MicrosoftGraphSerializer<>(EmailAddress.class));
         // You can add more classes or use inheritance for generalizations
     }
 

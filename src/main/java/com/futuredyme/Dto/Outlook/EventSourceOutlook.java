@@ -8,11 +8,13 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Knowl
 import com.microsoft.graph.models.Location;
 import com.microsoft.graph.models.*;
 import com.microsoft.kiota.serialization.KiotaJsonSerialization;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static com.futuredyme.Entities.Calendar.DateAndTimeAndZone.EUROPE_LONDON_DEFAULT_TIME_ZONE;
 
@@ -44,25 +46,13 @@ public class EventSourceOutlook<T> {
     private static Event extractWorkTaskSeries(WorkTaskSeries workTaskSeries) {
         Event event = new Event();
         event.setSubject(workTaskSeries.getSubject());
-        ItemBody itemBody = new ItemBody();
-        itemBody.setContentType(BodyType.Text);
         List<Attendee> attendees = workTaskSeries.getProviderRoles().stream()
                 .map(EventSourceOutlook::createAttendee)
-                .toList();
+                .collect(Collectors.toCollection(ArrayList::new));
         event.setAttendees(attendees);
-        StringJoiner joiner = new StringJoiner(",");
-        for (Attendee attendee : attendees) {
-            String s = null;
-            try {
-                s = KiotaJsonSerialization.serializeAsString(attendee);
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-            joiner.add(s);
-        }
-        String attendeesStringified = joiner.toString();
-        String attendeesForBody = String.format("[%s]", attendeesStringified);
-        attendeesForBody = attendeesForBody.replace("\"", "\\\"");
+        ItemBody itemBody = new ItemBody();
+        itemBody.setContentType(BodyType.Text);
+        String attendeesForBody = getAttendeesAsString(new ArrayList<>(attendees));
         itemBody.setContent(attendeesForBody);
         event.setBody(itemBody);
         event.setTransactionId(UUID.randomUUID().toString());
@@ -79,13 +69,30 @@ public class EventSourceOutlook<T> {
         return event;
     }
 
+    private static @NotNull String getAttendeesAsString(List<Attendee> attendees) {
+        StringJoiner joiner = new StringJoiner(",");
+        for (Attendee attendee : attendees) {
+            String s = null;
+            try {
+                s = KiotaJsonSerialization.serializeAsString(attendee);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+            joiner.add(s);
+        }
+        String attendeesStringified = joiner.toString();
+        String attendeesForBody = String.format("[%s]", attendeesStringified);
+        attendeesForBody = attendeesForBody.replace("\"", "\\\"");
+        return attendeesForBody;
+    }
+
     private static Attendee createAttendee(ProviderRole providerRole) {
         Attendee attendee = new Attendee();
+        attendee.setType(AttendeeType.Required);
         EmailAddress emailAddress = new EmailAddress();
         emailAddress.setAddress(providerRole.getEmail());
         emailAddress.setName(providerRole.getParty().getName());
         attendee.setEmailAddress(emailAddress);
-        attendee.setType(AttendeeType.Required);
         return attendee;
     }
 
