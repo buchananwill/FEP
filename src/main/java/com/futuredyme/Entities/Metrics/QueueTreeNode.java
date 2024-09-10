@@ -95,15 +95,14 @@ public class QueueTreeNode {
     }
 
     private void extractNodeLinkLists(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest, Map<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping>> collect) {
-        if (collect.isEmpty()) return;
+
         TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping> taskSource = taskRequest.getTaskSource();
-        WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryWorkerGrouping = collect.get(taskSource);
+        CycleSubspanGroup cycleSubspanGroupOrNull = Optional.ofNullable(collect.get(taskSource)).map(wGrouping -> wGrouping.unboxWorkerGrouping(taskRequest)).map(CycleWorkerGrouping::getCycleSubspanGroup).orElse(null);
+
         List<WorkProjectSeriesFactory> nodeLinks = taskSource.getNodeLinks();
 
-        CycleSubspanGroup cycleSubspanGroup =  cycleFactoryWorkerGrouping.unboxWorkerGrouping(taskRequest).getCycleSubspanGroup();
-
         for (WorkProjectSeriesFactory workProjectSeriesFactory : nodeLinks) {
-            workProjectSeriesFactory.establishQueueTreeNodeLink(cycleSubspanGroup, this);
+            workProjectSeriesFactory.establishQueueTreeNodeLink(cycleSubspanGroupOrNull, this);
         }
     }
 

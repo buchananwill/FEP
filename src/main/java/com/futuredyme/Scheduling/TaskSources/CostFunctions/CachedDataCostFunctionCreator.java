@@ -69,6 +69,7 @@ public class CachedDataCostFunctionCreator implements AllocationCostFunctionGene
         DeltaOverlapCostFunction deltaOverlapCostFunction = new DeltaOverlapCostFunction(workProjectSeriesFactory.getWorkProjectSeries(), partySnapshot, teachersPerSubject,10D );
         AbsoluteConcurrencyCostFunction<Party> partyAbsoluteConcurrencyCostFunction = new AbsoluteConcurrencyCostFunction<>(partySnapshot, workTaskTypeThisRequest, taskRequestToWorkTaskTypeBandwidthMap);
         AbsoluteConcurrencyCostFunction<Asset> assetAbsoluteConcurrencyCostFunction = new AbsoluteConcurrencyCostFunction<>(allocationData.getWorkProjectSeriesCache().getAssetSnapshot(), workTaskTypeThisRequest, taskRequestToWorkTaskTypeBandwidthMap);
+        PartyCycleSubspanConcurrencyFunction partyCycleSubspanConcurrencyFunction = new PartyCycleSubspanConcurrencyFunction(partySnapshot, workTaskTypeThisRequest, taskRequestToWorkTaskTypeBandwidthMap);
         CaptiveTimeCostFunction captiveTimeCostFunction = new CaptiveTimeCostFunction(captiveTimeOutliers, 1D);
 
 
@@ -76,6 +77,7 @@ public class CachedDataCostFunctionCreator implements AllocationCostFunctionGene
                 assetAbsoluteConcurrencyCostFunction,
                 partyAbsoluteConcurrencyCostFunction,
                 deltaOverlapCostFunction,
+                partyCycleSubspanConcurrencyFunction,
 //                phaseCostFunction,
                 captiveTimeCostFunction
         );

@@ -1,14 +1,17 @@
 package com.futuredyme.Entities.Metrics;
 
 import com.futuredyme.Dto.WorkProjectSeriesNodeLinkDto;
+import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
+import jakarta.annotation.Nullable;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
 
 import java.util.Objects;
+import java.util.Optional;
 
 @Entity
 @Table(name = AcademicConstants.SERVICEPRODUCTCYCLENODELINK_TABLE_NAME, uniqueConstraints = {
@@ -33,12 +36,13 @@ public class WorkProjectSeriesNodeLink {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "outcome_id")
+    @Nullable
     private CycleSubspanGroup outcome;
 
     @Column(name = "work_project_series_to_string")
     private String workProjectSeriesToString;
 
-    public WorkProjectSeriesNodeLink(WorkProjectSeries workProjectSeries, CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode) {
+    public WorkProjectSeriesNodeLink(WorkProjectSeries workProjectSeries, @Nullable CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode) {
         this.workProjectSeries = workProjectSeries;
         this.queueTreeNode = queueTreeNode;
         this.outcome = cycleSubspanGroup;
@@ -58,6 +62,7 @@ public class WorkProjectSeriesNodeLink {
         return this;
     }
 
+    @Nullable
     public CycleSubspanGroup getOutcome() {
         return outcome;
     }
@@ -110,7 +115,7 @@ public class WorkProjectSeriesNodeLink {
         return new WorkProjectSeriesNodeLinkDto(
                 getId(),
                 getWorkProjectSeries().getId(),
-                getOutcome().getId()
+                Optional.ofNullable(getOutcome()).map(Identifiable::getId).orElse(null)
         );
     }
 }
