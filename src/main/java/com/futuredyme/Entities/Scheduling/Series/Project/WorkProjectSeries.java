@@ -9,12 +9,14 @@ import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import jakarta.persistence.*;
@@ -25,6 +27,8 @@ import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDate;
 import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 
 @NamedEntityGraph(
@@ -242,5 +246,9 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
         return cycleSubspanManager.getWorkTaskSeriesSetView().stream()
                 .map(WorkTaskSeries::getCycleSubspanGroup)
                 .toList();
+    }
+
+    public Map<ProviderRoleType, Long> getProviderRoleTypeCountMap() {
+        return getWorkTaskType().getProviderRoleTypeCountMap();
     }
 }

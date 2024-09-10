@@ -12,7 +12,7 @@ import org.jgrapht.graph.DefaultWeightedEdge;
 import java.util.Map;
 import java.util.Set;
 
-public class BandwidthGraphConcurrencyCostFunction<T extends LongIdentifiable> extends AllocationCostFunction {
+public class AbsoluteConcurrencyCostFunction<T extends LongIdentifiable> extends AllocationCostFunction {
 
     private final WorkTaskTypeConcurrencySnapshot<T> snapshot;
     private final WorkTaskType workTaskTypeThisRequest;
@@ -20,7 +20,7 @@ public class BandwidthGraphConcurrencyCostFunction<T extends LongIdentifiable> e
     private ClassificationComponentTraversalMap<WorkTaskType, T, Set<ResourceRequirementItem>> concurrencyDeltaAndLimitMap;
 
 
-    public BandwidthGraphConcurrencyCostFunction(WorkTaskTypeConcurrencySnapshot<T> snapshot, WorkTaskType workTaskTypeThisRequest, Map<WorkTaskType, Integer> workTaskTypeBandwidthMap) {
+    public AbsoluteConcurrencyCostFunction(WorkTaskTypeConcurrencySnapshot<T> snapshot, WorkTaskType workTaskTypeThisRequest, Map<WorkTaskType, Integer> workTaskTypeBandwidthMap) {
         this.snapshot = snapshot;
         this.workTaskTypeThisRequest = workTaskTypeThisRequest;
         this.workTaskTypeBandwidthMap = workTaskTypeBandwidthMap;

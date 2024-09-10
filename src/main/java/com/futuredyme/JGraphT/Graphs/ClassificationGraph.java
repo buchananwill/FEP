@@ -7,6 +7,7 @@ import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import org.jgrapht.Graph;
 
 import java.util.*;
+import java.util.function.BiPredicate;
 
 public interface ClassificationGraph<T extends LongIdentifiable,U extends LongIdentifiable,V, E> extends Graph<ClassificationNode<T,U,V>, E> {
     Classification<T, U, V> getClassificationA(T TypeA);
@@ -22,4 +23,6 @@ public interface ClassificationGraph<T extends LongIdentifiable,U extends LongId
 
 
     ClassificationComponentTraversalMap<T,U,V> computeConcurrencyDeltaAndLimitMap(T TypeAThisRequest, Map<T, Integer> TypeABandwidthMap, Comparator<Classification<T, U, V>> comparator);
+
+    LinkedHashMap<Classification<T, U, V>, Boolean> computeTraversalWithPredicate(T nodeOfTypeA, Comparator<Classification<T, U, V>> comparator, BiPredicate<Set<T>, Set<U>> resourceInspectionPredicate);
 }

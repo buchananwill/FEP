@@ -19,6 +19,7 @@ import org.slf4j.LoggerFactory;
 import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentifiable> implements WorkTaskTypeConcurrencySnapshot<T> {
 
@@ -32,6 +33,7 @@ public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentif
     private final ClassificationGraph<WorkTaskType, T, Set<ResourceRequirementItem>, DefaultWeightedEdge> classificationGraph;
     private final BiFunction<T, Set<ResourceRequirementItem>, Integer> tCapacityFunction;
     private final BiMap<ClassificationComponentTraversalMap<WorkTaskType, T, Set<ResourceRequirementItem>>, CycleSubspanGroup, Double> traversalQueryCacheMap = new HashBiMap<>();
+    private final BiMap<Set<WorkTaskType>, CycleSubspanGroup, Map<CycleSubspan, Set<WorkProjectSeries>>> allocationsAcrossCacheMap = new HashBiMap<>();
 
     public WorkTaskTypeClassificationConcurrencySnapshot(
             Set<WorkProjectSeries> workProjectSeriesSnapshot,
@@ -52,7 +54,8 @@ public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentif
 
     @Override
     public Set<WorkProjectSeries> getCycleOverlaps(WorkTaskType workTaskType, CycleSubspanGroup cycleSubSpanGroup) {
-        return Set.of();
+        Classification<WorkTaskType, T, Set<ResourceRequirementItem>> classificationA = classificationGraph.getClassificationA(workTaskType);
+        return getCycleOverlaps(classificationA, cycleSubSpanGroup);
     }
 
     @Override
@@ -125,7 +128,8 @@ public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentif
                     .map(t -> tCapacityFunction.apply(t, workTaskTypeTSetClassification.getClassificationReference()))
                     .reduce(Integer::sum)
                     .orElse(0);
-            return capacity-taskVolume;
+            int spaceCapacity = capacity - taskVolume;
+            return spaceCapacity;
         });
     }
 
@@ -146,6 +150,24 @@ public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentif
 
     public boolean contains(WorkProjectSeries workProjectSeries) {
         return workProjectSeriesSnapshot.contains(workProjectSeries);
+    }
+
+    @Override
+    public Map<CycleSubspan, Set<WorkProjectSeries>> getAllocationsAcross(CycleSubspanGroup cycleSubspanGroup, Set<WorkTaskType> setWorkTaskTypes) {
+        Map<CycleSubspan, Set<WorkProjectSeries>> responseMap = allocationsAcrossCacheMap.get(setWorkTaskTypes, cycleSubspanGroup);
+        if (responseMap == null) {
+            Map<Classification<WorkTaskType, T, Set<ResourceRequirementItem>>, List<WorkTaskType>> classificationListMap = setWorkTaskTypes.stream().collect(Collectors.groupingBy(classificationGraph::getClassificationA));
+            responseMap = cycleSubspanGroup.streamCycleSubspans()
+                    .collect(Collectors.toMap(
+                            Function.identity(),
+                            cycleSubspan -> classificationListMap.keySet().stream()
+                                    .map(classification -> classificationAllocationCacheMap.getOrDefault(classification, new HashMap<>()))
+                                    .map(innerMap -> innerMap.getOrDefault(cycleSubspan, new HashSet<>()))
+                                    .flatMap(Collection::stream)
+                                    .collect(Collectors.toSet())
+                    ));
+        }
+        return responseMap;
     }
 
     public Set<WorkProjectSeries> getCycleOverlaps(Classification<WorkTaskType, T, Set<ResourceRequirementItem>> subject, CycleSubspanGroup cycleSubSpanGroup) {

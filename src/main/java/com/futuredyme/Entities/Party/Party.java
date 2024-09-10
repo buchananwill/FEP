@@ -8,12 +8,15 @@ import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskType
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit;
+import com.futuredyme.Entities.Time.CycleSubspan;
+import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
 import java.time.LocalDate;
 import java.util.*;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 
 @Entity
@@ -113,5 +116,12 @@ public abstract class Party implements Nameable, LongIdentifiable {
         return getProviderRoles().stream()
                 .filter(pr -> pr.getType().equals(providerRoleType))
                 .findFirst();
+    }
+
+    /**
+     * TODO: This is currently assuming that we could make a party available for any of its roles at any time it is available for any role, i.e role availability can be re-allocated within the roles of any single party.
+     * */
+    public boolean isAvailable(Set<CycleSubspan> cycleSubspans) {
+        return providerRoleAvailability.stream().map(ProviderRoleAvailability::getCycleSubspan).collect(Collectors.toSet()).containsAll(cycleSubspans);
     }
 }

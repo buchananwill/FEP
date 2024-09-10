@@ -67,14 +67,14 @@ public class CachedDataCostFunctionCreator implements AllocationCostFunctionGene
 
         PhaseCostFunction phaseCostFunction = new PhaseCostFunction(() -> workProjectSeriesFactory.getIdealCycleSubspanManager().peekIdealPeriod(), this.allocationData.getTimetableQuery());
         DeltaOverlapCostFunction deltaOverlapCostFunction = new DeltaOverlapCostFunction(workProjectSeriesFactory.getWorkProjectSeries(), partySnapshot, teachersPerSubject,10D );
-        BandwidthGraphConcurrencyCostFunction<Party> partyBandwidthGraphConcurrencyCostFunction = new BandwidthGraphConcurrencyCostFunction<>(partySnapshot, workTaskTypeThisRequest, taskRequestToWorkTaskTypeBandwidthMap);
-        BandwidthGraphConcurrencyCostFunction<Asset> assetBandwidthGraphConcurrencyCostFunction = new BandwidthGraphConcurrencyCostFunction<>(allocationData.getWorkProjectSeriesCache().getAssetSnapshot(), workTaskTypeThisRequest, taskRequestToWorkTaskTypeBandwidthMap);
+        AbsoluteConcurrencyCostFunction<Party> partyAbsoluteConcurrencyCostFunction = new AbsoluteConcurrencyCostFunction<>(partySnapshot, workTaskTypeThisRequest, taskRequestToWorkTaskTypeBandwidthMap);
+        AbsoluteConcurrencyCostFunction<Asset> assetAbsoluteConcurrencyCostFunction = new AbsoluteConcurrencyCostFunction<>(allocationData.getWorkProjectSeriesCache().getAssetSnapshot(), workTaskTypeThisRequest, taskRequestToWorkTaskTypeBandwidthMap);
         CaptiveTimeCostFunction captiveTimeCostFunction = new CaptiveTimeCostFunction(captiveTimeOutliers, 1D);
 
 
         return List.of(
-                assetBandwidthGraphConcurrencyCostFunction,
-                partyBandwidthGraphConcurrencyCostFunction,
+                assetAbsoluteConcurrencyCostFunction,
+                partyAbsoluteConcurrencyCostFunction,
                 deltaOverlapCostFunction,
 //                phaseCostFunction,
                 captiveTimeCostFunction
