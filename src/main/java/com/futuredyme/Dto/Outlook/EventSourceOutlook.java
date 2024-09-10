@@ -49,7 +49,7 @@ public class EventSourceOutlook<T> {
         List<Attendee> attendees = workTaskSeries.getProviderRoles().stream()
                 .map(EventSourceOutlook::createAttendee)
                 .collect(Collectors.toCollection(ArrayList::new));
-        event.setAttendees(attendees);
+//        event.setAttendees(attendees);
         ItemBody itemBody = new ItemBody();
         itemBody.setContentType(BodyType.Text);
         String attendeesForBody = getAttendeesAsString(new ArrayList<>(attendees));
@@ -82,7 +82,7 @@ public class EventSourceOutlook<T> {
         }
         String attendeesStringified = joiner.toString();
         String attendeesForBody = String.format("[%s]", attendeesStringified);
-        attendeesForBody = attendeesForBody.replace("\"", "\\\"");
+//        attendeesForBody = attendeesForBody.replace("\"", "\\\"");
         return attendeesForBody;
     }
 

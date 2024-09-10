@@ -15,7 +15,7 @@ public class KiotaSideEffectTest {
 
     public static final String END_TIME = "2017-04-15T14:00:00";
     public static final String START_TIME = "2017-04-15T12:00:00";
-    private static final GraphServiceClient graphServiceClient = new GraphServiceClient(new BaseGraphRequestAdapter(new AnonymousAuthenticationProvider()));
+//    private static final GraphServiceClient graphServiceClient = new GraphServiceClient(new BaseGraphRequestAdapter(new AnonymousAuthenticationProvider()));
 
     public static void main(String[] args) {
         Event event = createEvent();
