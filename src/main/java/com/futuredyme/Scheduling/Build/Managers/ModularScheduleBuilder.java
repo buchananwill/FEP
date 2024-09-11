@@ -24,7 +24,6 @@ import com.futuredyme.JGraphT.Graphs.WorkTaskTypeBandwidthGraphBuilder;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.Build.Boxes.*;
 import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
-import com.futuredyme.Scheduling.Build.Jank.WorkTaskTypeBandwidthLimitSource;
 import com.futuredyme.Scheduling.Build.Process.ProcessBuild;
 import com.futuredyme.Scheduling.Build.TaskBatchQueue.TaskForestQueueBuilder;
 import com.futuredyme.Scheduling.Build.Tasks.AssignmentResolverConcrete;
@@ -64,7 +63,6 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private final ScheduleRepository scheduleRepository;
     private final WorkAssignmentMapper workAssignmentMapper;
     private TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> taskQueueBuilder;
-    private WorkTaskTypeBandwidthLimitSource bandwidthLimitSource;
     private AssignmentForestGrower assignmentForestGrower;
     private Cycle cycle;
     private Schedule schedule;
@@ -254,8 +252,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         if (assignmentResolverConcrete == null) assignmentResolverConcrete = new AssignmentResolverConcrete(
                 workProjectSeriesCache,
                 getSchedule(cycle),
-                timetableQueryProducer,
-                bandwidthLimitSource
+                timetableQueryProducer
         );
         return assignmentResolverConcrete;
     }
@@ -321,11 +318,6 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
                     .thenComparing(Organization::hashCode)
                     .compare(parent1, parent2);
         };
-    }
-
-    @Override
-    public void setWorkProjectSeriesSchemaBandwidthLimitSource(WorkTaskTypeBandwidthLimitSource workTaskTypeBandwidthLimitSource) {
-        this.bandwidthLimitSource = workTaskTypeBandwidthLimitSource;
     }
 
     @Override

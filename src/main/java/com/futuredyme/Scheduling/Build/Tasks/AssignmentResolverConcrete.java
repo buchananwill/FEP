@@ -5,7 +5,6 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssig
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Scheduling.Build.Boxes.TimetableQueryProducer;
-import com.futuredyme.Scheduling.Build.Jank.WorkTaskTypeBandwidthLimitSource;
 import com.futuredyme.Scheduling.Cache.AllocationData;
 import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
 import com.futuredyme.Scheduling.Cache.TimetableQuery;
@@ -28,11 +27,11 @@ public class AssignmentResolverConcrete implements AssignmentResolver {
     private final TimetableQuery timetableQuery;
     private final AllocationCostFunctionGenerator costFunctionGenerator;
 
-    public AssignmentResolverConcrete(@NotNull SchedulingWorkProjectSeriesCache workProjectSeriesCache, @NotNull Schedule schedule, TimetableQueryProducer timetableQueryProducer, @NotNull WorkTaskTypeBandwidthLimitSource bandwidthLimitSource) {
+    public AssignmentResolverConcrete(@NotNull SchedulingWorkProjectSeriesCache workProjectSeriesCache, @NotNull Schedule schedule, TimetableQueryProducer timetableQueryProducer) {
         this.workProjectSeriesCache = workProjectSeriesCache;
         this.schedule = schedule;
         timetableQuery = timetableQueryProducer.apply(schedule.getCycle().getId());
-        costFunctionGenerator = new CachedDataCostFunctionCreator(new AllocationData(workProjectSeriesCache, timetableQuery, bandwidthLimitSource ));
+        costFunctionGenerator = new CachedDataCostFunctionCreator(new AllocationData(workProjectSeriesCache, timetableQuery));
     }
 
 

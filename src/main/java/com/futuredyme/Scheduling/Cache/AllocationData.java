@@ -1,8 +1,5 @@
 package com.futuredyme.Scheduling.Cache;
 
-import com.futuredyme.Scheduling.Build.Jank.WorkTaskTypeBandwidthLimitSource;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-
 /*
  * AllocationData Class Review:
  *
@@ -44,10 +41,7 @@ public class AllocationData implements AllocationParameters, AllocationLiveData 
     private SchedulingWorkProjectSeriesCache lessonCycles;
     private TimetableQuery timetableQuery;
 
-    private final WorkTaskTypeBandwidthLimitSource bandwidthLimitSource;
-
-    public AllocationData(SchedulingWorkProjectSeriesCache lessonCycles, TimetableQuery timetableQuery, WorkTaskTypeBandwidthLimitSource bandwidthLimitSource) {
-        this.bandwidthLimitSource = bandwidthLimitSource;
+    public AllocationData(SchedulingWorkProjectSeriesCache lessonCycles, TimetableQuery timetableQuery) {
         setLessonCycles(lessonCycles);
         setTimetableQuery(timetableQuery);
     }
@@ -71,8 +65,4 @@ public class AllocationData implements AllocationParameters, AllocationLiveData 
     }
 
 
-    @Override
-    public int getAbsoluteBandwidthLimit(WorkTaskType workTaskType) {
-        return bandwidthLimitSource.getAbsoluteBandwidthLimit(workTaskType);
-    }
 }

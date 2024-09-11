@@ -7,7 +7,6 @@ import com.futuredyme.Entities.Calendar.Schedule;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.ReportStatus;
 import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
-import com.futuredyme.Scheduling.Build.Jank.WorkTaskTypeBandwidthLimitSource;
 import com.futuredyme.ServiceLayers.Repositories.FeasibilityReportRepository;
 import com.futuredyme.ServiceLayers.Repositories.ScheduleRepository;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.FeasibilityReportFulfillment;
@@ -40,7 +39,7 @@ public class AsyncBuildCompleter {
 
     @Async
     @Transactional
-    public void completeBuild(Supplier<ScheduleBuilderBean> scheduleBuilderBeanSupplier, Supplier<WorkTaskTypeBandwidthLimitSource> limitSourceSupplier, ScheduleDto scheduleDto) {
+    public void completeBuild(Supplier<ScheduleBuilderBean> scheduleBuilderBeanSupplier, ScheduleDto scheduleDto) {
         FeasibilityReport feasibilityReport = scheduleBuilderBeanSupplier.get().getFeasibilityReport(scheduleDto.cycleId());
         FeasibilityReportDto feasibilityReportDto = feasibilityReportRepository.saveAndFlush(feasibilityReport).convertToDto();
         CompletableFuture<FeasibilityReport> feasibilityReportCompletableFuture = completeReport(feasibilityReportDto, scheduleBuilderBeanSupplier);
@@ -52,7 +51,6 @@ public class AsyncBuildCompleter {
             scheduleRepository.saveAndFlush(schedule);
         } else {
             ScheduleBuilderBean builderBean = scheduleBuilderBeanSupplier.get();
-            builderBean.setWorkProjectSeriesSchemaBandwidthLimitSource(limitSourceSupplier.get());
                 try {
                     builderBean.completeScheduling(scheduleDto);
                 } catch (Exception e) {

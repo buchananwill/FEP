@@ -58,7 +58,6 @@ public class CachedDataCostFunctionCreator implements AllocationCostFunctionGene
     public List<AllocationCostFunction> apply(WorkProjectSeriesFactory workProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
 
         WorkTaskType workTaskTypeThisRequest = workProjectSeriesFactory.getWorkTaskType(taskRequest);
-        int teachersPerSubject = allocationData.getAbsoluteBandwidthLimit(workTaskTypeThisRequest);
         Map<WorkTaskType, Integer> taskRequestToWorkTaskTypeBandwidthMap = workProjectSeriesFactory.getTaskRequestToWorkTaskTypeBandwidthMap(taskRequest);
         WorkTaskTypeConcurrencySnapshot<Party> partySnapshot = allocationData.getWorkProjectSeriesCache().getPartySnapshot();
         List<CycleSubspanGroup> cycleSubspanGroupList = partySnapshot.getAllAllocatedCycleSubspanGroups(workTaskTypeThisRequest);
@@ -66,7 +65,7 @@ public class CachedDataCostFunctionCreator implements AllocationCostFunctionGene
 
 
         PhaseCostFunction phaseCostFunction = new PhaseCostFunction(() -> workProjectSeriesFactory.getIdealCycleSubspanManager().peekIdealPeriod(), this.allocationData.getTimetableQuery());
-        DeltaOverlapCostFunction deltaOverlapCostFunction = new DeltaOverlapCostFunction(workProjectSeriesFactory.getWorkProjectSeries(), partySnapshot, teachersPerSubject,10D );
+        DeltaOverlapClassificationCostFunction<Party> deltaOverlapCostFunction = new DeltaOverlapClassificationCostFunction<>(workProjectSeriesFactory.getWorkProjectSeries(), partySnapshot, 1D );
         AbsoluteConcurrencyCostFunction<Party> partyAbsoluteConcurrencyCostFunction = new AbsoluteConcurrencyCostFunction<>(partySnapshot, workTaskTypeThisRequest, taskRequestToWorkTaskTypeBandwidthMap);
         AbsoluteConcurrencyCostFunction<Asset> assetAbsoluteConcurrencyCostFunction = new AbsoluteConcurrencyCostFunction<>(allocationData.getWorkProjectSeriesCache().getAssetSnapshot(), workTaskTypeThisRequest, taskRequestToWorkTaskTypeBandwidthMap);
         PartyCycleSubspanConcurrencyFunction partyCycleSubspanConcurrencyFunction = new PartyCycleSubspanConcurrencyFunction(partySnapshot, workTaskTypeThisRequest, taskRequestToWorkTaskTypeBandwidthMap);

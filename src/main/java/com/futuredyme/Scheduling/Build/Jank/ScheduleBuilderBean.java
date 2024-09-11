@@ -36,8 +36,6 @@ public interface ScheduleBuilderBean {
     @Transactional(timeout = TWO_HOURS_IN_SECONDS)
     void completeScheduling(ScheduleDto schedule);
 
-    void setWorkProjectSeriesSchemaBandwidthLimitSource(WorkTaskTypeBandwidthLimitSource workTaskTypeBandwidthLimitSource);
-
     SchedulingWorkProjectSeriesCache getSchedulingCache();
 
 
