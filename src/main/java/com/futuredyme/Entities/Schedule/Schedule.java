@@ -8,6 +8,7 @@ import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.ReportStatus;
 import com.futuredyme.Entities.Time.Cycle;
+import com.futuredyme.Scheduling.TaskSources.CostFunctions.CostFunctionCreatorFactory;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -215,12 +216,13 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
         this.workProjectSeries = workProjectSeries;
     }
 
-    public void addCostParameters(List<String> defaultList) {
-        Set<CostParameter> costParameters1 = costParameters;
-        for (int position = 0; position < defaultList.size(); position++) {
-            String stringKey = defaultList.get(position);
+    public void addCostParameters(List<String> stringList) {
+        Set<CostParameter> costParameterSet = costParameters;
+        for (String stringKey : stringList) {
+            int position = CostFunctionCreatorFactory.getDefaultList().indexOf(stringKey);
+            if (position < 0) continue; // TODO: Explore dynamic cost ordering, or more flexible ways of storing/accessing the cost parameter keys.
             CostParameter costParameter = new CostParameter(this, stringKey, position);
-            costParameters1.add(costParameter);
+            costParameterSet.add(costParameter);
         }
     }
 }
