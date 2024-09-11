@@ -193,7 +193,7 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
         return getAutoBuildParameters().getForceSaveMetrics();
     }
 
-    public int getMultiUnoTimeoutMs() {
+    public int getMultiUndoTimeoutMs() {
         return getAutoBuildParameters().getMultiStepUndoTimeoutMs();
     }
 

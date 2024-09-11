@@ -33,7 +33,6 @@ import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
 import com.futuredyme.Scheduling.Cache.WorkTaskTypeGraphBasedCache;
 import com.futuredyme.Scheduling.ResourceFulfillment.SimpleWorkTaskSeriesResourceAssigner;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
-import com.futuredyme.Scheduling.TaskSources.CostFunctions.CostFunctionCreatorFactory;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 import com.futuredyme.ServiceLayers.Repositories.BuildMetricRepository;
@@ -207,7 +206,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         schedule = scheduleRepository.findById(scheduleDto.getId()).orElseGet(() -> getSchedule(getCycle(scheduleDto.cycleId())));
         createTaskQueue(schedule.getCycle().getId());
         ProcessBuild processBuild = new ProcessBuild(taskQueueBuilder, metricExtractor);
-        boolean isSuccess = processBuild.doBuild(schedule.getMultiUndoIncrement(), schedule.getMultiUnoTimeoutMs()) == Auction.AuctionState.SUCCESS;
+        boolean isSuccess = processBuild.doBuild(schedule.getMultiUndoIncrement(), schedule.getMultiUndoTimeoutMs()) == Auction.AuctionState.SUCCESS;
         if (schedule.saveBuild()) {
             saveSchedule(isSuccess);
             fulfillWorkTaskSeries(schedule);
