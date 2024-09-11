@@ -6,8 +6,8 @@ import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.Dto.AutoBuildParametersDto;
 import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.Entities.Asset.Asset;
-import com.futuredyme.Entities.Calendar.AutoBuildParameters;
-import com.futuredyme.Entities.Calendar.Schedule;
+import com.futuredyme.Entities.Schedule.AutoBuildParameters;
+import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Entities.Party.Organization.Organization;
@@ -33,6 +33,7 @@ import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
 import com.futuredyme.Scheduling.Cache.WorkTaskTypeGraphBasedCache;
 import com.futuredyme.Scheduling.ResourceFulfillment.SimpleWorkTaskSeriesResourceAssigner;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.TaskSources.CostFunctions.CostFunctionCreatorFactory;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 import com.futuredyme.ServiceLayers.Repositories.BuildMetricRepository;
@@ -234,6 +235,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         Cycle cycle = getCycle(cycleId);
         Schedule schedule = getSchedule(cycle);
         schedule.setAutoBuildParameters(new AutoBuildParameters(autoBuildParametersDto));
+        schedule.addCostParameters(CostFunctionCreatorFactory.getDefaultList());
         return scheduleRepository.saveAndFlush(schedule);
     }
 

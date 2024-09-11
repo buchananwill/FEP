@@ -2,7 +2,7 @@ package com.futuredyme.ServiceLayers.V2.Services.Schedules;
 
 import com.futuredyme.Dto.AutoBuildParametersDto;
 import com.futuredyme.Dto.ScheduleDto;
-import com.futuredyme.Entities.Calendar.Schedule;
+import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.ReportStatus;
 import com.futuredyme.Scheduling.Build.Managers.SingletonBuildManager;

@@ -1,6 +1,7 @@
 package com.futuredyme.Scheduling.Build.Tasks;
 
-import com.futuredyme.Entities.Calendar.Schedule;
+import com.futuredyme.Entities.Schedule.CostParameter;
+import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
@@ -16,6 +17,7 @@ import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -52,14 +54,9 @@ public class AssignmentResolverConcrete implements AssignmentResolver {
     }
 
     private List<CostFunctionCreator> getCreators(@NotNull Schedule schedule) {
-        CostFunctionCreator deltaCreator = new DeltaOverlapClassificationCostFunction.Creator<>(allocationContext -> allocationContext.getWorkProjectSeriesCache().getPartySnapshot());
-        CostFunctionCreator phaseCostFunction = new PhaseCostFunction.Creator();
-        CostFunctionCreator partyAbsoluteConcurrencyCostFunction = new AbsoluteConcurrencyCostFunction.Creator<>(allocationContext -> allocationContext.getWorkProjectSeriesCache().getPartySnapshot());
-        CostFunctionCreator assetAbsoluteConcurrencyCostFunction = new AbsoluteConcurrencyCostFunction.Creator<>(allocationContext -> allocationContext.getWorkProjectSeriesCache().getAssetSnapshot());
-        CostFunctionCreator partyCycleSubspanConcurrencyFunction = new PartyCycleSubspanConcurrencyFunction.Creator(allocationContext -> allocationContext.getWorkProjectSeriesCache().getPartySnapshot());
-        CostFunctionCreator captiveTimeCostFunction = new CaptiveTimeCostFunction.Creator(allocationContext -> allocationContext.getWorkProjectSeriesCache().getPartySnapshot());
-
-        return List.of(assetAbsoluteConcurrencyCostFunction, partyAbsoluteConcurrencyCostFunction, partyAbsoluteConcurrencyCostFunction, partyCycleSubspanConcurrencyFunction, captiveTimeCostFunction, deltaCreator, phaseCostFunction);
+        CostFunctionCreatorFactory costFunctionCreatorFactory = new CostFunctionCreatorFactory();
+        List<String> costFunctionKeys = schedule.getCostParameters().stream().sorted(Comparator.comparing(CostParameter::getPosition)).map(CostParameter::getName).toList();
+        return costFunctionCreatorFactory.create(costFunctionKeys);
     }
 
 }

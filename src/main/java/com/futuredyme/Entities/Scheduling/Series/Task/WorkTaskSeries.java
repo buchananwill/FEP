@@ -1,9 +1,8 @@
 package com.futuredyme.Entities.Scheduling.Series.Task;
 
-import com.futuredyme.Dto.Generic.Secondary.AssetRoleDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesUnitDto;
-import com.futuredyme.Entities.Calendar.Schedule;
+import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;

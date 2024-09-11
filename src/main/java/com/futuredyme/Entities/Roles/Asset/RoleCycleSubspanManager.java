@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.Roles.Asset;
 
-import com.futuredyme.Entities.Calendar.Schedule;
+import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Roles.Party.Provider.RoleAvailability;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesResourceRequirementItem;

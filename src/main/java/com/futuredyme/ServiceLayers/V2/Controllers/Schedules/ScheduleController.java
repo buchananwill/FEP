@@ -1,10 +1,8 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Schedules;
 
 import com.futuredyme.Dto.AutoBuildParametersDto;
-import com.futuredyme.Dto.DataSummaries.Feasibility.FeasibilityReportDto;
-import com.futuredyme.Dto.DataSummaries.Feasibility.FullReportDto;
 import com.futuredyme.Dto.ScheduleDto;
-import com.futuredyme.Entities.Calendar.Schedule;
+import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchController;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudController;

@@ -8,7 +8,7 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomainMan
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
-import com.futuredyme.Entities.Calendar.Schedule;
+import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
@@ -25,6 +25,7 @@ import com.futuredyme.Scheduling.Cache.TimetableQuery;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.AllocationCostFunction;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleTessellatable;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.TaskSources.CostFunctions.CycleSubspanGroupCostFunction;
 import com.futuredyme.Scheduling.TaskSources.Factories.Managers.DeliveryAllocationTokenManager;
 import com.futuredyme.Scheduling.TaskSources.Factories.Managers.FactoryMetricManager;
 import com.futuredyme.Scheduling.TaskSources.Factories.Managers.IdealCycleSubspanManager;
@@ -62,7 +63,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     private final FactoryMetricManager factoryMetricManager;
     private final WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> workerDomainManager;
     private AllocationCostFunctionGenerator allocationCostFunctionGenerator;
-    private List<AllocationCostFunction> allocationCostFunctionList;
+    private List<CycleSubspanGroupCostFunction> allocationCostFunctionList;
     public WorkProjectSeriesFactory(WorkProjectSeriesSchema workProjectSeriesSchema, SchedulingWorkProjectSeriesCache workProjectSeriesCache, TimetableQuery timetableQuery, @NotNull Schedule schedule, WorkSchemaNode workSchemaNode) {
         super(workSchemaNode);
         this.workProjectSeriesSchema = workProjectSeriesSchema;
@@ -209,8 +210,8 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         if (allocationCostFunctionList == null) acquireCostFunctionList(taskRequest);
         if (!workerDomainManager.workerGroupingIsDomainFeasible(new CycleWorkerGrouping(cycleSubspanGroup))) return Double.POSITIVE_INFINITY;
         double fee = 0D;
-        for (AllocationCostFunction function : allocationCostFunctionList) {
-            if (function.isActive())
+        for (CycleSubspanGroupCostFunction function : allocationCostFunctionList) {
+//            if (function.isActive()) // Currently assuming that all cost functions that have been instantiated are applied.
                 fee += function.apply(cycleSubspanGroup);
             if (fee == Double.POSITIVE_INFINITY) {
                 factoryMetricManager.incrementInfinityCount(cycleSubspanGroup);
@@ -276,8 +277,8 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
 
         if (allocationCostFunctionGenerator == null) throw new IllegalStateException("Need calculator to return cost!" + this);
         allocationCostFunctionList = allocationCostFunctionGenerator.apply(this, taskRequest);
-        if (!this.isCostConstraints())
-            allocationCostFunctionList.forEach(costFunction -> costFunction.setActive(false));
+//        if (!this.isCostConstraints())
+//            allocationCostFunctionList.forEach(costFunction -> costFunction.setActive(false));
     }
 
     @Override

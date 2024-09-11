@@ -2,7 +2,7 @@ package com.futuredyme.Scheduling.Build.Managers;
 
 import com.futuredyme.Dto.AutoBuildParametersDto;
 import com.futuredyme.Dto.DataSummaries.Feasibility.FeasibilityReportDto;
-import com.futuredyme.Entities.Calendar.Schedule;
+import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;

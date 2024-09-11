@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.Scheduling.Series.Task;
 
-import com.futuredyme.Entities.Calendar.Schedule;
+import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;

@@ -1,7 +1,7 @@
 package com.futuredyme.Dto;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
-import com.futuredyme.Entities.Calendar.Schedule;
+import com.futuredyme.Entities.Schedule.Schedule;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;

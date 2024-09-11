@@ -37,6 +37,17 @@ public class CostFunctionCreatorFactory {
         costFunctionCreatorMap.put(CAPTIVE_TIME_COST_FUNCTION, captiveTimeCostFunction);
     }
 
+    public static List<String> getDefaultList() {
+        return List.of(
+                ASSET_ABSOLUTE_CONCURRENCY_FUNCTION,
+                PARTY_ABSOLUTE_CONCURRENCY_FUNCTION,
+                PARTY_CYCLE_SUBSPAN_CONCURRENCY_FUNCTION,
+                CAPTIVE_TIME_COST_FUNCTION,
+                DELTA_CREATOR,
+                PHASE_COST_FUNCTION
+        );
+    }
+
     public List<CostFunctionCreator> create(List<String> keys) {
         return keys.stream().map(costFunctionCreatorMap::get).filter(Objects::nonNull).toList();
     }

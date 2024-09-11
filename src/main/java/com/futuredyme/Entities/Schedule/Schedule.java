@@ -1,4 +1,4 @@
-package com.futuredyme.Entities.Calendar;
+package com.futuredyme.Entities.Schedule;
 
 import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
@@ -56,26 +56,8 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkProjectSeries> workProjectSeries = new LinkedHashSet<>();
 
-    public AutoBuildParameters getAutoBuildParameters() {
-        return autoBuildParameters;
-    }
-
-    public void setAutoBuildParameters(AutoBuildParameters autoBuildParameters) {
-        this.autoBuildParameters = autoBuildParameters;
-    }
-
-    public ReportStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(ReportStatus status) {
-        this.status = status;
-    }
-
-    public Schedule(LocalDateTime creationDateTime, LocalDateTime scheduleStartDateTime) {
-        this.creationDateTime = creationDateTime;
-        this.fromDate = scheduleStartDateTime;
-    }
+    @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<CostParameter> costParameters = new LinkedHashSet<>();
 
     /**
      * HIBERNATE ONLY
@@ -88,27 +70,13 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
         this.creationDateTime = LocalDateTime.now();
     }
 
-    public Schedule(LocalDateTime localDateTime) {
-        setCreationDateTime(localDateTime);
+    public Set<CostParameter> getCostParameters() {
+        return costParameters;
     }
 
-    public Cycle getCycle() {
-        return cycle;
+    public void setCostParameters(Set<CostParameter> costParameters) {
+        this.costParameters = costParameters;
     }
-
-    public void setCycle(Cycle cycle) {
-        this.cycle = cycle;
-    }
-
-    public Set<WorkProjectSeries> getWorkProjectSeries() {
-        return workProjectSeries;
-    }
-
-    public void setWorkProjectSeries(Set<WorkProjectSeries> workProjectSeries) {
-        this.workProjectSeries = workProjectSeries;
-    }
-
-
 
     public List<WorkTaskSeriesUnit> getWorkTaskSeriesUnits() {
         return workTaskSeriesUnits;
@@ -155,28 +123,8 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
         this.id = id;
     }
 
-    public Boolean isActive() {
-        return active;
-    }
-
     public void setActive(Boolean active) {
         this.active = active;
-    }
-
-    public LocalDateTime getThruDate() {
-        return thruDate;
-    }
-
-    public void setThruDate(LocalDateTime thruDate) {
-        this.thruDate = thruDate;
-    }
-
-    public LocalDateTime getFromDate() {
-        return fromDate;
-    }
-
-    public void setFromDate(LocalDateTime fromDate) {
-        this.fromDate = fromDate;
     }
 
     @Override
@@ -192,8 +140,52 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
         );
     }
 
+    public LocalDateTime getFromDate() {
+        return fromDate;
+    }
+
+    public LocalDateTime getThruDate() {
+        return thruDate;
+    }
+
+    public Boolean isActive() {
+        return active;
+    }
+
+    public Cycle getCycle() {
+        return cycle;
+    }
+
+    public ReportStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(ReportStatus status) {
+        this.status = status;
+    }
+
+    public void setCycle(Cycle cycle) {
+        this.cycle = cycle;
+    }
+
+    public void setThruDate(LocalDateTime thruDate) {
+        this.thruDate = thruDate;
+    }
+
+    public void setFromDate(LocalDateTime fromDate) {
+        this.fromDate = fromDate;
+    }
+
     public boolean saveBuild() {
         return getAutoBuildParameters().getSaveBuild();
+    }
+
+    public AutoBuildParameters getAutoBuildParameters() {
+        return autoBuildParameters;
+    }
+
+    public void setAutoBuildParameters(AutoBuildParameters autoBuildParameters) {
+        this.autoBuildParameters = autoBuildParameters;
     }
 
     public boolean forceSaveMetrics() {
@@ -213,5 +205,22 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
                 .map(WorkProjectSeries::getWorkTaskSeriesSetView)
                 .flatMap(Collection::stream)
                 .toList();
+    }
+
+    public Set<WorkProjectSeries> getWorkProjectSeries() {
+        return workProjectSeries;
+    }
+
+    public void setWorkProjectSeries(Set<WorkProjectSeries> workProjectSeries) {
+        this.workProjectSeries = workProjectSeries;
+    }
+
+    public void addCostParameters(List<String> defaultList) {
+        Set<CostParameter> costParameters1 = costParameters;
+        for (int position = 0; position < defaultList.size(); position++) {
+            String stringKey = defaultList.get(position);
+            CostParameter costParameter = new CostParameter(this, stringKey, position);
+            costParameters1.add(costParameter);
+        }
     }
 }

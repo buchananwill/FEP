@@ -1,4 +1,4 @@
-package com.futuredyme.Entities.Calendar;
+package com.futuredyme.Entities.Schedule;
 
 import com.futuredyme.Dto.AutoBuildParametersDto;
 import jakarta.persistence.Column;

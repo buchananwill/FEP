@@ -1,6 +1,6 @@
 package com.futuredyme.Dto;
 
-import com.futuredyme.Entities.Calendar.AutoBuildParameters;
+import com.futuredyme.Entities.Schedule.AutoBuildParameters;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Positive;
 

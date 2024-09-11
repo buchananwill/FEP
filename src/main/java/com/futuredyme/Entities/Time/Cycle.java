@@ -1,7 +1,7 @@
 package com.futuredyme.Entities.Time;
 
 import com.futuredyme.Dto.Generic.Primary.CycleDto;
-import com.futuredyme.Entities.Calendar.Schedule;
+import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Schema.IntegerScalarProduct;
 import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocation;
@@ -9,8 +9,6 @@ import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.CycleSubspanGrou
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.Scheduling.Cache.CycleModel;
 import jakarta.persistence.*;
-import org.hibernate.annotations.Fetch;
-import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 
 import java.time.DayOfWeek;
