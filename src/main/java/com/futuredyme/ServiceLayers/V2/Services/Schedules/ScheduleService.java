@@ -1,11 +1,12 @@
 package com.futuredyme.ServiceLayers.V2.Services.Schedules;
 
-import com.futuredyme.Dto.AutoBuildParametersDto;
 import com.futuredyme.Dto.ScheduleDto;
+import com.futuredyme.Dto.ScheduleParametersDto;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.ReportStatus;
 import com.futuredyme.Scheduling.Build.Managers.SingletonBuildManager;
+import com.futuredyme.Scheduling.TaskSources.CostFunctions.CostFunctionCreatorFactory;
 import com.futuredyme.ServiceLayers.Repositories.ScheduleRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
@@ -16,6 +17,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.function.Function;
 
 @Service
@@ -44,7 +46,7 @@ public class ScheduleService extends AbstractBaseService<Schedule, ScheduleDto, 
     }
 
 
-    public ScheduleDto buildSchedule(Long cycleId, AutoBuildParametersDto autoBuildParametersDto) {
+    public ScheduleDto buildSchedule(Long cycleId, ScheduleParametersDto autoBuildParametersDto) {
         return singletonBuildManager.doBuild(cycleId, autoBuildParametersDto);
     }
 
@@ -71,5 +73,9 @@ public class ScheduleService extends AbstractBaseService<Schedule, ScheduleDto, 
     @Override
     protected JpaSpecificationExecutor<Schedule> getSpecificationExecutor() {
         return scheduleRepository;
+    }
+
+    public List<String> getCostParameterList() {
+        return CostFunctionCreatorFactory.getDefaultList();
     }
 }

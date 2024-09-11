@@ -3,8 +3,8 @@ package com.futuredyme.Scheduling.Build.Managers;
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Algorithms.QueueTree.BuildMetricExtractor;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
-import com.futuredyme.Dto.AutoBuildParametersDto;
 import com.futuredyme.Dto.ScheduleDto;
+import com.futuredyme.Dto.ScheduleParametersDto;
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Schedule.AutoBuildParameters;
 import com.futuredyme.Entities.Schedule.Schedule;
@@ -197,7 +197,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     @Override
     @Transactional
-    public Schedule initializeSchedule(Long cycleId, AutoBuildParametersDto autoBuildParametersDto) {
+    public Schedule initializeSchedule(Long cycleId, ScheduleParametersDto autoBuildParametersDto) {
         return initializeScheduleForBuild(cycleId, autoBuildParametersDto);
     }
 
@@ -231,11 +231,11 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         scheduleRepository.saveAndFlush(this.schedule);
     }
 
-    private Schedule initializeScheduleForBuild(Long cycleId, AutoBuildParametersDto autoBuildParametersDto) {
+    private Schedule initializeScheduleForBuild(Long cycleId, ScheduleParametersDto scheduleParametersDto) {
         Cycle cycle = getCycle(cycleId);
         Schedule schedule = getSchedule(cycle);
-        schedule.setAutoBuildParameters(new AutoBuildParameters(autoBuildParametersDto));
-        schedule.addCostParameters(CostFunctionCreatorFactory.getDefaultList());
+        schedule.setAutoBuildParameters(new AutoBuildParameters(scheduleParametersDto.autoBuildParametersDto()));
+        schedule.addCostParameters(scheduleParametersDto.costParameters());
         return scheduleRepository.saveAndFlush(schedule);
     }
 

@@ -10,41 +10,41 @@ import java.util.Objects;
 public class CostFunctionCreatorFactory {
 
     private static final Map<String, CostFunctionCreator> costFunctionCreatorMap = new HashMap<>();
-    public static final String DELTA_CREATOR = "DELTA_CREATOR";
-    public static final String PHASE_COST_FUNCTION = "PHASE_COST_FUNCTION";
-    public static final String PARTY_ABSOLUTE_CONCURRENCY_FUNCTION = "PARTY_ABSOLUTE_CONCURRENCY_FUNCTION";
-    public static final String ASSET_ABSOLUTE_CONCURRENCY_FUNCTION = "ASSET_ABSOLUTE_CONCURRENCY_FUNCTION";
-    public static final String PARTY_CYCLE_SUBSPAN_CONCURRENCY_FUNCTION = "PARTY_CYCLE_SUBSPAN_CONCURRENCY_FUNCTION";
-    public static final String CAPTIVE_TIME_COST_FUNCTION = "CAPTIVE_TIME_COST_FUNCTION";
+    public static final String DELTA_OVERLAPS = "DELTA_OVERLAPS";
+    public static final String PHASE_DIFFERENCE_FROM_IDEAL = "PHASE_DIFFERENCE_FROM_IDEAL";
+    public static final String PARTY_ABSOLUTE_CONCURRENCY = "PARTY_ABSOLUTE_CONCURRENCY";
+    public static final String ASSET_ABSOLUTE_CONCURRENCY = "ASSET_ABSOLUTE_CONCURRENCY";
+    public static final String PARTY_CYCLE_SUBSPAN_CONCURRENCY = "PARTY_CYCLE_SUBSPAN_CONCURRENCY";
+    public static final String CAPTIVE_TIME = "CAPTIVE_TIME";
 
     public CostFunctionCreatorFactory() {
         CostFunctionCreator deltaCreator = new DeltaOverlapClassificationCostFunction.Creator<>(allocationContext -> allocationContext.getWorkProjectSeriesCache().getPartySnapshot());
-        costFunctionCreatorMap.put(DELTA_CREATOR, deltaCreator);
+        costFunctionCreatorMap.put(DELTA_OVERLAPS, deltaCreator);
 
         CostFunctionCreator phaseCostFunction = new PhaseCostFunction.Creator();
-        costFunctionCreatorMap.put(PHASE_COST_FUNCTION, phaseCostFunction);
+        costFunctionCreatorMap.put(PHASE_DIFFERENCE_FROM_IDEAL, phaseCostFunction);
 
         CostFunctionCreator partyAbsoluteConcurrencyCostFunction = new AbsoluteConcurrencyCostFunction.Creator<>(allocationContext -> allocationContext.getWorkProjectSeriesCache().getPartySnapshot());
-        costFunctionCreatorMap.put(PARTY_ABSOLUTE_CONCURRENCY_FUNCTION, partyAbsoluteConcurrencyCostFunction);
+        costFunctionCreatorMap.put(PARTY_ABSOLUTE_CONCURRENCY, partyAbsoluteConcurrencyCostFunction);
 
         CostFunctionCreator assetAbsoluteConcurrencyCostFunction = new AbsoluteConcurrencyCostFunction.Creator<>(allocationContext -> allocationContext.getWorkProjectSeriesCache().getAssetSnapshot());
-        costFunctionCreatorMap.put(ASSET_ABSOLUTE_CONCURRENCY_FUNCTION, assetAbsoluteConcurrencyCostFunction);
+        costFunctionCreatorMap.put(ASSET_ABSOLUTE_CONCURRENCY, assetAbsoluteConcurrencyCostFunction);
 
         CostFunctionCreator partyCycleSubspanConcurrencyFunction = new PartyCycleSubspanConcurrencyFunction.Creator(allocationContext -> allocationContext.getWorkProjectSeriesCache().getPartySnapshot());
-        costFunctionCreatorMap.put(PARTY_CYCLE_SUBSPAN_CONCURRENCY_FUNCTION, partyCycleSubspanConcurrencyFunction);
+        costFunctionCreatorMap.put(PARTY_CYCLE_SUBSPAN_CONCURRENCY, partyCycleSubspanConcurrencyFunction);
 
         CostFunctionCreator captiveTimeCostFunction = new CaptiveTimeCostFunction.Creator(allocationContext -> allocationContext.getWorkProjectSeriesCache().getPartySnapshot());
-        costFunctionCreatorMap.put(CAPTIVE_TIME_COST_FUNCTION, captiveTimeCostFunction);
+        costFunctionCreatorMap.put(CAPTIVE_TIME, captiveTimeCostFunction);
     }
 
     public static List<String> getDefaultList() {
         return List.of(
-                ASSET_ABSOLUTE_CONCURRENCY_FUNCTION,
-                PARTY_ABSOLUTE_CONCURRENCY_FUNCTION,
-                PARTY_CYCLE_SUBSPAN_CONCURRENCY_FUNCTION,
-                CAPTIVE_TIME_COST_FUNCTION,
-                DELTA_CREATOR,
-                PHASE_COST_FUNCTION
+                ASSET_ABSOLUTE_CONCURRENCY,
+                PARTY_ABSOLUTE_CONCURRENCY,
+                PARTY_CYCLE_SUBSPAN_CONCURRENCY,
+                CAPTIVE_TIME,
+                DELTA_OVERLAPS,
+                PHASE_DIFFERENCE_FROM_IDEAL
         );
     }
 

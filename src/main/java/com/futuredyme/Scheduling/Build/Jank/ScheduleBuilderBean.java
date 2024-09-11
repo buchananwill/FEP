@@ -1,7 +1,7 @@
 package com.futuredyme.Scheduling.Build.Jank;
 
-import com.futuredyme.Dto.AutoBuildParametersDto;
 import com.futuredyme.Dto.ScheduleDto;
+import com.futuredyme.Dto.ScheduleParametersDto;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
@@ -31,7 +31,7 @@ public interface ScheduleBuilderBean {
      * TODO: Could we add a parameter here for the ProviderRoleType??
      */
     @Transactional
-    Schedule initializeSchedule(Long cycleId, AutoBuildParametersDto autoBuildParametersDto);
+    Schedule initializeSchedule(Long cycleId, ScheduleParametersDto autoBuildParametersDto);
 
     @Transactional(timeout = TWO_HOURS_IN_SECONDS)
     void completeScheduling(ScheduleDto schedule);
