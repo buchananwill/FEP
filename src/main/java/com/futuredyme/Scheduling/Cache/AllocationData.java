@@ -36,7 +36,7 @@ package com.futuredyme.Scheduling.Cache;
  */
 
 
-public class AllocationData implements AllocationParameters, AllocationLiveData {
+public class AllocationData implements AllocationContext {
 
     private SchedulingWorkProjectSeriesCache lessonCycles;
     private TimetableQuery timetableQuery;

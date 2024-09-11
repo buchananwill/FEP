@@ -1,11 +1,15 @@
 package com.futuredyme.Scheduling.TaskSources.CostFunctions;
 
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
+import com.futuredyme.Scheduling.Cache.AllocationContext;
+import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import org.jetbrains.annotations.NotNull;
@@ -22,6 +26,19 @@ public class PartyCycleSubspanConcurrencyFunction extends CycleSubspanSpecificCo
 
     public PartyCycleSubspanConcurrencyFunction(WorkTaskTypeConcurrencySnapshot<Party> snapshot, WorkTaskType workTaskTypeThisRequest, Map<WorkTaskType, Integer> workTaskTypeBandwidthMap) {
         super(snapshot, workTaskTypeThisRequest, workTaskTypeBandwidthMap);
+    }
+
+    public static class Creator implements CostFunctionCreator{
+        private final Function<AllocationContext, WorkTaskTypeConcurrencySnapshot<Party>> snapshotFunction;
+
+        public Creator(Function<AllocationContext, WorkTaskTypeConcurrencySnapshot<Party>> snapshotFunction) {
+            this.snapshotFunction = snapshotFunction;
+        }
+
+        @Override
+        public CycleSubspanGroupCostFunction createWith(AllocationContext allocationContext, WorkProjectSeriesFactory workProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+            return new PartyCycleSubspanConcurrencyFunction(snapshotFunction.apply(allocationContext), workProjectSeriesFactory.getWorkTaskType(taskRequest), workProjectSeriesFactory.getTaskRequestToWorkTaskTypeBandwidthMap(taskRequest));
+        }
     }
 
     @Override

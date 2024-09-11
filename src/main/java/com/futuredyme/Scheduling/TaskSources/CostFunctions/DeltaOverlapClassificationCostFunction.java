@@ -1,9 +1,15 @@
 package com.futuredyme.Scheduling.TaskSources.CostFunctions;
 
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
+import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
+import com.futuredyme.Scheduling.Cache.AllocationContext;
+import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
+import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
 import org.jetbrains.annotations.NotNull;
 
@@ -11,6 +17,7 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 
 /** Compiles a list of the lessonCycles that already share the same subject and at least one TimetablePeriod.
  * Compiles a second list for the same criteria with respect to a candidate lessonTime for the owning CycleFactory.
@@ -28,11 +35,31 @@ public class DeltaOverlapClassificationCostFunction<T extends LongIdentifiable> 
     private final Set<WorkProjectSeries> existingExclusionCache;
     private final double scaleFactor;
 
-    public DeltaOverlapClassificationCostFunction(WorkProjectSeries workProjectSeries, WorkTaskTypeConcurrencySnapshot<T> workConcurrencySnapshot, Double strengthFactor) {
+    protected DeltaOverlapClassificationCostFunction(WorkProjectSeries workProjectSeries, WorkTaskTypeConcurrencySnapshot<T> workConcurrencySnapshot, Double strengthFactor) {
         this.workProjectSeries = workProjectSeries;
         this.workConcurrencySnapshot = workConcurrencySnapshot;
         existingExclusionCache = Set.copyOf(getExistingExclusions(workProjectSeries, workConcurrencySnapshot));
         this.scaleFactor = strengthFactor;
+    }
+
+    public static class Creator<T extends LongIdentifiable> implements CostFunctionCreator{
+
+
+        private final Function<AllocationContext, WorkTaskTypeConcurrencySnapshot<T>> snapshotFunction;
+
+        public Creator(Function<AllocationContext, WorkTaskTypeConcurrencySnapshot<T>> snapshotFunction) {
+
+            this.snapshotFunction = snapshotFunction;
+        }
+
+
+
+        @Override
+        public CycleSubspanGroupCostFunction createWith(AllocationContext allocationContext, WorkProjectSeriesFactory workProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+            WorkTaskTypeConcurrencySnapshot<T> partySnapshot = snapshotFunction.apply(allocationContext, workProjectSeriesFactory.getWorkTaskType(taskRequest));
+            return new DeltaOverlapClassificationCostFunction<>(workProjectSeriesFactory.getWorkProjectSeries(), partySnapshot, 1D );
+
+        }
     }
 
 

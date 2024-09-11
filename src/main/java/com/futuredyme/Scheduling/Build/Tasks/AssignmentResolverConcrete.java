@@ -8,7 +8,7 @@ import com.futuredyme.Scheduling.Build.Boxes.TimetableQueryProducer;
 import com.futuredyme.Scheduling.Cache.AllocationData;
 import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
 import com.futuredyme.Scheduling.Cache.TimetableQuery;
-import com.futuredyme.Scheduling.TaskSources.CostFunctions.CachedDataCostFunctionCreator;
+import com.futuredyme.Scheduling.TaskSources.CostFunctions.CostFunctionFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
@@ -27,11 +27,15 @@ public class AssignmentResolverConcrete implements AssignmentResolver {
     private final TimetableQuery timetableQuery;
     private final AllocationCostFunctionGenerator costFunctionGenerator;
 
-    public AssignmentResolverConcrete(@NotNull SchedulingWorkProjectSeriesCache workProjectSeriesCache, @NotNull Schedule schedule, TimetableQueryProducer timetableQueryProducer) {
+    public AssignmentResolverConcrete(
+            @NotNull SchedulingWorkProjectSeriesCache workProjectSeriesCache,
+            @NotNull Schedule schedule,
+            TimetableQueryProducer timetableQueryProducer
+    ) {
         this.workProjectSeriesCache = workProjectSeriesCache;
         this.schedule = schedule;
         timetableQuery = timetableQueryProducer.apply(schedule.getCycle().getId());
-        costFunctionGenerator = new CachedDataCostFunctionCreator(new AllocationData(workProjectSeriesCache, timetableQuery));
+        costFunctionGenerator = new CostFunctionFactory(new AllocationData(workProjectSeriesCache, timetableQuery));
     }
 
 

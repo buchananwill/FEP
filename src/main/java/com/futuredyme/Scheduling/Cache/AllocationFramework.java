@@ -1,6 +1,6 @@
 package com.futuredyme.Scheduling.Cache;
 
-public interface AllocationParameters {
+public interface AllocationFramework {
 
     TimetableQuery getTimetableQuery();
 }

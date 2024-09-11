@@ -1,9 +1,13 @@
 package com.futuredyme.Scheduling.TaskSources.CostFunctions;
 
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
+import com.futuredyme.Scheduling.Cache.AllocationContext;
 import com.futuredyme.Scheduling.Cache.TimetableQuery;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
+import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 
 import java.util.function.Supplier;
 
@@ -18,6 +22,14 @@ public class PhaseCostFunction extends AllocationCostFunction{
     public PhaseCostFunction(Supplier<CycleSubspan> idealCycleSubspanSupplier, TimetableQuery dataSource) {
         this.idealCycleSubspanSupplier = idealCycleSubspanSupplier;
         this.dataSource = dataSource;
+    }
+
+    public static class Creator implements CostFunctionCreator {
+
+        @Override
+        public CycleSubspanGroupCostFunction createWith(AllocationContext allocationContext, WorkProjectSeriesFactory workProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+            return new PhaseCostFunction(() -> workProjectSeriesFactory.getIdealCycleSubspanManager().peekIdealPeriod(), allocationContext.getTimetableQuery());
+        }
     }
 
     @SchedulingLogic.SchedulingConstraint("Soft: allocations for a specific LessonCycle are to be evenly spread across the Cycle.")
