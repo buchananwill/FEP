@@ -10,6 +10,7 @@ import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
 
 import java.util.List;
+import java.util.function.Function;
 
 /*
  * CycleAllocationCalculator Class Review:
@@ -39,9 +40,11 @@ import java.util.List;
 public class CostFunctionFactory implements AllocationCostFunctionGenerator {
 
     private final AllocationContext allocationData;
+    private final List<CostFunctionCreator> creatorList;
 
-    public CostFunctionFactory(AllocationContext registriesWithAllocationData) {
+    public CostFunctionFactory(AllocationContext registriesWithAllocationData, List<CostFunctionCreator> creatorList) {
         this.allocationData = registriesWithAllocationData;
+        this.creatorList = creatorList;
     }
 
     /**
@@ -50,24 +53,14 @@ public class CostFunctionFactory implements AllocationCostFunctionGenerator {
     @Override
     @SchedulingLogic.SchedulingConstraint("Combines active constraints.")
     public List<CycleSubspanGroupCostFunction> apply(WorkProjectSeriesFactory workProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        Function<CostFunctionCreator, CycleSubspanGroupCostFunction> mapper = costFunctionCreator -> costFunctionCreator.createWith(allocationData, workProjectSeriesFactory, taskRequest);
 
-        DeltaOverlapClassificationCostFunction.Creator<Party> deltaCreator = new DeltaOverlapClassificationCostFunction.Creator<>(allocationContext -> allocationContext.getWorkProjectSeriesCache().getPartySnapshot());
-        CycleSubspanGroupCostFunction deltaOverlapCostFunction = deltaCreator.createWith(allocationData, workProjectSeriesFactory, taskRequest);
-        CycleSubspanGroupCostFunction phaseCostFunction = new PhaseCostFunction.Creator().createWith(allocationData, workProjectSeriesFactory, taskRequest);
-        CycleSubspanGroupCostFunction partyAbsoluteConcurrencyCostFunction = new AbsoluteConcurrencyCostFunction.Creator<>(allocationContext -> allocationContext.getWorkProjectSeriesCache().getPartySnapshot()).createWith(allocationData, workProjectSeriesFactory, taskRequest);
-        CycleSubspanGroupCostFunction assetAbsoluteConcurrencyCostFunction = new AbsoluteConcurrencyCostFunction.Creator<>(allocationContext -> allocationContext.getWorkProjectSeriesCache().getAssetSnapshot()).createWith(allocationData, workProjectSeriesFactory, taskRequest);
-        CycleSubspanGroupCostFunction partyCycleSubspanConcurrencyFunction = new PartyCycleSubspanConcurrencyFunction.Creator(allocationContext -> allocationContext.getWorkProjectSeriesCache().getPartySnapshot()).createWith(allocationData, workProjectSeriesFactory, taskRequest);
-        CycleSubspanGroupCostFunction captiveTimeCostFunction = new CaptiveTimeCostFunction.Creator(allocationContext -> allocationContext.getWorkProjectSeriesCache().getPartySnapshot()).createWith(allocationData, workProjectSeriesFactory, taskRequest);
+        return creatorList.stream()
+                .map(mapper)
+                .toList();
 
 
-        return List.of(
-                assetAbsoluteConcurrencyCostFunction,
-                partyAbsoluteConcurrencyCostFunction,
-                deltaOverlapCostFunction,
-                partyCycleSubspanConcurrencyFunction,
-//                phaseCostFunction,
-                captiveTimeCostFunction
-        );
+        
     }
 
 }

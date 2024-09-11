@@ -8,7 +8,8 @@ import com.futuredyme.Scheduling.Build.Boxes.TimetableQueryProducer;
 import com.futuredyme.Scheduling.Cache.AllocationData;
 import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
 import com.futuredyme.Scheduling.Cache.TimetableQuery;
-import com.futuredyme.Scheduling.TaskSources.CostFunctions.CostFunctionFactory;
+import com.futuredyme.Scheduling.TaskSources.CostFunctions.*;
+import com.futuredyme.Scheduling.TaskSources.CostFunctions.CaptiveTime.CaptiveTimeCostFunction;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
@@ -35,7 +36,7 @@ public class AssignmentResolverConcrete implements AssignmentResolver {
         this.workProjectSeriesCache = workProjectSeriesCache;
         this.schedule = schedule;
         timetableQuery = timetableQueryProducer.apply(schedule.getCycle().getId());
-        costFunctionGenerator = new CostFunctionFactory(new AllocationData(workProjectSeriesCache, timetableQuery));
+        costFunctionGenerator = new CostFunctionFactory(new AllocationData(workProjectSeriesCache, timetableQuery), getCreators(schedule));
     }
 
 
@@ -48,6 +49,17 @@ public class AssignmentResolverConcrete implements AssignmentResolver {
         WorkProjectSeriesFactory workProjectSeriesFactory = new WorkProjectSeriesFactory(workProjectSeriesSchema, workProjectSeriesCache, timetableQuery, schedule, workSchemaNode);
         workProjectSeriesFactory.setAllocationCostFunctionGenerator(this.costFunctionGenerator);
         return workProjectSeriesFactory;
+    }
+
+    private List<CostFunctionCreator> getCreators(@NotNull Schedule schedule) {
+        CostFunctionCreator deltaCreator = new DeltaOverlapClassificationCostFunction.Creator<>(allocationContext -> allocationContext.getWorkProjectSeriesCache().getPartySnapshot());
+        CostFunctionCreator phaseCostFunction = new PhaseCostFunction.Creator();
+        CostFunctionCreator partyAbsoluteConcurrencyCostFunction = new AbsoluteConcurrencyCostFunction.Creator<>(allocationContext -> allocationContext.getWorkProjectSeriesCache().getPartySnapshot());
+        CostFunctionCreator assetAbsoluteConcurrencyCostFunction = new AbsoluteConcurrencyCostFunction.Creator<>(allocationContext -> allocationContext.getWorkProjectSeriesCache().getAssetSnapshot());
+        CostFunctionCreator partyCycleSubspanConcurrencyFunction = new PartyCycleSubspanConcurrencyFunction.Creator(allocationContext -> allocationContext.getWorkProjectSeriesCache().getPartySnapshot());
+        CostFunctionCreator captiveTimeCostFunction = new CaptiveTimeCostFunction.Creator(allocationContext -> allocationContext.getWorkProjectSeriesCache().getPartySnapshot());
+
+        return List.of(assetAbsoluteConcurrencyCostFunction, partyAbsoluteConcurrencyCostFunction, partyAbsoluteConcurrencyCostFunction, partyCycleSubspanConcurrencyFunction, captiveTimeCostFunction, deltaCreator, phaseCostFunction);
     }
 
 }
