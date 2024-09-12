@@ -2,10 +2,9 @@ package com.futuredyme.Entities.Scheduling.Series.Task;
 
 import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesUnitDto;
-import com.futuredyme.Entities.Schedule.Schedule;
-import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
+import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
@@ -16,7 +15,6 @@ import jakarta.persistence.*;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
-import org.jetbrains.annotations.NotNull;
 
 import java.time.DayOfWeek;
 import java.time.LocalDateTime;
@@ -30,7 +28,6 @@ import java.util.*;
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "workProjectSeries", subgraph = "workProjectSeries.subgraph"),
-                @NamedAttributeNode(value = "providerRole"),
         },
         subgraphs = {
                 @NamedSubgraph(
@@ -46,7 +43,7 @@ import java.util.*;
         @UniqueConstraint(columnNames = {"work_project_series_id", "cycle_subspan_group_id"})
 })
 @Audited
-public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
+public class WorkTaskSeries {
 
     public static final String SERVICE_PRODUCT_GRAPH = "WorkTaskSeries.graph";
     @Id
@@ -67,10 +64,6 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_subspan_group_id")
     private CycleSubspanGroup cycleSubspanGroup;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "provider_party_role_id")
-    private ProviderRole providerRole;
 
     @OneToMany(mappedBy = "workTaskSeries", cascade = {CascadeType.ALL})
     @Fetch(FetchMode.SUBSELECT)
@@ -105,61 +98,37 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
         this.workTaskSeriesResourceRequirementItems = workTaskSeriesResourceRequirementItems;
     }
 
-    @Deprecated
-    @Override
-    public int compareTo(@NotNull WorkTaskSeries o) {
-        throw new UnsupportedOperationException("This compare to method is deprecated and waiting to be removed.");
-    }    public CycleSubspanGroup getCycleSubspanGroup() {
-        return cycleSubspanGroup;
-    }
 
     public WorkTaskSeriesDto convertToDto() {
-        ProviderRole providerRoleOrNull = getProviderRole();
-        Long providerRoleId = providerRoleOrNull == null ? null : providerRoleOrNull.getId();
 
         return new WorkTaskSeriesDto(
                 getId(),
                 getWorkTaskType().getId(),
                 getCycleSubspanGroup().getSize(),
                 getCycleSubspanGroup().getId(),
-                providerRoleId,
                 getWorkTaskSeriesUnitDtoList()
         );
-    }    public WorkProjectSeries getWorkProjectSeries() {
-        return workProjectSeries;
-    }
-
-    public ProviderRole getProviderRole() {
-        return providerRole;
-    }    public void setWorkProjectSeries(WorkProjectSeries workProjectSeries) {
-        this.workProjectSeries = workProjectSeries;
     }
 
     public Long getId() {
         return id;
-    }    @Override
-    public int hashCode() {
-        return Objects.hash(cycleSubspanGroup, workProjectSeries);
     }
 
     public WorkTaskType getWorkTaskType() {
         return workTaskType != null ? workTaskType : getWorkProjectSeries().getWorkProjectSeriesSchema().getWorkTaskType();
-    }    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof WorkTaskSeries that)) return false;
-        if (Objects.nonNull(this.getCycleSubspanGroup()) && Objects.nonNull(that.getCycleSubspanGroup()) && Objects.nonNull(this.getWorkProjectSeries()) && Objects.nonNull(that.getWorkProjectSeries()))
-            return cycleSubspanGroup.equals(that.getCycleSubspanGroup()) && workProjectSeries.equals(that.getWorkProjectSeries());
-        else return this.hashCode() == that.hashCode();
     }
 
     /**
      * Immutable
-     * */
+     */
     protected void setWorkTaskType(WorkTaskType workTaskType) {
         this.workTaskType = workTaskType;
         workTaskType.getResourceRequirementItems()
                 .forEach(this::addResourceRequirementItem);
+    }
+
+    public CycleSubspanGroup getCycleSubspanGroup() {
+        return cycleSubspanGroup;
     }
 
     private List<WorkTaskSeriesUnitDto> getWorkTaskSeriesUnitDtoList() {
@@ -169,45 +138,29 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
                 .toList();
     }
 
+    public WorkProjectSeries getWorkProjectSeries() {
+        return workProjectSeries;
+    }
+
     public List<WorkTaskSeriesUnit> getWorkTaskSeriesUnits() {
         return workTaskSeriesUnits;
+    }
+
+    public void setWorkProjectSeries(WorkProjectSeries workProjectSeries) {
+        this.workProjectSeries = workProjectSeries;
+    }
+
+    public void setCycleSubspanGroup(CycleSubspanGroup cycleSubspanGroup) {
+        this.cycleSubspanGroup = cycleSubspanGroup;
     }
 
     protected void setId(Long id) {
         this.id = id;
     }
 
-    public void setProviderRole(ProviderRole providerRole) {
-        List<WorkTaskSeriesUnit> taskSeriesUnitList = getWorkTaskSeriesUnits();
-        if (taskSeriesUnitList.isEmpty()) {
-            generateUnits();
-        }
-        this.providerRole = providerRole;
-        providerRole.getWorkTaskSeries().add(this);
-        Party party = providerRole.getParty();
-        taskSeriesUnitList.forEach(workTaskSeriesUnit -> workTaskSeriesUnit.setParty(party));
-    }
-
-    /**
-     * Deliveries must be cleared first.
-     */
-    private void generateUnits() {
-        if (getCycleSubspanGroup() == null) throw new IllegalArgumentException("Cannot generate WorkTaskSeriesUnits before CycleSubspanGroup is set.");
-        cycleSubspanGroup.getCycleSubSpans()
-                .stream()
-                .map(cycleSubspan -> new WorkTaskSeriesUnit(this, cycleSubspan))
-                .forEach(workTaskSeriesUnits::add);
-    }
-
-    public Integer getSize() {
-        return getCycleSubspanGroup().getSize();
-    }
-
     public LocalDateTime mapStartTimeToCycleBeginningThisWeek() {
         LocalTime startTime = getStartTime();
         return mapTimeToThisWeek(startTime);
-    }    public void setCycleSubspanGroup(CycleSubspanGroup cycleSubspanGroup) {
-        this.cycleSubspanGroup = cycleSubspanGroup;
     }
 
     public LocalTime getStartTime() {
@@ -225,6 +178,9 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
 
     private Cycle getCycle() {
         return getWorkProjectSeries().getSchedule().getCycle();
+    }    @Override
+    public int hashCode() {
+        return Objects.hash(cycleSubspanGroup, workProjectSeries);
     }
 
     private int getCycleDay() {
@@ -237,6 +193,17 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
         else return new ArrayList<>(cycleSubspanGroup.getCycleSubSpans());
     }
 
+    public Integer getSize() {
+        return getCycleSubspanGroup().getSize();
+    }    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof WorkTaskSeries that)) return false;
+        if (Objects.nonNull(this.getCycleSubspanGroup()) && Objects.nonNull(that.getCycleSubspanGroup()) && Objects.nonNull(this.getWorkProjectSeries()) && Objects.nonNull(that.getWorkProjectSeries()))
+            return cycleSubspanGroup.equals(that.getCycleSubspanGroup()) && workProjectSeries.equals(that.getWorkProjectSeries());
+        else return this.hashCode() == that.hashCode();
+    }
+
     public LocalDateTime mapEndTimeToCycleBeginningThisWeek() {
         LocalTime endTime = getEndTime();
         return mapTimeToThisWeek(endTime);
@@ -245,7 +212,6 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
     public LocalTime getEndTime() {
         return getCycleSubspanGroup().getEndTime();
     }
-
 
     public List<ProviderRole> getProviderRoles() {
         return workTaskSeriesResourceRequirementItems.stream()
@@ -271,4 +237,10 @@ public class WorkTaskSeries implements Comparable<WorkTaskSeries> {
     public String getSubject() {
         return getWorkTaskType().getNameSpaceIdentifier();
     }
+
+
+
+
+
+
 }

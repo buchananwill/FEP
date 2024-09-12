@@ -63,14 +63,6 @@ public class WorkTaskSeriesUnit {
     protected WorkTaskSeriesUnit() {
     }
 
-    public WorkTaskSeriesUnit(WorkTaskSeries workTaskSeries, CycleSubspan cycleSubspan) {
-        this.workTaskSeries = workTaskSeries;
-        this.cycleSubspan = cycleSubspan;
-        setSchedule(workTaskSeries.getWorkProjectSeries().getSchedule());
-        Optional.ofNullable(workTaskSeries.getProviderRole())
-                .map(ProviderRole::getParty)
-                .ifPresent(this::setParty);
-    }
 
     @Override
     public int hashCode() {

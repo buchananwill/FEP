@@ -71,8 +71,6 @@ public class ProviderRole
     @Column(name = "maximum_weekly_hours", nullable = false)
     private Float maximumWeeklyHours = 48F;
 
-    @OneToMany(mappedBy = "providerRole")
-    private Collection<WorkTaskSeries> workTaskSeries = new ArrayList<>();
     @OneToMany(mappedBy = "providerRole", cascade = CascadeType.ALL, orphanRemoval = true)
     private Collection<ProviderRoleAvailability> providerRoleAvailability = new ArrayList<>();
 
@@ -213,12 +211,10 @@ public class ProviderRole
     }
 
     public Collection<WorkTaskSeries> getWorkTaskSeries() {
-        return workTaskSeries;
+        return workTaskSeriesResourceRequirementItems.stream().map(WorkTaskSeriesResourceRequirementItem::getWorkTaskSeries).toList();
     }
 
-    public void setWorkTaskSeries(Collection<WorkTaskSeries> workTaskSeries) {
-        this.workTaskSeries = workTaskSeries;
-    }
+
 
     public Collection<ProviderRoleAvailability> getProviderAvailabilities() {
         return providerRoleAvailability;

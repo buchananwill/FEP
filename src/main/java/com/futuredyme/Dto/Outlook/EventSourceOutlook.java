@@ -31,11 +31,9 @@ public class EventSourceOutlook<T> {
 
     public static EventSourceOutlook<KnowledgeDomainDto> extract(Map.Entry<KnowledgeDomain, List<WorkTaskSeries>> knowledgeDomainListEntry) {
         KnowledgeDomainDto knowledgeDomainDto = knowledgeDomainListEntry.getKey().convertToDto();
-        List<Attendee> attendees = new ArrayList<>();
         List<Event> workTaskSeriesEventDtos = knowledgeDomainListEntry.getValue().stream()
                 .map(EventSourceOutlook::extractWorkTaskSeries)
                 .toList();
-        workTaskSeriesEventDtos.stream().map(Event::getAttendees).filter(Objects::nonNull).forEach(attendees::addAll);
         return new EventSourceOutlook<>(
                 knowledgeDomainDto,
                 workTaskSeriesEventDtos,

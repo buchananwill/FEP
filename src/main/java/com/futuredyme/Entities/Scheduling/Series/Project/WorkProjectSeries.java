@@ -170,7 +170,8 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
 
     public void addUser(UserRole userRole) {
         workTaskSeries.stream()
-                .map(WorkTaskSeries::getProviderRole)
+                .map(WorkTaskSeries::getProviderRoles)
+                .flatMap(Collection::stream)
                 .distinct()
                 .forEach(providerPartyRole -> new PartyRoleRelationship(workProjectSeriesSchema.getWorkTaskType(), providerPartyRole, userRole));
         this.workProjectSeriesEnrollments.add(new WorkProjectSeriesEnrollment(userRole, this, LocalDate.now()));

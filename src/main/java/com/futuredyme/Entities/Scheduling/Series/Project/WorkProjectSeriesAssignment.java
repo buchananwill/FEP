@@ -30,7 +30,6 @@ import org.hibernate.envers.Audited;
                         attributeNodes = {
                                 @NamedAttributeNode("workTaskType"),
                                 @NamedAttributeNode(value = "cycleSubspanGroup", subgraph = "cycleSubspanGroup.subgraph"),
-                                @NamedAttributeNode("providerRole"),
                                 @NamedAttributeNode(value = "workTaskSeriesUnits", subgraph = "workTaskSeriesUnits.subgraph")
                         }
                 ),
