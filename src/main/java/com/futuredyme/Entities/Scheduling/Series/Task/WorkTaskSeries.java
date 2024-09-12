@@ -252,8 +252,10 @@ public class WorkTaskSeries {
         return getWorkTaskType().getNameSpaceIdentifier();
     }
 
-    public void addEnrollment(UserRole userRole) {
-
+    public WorkTaskSeriesEnrollment addEnrollment(UserRole userRole) {
+        WorkTaskSeriesEnrollment workTaskSeriesEnrollment = new WorkTaskSeriesEnrollment(userRole, this);
+        workTaskSeriesEnrollments.add(workTaskSeriesEnrollment);
+        return workTaskSeriesEnrollment;
     }
 
     @PrePersist

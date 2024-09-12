@@ -54,6 +54,10 @@ public class WorkTaskSeriesUnitEnrollment implements IntersectionEntityRead<Part
     @JoinColumn(name = "cycle_subspan_id", nullable = false)
     private CycleSubspan cycleSubspan;
 
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "work_task_series_enrollment_id", nullable = false)
+    private WorkTaskSeriesEnrollment workTaskSeriesEnrollment;
+
     @ManyToOne(cascade = CascadeType.ALL, optional = false)
     @JoinColumn(name = "user_role_id", nullable = false)
     private UserRole userRole;
@@ -61,6 +65,14 @@ public class WorkTaskSeriesUnitEnrollment implements IntersectionEntityRead<Part
     @ManyToOne(cascade = CascadeType.ALL, optional = false)
     @JoinColumn(name = "party_id", nullable = false)
     private Party party;
+
+    public WorkTaskSeriesEnrollment getWorkTaskSeriesEnrollment() {
+        return workTaskSeriesEnrollment;
+    }
+
+    public void setWorkTaskSeriesEnrollment(WorkTaskSeriesEnrollment workTaskSeriesEnrollment) {
+        this.workTaskSeriesEnrollment = workTaskSeriesEnrollment;
+    }
 
     public WorkTaskSeriesUnit getWorkTaskSeriesUnit() {
         return workTaskSeriesUnit;

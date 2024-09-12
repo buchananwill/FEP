@@ -64,15 +64,15 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
     @OneToMany(mappedBy = "userRole")
     private List<CarouselOrder> carouselOrders = new ArrayList<>();
 
-    @OneToMany(mappedBy = "userRole", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "userRole", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Set<WorkTaskSeriesEnrollment> workTaskSeriesEnrollments = new LinkedHashSet<>();
 
     @OneToMany(mappedBy = "userRole")
     private Collection<WorkProjectSeriesEnrollment> workProjectSeriesEnrollment;
 
-    public void enrollInHierarchy(Organization organization, Schedule schedule) {
+    public List<WorkProjectSeriesEnrollment> enrollInHierarchy(Organization organization, Schedule schedule) {
         List<WorkProjectSeries> workProjectSeriesList = organization.getWorkProjectSeriesHierarchyList(schedule);
-        workProjectSeriesList.forEach(workProjectSeries -> workProjectSeries.addEnrollment(this));
+        return workProjectSeriesList.stream().distinct().map(workProjectSeries -> workProjectSeries.addEnrollment(this)).toList();
     }
 
     public UserRole(KnowledgeLevelSeries knowledgeLevelSeries, Party party) {

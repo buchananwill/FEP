@@ -1,13 +1,21 @@
 package com.futuredyme.Entities.Scheduling.Series.Task;
 
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
+
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "work_task_series_enrollment")
 @Audited
 public class WorkTaskSeriesEnrollment {
+    @ManyToOne
+    @JoinColumn(name = "work_project_series_enrollment_id")
+    private WorkProjectSeriesEnrollment workProjectSeriesEnrollment;
+
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(name = "id", nullable = false)
@@ -20,13 +28,32 @@ public class WorkTaskSeriesEnrollment {
     @JoinColumn(name = "work_task_series_id", nullable = false)
     private WorkTaskSeries workTaskSeries;
 
+    @OneToMany(mappedBy = "workTaskSeriesEnrollment", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<WorkTaskSeriesUnitEnrollment> workTaskSeriesUnitEnrollments = new LinkedHashSet<>();
+
     protected WorkTaskSeriesEnrollment() {
     }
 
     public WorkTaskSeriesEnrollment(UserRole userRole, WorkTaskSeries workTaskSeries) {
         this.userRole = userRole;
         this.workTaskSeries = workTaskSeries;
-        workTaskSeries.getWorkTaskSeriesUnits().forEach(unit -> unit.addEnrollment(userRole));
+        workTaskSeries.getWorkTaskSeriesUnits().stream().map(unit -> unit.addEnrollment(userRole)).forEach(workTaskSeriesUnitEnrollments::add);
+    }
+
+    public Set<WorkTaskSeriesUnitEnrollment> getWorkTaskSeriesUnitEnrollments() {
+        return workTaskSeriesUnitEnrollments;
+    }
+
+    public void setWorkTaskSeriesUnitEnrollments(Set<WorkTaskSeriesUnitEnrollment> workTaskSeriesUnitEnrollments) {
+        this.workTaskSeriesUnitEnrollments = workTaskSeriesUnitEnrollments;
+    }
+
+    public WorkProjectSeriesEnrollment getWorkProjectSeriesEnrollment() {
+        return workProjectSeriesEnrollment;
+    }
+
+    public void setWorkProjectSeriesEnrollment(WorkProjectSeriesEnrollment workProjectSeriesEnrollment) {
+        this.workProjectSeriesEnrollment = workProjectSeriesEnrollment;
     }
 
     public WorkTaskSeries getWorkTaskSeries() {

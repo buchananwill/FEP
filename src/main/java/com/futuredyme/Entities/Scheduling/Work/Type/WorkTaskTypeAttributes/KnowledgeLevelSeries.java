@@ -8,6 +8,7 @@ import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
+import org.hibernate.envers.NotAudited;
 
 import java.util.*;
 
@@ -22,10 +23,13 @@ public class KnowledgeLevelSeries implements LongIdentifiable, Nameable, SelfSer
     @GeneratedValue
     private Long id;
     private String knowledgeLevelDescriptor;
+
     @OneToMany(mappedBy = "knowledgeLevelSeries", cascade = {CascadeType.REMOVE})
+    @NotAudited
     private Collection<KnowledgeLevel> knowledgeLevels = new HashSet<>();
 
     @OneToMany(mappedBy = "knowledgeLevelSeries", cascade = CascadeType.ALL, orphanRemoval = true)
+    @NotAudited
     private Set<UserRole> userRoles = new LinkedHashSet<>();
 
     public Set<UserRole> getUserRoles() {

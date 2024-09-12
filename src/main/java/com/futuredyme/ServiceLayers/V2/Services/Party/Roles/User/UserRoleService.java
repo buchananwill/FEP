@@ -1,11 +1,20 @@
 package com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User;
 
+import com.futuredyme.Dto.Generic.Primary.PersonDto;
 import com.futuredyme.Dto.Generic.Tertiary.UserRoleDto;
 import com.futuredyme.Dto.Generic.Types.UserRoleTypeDto;
+import com.futuredyme.Dto.HierarchyEnrollmentRequest;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Party;
+import com.futuredyme.Entities.Party.Person.Person;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
+import com.futuredyme.Entities.Schedule.Schedule;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollmentDto;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollmentRepository;
 import com.futuredyme.ServiceLayers.Repositories.UserRoleTypeRepository;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
 import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
@@ -13,11 +22,19 @@ import com.futuredyme.ServiceLayers.Repositories.UserRoleRepository;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSeriesService;
+import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationService;
+import com.futuredyme.ServiceLayers.V2.Services.Party.Person.PersonService;
+import com.futuredyme.ServiceLayers.V2.Services.Schedules.ScheduleService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
@@ -31,12 +48,21 @@ public class UserRoleService extends AbstractBaseWithTypeService<UserRole, UserR
     private final KnowledgeLevelSeriesService knowledgeLevelSeriesService;
 
     private final PartyRepository partyRepository;
+    private final PersonService personService;
+    private final ScheduleService scheduleService;
+    private final OrganizationService organizationService;
+    private final WorkProjectSeriesEnrollmentRepository workProjectSeriesEnrollmentRepository;
 
-    public UserRoleService(UserRoleRepository userRoleRepository, UserRoleTypeRepository userRoleTypeRepository, UserRoleTypeService userRoleTypeService, KnowledgeLevelSeriesService knowledgeLevelSeriesService, PartyRepository partyRepository) {
+    public UserRoleService(UserRoleRepository userRoleRepository, UserRoleTypeRepository userRoleTypeRepository, UserRoleTypeService userRoleTypeService, KnowledgeLevelSeriesService knowledgeLevelSeriesService, PartyRepository partyRepository, PersonService personService, ScheduleService scheduleService, OrganizationService organizationService,
+                           WorkProjectSeriesEnrollmentRepository workProjectSeriesEnrollmentRepository) {
         this.userRoleRepository = userRoleRepository;
         this.userRoleTypeService = userRoleTypeService;
         this.knowledgeLevelSeriesService = knowledgeLevelSeriesService;
         this.partyRepository = partyRepository;
+        this.personService = personService;
+        this.scheduleService = scheduleService;
+        this.organizationService = organizationService;
+        this.workProjectSeriesEnrollmentRepository = workProjectSeriesEnrollmentRepository;
     }
 
     @Override
@@ -57,9 +83,12 @@ public class UserRoleService extends AbstractBaseWithTypeService<UserRole, UserR
     @Override
     protected BiFunction<UserRoleType, UserRoleDto, UserRole> getCreateEntityWithTypeAndDtoFunction() {
         return ((userRoleType, userRoleDto) -> {
-            Party party = partyRepository.findById(userRoleDto.partyId()).orElseThrow();
+            List<String> stringList = Arrays.stream(userRoleDto.partyName().split(",")).map(String::trim).toList();
+            String firstName = stringList.get(0);
+            String lastName = stringList.get(stringList.size() - 1);
+            Person person = personService.getOrCreateEntity(new PersonDto(null, userRoleDto.partyDateOfBirth(), firstName, lastName)); // Todo: replace this with a PartyFactory that gets the appropriate party type from the userRoleDto.
             KnowledgeLevelSeries knowledgeLevelSeries = knowledgeLevelSeriesService.getEntityById(userRoleDto.knowledgeLevelSeriesId());
-            return createUserRole(userRoleType, knowledgeLevelSeries, party);
+            return createUserRole(userRoleType, knowledgeLevelSeries, person);
         });
     }
 
@@ -85,6 +114,20 @@ public class UserRoleService extends AbstractBaseWithTypeService<UserRole, UserR
     }
 
 
+    @Transactional
+    public List<WorkProjectSeriesEnrollmentDto> enrollUsersInHierarchy(HierarchyEnrollmentRequest request) {
+        List<WorkProjectSeriesEnrollmentDto> response = new ArrayList<>();
+        Schedule schedule = scheduleService.getEntityById(request.scheduleId());
 
-
+        request.organizationIdToUserRoleIdList().forEach((orgId, list) -> {
+            Organization entityById = organizationService.getEntityById(orgId);
+            List<UserRole> userRoleList = userRoleRepository.findAllById(list);
+            List<WorkProjectSeriesEnrollment> enrollmentList = userRoleList.stream().map(user -> user.enrollInHierarchy(entityById, schedule))
+                    .flatMap(Collection::stream)
+                    .toList();
+            List<WorkProjectSeriesEnrollment> enrollmentListSaved = workProjectSeriesEnrollmentRepository.saveAll(enrollmentList);
+            enrollmentListSaved.stream().map(SelfSerializing::convertToDto).forEach(response::add);
+        });
+        return response;
+    }
 }

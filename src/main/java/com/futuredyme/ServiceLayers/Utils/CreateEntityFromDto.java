@@ -4,6 +4,7 @@ import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Entities.Interfaces.*;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;
+import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -27,9 +28,9 @@ public class CreateEntityFromDto {
             Function<W, DT> dtoTypeAccessor,
             Function<W, E> entityConstructor,
             BiConsumer<E, T> entityTypeSetter,
-            BaseBatchService<T, DT, Long> batchingServiceForType) {
+            BaseService<T, DT, Long> baseServiceForType) {
         List<DT> volatileTypeList = unPersistedEntityDtoList.stream().map(dtoTypeAccessor).distinct().toList();
-        @NotNull List<T> typeDtoListPreProcessed = batchingServiceForType.createAndSaveEntities(volatileTypeList);
+        @NotNull List<T> typeDtoListPreProcessed = volatileTypeList.stream().map(baseServiceForType::getOrCreateEntity).toList();
         @NotNull Map<Long, T> longDTMap = MappingFunctions.mapIdsToEntities(typeDtoListPreProcessed);
         Map<String, T> nameMap = typeDtoListPreProcessed.stream().collect(Collectors.toMap(
                 T::getName,

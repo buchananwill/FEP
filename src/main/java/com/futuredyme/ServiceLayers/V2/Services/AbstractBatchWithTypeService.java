@@ -64,7 +64,7 @@ public abstract class AbstractBatchWithTypeService<
                 getTypeDtoAccessor(),
                 entityCreationFunction,
                 getEntityTypeSetter(),
-                getBatchServiceForType()
+                getBaseWithTypeService().getTypeService()
         );
         getAbstractBaseService().getRepository().saveAll(entitiesWithType.values());
         return entitiesWithType.values().stream().toList();

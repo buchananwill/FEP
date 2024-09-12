@@ -120,7 +120,9 @@ public class WorkTaskSeriesUnit {
         this.schedule = schedule;
     }
 
-    public void addEnrollment(UserRole userRole) {
-        this.workTaskSeriesUnitEnrollments.add(new WorkTaskSeriesUnitEnrollment(userRole, this));
+    public WorkTaskSeriesUnitEnrollment addEnrollment(UserRole userRole) {
+        WorkTaskSeriesUnitEnrollment workTaskSeriesUnitEnrollment = new WorkTaskSeriesUnitEnrollment(userRole, this);
+        this.workTaskSeriesUnitEnrollments.add(workTaskSeriesUnitEnrollment);
+        return workTaskSeriesUnitEnrollment;
     }
 }

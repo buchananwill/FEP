@@ -34,9 +34,9 @@ public abstract class AbstractBaseWithTypeService<
 
     @Override
     protected Function<Dto, Entity> getEntityCreationFunction() {
-        Function<Dto, DtoForType> typeIdFromDtoExtractor = getTypeDtoFromDtoExtractor();
+        Function<Dto, DtoForType> typeFromDtoExtractor = getTypeDtoFromDtoExtractor();
         return (dto) -> {
-            DtoForType dtoForType = typeIdFromDtoExtractor.apply(dto);
+            DtoForType dtoForType = typeFromDtoExtractor.apply(dto);
             TypeForEntity typeFoundOrMade = getTypeService().getOrCreateEntity(dtoForType);
             return getCreateEntityWithTypeAndDtoFunction().apply(typeFoundOrMade, dto);
         };
