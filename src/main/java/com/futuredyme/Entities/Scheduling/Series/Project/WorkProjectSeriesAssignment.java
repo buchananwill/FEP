@@ -43,8 +43,7 @@ import org.hibernate.envers.Audited;
                         name = "workTaskSeriesUnits.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode("schedule"),
-                                @NamedAttributeNode("cycleSubspan"),
-                                @NamedAttributeNode("party")
+                                @NamedAttributeNode("cycleSubspan")
                         }
                 ),
                 @NamedSubgraph(

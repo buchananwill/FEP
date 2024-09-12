@@ -4,6 +4,7 @@ import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Calendar.Calendar;
+import com.futuredyme.Entities.Roles.Party.Provider.HasEmail;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -14,7 +15,7 @@ import java.util.Collection;
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
 @Audited
-public abstract class Role implements LongIdentifiable, Nameable {
+public abstract class Role implements LongIdentifiable, Nameable, HasEmail {
     @Id
     @GeneratedValue
     private Long id;
@@ -74,11 +75,22 @@ public abstract class Role implements LongIdentifiable, Nameable {
         this.name = name;
     }
 
+    @Override
+    public void setEmail(String email) {
+
+    }
+
     public abstract Party getParty();
 
     public Collection<Calendar> getCalendars() {
         return calendarList;
     }
+
+    @Override
+    public String getEmail() {
+        return String.format("%s@fictionalOrganization.com", String.join(".", getParty().getName().split(" ")));
+    }
+
 
 
     public Calendar getDefaultCalendar() {

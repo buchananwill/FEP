@@ -7,9 +7,7 @@ import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit;
 import com.futuredyme.Entities.Time.CycleSubspan;
-import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -35,8 +33,6 @@ public abstract class Party implements Nameable, LongIdentifiable {
 
     @OneToMany(mappedBy = "party", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<PartyNode> partyNodes = new ArrayList<>();
-    @OneToMany(mappedBy = "party", fetch = FetchType.LAZY)
-    private Set<WorkTaskSeriesUnit> workTaskSeriesUnit = new HashSet<>();
 
     @OneToMany(mappedBy = "party", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private Collection<ProviderRole> providerRoles = new ArrayList<>();
@@ -97,10 +93,6 @@ public abstract class Party implements Nameable, LongIdentifiable {
     }
 
     public abstract String getPartyType();
-
-    public Collection<WorkTaskSeriesUnit> getWorkTaskSeriesUnits() {
-        return workTaskSeriesUnit;
-    }
 
 
 

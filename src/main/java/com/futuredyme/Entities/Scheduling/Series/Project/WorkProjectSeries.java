@@ -168,13 +168,13 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
         return "LessonCycle{" + workProjectSeriesSchema + getId();
     }
 
-    public void addUser(UserRole userRole) {
+    public void addEnrollment(UserRole userRole) {
+        this.workProjectSeriesEnrollments.add(new WorkProjectSeriesEnrollment(userRole, this, LocalDate.now()));
         workTaskSeries.stream()
                 .map(WorkTaskSeries::getProviderRoles)
                 .flatMap(Collection::stream)
                 .distinct()
                 .forEach(providerPartyRole -> new PartyRoleRelationship(workProjectSeriesSchema.getWorkTaskType(), providerPartyRole, userRole));
-        this.workProjectSeriesEnrollments.add(new WorkProjectSeriesEnrollment(userRole, this, LocalDate.now()));
     }
 
     public WorkTaskType getWorkTaskType() {

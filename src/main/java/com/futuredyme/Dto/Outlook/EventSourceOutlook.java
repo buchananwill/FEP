@@ -3,7 +3,9 @@ package com.futuredyme.Dto.Outlook;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
+import com.futuredyme.Entities.Roles.Party.Role;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesEnrollment;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.microsoft.graph.models.Location;
 import com.microsoft.graph.models.*;
@@ -47,6 +49,10 @@ public class EventSourceOutlook<T> {
         List<Attendee> attendees = workTaskSeries.getProviderRoles().stream()
                 .map(EventSourceOutlook::createAttendee)
                 .collect(Collectors.toCollection(ArrayList::new));
+        workTaskSeries.getWorkTaskSeriesEnrollments().stream()
+                .map(WorkTaskSeriesEnrollment::getUserRole)
+                .map(EventSourceOutlook::createAttendee)
+                .forEach(attendees::add);
 //        event.setAttendees(attendees);
         ItemBody itemBody = new ItemBody();
         itemBody.setContentType(BodyType.Text);
@@ -84,12 +90,12 @@ public class EventSourceOutlook<T> {
         return attendeesForBody;
     }
 
-    private static Attendee createAttendee(ProviderRole providerRole) {
+    private static Attendee createAttendee(Role role) {
         Attendee attendee = new Attendee();
         attendee.setType(AttendeeType.Required);
         EmailAddress emailAddress = new EmailAddress();
-        emailAddress.setAddress(providerRole.getEmail());
-        emailAddress.setName(providerRole.getParty().getName());
+        emailAddress.setAddress(role.getEmail());
+        emailAddress.setName(role.getParty().getName());
         attendee.setEmailAddress(emailAddress);
         return attendee;
     }

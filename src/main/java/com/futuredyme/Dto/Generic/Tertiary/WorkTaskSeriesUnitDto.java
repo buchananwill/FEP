@@ -12,7 +12,6 @@ import java.io.Serializable;
 public record WorkTaskSeriesUnitDto(
         Long id,
         Long scheduleId,
-        Long cycleSubspanId,
-        Long partyId
+        Long cycleSubspanId
 ) implements Serializable {
 }

@@ -240,10 +240,6 @@ public class ProviderRole
         return roleCycleSubspanManager.getAllocatedCycleSubspans(schedule);
     }
 
-    @Override
-    public String getEmail() {
-        return "not@implemented.com";
-    }
 
     @Override
     public void setEmail(String email) {

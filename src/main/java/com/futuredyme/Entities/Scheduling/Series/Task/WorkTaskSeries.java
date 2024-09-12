@@ -4,6 +4,7 @@ import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesUnitDto;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
+import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
@@ -72,8 +73,21 @@ public class WorkTaskSeries {
     @OneToMany(mappedBy = "workTaskSeries", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkTaskSeriesResourceRequirementItem> workTaskSeriesResourceRequirementItems = new LinkedHashSet<>();
 
+    @OneToMany(mappedBy = "workTaskSeries", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<WorkTaskSeriesEnrollment> workTaskSeriesEnrollments = new LinkedHashSet<>();
+
+    public Set<WorkTaskSeriesEnrollment> getWorkTaskSeriesEnrollments() {
+        return workTaskSeriesEnrollments;
+    }
+
+    public void setWorkTaskSeriesEnrollments(Set<WorkTaskSeriesEnrollment> workTaskSeriesEnrollments) {
+        this.workTaskSeriesEnrollments = workTaskSeriesEnrollments;
+    }
+
     protected WorkTaskSeries() {
     }
+
+
 
     public WorkTaskSeries(CycleSubspanGroup cycleSubspanGroup, WorkProjectSeries workProjectSeries) {
         this.workProjectSeries = workProjectSeries;
@@ -238,9 +252,14 @@ public class WorkTaskSeries {
         return getWorkTaskType().getNameSpaceIdentifier();
     }
 
+    public void addEnrollment(UserRole userRole) {
 
+    }
 
-
-
-
+    @PrePersist
+    public void generateUnits() {
+        if (workTaskSeriesUnits.isEmpty()) {
+            getCycleSubspans().stream().map(cs -> new WorkTaskSeriesUnit(this, cs)).forEach(workTaskSeriesUnits::add);
+        }
+    }
 }

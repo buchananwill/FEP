@@ -6,10 +6,15 @@ import com.futuredyme.Entities.Calendar.Calendar;
 import com.futuredyme.Entities.CarouselScheduling.CarouselOrder;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Party.PartyRole;
 import com.futuredyme.Entities.Roles.Party.Role;
+import com.futuredyme.Entities.Schedule.Schedule;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesEnrollment;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -59,6 +64,17 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
     @OneToMany(mappedBy = "userRole")
     private List<CarouselOrder> carouselOrders = new ArrayList<>();
 
+    @OneToMany(mappedBy = "userRole", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<WorkTaskSeriesEnrollment> workTaskSeriesEnrollments = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "userRole")
+    private Collection<WorkProjectSeriesEnrollment> workProjectSeriesEnrollment;
+
+    public void enrollInHierarchy(Organization organization, Schedule schedule) {
+        List<WorkProjectSeries> workProjectSeriesList = organization.getWorkProjectSeriesHierarchyList(schedule);
+        workProjectSeriesList.forEach(workProjectSeries -> workProjectSeries.addEnrollment(this));
+    }
+
     public UserRole(KnowledgeLevelSeries knowledgeLevelSeries, Party party) {
         setKnowledgeLevelSeries(knowledgeLevelSeries);
         setParty(party);
@@ -67,6 +83,14 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
     }
 
     protected UserRole() {
+    }
+
+    public Set<WorkTaskSeriesEnrollment> getWorkTaskSeriesEnrollments() {
+        return workTaskSeriesEnrollments;
+    }
+
+    public void setWorkTaskSeriesEnrollments(Set<WorkTaskSeriesEnrollment> workTaskSeriesEnrollments) {
+        this.workTaskSeriesEnrollments = workTaskSeriesEnrollments;
     }
 
     public UserRoleType getUserRoleType() {
@@ -142,5 +166,11 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
         return carouselOrders;
     }
 
+    public Collection<WorkProjectSeriesEnrollment> getWorkProjectSeriesEnrollment() {
+        return workProjectSeriesEnrollment;
+    }
 
+    public void setWorkProjectSeriesEnrollment(Collection<WorkProjectSeriesEnrollment> workProjectSeriesEnrollment) {
+        this.workProjectSeriesEnrollment = workProjectSeriesEnrollment;
+    }
 }

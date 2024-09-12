@@ -2,15 +2,15 @@ package com.futuredyme.Entities.Scheduling.Series.Task;
 
 
 import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesUnitDto;
+import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Schedule.Schedule;
-import com.futuredyme.Entities.Party.Party;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
+import java.util.LinkedHashSet;
 import java.util.Objects;
-import java.util.Optional;
+import java.util.Set;
 
 @NamedEntityGraph(
         name = WorkTaskSeriesUnit.WORK_TASK_SERIES_UNIT_GRAPH,
@@ -18,8 +18,7 @@ import java.util.Optional;
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "schedule"),
                 @NamedAttributeNode(value = "cycleSubspan"),
-                @NamedAttributeNode(value = "workTaskSeries", subgraph = "workTaskSeries.subgraph"),
-                @NamedAttributeNode(value = "party")
+                @NamedAttributeNode(value = "workTaskSeries", subgraph = "workTaskSeries.subgraph")
         },
         subgraphs = {
                 @NamedSubgraph(
@@ -34,8 +33,7 @@ import java.util.Optional;
 )
 @Entity
 @Table(name = "work_task_series_unit", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_work_task_series_unit", columnNames = {"schedule_id", "cycle_subspan_id", "party_id"}),
-        @UniqueConstraint(name = "uc_worktaskseriesunit", columnNames = {"work_task_series_id", "cycle_subspan_id"})
+        @UniqueConstraint(name = "uc_work_task_series_unit", columnNames = {"work_task_series_id", "cycle_subspan_id"})
 })
 @Audited
 public class WorkTaskSeriesUnit {
@@ -53,9 +51,9 @@ public class WorkTaskSeriesUnit {
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_subspan_id", nullable = false)
     private CycleSubspan cycleSubspan;
-    @ManyToOne(optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "party_id", nullable = false)
-    private Party party;
+
+    @OneToMany(mappedBy = "workTaskSeriesUnit", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<WorkTaskSeriesUnitEnrollment> workTaskSeriesUnitEnrollments = new LinkedHashSet<>();
 
     /**
      * For Hibernate.
@@ -63,6 +61,14 @@ public class WorkTaskSeriesUnit {
     protected WorkTaskSeriesUnit() {
     }
 
+    public WorkTaskSeriesUnit(WorkTaskSeries workTaskSeries, CycleSubspan cycleSubspan) {
+        this.workTaskSeries = workTaskSeries;
+        this.cycleSubspan = cycleSubspan;
+    }
+
+    public Set<WorkTaskSeriesUnitEnrollment> getWorkTaskSeriesUnitEnrollments() {
+        return workTaskSeriesUnitEnrollments;
+    }
 
     @Override
     public int hashCode() {
@@ -81,17 +87,6 @@ public class WorkTaskSeriesUnit {
         return id;
     }
 
-    public Schedule getSchedule() {
-        return schedule;
-    }
-
-    protected void setSchedule(Schedule schedule) {
-        if (this.schedule != null) {
-            this.schedule.getWorkTaskSeriesUnits().remove(this);
-        }
-        this.schedule = schedule;
-    }
-
     public WorkTaskSeries getWorkTaskSeries() {
         return workTaskSeries;
     }
@@ -105,29 +100,27 @@ public class WorkTaskSeriesUnit {
     }
 
     public WorkTaskSeriesUnitDto convertToDto() {
-        Party partyOrNull = getParty();
-        Long partyId = partyOrNull == null ? null : partyOrNull.getId();
+
+
         return new WorkTaskSeriesUnitDto(
                 getId(),
                 getSchedule().getId(),
-                getCycleSubspan().getId(),
-                partyId
+                getCycleSubspan().getId()
         );
     }
 
-    public Party getParty() {
-        return party;
+    public Schedule getSchedule() {
+        return schedule;
     }
 
-    protected void setParty(Party party) {
-        clearParty();
-        this.party = party;
-        party.getWorkTaskSeriesUnits().add(this);
-    }
-
-    private void clearParty() {
-        if (getParty() != null) {
-            getParty().getWorkTaskSeriesUnits().remove(this);
+    protected void setSchedule(Schedule schedule) {
+        if (this.schedule != null) {
+            this.schedule.getWorkTaskSeriesUnits().remove(this);
         }
+        this.schedule = schedule;
+    }
+
+    public void addEnrollment(UserRole userRole) {
+        this.workTaskSeriesUnitEnrollments.add(new WorkTaskSeriesUnitEnrollment(userRole, this));
     }
 }

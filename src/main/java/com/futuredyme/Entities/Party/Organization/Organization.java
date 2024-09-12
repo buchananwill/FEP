@@ -1,12 +1,15 @@
 package com.futuredyme.Entities.Party.Organization;
 
 import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
+import com.futuredyme.Entities.Closures.Closure;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Dto.Generic.Secondary.OrganizationDto;
 import com.futuredyme.Entities.Party.Party;
+import com.futuredyme.Entities.Schedule.Schedule;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import jakarta.persistence.*;
@@ -51,23 +54,13 @@ public class Organization extends Party implements ClosureNode<Organization, Org
     @OneToMany(mappedBy = "organization", orphanRemoval = true)
     private List<WorkProjectSeriesAssignment> workProjectSeriesAssignments = new ArrayList<>();
 
-    public List<WorkProjectSeriesAssignment> getWorkProjectSeriesAssignments() {
-        return workProjectSeriesAssignments;
-    }
-
-    public void setWorkProjectSeriesAssignments(List<WorkProjectSeriesAssignment> workProjectSeriesAssignments) {
-        this.workProjectSeriesAssignments = workProjectSeriesAssignments;
-    }
-
     /**
      * For HIBERNATE only.
      * */
     protected Organization() {
     }
 
-    /**
-     * Use this constructor if the "membership" type already exists in the database.
-     * */
+
     public Organization(String name, OrganizationType type) {
         this.name = name;
         this.type = type;
@@ -82,8 +75,16 @@ public class Organization extends Party implements ClosureNode<Organization, Org
         closureManager.addRecursiveRelationship();
     }
 
+    public List<WorkProjectSeriesAssignment> getWorkProjectSeriesAssignments() {
+        return workProjectSeriesAssignments;
+    }
+
     public WorkSchemaNodeAssignment getWorkSchemaNodeAssignment() {
         return workSchemaNodeAssignment;
+    }
+
+    public void setWorkSchemaNodeAssignment(WorkSchemaNodeAssignment workSchemaNodeAssignment) {
+        this.workSchemaNodeAssignment = workSchemaNodeAssignment;
     }
 
     @Override
@@ -139,12 +140,11 @@ public class Organization extends Party implements ClosureNode<Organization, Org
     public void setType(OrganizationType type) {
         this.type = type;
     }
-
-
+    
     public String getName() {
         return name;
     }
-    
+
     public void setName(String name) {
         this.name = name;
     }
@@ -154,7 +154,19 @@ public class Organization extends Party implements ClosureNode<Organization, Org
         return OrganizationDto.extract(this);
     }
 
-    public void setWorkSchemaNodeAssignment(WorkSchemaNodeAssignment workSchemaNodeAssignment) {
-        this.workSchemaNodeAssignment = workSchemaNodeAssignment;
+    public List<WorkProjectSeries> getWorkProjectSeriesList(Schedule schedule) {
+        return getWorkProjectSeriesAssignments()
+                .stream()
+                .map(WorkProjectSeriesAssignment::getWorkProjectSeries)
+                .filter(workProjectSeries -> workProjectSeries.getSchedule().equals(schedule))
+                .toList();
+    }
+
+    public List<WorkProjectSeries> getWorkProjectSeriesHierarchyList(Schedule schedule) {
+        return getClosuresAsChild().stream()
+                .map(Closure::getChild)
+                .map(org -> org.getWorkProjectSeriesList(schedule))
+                .flatMap(Collection::stream)
+                .toList();
     }
 }

@@ -17,26 +17,29 @@ import java.util.Set;
 )
 @Audited
 public class WorkProjectSeriesEnrollment implements LongIdentifiable, IntersectionEntityRead<UserRole, WorkProjectSeries> {
-    @OneToMany(mappedBy = "workProjectSeriesEnrollment", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<WorkTaskSeriesUnitEnrollment> workTaskSeriesUnitEnrollments = new LinkedHashSet<>();
+
     @Id
     @GeneratedValue
     private Long id;
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
+
+    @ManyToOne(optional = false)
     @JoinColumn(name = "user_party_role_id", nullable = false)
     private UserRole userRole;
-    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    @JoinColumn(name = "work_project_series_id")
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "work_project_series_id", nullable = false)
     private WorkProjectSeries workProjectSeries;
+
     @Column(name = "thru_date")
     private LocalDate thruDate;
+
     @Column(name = "from_date")
     private LocalDate fromDate;
 
     public WorkProjectSeriesEnrollment(UserRole userRole, WorkProjectSeries workProjectSeries, LocalDate fromDate) {
+        setUserRole(userRole);
         this.fromDate = fromDate;
         this.workProjectSeries = workProjectSeries;
-        setUserRole(userRole);
     }
 
     public WorkProjectSeriesEnrollment() {
@@ -61,16 +64,10 @@ public class WorkProjectSeriesEnrollment implements LongIdentifiable, Intersecti
     protected void setUserRole(UserRole userRole) {
         this.userRole = userRole;
         workProjectSeries.getWorkTaskSeriesSetView().forEach(workTaskSeries ->
-                        workTaskSeries.getCycleSubspanGroup().getCycleSubSpans().forEach(cycleSubspan -> workTaskSeriesUnitEnrollments.add(
-                                new WorkTaskSeriesUnitEnrollment(
-                                        this,
-                                        userRole,
-                                        cycleSubspan,
-                                        workProjectSeries.getSchedule()
-                                )
-                )
-        )
-        );
+                        workTaskSeries.addEnrollment(userRole)
+                );
+
+
     }
 
     public WorkProjectSeries getWorkProjectSeries() {
@@ -89,13 +86,9 @@ public class WorkProjectSeriesEnrollment implements LongIdentifiable, Intersecti
         this.fromDate = fromDate;
     }
 
-    public Set<WorkTaskSeriesUnitEnrollment> getServiceProductEnrollments() {
-        return workTaskSeriesUnitEnrollments;
-    }
 
-    public void setServiceProductEnrollments(Set<WorkTaskSeriesUnitEnrollment> workTaskSeriesUnitEnrollments) {
-        this.workTaskSeriesUnitEnrollments = workTaskSeriesUnitEnrollments;
-    }
+
+
 
     public LocalDate getThruDate() {
         return thruDate;
