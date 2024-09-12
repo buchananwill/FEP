@@ -1,7 +1,7 @@
 package com.futuredyme.Scheduling.ResourceFulfillment;
 
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesResourceRequirementItemDto;
+import com.futuredyme.Dto.WorkTaskSeriesResourceRequirementItemDto;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;

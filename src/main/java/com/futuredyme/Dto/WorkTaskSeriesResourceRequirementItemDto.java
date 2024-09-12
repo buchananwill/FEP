@@ -1,9 +1,8 @@
-package com.futuredyme.Entities.Scheduling.Series.Task;
+package com.futuredyme.Dto;
 
 import com.futuredyme.Entities.Interfaces.Identifiable;
-import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesResourceRequirementItem;
 
-import javax.swing.text.html.Option;
 import java.io.Serializable;
 import java.util.Optional;
 

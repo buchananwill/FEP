@@ -66,18 +66,6 @@ public class WorkTaskSeriesUnitEnrollment implements IntersectionEntityRead<Part
     @JoinColumn(name = "party_id", nullable = false)
     private Party party;
 
-    public WorkTaskSeriesEnrollment getWorkTaskSeriesEnrollment() {
-        return workTaskSeriesEnrollment;
-    }
-
-    public void setWorkTaskSeriesEnrollment(WorkTaskSeriesEnrollment workTaskSeriesEnrollment) {
-        this.workTaskSeriesEnrollment = workTaskSeriesEnrollment;
-    }
-
-    public WorkTaskSeriesUnit getWorkTaskSeriesUnit() {
-        return workTaskSeriesUnit;
-    }
-
     public WorkTaskSeriesUnitEnrollment(UserRole userRole, WorkTaskSeriesUnit workTaskSeriesUnit) {
         this.userRole = userRole;
         this.workTaskSeriesUnit = workTaskSeriesUnit;
@@ -90,6 +78,18 @@ public class WorkTaskSeriesUnitEnrollment implements IntersectionEntityRead<Part
      * Hibernate ONLY.
      * */
     protected WorkTaskSeriesUnitEnrollment() {
+    }
+
+    public WorkTaskSeriesEnrollment getWorkTaskSeriesEnrollment() {
+        return workTaskSeriesEnrollment;
+    }
+
+    public void setWorkTaskSeriesEnrollment(WorkTaskSeriesEnrollment workTaskSeriesEnrollment) {
+        this.workTaskSeriesEnrollment = workTaskSeriesEnrollment;
+    }
+
+    public WorkTaskSeriesUnit getWorkTaskSeriesUnit() {
+        return workTaskSeriesUnit;
     }
 
     @Override

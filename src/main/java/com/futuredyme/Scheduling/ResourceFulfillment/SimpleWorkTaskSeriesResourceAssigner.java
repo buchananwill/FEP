@@ -8,7 +8,7 @@ import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesResourceRequirementItem;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesResourceRequirementItemDto;
+import com.futuredyme.Dto.WorkTaskSeriesResourceRequirementItemDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import org.jetbrains.annotations.NotNull;

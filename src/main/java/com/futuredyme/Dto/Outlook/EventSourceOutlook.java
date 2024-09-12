@@ -53,12 +53,12 @@ public class EventSourceOutlook<T> {
                 .map(WorkTaskSeriesEnrollment::getUserRole)
                 .map(EventSourceOutlook::createAttendee)
                 .forEach(attendees::add);
-//        event.setAttendees(attendees);
-        ItemBody itemBody = new ItemBody();
-        itemBody.setContentType(BodyType.Text);
-        String attendeesForBody = getAttendeesAsString(new ArrayList<>(attendees));
-        itemBody.setContent(attendeesForBody);
-        event.setBody(itemBody);
+        event.setAttendees(attendees);
+//        ItemBody itemBody = new ItemBody();
+//        itemBody.setContentType(BodyType.Text);
+//        String attendeesForBody = getAttendeesAsString(new ArrayList<>(attendees));
+//        itemBody.setContent(attendeesForBody);
+//        event.setBody(itemBody);
         event.setTransactionId(UUID.randomUUID().toString());
         List<Location> locations = EventSourceOutlook.extractLocations(workTaskSeries.getAssetRoles());
         if (locations.size() == 1) {

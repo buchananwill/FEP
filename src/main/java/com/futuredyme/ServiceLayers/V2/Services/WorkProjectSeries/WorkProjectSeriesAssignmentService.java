@@ -15,7 +15,7 @@ import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkTaskSeriesRepository;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesAssignmentRepository;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;

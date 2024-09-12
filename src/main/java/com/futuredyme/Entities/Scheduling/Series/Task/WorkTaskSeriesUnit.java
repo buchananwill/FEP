@@ -52,7 +52,7 @@ public class WorkTaskSeriesUnit {
     @JoinColumn(name = "cycle_subspan_id", nullable = false)
     private CycleSubspan cycleSubspan;
 
-    @OneToMany(mappedBy = "workTaskSeriesUnit", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "workTaskSeriesUnit", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Set<WorkTaskSeriesUnitEnrollment> workTaskSeriesUnitEnrollments = new LinkedHashSet<>();
 
     /**
@@ -64,6 +64,7 @@ public class WorkTaskSeriesUnit {
     public WorkTaskSeriesUnit(WorkTaskSeries workTaskSeries, CycleSubspan cycleSubspan) {
         this.workTaskSeries = workTaskSeries;
         this.cycleSubspan = cycleSubspan;
+        this.schedule = workTaskSeries.getSchedule();
     }
 
     public Set<WorkTaskSeriesUnitEnrollment> getWorkTaskSeriesUnitEnrollments() {
@@ -120,7 +121,7 @@ public class WorkTaskSeriesUnit {
         this.schedule = schedule;
     }
 
-    public WorkTaskSeriesUnitEnrollment addEnrollment(UserRole userRole) {
+    protected WorkTaskSeriesUnitEnrollment addEnrollment(UserRole userRole) {
         WorkTaskSeriesUnitEnrollment workTaskSeriesUnitEnrollment = new WorkTaskSeriesUnitEnrollment(userRole, this);
         this.workTaskSeriesUnitEnrollments.add(workTaskSeriesUnitEnrollment);
         return workTaskSeriesUnitEnrollment;

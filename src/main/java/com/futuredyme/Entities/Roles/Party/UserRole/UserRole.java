@@ -16,6 +16,7 @@ import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesEnrollment;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
+import com.futuredyme.Entities.Time.CycleSubspan;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
@@ -70,11 +71,6 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
     @OneToMany(mappedBy = "userRole")
     private Collection<WorkProjectSeriesEnrollment> workProjectSeriesEnrollment;
 
-    public List<WorkProjectSeriesEnrollment> enrollInHierarchy(Organization organization, Schedule schedule) {
-        List<WorkProjectSeries> workProjectSeriesList = organization.getWorkProjectSeriesHierarchyList(schedule);
-        return workProjectSeriesList.stream().distinct().map(workProjectSeries -> workProjectSeries.addEnrollment(this)).toList();
-    }
-
     public UserRole(KnowledgeLevelSeries knowledgeLevelSeries, Party party) {
         setKnowledgeLevelSeries(knowledgeLevelSeries);
         setParty(party);
@@ -83,6 +79,33 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
     }
 
     protected UserRole() {
+    }
+
+    /**
+     * Ignores WorkProjectSeries that have any overlaps within this hierarchy.
+     * */
+    public List<WorkProjectSeriesEnrollment> enrollInNonOverlappingHierarchy(Organization organization, Schedule schedule) {
+        List<WorkProjectSeries> workProjectSeriesList = organization.getWorkProjectSeriesHierarchyList(schedule);
+        List<WorkProjectSeries> nonOverlappingList = new ArrayList<>();
+        Set<Integer> overlappingIndexSet = new HashSet<>();
+        for (int outerLoop = 0; outerLoop < workProjectSeriesList.size(); outerLoop++) {
+            if (overlappingIndexSet.size() == workProjectSeriesList.size()) break;
+            WorkProjectSeries workProjectSeriesOuter = workProjectSeriesList.get(outerLoop);
+            Set<CycleSubspan> cycleSubspanSetView = workProjectSeriesOuter.getCycleSubspanSetView();
+            boolean overlapFound = false;
+            for (int innerLoop = outerLoop+1; innerLoop < workProjectSeriesList.size(); innerLoop++) {
+                WorkProjectSeries workProjectSeriesInner = workProjectSeriesList.get(innerLoop);
+                if (workProjectSeriesInner.getCycleSubspanSetView().stream().anyMatch(cycleSubspanSetView::contains)) {
+                    overlapFound = true;
+                    overlappingIndexSet.add(outerLoop);
+                    overlappingIndexSet.add(innerLoop);
+                }
+            }
+            if (!overlapFound) {
+                nonOverlappingList.add(workProjectSeriesOuter);
+            }
+        }
+        return nonOverlappingList.stream().map(workProjectSeries -> workProjectSeries.addEnrollment(this)).toList();
     }
 
     public Set<WorkTaskSeriesEnrollment> getWorkTaskSeriesEnrollments() {

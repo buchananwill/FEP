@@ -13,8 +13,8 @@ import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollmentDto;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollmentRepository;
+import com.futuredyme.Dto.WorkProjectSeriesEnrollmentDto;
+import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesEnrollmentRepository;
 import com.futuredyme.ServiceLayers.Repositories.UserRoleTypeRepository;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
 import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
@@ -31,10 +31,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
+import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
@@ -119,15 +116,17 @@ public class UserRoleService extends AbstractBaseWithTypeService<UserRole, UserR
         List<WorkProjectSeriesEnrollmentDto> response = new ArrayList<>();
         Schedule schedule = scheduleService.getEntityById(request.scheduleId());
 
-        request.organizationIdToUserRoleIdList().forEach((orgId, list) -> {
+        for (Map.Entry<Long, List<Long>> entry : request.organizationIdToUserRoleIdList().entrySet()) {
+            Long orgId = entry.getKey();
+            List<Long> list = entry.getValue();
             Organization entityById = organizationService.getEntityById(orgId);
             List<UserRole> userRoleList = userRoleRepository.findAllById(list);
-            List<WorkProjectSeriesEnrollment> enrollmentList = userRoleList.stream().map(user -> user.enrollInHierarchy(entityById, schedule))
+            List<WorkProjectSeriesEnrollment> enrollmentList = userRoleList.stream().map(user -> user.enrollInNonOverlappingHierarchy(entityById, schedule))
                     .flatMap(Collection::stream)
                     .toList();
             List<WorkProjectSeriesEnrollment> enrollmentListSaved = workProjectSeriesEnrollmentRepository.saveAll(enrollmentList);
             enrollmentListSaved.stream().map(SelfSerializing::convertToDto).forEach(response::add);
-        });
+        }
         return response;
     }
 }

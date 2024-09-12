@@ -1,11 +1,11 @@
 package com.futuredyme.Entities.Scheduling.Series.Project;
 
+import com.futuredyme.Dto.WorkProjectSeriesEnrollmentDto;
 import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesEnrollment;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -41,13 +41,13 @@ public class WorkProjectSeriesEnrollment implements LongIdentifiable, Intersecti
     @OneToMany(mappedBy = "workProjectSeriesEnrollment", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkTaskSeriesEnrollment> workTaskSeriesEnrollments = new LinkedHashSet<>();
 
-    public WorkProjectSeriesEnrollment(UserRole userRole, WorkProjectSeries workProjectSeries, LocalDate fromDate) {
+    protected WorkProjectSeriesEnrollment(UserRole userRole, WorkProjectSeries workProjectSeries, LocalDate fromDate) {
         this.fromDate = fromDate;
         this.workProjectSeries = workProjectSeries;
         setUserRole(userRole);
     }
 
-    public WorkProjectSeriesEnrollment() {
+    protected WorkProjectSeriesEnrollment() {
     }
 
     public Set<WorkTaskSeriesEnrollment> getWorkTaskSeriesEnrollments() {
@@ -76,9 +76,9 @@ public class WorkProjectSeriesEnrollment implements LongIdentifiable, Intersecti
 
     protected void setUserRole(UserRole userRole) {
         this.userRole = userRole;
-        workProjectSeries.getWorkTaskSeriesSetView().stream().map(workTaskSeries ->
-                        workTaskSeries.addEnrollment(userRole)
-                )
+        workProjectSeries.getWorkTaskSeriesSetView()
+                .stream()
+                .map(workTaskSeries -> workTaskSeries.addEnrollment(userRole))
                 .forEach(workTaskSeriesEnrollment -> {
                     workTaskSeriesEnrollment.setWorkProjectSeriesEnrollment(this);
                     workTaskSeriesEnrollments.add(workTaskSeriesEnrollment);

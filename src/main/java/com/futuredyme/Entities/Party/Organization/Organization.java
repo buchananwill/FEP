@@ -167,6 +167,7 @@ public class Organization extends Party implements ClosureNode<Organization, Org
                 .map(Closure::getParent)
                 .map(org -> org.getWorkProjectSeriesList(schedule))
                 .flatMap(Collection::stream)
+                .distinct()
                 .toList();
     }
 }

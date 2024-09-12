@@ -34,10 +34,16 @@ public class WorkTaskSeriesEnrollment {
     protected WorkTaskSeriesEnrollment() {
     }
 
-    public WorkTaskSeriesEnrollment(UserRole userRole, WorkTaskSeries workTaskSeries) {
+    protected WorkTaskSeriesEnrollment(UserRole userRole, WorkTaskSeries workTaskSeries) {
         this.userRole = userRole;
         this.workTaskSeries = workTaskSeries;
-        workTaskSeries.getWorkTaskSeriesUnits().stream().map(unit -> unit.addEnrollment(userRole)).forEach(workTaskSeriesUnitEnrollments::add);
+        workTaskSeries.getWorkTaskSeriesUnits()
+                .stream()
+                .map(unit -> unit.addEnrollment(userRole))
+                .forEach(workTaskSeriesUnitEnrollment -> {
+            workTaskSeriesUnitEnrollments.add(workTaskSeriesUnitEnrollment);
+            workTaskSeriesUnitEnrollment.setWorkTaskSeriesEnrollment(this);
+        });
     }
 
     public Set<WorkTaskSeriesUnitEnrollment> getWorkTaskSeriesUnitEnrollments() {

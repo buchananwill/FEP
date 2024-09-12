@@ -1,6 +1,7 @@
-package com.futuredyme.Entities.Scheduling.Series.Project;
+package com.futuredyme.Dto;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
 
 import java.io.Serializable;
 import java.time.LocalDate;

@@ -73,7 +73,7 @@ public class WorkTaskSeries {
     @OneToMany(mappedBy = "workTaskSeries", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkTaskSeriesResourceRequirementItem> workTaskSeriesResourceRequirementItems = new LinkedHashSet<>();
 
-    @OneToMany(mappedBy = "workTaskSeries", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "workTaskSeries", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Set<WorkTaskSeriesEnrollment> workTaskSeriesEnrollments = new LinkedHashSet<>();
 
     public Set<WorkTaskSeriesEnrollment> getWorkTaskSeriesEnrollments() {

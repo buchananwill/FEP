@@ -5,7 +5,7 @@ import com.futuredyme.Dto.Generic.Types.UserRoleTypeDto;
 import com.futuredyme.Dto.HierarchyEnrollmentRequest;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollmentDto;
+import com.futuredyme.Dto.WorkProjectSeriesEnrollmentDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchWithTypeController;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;
