@@ -2,9 +2,11 @@ package com.futuredyme.Entities.Scheduling.Series.Task;
 
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
 
 @Entity
 @Table(name = "work_task_series_enrollment")
+@Audited
 public class WorkTaskSeriesEnrollment {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
