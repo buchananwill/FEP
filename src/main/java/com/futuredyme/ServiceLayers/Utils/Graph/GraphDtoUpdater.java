@@ -1,6 +1,7 @@
 package com.futuredyme.ServiceLayers.Utils.Graph;
 
 import com.futuredyme.Entities.Interfaces.Identifiable;
+import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Closures.Closure;
 import com.futuredyme.Entities.Closures.ClosureManager;
@@ -11,6 +12,7 @@ import com.futuredyme.Dto.Generic.Graph.GraphDto;
 import com.futuredyme.Dto.Generic.Graph.GraphDtoPutRequestBody;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractBiIntersectionService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,7 +21,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W, Long>, C extends Closure<N, C>, W extends DtoWrapper<N, W, Long>> {
+public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W, Long>, C extends Closure<N, C>, W extends DtoWrapper<N, W, Long> & LongIdentifiable> {
 
         private final JpaRepository<C, Long> closureRepository;
 
@@ -106,7 +108,7 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W,
                 Identifiable::getId,
                 Function.identity()
         ));
-        Map<Boolean, List<W>> partitionByIsNotTransient = nodes.stream().map(DataNodeDto::data).collect(Collectors.partitioningBy(dto -> dto.getId() < MappingFunctions.TRANSIENT_ID_OFFSET));
+        Map<Boolean, List<W>> partitionByIsNotTransient = nodes.stream().map(DataNodeDto::data).collect(Collectors.partitioningBy(AbstractBiIntersectionService::idIsNotTransient));
         List<ClosureDto> closureDtos = graphDto.closureDtos().stream().filter(closure -> closure.getValue() == 1).toList();
 
         // Update the existing nodes.

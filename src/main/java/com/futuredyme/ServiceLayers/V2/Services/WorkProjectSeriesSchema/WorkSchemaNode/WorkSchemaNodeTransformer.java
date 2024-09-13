@@ -40,8 +40,6 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.ServiceLayers.Utils.MappingFunctions.TRANSIENT_ID_OFFSET;
-
 @Service
 public class WorkSchemaNodeTransformer {
     private final KnowledgeLevelSeriesService knowledgeLevelSeriesService;
@@ -189,10 +187,9 @@ public class WorkSchemaNodeTransformer {
                     Map<Integer, DeliveryAllocationDto> localMap = MappingFunctions.replaceValuesKeepKeys(
                             integerDeliveryAllocationDtoMap,
                             deliveryAllocationDto -> new DeliveryAllocationDto(
-                                    TRANSIENT_ID_OFFSET + atomicInteger.incrementAndGet(),
+                                    makeIdTransient(atomicInteger.incrementAndGet()),
                                     deliveryAllocationDto.deliveryAllocationSize(),
                                     deliveryAllocationDto.count(),
-                                    null,
                                     null
                             )
                     );
@@ -221,6 +218,10 @@ public class WorkSchemaNodeTransformer {
             }
         }
         return List.of(bundleWorkSchemaNode);
+    }
+
+    public static long makeIdTransient(long longValue) {
+        return longValue < 0 ? longValue : -longValue;
     }
 
     private void clearPreviousChildren(WorkSchemaNode bundleWorkSchemaNode) {

@@ -10,7 +10,7 @@ import java.time.LocalDate;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 
-import static com.futuredyme.ServiceLayers.Utils.MappingFunctions.TRANSIENT_ID_OFFSET;
+import static com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeTransformer.makeIdTransient;
 
 @Component
 public class PersonGenerator implements Supplier<Person> {
@@ -23,8 +23,11 @@ public class PersonGenerator implements Supplier<Person> {
         this.personService = personService;
     }
 
+    /**
+     * Returns negative ID as transient ID.
+     * */
     private Person convertToPerson(int i) {
-        PersonDto personDto = new PersonDto(TRANSIENT_ID_OFFSET + i, LocalDate.now(), RandomNameGenerator.getRandomFirstName(), RandomNameGenerator.getRandomLastName());
+        PersonDto personDto = new PersonDto(makeIdTransient(i), LocalDate.now(), RandomNameGenerator.getRandomFirstName(), RandomNameGenerator.getRandomLastName());
         return personService.getOrCreateEntity(personDto);
     }
 

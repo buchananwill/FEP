@@ -16,11 +16,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
-
-import static com.futuredyme.ServiceLayers.Utils.MappingFunctions.TRANSIENT_ID_OFFSET;
 
 public abstract class AbstractIntersectionService<
         CellEntity extends SelfSerializing<CellEntity, W, Long> & IntersectionEntityRead<RowEntity, ColumnEntity> & IdSettable<Long>, W extends DtoWrapper<CellEntity, W, Long> & IntersectionDto<RowIdClass, ColumnIdClass>, RowEntity extends Identifiable<RowIdClass>,
@@ -29,11 +26,6 @@ public abstract class AbstractIntersectionService<
         ColumnIdClass
         >
         extends AbstractBaseService<CellEntity, W, Long> implements IntersectionService<CellEntity, W, RowEntity, RowIdClass, ColumnEntity, ColumnIdClass> {
-
-    @org.jetbrains.annotations.NotNull
-    public static AtomicLong getTransientIdCounter() {
-        return new AtomicLong(TRANSIENT_ID_OFFSET);
-    }
 
 
     protected abstract JpaRepository<RowEntity, RowIdClass> getRowEntityUJpaRepository();

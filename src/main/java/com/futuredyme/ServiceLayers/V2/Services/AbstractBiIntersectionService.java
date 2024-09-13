@@ -3,10 +3,7 @@ package com.futuredyme.ServiceLayers.V2.Services;
 import com.futuredyme.Dto.DataSummaries.GenericTableRecord;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Interfaces.IntersectionDto;
-import com.futuredyme.Entities.Interfaces.IdSettable;
-import com.futuredyme.Entities.Interfaces.Identifiable;
-import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
-import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.Entities.Interfaces.*;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BiIntersectionService;
 import jakarta.validation.constraints.NotNull;
@@ -18,8 +15,6 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.ServiceLayers.Utils.MappingFunctions.TRANSIENT_ID_OFFSET;
-
 /**
  * Facilitates the data access for intersection tables.
  * Agnostic about tri-intersection entities, but can be applied to them providing that the arguments encapsulate any necessary references.
@@ -30,7 +25,7 @@ import static com.futuredyme.ServiceLayers.Utils.MappingFunctions.TRANSIENT_ID_O
 
 public abstract class AbstractBiIntersectionService<
         CellEntity extends SelfSerializing<CellEntity, CellDto, Long> & IntersectionEntityRead<RowEntity, ColumnEntity> & IdSettable<Long>,
-        CellDto extends DtoWrapper<CellEntity, CellDto, Long> & IntersectionDto<RowIdClass, I>,
+        CellDto extends DtoWrapper<CellEntity, CellDto, Long> & IntersectionDto<RowIdClass, I> & LongIdentifiable,
         RowEntity extends Identifiable<RowIdClass>,
         RowIdClass,
         ColumnEntity extends Identifiable<I>,
@@ -133,7 +128,7 @@ public abstract class AbstractBiIntersectionService<
 
     @Override
     public List<CellDto> updateEntitiesFromDtoListAndSave(List<CellDto> cellDtos) {
-        Map<Boolean, List<CellDto>> isExistingAlreadyMap = cellDtos.stream().collect(Collectors.partitioningBy(cellDto -> cellDto.getId() < TRANSIENT_ID_OFFSET));
+        Map<Boolean, List<CellDto>> isExistingAlreadyMap = cellDtos.stream().collect(Collectors.partitioningBy(AbstractBiIntersectionService::idIsNotTransient));
         List<CellDto> patchedIntersectionEntityDtos = getIntersectionHandler().getPatchedIntersectionEntityDtos(
                 isExistingAlreadyMap,
                 getSaveTransientEntityPredicate(),
@@ -142,6 +137,10 @@ public abstract class AbstractBiIntersectionService<
         );
         getRepository().flush();
         return patchedIntersectionEntityDtos;
+    }
+
+    public static boolean idIsNotTransient(LongIdentifiable cellDto) {
+        return cellDto.getId() > 0;
     }
 
 
