@@ -1,6 +1,7 @@
 package com.futuredyme.Dto.Generic.Tertiary;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import org.javatozod.GenerateZodSchema;
 
@@ -13,7 +14,7 @@ import java.util.UUID;
  * DTO for {@link WorkSchemaNode}
  */
 @GenerateZodSchema
-public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNode, WorkSchemaNodeDto, Long> {
+public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNode, WorkSchemaNodeDto, Long>, LongIdentifiable {
     private final Boolean allowBundle;
     private final Boolean preferCarousel;
     private final Float dominanceFactor;

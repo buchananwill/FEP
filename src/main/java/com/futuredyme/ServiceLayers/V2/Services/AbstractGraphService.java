@@ -6,6 +6,7 @@ import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Interfaces.NestedDto;
 import com.futuredyme.Entities.Closures.Closure;
 import com.futuredyme.Entities.Closures.ClosureNode;
+import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.ServiceLayers.Utils.Graph.GenericClosureService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.GraphService;
@@ -25,7 +26,7 @@ import java.util.stream.Stream;
 
 public abstract class AbstractGraphService<
         Entity extends SelfSerializing<Entity, Dto, Long> & ClosureNode<Entity, EntityClosure>,
-        Dto extends DtoWrapper<Entity, Dto, Long>,
+        Dto extends DtoWrapper<Entity, Dto, Long> & LongIdentifiable,
         EntityClosure extends Closure<Entity, EntityClosure>> implements GraphService<Entity, Dto, EntityClosure> {
 
     private Entity createNextRoot(NestedDto<Dto> nestedDto) {

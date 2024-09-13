@@ -1,6 +1,7 @@
 package com.futuredyme.Dto.Generic.Secondary;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import org.javatozod.GenerateZodSchema;
 
@@ -13,7 +14,7 @@ import java.util.Optional;
  * DTO for {@link KnowledgeDomain}
  */
 @GenerateZodSchema
-public class KnowledgeDomainDto implements Serializable, DtoWrapper<KnowledgeDomain, KnowledgeDomainDto, Long> {
+public class KnowledgeDomainDto implements Serializable, DtoWrapper<KnowledgeDomain, KnowledgeDomainDto, Long>, LongIdentifiable {
     private final Long id;
     private final String name;
     @Nullable

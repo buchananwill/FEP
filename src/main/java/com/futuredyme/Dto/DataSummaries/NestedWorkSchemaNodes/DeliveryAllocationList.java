@@ -61,7 +61,6 @@ public final class DeliveryAllocationList implements DeliveryAllocationBase, Nod
                 null,
                 children.stream().findAny().map(DeliveryAllocationLeaf::getSize).orElse(0),
                 children.size(),
-                null,
                 null
         );
     }
