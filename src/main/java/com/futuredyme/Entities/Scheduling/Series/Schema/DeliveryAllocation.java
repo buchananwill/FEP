@@ -234,11 +234,7 @@ public class DeliveryAllocation implements SelfSerializing<DeliveryAllocation, D
                     this.id,
                     this.size,
                     this.count,
-                    this.workProjectSeriesSchema.getId(),
-                    Optional.ofNullable(this.workProjectSeriesSchema)
-                            .map(WorkProjectSeriesSchema::getWorkTaskType)
-                            .map(WorkTaskType::getId)
-                            .orElse(null)
+                    this.workProjectSeriesSchema.getId()
             );
         }
 

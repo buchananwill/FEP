@@ -19,16 +19,14 @@ public record DeliveryAllocationDto(
         Long id,
         Integer deliveryAllocationSize,
         Integer count,
-        Long workProjectSeriesSchemaId,
-        Long workTaskTypeId
+        Long workProjectSeriesSchemaId
 ) implements Serializable, DtoWrapper<DeliveryAllocation, DeliveryAllocationDto, Long> {
     public static DeliveryAllocationDto extract(DeliveryAllocation deliveryAllocation) {
         return new DeliveryAllocationDto(
                 deliveryAllocation.getId(),
                 deliveryAllocation.getSize(),
                 deliveryAllocation.getCount(),
-                Optional.ofNullable(deliveryAllocation.getWorkProjectSeriesSchema()).map(WorkProjectSeriesSchema::getId).orElse(null),
-                Optional.ofNullable(deliveryAllocation.getWorkTaskType()).map(WorkTaskType::getId).orElse(null)
+                Optional.ofNullable(deliveryAllocation.getWorkProjectSeriesSchema()).map(WorkProjectSeriesSchema::getId).orElse(null)
         );
     }
 

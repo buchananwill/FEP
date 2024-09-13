@@ -57,9 +57,8 @@ public record WorkProjectSeriesSchemaDto(
 
     @Override
     public Set<Long> getElementIdSet() {
-        Set<Long> longs = new HashSet<>(deliveryAllocations.values().stream().map(DeliveryAllocationDto::workTaskTypeId).toList());
-        longs.add(workTaskTypeId());
-        return longs;
+        return workTaskTypeId() == null ? new HashSet<>() : Set.of(workTaskTypeId());
+
     }
 
     public static class Builder {
