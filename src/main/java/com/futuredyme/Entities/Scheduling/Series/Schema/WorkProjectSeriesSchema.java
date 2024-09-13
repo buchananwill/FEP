@@ -128,6 +128,23 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
                 );
     }
 
+    public Optional<DeliveryAllocation> getDeliveryAllocation(Integer size) {
+        Predicate<DeliveryAllocation> sizePredicate = DeliveryAllocation.getSizePredicate(size);
+        return getDeliveryAllocations()
+                .stream()
+                .filter(sizePredicate)
+                .findFirst();
+    }
+
+    public List<DeliveryAllocation> getDeliveryAllocations() {
+        return deliveryAllocations;
+    }
+
+    protected void setDeliveryAllocations(List<DeliveryAllocation> deliveryAllocations) {
+        this.deliveryAllocations.clear();
+        this.deliveryAllocations.addAll(deliveryAllocations);
+    }
+
     public List<CarouselGroupOption> getCarouselGroupOptions() {
         return carouselGroupOptions;
     }
@@ -180,26 +197,9 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
                 .toList();
     }
 
-    public List<DeliveryAllocation> getDeliveryAllocations() {
-        return deliveryAllocations;
-    }
-
-    protected void setDeliveryAllocations(List<DeliveryAllocation> deliveryAllocations) {
-        this.deliveryAllocations.clear();
-        this.deliveryAllocations.addAll(deliveryAllocations);
-    }
-
     public StaticDeliveryAllocationItem addStaticDeliveryAllocationItem(CycleSubspanGroup cycleSubspanGroup) {
         DeliveryAllocation deliveryAllocation = getDeliveryAllocation(cycleSubspanGroup.getSize()).orElseThrow();
         return deliveryAllocation.addStaticAllocation(cycleSubspanGroup);
-    }
-
-    public Optional<DeliveryAllocation> getDeliveryAllocation(Integer size) {
-        Predicate<DeliveryAllocation> sizePredicate = DeliveryAllocation.getSizePredicate(size);
-        return getDeliveryAllocations()
-                .stream()
-                .filter(sizePredicate)
-                .findFirst();
     }
 
     @Override

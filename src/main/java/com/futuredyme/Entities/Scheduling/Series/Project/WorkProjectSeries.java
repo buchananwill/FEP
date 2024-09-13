@@ -89,11 +89,15 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
     @JoinColumn(name = "work_project_series_schema", nullable = false)
     private WorkProjectSeriesSchema workProjectSeriesSchema;
 
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "work_task_type_id", nullable = false)
+    private WorkTaskType workTaskType;
+
     private boolean completedStatus = false;
 
-
     public WorkProjectSeries(@NotNull WorkProjectSeriesSchema workProjectSeriesSchema, @NotNull Schedule schedule) {
-         this.workProjectSeriesSchema = workProjectSeriesSchema;
+        this.workProjectSeriesSchema = workProjectSeriesSchema;
+        this.workTaskType = workProjectSeriesSchema.getWorkTaskType();
         this.schedule = schedule;
         schedule.getWorkProjectSeries().add(this);
         this.id = UUID.randomUUID();
@@ -179,18 +183,6 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
         return workProjectSeriesEnrollment;
     }
 
-    public WorkTaskType getWorkTaskType() {
-        return getWorkProjectSeriesSchema().getWorkTaskType();
-    }
-
-    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
-        return this.workProjectSeriesSchema;
-    }
-
-    public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        this.workProjectSeriesSchema = workProjectSeriesSchema;
-    }
-
     @Override
     public WorkProjectSeriesDto convertToDto() {
         return WorkProjectSeriesDto.extract(this);
@@ -209,11 +201,12 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
 
     public WorkProjectSeriesWithSchemaLabelsDto convertToWorkProjectSeriesWithLabelsDto() {
         WorkProjectSeriesSchema workProjectSeriesSchemaVariable = getWorkProjectSeriesSchema();
-        WorkTaskTypeDto workTaskTypeDto = workProjectSeriesSchemaVariable.getWorkTaskType().convertToDto();
+        WorkTaskTypeDto workTaskTypeDto = getWorkTaskType().convertToDto();
+        WorkTaskTypeDto workTaskTypeDtoOfSchema = workProjectSeriesSchemaVariable.getWorkTaskType().convertToDto();
         WorkProjectSeriesSchemaWithLabelsDto nestedDto = new WorkProjectSeriesSchemaWithLabelsDto(
                 workProjectSeriesSchemaVariable.getId(),
                 workProjectSeriesSchemaVariable.getName(),
-                workTaskTypeDto,
+                workTaskTypeDtoOfSchema,
                 workProjectSeriesSchemaVariable.getWorkProjectBandwidth(),
                 workProjectSeriesSchemaVariable.getUserToProviderRatio()
         );
@@ -221,8 +214,17 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
                 getId(),
                 getSchedule().getId(),
                 getCompletedStatus(),
-                nestedDto
+                nestedDto,
+                workTaskTypeDto
         );
+    }
+
+    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
+        return this.workProjectSeriesSchema;
+    }
+
+    public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
+        this.workProjectSeriesSchema = workProjectSeriesSchema;
     }
 
     public Schedule getSchedule() {
@@ -249,5 +251,13 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
 
     public Map<ProviderRoleType, Long> getProviderRoleTypeCountMap() {
         return getWorkTaskType().getProviderRoleTypeCountMap();
+    }
+
+    public WorkTaskType getWorkTaskType() {
+        return workTaskType;
+    }
+
+    public void setWorkTaskType(WorkTaskType workTaskType) {
+        this.workTaskType = workTaskType;
     }
 }
