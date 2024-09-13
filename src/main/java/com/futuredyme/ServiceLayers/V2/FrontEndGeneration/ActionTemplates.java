@@ -4,7 +4,7 @@ public class ActionTemplates {
 
     public static final String HEADER = """
             'use server';
-            import { %1$s } from '../dtos/%1$sSchema';
+            import { %1$s } from '@/api/generated-types/generated-types';
             """;
 
     public static final String BASE_IMPORT = """
@@ -13,10 +13,10 @@ public class ActionTemplates {
 
     public static final String GRAPHS_IMPORT = """
             import { generateGraphEndpointSet } from '../actions/template-graph-endpoints';
-               """;
+            """;
 
     public static final String WITH_TYPE_IMPORT = """
-           import { generateWithTypeEndpointSet } from '../actions/template-type-endpoints'; 
+            import { generateWithTypeEndpointSet } from '../actions/template-type-endpoints';
             """;
 
     public static final String INTERSECTION_IMPORT = """
@@ -37,22 +37,23 @@ public class ActionTemplates {
 
     public static final String B_EXPORTS = """
             getPage,
-              getAll,
-              deleteIdList,
-              postList,
-              putList,
-              getOne,
-              postOne,
-              putOne,
-              deleteOne,
-              getDtoListByBodyList,
-              getDtoListByParamList,
-              getDtoListByExampleList
+            getAll,
+            getIdList,
+            deleteIdList,
+            postList,
+            putList,
+            getOne,
+            postOne,
+            putOne,
+            deleteOne,
+            getDtoListByBodyList,
+            getDtoListByParamList,
+            getDtoListByExampleList
             """;
     public static final String BASE = """
-                       
+            
             const {
-              """ +
+            """ +
             B_EXPORTS +
             """
             } = generateBaseEndpointSet<
@@ -74,9 +75,9 @@ public class ActionTemplates {
 
     public static final String G_EXPORTS = "getGraph, getGraphByNodeList, getGraphByRootId, putGraph, getRootNodeList";
     public static final String GRAPHS = """
-                       
+           
             const {
-              """
+            """
             +G_EXPORTS+ """
              } =
              generateGraphEndpointSet<
@@ -102,9 +103,10 @@ public static final String WITH_TYPE = """
 
 public static final String I_EXPORTS = """
                   getByRowIdListAndColumnIdList,
-          getColumnIdList,
-          getByRowIdList,
-          getIntersectionTable
+                  getDtoTableByRowIdList,
+                  getColumnIdList,
+                  getByRowIdList,
+                  getIntersectionTable
         """;
 
 public static final String INTERSECTION = """
