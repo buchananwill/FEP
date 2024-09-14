@@ -58,18 +58,21 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
     public static final String CAROUSEL_OPTION_GRAPH = "CarouselOption.graph";
     public static final String CAROUSEL_OPTION_FIND_BY_CAROUSEL_ID_SET = "CarouselOption.findByCarouselIdSet";
     @Id
-    @GeneratedValue
+    @Column(name = "work_schema_node_id")
     private Long id;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "carousel_id", nullable = false)
     private Carousel carousel;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "work_project_series_schema_id", nullable = false)
     private WorkProjectSeriesSchema workProjectSeriesSchema;
+
     @OneToMany(mappedBy = "assignedCarouselOption")
     private Set<CarouselOrderItem> assignedCarouselOptions = new HashSet<>();
 
-    @OneToOne(orphanRemoval = true, cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToOne(orphanRemoval = true, fetch = FetchType.LAZY)
     @MapsId
     private WorkSchemaNode workSchemaNode;
 

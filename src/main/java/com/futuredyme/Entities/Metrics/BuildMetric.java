@@ -51,7 +51,6 @@ public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory,
     public static final String GRAPH = "BuildMetric.withQueueTreeNodes";
     private static final Logger logger = LoggerFactory.getLogger(BuildMetric.class);
     @Id
-    @Column(name = "id", nullable = false)
     private Long id;
 
     @OneToOne(fetch = FetchType.LAZY, orphanRemoval = true)

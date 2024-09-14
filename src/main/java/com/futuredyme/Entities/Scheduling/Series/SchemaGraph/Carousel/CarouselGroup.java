@@ -31,7 +31,7 @@ public class CarouselGroup implements
     public static final String GRAPH = "CarouselGroup.graph";
     public static final String CAMEL_CASE = "carouselGroup";
     @Id
-    @Column(name = "id", nullable = false)
+    @Column(name = "work_schema_node_id")
     private Long id;
 
     @ManyToOne

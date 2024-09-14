@@ -56,8 +56,9 @@ public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<
     public static final String GRAPH_CAROUSEL_WITH_ASSOCIATED_OPTIONS = "graph.carouselWithAssociatedOptions";
 
     @Id
-    @Column(name = "id", nullable = false)
+    @Column(name = "work_schema_node_id")
     private Long id;
+
     private String name;
 
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "carousel", orphanRemoval = true)
@@ -76,7 +77,7 @@ public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<
     /**
      *
      * */
-    @OneToOne(orphanRemoval = true, cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToOne(orphanRemoval = true, fetch = FetchType.LAZY)
     @MapsId
     private WorkSchemaNode workSchemaNode;
 
