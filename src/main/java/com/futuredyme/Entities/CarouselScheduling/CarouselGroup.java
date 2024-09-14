@@ -54,6 +54,12 @@ public class CarouselGroup implements
     @JoinColumn(name = "work_schema_node_id", unique = true)
     private WorkSchemaNode workSchemaNode;
 
+    /**
+     * TODO: revise the WorkSchemaNode architecture, so all entities which effectively extend WSN functionality do this:
+     * 1. The WSN is created and saved first.
+     * 2. The dependent entity has a MapsId relationship to the WSN, sharing its ID.
+     * 3. The dependent entity is created by passing the requisite data to a WSN, which returns the desired dependent.
+     * */
     public CarouselGroup(UUID uuid) {
         setId(uuid);
         workSchemaNode = new WorkSchemaNode(this);
