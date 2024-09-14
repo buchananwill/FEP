@@ -61,9 +61,9 @@ public class ElectiveCarouselOptimisation {
 
     }
 
-    public static void assignElectivesToCarousels(CarouselMatrix<WorkProjectSeriesSchema> matrix, List<CarouselOrder> carouselOrderList, List<Carousel> carousels, Session session) {
+    public static void assignElectivesToCarousels(CarouselMatrix<WorkProjectSeriesSchema> matrix, List<CarouselOrder> carouselOrderList, List<Carousel> carousels, Function<String, WorkSchemaNode> stringToNode) {
         ArrayDeque<Carousel> carouselArrayDeque = new ArrayDeque<>(carousels);
-        Function<String, WorkSchemaNode> stringToNode = getStringWorkSchemaNodeFunction(session);
+
         List<List<CarouselElement<WorkProjectSeriesSchema>>> fullGroupingsList = matrix.getFullGroupingsList();
         if (fullGroupingsList.size() != carouselArrayDeque.size()) throw new IllegalArgumentException(String.format("Carousel number and grouping number not matching: %s, %s", carouselArrayDeque, fullGroupingsList));
         fullGroupingsList.stream()
@@ -126,8 +126,8 @@ public class ElectiveCarouselOptimisation {
         List<CarouselOrder> carouselOrders = Find.findCarouselOrdersFromUserRoleIds(session, idSet);
         CarouselMatrix<WorkProjectSeriesSchema> carouselMatrix = convertElectiveRankingsToMatrix(carouselOrders, carouselGroup);
         List<Carousel> carousels = carouselGroup.getCarousels();
-
-        assignElectivesToCarousels(carouselMatrix, carouselOrders, carousels, session);
+        Function<String, WorkSchemaNode> stringToNode = getStringWorkSchemaNodeFunction(session);
+        assignElectivesToCarousels(carouselMatrix, carouselOrders, carousels, stringToNode);
 
         List<CarouselOption> carouselOptionList = carousels.stream()
                 .map(Carousel::getCarouselOptions)

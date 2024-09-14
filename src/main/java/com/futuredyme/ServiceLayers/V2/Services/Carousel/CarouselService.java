@@ -1,8 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services.Carousel;
 
-import com.cosium.spring.data.jpa.entity.graph.domain2.NamedEntityGraph;
 import com.futuredyme.Dto.Generic.Secondary.CarouselDto;
-import com.futuredyme.Dto.Generic.Tertiary.CarouselOptionDto;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
@@ -12,15 +10,11 @@ import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
-import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
-import org.jetbrains.annotations.NotNull;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 
 @Service
@@ -41,14 +35,11 @@ public class CarouselService extends AbstractBaseService<
 
     private final CarouselGroupService carouselGroupService;
 
-    private final CarouselOptionRepository carouselOptionRepository;
-
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
 
-    public CarouselService(CarouselRepository carouselRepository, CarouselGroupService carouselGroupService, CarouselOptionRepository carouselOptionRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, WorkSchemaNodeRepository workSchemaNodeRepository) {
+    public CarouselService(CarouselRepository carouselRepository, CarouselGroupService carouselGroupService, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, WorkSchemaNodeRepository workSchemaNodeRepository) {
         this.carouselRepository = carouselRepository;
         this.carouselGroupService = carouselGroupService;
-        this.carouselOptionRepository = carouselOptionRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.workSchemaNodeRepository = workSchemaNodeRepository;
     }

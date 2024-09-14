@@ -7,7 +7,7 @@ import com.futuredyme.Entities.Interfaces.*;
 import java.util.UUID;
 
 public interface CollectionBatchService<
-        CollectionE extends CollectionEntity<CollectionE, ItemEntity, EntityReferencedByItem> & SelfSerializing<CollectionE, DtoForCollection, UUID>,
+        CollectionE extends CollectionEntity<CollectionE, ItemEntity, EntityReferencedByItem, UUID> & SelfSerializing<CollectionE, DtoForCollection, UUID>,
         ItemEntity extends ItemEntityRead<CollectionE, ItemEntity, EntityReferencedByItem> & LongIdentifiable & IntersectionEntityRead<CollectionE, EntityReferencedByItem>,
         EntityReferencedByItem extends Identifiable<ReferencedIdType>,
         ReferencedIdType,

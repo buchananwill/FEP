@@ -1,6 +1,5 @@
 package com.futuredyme.Scheduling.Carousel.Optimisation;
 
-import com.futuredyme.Entities.CarouselScheduling.*;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.*;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;

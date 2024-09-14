@@ -16,7 +16,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping(CarouselGroupController.CAROUSEL_GROUPS_ENDPOINT + "/options")
-public class CarouselGroupOptionController extends AbstractCrudControllerForBiIntersections<CarouselGroupOption, CarouselGroupOptionDto, CarouselGroup, UUID, WorkProjectSeriesSchema, Long> {
+public class CarouselGroupOptionController extends AbstractCrudControllerForBiIntersections<CarouselGroupOption, CarouselGroupOptionDto, CarouselGroup, Long, WorkProjectSeriesSchema, Long> {
 
     private static final Logger logger = LoggerFactory.getLogger(CarouselGroupOptionController.class);
 
@@ -32,7 +32,7 @@ public class CarouselGroupOptionController extends AbstractCrudControllerForBiIn
     }
 
     @Override
-    protected BiIntersectionService<CarouselGroupOption, CarouselGroupOptionDto, CarouselGroup, UUID, WorkProjectSeriesSchema, Long> getIntersectionService() {
+    protected BiIntersectionService<CarouselGroupOption, CarouselGroupOptionDto, CarouselGroup, Long, WorkProjectSeriesSchema, Long> getIntersectionService() {
         return carouselGroupOptionService;
     }
 }

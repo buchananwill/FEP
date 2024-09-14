@@ -18,7 +18,7 @@ import java.util.UUID;
 @RequestMapping(CarouselGroupController.CAROUSEL_GROUPS_ENDPOINT + "/carousels/options")
 public class CarouselOptionController extends AbstractCrudControllerForBiIntersections<
         CarouselOption, CarouselOptionDto, Carousel,
-        UUID,
+        Long,
         WorkProjectSeriesSchema,
         Long
         > {
@@ -35,7 +35,7 @@ public class CarouselOptionController extends AbstractCrudControllerForBiInterse
     }
 
     @Override
-    protected BiIntersectionService<CarouselOption, CarouselOptionDto, Carousel, UUID, WorkProjectSeriesSchema, Long> getIntersectionService() {
+    protected BiIntersectionService<CarouselOption, CarouselOptionDto, Carousel, Long, WorkProjectSeriesSchema, Long> getIntersectionService() {
         return carouselOptionService;
     }
 }

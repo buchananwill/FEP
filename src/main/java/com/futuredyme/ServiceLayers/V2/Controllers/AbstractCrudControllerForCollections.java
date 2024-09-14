@@ -13,7 +13,7 @@ import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionBatchService;
 import java.util.UUID;
 
 public abstract class AbstractCrudControllerForCollections<
-        Entity extends SelfSerializing<Entity, Dto, UUID> & CollectionEntity<Entity, ItemEntity, ReferencedEntity>,
+        Entity extends SelfSerializing<Entity, Dto, UUID> & CollectionEntity<Entity, ItemEntity, ReferencedEntity, UUID>,
         Dto extends DtoWrapper<Entity, Dto, UUID> & CollectionDto<ItemDto, ReferencedIdType>,
         ItemEntity extends ItemEntityRead<Entity, ItemEntity, ReferencedEntity> & SelfSerializing<ItemEntity, ItemDto, Long>,
         ReferencedEntity extends Identifiable<ReferencedIdType>,

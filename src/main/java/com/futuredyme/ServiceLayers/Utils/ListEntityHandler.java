@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
  * Handles updating of the collections themselves. Adds or removes items based on the list of referenced IDs in the CollectionDto.
  * */
 public class ListEntityHandler<
-        CollectionE extends CollectionEntity<CollectionE, ItemEntity, EntityReferencedByItem> & SelfSerializing<CollectionE, DtoForCollection, UUID>,
+        CollectionE extends CollectionEntity<CollectionE, ItemEntity, EntityReferencedByItem, UUID> & SelfSerializing<CollectionE, DtoForCollection, UUID>,
         ItemEntity extends ItemEntityRead<CollectionE, ItemEntity, EntityReferencedByItem> & SelfSerializing<ItemEntity, ItemDto, Long> & IntersectionEntityRead<CollectionE, EntityReferencedByItem>,
         EntityReferencedByItem extends Identifiable<ReferencedIdType>,
         ReferencedIdType,

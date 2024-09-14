@@ -25,12 +25,12 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
     private final Long knowledgeDomainId;
     private final Long knowledgeLevelId;
     private final String name;
-    private final UUID carouselGroupId;
-    private final UUID carouselId;
+    private final Long carouselGroupId;
+    private final Long carouselId;
     private final Long workProjectSeriesSchemaId;
     private final String resolutionMode;
 
-    public WorkSchemaNodeDto(Long workProjectSeriesSchemaId, Long id, String name, Long knowledgeLevelId, Long knowledgeDomainId, UUID carouselId, UUID carouselGroupId, List<Long> workSchemaNodeAssignmentIds,
+    public WorkSchemaNodeDto(Long workProjectSeriesSchemaId, Long id, String name, Long knowledgeLevelId, Long knowledgeDomainId, Long carouselId, Long carouselGroupId, List<Long> workSchemaNodeAssignmentIds,
                              Long carouselOptionId,
                              Boolean allowBundle,
                              Float priority,
@@ -93,11 +93,11 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
         return knowledgeDomainId;
     }
 
-    public UUID getCarouselId() {
+    public Long getCarouselId() {
         return carouselId;
     }
 
-    public UUID getCarouselGroupId() {
+    public Long getCarouselGroupId() {
         return carouselGroupId;
     }
 
@@ -171,8 +171,8 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
         private String name;
         private Long knowledgeLevelId;
         private Long knowledgeDomainId;
-        private UUID carouselId;
-        private UUID carouselGroupId;
+        private Long carouselId;
+        private Long carouselGroupId;
         private List<Long> workSchemaNodeAssignmentIds;
         private Boolean allowBundle;
         private Float priority;
@@ -219,7 +219,7 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
             return this;
         }
 
-        public Builder withCarouselId(UUID carouselId) {
+        public Builder withCarouselId(Long carouselId) {
             this.carouselId = carouselId;
             return this;
         }
@@ -228,7 +228,7 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
             return this;
         }
 
-        public Builder withCarouselGroupId(UUID carouselGroupId) {
+        public Builder withCarouselGroupId(Long carouselGroupId) {
             this.carouselGroupId = carouselGroupId;
             return this;
         }

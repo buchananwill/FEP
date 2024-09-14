@@ -308,8 +308,8 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         Long workProjectSeriesSchemaId = workProjectSeriesSchema != null ? workProjectSeriesSchema.getId() : carouselOption != null ? carouselOption.getWorkProjectSeriesSchema().getId() : null;
         Long knowledgeLevelId = knowledgeLevel != null ? knowledgeLevel.getId() : null;
         Long knowledgeDomainId = knowledgeDomain != null ? knowledgeDomain.getId() : null;
-        UUID carouselGroupId = carouselGroup != null ? carouselGroup.getId() : null;
-        UUID carouselId = carousel != null ? carousel.getId() : null;
+        Long carouselGroupId = carouselGroup != null ? carouselGroup.getId() : null;
+        Long carouselId = carousel != null ? carousel.getId() : null;
         Long carouselOptionId = carouselOption != null ? carouselOption.getId() : null;
         List<Long> workSchemaNodeAssignmentIds = workSchemaNodeAssignments.stream()
                 .map(WorkSchemaNodeAssignment::getId)

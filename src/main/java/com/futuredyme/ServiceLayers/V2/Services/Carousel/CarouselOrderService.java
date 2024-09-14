@@ -7,19 +7,17 @@ import com.futuredyme.Dto.Generic.Tertiary.CarouselOrderItemDto;
 import com.futuredyme.Dto.Generic.Utility.ChordMapWithMetaData;
 import com.futuredyme.Dto.Generic.Utility.HeatMapDatumWithLabel;
 import com.futuredyme.Dto.Generic.Utility.HeatMapSeries;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.*;
 import com.futuredyme.Scheduling.Carousel.Matrix.CarouselMatrix;
 import com.futuredyme.Scheduling.Carousel.Optimisation.CarouselManipulation;
 import com.futuredyme.Scheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrderItem;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.ServiceLayers.Utils.DataViz.CoAppearanceTupleMapper;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
+import org.jetbrains.annotations.Nullable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -44,13 +42,15 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
     private final UserRoleRepository userRoleRepository;
 
     private final CarouselOptionService carouselOptionService;
+    private final WorkSchemaNodeRepository workSchemaNodeRepository;
 
-    public CarouselOrderService(CarouselOrderRepository carouselOrderRepository, CarouselOrderItemRepository carouselOrderItemRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, UserRoleRepository userRoleRepository, CarouselOptionService carouselOptionService) {
+    public CarouselOrderService(CarouselOrderRepository carouselOrderRepository, CarouselOrderItemRepository carouselOrderItemRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, UserRoleRepository userRoleRepository, CarouselOptionService carouselOptionService, WorkSchemaNodeRepository workSchemaNodeRepository) {
         this.carouselOrderRepository = carouselOrderRepository;
         this.carouselOrderItemRepository = carouselOrderItemRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.userRoleRepository = userRoleRepository;
         this.carouselOptionService = carouselOptionService;
+        this.workSchemaNodeRepository = workSchemaNodeRepository;
     }
 
     @Transactional(readOnly = true)
@@ -122,7 +122,7 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
 
     @Override
     protected Specification<CarouselOrder> createSpecFromDto(CarouselOrderDto carouselOrderDto) {
-        UUID carouselGroupId = carouselOrderDto.getCarouselGroupId();
+        @Nullable Long carouselGroupId = carouselOrderDto.getCarouselGroupId();
         Long userRoleId = carouselOrderDto.getUserRoleId();
         Specification<CarouselOrder> carouselGroupSpec = SpecificationUtils.createSpecification(root -> root.get("carouselGroup").get("id"), carouselGroupId);
         Specification<CarouselOrder> userRoleSpec = SpecificationUtils.createSpecification(root -> root.get("userRole").get("id"), userRoleId);
@@ -236,7 +236,7 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
         carouselOptionService.deleteEntitiesInList(carouselOptions);
 
         // Set up new ones.
-        ElectiveCarouselOptimisation.assignElectivesToCarousels(workProjectSeriesSchemaCarouselMatrix, carouselOrderList, carouselGroup.getCarousels(), session);
+        ElectiveCarouselOptimisation.assignElectivesToCarousels(workProjectSeriesSchemaCarouselMatrix, carouselOrderList, carouselGroup.getCarousels(), name -> Factory.getWorkSchemaNode(workSchemaNodeRepository, name));
         List<CarouselOrderItem> orderItemList = carouselOrderList.stream()
                 .map(CarouselOrder::getOrderItems)
                 .flatMap(List::stream)

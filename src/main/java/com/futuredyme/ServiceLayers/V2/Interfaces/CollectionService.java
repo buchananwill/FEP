@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.UUID;
 
 public interface CollectionService<
-        CollectionE extends CollectionEntity<CollectionE, ItemEntity, EntityReferencedByItem> & SelfSerializing<CollectionE, DtoForCollection, UUID>,
+        CollectionE extends CollectionEntity<CollectionE, ItemEntity, EntityReferencedByItem, UUID> & SelfSerializing<CollectionE, DtoForCollection, UUID>,
         ItemEntity extends ItemEntityRead<CollectionE, ItemEntity, EntityReferencedByItem> & LongIdentifiable & IntersectionEntityRead<CollectionE, EntityReferencedByItem>,
         EntityReferencedByItem extends Identifiable<ReferencedIdType>,
         ReferencedIdType,

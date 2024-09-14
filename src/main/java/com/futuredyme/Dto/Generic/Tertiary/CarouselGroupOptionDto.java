@@ -15,12 +15,12 @@ import java.util.UUID;
  * DTO for {@link CarouselGroupOption}
  */
 @GenerateZodSchema
-public class CarouselGroupOptionDto implements Serializable, DtoWrapper<CarouselGroupOption, CarouselGroupOptionDto, Long>, IntersectionDto<UUID, Long>, LongIdentifiable {
+public class CarouselGroupOptionDto implements Serializable, DtoWrapper<CarouselGroupOption, CarouselGroupOptionDto, Long>, IntersectionDto<Long, Long>, LongIdentifiable {
     private final Long id;
-    private final UUID carouselGroupId;
+    private final Long carouselGroupId;
     private final Long workProjectSeriesSchemaId;
 
-    public CarouselGroupOptionDto(Long id, UUID carouselGroupId, Long workProjectSeriesSchemaId) {
+    public CarouselGroupOptionDto(Long id, Long carouselGroupId, Long workProjectSeriesSchemaId) {
         this.id = id;
         this.carouselGroupId = carouselGroupId;
         this.workProjectSeriesSchemaId = workProjectSeriesSchemaId;
@@ -73,11 +73,11 @@ public class CarouselGroupOptionDto implements Serializable, DtoWrapper<Carousel
      * {@link CarouselGroup}
      * */
     @Override
-    public UUID getIdEntityA() {
+    public Long getIdEntityA() {
         return getCarouselGroupId();
     }
 
-    public UUID getCarouselGroupId() {
+    public Long getCarouselGroupId() {
         return carouselGroupId;
     }
 
