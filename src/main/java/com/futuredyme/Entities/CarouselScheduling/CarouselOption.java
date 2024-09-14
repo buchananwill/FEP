@@ -13,10 +13,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
-@Entity
-@Table(name = "carousel_option", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"carousel_id", "work_project_series_schema_id"})
-})
+
 @NamedQueries({
         @NamedQuery(
                 name = "CarouselOption.findByIdSet",
@@ -50,6 +47,10 @@ import java.util.*;
         }
 )
 @Audited
+@Entity
+@Table(name = "carousel_option", uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"carousel_id", "work_project_series_schema_id"})
+})
 public class CarouselOption implements LongIdentifiable, SelfSerializing<CarouselOption, CarouselOptionDto, Long>, ItemEntityRead<Carousel, CarouselOption, WorkProjectSeriesSchema>, IdSettable<Long> {
 
 

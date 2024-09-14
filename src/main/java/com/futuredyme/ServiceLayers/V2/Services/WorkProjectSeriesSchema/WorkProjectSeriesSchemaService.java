@@ -45,13 +45,14 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
     private final WorkTaskTypeRepository workTaskTypeRepository;
 
     private final WorkTaskTypeService workTaskTypeService;
+    private final DeliveryAllocationService deliveryAllocationService;
 
 
-
-    public WorkProjectSeriesSchemaService(WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, DeliveryAllocationRepository deliveryAllocationRepository, WorkTaskTypeRepository workTaskTypeRepository, WorkTaskTypeService workTaskTypeService) {
+    public WorkProjectSeriesSchemaService(WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, DeliveryAllocationRepository deliveryAllocationRepository, WorkTaskTypeRepository workTaskTypeRepository, WorkTaskTypeService workTaskTypeService, DeliveryAllocationService deliveryAllocationService) {
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.workTaskTypeRepository = workTaskTypeRepository;
         this.workTaskTypeService = workTaskTypeService;
+        this.deliveryAllocationService = deliveryAllocationService;
     }
 
 
@@ -76,8 +77,7 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
 
     protected BiConsumer<DeliveryAllocation, DeliveryAllocationDto> getMetaDataPatcher() {
         return ((deliveryAllocation, deliveryAllocationDto) -> {
-            deliveryAllocation.setCount(deliveryAllocationDto.count());
-            deliveryAllocation.setSize(deliveryAllocationDto.deliveryAllocationSize());
+
         });
     }
 
@@ -140,6 +140,9 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
             workProjectSeriesSchema.setWorkProjectBandwidth(workProjectSeriesSchemaDto.workProjectBandwidth());
             workProjectSeriesSchema.setName(workProjectSeriesSchemaDto.name());
             workProjectSeriesSchema.setUserToProviderRatio(workProjectSeriesSchemaDto.userToProviderRatio());
+            Map<Integer, DeliveryAllocationDto> integerDeliveryAllocationDtoMap = workProjectSeriesSchemaDto.deliveryAllocations();
+            deliveryAllocationService.applyUpdate(workProjectSeriesSchema, integerDeliveryAllocationDtoMap);
+
             return workProjectSeriesSchema;
         });
     }
@@ -188,7 +191,7 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
                 if (lessonAllocationInit == null) continue;
                 WorkProjectSeriesSchema workProjectSeriesSchema = new WorkProjectSeriesSchema(workTaskType);
                 int remainingForSinglePeriods = addDoubleAllocation(lessonAllocationInit, workProjectSeriesSchema);
-                new DeliveryAllocation(workProjectSeriesSchema, new IntegerScalarProduct(remainingForSinglePeriods, 1));
+                workProjectSeriesSchema.addDeliveryAllocation(new DeliveryAllocationDto(null, 1, remainingForSinglePeriods, workProjectSeriesSchema.getId()));
                 workProjectSeriesSchema.constructSchemaName();
                 newSchemas.add(workProjectSeriesSchema);
             }
@@ -202,7 +205,8 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
     private static int addDoubleAllocation(LessonAllocationInit lessonAllocationInit, WorkProjectSeriesSchema workProjectSeriesSchema) {
         int totalPeriods = lessonAllocationInit.totalPeriods();
         if (lessonAllocationInit.doubleLessons() > 0) {
-            DeliveryAllocation deliveryAllocation = new DeliveryAllocation(workProjectSeriesSchema, new IntegerScalarProduct(lessonAllocationInit.doubleLessons(), 2));
+            DeliveryAllocationDto deliveryAllocationDto = new DeliveryAllocationDto(null, 2, lessonAllocationInit.doubleLessons(), workProjectSeriesSchema.getId());
+            DeliveryAllocation deliveryAllocation = workProjectSeriesSchema.addDeliveryAllocation(deliveryAllocationDto);
             totalPeriods = totalPeriods - deliveryAllocation.getAllocationArea().getArea();
             if (totalPeriods < 0) throw new IllegalArgumentException("Number of double lessons exceeds total number of periods!");
         }

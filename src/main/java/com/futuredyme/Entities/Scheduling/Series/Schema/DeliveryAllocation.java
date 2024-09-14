@@ -11,6 +11,7 @@ import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.Managers.DeliveryAllocationTokenManager;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import jakarta.persistence.*;
+import jakarta.persistence.criteria.CriteriaBuilder;
 import org.hibernate.envers.Audited;
 
 import java.util.*;
@@ -80,11 +81,15 @@ public class DeliveryAllocation implements SelfSerializing<DeliveryAllocation, D
     protected DeliveryAllocation() {
     }
 
+    public DeliveryAllocation(Integer size, Integer count) {
+        setSize(size);
+        setCount(count);
+    }
 
     public DeliveryAllocation(WorkProjectSeriesSchema workProjectSeriesSchema, IntegerScalarProduct allocationArea) {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
         this.allocationArea = allocationArea;
-        workProjectSeriesSchema.getDeliveryAllocations().add(this); // TODO: A better pattern would be that collection-style entities (e.g. here the WorkProjectSeriesSchema) should own the adding of back-references. There is some inconsistency in the codebase.
+        // workProjectSeriesSchema.getDeliveryAllocations().add(this); // TODO: A better pattern would be that collection-style entities (e.g. here the WorkProjectSeriesSchema) should own the adding of back-references. There is some inconsistency in the codebase.
     }
 
     public static List<DeliveryAllocation> convertIntegerListToDeliveryAllocations(List<Integer> lessonsTokens) {
@@ -142,8 +147,10 @@ public class DeliveryAllocation implements SelfSerializing<DeliveryAllocation, D
         return deliveryAllocation;
     }
 
-    public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
+    public DeliveryAllocation setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
+        workProjectSeriesSchema.getDeliveryAllocations().add(this);
+        return this;
     }
 
 

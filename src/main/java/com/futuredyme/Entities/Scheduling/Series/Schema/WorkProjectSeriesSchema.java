@@ -23,7 +23,9 @@ import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @NamedEntityGraph(
@@ -183,7 +185,6 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     public void addDeliveryAllocations(List<Integer> lessonsTokens) {
         List<DeliveryAllocation> deliveryAllocationList = DeliveryAllocation.convertIntegerListToDeliveryAllocations(lessonsTokens);
         deliveryAllocationList.forEach(deliveryAllocation -> deliveryAllocation.setWorkProjectSeriesSchema(this));
-        this.setDeliveryAllocations(deliveryAllocationList);
     }
 
     public List<CycleSubspanGroup> getStaticDeliveryAllocations(Cycle cycle) {
@@ -308,6 +309,20 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     }
 
     public DeliveryAllocation addDeliveryAllocation(DeliveryAllocationDto deliveryAllocationDto) {
-        return new DeliveryAllocation(this, new IntegerScalarProduct(deliveryAllocationDto.count(), deliveryAllocationDto.deliveryAllocationSize()));
+        DeliveryAllocation deliveryAllocation = new DeliveryAllocation(this, new IntegerScalarProduct(deliveryAllocationDto.count(), deliveryAllocationDto.deliveryAllocationSize()));
+        deliveryAllocations.add(deliveryAllocation);
+        return deliveryAllocation;
+    }
+
+    public Map<Integer, DeliveryAllocation> getDeliveryAllocationsMap() {
+        return deliveryAllocations.stream().collect(Collectors.toMap(
+                DeliveryAllocation::getSize,
+                Function.identity()
+        ));
+    }
+
+    public DeliveryAllocation removeDeliveryAllocation(@NotNull DeliveryAllocation deliveryAllocation) {
+        deliveryAllocations.remove(deliveryAllocation);
+        return deliveryAllocation;
     }
 }
