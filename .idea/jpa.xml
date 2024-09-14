@@ -13,7 +13,7 @@
   </component>
   <component name="PersistenceUnitSettings">
     <persistence-units>
-      <persistence-unit name="Default">
+      <persistence-unit moduleName="com.futuredyme.FutureEducationParadigm.main" name="Default">
         <packages>
           <package value="com.futuredyme" />
         </packages>

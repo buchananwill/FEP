@@ -19,6 +19,7 @@ public interface BaseBatchService<Entity extends SelfSerializing<Entity, Dto, Id
 
     @Transactional
     List<Dto> updateEntitiesFromDtoListAndSave(List<Dto> dtoList);
+
     @Transactional
     void deleteEntitiesFromIdList(List<IdClass> idList);
 

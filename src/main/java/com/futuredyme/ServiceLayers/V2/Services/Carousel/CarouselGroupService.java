@@ -1,6 +1,5 @@
 package com.futuredyme.ServiceLayers.V2.Services.Carousel;
 
-import com.azure.json.ReadValueCallback;
 import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
 import com.futuredyme.Dto.Generic.Secondary.CarouselLeanDto;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
@@ -20,7 +19,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -40,13 +42,15 @@ public class CarouselGroupService extends AbstractBaseService<
 
     private final KnowledgeLevelService knowledgeLevelService;
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
+    private final CarouselGroupOptionRepository carouselGroupOptionRepository;
 
-    public CarouselGroupService(CarouselGroupRepository carouselGroupRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, WorkTaskTypeService workTaskTypeService, CarouselRepository carouselRepository, KnowledgeLevelService knowledgeLevelService, WorkSchemaNodeRepository workSchemaNodeRepository) {
+    public CarouselGroupService(CarouselGroupRepository carouselGroupRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, WorkTaskTypeService workTaskTypeService, CarouselRepository carouselRepository, KnowledgeLevelService knowledgeLevelService, WorkSchemaNodeRepository workSchemaNodeRepository, CarouselGroupOptionRepository carouselGroupOptionRepository) {
         this.carouselGroupRepository = carouselGroupRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.carouselRepository = carouselRepository;
         this.knowledgeLevelService = knowledgeLevelService;
         this.workSchemaNodeRepository = workSchemaNodeRepository;
+        this.carouselGroupOptionRepository = carouselGroupOptionRepository;
     }
 
 
@@ -103,7 +107,10 @@ public class CarouselGroupService extends AbstractBaseService<
         return SpecificationUtils.createSpecification(root -> root.get("knowledgeLevel").get("levelOrdinal"), nullableInteger);
     }
 
-
+    @Override
+    public void deleteEntity(Long id) {
+        carouselGroupRepository.findById(id).ifPresent(carouselGroupRepository::delete);
+    }
 
     protected Function<Map<CarouselGroup, List<CarouselGroupOption>>, List<CarouselGroupDto>> getMapToDtoListFunction() {
         return (carouselGroupListMap -> {

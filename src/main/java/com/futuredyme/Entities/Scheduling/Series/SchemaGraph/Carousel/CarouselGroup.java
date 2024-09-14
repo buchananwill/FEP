@@ -17,8 +17,23 @@ import java.util.*;
 @NamedEntityGraph(
         name = CarouselGroup.GRAPH,
         attributeNodes = {
-                @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "name")
+                @NamedAttributeNode(value = "carouselGroupOptions"),
+                @NamedAttributeNode(value = "carousels", subgraph = "carousels.subgraph"),
+                @NamedAttributeNode(value = "carouselOrders", subgraph = "carouselOrders.subgraph")
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "carousels.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "carouselOptions")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "carouselOrders.subgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "carouselOrderItems")
+                        }
+                )
         }
 )
 @Entity
@@ -51,7 +66,7 @@ public class CarouselGroup implements
     @OneToMany(mappedBy = "carouselGroup", cascade = {CascadeType.REMOVE}, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<CarouselOrder> carouselOrders = new ArrayList<>();
 
-    @OneToOne(orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToOne(orphanRemoval = true, fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
     @MapsId
     private WorkSchemaNode workSchemaNode;
 
@@ -164,4 +179,6 @@ public class CarouselGroup implements
         carouselGroupOptions.add(carouselGroupOption);
         return carouselGroupOption;
     }
+
+
 }
