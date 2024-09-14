@@ -124,8 +124,10 @@ public class TsActionFileGenerator {
                         typeForV,
                         triIntersection
                 );
-                if (withType)
+                if (withType) {
                     cacheComposedFunctionCall(typeForEntity, batch, false, false, dtoForType, "number", fullPath+"/types", typeForT, typeForU, false, typeForV, triIntersection);
+                    actionEndpointClassNames.add(typeForEntity);
+                }
                 actionEndpointClassNames.add(entityName);
 
             }
