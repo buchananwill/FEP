@@ -1,4 +1,4 @@
-package com.futuredyme.Entities.CarouselScheduling;
+package com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel;
 
 import com.futuredyme.Dto.Generic.Secondary.CarouselOrderDto;
 import com.futuredyme.Dto.Generic.Tertiary.CarouselOrderItemDto;
@@ -48,7 +48,7 @@ import java.util.stream.Collectors;
         }
 )
 @Audited
-public class CarouselOrder implements CollectionEntity<CarouselOrder, CarouselOrderItem, WorkProjectSeriesSchema>, SelfSerializing<CarouselOrder, CarouselOrderDto, UUID> {
+public class CarouselOrder implements CollectionEntity<CarouselOrder, CarouselOrderItem, WorkProjectSeriesSchema, UUID>, SelfSerializing<CarouselOrder, CarouselOrderDto, UUID> {
 
     public static final String CAMEL_CASE = "carouselOrder";
     public static final String GRAPH = "graph.carouselOrder";

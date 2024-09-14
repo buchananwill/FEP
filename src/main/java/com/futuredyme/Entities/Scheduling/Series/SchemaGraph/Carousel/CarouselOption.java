@@ -1,4 +1,4 @@
-package com.futuredyme.Entities.CarouselScheduling;
+package com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel;
 
 import com.futuredyme.Dto.Generic.Tertiary.CarouselOptionDto;
 import com.futuredyme.Entities.Interfaces.IdSettable;
@@ -12,6 +12,7 @@ import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
+import java.util.function.Function;
 
 
 @NamedQueries({
@@ -69,23 +70,21 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
     private Set<CarouselOrderItem> assignedCarouselOptions = new HashSet<>();
 
     @OneToOne(orphanRemoval = true, cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JoinColumn(name = "work_schema_node_id", unique = true)
+    @MapsId
     private WorkSchemaNode workSchemaNode;
-
-    public CarouselOption(Carousel carousel, WorkProjectSeriesSchema workProjectSeriesSchema) {
-        this.carousel = carousel;
-        this.workProjectSeriesSchema = workProjectSeriesSchema;
-
-        carousel.getCarouselOptions().add(this);
-        workProjectSeriesSchema.getCarouselOptions().add(this);
-
-        workSchemaNode = new WorkSchemaNode(this);
-        workSchemaNode.getClosureManager().attachToParent(carousel.getWorkSchemaNode());
-        workSchemaNode.setWorkProjectSeriesSchema(workProjectSeriesSchema);
-    }
 
     protected CarouselOption() {
     }
+
+    public CarouselOption(WorkSchemaNode newWorkSchemaNode, Carousel carousel, WorkProjectSeriesSchema workProjectSeriesSchema) {
+        this.workSchemaNode = newWorkSchemaNode;
+        this.carousel = carousel;
+        this.workProjectSeriesSchema = workProjectSeriesSchema;
+        workSchemaNode.setWorkProjectSeriesSchema(workProjectSeriesSchema);
+        workProjectSeriesSchema.getCarouselOptions().add(this);
+    }
+
+
 
     public WorkSchemaNode getWorkSchemaNode() {
         return workSchemaNode;
@@ -131,8 +130,8 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
         this.id = idValue;
     }
 
-    public void copyToCarousel(Carousel copiedCarousel) {
-        new CarouselOption(copiedCarousel, this.getWorkProjectSeriesSchema());
+    public void copyToCarousel(Carousel copiedCarousel, Function<String, WorkSchemaNode> schemaNodeFunction) {
+        Factory.create(schemaNodeFunction, copiedCarousel, getWorkProjectSeriesSchema());
     }
 
     @Override

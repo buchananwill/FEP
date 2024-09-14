@@ -5,10 +5,8 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Knowl
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;
-import com.futuredyme.Entities.CarouselScheduling.CarouselOrder;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
@@ -20,7 +18,6 @@ import org.hibernate.query.Query;
 import org.hibernate.query.SelectionQuery;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class Find {
 

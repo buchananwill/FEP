@@ -1,9 +1,9 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
-import com.futuredyme.Entities.CarouselScheduling.Carousel;
-import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
-import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
-import com.futuredyme.Entities.CarouselScheduling.CarouselOrder;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroupOption;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
 import com.futuredyme.Entities.Closures.Closure;
 import com.futuredyme.Entities.Party.Graph.PartyNode;
 import com.futuredyme.Entities.Party.Organization.Organization;
@@ -16,6 +16,7 @@ import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Poi.Xssf.CourseSummaryXlsxWriter;
@@ -42,7 +43,6 @@ import org.springframework.stereotype.Component;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -160,12 +160,17 @@ public class JuddStudentsGenerator {
                 int howMany = i < 11 ? 5 : 4;
                 KnowledgeLevel knowledgeLevel = juddCourses.getKnowledgeLevel(i);
                 Set<WorkProjectSeriesSchema> optionalCourses = juddCourses.getOptionalCourses(knowledgeLevel);
-                CarouselGroup carouselGroup = new CarouselGroup(UUID.randomUUID());
+                String carouseGroupName = getCarouseGroupName(i);
+                WorkSchemaNode workSchemaNode = new WorkSchemaNode(carouseGroupName);
+                openSession.persist(workSchemaNode);
+                CarouselGroup carouselGroup = new CarouselGroup(workSchemaNode);
                 carouselGroup.setKnowledgeLevel(knowledgeLevel);
                 carouselGroupList.add(carouselGroup);
-                carouselGroup.setName(getCarouseGroupName(i));
+                carouselGroup.setName(carouseGroupName);
                 for (int j = 0; j < howMany; j++) {
-                    new Carousel(carouselGroup);
+                    WorkSchemaNode workSchemaNodeForCarousel = new WorkSchemaNode(String.format("%d.%d", i, j));
+                    openSession.persist(workSchemaNodeForCarousel);
+                    carouselGroup.addCarousel(workSchemaNodeForCarousel);
                 }
                 optionalCourses
                         .forEach(wpss -> new CarouselGroupOption(carouselGroup, wpss));

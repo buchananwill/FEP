@@ -1,18 +1,14 @@
 package com.futuredyme.Entities.Scheduling.Series.SchemaGraph;
 
-import com.futuredyme.Entities.CarouselScheduling.Carousel;
-import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
-import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
 import com.futuredyme.Entities.Closures.Closure;
-import com.futuredyme.Entities.Party.Organization.Organization;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
-
-import static com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeTypes.*;
 
 @Entity
 @Table(name = "work_schema_closure", uniqueConstraints = {

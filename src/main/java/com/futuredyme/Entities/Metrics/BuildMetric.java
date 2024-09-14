@@ -48,9 +48,8 @@ import java.util.*;
 @Table(name = "build_metric")
 public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory, CycleWorkerGrouping>, SelfSerializing<BuildMetric, BuildMetricDto, Long> {
 
-    private static final Logger logger = LoggerFactory.getLogger(BuildMetric.class);
     public static final String GRAPH = "BuildMetric.withQueueTreeNodes";
-
+    private static final Logger logger = LoggerFactory.getLogger(BuildMetric.class);
     @Id
     @Column(name = "id", nullable = false)
     private Long id;

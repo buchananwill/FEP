@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Services.Carousel;
 
-import com.futuredyme.Entities.CarouselScheduling.Carousel;
-import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
 import com.futuredyme.Dto.Generic.Tertiary.CarouselOptionDto;
 import com.futuredyme.ServiceLayers.Repositories.CarouselRepository;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
@@ -20,7 +20,7 @@ import java.util.function.BiFunction;
 import java.util.function.Predicate;
 
 @Service
-public class CarouselOptionService extends AbstractBiIntersectionService<CarouselOption, CarouselOptionDto, Carousel, UUID, WorkProjectSeriesSchema, Long> {
+public class CarouselOptionService extends AbstractBiIntersectionService<CarouselOption, CarouselOptionDto, Carousel, Long, WorkProjectSeriesSchema, Long> {
 
     private final CarouselOptionRepository carouselOptionRepository;
 
@@ -51,11 +51,11 @@ public class CarouselOptionService extends AbstractBiIntersectionService<Carouse
 
     @Override
     protected BiFunction<WorkProjectSeriesSchema, Carousel, CarouselOption> getIntersectionMapper() {
-        return ((workProjectSeriesSchema, carousel) -> new CarouselOption(carousel, workProjectSeriesSchema));
+        return ((workProjectSeriesSchema, carousel) -> {throw new UnsupportedOperationException("Refactoring...");});
     }
 
     @Override
-    protected JpaRepository<Carousel, UUID> getRowEntityUJpaRepository() {
+    protected JpaRepository<Carousel, Long> getRowEntityUJpaRepository() {
         return carouselRepository;
     }
 

@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.Scheduling.Series.SchemaGraph;
 
-import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Scheduling.TaskSources.Factories.Carousel.CarouselSchemaNodeFactory;
 import com.futuredyme.Scheduling.TaskSources.Factories.Serial.SerialSchemaNodeFactory;

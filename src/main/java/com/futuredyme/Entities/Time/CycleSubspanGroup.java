@@ -25,7 +25,7 @@ import java.util.stream.Stream;
 @Audited
 public class CycleSubspanGroup implements
         Comparable<CycleSubspanGroup>,
-        CollectionEntity<CycleSubspanGroup, CycleSubspanJoin, CycleSubspan>,
+        CollectionEntity<CycleSubspanGroup, CycleSubspanJoin, CycleSubspan, UUID>,
         SelfSerializing<CycleSubspanGroup, CycleSubspanGroupDto, UUID>,
         CycleSlice
 {

@@ -1,9 +1,9 @@
 package com.futuredyme.ServiceLayers.V2.Services.Carousel;
 
 import com.futuredyme.Dto.Generic.Tertiary.CarouselOrderItemDto;
-import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
-import com.futuredyme.Entities.CarouselScheduling.CarouselOrder;
-import com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrderItem;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.Repositories.*;

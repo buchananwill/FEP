@@ -1,9 +1,10 @@
 package com.futuredyme.Scheduling.Carousel.Optimisation;
 
-import com.futuredyme.Entities.CarouselScheduling.*;
 import com.futuredyme.Entities.Party.Graph.PartyNode;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.*;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Scheduling.Carousel.Matrix.CarouselElement;
@@ -15,6 +16,7 @@ import org.hibernate.query.SelectionQuery;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -59,8 +61,9 @@ public class ElectiveCarouselOptimisation {
 
     }
 
-    public static void assignElectivesToCarousels(CarouselMatrix<WorkProjectSeriesSchema> matrix, List<CarouselOrder> carouselOrderList, List<Carousel> carousels) {
+    public static void assignElectivesToCarousels(CarouselMatrix<WorkProjectSeriesSchema> matrix, List<CarouselOrder> carouselOrderList, List<Carousel> carousels, Session session) {
         ArrayDeque<Carousel> carouselArrayDeque = new ArrayDeque<>(carousels);
+        Function<String, WorkSchemaNode> stringToNode = getStringWorkSchemaNodeFunction(session);
         List<List<CarouselElement<WorkProjectSeriesSchema>>> fullGroupingsList = matrix.getFullGroupingsList();
         if (fullGroupingsList.size() != carouselArrayDeque.size()) throw new IllegalArgumentException(String.format("Carousel number and grouping number not matching: %s, %s", carouselArrayDeque, fullGroupingsList));
         fullGroupingsList.stream()
@@ -72,9 +75,10 @@ public class ElectiveCarouselOptimisation {
                     Carousel carousel = carouselArrayDeque.pollFirst();
                     if (carousel != null) {
                         List<CarouselOption> carouselOptions = carousel.getCarouselOptions();
-
                         carouselOptions.clear();
-                        carousel.addAll(list);
+                        list.forEach(schema -> {
+                            Factory.create(stringToNode, carousel, schema);
+                        });
                     }
                 });
 
@@ -100,6 +104,14 @@ public class ElectiveCarouselOptimisation {
 
     }
 
+    protected static @NotNull Function<String, WorkSchemaNode> getStringWorkSchemaNodeFunction(Session session) {
+        return (String string) -> {
+            WorkSchemaNode workSchemaNode = new WorkSchemaNode(string);
+            session.persist(workSchemaNode);
+            return workSchemaNode;
+        };
+    }
+
     public static void initialiseAndPersistCarousels(Session session, Integer yearGroupCohortInt, int knowledgeLevelOrdinal, CarouselGroup carouselGroup) {
         List<KnowledgeLevel> knowledgeLevelByKnowledgeLevelSeriesName = Find.findKnowledgeLevelByKnowledgeLevelSeriesName(session, AcademicConstants.SECONDARY);
 
@@ -115,7 +127,7 @@ public class ElectiveCarouselOptimisation {
         CarouselMatrix<WorkProjectSeriesSchema> carouselMatrix = convertElectiveRankingsToMatrix(carouselOrders, carouselGroup);
         List<Carousel> carousels = carouselGroup.getCarousels();
 
-        assignElectivesToCarousels(carouselMatrix, carouselOrders, carousels);
+        assignElectivesToCarousels(carouselMatrix, carouselOrders, carousels, session);
 
         List<CarouselOption> carouselOptionList = carousels.stream()
                 .map(Carousel::getCarouselOptions)

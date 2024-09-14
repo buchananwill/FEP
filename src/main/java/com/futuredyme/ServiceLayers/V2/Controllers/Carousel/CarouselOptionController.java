@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Carousel;
 
-import com.futuredyme.Entities.CarouselScheduling.Carousel;
-import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
 import com.futuredyme.Dto.Generic.Tertiary.CarouselOptionDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForBiIntersections;

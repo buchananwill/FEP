@@ -1,4 +1,4 @@
-package com.futuredyme.Entities.CarouselScheduling;
+package com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel;
 
 import com.futuredyme.Dto.Generic.Tertiary.CarouselOrderItemDto;
 import com.futuredyme.Entities.Interfaces.IdSettable;

@@ -10,10 +10,10 @@ import com.futuredyme.Dto.Generic.Utility.HeatMapSeries;
 import com.futuredyme.Scheduling.Carousel.Matrix.CarouselMatrix;
 import com.futuredyme.Scheduling.Carousel.Optimisation.CarouselManipulation;
 import com.futuredyme.Scheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
-import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
-import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
-import com.futuredyme.Entities.CarouselScheduling.CarouselOrder;
-import com.futuredyme.Entities.CarouselScheduling.CarouselOrderItem;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrderItem;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
@@ -236,7 +236,7 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
         carouselOptionService.deleteEntitiesInList(carouselOptions);
 
         // Set up new ones.
-        ElectiveCarouselOptimisation.assignElectivesToCarousels(workProjectSeriesSchemaCarouselMatrix, carouselOrderList, carouselGroup.getCarousels());
+        ElectiveCarouselOptimisation.assignElectivesToCarousels(workProjectSeriesSchemaCarouselMatrix, carouselOrderList, carouselGroup.getCarousels(), session);
         List<CarouselOrderItem> orderItemList = carouselOrderList.stream()
                 .map(CarouselOrder::getOrderItems)
                 .flatMap(List::stream)

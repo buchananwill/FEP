@@ -3,7 +3,7 @@ package com.futuredyme.Entities.Roles.Party.UserRole;
 import com.futuredyme.Dto.Generic.Tertiary.UserRoleDto;
 import com.futuredyme.Dto.Generic.Types.UserRoleTypeDto;
 import com.futuredyme.Entities.Calendar.Calendar;
-import com.futuredyme.Entities.CarouselScheduling.CarouselOrder;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Organization.Organization;

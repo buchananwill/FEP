@@ -3,7 +3,7 @@ package com.futuredyme.Dto.Generic.Secondary;
 import com.futuredyme.Dto.Generic.Tertiary.CarouselOptionDto;
 import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
-import com.futuredyme.Entities.CarouselScheduling.Carousel;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
@@ -17,14 +17,14 @@ import java.util.stream.Collectors;
  * DTO for {@link Carousel}
  */
 @GenerateZodSchema
-public class CarouselDto implements Serializable, CollectionDto<CarouselOptionDto, Long>, DtoWrapper<Carousel, CarouselDto, UUID> {
-    private final UUID id;
+public class CarouselDto implements Serializable, CollectionDto<CarouselOptionDto, Long>, DtoWrapper<Carousel, CarouselDto, Long> {
+    private final Long id;
     private final String name;
     private final Integer carouselOrdinal;
-    private final UUID carouselGroupId;
+    private final Long carouselGroupId;
     private final List<CarouselOptionDto> carouselOptionDtos;
 
-    public CarouselDto(UUID id, String name, Integer carouselOrdinal, UUID carouselGroupId,
+    public CarouselDto(Long id, String name, Integer carouselOrdinal, Long carouselGroupId,
                        List<CarouselOptionDto> carouselOptions) {
         this.id = id;
         this.name = name;
@@ -33,7 +33,7 @@ public class CarouselDto implements Serializable, CollectionDto<CarouselOptionDt
         this.carouselOptionDtos = carouselOptions;
     }
 
-    public UUID getId() {
+    public Long getId() {
         return id;
     }
 
@@ -45,7 +45,7 @@ public class CarouselDto implements Serializable, CollectionDto<CarouselOptionDt
         return carouselOrdinal;
     }
 
-    public UUID getCarouselGroupId() {
+    public Long getCarouselGroupId() {
         return carouselGroupId;
     }
 

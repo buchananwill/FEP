@@ -2,32 +2,31 @@ package com.futuredyme.Dto.Generic.Tertiary;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Interfaces.IntersectionDto;
-import com.futuredyme.Entities.CarouselScheduling.Carousel;
-import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
 import java.util.Objects;
-import java.util.UUID;
 
 /**
  * DTO for {@link CarouselOption}
  */
 @GenerateZodSchema
-public class CarouselOptionDto implements Serializable, IntersectionDto<UUID, Long>, DtoWrapper<CarouselOption, CarouselOptionDto, Long>, LongIdentifiable {
-    private final UUID carouselId;
+public class CarouselOptionDto implements Serializable, IntersectionDto<Long, Long>, DtoWrapper<CarouselOption, CarouselOptionDto, Long>, LongIdentifiable {
+    private final Long carouselId;
     private final Long id;
     private final Long workProjectSeriesSchemaId;
 
-    public CarouselOptionDto(Long id, UUID carouselId,
+    public CarouselOptionDto(Long id, Long carouselId,
                              Long workProjectSeriesSchemaId) {
         this.carouselId = carouselId;
         this.workProjectSeriesSchemaId = workProjectSeriesSchemaId;
         this.id = id;
     }
 
-    public UUID getCarouselId() {
+    public Long getCarouselId() {
         return carouselId;
     }
 
@@ -60,7 +59,7 @@ public class CarouselOptionDto implements Serializable, IntersectionDto<UUID, Lo
      * {@link Carousel}
      * */
     @Override
-    public UUID getIdEntityA() {
+    public Long getIdEntityA() {
         return carouselId;
     }
 

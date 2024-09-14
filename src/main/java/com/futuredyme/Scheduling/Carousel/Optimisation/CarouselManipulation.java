@@ -2,11 +2,14 @@ package com.futuredyme.Scheduling.Carousel.Optimisation;
 
 import com.futuredyme.Entities.CarouselScheduling.*;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.*;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Utils.CartesianProduct;
 import org.hibernate.Session;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class CarouselManipulation {
@@ -61,7 +64,7 @@ public class CarouselManipulation {
     }
 
     public void splitCarousels(Session session, int howMany) {
-        compileSplitFungibleSets(howMany);
+        compileSplitFungibleSets(howMany, session);
 
         fungibleOptionSetMap.values().stream()
                 .flatMap(Set::stream)
@@ -101,18 +104,20 @@ public class CarouselManipulation {
         };
     }
 
-    private void compileSplitFungibleSets(int howMany) {
+    private void compileSplitFungibleSets(int howMany, Session session) {
+        Function<String, WorkSchemaNode> schemaNodeFunction = ElectiveCarouselOptimisation.getStringWorkSchemaNodeFunction(session);
         CarouselGroup carouselGroupOriginal = carouselOptionHashMap.keySet().stream().findFirst().orElseThrow().getCarouselGroup();
         String currentName = carouselGroupOriginal.getName();
         List<CarouselGroup> carouselGroups = new ArrayList<>();
         for (int i = 0; i < howMany; i++) {
-            CarouselGroup carouselGroup = new CarouselGroup(UUID.randomUUID());
+            String newName = currentName + "." + i;
+            CarouselGroup carouselGroup = Factory.create(schemaNodeFunction, newName);
             carouselGroups.add(carouselGroup);
-            carouselGroup.setName(currentName + "." + i);
+            carouselGroup.setName(newName);
             carouselGroup.setKnowledgeLevel(carouselGroupOriginal.getKnowledgeLevel());
         }
         for (Carousel carousel : carouselOptionHashMap.keySet()) {
-            carouselGroups.forEach(carousel::copyToCarouselGroup);
+            carouselGroups.forEach(carouselGroup -> carousel.copyToCarouselGroup(carouselGroup, schemaNodeFunction));
         }
         Map<CarouselGroup, Map<Carousel, List<CarouselOption>>> carouselGroupMapMap = carouselGroups.stream().collect(Collectors.toMap(
                 carouselGroup -> carouselGroup,

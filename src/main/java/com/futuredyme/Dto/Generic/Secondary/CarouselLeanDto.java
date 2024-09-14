@@ -1,6 +1,6 @@
 package com.futuredyme.Dto.Generic.Secondary;
 
-import com.futuredyme.Entities.CarouselScheduling.Carousel;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
@@ -12,15 +12,15 @@ import java.util.UUID;
  */
 @GenerateZodSchema
 public class CarouselLeanDto implements Serializable {
-    private final UUID id;
+    private final Long id;
     private final Integer carouselOrdinal;
 
-    public CarouselLeanDto(UUID id, Integer carouselOrdinal) {
+    public CarouselLeanDto(Long id, Integer carouselOrdinal) {
         this.id = id;
         this.carouselOrdinal = carouselOrdinal;
     }
 
-    public UUID getId() {
+    public Long getId() {
         return id;
     }
 

@@ -1,9 +1,9 @@
 package com.futuredyme.Entities.Scheduling.Series.SchemaGraph;
 
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
-import com.futuredyme.Entities.CarouselScheduling.Carousel;
-import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
-import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
@@ -407,6 +407,10 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     @PreRemove
     public void onDelete() {
         workSchemaNodeAssignments.forEach(workSchemaNodeAssignment -> workSchemaNodeAssignment.setWorkSchemaNode(null));
+    }
+
+    public static String generateCarouselName(CarouselGroup carouselGroup, int ordinal) {
+        return String.format("Carousel %s.%d", carouselGroup.getName(), ordinal);
     }
 
 }

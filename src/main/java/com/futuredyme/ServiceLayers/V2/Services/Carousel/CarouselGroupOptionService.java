@@ -1,8 +1,8 @@
 package com.futuredyme.ServiceLayers.V2.Services.Carousel;
 
 import com.futuredyme.Dto.Generic.Tertiary.CarouselGroupOptionDto;
-import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
-import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroupOption;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.Repositories.CarouselGroupOptionRepository;
@@ -53,7 +53,7 @@ public class CarouselGroupOptionService extends AbstractBiIntersectionService<Ca
     }
 
     @Override
-    protected JpaRepository<CarouselGroup, UUID> getRowEntityUJpaRepository() {
+    protected JpaRepository<CarouselGroup, Long> getRowEntityUJpaRepository() {
         return carouselGroupRepository;
     }
 

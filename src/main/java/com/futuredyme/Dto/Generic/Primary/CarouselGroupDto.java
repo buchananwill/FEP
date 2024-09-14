@@ -3,8 +3,8 @@ package com.futuredyme.Dto.Generic.Primary;
 import com.futuredyme.Dto.Generic.Secondary.CarouselLeanDto;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Generic.Tertiary.CarouselGroupOptionDto;
-import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
-import com.futuredyme.Entities.CarouselScheduling.CarouselGroupOption;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroupOption;
 import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Entities.Interfaces.HasName;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
@@ -21,14 +21,14 @@ import java.util.stream.Collectors;
  * DTO for {@link CarouselGroup}
  */
 @GenerateZodSchema
-public class CarouselGroupDto implements Serializable, DtoWrapper<CarouselGroup, CarouselGroupDto, UUID>, CollectionDto<CarouselGroupOptionDto, Long>, HasName {
-    private final UUID id;
+public class CarouselGroupDto implements Serializable, DtoWrapper<CarouselGroup, CarouselGroupDto, Long>, CollectionDto<CarouselGroupOptionDto, Long>, HasName {
+    private final Long id;
     private final String name;
     private final List<CarouselLeanDto> carousels;
     private final List<CarouselGroupOptionDto> carouselGroupOptions;
     private final KnowledgeLevelDto knowledgeLevel;
 
-    public CarouselGroupDto(UUID id, String name, List<CarouselLeanDto> carousels, List<CarouselGroupOptionDto> carouselGroupOptions,
+    public CarouselGroupDto(Long id, String name, List<CarouselLeanDto> carousels, List<CarouselGroupOptionDto> carouselGroupOptions,
                             KnowledgeLevelDto knowledgeLevel) {
         this.id = id;
         this.name = name;
@@ -49,7 +49,7 @@ public class CarouselGroupDto implements Serializable, DtoWrapper<CarouselGroup,
         );
     }
 
-    public UUID getId() {
+    public Long getId() {
         return id;
     }
 

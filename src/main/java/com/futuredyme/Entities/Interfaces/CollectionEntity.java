@@ -4,11 +4,12 @@ import java.util.List;
 import java.util.UUID;
 
 public interface CollectionEntity<
-        CollectionE extends CollectionEntity<CollectionE, Item, EntityReferencedByItem>,
+        CollectionE extends CollectionEntity<CollectionE, Item, EntityReferencedByItem, CollectionIdClass>,
         Item extends ItemEntityRead<CollectionE, Item, EntityReferencedByItem>,
-        EntityReferencedByItem
+        EntityReferencedByItem,
+        CollectionIdClass
         >
-        extends Identifiable<UUID> {
+        extends Identifiable<CollectionIdClass> {
 
     List<Item> getIntersectionItems();
 }

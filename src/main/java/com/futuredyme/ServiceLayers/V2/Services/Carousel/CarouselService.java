@@ -3,15 +3,15 @@ package com.futuredyme.ServiceLayers.V2.Services.Carousel;
 import com.cosium.spring.data.jpa.entity.graph.domain2.NamedEntityGraph;
 import com.futuredyme.Dto.Generic.Secondary.CarouselDto;
 import com.futuredyme.Dto.Generic.Tertiary.CarouselOptionDto;
-import com.futuredyme.Entities.CarouselScheduling.Carousel;
-import com.futuredyme.Entities.CarouselScheduling.CarouselGroup;
-import com.futuredyme.Entities.CarouselScheduling.CarouselOption;
-import com.futuredyme.ServiceLayers.Repositories.CarouselRepository;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Factory;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
+import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.ServiceLayers.Repositories.CarouselOptionRepository;
-import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
-import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
@@ -24,14 +24,13 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 
 @Service
-public class CarouselService extends AbstractCollectionBatchService<
+public class CarouselService extends AbstractBaseService<
         Carousel,
         CarouselDto,
-        CarouselOption,
-        WorkProjectSeriesSchema,
-        Long,
-        CarouselOptionDto
+        Long
         > {
+
+    private final WorkSchemaNodeRepository workSchemaNodeRepository;
 
     @Override
     protected JpaSpecificationExecutor<Carousel> getSpecificationExecutor() {
@@ -46,64 +45,38 @@ public class CarouselService extends AbstractCollectionBatchService<
 
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
 
-    public CarouselService(CarouselRepository carouselRepository, CarouselGroupService carouselGroupService, CarouselOptionRepository carouselOptionRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository) {
+    public CarouselService(CarouselRepository carouselRepository, CarouselGroupService carouselGroupService, CarouselOptionRepository carouselOptionRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, WorkSchemaNodeRepository workSchemaNodeRepository) {
         this.carouselRepository = carouselRepository;
         this.carouselGroupService = carouselGroupService;
         this.carouselOptionRepository = carouselOptionRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
+        this.workSchemaNodeRepository = workSchemaNodeRepository;
     }
 
     @Override
-    protected JpaRepository<Carousel, UUID> getRepository() {
-        return carouselRepository;
+    protected Function<CarouselDto, Carousel> getEntityCreateAndSaveFunction() {
+        return (carouselDto -> {
+            return getEntityCreationFunction().apply(carouselDto);
+        });
     }
 
     @Override
-    protected Function<CarouselDto, Carousel> getEntityCreationWithoutItemsFunction() {
-        return carouselDto -> {
+    protected Function<CarouselDto, Carousel> getEntityCreationFunction() {
+        Function<String, WorkSchemaNode> stringToNode = (String string) -> Factory.getWorkSchemaNode(workSchemaNodeRepository, string);
+            return carouselDto -> {
             CarouselGroup carouselGroup = carouselGroupService.getRepository().findById(carouselDto.getId()).orElseThrow();
-            return new Carousel(
-                    Optional.ofNullable(carouselDto.getId()).orElse(UUID.randomUUID()),
-                    carouselGroup
-            );
-        };
+                Carousel carousel = Factory.create(stringToNode, carouselGroup, carouselDto.getCarouselOrdinal());
+                Set<Long> elementIdSet = carouselDto.getElementIdSet();
+                List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = workProjectSeriesSchemaRepository.findAllById(elementIdSet);
+                workProjectSeriesSchemaList.forEach(workProjectSeriesSchema -> {
+                    Factory.create(stringToNode, carousel, workProjectSeriesSchema);
+                });
+                return carousel;
+            };
     }
 
     @Override
-    protected JpaRepository<CarouselOption, Long> getItemRepository() {
-        return carouselOptionRepository;
-    }
-
-    @Override
-    protected JpaRepository<WorkProjectSeriesSchema, Long> getEntityReferencedRepository() {
-        return workProjectSeriesSchemaRepository;
-    }
-
-    @Override
-    protected JpaSpecificationExecutor<CarouselOption> getItemExecutor() {
-        return carouselOptionRepository;
-    }
-
-    @Override
-    protected Specification<CarouselOption> getCollectionIdItemSpecification(List<UUID> idList) {
-        return SpecificationUtils.createSpecificationIn(root -> root.get("carousel").get("id"), idList);
-    }
-
-    @Override
-    protected BiFunction<Carousel, WorkProjectSeriesSchema, CarouselOption> getCollectionElementItemMapper() {
-        return (CarouselOption::new);
-    }
-
-    @Override
-    public @NotNull List<Carousel> getEntitiesByIdList(Collection<UUID> idSet) {
-        Iterable<Carousel> allById = carouselRepository.findAllById(idSet, NamedEntityGraph.loading(Carousel.GRAPH_CAROUSEL_WITH_ASSOCIATED_OPTIONS));
-        List<Carousel> response = new ArrayList<>();
-        allById.forEach(response::add);
-        return response;
-    }
-
-    @Override
-    protected PatchFromDto<Carousel, CarouselDto> getPutEntityItselfFunction() {
+    protected PatchFromDto<Carousel, CarouselDto> getPatchingFunction() {
         return (carousel, carouselDto) -> {
             carousel.setName(carouselDto.getName());
             carousel.setCarouselOrdinal(carouselDto.getCarouselOrdinal());
@@ -112,6 +85,12 @@ public class CarouselService extends AbstractCollectionBatchService<
     }
 
     @Override
+    protected JpaRepository<Carousel, Long> getRepository() {
+        return carouselRepository;
+    }
+
+
+
     protected Function<Map<Carousel, List<CarouselOption>>, List<CarouselDto>> getMapToDtoListFunction() {
         return map -> map.keySet().stream().map(carousel -> new CarouselDto(
                 carousel.getId(),

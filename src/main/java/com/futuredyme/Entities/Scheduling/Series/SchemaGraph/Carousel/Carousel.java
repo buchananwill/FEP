@@ -1,4 +1,4 @@
-package com.futuredyme.Entities.CarouselScheduling;
+package com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.DeliveryAllocationLeaf;
@@ -23,6 +23,7 @@ import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 
@@ -49,14 +50,14 @@ import java.util.stream.Collectors;
                 )}
 )
 @Audited
-public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<Carousel, CarouselOption, WorkProjectSeriesSchema>, SelfSerializing<Carousel, CarouselDto, UUID> {
+public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<Carousel, CarouselOption, WorkProjectSeriesSchema, Long>, SelfSerializing<Carousel, CarouselDto, Long> {
 
     public static final String CAMEL_CASE = "carousel";
     public static final String GRAPH_CAROUSEL_WITH_ASSOCIATED_OPTIONS = "graph.carouselWithAssociatedOptions";
 
     @Id
     @Column(name = "id", nullable = false)
-    private UUID id;
+    private Long id;
     private String name;
 
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "carousel", orphanRemoval = true)
@@ -76,14 +77,11 @@ public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<
      *
      * */
     @OneToOne(orphanRemoval = true, cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JoinColumn(name = "work_schema_node_id", unique = true)
+    @MapsId
     private WorkSchemaNode workSchemaNode;
 
-    public WorkSchemaNode getWorkSchemaNode() {
-        return workSchemaNode;
-    }
-
-    public void setWorkSchemaNode(WorkSchemaNode workSchemaNode) {
+    protected Carousel(CarouselGroup carouselGroup, WorkSchemaNode workSchemaNode) {
+        this.carouselGroup = carouselGroup;
         this.workSchemaNode = workSchemaNode;
     }
 
@@ -91,20 +89,39 @@ public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<
     }
 
 
-    public Carousel(UUID id, CarouselGroup carouselGroup) {
-        this.id = id;
-        this.carouselGroup = carouselGroup;
-        carouselGroup.getCarousels().add(this);
-        workSchemaNode = new WorkSchemaNode(this);
-        workSchemaNode.getClosureManager().attachToParent(carouselGroup.getWorkSchemaNode());
+    public static List<DeliveryAllocationList> getAggregateDeliveryAllocations(Collection<WorkProjectSeriesSchema> workProjectSeriesSchemaList) {
+        List<LinkedList<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>>> list = workProjectSeriesSchemaList.stream()
+                .map(WorkProjectSeriesSchema::getAllocationEntryTokens)
+                .map(LinkedList::new)
+                .toList();
+        List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> aggregateList = AggregatingEntryTokenManager.createAggregateList(list);
+        Map<Integer, List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>>> collect = aggregateList.stream()
+                .collect(Collectors.groupingBy(EntryToken::size));
+        return collect.keySet().stream()
+                .sorted(Comparator.comparing(Integer::intValue))
+                .map(sizeInt -> {
+                    List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> entryTokens = collect.get(sizeInt);
+                    List<DeliveryAllocationLeaf> deliveryAllocationLeaves = entryTokens.stream().map(DeliveryAllocation::convertToLeaf)
+                            .toList();
+                    return DeliveryAllocationList.extract(deliveryAllocationLeaves);
+                })
+                .toList();
+
     }
 
-    public Carousel(CarouselGroup carouselGroup) {
-        this.id = UUID.randomUUID();
-        carouselGroup.getCarousels().add(this);
-        this.carouselGroup = carouselGroup;
-        workSchemaNode = new WorkSchemaNode(this);
-        workSchemaNode.getClosureManager().attachToParent(carouselGroup.getWorkSchemaNode());
+    public static List<KnowledgeDomainDto> getKnowledgeDomainDtoList(Collection<WorkProjectSeriesSchema> workProjectSeriesSchemas) {
+        return workProjectSeriesSchemas.stream()
+                .map(WorkProjectSeriesSchema::getKnowledgeDomain)
+                .map(KnowledgeDomain::convertToDto)
+                .toList();
+    }
+
+    public WorkSchemaNode getWorkSchemaNode() {
+        return workSchemaNode;
+    }
+
+    public void setWorkSchemaNode(WorkSchemaNode workSchemaNode) {
+        this.workSchemaNode = workSchemaNode;
     }
 
     @Override
@@ -119,31 +136,16 @@ public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<
         return Objects.equals(id, carousel.getId());
     }
 
+    public Long getId() {
+        return id;
+    }
+
     public Set<WorkProjectSeriesSchema> getWorkProjectSeriesSchemas() {
         return carouselOptions.stream().map(CarouselOption::getWorkProjectSeriesSchema).collect(Collectors.toSet());
     }
 
     public Set<CarouselOrderItem> getSubscribers() {
         return carouselOptions.stream().map(CarouselOption::getAssignedCarouselOrderItems).flatMap(Set::stream).collect(Collectors.toSet());
-    }
-
-    public Integer getCarouselOrdinal() {
-        return carouselOrdinal;
-    }
-
-    public UUID getId() {
-        return id;
-    }
-
-    public void setCarouselOrdinal(Integer carouselOrdinal) {
-        this.carouselOrdinal = carouselOrdinal;
-        setName(buildName(carouselOrdinal, getCarouselGroup()));
-    }
-
-    public void addAll(List<WorkProjectSeriesSchema> list) {
-        for (WorkProjectSeriesSchema schema : list) {
-            new CarouselOption(this, schema);
-        }
     }
 
     public CarouselOption getOption(WorkTaskType workTaskType) {
@@ -160,28 +162,26 @@ public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<
         return Optional.<CarouselOption>empty().orElseThrow();
     }
 
-    public void copyToCarouselGroup(CarouselGroup carouselGroup) {
-        Carousel copiedCarousel = new Carousel();
-        copiedCarousel.setCarouselGroup(carouselGroup);
-        copiedCarousel.setCarouselOrdinal(this.getCarouselOrdinal());
+    public void copyToCarouselGroup(CarouselGroup carouselGroup, Function<String, WorkSchemaNode> schemaNodeFunction) {
+        Carousel copiedCarousel = Factory.create(schemaNodeFunction, carouselGroup, getCarouselOrdinal());
         copiedCarousel.setName(buildName(carouselOrdinal, carouselGroup));
-        this.getCarouselOptions().forEach(carouselOption -> carouselOption.copyToCarousel(copiedCarousel));
+
+        this.getCarouselOptions().forEach(carouselOption -> carouselOption.copyToCarousel(copiedCarousel, schemaNodeFunction));
 
 
+    }
+
+    public Integer getCarouselOrdinal() {
+        return carouselOrdinal;
+    }
+
+    public void setCarouselOrdinal(Integer carouselOrdinal) {
+        this.carouselOrdinal = carouselOrdinal;
+        setName(buildName(carouselOrdinal, getCarouselGroup()));
     }
 
     private String buildName(Integer carouselOrdinal, CarouselGroup carouselGroup1) {
         return String.format("%s - %s", carouselGroup1.getName(), carouselOrdinal);
-    }
-
-    @Override
-    public String getName() {
-        return name;
-    }
-
-    @Override
-    public void setName(String name) {
-        this.name = name;
     }
 
     public List<CarouselOption> getCarouselOptions() {
@@ -217,30 +217,19 @@ public class Carousel implements Nameable, Identifiable<UUID>, CollectionEntity<
         );
     }
 
-    public static List<DeliveryAllocationList> getAggregateDeliveryAllocations(Collection<WorkProjectSeriesSchema> workProjectSeriesSchemaList) {
-        List<LinkedList<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>>> list = workProjectSeriesSchemaList.stream()
-                .map(WorkProjectSeriesSchema::getAllocationEntryTokens)
-                .map(LinkedList::new)
-                .toList();
-        List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> aggregateList = AggregatingEntryTokenManager.createAggregateList(list);
-        Map<Integer, List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>>> collect = aggregateList.stream()
-                .collect(Collectors.groupingBy(EntryToken::size));
-        return collect.keySet().stream()
-                .sorted(Comparator.comparing(Integer::intValue))
-                .map(sizeInt -> {
-                    List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> entryTokens = collect.get(sizeInt);
-                    List<DeliveryAllocationLeaf> deliveryAllocationLeaves = entryTokens.stream().map(DeliveryAllocation::convertToLeaf)
-                            .toList();
-                    return DeliveryAllocationList.extract(deliveryAllocationLeaves);
-                })
-                .toList();
-
+    @Override
+    public String getName() {
+        return name;
     }
 
-    public static List<KnowledgeDomainDto> getKnowledgeDomainDtoList(Collection<WorkProjectSeriesSchema> workProjectSeriesSchemas) {
-        return workProjectSeriesSchemas.stream()
-                .map(WorkProjectSeriesSchema::getKnowledgeDomain)
-                .map(KnowledgeDomain::convertToDto)
-                .toList();
+    @Override
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public CarouselOption addOption(WorkProjectSeriesSchema workProjectSeriesSchema, WorkSchemaNode workSchemaNode) {
+        CarouselOption carouselOption = new CarouselOption(workSchemaNode, this, workProjectSeriesSchema);
+        carouselOptions.add(carouselOption);
+        return carouselOption;
     }
 }

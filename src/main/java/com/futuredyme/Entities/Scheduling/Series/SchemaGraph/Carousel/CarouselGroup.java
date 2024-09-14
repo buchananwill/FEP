@@ -1,4 +1,4 @@
-package com.futuredyme.Entities.CarouselScheduling;
+package com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel;
 
 import com.futuredyme.Entities.Interfaces.CollectionEntity;
 import com.futuredyme.Entities.Interfaces.Nameable;
@@ -7,6 +7,7 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
+import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeRepository;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
@@ -24,14 +25,14 @@ import java.util.*;
 @Table(name = "carousel_group")
 @Audited
 public class CarouselGroup implements
-        CollectionEntity<CarouselGroup, CarouselGroupOption, WorkProjectSeriesSchema>,
-        SelfSerializing<CarouselGroup, CarouselGroupDto, UUID>,
+        CollectionEntity<CarouselGroup, CarouselGroupOption, WorkProjectSeriesSchema, Long>,
+        SelfSerializing<CarouselGroup, CarouselGroupDto, Long>,
         Nameable {
     public static final String GRAPH = "CarouselGroup.graph";
     public static final String CAMEL_CASE = "carouselGroup";
     @Id
     @Column(name = "id", nullable = false)
-    private UUID id;
+    private Long id;
 
     @ManyToOne
     @JoinColumn(name = "knowledge_level_id")
@@ -50,8 +51,8 @@ public class CarouselGroup implements
     @OneToMany(mappedBy = "carouselGroup", cascade = {CascadeType.REMOVE}, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<CarouselOrder> carouselOrders = new ArrayList<>();
 
-    @OneToOne(orphanRemoval = true, cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JoinColumn(name = "work_schema_node_id", unique = true)
+    @OneToOne(orphanRemoval = true, fetch = FetchType.LAZY)
+    @MapsId
     private WorkSchemaNode workSchemaNode;
 
     /**
@@ -60,9 +61,8 @@ public class CarouselGroup implements
      * 2. The dependent entity has a MapsId relationship to the WSN, sharing its ID.
      * 3. The dependent entity is created by passing the requisite data to a WSN, which returns the desired dependent.
      * */
-    public CarouselGroup(UUID uuid) {
-        setId(uuid);
-        workSchemaNode = new WorkSchemaNode(this);
+    public CarouselGroup(WorkSchemaNode workSchemaNode) {
+        this.workSchemaNode = workSchemaNode;
     }
 
     /**
@@ -70,6 +70,8 @@ public class CarouselGroup implements
      * */
     protected CarouselGroup() {
     }
+
+
 
     public WorkSchemaNode getWorkSchemaNode() {
         return workSchemaNode;
@@ -116,11 +118,11 @@ public class CarouselGroup implements
     }
 
     @Override
-    public UUID getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(UUID id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
@@ -147,5 +149,19 @@ public class CarouselGroup implements
 
     public List<Carousel> getCarousels() {
         return carousels;
+    }
+
+    public Carousel addCarousel(WorkSchemaNode workSchemaNode) {
+        Carousel carousel = new Carousel(this, workSchemaNode);
+        carousels.add(carousel);
+        carousel.setCarouselOrdinal(carousels.size());
+        return carousel;
+
+    }
+
+    public CarouselGroupOption addOption(WorkProjectSeriesSchema workProjectSeriesSchema) {
+        CarouselGroupOption carouselGroupOption = new CarouselGroupOption(this, workProjectSeriesSchema);
+        carouselGroupOptions.add(carouselGroupOption);
+        return carouselGroupOption;
     }
 }
