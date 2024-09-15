@@ -74,10 +74,7 @@ public class UserRoleController extends AbstractCrudBatchWithTypeController<User
 
     @PostMapping("/enrollInHierarchy")
     public ResponseEntity<List<WorkProjectSeriesEnrollmentDto>> enrollInHierarchy(@RequestBody HierarchyEnrollmentRequest request) {
-        return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(userRoleService.enrollUsersInHierarchy(request)),
-                getLogger()
-        );
+        return ResponseEntity.ok(userRoleService.enrollUsersInHierarchy(request));
     }
 
 }

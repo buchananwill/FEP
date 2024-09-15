@@ -36,43 +36,40 @@ public abstract class AbstractCrudControllerWithType<
     // GET a single type by ID
     @GetMapping("/types/{id}")
     public ResponseEntity<DtoForType> getEntityType(@PathVariable Long id) {
-        return processResponseWithNotFoundSadPath(() -> ResponseEntity.ok(getTypeService().getDtoById(id)), getLogger());
+        return ResponseEntity.ok(getTypeService().getDtoById(id));
     }
 
     // GET all, no pagination.
     @GetMapping("/types/listAll")
     public ResponseEntity<List<DtoForType>> getAllTypes() {
-        return processResponseWithNotFoundSadPath(() -> ResponseEntity.ok(getTypeService().getDtoList()), getLogger());
+        return ResponseEntity.ok(getTypeService().getDtoList());
     }
 
     // POST a new type
     @PostMapping("/types/create")
     public ResponseEntity<DtoForType> createEntityType(@RequestBody DtoForType entityTypeDto) {
-        return processResponseWithErrorHandling(() -> {
+
             DtoForType responseDto = getTypeService().createEntity(entityTypeDto);
             return ResponseEntity.ok(responseDto);
-        }, getConflictResponseEntityFunction(getLogger()));
+
     }
 
     // PUT update an existing type
     @PutMapping("/types/{id}")
     public ResponseEntity<DtoForType> updateEntityType(@PathVariable Long id, @RequestBody DtoForType dto) {
-        return processResponseWithDefaultErrorHandling(() -> {
+
         DtoForType updatedEntityType = getTypeService().putEntity(id, dto);
         return ResponseEntity.ok(updatedEntityType);
-        }, getLogger());
+
     }
 
     // DELETE a type
     @DeleteMapping("/types/{id}")
     public ResponseEntity<Long> deleteEntityType(@PathVariable Long id) {
-        return processResponseWithDefaultErrorHandling(
-                () -> {
+
                     getTypeService().deleteEntity(id);
                             return ResponseEntity.ok(id);
-                },
-                getLogger()
-        );
+
     }
 
 
@@ -80,10 +77,7 @@ public abstract class AbstractCrudControllerWithType<
     // GET a paginated list of types
     @GetMapping("/types")
     public ResponseEntity<Page<DtoForType>> getTypesPage(@PageableDefault Pageable pageable) {
-        return AbstractCrudController.processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(getTypeService().getDtoPage(pageable)),
-                getLogger()
-        );
+        return ResponseEntity.ok(getTypeService().getDtoPage(pageable));
     }
 
     /**
@@ -91,10 +85,7 @@ public abstract class AbstractCrudControllerWithType<
      * */
     @PostMapping("/types/listByExampleList")
     public ResponseEntity<List<DtoForType>> getTypeEntitiesFromExampleListBody(@RequestBody List<DtoForType> exampleList) {
-        return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(getTypeService().getDtosFromExampleList(exampleList)),
-                getLogger()
-        );
+        return ResponseEntity.ok(getTypeService().getDtosFromExampleList(exampleList));
     }
 
 

@@ -41,19 +41,15 @@ public class CycleSubspanGroupController extends AbstractCrudControllerForCollec
 
     @GetMapping("/cycleSubspanGroupEditList/{cycleId}")
     public ResponseEntity<List<CycleSubspanGroupEditDto>> getCycleSubspanGroupEditList(@PathVariable Long cycleId) {
-        return processResponseWithNotFoundSadPath(() -> ResponseEntity.ok(cycleSubspanGroupService.getGroupEditList(cycleId)),
-                getLogger());
+        return  ResponseEntity.ok(cycleSubspanGroupService.getGroupEditList(cycleId));
     }
     @PutMapping("/cycleSubspanGroupEditList")
     public ResponseEntity<List<CycleSubspanGroupEditDto>> putCycleSubspanGroupEditList(@RequestBody List<CycleSubspanGroupEditDto> dtoList) {
-        return processResponseWithDefaultErrorHandling(() -> ResponseEntity.ok(cycleSubspanGroupService.putGroupEditList(dtoList)), getLogger());
+        return ResponseEntity.ok(cycleSubspanGroupService.putGroupEditList(dtoList));
     }
 
     @PostMapping("/generateByContiguous/{cycleId}")
     public ResponseEntity<List<CycleSubspanGroupDto>> generateByContiguous(@PathVariable Long cycleId) {
-        return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(cycleSubspanGroupService.generateDefaultContiguousCycleSubspanGroups(cycleId)),
-                getLogger()
-        );
+        return ResponseEntity.ok(cycleSubspanGroupService.generateDefaultContiguousCycleSubspanGroups(cycleId));
     }
 }

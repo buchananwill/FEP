@@ -74,9 +74,6 @@ public class CycleSubspanController extends AbstractCrudBatchWithTypeController<
     @GetMapping("/cycleSubspansWithJoinsList/{cycleId}")
     public ResponseEntity<List<CycleSubspanWithJoinsListDto>> getCycleSubspanWithJoinsListDtos(@PathVariable Long cycleId) {
         System.out.println(cycleId);
-        return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(cycleSubspanService.getCycleSubspansWithJoinsListDtos(cycleId)),
-                getLogger()
-        );
+        return  ResponseEntity.ok(cycleSubspanService.getCycleSubspansWithJoinsListDtos(cycleId));
     }
 }

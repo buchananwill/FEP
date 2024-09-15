@@ -52,10 +52,7 @@ public class WorkSchemaNodeController extends AbstractCrudBatchController<WorkSc
 
     @GetMapping("/rootNodesWithNoAssignments")
     public ResponseEntity<List<WorkSchemaNodeDto>> getRootNodesWithNoAssignments() {
-        return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(workSchemaNodeService.getDtoListWithSelfParentAndNoAssignment()),
-                getLogger()
-        );
+        return ResponseEntity.ok(workSchemaNodeService.getDtoListWithSelfParentAndNoAssignment());
     }
 
 

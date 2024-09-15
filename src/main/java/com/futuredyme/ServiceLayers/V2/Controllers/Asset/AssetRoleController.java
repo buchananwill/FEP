@@ -70,31 +70,20 @@ public class AssetRoleController extends AbstractCrudBatchWithTypeController<Ass
 
     @PostMapping("/generate/{assetRoleTypeName}")
     public ResponseEntity<Map<Long, List<AssetRoleDto>>> generateAssetRoles(@RequestBody Map<Long, Integer> knowledgeDomainCountMap, @PathVariable String assetRoleTypeName, @RequestParam(defaultValue = "false") Boolean isMoveable, @RequestParam(defaultValue = "room") String assetTypeName) {
-        return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(assetRoleService.generateAssetRolesFromKnowledgeDomainMap(knowledgeDomainCountMap, assetRoleTypeName, isMoveable, assetTypeName)),
-                getLogger()
-        );
+        return ResponseEntity.ok(assetRoleService.generateAssetRolesFromKnowledgeDomainMap(knowledgeDomainCountMap, assetRoleTypeName, isMoveable, assetTypeName));
     }
 
     @PostMapping("/createFromRolePostRequest")
     public ResponseEntity<?> createFromPostRequest(@RequestBody RolePostRequest<AssetDto> request) {
-        return processResponseWithDefaultErrorHandling(
-                () -> {
-                    assetRolePostRequestHandler.handlePostRequest(request);
+        assetRolePostRequestHandler.handlePostRequest(request);
                     return ResponseEntity.ok().build();
-                },
-                getLogger()
-        );
+
     }
     @PostMapping("/createFromRolePostRequestBulk")
     public ResponseEntity<?> createFromPostRequest(@RequestBody List<RolePostRequest<AssetDto>> requests) {
-        return processResponseWithDefaultErrorHandling(
-                () -> {
                     requests.forEach(assetRolePostRequestHandler::handlePostRequest);
                     return ResponseEntity.ok().build();
-                },
-                getLogger()
-        );
+
     }
 
 }

@@ -27,72 +27,46 @@ public abstract class AbstractCrudBatchWithTypeController<
 
     @PostMapping()
     public ResponseEntity<List<Dto>> createEntitiesFromDtoList(@RequestBody List<Dto> dtoList) {
-        return AbstractCrudController.processResponseWithErrorHandling(
-                () -> ResponseEntity.ok(getBatchingService().createSaveAndFlushEntitiesFromDtoList(dtoList)),
-                getExceptionResponseEntityFunction(getLogger())
-        );
+        return ResponseEntity.ok(getBatchingService().createSaveAndFlushEntitiesFromDtoList(dtoList));
     }
 
 
 
     @GetMapping("/listByType")
     public ResponseEntity<List<Dto>> getEntitiesByTypeIdList(@RequestParam List<Long> id) {
-        return processResponseWithDefaultErrorHandling(
-                () -> {
-                    List<Dto> dtoListByTypeIdList = getBaseWithTypeService().getDtoListByTypeIdList(id);
+        List<Dto> dtoListByTypeIdList = getBaseWithTypeService().getDtoListByTypeIdList(id);
                     return ResponseEntity.ok(dtoListByTypeIdList);
-                },
-                getLogger()
-        );
+
     }
 
     @PutMapping
     public ResponseEntity<List<Dto>> putEntitiesFromDtoList(@RequestBody List<Dto> dtoList) {
-        return AbstractCrudController.processResponseWithErrorHandling(
-                () -> ResponseEntity.ok(getBatchingService().updateEntitiesFromDtoListAndSave(dtoList)),
-                getExceptionResponseEntityFunction(getLogger())
-
-        );
+        return ResponseEntity.ok(getBatchingService().updateEntitiesFromDtoListAndSave(dtoList));
     }
     @DeleteMapping
     public ResponseEntity<List<IdClass>> deleteEntitiesFromDtoList(@RequestBody List<IdClass> idList) {
-        return AbstractCrudController.processResponseWithDefaultErrorHandling(
-                () -> {
-                    getBatchingService().deleteEntitiesFromIdList(idList);
-                    return ResponseEntity.ok(idList);
-                },
-                getLogger()
-        );
+        getBatchingService().deleteEntitiesFromIdList(idList);
+        return ResponseEntity.ok(idList);
+
     }
 
     // POST: Create types in batch
     @PostMapping("/types")
     public ResponseEntity<List<DtoForType>> createTypesFromDtoList(@RequestBody List<DtoForType> typeDtoList) {
-        return AbstractCrudController.processResponseWithErrorHandling(
-                () -> ResponseEntity.ok(getTypeBatchingService().createSaveAndFlushEntitiesFromDtoList(typeDtoList)),
-                getExceptionResponseEntityFunction(getLogger())
-        );
+        return ResponseEntity.ok(getTypeBatchingService().createSaveAndFlushEntitiesFromDtoList(typeDtoList));
     }
 
     // PUT: Update types in batch
     @PutMapping("/types/batch")
     public ResponseEntity<List<DtoForType>> updateTypesFromDtoList(@RequestBody List<DtoForType> typeDtoList) {
-        return AbstractCrudController.processResponseWithErrorHandling(
-                () -> ResponseEntity.ok(getTypeBatchingService().updateEntitiesFromDtoListAndSave(typeDtoList)),
-                getExceptionResponseEntityFunction(getLogger())
-        );
+        return ResponseEntity.ok(getTypeBatchingService().updateEntitiesFromDtoListAndSave(typeDtoList));
     }
 
     // DELETE: Delete types in batch
     @DeleteMapping("/types/batch")
     public ResponseEntity<List<Long>> deleteTypesFromIdList(@RequestBody List<Long> typeIdList) {
-        return AbstractCrudController.processResponseWithErrorHandling(
-                () -> {
-                    getTypeBatchingService().deleteEntitiesFromIdList(typeIdList);
-                    return ResponseEntity.ok(typeIdList);
-                },
-                getExceptionResponseEntityFunction(getLogger())
-        );
+        getTypeBatchingService().deleteEntitiesFromIdList(typeIdList);
+        return ResponseEntity.ok(typeIdList);
     }
 
 

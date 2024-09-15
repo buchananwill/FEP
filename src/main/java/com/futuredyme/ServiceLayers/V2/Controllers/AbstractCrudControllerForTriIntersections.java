@@ -51,15 +51,12 @@ public abstract class AbstractCrudControllerForTriIntersections<
     @Transactional(readOnly = true)
     @PostMapping(value = "/{layerId}/intersectionTable")
     public ResponseEntity<?> getIntersectionTable(@RequestBody IntersectionTableRequestBody<U, I> rowIdColumnIdRequestBody, @PathVariable LayerIdClass layerId) {
-        return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(
+        return ResponseEntity.ok(
                         getIntersectionService().getIntersectionTable(
                                 rowIdColumnIdRequestBody.idListTypeT(),
                                 rowIdColumnIdRequestBody.idListTypeU(),
                                 layerId)
-                ),
-                getLogger()
-        );
+                );
     }
 
 
@@ -69,12 +66,9 @@ public abstract class AbstractCrudControllerForTriIntersections<
     @Transactional(readOnly = true)
     @PostMapping(value = "/{layerId}/byRowIdList")
     public ResponseEntity<?> getCellListsByRowIdList(@RequestBody List<U> rowIdList, @PathVariable LayerIdClass layerId) {
-        return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(
+        return ResponseEntity.ok(
                         getIntersectionService().getRowLists(rowIdList, layerId)
-                ),
-                getLogger()
-        );
+                );
     }
 
     /**
@@ -83,12 +77,9 @@ public abstract class AbstractCrudControllerForTriIntersections<
     @Transactional(readOnly = true)
     @PostMapping(value = "/{layerId}/byColumnIdList")
     public ResponseEntity<?> getCellListsByColumnIdList(@RequestBody List<I> columnIdList, @PathVariable LayerIdClass layerId) {
-        return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(
+        return ResponseEntity.ok(
                         getIntersectionService().getColumnLists(columnIdList, layerId)
-                ),
-                getLogger()
-        );
+                );
     }
 
     /**
@@ -97,16 +88,13 @@ public abstract class AbstractCrudControllerForTriIntersections<
     @Transactional(readOnly = true)
     @PostMapping(value = "/{layerId}/byRowIdListAndColumnIdList")
     public ResponseEntity<?> getCellListsByRowIdListAndColumnIdList(@RequestBody IntersectionTableRequestBody<U, I> rowIdColumnIdRequestBody, @PathVariable LayerIdClass layerId) {
-        return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(
+        return ResponseEntity.ok(
                         getIntersectionService().getFilteredIntersectionLists(
                                 rowIdColumnIdRequestBody.idListTypeT(),
                                 rowIdColumnIdRequestBody.idListTypeU(),
                                 layerId
                         )
-                ),
-                getLogger()
-        );
+                );
     }
 
 

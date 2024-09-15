@@ -29,27 +29,15 @@ public abstract class AbstractCrudControllerForGraphs<
     protected abstract GraphService<Entity, Dto, EntityClosure> getGraphService();
     protected abstract Logger getLogger();
 
-    static protected <ExpectedResponse> ResponseEntity<ExpectedResponse> processWithDefaultExceptionHandling(Supplier<ResponseEntity<ExpectedResponse>> responseEntitySupplier, Logger logger) {
-        return AbstractCrudController.processResponseWithErrorHandling(
-                responseEntitySupplier,
-                AbstractCrudController.getExceptionResponseEntityFunction(logger)
-        );
-    }
+
     @GetMapping("/graphs/byRootId/{id}")
     public ResponseEntity<?> getGraphByRootId(@PathVariable Long id, @RequestParam(required = false) Integer depth, @RequestParam(required = false) String depthOp) {
         if (depth == null)
-            return AbstractCrudController.processResponseWithNotFoundSadPath(
-                    () -> ResponseEntity.ok(getGraphService().getGraphByRootId(id)),
-                    getLogger()
-            );
+            return ResponseEntity.ok(getGraphService().getGraphByRootId(id));
         else {
-            return processWithDefaultExceptionHandling(
-                    () -> {
-                        GraphDto<Dto> entitiesWithDepthCondition = getGraphService().getEntitiesWithDepthCondition(id, depth, depthOp);
+            GraphDto<Dto> entitiesWithDepthCondition = getGraphService().getEntitiesWithDepthCondition(id, depth, depthOp);
                         return ResponseEntity.ok(entitiesWithDepthCondition);
-                    },
-                    getLogger()
-            );
+
         }
     }
 
@@ -57,10 +45,7 @@ public abstract class AbstractCrudControllerForGraphs<
     // GET the entire graph
     @GetMapping("/graphs")
     public ResponseEntity<GraphDto<Dto>> getGraph() {
-        return AbstractCrudController.processResponseWithNotFoundSadPath(
-                () -> ResponseEntity.ok(getGraphService().getGraph()),
-                getLogger()
-        );
+        return ResponseEntity.ok(getGraphService().getGraph());
     }
 
     /**
@@ -68,10 +53,7 @@ public abstract class AbstractCrudControllerForGraphs<
      * */
     @PostMapping("/graphs/byNodeIdList")
     public ResponseEntity<GraphDto<Dto>> getGraphByNodeIdList(@RequestBody List<Long> idList) {
-        return processWithDefaultExceptionHandling(
-                () -> ResponseEntity.ok(getGraphService().getGraph(idList)),
-                getLogger()
-        );
+        return ResponseEntity.ok(getGraphService().getGraph(idList));
     }
 
     /**
@@ -79,10 +61,7 @@ public abstract class AbstractCrudControllerForGraphs<
      * */
     @PostMapping("/graphs/byNestedDto")
     public ResponseEntity<GraphDto<Dto>> postByNestedDto(@RequestBody GenericNestedDto<Dto> nestedDto) {
-        return processWithDefaultExceptionHandling(
-                () -> ResponseEntity.ok(getGraphService().postNestedEntityTree(nestedDto)),
-                getLogger()
-        );
+        return ResponseEntity.ok(getGraphService().postNestedEntityTree(nestedDto));
     }
 
     // PUT a graph
@@ -103,10 +82,7 @@ public abstract class AbstractCrudControllerForGraphs<
 
     @GetMapping("/graphs/rootNodeList")
     public ResponseEntity<List<Dto>> getRootNodeList() {
-        return processWithDefaultExceptionHandling(
-                () -> ResponseEntity.ok(getGraphService().getDtoListOfRootNodes()),
-                getLogger()
-        );
+        return ResponseEntity.ok(getGraphService().getDtoListOfRootNodes());
     }
 
 

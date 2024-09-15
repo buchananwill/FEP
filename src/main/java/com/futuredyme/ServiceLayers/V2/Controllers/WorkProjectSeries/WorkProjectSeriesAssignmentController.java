@@ -60,33 +60,21 @@ public class WorkProjectSeriesAssignmentController extends AbstractCrudBatchCont
 
     @GetMapping("/schedule/{scheduleId}")
     public ResponseEntity<GenericTableRecord<GenericTableRow<?>, CycleSubspanDto, WorkProjectSeriesAssignmentDto, String, Long, Long, Long>> getAssignmentTable(@PathVariable Long scheduleId) {
-        return processResponseWithNotFoundSadPath(
-                () -> ResponseEntity.ok(workProjectSeriesAssignmentService.getAssignmentTable(scheduleId)),
-                getLogger()
-        );
+        return ResponseEntity.ok(workProjectSeriesAssignmentService.getAssignmentTable(scheduleId));
     }
 
     @GetMapping("/schedule/{scheduleId}/asEvents")
     public ResponseEntity<List<WorkTaskSeriesEventDto>> getAssignmentsAsEvents(@PathVariable Long scheduleId) {
-        return processResponseWithNotFoundSadPath(
-                () -> ResponseEntity.ok(workProjectSeriesAssignmentService.getWorkTaskSeriesAsEvents(scheduleId)),
-                getLogger()
-        );
+        return ResponseEntity.ok(workProjectSeriesAssignmentService.getWorkTaskSeriesAsEvents(scheduleId));
     }
 
     @GetMapping("/schedule/{scheduleId}/asKnowledgeDomainEventSources")
     public ResponseEntity<List<EventSource<KnowledgeDomainDto>>> getKnowledgeDomainEventSource(@PathVariable Long scheduleId) {
-        return processResponseWithNotFoundSadPath(
-                () -> ResponseEntity.ok(workProjectSeriesAssignmentService.getWorkTaskSeriesAsEventsByKnowledgeDomain(scheduleId)),
-                getLogger()
-        );
+        return ResponseEntity.ok(workProjectSeriesAssignmentService.getWorkTaskSeriesAsEventsByKnowledgeDomain(scheduleId));
     }
     @GetMapping("/schedule/{scheduleId}/asKnowledgeDomainEventSourcesOutlook")
     public ResponseEntity<List<EventSourceOutlook<KnowledgeDomainDto>>> getKnowledgeDomainEventSourceOutlook(@PathVariable Long scheduleId) {
-        return processResponseWithNotFoundSadPath(
-                () -> ResponseEntity.ok(workProjectSeriesAssignmentService.getWorkTaskSeriesAsOutlookEventsByKnowledgeDomain(scheduleId)),
-                getLogger()
-        );
+        return ResponseEntity.ok(workProjectSeriesAssignmentService.getWorkTaskSeriesAsOutlookEventsByKnowledgeDomain(scheduleId));
     }
 
 

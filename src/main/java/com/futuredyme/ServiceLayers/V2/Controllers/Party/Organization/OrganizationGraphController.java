@@ -40,9 +40,6 @@ public class OrganizationGraphController extends AbstractCrudControllerForGraphs
     public ResponseEntity<GraphDto<OrganizationDto>> getAssignmentsByOrganizationType(@PathVariable Long organizationType) {
 
 
-        return processWithDefaultExceptionHandling(
-                () -> ResponseEntity.ok(organizationGraphService.getGraphByOrgTypeId(organizationType)),
-                getLogger()
-        );
+        return  ResponseEntity.ok(organizationGraphService.getGraphByOrgTypeId(organizationType));
     }
 }

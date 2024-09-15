@@ -49,9 +49,6 @@ public class CycleController extends AbstractCrudBatchController<Cycle, CycleDto
 
     @PostMapping("/createFromInitDto")
     public ResponseEntity<CycleDto> createFromInitDto(@RequestBody CycleInitDto initDto) {
-        return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(cycleService.createFromInitDto(initDto)),
-                getLogger()
-        );
+        return ResponseEntity.ok(cycleService.createFromInitDto(initDto));
     }
 }

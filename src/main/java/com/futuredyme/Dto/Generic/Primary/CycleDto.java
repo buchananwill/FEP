@@ -2,6 +2,8 @@ package com.futuredyme.Dto.Generic.Primary;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Time.Cycle;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
@@ -14,17 +16,18 @@ import java.util.Objects;
  */
 @GenerateZodSchema
 public class CycleDto implements Serializable, DtoWrapper<Cycle, CycleDto, Long> {
+
     private final Long id;
     private final Integer cycleLengthInDays;
-    private final DayOfWeek cycleDayZero;
     private final Integer maxGroupSize;
-    private final Integer cycleLengthInWeeks;
-
-    public List<Integer> getCycleSubspanGroupSizes() {
-        return cycleSubspanGroupSizes;
-    }
-
     private final List<Integer> cycleSubspanGroupSizes;
+
+    @NotNull(message = "Start day must be non-null")
+    private final DayOfWeek cycleDayZero;
+
+    @NotNull(message = "Cycle length in weeks cannot be null")
+    @Min(value = 1, message = "Cycle length must be at least 1 week")
+    private final Integer cycleLengthInWeeks;
 
     public CycleDto(Long id, Integer cycleLengthInDays, DayOfWeek cycleDayZero,
                     Integer maxGroupSize,
@@ -36,6 +39,10 @@ public class CycleDto implements Serializable, DtoWrapper<Cycle, CycleDto, Long>
         this.maxGroupSize = maxGroupSize;
         this.cycleLengthInWeeks = cycleLengthInWeeks;
         this.cycleSubspanGroupSizes = cycleSubspanGroupSizes;
+    }
+
+    public List<Integer> getCycleSubspanGroupSizes() {
+        return cycleSubspanGroupSizes;
     }
 
     public Long getId() {
@@ -51,6 +58,11 @@ public class CycleDto implements Serializable, DtoWrapper<Cycle, CycleDto, Long>
     }
 
     @Override
+    public int hashCode() {
+        return Objects.hash(id, cycleLengthInDays, cycleDayZero);
+    }
+
+    @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
@@ -58,11 +70,6 @@ public class CycleDto implements Serializable, DtoWrapper<Cycle, CycleDto, Long>
         return Objects.equals(this.id, entity.id) &&
                 Objects.equals(this.cycleLengthInDays, entity.cycleLengthInDays) &&
                 Objects.equals(this.cycleDayZero, entity.cycleDayZero);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, cycleLengthInDays, cycleDayZero);
     }
 
     @Override

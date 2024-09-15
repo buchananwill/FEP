@@ -19,30 +19,21 @@ public abstract class AbstractCrudBatchController<Entity extends SelfSerializing
 
     @PostMapping
     public ResponseEntity<List<Dto>> createEntitiesFromDtoList(@RequestBody List<Dto> dtoList) {
-        return processResponseWithErrorHandling(
-        () -> ResponseEntity.ok(getBatchingService().createSaveAndFlushEntitiesFromDtoList(dtoList)),
-                getExceptionResponseEntityFunction(getLogger())
-        );
+        return ResponseEntity.ok(getBatchingService().createSaveAndFlushEntitiesFromDtoList(dtoList));
     }
 
 
 
     @PutMapping
     public ResponseEntity<List<Dto>> putEntitiesFromDtoList(@RequestBody List<Dto> dtoList) {
-        return AbstractCrudController.processResponseWithErrorHandling(
-        () -> ResponseEntity.ok(getBatchingService().updateEntitiesFromDtoListAndSave(dtoList)),
-                getExceptionResponseEntityFunction(getLogger())
-        );
+
+        return ResponseEntity.ok(getBatchingService().updateEntitiesFromDtoListAndSave(dtoList));
+
     }
     @DeleteMapping
     public ResponseEntity<List<IdClass>> deleteEntitiesFromDtoList(@RequestBody List<IdClass> idList) {
-        return AbstractCrudController.processResponseWithDefaultErrorHandling(
-        () -> {
-            getBatchingService().deleteEntitiesFromIdList(idList);
-            return ResponseEntity.ok(idList);
-        },
-                getLogger()
-        );
+        getBatchingService().deleteEntitiesFromIdList(idList);
+        return ResponseEntity.ok(idList);
     }
 
 

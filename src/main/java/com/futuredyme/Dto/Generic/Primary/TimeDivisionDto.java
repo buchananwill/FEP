@@ -1,7 +1,9 @@
 package com.futuredyme.Dto.Generic.Primary;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Time.TimeDivision;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
@@ -14,6 +16,8 @@ import java.util.Objects;
 @GenerateZodSchema
 public class TimeDivisionDto implements Serializable, DtoWrapper<TimeDivision, TimeDivisionDto, Long> {
     private final Long id;
+    @JsonFormat(pattern = "HH:mm:ss")
+    @Schema(type = "string", format = "time", example = "10:20:00")
     private final LocalTime instant;
 
     public TimeDivisionDto(Long id, LocalTime instant) {

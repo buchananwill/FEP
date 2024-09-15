@@ -46,24 +46,15 @@ public class CarouselOrderController extends AbstractCrudControllerForCollection
 
     @PostMapping("/coAppearanceHeatMap")
     public ResponseEntity<List<HeatMapSeries<String>>> getCoAppearanceHeatMap(@RequestBody CarouselGroupDto carouselGroupDto) {
-        return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(carouselOrderService.getCoAppearanceHeatMap(carouselGroupDto)),
-                getLogger()
-        );
+        return  ResponseEntity.ok(carouselOrderService.getCoAppearanceHeatMap(carouselGroupDto));
     }
     @PostMapping("/coAppearanceChordMap")
     public ResponseEntity<ChordMapWithMetaData<Map<String, List<String>>>> getCoAppearanceChordMap(@RequestBody CarouselGroupDto carouselGroupDto) {
-        return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(carouselOrderService.getChordMap(carouselGroupDto)),
-                getLogger()
-        );
+        return ResponseEntity.ok(carouselOrderService.getChordMap(carouselGroupDto));
     }
     @PostMapping("/resetCarouselGroupAssignments")
     public ResponseEntity<List<CarouselOrderDto>> resetCarouselGroupAssignments(@RequestBody CarouselGroupDto carouselGroupDto) {
-        return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(carouselOrderService.resetCarouselGroupAssignments(carouselGroupDto)),
-                getLogger()
-        );
+        return ResponseEntity.ok(carouselOrderService.resetCarouselGroupAssignments(carouselGroupDto));
     }
 
 

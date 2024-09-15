@@ -1,18 +1,12 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.WorkSeriesProjectSchema;
 
 import com.futuredyme.Dto.Bespoke.SchoolYearPlanInitDto;
-import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
-import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchController;
-import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudController;
-import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForCollections;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
-import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
 import org.springframework.http.ResponseEntity;
@@ -44,11 +38,7 @@ public class WorkProjectSeriesSchemaController extends AbstractCrudBatchControll
 
     @GetMapping("/listByWorkTaskTypeId")
     public ResponseEntity<List<WorkProjectSeriesSchemaDto>> getWorkProjectSeriesSchemaByWorkTypeIdList(@RequestParam List<Long> id) {
-        return AbstractCrudController.
-                processResponseWithNotFoundSadPath(
-                () -> ResponseEntity.ok(workProjectSeriesSchemaService.getWorkProjectSeriesSchemasByWorkTaskTypeIdList(id)),
-                        getLogger()
-        );
+        return ResponseEntity.ok(workProjectSeriesSchemaService.getWorkProjectSeriesSchemasByWorkTaskTypeIdList(id));
     }
 
     @PostMapping("/createFromSchoolYearPlans")

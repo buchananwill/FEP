@@ -55,41 +55,26 @@ public class WorkTaskTypeController extends AbstractCrudBatchController<WorkTask
 
     @PostMapping("/byWorkProjectSeriesSchemaIdList")
     public ResponseEntity<?> getWorkTaskTypesBySchemaIdList(@RequestBody List<UUID> uuidList) {
-        return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(workTaskTypeBatchService.getWorkTaskTypesBySchemaIdList(uuidList)),
-                getLogger()
-        );
+        return ResponseEntity.ok(workTaskTypeBatchService.getWorkTaskTypesBySchemaIdList(uuidList));
     }
 
     @PostMapping("/generateFromIntersectionMatrix")
     public ResponseEntity<List<WorkTaskTypeDto>> generateWorkTaskTypesFromIntersectionMatrix(@RequestBody IntersectionGeneratorMatrix<KnowledgeDomainDto, KnowledgeLevelDto> intersectionGeneratorMatrix, @RequestParam(value = "validationTypeId") Long validationTypeId) {
-        return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(workTaskTypeService.generateWorkTaskTypeDtoListFromMatrix(intersectionGeneratorMatrix, validationTypeId)),
-                getLogger()
-        );
+        return ResponseEntity.ok(workTaskTypeService.generateWorkTaskTypeDtoListFromMatrix(intersectionGeneratorMatrix, validationTypeId));
     }
 
     @GetMapping("/names")
     public ResponseEntity<List<WorkTaskTypeNameDto>> getWorkTaskTypeNames() {
-        return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(workTaskTypeService.getNames()),
-                getLogger()
-        );
+        return ResponseEntity.ok(workTaskTypeService.getNames());
     }
 
     @PostMapping("/resourceRequirements")
     public ResponseEntity<List<WorkTaskTypeDto>> createResourceRequirementsWithMatrix(@RequestBody WorkTaskTypeResourceRequirementPostRequest request) {
-        return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(workTaskTypeService.createResourceRequirements(request)),
-                getLogger()
-        );
+        return ResponseEntity.ok(workTaskTypeService.createResourceRequirements(request));
     }
     @PostMapping("/resourceRequirementsList")
     public ResponseEntity<List<WorkTaskTypeDto>> createResourceRequirementsWithMatrixFromList(@RequestBody List<WorkTaskTypeResourceRequirementPostRequest> request) {
-        return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(request.stream().map(workTaskTypeService::createResourceRequirements).flatMap(Collection::stream).toList()),
-                getLogger()
-        );
+        return ResponseEntity.ok(request.stream().map(workTaskTypeService::createResourceRequirements).flatMap(Collection::stream).toList());
     }
 
 

@@ -47,13 +47,10 @@ public abstract class AbstractCrudControllerForBiIntersections<
     @Transactional(readOnly = true)
     @PostMapping(value = "/intersectionTable")
     public ResponseEntity<?> getIntersectionTable(@RequestBody IntersectionTableRequestBody<U, I> rowIdColumnIdRequestBody) {
-        return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(
+        return ResponseEntity.ok(
                         getIntersectionService().getIntersectionTable(
                                 rowIdColumnIdRequestBody.idListTypeT(),
-                                rowIdColumnIdRequestBody.idListTypeU())),
-                getLogger()
-        );
+                                rowIdColumnIdRequestBody.idListTypeU()));
     }
 
 
@@ -63,12 +60,9 @@ public abstract class AbstractCrudControllerForBiIntersections<
     @Transactional(readOnly = true)
     @PostMapping(value = "/byRowIdList")
     public ResponseEntity<?> getCellListsByRowIdList(@RequestBody List<U> rowIdList) {
-        return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(
+        return ResponseEntity.ok(
                         getIntersectionService().getRowLists(rowIdList)
-                ),
-                getLogger()
-        );
+                );
     }
 
     /**
@@ -77,12 +71,9 @@ public abstract class AbstractCrudControllerForBiIntersections<
     @Transactional(readOnly = true)
     @PostMapping(value = "/byColumnIdList")
     public ResponseEntity<?> getCellListsByColumnIdList(@RequestBody List<I> columnIdList) {
-        return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(
+        return ResponseEntity.ok(
                         getIntersectionService().getColumnLists(columnIdList)
-                ),
-                getLogger()
-        );
+                );
     }
 
     /**
@@ -91,15 +82,12 @@ public abstract class AbstractCrudControllerForBiIntersections<
     @Transactional(readOnly = true)
     @PostMapping(value = "/byRowIdListAndColumnIdList")
     public ResponseEntity<?> getCellListsByRowIdListAndColumnIdList(@RequestBody IntersectionTableRequestBody<U, I> rowIdColumnIdRequestBody) {
-        return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(
+        return ResponseEntity.ok(
                         getIntersectionService().getFilteredIntersectionLists(
                                 rowIdColumnIdRequestBody.idListTypeT(),
                                 rowIdColumnIdRequestBody.idListTypeU()
                         )
-                ),
-                getLogger()
-        );
+                );
     }
 
     /**
@@ -110,14 +98,11 @@ public abstract class AbstractCrudControllerForBiIntersections<
     @Transactional(readOnly = true)
     @PostMapping(value = "/dtoTableByRowList")
     public ResponseEntity<GenericTableRecord<Object, Object, W, U, I, Long, Long>> generateGenericDtoTable(@RequestBody List<U> rowIdList) {
-        return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(
+        return ResponseEntity.ok(
                         getIntersectionService().getGenericDtoTable(
                                 rowIdList
                         )
-                ),
-                getLogger()
-        );
+                );
     }
 
 

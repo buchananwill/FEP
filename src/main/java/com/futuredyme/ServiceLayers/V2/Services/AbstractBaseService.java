@@ -57,16 +57,17 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
 
     @Override
     public Dto getDtoById(IdClass id) {
-        return getById(id).convertToDto();
+        return getById(id).map(SelfSerializing::convertToDto).orElseThrow(NoSuchElementException::new);
+//        return getById(id).map(SelfSerializing::convertToDto).orElseThrow(IllegalArgumentException::new);
     }
 
-    private Entity getById(IdClass id) {
-        return Optional.ofNullable(id).flatMap(getRepository()::findById).orElse(null);
+    private Optional<Entity> getById(IdClass id) {
+        return Optional.ofNullable(id).flatMap(getRepository()::findById);
     }
 
     @Override
     public Entity getEntityById(IdClass id) {
-        return getById(id);
+        return getById(id).orElse(null);
     }
 
     @Transactional

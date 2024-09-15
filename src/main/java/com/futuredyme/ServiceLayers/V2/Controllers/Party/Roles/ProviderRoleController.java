@@ -77,30 +77,19 @@ public class ProviderRoleController extends AbstractCrudBatchWithTypeController<
 
     @PostMapping("/generate/{providerRoleTypeName}")
     public ResponseEntity<Map<Long, List<ProviderRoleDto>>> generateProviderRoles(@RequestBody Map<Long, Integer> knowledgeDomainCountMap, @PathVariable String providerRoleTypeName) {
-        return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(providerRoleService.generateProviderRolesFromKnowledgeDomainMap(knowledgeDomainCountMap, providerRoleTypeName)),
-                getLogger()
-        );
+        return ResponseEntity.ok(providerRoleService.generateProviderRolesFromKnowledgeDomainMap(knowledgeDomainCountMap, providerRoleTypeName));
     }
 
     @PostMapping("/createFromRolePostRequest")
     public ResponseEntity<?> createFromPostRequest(@RequestBody RolePostRequest<PersonDto> request) {
-        return processResponseWithDefaultErrorHandling(
-                () -> {
                     providerRolePostRequestHandler.handlePostRequest(request);
                     return ResponseEntity.ok().build();
-                },
-                getLogger()
-        );
+
     }
     @PostMapping("/createFromRolePostRequestBulk")
     public ResponseEntity<?> createFromPostRequest(@RequestBody List<RolePostRequest<PersonDto>> requests) {
-        return processResponseWithDefaultErrorHandling(
-                () -> {
                     requests.forEach(providerRolePostRequestHandler::handlePostRequest);
                     return ResponseEntity.ok().build();
-                },
-                getLogger()
-        );
+
     }
 }

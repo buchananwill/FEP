@@ -49,16 +49,10 @@ public class WorkProjectSeriesController extends AbstractCrudBatchController<Wor
 
     @GetMapping("/byBuildMetricId/{id}")
     public ResponseEntity<List<WorkProjectSeriesWithSchemaLabelsDto>> getWorkProjectSeriesListByBuildMetricId(@PathVariable Long id) {
-        return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(workProjectSeriesService.getDtosByBuildMetricId(id)),
-                getLogger()
-        );
+        return ResponseEntity.ok(workProjectSeriesService.getDtosByBuildMetricId(id));
     }
     @PostMapping("/byIdWithSchemaLabels")
     public ResponseEntity<List<WorkProjectSeriesWithSchemaLabelsDto>> getWorkProjectSeriesListByIdListWithSchemaLabels(@RequestBody List<UUID> uuidList) {
-        return processResponseWithDefaultErrorHandling(
-                () -> ResponseEntity.ok(workProjectSeriesService.getDtosWithSchemaLabels(uuidList)),
-                getLogger()
-        );
+        return ResponseEntity.ok(workProjectSeriesService.getDtosWithSchemaLabels(uuidList));
     }
 }
