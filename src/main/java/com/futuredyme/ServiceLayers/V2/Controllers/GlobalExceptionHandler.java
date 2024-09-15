@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.V2.Controllers;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -56,5 +57,20 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Object> handleDuplicateKeyException(org.springframework.dao.DuplicateKeyException ex, WebRequest request) {
         logger.error("Duplicate key error: {}", ex.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT).body("Duplicate key error");
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Object> handleDataIntegrityViolation(DataIntegrityViolationException ex, WebRequest request) {
+        // Log the detailed message internally for troubleshooting
+        Throwable rootCause = ex.getRootCause();
+        if (rootCause != null) {
+            logger.error("Data integrity violation: {}", rootCause.getMessage());
+        } else {
+            logger.error("Data integrity violation", ex);
+        }
+
+        // Return a generic error message to the client
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body("A data integrity conflict occurred while processing your request. Please contact support.");
     }
 }
