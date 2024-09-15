@@ -40,13 +40,6 @@ public abstract class AbstractCrudController<
         return ResponseEntity.ok(getBaseService().getEntityIdList());
     }
 
-//    public static <DtoType> ResponseEntity<DtoType> processResponseWithNotFoundSadPath(Supplier<ResponseEntity<DtoType>> happyPath, Logger logger) {
-//        return processResponseWithErrorHandling(
-//                happyPath,
-//                getResponseNotFoundEntityFunction(logger)
-//        );
-//    }
-
     protected abstract BaseService<Entity, Dto, IdClass> getBaseService();
 
     public static <ExpectedResponse> ResponseEntity<ExpectedResponse> processResponseWithErrorHandling(Supplier<ResponseEntity<ExpectedResponse>> happyPath, Function<Exception, ResponseEntity<ExpectedResponse>> sadPath) {
@@ -56,17 +49,6 @@ public abstract class AbstractCrudController<
             return sadPath.apply(e);
         }
     }
-
-//    @NotNull
-//    static <ExpectedResponse> Function<Exception, ResponseEntity<ExpectedResponse>> getResponseNotFoundEntityFunction(Logger logger) {
-//        return (e) -> {
-//            if (e instanceof NoSuchElementException) return ResponseEntity.notFound().build();
-//            else {
-//                logger.error(e.getMessage());
-//                return ResponseEntity.internalServerError().build();
-//            }
-//        };
-//    }
 
     // GET all, no pagination.
     @GetMapping("/listAll")
@@ -100,38 +82,9 @@ public abstract class AbstractCrudController<
 
     }
 
-//    protected static <ExpectedResponse> ResponseEntity<ExpectedResponse> processResponseWithDefaultErrorHandling(Supplier<ResponseEntity<ExpectedResponse>> happyPath, Logger logger) {
-//        return processResponseWithErrorHandling(
-//                happyPath,
-//                getExceptionResponseEntityFunction(logger)
-//        );
-//    }
-
     protected Logger getLogger() {
         return LoggerFactory.getLogger(this.getClass());
     };
-
-//    @NotNull
-//    static <ExpectedResponse> Function<Exception, ResponseEntity<ExpectedResponse>> getExceptionResponseEntityFunction(Logger logger) {
-//        return e -> {
-//            logger.error(String.format("%s %s", e.getMessage(), Arrays.toString(e.getStackTrace())));
-//            return ResponseEntity.badRequest().build();
-//        };
-//    }
-//    @NotNull
-//    static <ExpectedResponse> Function<Exception, ResponseEntity<ExpectedResponse>> getConflictResponseEntityFunction(Logger logger) {
-//        return e -> {
-//            if (e.getMessage().contains(DUPLICATE_KEY_VALUE)) {
-//            logger.error(e.getMessage());
-//            return ResponseEntity.status(HttpStatusCode.valueOf(409)).build();
-//
-//            } else {
-//                return ResponseEntity.badRequest().build();
-//            }
-//        };
-//    }
-
-
 
     // GET a page of entities
     @GetMapping()
@@ -151,14 +104,6 @@ public abstract class AbstractCrudController<
         Dto responseDto = getBaseService().createEntity(entityDto);
         return ResponseEntity.ok(responseDto);
     }
-
-//    @NotNull
-//    protected Function<Exception, ResponseEntity<Dto>> getExceptionResponseEntityFunction() {
-//        return e -> {
-//            getLogger().error(Arrays.stream(e.getStackTrace()).map(Object::toString).reduce(String::concat).orElse(e.getMessage()));
-//            return ResponseEntity.badRequest().build();
-//        };
-//    }
 
     // PUT update an existing entity
     @PutMapping("/{id}")
