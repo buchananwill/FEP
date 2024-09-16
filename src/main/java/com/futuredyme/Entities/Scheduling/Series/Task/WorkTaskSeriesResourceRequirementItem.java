@@ -59,6 +59,7 @@ public class WorkTaskSeriesResourceRequirementItem {
 
     public void setProviderRoleFulfillment(ProviderRole providerRoleFulfillment) {
         this.providerRoleFulfillment = providerRoleFulfillment;
+        providerRoleFulfillment.getWorkTaskSeriesResourceRequirementItems().add(this);
     }
 
     public WorkTaskSeriesResourceRequirementItem() {

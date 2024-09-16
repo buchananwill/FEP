@@ -38,7 +38,7 @@ public class SimpleWorkTaskSeriesResourceAssigner implements WorkTaskSeriesResou
             workTaskType.getAssetRoleTypeWorkTaskTypeSuitabilities()
                     .stream()
                     .filter(assetRoleTypeWorkTaskTypeSuitability -> assetRoleTypeWorkTaskTypeSuitability.getAssetRoleType().equals(assetRoleType))
-                    .sorted(Comparator.comparing(AssetRoleTypeWorkTaskTypeSuitability::getRating))
+                    .sorted(Comparator.comparing(AssetRoleTypeWorkTaskTypeSuitability::getRating).reversed())
                     .map(AssetRoleTypeWorkTaskTypeSuitability::getAsset)
                     .map(asset -> asset.getAssetRole(assetRoleType))
                     .filter(Optional::isPresent)
@@ -51,7 +51,7 @@ public class SimpleWorkTaskSeriesResourceAssigner implements WorkTaskSeriesResou
             workTaskType.getProviderRoleTypeWorkTaskTypeSuitabilities()
                     .stream()
                     .filter(providerRoleTypeWorkTaskTypeSuitability -> providerRoleTypeWorkTaskTypeSuitability.getProviderRoleType().equals(providerRoleType))
-                    .sorted(Comparator.comparing(ProviderRoleTypeWorkTaskTypeSuitability::getRating))
+                    .sorted(Comparator.comparing(ProviderRoleTypeWorkTaskTypeSuitability::getRating).reversed())
                     .map(ProviderRoleTypeWorkTaskTypeSuitability::getParty)
                     .map(party -> party.getProviderRole(providerRoleType))
                     .filter(Optional::isPresent)
@@ -63,11 +63,11 @@ public class SimpleWorkTaskSeriesResourceAssigner implements WorkTaskSeriesResou
         return WorkTaskSeriesResourceRequirementItemDto.extract(workTaskSeriesResourceRequirementItem);
     }
 
-    private boolean checkIsAvailable(ResourceRole assetRole, WorkTaskSeriesResourceRequirementItem workTaskSeriesResourceRequirementItem) {
+    private boolean checkIsAvailable(ResourceRole resourceRole, WorkTaskSeriesResourceRequirementItem workTaskSeriesResourceRequirementItem) {
         Schedule schedule = workTaskSeriesResourceRequirementItem.getSchedule();
         List<CycleSubspan> cycleSubspans = workTaskSeriesResourceRequirementItem.getWorkTaskSeries().getCycleSubspans();
-        Set<CycleSubspan> allowableCycleSubspans = assetRole.getAllowableCycleSubspans();
-        Set<CycleSubspan> cycleSubspanSet = assetRole.getAllocatedCycleSubspans(schedule);
+        Set<CycleSubspan> allowableCycleSubspans = resourceRole.getAllowableCycleSubspans();
+        Set<CycleSubspan> cycleSubspanSet = resourceRole.getAllocatedCycleSubspans(schedule);
 
         boolean anyOverlaps = cycleSubspans.stream().anyMatch(cycleSubspanSet::contains);
         boolean allAvailable = allowableCycleSubspans.containsAll(cycleSubspans);

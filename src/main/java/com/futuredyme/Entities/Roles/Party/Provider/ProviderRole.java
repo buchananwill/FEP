@@ -53,73 +53,26 @@ public class ProviderRole
 
     public static final String CAMEL_CASE = "providerRole";
     public static final int SECONDS_IN_AN_HOUR = 3_600;
-
-    @Transient
-    private final RoleCycleSubspanManager roleCycleSubspanManager = new RoleCycleSubspanManager(this::getProviderAvailabilities, this::getWorkTaskSeriesResourceRequirementItems);
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "knowledge_domain_id")
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private KnowledgeDomain knowledgeDomain;
-
     @OneToMany(mappedBy = "fromPartyRole")
     private Collection<PartyRoleRelationship> partyRoleRelationships = new HashSet<>();
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "party_id", nullable = false)
     private Party party;
-
     @Column(name = "maximum_weekly_hours", nullable = false)
     private Float maximumWeeklyHours = 48F;
-
     @OneToMany(mappedBy = "providerRole", cascade = CascadeType.ALL, orphanRemoval = true)
     private Collection<ProviderRoleAvailability> providerRoleAvailability = new ArrayList<>();
-
     @ManyToOne
     @JoinColumn(name = "type_id")
     private ProviderRoleType type;
-
     @OneToMany(mappedBy = "providerRoleFulfillment", orphanRemoval = true)
     private Set<WorkTaskSeriesResourceRequirementItem> workTaskSeriesResourceRequirementItems = new LinkedHashSet<>();
-
-    public Set<WorkTaskSeriesResourceRequirementItem> getWorkTaskSeriesResourceRequirementItems() {
-        return workTaskSeriesResourceRequirementItems;
-    }
-
-    public void setWorkTaskSeriesResourceRequirementItems(Set<WorkTaskSeriesResourceRequirementItem> workTaskSeriesResourceRequirementItems) {
-        this.workTaskSeriesResourceRequirementItems = workTaskSeriesResourceRequirementItems;
-    }
-
-    public Float getMaximumWeeklyHours() {
-        return maximumWeeklyHours;
-    }
-
-    public Integer getMaximumAllocationPerCycle(Cycle cycle) {
-        Set<CycleSubspan> cycleSubspanSet = new HashSet<>(cycle.getCycleSubSpans());
-        Set<CycleSubspan> neverAllowTheseSubspans = getProviderAvailabilities().stream()
-                .filter(ProviderRoleAvailability::isNeverAvailable)
-                .map(ProviderRoleAvailability::getCycleSubspan)
-                .collect(Collectors.toSet());
-        cycleSubspanSet.removeAll(neverAllowTheseSubspans);
-        List<CycleSubspan> sortableList = new LinkedList<>(cycleSubspanSet);
-        sortableList.sort(Comparator.comparing(CycleSubspan::getDuration));
-        int count = 0;
-        Duration maxDuration = Duration.ofSeconds(Math.round(getMaximumWeeklyHours() * SECONDS_IN_AN_HOUR));
-        Duration totalDuration = Duration.ZERO;
-        while (!sortableList.isEmpty() && isLessThan(totalDuration, maxDuration)) {
-            CycleSubspan removedCycleSubspan = sortableList.remove(0);
-            totalDuration = totalDuration.plus(removedCycleSubspan.getDuration());
-            if (isLessThan(totalDuration, maxDuration)) count++;
-        }
-        return count;
-    }
-
-    private static boolean isLessThan(Duration totalDuration, Duration maxDuration) {
-        return totalDuration.compareTo(maxDuration) < 0;
-    }
-
-    public void setMaximumWeeklyHours(Float maximumWeeklyHours) {
-        this.maximumWeeklyHours = maximumWeeklyHours;
-    }
+    @Transient
+    private final RoleCycleSubspanManager roleCycleSubspanManager = new RoleCycleSubspanManager(this::getProviderAvailabilities, this::getWorkTaskSeriesResourceRequirementItems);
 
     public ProviderRole(Party party) {
         initWithParty(party);
@@ -145,6 +98,45 @@ public class ProviderRole
     protected ProviderRole() {
     }
 
+    public Set<WorkTaskSeriesResourceRequirementItem> getWorkTaskSeriesResourceRequirementItems() {
+        return workTaskSeriesResourceRequirementItems;
+    }
+
+    public Integer getMaximumAllocationPerCycle(Cycle cycle) {
+        Set<CycleSubspan> cycleSubspanSet = new HashSet<>(cycle.getCycleSubSpans());
+        Set<CycleSubspan> neverAllowTheseSubspans = getProviderAvailabilities().stream()
+                .filter(ProviderRoleAvailability::isNeverAvailable)
+                .map(ProviderRoleAvailability::getCycleSubspan)
+                .collect(Collectors.toSet());
+        cycleSubspanSet.removeAll(neverAllowTheseSubspans);
+        List<CycleSubspan> sortableList = new LinkedList<>(cycleSubspanSet);
+        sortableList.sort(Comparator.comparing(CycleSubspan::getDuration));
+        int count = 0;
+        Duration maxDuration = Duration.ofSeconds(Math.round(getMaximumWeeklyHours() * SECONDS_IN_AN_HOUR));
+        Duration totalDuration = Duration.ZERO;
+        while (!sortableList.isEmpty() && isLessThan(totalDuration, maxDuration)) {
+            CycleSubspan removedCycleSubspan = sortableList.remove(0);
+            totalDuration = totalDuration.plus(removedCycleSubspan.getDuration());
+            if (isLessThan(totalDuration, maxDuration)) count++;
+        }
+        return count;
+    }
+
+    public Collection<ProviderRoleAvailability> getProviderAvailabilities() {
+        return providerRoleAvailability;
+    }
+
+    public Float getMaximumWeeklyHours() {
+        return maximumWeeklyHours;
+    }
+
+    private static boolean isLessThan(Duration totalDuration, Duration maxDuration) {
+        return totalDuration.compareTo(maxDuration) < 0;
+    }
+
+    public void setMaximumWeeklyHours(Float maximumWeeklyHours) {
+        this.maximumWeeklyHours = maximumWeeklyHours;
+    }
 
     @Override
     public ProviderRoleType getType() {
@@ -201,6 +193,11 @@ public class ProviderRole
     }
 
     @Override
+    public void setEmail(String email) {
+
+    }
+
+    @Override
     public Party getParty() {
         return this.party;
     }
@@ -214,12 +211,6 @@ public class ProviderRole
         return workTaskSeriesResourceRequirementItems.stream().map(WorkTaskSeriesResourceRequirementItem::getWorkTaskSeries).toList();
     }
 
-
-
-    public Collection<ProviderRoleAvailability> getProviderAvailabilities() {
-        return providerRoleAvailability;
-    }
-
     public void setProviderAvailability(Collection<ProviderRoleAvailability> providerRoleAvailability) {
         this.providerRoleAvailability = providerRoleAvailability;
     }
@@ -229,7 +220,6 @@ public class ProviderRole
         return ProviderRoleDto.extract(this);
     }
 
-
     @Override
     public Set<CycleSubspan> getAllowableCycleSubspans() {
         return roleCycleSubspanManager.getAllowableCycleSubspans();
@@ -238,11 +228,5 @@ public class ProviderRole
     @Override
     public Set<CycleSubspan> getAllocatedCycleSubspans(Schedule schedule) {
         return roleCycleSubspanManager.getAllocatedCycleSubspans(schedule);
-    }
-
-
-    @Override
-    public void setEmail(String email) {
-
     }
 }
