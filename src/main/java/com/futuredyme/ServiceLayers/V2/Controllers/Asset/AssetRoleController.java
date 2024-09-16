@@ -1,6 +1,5 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Asset;
 
-import com.futuredyme.Dto.Generic.Primary.PersonDto;
 import com.futuredyme.Dto.Generic.Secondary.AssetDto;
 import com.futuredyme.Dto.RolePostRequest;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;

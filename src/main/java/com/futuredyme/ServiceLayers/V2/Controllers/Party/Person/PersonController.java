@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Party.Person;
 
-import com.futuredyme.Dto.Generic.Primary.PersonDto;
+import com.futuredyme.Dto.PersonDto;
 import com.futuredyme.Entities.Party.Person.Person;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchController;

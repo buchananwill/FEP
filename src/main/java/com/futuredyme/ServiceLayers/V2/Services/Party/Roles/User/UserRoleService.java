@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User;
 
-import com.futuredyme.Dto.Generic.Primary.PersonDto;
+import com.futuredyme.Dto.PersonDto;
 import com.futuredyme.Dto.Generic.Tertiary.UserRoleDto;
 import com.futuredyme.Dto.Generic.Types.UserRoleTypeDto;
 import com.futuredyme.Dto.HierarchyEnrollmentRequest;

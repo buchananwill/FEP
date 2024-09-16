@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.Party.Person;
 
-import com.futuredyme.Dto.Generic.Primary.PersonDto;
+import com.futuredyme.Dto.PersonDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Party;
 import jakarta.persistence.*;

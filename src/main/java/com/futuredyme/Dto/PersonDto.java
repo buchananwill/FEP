@@ -1,4 +1,4 @@
-package com.futuredyme.Dto.Generic.Primary;
+package com.futuredyme.Dto;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Party.Person.Person;

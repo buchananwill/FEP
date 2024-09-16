@@ -114,10 +114,10 @@ public class ProviderRole
         int count = 0;
         Duration maxDuration = Duration.ofSeconds(Math.round(getMaximumWeeklyHours() * SECONDS_IN_AN_HOUR));
         Duration totalDuration = Duration.ZERO;
-        while (!sortableList.isEmpty() && isLessThan(totalDuration, maxDuration)) {
+        while (!sortableList.isEmpty() && isLessThanOrEqualTo(totalDuration, maxDuration)) {
             CycleSubspan removedCycleSubspan = sortableList.remove(0);
             totalDuration = totalDuration.plus(removedCycleSubspan.getDuration());
-            if (isLessThan(totalDuration, maxDuration)) count++;
+            if (isLessThanOrEqualTo(totalDuration, maxDuration)) count++;
         }
         return count;
     }
@@ -130,8 +130,8 @@ public class ProviderRole
         return maximumWeeklyHours;
     }
 
-    private static boolean isLessThan(Duration totalDuration, Duration maxDuration) {
-        return totalDuration.compareTo(maxDuration) < 0;
+    private static boolean isLessThanOrEqualTo(Duration totalDuration, Duration maxDuration) {
+        return totalDuration.compareTo(maxDuration) <= 0;
     }
 
     public void setMaximumWeeklyHours(Float maximumWeeklyHours) {

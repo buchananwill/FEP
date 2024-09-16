@@ -1,10 +1,9 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Party.Roles;
 
-import com.futuredyme.Dto.Generic.Primary.PersonDto;
+import com.futuredyme.Dto.PersonDto;
 import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleDto;
 import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
 import com.futuredyme.Dto.RolePostRequest;
-import com.futuredyme.Entities.Party.Person.Person;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.ServiceLayers.V2.ApiV2;

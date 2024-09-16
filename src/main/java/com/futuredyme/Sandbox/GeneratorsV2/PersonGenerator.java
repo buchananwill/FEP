@@ -1,6 +1,6 @@
 package com.futuredyme.Sandbox.GeneratorsV2;
 
-import com.futuredyme.Dto.Generic.Primary.PersonDto;
+import com.futuredyme.Dto.PersonDto;
 import com.futuredyme.Entities.Party.Person.Person;
 import com.futuredyme.Sandbox.RandomNameGenerator;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Person.PersonService;
