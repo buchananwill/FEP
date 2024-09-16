@@ -3,6 +3,7 @@ package com.futuredyme.Dto.Generic.Tertiary;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
+import jakarta.annotation.Nullable;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
@@ -20,13 +21,19 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
     private final Float dominanceFactor;
     private final Float priority;
     private final List<Long> workSchemaNodeAssignmentIds;
+    @Nullable
     private final Long carouselOptionId;
     private final Long id;
+    @Nullable
     private final Long knowledgeDomainId;
+    @Nullable
     private final Long knowledgeLevelId;
     private final String name;
+    @Nullable
     private final Long carouselGroupId;
+    @Nullable
     private final Long carouselId;
+    @Nullable
     private final Long workProjectSeriesSchemaId;
     private final String resolutionMode;
 
