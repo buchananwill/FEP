@@ -8,14 +8,13 @@ import java.util.List;
 
 public record WorkTaskTypeListMatrix(
         List<KnowledgeLevelSeriesDto> knowledgeLevelSeriesDtoList,
-        List<KnowledgeDomainDto> knowledgeDomainDtoInclusionList,
-        List<KnowledgeDomainDto> knowledgeDomainDtoExclusionList,
+        List<KnowledgeDomainDto> knowledgeDomainDtoList,
         List<String> workTaskTypeNames
 ) {
 
     @JsonIgnore
     public WorkTaskTypeMatrix getSetMatrix() {
-        return new WorkTaskTypeMatrix(knowledgeLevelSeriesDtoList, knowledgeDomainDtoInclusionList, knowledgeDomainDtoExclusionList, workTaskTypeNames);
+        return new WorkTaskTypeMatrix(knowledgeLevelSeriesDtoList, knowledgeDomainDtoList, workTaskTypeNames);
     }
 
 }

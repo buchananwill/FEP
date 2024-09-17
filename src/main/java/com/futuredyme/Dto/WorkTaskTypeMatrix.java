@@ -10,12 +10,10 @@ public class WorkTaskTypeMatrix {
     public void addKnowledgeLevelSeries(Collection<KnowledgeLevelSeriesDto> knowledgeLevelSeriesDtos) {
         knowledgeLevelSeriesDtoSet.addAll(knowledgeLevelSeriesDtos);
     }
-    public void addKnowledgeDomainInclusions(Collection<KnowledgeDomainDto> knowledgeDomainDtoCollection) {
+    public void addKnowledgeDomains(Collection<KnowledgeDomainDto> knowledgeDomainDtoCollection) {
         knowledgeDomainDtoInclusionSet.addAll(knowledgeDomainDtoCollection);
     }
-    public void addKnowledgeDomainExclusions(Collection<KnowledgeDomainDto> knowledgeDomainDtoCollection) {
-        knowledgeDomainDtoExclusionSet.addAll(knowledgeDomainDtoCollection);
-    }
+
     public void addWorkTaskTypeNames(Collection<String> workTaskTypeNames) {
         this.workTaskTypeNames.addAll(workTaskTypeNames);
     }
@@ -28,28 +26,21 @@ public class WorkTaskTypeMatrix {
         return new HashSet<>(knowledgeDomainDtoInclusionSet);
     }
 
-    public Set<KnowledgeDomainDto> getKnowledgeDomainDtoExclusionSet() {
-        return new HashSet<>(knowledgeDomainDtoExclusionSet);
-    }
-
     public Set<String> getWorkTaskTypeNames() {
         return new HashSet<>(workTaskTypeNames);
     }
 
     private final Set<KnowledgeLevelSeriesDto> knowledgeLevelSeriesDtoSet = new HashSet<>();
     private final Set<KnowledgeDomainDto> knowledgeDomainDtoInclusionSet = new HashSet<>();
-    private final Set<KnowledgeDomainDto> knowledgeDomainDtoExclusionSet = new HashSet<>();
     private final Set<String> workTaskTypeNames = new HashSet<>();
 
     public WorkTaskTypeMatrix(
             List<KnowledgeLevelSeriesDto> knowledgeLevelSeriesDtoList,
-            List<KnowledgeDomainDto> knowledgeDomainDtoInclusions,
-            List<KnowledgeDomainDto> knowledgeDomainDtoExclusions,
+            List<KnowledgeDomainDto> knowledgeDomainDtoList,
             List<String> workTaskTypeNameList
     ) {
         Optional.ofNullable(knowledgeLevelSeriesDtoList).ifPresent(this::addKnowledgeLevelSeries);
-        Optional.ofNullable(knowledgeDomainDtoInclusions).ifPresent(this::addKnowledgeDomainInclusions);
-        Optional.ofNullable(knowledgeDomainDtoExclusions).ifPresent(this::addKnowledgeDomainExclusions);
+        Optional.ofNullable(knowledgeDomainDtoList).ifPresent(this::addKnowledgeDomains);
         Optional.ofNullable(workTaskTypeNameList).ifPresent(this::addWorkTaskTypeNames);
     }
 }

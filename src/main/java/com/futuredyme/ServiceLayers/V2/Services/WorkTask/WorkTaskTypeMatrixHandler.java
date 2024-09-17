@@ -6,10 +6,8 @@ import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Dto.WorkTaskTypeMatrix;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomainClosure;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
-import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSeriesService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelService;
@@ -48,29 +46,14 @@ public class WorkTaskTypeMatrixHandler {
     }
 
     public @NotNull List<KnowledgeDomain> getKnowledgeDomainList(WorkTaskTypeMatrix workTaskTypeMatrix) {
-        @NotNull List<KnowledgeDomain> dtosFromExampleList = getKnowledgeDomains(workTaskTypeMatrix.getKnowledgeDomainDtoInclusionSet());
-        HashSet<Long> excludedIdSet = getExcludedIdSet(workTaskTypeMatrix);
-        return removeExcludedDomains(dtosFromExampleList, excludedIdSet);
+        @NotNull List<KnowledgeDomain> knowledgeDomainList = getKnowledgeDomains(workTaskTypeMatrix.getKnowledgeDomainDtoInclusionSet());
+        return knowledgeDomainList;
     }
 
-    private @NotNull HashSet<Long> getExcludedIdSet(WorkTaskTypeMatrix workTaskTypeMatrix) {
-        List<KnowledgeDomain> excludedKnowledgeDomains = getKnowledgeDomains(workTaskTypeMatrix.getKnowledgeDomainDtoExclusionSet());
-        return new HashSet<>(MappingFunctions.getIds(excludedKnowledgeDomains));
-    }
-
-    private static @NotNull List<KnowledgeDomain> removeExcludedDomains(@NotNull List<KnowledgeDomain> knowledgeDomains, HashSet<Long> excludedIdSet) {
-        return knowledgeDomains.stream()
-                .map(KnowledgeDomain::getClosuresAsParent)
-                .flatMap(List::stream)
-                .map(KnowledgeDomainClosure::getChild)
-                .filter(kd -> !excludedIdSet.contains(kd.getId()))
-                .toList();
-    }
-
-    private @NotNull List<KnowledgeDomain> getKnowledgeDomains(Set<KnowledgeDomainDto> knowledgeDomainDtoExclusionSet) {
-        return Optional.ofNullable(knowledgeDomainDtoExclusionSet).map(exclusions -> {
-            if (!exclusions.isEmpty()) {
-                return knowledgeDomainService.getEntitiesFromDtoExampleList(new ArrayList<>(knowledgeDomainDtoExclusionSet));
+    private @NotNull List<KnowledgeDomain> getKnowledgeDomains(Set<KnowledgeDomainDto> knowledgeDomainDtoSet) {
+        return Optional.ofNullable(knowledgeDomainDtoSet).map(domainDtos -> {
+            if (!domainDtos.isEmpty()) {
+                return knowledgeDomainService.getEntitiesFromDtoExampleList(new ArrayList<>(knowledgeDomainDtoSet));
             } else {
                 return new ArrayList<KnowledgeDomain>();
             }
@@ -98,10 +81,9 @@ public class WorkTaskTypeMatrixHandler {
     }
 
     public List<KnowledgeDomain> getOrCreateKnowledgeDomains(WorkTaskTypeMatrix workTaskTypeMatrix) {
-        List<KnowledgeDomain> knowledgeDomainList = workTaskTypeMatrix.getKnowledgeDomainDtoInclusionSet().stream()
+        return workTaskTypeMatrix.getKnowledgeDomainDtoInclusionSet().stream()
                 .map(knowledgeDomainService::getOrCreateEntity)
                 .toList();
-        return removeExcludedDomains(knowledgeDomainList, getExcludedIdSet(workTaskTypeMatrix));
     }
 
     public List<KnowledgeLevel> getOrCreateKnowledgeLevels(Set<KnowledgeLevelSeriesDto> knowledgeLevelSeriesDtoSet) {
