@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @NamedEntityGraph(
-        name = "completeCycleModel",
+        name = Cycle.COMPLETE_CYCLE_MODEL,
         attributeNodes = {
                 @NamedAttributeNode(value = "cycleSubspans", subgraph = "cycleSubspansGraph"),
         },
@@ -55,11 +55,11 @@ import java.util.stream.Stream;
                 )
         }
 )
-
 @Entity
 @Audited
 public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long> {
 
+    public static final String COMPLETE_CYCLE_MODEL = "completeCycleModel";
     @Transient
     private final Map<Integer, List<CycleSubspan>> dayOrdinalCacheMap = new HashMap<>();
 
