@@ -6,17 +6,17 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Objects;
 
-public final class KnowledgeLevelSeriesGroup implements DeliveryAllocationBase, NodeWithChildren {
+public final class KnowledgeLevelSeriesGroup<T extends KnowledgeTreeNode> implements KnowledgeTreeNode, NodeWithChildren<KnowledgeLevelGroup<T>> {
 
     private final KnowledgeLevelSeriesDto knowledgeLevelSeries;
     @Nullable
     private final String organizationTypeName;
-    private final List<KnowledgeLevelGroup> children;
+    private final List<KnowledgeLevelGroup<T>> children;
     private String path;
     public KnowledgeLevelSeriesGroup(
             String path,
             KnowledgeLevelSeriesDto knowledgeLevelSeries, @org.jetbrains.annotations.Nullable String organizationTypeName,
-            List<KnowledgeLevelGroup> children
+            List<KnowledgeLevelGroup<T>> children
     ) {
         this.path = path;
         this.knowledgeLevelSeries = knowledgeLevelSeries;
@@ -47,12 +47,12 @@ public final class KnowledgeLevelSeriesGroup implements DeliveryAllocationBase, 
         return knowledgeLevelSeries;
     }
 
-    public List<KnowledgeLevelGroup> getChildren() {
+    public List<KnowledgeLevelGroup<T>> getChildren() {
         return children;
     }
 
     @Override
-    public void normalizePaths(DeliveryAllocationBase parent, Integer i) {
+    public void normalizePaths(KnowledgeTreeNode parent, Integer i) {
         if (parent != null) {
             setPath(parent.getPath() +"/"+ i);
         }

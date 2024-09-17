@@ -7,16 +7,16 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkT
 import java.util.List;
 import java.util.Objects;
 
-public final class KnowledgeLevelGroup implements DeliveryAllocationBase, NodeWithChildren {
+public final class KnowledgeLevelGroup<T extends KnowledgeTreeNode> implements KnowledgeTreeNode, NodeWithChildren<Bundle<T>> {
     private final KnowledgeLevelDto knowledgeLevel;
     private final WorkTaskTypeNameDto workTaskTypeName;
     private final CycleDto cycle;
-    private final List<Bundle> children;
+    private final List<Bundle<T>> children;
     private String path;
     public KnowledgeLevelGroup(
             String path,
             KnowledgeLevelDto knowledgeLevel, WorkTaskTypeNameDto workTaskTypeName, CycleDto cycle,
-            List<Bundle> children
+            List<Bundle<T>> children
     ) {
         this.path = path;
         this.knowledgeLevel = knowledgeLevel;
@@ -43,12 +43,12 @@ public final class KnowledgeLevelGroup implements DeliveryAllocationBase, NodeWi
         return knowledgeLevel;
     }
 
-    public List<Bundle> getChildren() {
+    public List<Bundle<T>> getChildren() {
         return children;
     }
 
     @Override
-    public void normalizePaths(DeliveryAllocationBase parent, Integer i) {
+    public void normalizePaths(KnowledgeTreeNode parent, Integer i) {
         setPath(parent.getPath() +"/"+ i);
         new ChildPathNormalizer(this);
     }
@@ -62,7 +62,7 @@ public final class KnowledgeLevelGroup implements DeliveryAllocationBase, NodeWi
     public boolean equals(Object obj) {
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
-        var that = (KnowledgeLevelGroup) obj;
+        var that = (KnowledgeLevelGroup<?>) obj;
         return Objects.equals(this.path, that.path) &&
                 Objects.equals(this.knowledgeLevel, that.knowledgeLevel) &&
                 Objects.equals(this.children, that.children);

@@ -4,7 +4,7 @@ package com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes;
 import javax.annotation.Nullable;
 import java.util.Objects;
 
-public final class DeliveryAllocationLeaf implements DeliveryAllocationBase {
+public final class DeliveryAllocationLeaf implements KnowledgeTreeNode {
     private final int size;
     private String path;
 
@@ -15,9 +15,10 @@ public final class DeliveryAllocationLeaf implements DeliveryAllocationBase {
 
     @Nullable
     private final StartTime startTime;
+
     public DeliveryAllocationLeaf(
             String path,
-            int size, StartTime startTime
+            int size, @Nullable StartTime startTime
     ) {
         this.path = path;
         this.size = size;

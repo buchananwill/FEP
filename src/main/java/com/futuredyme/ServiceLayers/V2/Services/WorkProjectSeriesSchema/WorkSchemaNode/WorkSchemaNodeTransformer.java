@@ -78,7 +78,7 @@ public class WorkSchemaNodeTransformer {
         this.organizationTransformer = organizationTransformer;
     }
 
-    public List<WorkSchemaNode> apply(KnowledgeLevelSeriesGroup knowledgeLevelSeriesGroup) {
+    public List<WorkSchemaNode> apply(KnowledgeLevelSeriesGroup<DeliveryAllocationList> knowledgeLevelSeriesGroup) {
         levelMap = new HashMap<>();
         workTaskTypeNameMap = new HashMap<>();
         workTaskTypeMap = new HashMap<>();
@@ -87,7 +87,7 @@ public class WorkSchemaNodeTransformer {
         Long knowledgeLevelSeriesId = knowledgeLevelSeries.getId();
         List<WorkSchemaNode> workSchemaNodeList = new ArrayList<>();
         CycleDto cycleDto = null;
-        for (KnowledgeLevelGroup child : knowledgeLevelSeriesGroup.getChildren()) {
+        for (KnowledgeLevelGroup<DeliveryAllocationList> child : knowledgeLevelSeriesGroup.getChildren()) {
             if (cycleDto == null || !cycleDto.equals(child.getCycle())) {
                 cycleDto = child.getCycle();
                 List<CycleSubspanWithJoinsListDto> cycleSubspanWithJoinsListDtos = Optional.ofNullable(child.getCycle()).map(CycleDto::getId).map(cycleSubspanService::getCycleSubspansWithJoinsListDtos).orElseGet(ArrayList::new);
@@ -105,7 +105,7 @@ public class WorkSchemaNodeTransformer {
             Function<WorkTaskTypeNameDto, WorkTaskTypeName> utNameFunction = (WorkTaskTypeNameDto dto)  -> workTaskTypeNameRepository.findByName(dto.name()).orElseGet(() -> workTaskTypeNameRepository.saveAndFlush(new WorkTaskTypeName(dto.name())));
             WorkTaskTypeName workTaskTypeName = getOrCreateT(child::getWorkTaskTypeName, workTaskTypeNameMap, utNameFunction);
             Set<WorkSchemaNode> workSchemaNodesSet = new HashSet<>();
-            for (Bundle bundle : child.getChildren()) {
+            for (Bundle<DeliveryAllocationList> bundle : child.getChildren()) {
                 List<WorkSchemaNode> workSchemaNodes = resolve(bundle, knowledgeLevel, workTaskTypeName);
                 workSchemaNodeList.addAll(workSchemaNodes);
                 workSchemaNodesSet.addAll(workSchemaNodes);
@@ -125,13 +125,13 @@ public class WorkSchemaNodeTransformer {
     }
 
     @Transactional
-    public boolean postKnowledgeLevelSeriesGroup(KnowledgeLevelSeriesGroup knowledgeLevelSeriesGroup) {
+    public boolean postKnowledgeLevelSeriesGroup(KnowledgeLevelSeriesGroup<DeliveryAllocationList> knowledgeLevelSeriesGroup) {
         List<WorkSchemaNode> nodes = this.apply(knowledgeLevelSeriesGroup);
         organizationTransformer.accept(nodes, knowledgeLevelSeriesGroup);
         return true;
     }
 
-    private KnowledgeLevelDto fixKnowledgeLevelSeriesId(KnowledgeLevelGroup child, Long knowledgeLevelSeriesId) {
+    private KnowledgeLevelDto fixKnowledgeLevelSeriesId(KnowledgeLevelGroup<DeliveryAllocationList> child, Long knowledgeLevelSeriesId) {
         KnowledgeLevelDto knowledgeLevel = child.getKnowledgeLevel();
         return new KnowledgeLevelDto(
                 knowledgeLevel.getId(),
@@ -142,7 +142,7 @@ public class WorkSchemaNodeTransformer {
 
     }
 
-    private List<WorkSchemaNode> resolve(Bundle bundle, KnowledgeLevel knowledgeLevel, WorkTaskTypeName workTaskTypeName) {
+    private List<WorkSchemaNode> resolve(Bundle<DeliveryAllocationList> bundle, KnowledgeLevel knowledgeLevel, WorkTaskTypeName workTaskTypeName) {
         String bundleName = bundle.getName() != null ? bundle.getName() : bundle.getType() + bundle.getPath();
         Function<KnowledgeDomainDto, WorkTaskTypeDto> workTaskTypeDtoFunction = (knowledgeDomainDto) -> new WorkTaskTypeDto(
                 null,
@@ -153,13 +153,8 @@ public class WorkSchemaNodeTransformer {
         WorkSchemaNode bundleWorkSchemaNode = getOrCreateTWithCustomKey(() -> WorkSchemaNodeDto.buildWithName(bundleName), workSchemaNodeMap, workSchemaNodeService::getOrCreateEntity, bundleName);
         clearPreviousChildren(bundleWorkSchemaNode);
         bundleWorkSchemaNode.setKnowledgeLevel(knowledgeLevel);
-        for (DeliveryAllocationBase bundleChild : bundle.getChildren()) {
-            if (bundleChild instanceof Bundle innerBundle) {
-                List<WorkSchemaNode> resolve = resolve(innerBundle, knowledgeLevel, workTaskTypeName);
-                for (WorkSchemaNode workSchemaNode : resolve) {
-                    workSchemaNode.getClosureManager().attachToParent(bundleWorkSchemaNode);
-                }
-            } else if (bundleChild instanceof KnowledgeDomainGroup knowledgeDomainGroup) {
+        for (KnowledgeDomainGroup<DeliveryAllocationList> knowledgeDomainGroup : bundle.getChildren()) {
+
                 List<WorkTaskType> list = knowledgeDomainGroup.getKnowledgeDomains().stream()
                         .map(knowledgeDomainDto -> getOrCreateTWithCustomKey(
                                 () -> workTaskTypeDtoFunction.apply(knowledgeDomainDto),
@@ -215,7 +210,6 @@ public class WorkSchemaNodeTransformer {
                     workSchemaNodeList.forEach(wsn -> wsn.getClosureManager().attachToParent(bundleWorkSchemaNode));
                 }
 
-            }
         }
         return List.of(bundleWorkSchemaNode);
     }

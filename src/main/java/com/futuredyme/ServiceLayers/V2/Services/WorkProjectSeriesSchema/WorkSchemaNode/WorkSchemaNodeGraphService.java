@@ -80,27 +80,27 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
 
     public GenericNestedNode<?> getNestedWorkSchemaNodeGraph(Long rootId) {
         WorkSchemaNode rootNode = workSchemaNodeService.getEntityById(rootId);
-        DeliveryAllocationBase deliveryAllocationBase = new BundleBuilder(rootNode).build();
-        return GenericNestedNode.wrap(deliveryAllocationBase);
+        KnowledgeTreeNode knowledgeTreeNode = new BundleBuilder(rootNode).build();
+        return GenericNestedNode.wrap(knowledgeTreeNode);
     }
 
 
 
-    public GenericNestedNode<KnowledgeLevelSeriesGroup> getKnowledgeLevelSeriesGroupAndWorkTaskTypeName(Long id, String workTaskTypeName) {
+    public GenericNestedNode<KnowledgeLevelSeriesGroup<DeliveryAllocationList>> getKnowledgeLevelSeriesGroupAndWorkTaskTypeName(Long id, String workTaskTypeName) {
         List<WorkSchemaNode> workSchemaNodes = workSchemaNodeRepository.findByWorkProjectSeriesSchema_WorkTaskType_KnowledgeLevel_KnowledgeLevelSeries_IdAndWorkProjectSeriesSchema_WorkTaskType_Name_Name(id,workTaskTypeName);
         KnowledgeLevelSeries knowledgeLevelSeries = knowledgeLevelSeriesService.getEntityById(id);
         Optional<WorkTaskTypeName> workTaskTypeNameRepositoryByName = workTaskTypeNameRepository.findByName(workTaskTypeName);
-        List<KnowledgeLevelGroup> knowledgeLevelGroupList = workSchemaNodes.stream()
+        List<KnowledgeLevelGroup<DeliveryAllocationList>> knowledgeLevelGroupList = workSchemaNodes.stream()
                 .collect(Collectors.groupingBy(wsn -> wsn.getWorkProjectSeriesSchema().getWorkTaskType().getKnowledgeLevel()))
                 .entrySet().stream()
                 .map((entry) -> {
-                            List<Bundle> list = entry.getValue().stream()
+                            List<Bundle<DeliveryAllocationList>> list = entry.getValue().stream()
                                     .map(WorkSchemaNode::getRoot)
                                     .distinct()
                                     .map(BundleBuilder::new)
                                     .map(BundleBuilder::build)
                                     .toList();
-                            return new KnowledgeLevelGroup(
+                            return new KnowledgeLevelGroup<DeliveryAllocationList>(
                                     entry.getKey().getId().toString(),
                                     entry.getKey().convertToDto(),
                                     workTaskTypeNameRepositoryByName.map(WorkTaskTypeNameDto::extract).orElse(null),
@@ -108,7 +108,7 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
                                     list);
                         }
                 ).toList();
-        KnowledgeLevelSeriesGroup knowledgeLevelSeriesGroup = new KnowledgeLevelSeriesGroup(
+        KnowledgeLevelSeriesGroup<DeliveryAllocationList> knowledgeLevelSeriesGroup = new KnowledgeLevelSeriesGroup<>(
                 id.toString(),
                 knowledgeLevelSeries.convertToDto(),
                 null,

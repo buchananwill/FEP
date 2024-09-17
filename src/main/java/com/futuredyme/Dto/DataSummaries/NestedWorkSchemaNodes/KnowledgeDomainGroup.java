@@ -6,15 +6,15 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-public final class KnowledgeDomainGroup implements DeliveryAllocationBase, NodeWithChildren {
+public final class KnowledgeDomainGroup<T extends KnowledgeTreeNode> implements KnowledgeTreeNode, NodeWithChildren<T> {
     private final List<KnowledgeDomainDto> knowledgeDomains;
-    private final List<DeliveryAllocationList> children;
+    private final List<T> children;
     private String path;
 
     public KnowledgeDomainGroup(
             String path,
             List<KnowledgeDomainDto> knowledgeDomains,
-            List<DeliveryAllocationList> children
+            List<T> children
     ) {
         this.path = path;
         this.knowledgeDomains = knowledgeDomains;
@@ -45,12 +45,12 @@ public final class KnowledgeDomainGroup implements DeliveryAllocationBase, NodeW
         return knowledgeDomains;
     }
 
-    public List<DeliveryAllocationList> getChildren() {
+    public List<T> getChildren() {
         return children;
     }
 
     @Override
-    public void normalizePaths(DeliveryAllocationBase parent, Integer i) {
+    public void normalizePaths(KnowledgeTreeNode parent, Integer i) {
         if (parent != null) {
             setPath(parent.getPath() +"/"+ i);
         }

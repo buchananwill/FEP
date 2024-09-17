@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
 
-public final class DeliveryAllocationList implements DeliveryAllocationBase, NodeWithChildren {
+public final class DeliveryAllocationList implements KnowledgeTreeNode, NodeWithChildren<DeliveryAllocationLeaf> {
     private final List<DeliveryAllocationLeaf> children;
     private String path;
     public DeliveryAllocationList(
@@ -41,7 +41,7 @@ public final class DeliveryAllocationList implements DeliveryAllocationBase, Nod
     }
 
     @Override
-    public void normalizePaths(DeliveryAllocationBase parent, Integer i) {
+    public void normalizePaths(KnowledgeTreeNode parent, Integer i) {
         if (parent != null) {
             setPath(parent.getPath() +"/"+ (children.isEmpty() ? i : children.get(0).getSize()));
         }

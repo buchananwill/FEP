@@ -2,8 +2,8 @@ package com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes;
 
 import java.util.List;
 
-public interface NodeWithChildren extends DeliveryAllocationBase {
-    List<? extends DeliveryAllocationBase> getChildren();
+public interface NodeWithChildren<C> extends KnowledgeTreeNode {
+    List<C> getChildren();
 
-    void normalizePaths(DeliveryAllocationBase parent, Integer i);
+    void normalizePaths(KnowledgeTreeNode parent, Integer i);
 }

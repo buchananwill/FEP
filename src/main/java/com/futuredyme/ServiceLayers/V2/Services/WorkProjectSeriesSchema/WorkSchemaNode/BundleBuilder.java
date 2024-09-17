@@ -26,7 +26,7 @@ public class BundleBuilder {
         this.rootNode = rootNode;
     }
 
-    private @NotNull List<KnowledgeDomainGroup> getChildren(WorkSchemaNode node) {
+    private @NotNull List<KnowledgeDomainGroup<DeliveryAllocationList>> getChildren(WorkSchemaNode node) {
         switch (node.getResolutionMode()) {
             case LEAF, CAROUSEL_OPTION -> {
                 return List.of(this.createKnowledgeDomainGroup(node.getWorkProjectSeriesSchema()));
@@ -41,12 +41,12 @@ public class BundleBuilder {
         }
     }
 
-    private Bundle createBundle(WorkSchemaNode rootNode) {
-        List<KnowledgeDomainGroup> list = getKnowledgeDomainGroups(rootNode);
-        return new Bundle(rootNode.getOrGenerateName(), list, rootNode.getOrGenerateName());
+    private Bundle<DeliveryAllocationList> createBundle(WorkSchemaNode rootNode) {
+        List<KnowledgeDomainGroup<DeliveryAllocationList>> list = getKnowledgeDomainGroups(rootNode);
+        return new Bundle<>(rootNode.getOrGenerateName(), list, rootNode.getOrGenerateName());
     }
 
-    private @NotNull List<KnowledgeDomainGroup> getKnowledgeDomainGroups(WorkSchemaNode rootNode) {
+    private @NotNull List<KnowledgeDomainGroup<DeliveryAllocationList>> getKnowledgeDomainGroups(WorkSchemaNode rootNode) {
         return rootNode.getClosureManager().getChildren(1)
                 .stream()
                 .map(this::getChildren)
@@ -54,14 +54,14 @@ public class BundleBuilder {
                 .toList();
     }
 
-    private Bundle createBundle(CarouselGroup carouselGroup) {
-        List<KnowledgeDomainGroup> list = getKnowledgeDomainGroups(carouselGroup);
+    private Bundle<DeliveryAllocationList> createBundle(CarouselGroup carouselGroup) {
+        List<KnowledgeDomainGroup<DeliveryAllocationList>> list = getKnowledgeDomainGroups(carouselGroup);
         String carouselGroupName = carouselGroup.getName();
-        return new Bundle(carouselGroupName, list, carouselGroupName);
+        return new Bundle<>(carouselGroupName, list, carouselGroupName);
 
     }
 
-    private @NotNull List<KnowledgeDomainGroup> getKnowledgeDomainGroups(CarouselGroup carouselGroup) {
+    private @NotNull List<KnowledgeDomainGroup<DeliveryAllocationList>> getKnowledgeDomainGroups(CarouselGroup carouselGroup) {
         return carouselGroup.getCarousels()
                 .stream()
                 .map(Carousel::getWorkSchemaNode)
@@ -69,7 +69,7 @@ public class BundleBuilder {
                 .toList();
     }
 
-    private KnowledgeDomainGroup createCarouselKnowledgeDomainGroup(WorkSchemaNode carouselNode) {
+    private KnowledgeDomainGroup<DeliveryAllocationList> createCarouselKnowledgeDomainGroup(WorkSchemaNode carouselNode) {
         Carousel carousel = carouselNode.getCarousel();
         List<DeliveryAllocationList> aggregateDeliveryAllocations;
         List<KnowledgeDomainDto> knowledgeDomainDtoList;
@@ -92,23 +92,23 @@ public class BundleBuilder {
             knowledgeDomainDtoList = Carousel.getKnowledgeDomainDtoList(workProjectSeriesSchemas);
 
         }
-        return new KnowledgeDomainGroup(KnowledgeDomainGroup.createId(knowledgeDomainDtoList), knowledgeDomainDtoList, aggregateDeliveryAllocations);
+        return new KnowledgeDomainGroup<>(KnowledgeDomainGroup.createId(knowledgeDomainDtoList), knowledgeDomainDtoList, aggregateDeliveryAllocations);
     }
 
-    private KnowledgeDomainGroup createKnowledgeDomainGroup(WorkProjectSeriesSchema workProjectSeriesSchema) {
+    private KnowledgeDomainGroup<DeliveryAllocationList> createKnowledgeDomainGroup(WorkProjectSeriesSchema workProjectSeriesSchema) {
         WorkTaskType workTaskType = workProjectSeriesSchema.getWorkTaskType();
         List<DeliveryAllocationList> list = workProjectSeriesSchema.getDeliveryAllocations()
                 .stream().map(DeliveryAllocation::convertToAllocationLeafList)
                 .map(DeliveryAllocationList::extract)
                 .toList();
         List<KnowledgeDomainDto> knowledgeDomainDtos = List.of(workTaskType.getKnowledgeDomain().convertToDto());
-        return new KnowledgeDomainGroup(KnowledgeDomainGroup.createId(knowledgeDomainDtos), knowledgeDomainDtos, list);
+        return new KnowledgeDomainGroup<>(KnowledgeDomainGroup.createId(knowledgeDomainDtos), knowledgeDomainDtos, list);
 
     }
 
-    public Bundle build() {
+    public Bundle<DeliveryAllocationList> build() {
         WorkSchemaNodeTypes resolutionMode = rootNode.getResolutionMode();
-        Bundle bundle;
+        Bundle<DeliveryAllocationList> bundle;
         if (resolutionMode.equals(WorkSchemaNodeTypes.CAROUSEL_GROUP)) {
             bundle = createBundle(rootNode.getCarouselGroup());
         } else if (resolutionMode.equals(WorkSchemaNodeTypes.OPEN)) {

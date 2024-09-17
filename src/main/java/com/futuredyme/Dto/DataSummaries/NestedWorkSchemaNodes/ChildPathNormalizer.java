@@ -4,22 +4,22 @@ import java.util.List;
 
 public class ChildPathNormalizer {
 
-    private final NodeWithChildren parent;
+    private final NodeWithChildren<? extends KnowledgeTreeNode> parent;
 
-    public ChildPathNormalizer(NodeWithChildren parent) {
+    public ChildPathNormalizer(NodeWithChildren<? extends KnowledgeTreeNode> parent) {
         this.parent = parent;
         updateChildrenPaths();
     }
 
     private void updateChildrenPaths() {
-        List<? extends DeliveryAllocationBase> children = parent.getChildren();
+        List<? extends KnowledgeTreeNode> children = parent.getChildren();
         String path = parent.getPath();
         for (int i = 0; i < children.size(); i++) {
-            DeliveryAllocationBase deliveryAllocationBase = children.get(i);
-            if (deliveryAllocationBase instanceof NodeWithChildren nestedParent) {
+            KnowledgeTreeNode knowledgeTreeNode = children.get(i);
+            if (knowledgeTreeNode instanceof NodeWithChildren<?> nestedParent) {
                 nestedParent.normalizePaths(parent, i);
             } else {
-                deliveryAllocationBase.setPath(path + "/" + i);
+                knowledgeTreeNode.setPath(path + "/" + i);
             }
         }
     }

@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.WorkSeriesProjectSchema;
 
+import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.DeliveryAllocationList;
 import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.GenericNestedNode;
 import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.KnowledgeLevelSeriesGroup;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
@@ -45,12 +46,12 @@ public class WorkSchemaNodeGraphController extends AbstractCrudControllerForGrap
     }
 
     @PostMapping("/knowledgeLevelSeriesGroup")
-    public ResponseEntity<Boolean> postKnowledgeLevelSeriesGroup(@RequestBody KnowledgeLevelSeriesGroup knowledgeLevelSeriesGroup) {
+    public ResponseEntity<Boolean> postKnowledgeLevelSeriesGroup(@RequestBody KnowledgeLevelSeriesGroup<DeliveryAllocationList> knowledgeLevelSeriesGroup) {
         return ResponseEntity.ok(workSchemaNodeTransformer.postKnowledgeLevelSeriesGroup(knowledgeLevelSeriesGroup));
     }
 
     @GetMapping("/nestedWorkSchemaNodeGraph/byKnowledgeLevelSeries/{id}")
-    public ResponseEntity<GenericNestedNode<KnowledgeLevelSeriesGroup>> getByKLSGroup(@PathVariable Long id, @RequestParam String workTaskTypeName) {
+    public ResponseEntity<GenericNestedNode<KnowledgeLevelSeriesGroup<DeliveryAllocationList>>> getByKLSGroup(@PathVariable Long id, @RequestParam String workTaskTypeName) {
         return ResponseEntity.ok(workSchemaNodeGraphService.getKnowledgeLevelSeriesGroupAndWorkTaskTypeName(id, workTaskTypeName));
     }
 }

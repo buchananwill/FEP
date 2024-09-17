@@ -1,14 +1,16 @@
 package com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes;
 
+import org.apache.poi.ss.formula.functions.T;
+
 import java.util.List;
 
-public final class Bundle implements DeliveryAllocationBase, NodeWithChildren {
-    private final List<KnowledgeDomainGroup> children;
+public final class Bundle<T extends KnowledgeTreeNode> implements KnowledgeTreeNode, NodeWithChildren<KnowledgeDomainGroup<T>> {
+    private final List<KnowledgeDomainGroup<T>> children;
     private final String name;
     private String id;
     public Bundle(
             String id,
-            List<KnowledgeDomainGroup> children, String name
+            List<KnowledgeDomainGroup<T>> children, String name
     ) {
         this.id = id;
         this.children = children;
@@ -35,17 +37,17 @@ public final class Bundle implements DeliveryAllocationBase, NodeWithChildren {
         return "bundle";
     }
 
-    public List<? extends DeliveryAllocationBase> getChildren() {
+    public List<KnowledgeDomainGroup<T>> getChildren() {
         return children;
     }
 
     @Override
-    public void normalizePaths(DeliveryAllocationBase parent, Integer i) {
+    public void normalizePaths(KnowledgeTreeNode parent, Integer i) {
         if (parent != null) {
             setPath(parent.getPath() +"/"+ i);
         }
         for (int j = 0; j < children.size(); j++) {
-            KnowledgeDomainGroup child = children.get(j);
+            KnowledgeDomainGroup<T> child = children.get(j);
             child.normalizePaths(this, j);
         }
     }
