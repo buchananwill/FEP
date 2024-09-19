@@ -9,15 +9,12 @@ import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Dto.ResourceRequirementItemRequest;
 import com.futuredyme.Dto.WorkTaskTypeMatrix;
 import com.futuredyme.Dto.WorkTaskTypeResourceRequirementPostRequest;
-import com.futuredyme.Entities.Interfaces.HasName;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.*;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.ValidationType;
-import com.futuredyme.ServiceLayers.Repositories.AssetRoleTypeRepository;
-import com.futuredyme.ServiceLayers.Repositories.ProviderRoleTypeRepository;
 import com.futuredyme.ServiceLayers.Repositories.ValidationTypeRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.Utils.IntersectionGenerator;
@@ -55,24 +52,18 @@ public class WorkTaskTypeService extends AbstractTypeService<
     private final ValidationTypeRepository validationTypeRepository;
     private final WorkTaskTypeNameRepository workTaskTypeNameRepository;
     private final WorkTaskTypeMatrixHandler workTaskTypeMatrixHandler;
-    private final ResourceRequirementItemService resourceRequirementItemService;
     private final AssetRoleTypeService assetRoleTypeService;
-    private final AssetRoleTypeRepository assetRoleTypeRepository;
-    private final ProviderRoleTypeRepository providerRoleTypeRepository;
     private final ProviderRoleTypeService providerRoleTypeService;
 
     public WorkTaskTypeService(WorkTaskTypeRepository workTaskTypeRepository, KnowledgeDomainService knowledgeDomainService, KnowledgeLevelService knowledgeLevelService, ValidationTypeRepository validationTypeRepository,
-                               WorkTaskTypeNameRepository workTaskTypeNameRepository, WorkTaskTypeMatrixHandler workTaskTypeMatrixHandler, ResourceRequirementItemService resourceRequirementItemService, AssetRoleTypeService assetRoleTypeService, AssetRoleTypeRepository assetRoleTypeRepository, ProviderRoleTypeRepository providerRoleTypeRepository, ProviderRoleTypeService providerRoleTypeService) {
+                               WorkTaskTypeNameRepository workTaskTypeNameRepository, WorkTaskTypeMatrixHandler workTaskTypeMatrixHandler, AssetRoleTypeService assetRoleTypeService, ProviderRoleTypeService providerRoleTypeService) {
         this.workTaskTypeRepository = workTaskTypeRepository;
         this.knowledgeDomainService = knowledgeDomainService;
         this.knowledgeLevelService = knowledgeLevelService;
         this.validationTypeRepository = validationTypeRepository;
         this.workTaskTypeNameRepository = workTaskTypeNameRepository;
         this.workTaskTypeMatrixHandler = workTaskTypeMatrixHandler;
-        this.resourceRequirementItemService = resourceRequirementItemService;
         this.assetRoleTypeService = assetRoleTypeService;
-        this.assetRoleTypeRepository = assetRoleTypeRepository;
-        this.providerRoleTypeRepository = providerRoleTypeRepository;
         this.providerRoleTypeService = providerRoleTypeService;
     }
 

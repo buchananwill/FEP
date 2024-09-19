@@ -9,6 +9,8 @@ import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.CycleSubspanGrou
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.Scheduling.Cache.CycleModel;
 import jakarta.persistence.*;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 
 import java.time.DayOfWeek;
@@ -26,25 +28,10 @@ import java.util.stream.Stream;
                 @NamedSubgraph(
                         name = "cycleSubspansGraph",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "cycleSubspanJoins", subgraph = "cycleSubspanJoinsGraph"),
                                 @NamedAttributeNode(value = "timeSpan", subgraph = "timeSpanGraph"),
                                 @NamedAttributeNode(value = "cycle"),
                         }
 
-                ),
-
-                @NamedSubgraph(
-                        name = "cycleSubspanJoinsGraph",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "cycleSubspanGroup", subgraph = "cycleSubspanGroupGraph"),
-                                @NamedAttributeNode(value = "cycleSubspan")
-                        }
-                        ),
-                @NamedSubgraph(
-                        name = "cycleSubspanGroupGraph",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "cycleSubspanJoins")
-                        }
                 ),
                 @NamedSubgraph(
                         name = "timeSpanGraph",

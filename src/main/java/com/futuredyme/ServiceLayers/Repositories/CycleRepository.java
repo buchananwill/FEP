@@ -12,7 +12,5 @@ public interface CycleRepository extends JpaRepository<Cycle, Long>, JpaSpecific
 
     @EntityGraph(value = Cycle.COMPLETE_CYCLE_MODEL)
     @Override
-    default @NotNull List<Cycle> findAll() {
-        return List.of();
-    }
+    @NotNull List<Cycle> findAll();
 }
