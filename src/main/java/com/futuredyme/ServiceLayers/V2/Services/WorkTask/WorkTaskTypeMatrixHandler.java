@@ -15,6 +15,7 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Component
 public class WorkTaskTypeMatrixHandler {
@@ -88,10 +89,22 @@ public class WorkTaskTypeMatrixHandler {
 
     public List<KnowledgeLevel> getOrCreateKnowledgeLevels(Set<KnowledgeLevelSeriesDto> knowledgeLevelSeriesDtoSet) {
         return knowledgeLevelSeriesDtoSet.stream()
-                .map(knowledgeLevelSeriesService::getOrCreateEntity)
-                .map(KnowledgeLevelSeries::getKnowledgeLevels)
+                .map(this::getOrCreateLevels)
                 .flatMap(Collection::stream)
                 .toList();
 
+    }
+
+    private List<KnowledgeLevel> getOrCreateLevels(KnowledgeLevelSeriesDto knowledgeLevelSeriesDto) {
+        KnowledgeLevelSeries knowledgeLevelSeries = Optional.ofNullable(knowledgeLevelSeriesDto.getId()).map(knowledgeLevelSeriesService::getEntityById).orElse(null);
+        List<KnowledgeLevel> responseList;
+        if (knowledgeLevelSeries == null) {
+            knowledgeLevelSeries = knowledgeLevelSeriesService.getOrCreateEntity(knowledgeLevelSeriesDto);
+            responseList = new ArrayList<>(knowledgeLevelSeries.getKnowledgeLevels());
+        } else {
+            Set<Long> desiredIdSet = knowledgeLevelSeriesDto.getKnowledgeLevels().stream().map(KnowledgeLevelDto::getId).collect(Collectors.toSet());
+            responseList = knowledgeLevelSeries.getKnowledgeLevels().stream().filter(kl -> desiredIdSet.contains(kl.getId())).toList();
+        }
+        return responseList;
     }
 }

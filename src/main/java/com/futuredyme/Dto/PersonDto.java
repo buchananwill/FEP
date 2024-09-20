@@ -14,8 +14,8 @@ import java.time.LocalDate;
 public record PersonDto (
         Long id,
         LocalDate dateOfBirth,
-        String personalName,
-        String familyName
+        String fName,
+        String lName
 ) implements Serializable, DtoWrapper<Person, PersonDto, Long> {
 
     @Override
@@ -23,8 +23,8 @@ public record PersonDto (
         return getClass().getSimpleName() + "(" +
                 "party_id = " + id + ", " +
                 "dateOfBirth = " + dateOfBirth + ", " +
-                "personalNamePersonalName = " + personalName + ", " +
-                "familyNameFamilyName = " + familyName + ")";
+                "fName = " + fName + ", " +
+                "lName = " + lName + ")";
     }
 
     @Override

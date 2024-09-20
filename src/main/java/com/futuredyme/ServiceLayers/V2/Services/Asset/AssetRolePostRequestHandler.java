@@ -19,7 +19,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 
 @Service
-public class AssetRolePostRequestHandler extends RolePostRequestHandler<AssetDto, Asset, AssetRole, AssetRoleTypeWorkTaskTypeSuitability, AssetRoleAvailability> {
+public class AssetRolePostRequestHandler extends RolePostRequestHandler<AssetDto, Asset, AssetRole, AssetRoleTypeWorkTaskTypeSuitability, AssetRoleAvailability, AssetRoleDto> {
     private final AssetService assetService;
     private final WorkTaskTypeService workTaskTypeService;
     private final AssetRoleTypeService assetRoleTypeService;
@@ -39,6 +39,11 @@ public class AssetRolePostRequestHandler extends RolePostRequestHandler<AssetDto
         this.assetRoleService = assetRoleService;
         this.assetRoleAvailabilityRepository = assetRoleAvailabilityRepository;
         this.cycleSubspanService = cycleSubspanService;
+    }
+
+    @Override
+    protected AssetRoleDto toDto(AssetRole assetRole) {
+        return assetRole.convertToDto();
     }
 
     @Override

@@ -26,7 +26,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
-public class ProviderRolePostRequestHandler extends RolePostRequestHandler<PersonDto, Person, ProviderRole, ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleAvailability> {
+public class ProviderRolePostRequestHandler extends RolePostRequestHandler<PersonDto, Person, ProviderRole, ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleAvailability, ProviderRoleDto> {
 
     public static final int SECONDS_PER_HOUR = 3600;
     private final PersonService personService;
@@ -60,6 +60,11 @@ public class ProviderRolePostRequestHandler extends RolePostRequestHandler<Perso
         this.providerRoleService = providerRoleService;
         this.providerRoleAvailabilityRepository = providerRoleAvailabilityRepository;
         this.cycleSubspanService = cycleSubspanService;
+    }
+
+    @Override
+    protected ProviderRoleDto toDto(ProviderRole providerRole) {
+        return providerRole.convertToDto();
     }
 
     @Override

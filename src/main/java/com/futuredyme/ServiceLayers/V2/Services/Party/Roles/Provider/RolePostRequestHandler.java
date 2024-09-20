@@ -14,18 +14,22 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
 
-public abstract class RolePostRequestHandler<BaseEntityDto, BaseEntity, RoleEntity, Suitability extends RatingEntity, Availability extends RoleAvailability<RoleEntity>> {
+public abstract class RolePostRequestHandler<BaseEntityDto, BaseEntity, RoleEntity, Suitability extends RatingEntity, Availability extends RoleAvailability<RoleEntity>, RoleDto> {
+
+    protected abstract RoleDto toDto(RoleEntity entity);
 
     @Transactional
-    public void handlePostRequest(RolePostRequest<BaseEntityDto> request) {
+    public List<RoleDto> handlePostRequest(RolePostRequest<BaseEntityDto> request) {
         BaseEntity baseEntity = baseEntityDtoPersister().apply(request.getBaseEntity());
         createSuitabilities(request.getSuitabilities(), baseEntity);
-        createAvailabilities(request.getAvailabilities(), baseEntity);
+        return createAvailabilities(request.getAvailabilities(), baseEntity).stream().map(this::toDto).toList();
     }
 
     protected abstract Function<BaseEntityDto, BaseEntity> baseEntityDtoPersister();
@@ -46,17 +50,22 @@ public abstract class RolePostRequestHandler<BaseEntityDto, BaseEntity, RoleEnti
         getSuitabilityRepository().saveAllAndFlush(suitabilityList);
     }
 
-    private void createAvailabilities(List<AvailabilityPostRequest> availabilities, BaseEntity baseEntity) {
+    private List<RoleEntity> createAvailabilities(List<AvailabilityPostRequest> availabilities, BaseEntity baseEntity) {
         List<Availability> availabilityList = new ArrayList<>();
+        Set<RoleEntity> roleEntities = new HashSet<>();
         for (AvailabilityPostRequest availability : availabilities) {
             List<CycleSubspan> cycleSubspans = getCycleSubspans(availability);
             availability.roleTypeNames().stream()
                     .map(typeName -> roleEntityFromBaseAndTypeName().apply(baseEntity, typeName))
-                    .flatMap(role -> cycleSubspans.stream().map(cs -> createWithoutSave(role, cs, availability.availabilityCode())))
+                    .flatMap(role -> {
+                        roleEntities.add(role);
+                        return cycleSubspans.stream().map(cs -> createWithoutSave(role, cs, availability.availabilityCode()));
+                    })
                     .forEach(availabilityList::add);
         }
         postAvailabilityCreation(availabilityList);
         getAvailabilityRepository().saveAllAndFlush(availabilityList);
+        return new ArrayList<>(roleEntities);
     }
 
 protected abstract WorkTaskTypeService workTaskTypeService();

@@ -68,8 +68,8 @@ public class PersonService extends AbstractBaseService<Person,
     }
 
     private void updatePersonalAndFamilyNames(Person person, PersonDto personDto) {
-        String personalNameFromDto = personDto.personalName();
-        String familyNameFromDto = personDto.familyName();
+        String personalNameFromDto = personDto.fName();
+        String familyNameFromDto = personDto.lName();
         boolean personalNameNeedsUpdate = !personalNameFromDto.equals(person.getPersonalName());
         boolean familyNameNeedsUpdate = !familyNameFromDto.equals(person.getFamilyName());
         PersonName updatedPersonal = null;

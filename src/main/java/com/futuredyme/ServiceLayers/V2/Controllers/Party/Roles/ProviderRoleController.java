@@ -80,9 +80,8 @@ public class ProviderRoleController extends AbstractCrudBatchWithTypeController<
     }
 
     @PostMapping("/createFromRolePostRequest")
-    public ResponseEntity<?> createFromPostRequest(@RequestBody RolePostRequest<PersonDto> request) {
-                    providerRolePostRequestHandler.handlePostRequest(request);
-                    return ResponseEntity.ok().build();
+    public ResponseEntity<List<ProviderRoleDto>> createFromPostRequest(@RequestBody RolePostRequest<PersonDto> request) {
+                    return ResponseEntity.ok(providerRolePostRequestHandler.handlePostRequest(request));
 
     }
     @PostMapping("/createFromRolePostRequestBulk")
