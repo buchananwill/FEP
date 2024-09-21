@@ -4,6 +4,7 @@ import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Dto.Interfaces.TriIntersectionDto;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import jakarta.annotation.Nullable;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
@@ -27,8 +28,10 @@ public class AssetRoleTypeWorkTaskTypeSuitabilityDto implements
     private final Long workTaskTypeId;
     private final Long assetId;
     private final String assetName;
+    @Nullable
+    private final Boolean isDynamic;
 
-    public AssetRoleTypeWorkTaskTypeSuitabilityDto(Long id, Float rating, String assetRoleTypeName, Long assetRoleTypeId, String workTaskTypeName, Long workTaskTypeId, Long assetId, String assetName) {
+    public AssetRoleTypeWorkTaskTypeSuitabilityDto(Long id, Float rating, String assetRoleTypeName, Long assetRoleTypeId, String workTaskTypeName, Long workTaskTypeId, Long assetId, String assetName, Boolean isDynamic) {
         this.id = id;
         this.rating = rating;
         this.assetRoleTypeName = assetRoleTypeName;
@@ -37,6 +40,7 @@ public class AssetRoleTypeWorkTaskTypeSuitabilityDto implements
         this.workTaskTypeId = workTaskTypeId;
         this.assetId = assetId;
         this.assetName = assetName;
+        this.isDynamic = isDynamic;
     }
 
     public Long getId() {
@@ -113,8 +117,8 @@ public class AssetRoleTypeWorkTaskTypeSuitabilityDto implements
                 assetRoleTypeWorkTaskTypeSuitability.getWorkTaskType().getName(),
                 assetRoleTypeWorkTaskTypeSuitability.getWorkTaskType().getId(),
                 assetRoleTypeWorkTaskTypeSuitability.getAsset().getId(),
-                assetRoleTypeWorkTaskTypeSuitability.getAsset().getName()
-        );
+                assetRoleTypeWorkTaskTypeSuitability.getAsset().getName(),
+                false);
     }
 
     @Override
@@ -135,5 +139,10 @@ public class AssetRoleTypeWorkTaskTypeSuitabilityDto implements
     @Override
     public Long getIdEntityC() {
         return getAssetRoleTypeId();
+    }
+
+    @Nullable
+    public Boolean getDynamic() {
+        return isDynamic;
     }
 }

@@ -4,7 +4,10 @@ import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Dto.Interfaces.TriIntersectionDto;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import jakarta.annotation.Nullable;
+import jakarta.validation.constraints.Min;
 import org.javatozod.GenerateZodSchema;
+import org.springframework.validation.annotation.Validated;
 
 import java.io.Serializable;
 
@@ -17,15 +20,16 @@ import java.io.Serializable;
 @GenerateZodSchema
 public record ProviderRoleTypeWorkTaskTypeSuitabilityDto (
         Long id,
+        @Min(value = 0, message = "Rating must be non-negative")
         Float rating,
         Long partyId,
-
         Long providerRoleTypeId,
         String providerRoleTypeName,
         Long workTaskTypeId,
-        String workTaskTypeName
-) implements Serializable, LongIdentifiable, DtoWrapper<ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleTypeWorkTaskTypeSuitabilityDto, Long>, TriIntersectionDto<Long, Long, Long> {
-    public ProviderRoleTypeWorkTaskTypeSuitabilityDto(Long id, Float rating, Long partyId,Long providerRoleTypeId, String providerRoleTypeName,  Long workTaskTypeId, String workTaskTypeName) {
+        String workTaskTypeName,
+        @Nullable
+        Boolean isDynamic) implements Serializable, LongIdentifiable, DtoWrapper<ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleTypeWorkTaskTypeSuitabilityDto, Long>, TriIntersectionDto<Long, Long, Long> {
+    public ProviderRoleTypeWorkTaskTypeSuitabilityDto(Long id, Float rating, Long partyId, Long providerRoleTypeId, String providerRoleTypeName, Long workTaskTypeId, String workTaskTypeName, Boolean isDynamic) {
         this.id = id;
         this.partyId = partyId;
         this.rating = rating;
@@ -33,6 +37,7 @@ public record ProviderRoleTypeWorkTaskTypeSuitabilityDto (
         this.providerRoleTypeName = providerRoleTypeName;
         this.workTaskTypeName = workTaskTypeName;
         this.workTaskTypeId = workTaskTypeId;
+        this.isDynamic = isDynamic;
     }
 
     public ProviderRoleTypeWorkTaskTypeSuitabilityDto(ProviderRoleTypeWorkTaskTypeSuitability providerRoleTypeWorkTaskTypeSuitability) {
@@ -43,8 +48,8 @@ public record ProviderRoleTypeWorkTaskTypeSuitabilityDto (
                 providerRoleTypeWorkTaskTypeSuitability.getProviderRoleType().getId(),
                 providerRoleTypeWorkTaskTypeSuitability.getProviderRoleType().getName(),
                 providerRoleTypeWorkTaskTypeSuitability.getWorkTaskType().getId(),
-                providerRoleTypeWorkTaskTypeSuitability.getWorkTaskType().getName()
-        );
+                providerRoleTypeWorkTaskTypeSuitability.getWorkTaskType().getName(),
+                false);
     }
 
     @Override
@@ -117,7 +122,7 @@ public record ProviderRoleTypeWorkTaskTypeSuitabilityDto (
         }
 
         public ProviderRoleTypeWorkTaskTypeSuitabilityDto build() {
-            return new ProviderRoleTypeWorkTaskTypeSuitabilityDto(id, rating, partyId, providerRoleTypeId, providerRoleTypeName, workTaskTypeId, workTaskTypeName);
+            return new ProviderRoleTypeWorkTaskTypeSuitabilityDto(id, rating, partyId, providerRoleTypeId, providerRoleTypeName, workTaskTypeId, workTaskTypeName, false);
         }
     }
 
