@@ -18,8 +18,12 @@ import java.util.Optional;
  * DTO for {@link Asset}
  */
 @GenerateZodSchema
-public record AssetDto(Long id, String name,
-                       @Nullable Long ownerId, AssetTypeDto type) implements Serializable, DtoWrapper<Asset, AssetDto, Long>, LongIdentifiable {
+public record AssetDto(
+        Long id,
+        String name,
+        @Nullable Long ownerId,
+        AssetTypeDto type
+) implements Serializable, DtoWrapper<Asset, AssetDto, Long>, LongIdentifiable {
 
     @Override
     public String toString() {
