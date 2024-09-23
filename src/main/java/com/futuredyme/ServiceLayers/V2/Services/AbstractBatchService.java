@@ -75,7 +75,10 @@ public abstract class AbstractBatchService<
     @Transactional
     @Override
     public void deleteEntitiesFromIdList(List<IdClass> idList) {
-        getAbstractBaseService().getRepository().deleteAllByIdInBatch(idList);
+        JpaRepository<Entity, IdClass> repository = getAbstractBaseService().getRepository();
+        List<Entity> entities = repository.findAllById(idList);
+        repository.deleteAll(entities);
+
     }
 
 
