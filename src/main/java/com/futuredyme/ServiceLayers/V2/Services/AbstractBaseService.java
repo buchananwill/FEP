@@ -138,8 +138,9 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
     @Transactional
     @Override
     public void deleteEntity(IdClass id) {
-        getRepository().deleteById(id);
-        getRepository().flush();
+        JpaRepository<Entity, IdClass> repository = getRepository();
+        Optional<Entity> optionalEntity = repository.findById(id);
+        optionalEntity.ifPresent(repository::delete);
     }
 
     @Transactional(readOnly = true)
