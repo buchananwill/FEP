@@ -81,7 +81,7 @@ import java.util.Objects;
         @UniqueConstraint(name = "uc_cycle_subspan_join", columnNames = {"cycle_subspan_id", "cycle_subspan_group_id"})
 })
 @Audited
-public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>, ItemEntityRead<CycleSubspanGroup, CycleSubspanJoin, CycleSubspan>, SelfSerializing<CycleSubspanJoin, CycleSubspanJoinDto, Long> {
+public class CycleSubspanJoin implements ItemEntityRead<CycleSubspanGroup, CycleSubspanJoin, CycleSubspan>, SelfSerializing<CycleSubspanJoin, CycleSubspanJoinDto, Long> {
     public static final String CYCLE_SUBSPAN_JOINS_GRAPH = "cycleSubspanJoinsGraph";
     public static final String CYCLE_SUBSPAN_JOIN_WITH_GROUPS_AND_SPANS_ID_ONLY = "CycleSubspanJoin.withGroupsAndSpansIdOnly";
 
@@ -144,12 +144,12 @@ public class CycleSubspanJoin implements Comparable<CycleSubspanJoin>, ItemEntit
         return Objects.equals(cycleSubspan, that.getCycleSubspan()) && Objects.equals(cycleSubspanGroup, that.getCycleSubspanGroup());
     }
 
-    @Override
-    public int compareTo(@NotNull CycleSubspanJoin o) {
-        if (o.equals(this)) return 0;
-        if (o.getCycleSubspanGroup().equals(this.cycleSubspanGroup)) return this.getCycleSubspan().compareTo(o.getCycleSubspan());
-        else return (this.cycleSubspanGroup.compareTo(o.getCycleSubspanGroup()));
-    }
+//    @Override
+//    public int compareTo(@NotNull CycleSubspanJoin o) {
+//        if (o.equals(this)) return 0;
+//        if (o.getCycleSubspanGroup().equals(this.cycleSubspanGroup)) return this.getCycleSubspan().compareTo(o.getCycleSubspan());
+//        else return (this.cycleSubspanGroup.compareTo(o.getCycleSubspanGroup()));
+//    }
 
     public CycleSubspanGroup getCycleSubspanGroup() {
         return cycleSubspanGroup;

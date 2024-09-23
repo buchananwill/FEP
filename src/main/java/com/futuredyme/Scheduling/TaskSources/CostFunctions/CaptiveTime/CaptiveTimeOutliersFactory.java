@@ -9,7 +9,7 @@ public class CaptiveTimeOutliersFactory {
 
     public static CaptiveTimeOutliers create(List<? extends CycleSlice> cycleSliceList) {
         List<CycleSlice> cycleSliceArrayList = new ArrayList<>(cycleSliceList);
-        cycleSliceArrayList.sort(CycleSlice.comparator());
+        cycleSliceArrayList.sort(CaptiveTimeOutliersFactory.comparator());
         Map<Integer, List<CycleSlice>> cycleDayToSliceList = cycleSliceArrayList.stream().collect(Collectors.groupingBy(CycleSlice::getCycleDay));
 
         Map<Integer, List<ConcurrencySlice>> cycleDayToConcurrencySliceMap = new HashMap<>();
@@ -17,7 +17,7 @@ public class CaptiveTimeOutliersFactory {
 
         for (Integer cycleDayIndex : cycleDayToSliceList.keySet()) {
             List<CycleSlice> cycleSlices = cycleDayToSliceList.get(cycleDayIndex);
-            List<ConcurrencySlice> concurrencySlices = ConcurrencySliceFactory.create(cycleSlices);
+            List<ConcurrencySlice> concurrencySlices = new ConcurrencySliceFactory().apply(cycleSlices);
             cycleDayToConcurrencySliceMap.put(cycleDayIndex, concurrencySlices);
             Deque<ConcurrencySlice> sliceArrayDeque = new ArrayDeque<>(concurrencySlices);
             int maxConcurrencyCount = concurrencySlices.stream().mapToInt(ConcurrencySlice::getConcurrencyCount).max().orElse(0);
@@ -41,6 +41,16 @@ public class CaptiveTimeOutliersFactory {
                 outlierPairMap,
                 cycleDayToConcurrencySliceMap
         );
+    }
+
+    static Comparator<CycleSlice> comparator() {
+        return (slice1, slice2) -> {
+            if (slice1.equals(slice2)) return 0;
+            if (slice1.getCycleDay() != slice2.getCycleDay()) return slice1.getCycleDay() - slice2.getCycleDay();
+            int startTimeComparison = slice1.getStartTime().compareTo(slice2.getStartTime());
+            if (startTimeComparison != 0) return startTimeComparison;
+            else return slice1.getEndTime().compareTo(slice2.getEndTime());
+        };
     }
 
 }

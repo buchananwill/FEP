@@ -75,6 +75,14 @@ public class CaptiveTimeOutliersConcrete implements CaptiveTimeOutliers{
                 .toList();
     }
 
+    @Override
+    public String toString() {
+        return "CaptiveTimeOutliersConcrete{" +
+                "outlierPairsByOverlapCount=" + outlierPairsByOverlapCount +
+                ", cycleDayToStartTimeToCycleSliceMap=" + cycleDayToStartTimeToCycleSliceMap +
+                '}';
+    }
+
     private List<ConcurrencySlice> getDayMap(int cycleDay) {
         return cycleDayToStartTimeToCycleSliceMap.get(cycleDay);
     }

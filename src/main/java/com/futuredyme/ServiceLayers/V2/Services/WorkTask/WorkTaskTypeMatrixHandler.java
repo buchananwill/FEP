@@ -103,7 +103,12 @@ public class WorkTaskTypeMatrixHandler {
             responseList = new ArrayList<>(knowledgeLevelSeries.getKnowledgeLevels());
         } else {
             Set<Long> desiredIdSet = knowledgeLevelSeriesDto.getKnowledgeLevels().stream().map(KnowledgeLevelDto::getId).collect(Collectors.toSet());
-            responseList = knowledgeLevelSeries.getKnowledgeLevels().stream().filter(kl -> desiredIdSet.contains(kl.getId())).toList();
+            if (desiredIdSet.isEmpty()) {
+                responseList = new ArrayList<>(knowledgeLevelSeries.getKnowledgeLevels());
+            } else {
+                responseList = knowledgeLevelSeries.getKnowledgeLevels().stream().filter(kl -> desiredIdSet.contains(kl.getId())).toList();
+
+            }
         }
         return responseList;
     }

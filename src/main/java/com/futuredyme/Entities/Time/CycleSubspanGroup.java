@@ -24,7 +24,6 @@ import java.util.stream.Stream;
 @Table(name = "cycle_subspan_group")
 @Audited
 public class CycleSubspanGroup implements
-        Comparable<CycleSubspanGroup>,
         CollectionEntity<CycleSubspanGroup, CycleSubspanJoin, CycleSubspan, UUID>,
         SelfSerializing<CycleSubspanGroup, CycleSubspanGroupDto, UUID>,
         CycleSlice
@@ -105,23 +104,23 @@ public class CycleSubspanGroup implements
         return periodList.get(periodList.size() - 1).getEndTime();
     }
 
-    @Override
-    public int compareTo(CycleSubspanGroup otherCycleSubspanGroup) {
-        if (otherCycleSubspanGroup.equals(this)) return 0;
-        List<CycleSubspan> timetablePeriods1 = getCycleSubspansList();
-        List<CycleSubspan> timetablePeriods2 = otherCycleSubspanGroup.getCycleSubspansList();
-
-        CycleSubspan subspan_1_from_group_1 = timetablePeriods1.get(0);
-        CycleSubspan subspan_1_from_group_2 = timetablePeriods2.get(0);
-        CycleSubspan subspan_n_from_group_1 = timetablePeriods1.get(timetablePeriods1.size() - 1);
-        CycleSubspan subspan_n_from_group_2 = timetablePeriods2.get(timetablePeriods2.size() - 1);
-
-        int compareFirstPeriods = subspan_1_from_group_1.compareTo(subspan_1_from_group_2);
-        int compareLastPeriods = subspan_n_from_group_1.compareTo(subspan_n_from_group_2);
-        if (compareFirstPeriods == 0 && compareLastPeriods == 0) return 0;
-        if (compareFirstPeriods != 0) return compareFirstPeriods;
-        return compareLastPeriods;
-    }
+//    @Override
+//    public int compareTo(CycleSubspanGroup otherCycleSubspanGroup) {
+//        if (otherCycleSubspanGroup.equals(this)) return 0;
+//        List<CycleSubspan> timetablePeriods1 = getCycleSubspansList();
+//        List<CycleSubspan> timetablePeriods2 = otherCycleSubspanGroup.getCycleSubspansList();
+//
+//        CycleSubspan subspan_1_from_group_1 = timetablePeriods1.get(0);
+//        CycleSubspan subspan_1_from_group_2 = timetablePeriods2.get(0);
+//        CycleSubspan subspan_n_from_group_1 = timetablePeriods1.get(timetablePeriods1.size() - 1);
+//        CycleSubspan subspan_n_from_group_2 = timetablePeriods2.get(timetablePeriods2.size() - 1);
+//
+//        int compareFirstPeriods = subspan_1_from_group_1.compareTo(subspan_1_from_group_2);
+//        int compareLastPeriods = subspan_n_from_group_1.compareTo(subspan_n_from_group_2);
+//        if (compareFirstPeriods == 0 && compareLastPeriods == 0) return 0;
+//        if (compareFirstPeriods != 0) return compareFirstPeriods;
+//        return compareLastPeriods;
+//    }
 
     public List<CycleSubspan> getCycleSubspansList() {
         return this.streamCycleSubspans().toList();
@@ -132,7 +131,7 @@ public class CycleSubspanGroup implements
     }
 
     public Stream<CycleSubspan> streamCycleSubspans() {
-        return cycleSubspanJoins.stream().sorted().map(CycleSubspanJoin::getCycleSubspan);
+        return cycleSubspanJoins.stream().sorted(Comparator.comparing(CycleSubspanJoin::getCycleSubspan)).map(CycleSubspanJoin::getCycleSubspan);
     }
 
     public void setId(UUID id) {
@@ -153,7 +152,7 @@ public class CycleSubspanGroup implements
 
     @Override
     public String toString() {
-        return "Lesson{" + "timetablePeriods=" + cycleSubspanJoins + ", size=" + getSize() + '}';
+        return "CycleSubspanGroup{day=" +getCycleDay() + ", " + "start=" + getStartTime() + ", end=" + getEndTime() + '}';
     }
 
     public Integer getSize() {
@@ -167,7 +166,7 @@ public class CycleSubspanGroup implements
 
 
     public void onJoinsChange() {
-        List<CycleSubspanJoin> list = cycleSubspanJoins.stream().sorted().toList();
+        List<CycleSubspanJoin> list = cycleSubspanJoins.stream().sorted(Comparator.comparing(CycleSubspanJoin::getCycleSubspan)).toList();
         for (int i = 0; i < list.size(); i++) {
             list.get(i).setJoinOrdinal(i+1);
         }
@@ -209,7 +208,7 @@ public class CycleSubspanGroup implements
 
     private Boolean computeOverlaps(CycleSlice otherSlice) {
         if (otherSlice.equals(this)) return true;
-        if (cycleSubspanJoins.isEmpty()) return false;
+        if (getCycleSubspanJoins().isEmpty()) return false;
         if (otherSlice.getCycleDay() != this.getCycleDay()) return false;
         return otherSlice.getStartTime().isBefore(this.getEndTime()) && otherSlice.getEndTime().isAfter(this.getStartTime());
     }

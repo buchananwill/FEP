@@ -10,6 +10,15 @@ public class GenericCycleSlice implements CycleSlice {
     private final LocalTime endTime;
     private final int cycleDay;
 
+    @Override
+    public String toString() {
+        return "GenericCycleSlice{" +
+                "startTime=" + startTime +
+                ", endTime=" + endTime +
+                ", cycleDay=" + cycleDay +
+                '}';
+    }
+
     public GenericCycleSlice(LocalTime startTime, LocalTime endTime, int cycleDay) {
         this.startTime = startTime;
         this.endTime = endTime;

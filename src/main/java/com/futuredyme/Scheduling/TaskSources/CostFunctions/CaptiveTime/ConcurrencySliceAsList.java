@@ -48,7 +48,8 @@ public class ConcurrencySliceAsList implements CycleSlice, ConcurrencySlice {
         this.cycleSlice = overlapBoundaries;
         boolean allMatch = overlappingSlices.stream()
                 .allMatch(overlapBoundaries::overlaps);
-        if (!allMatch) throw new IllegalArgumentException("Non overlapping cycle slice added. OverlapSlice must represent a CycleSlice where the given set are ALL concurrent");
+        if (!allMatch)
+            throw new IllegalArgumentException("Non overlapping cycle slice added. OverlapSlice must represent a CycleSlice where the given set are ALL concurrent");
         this.cycleSlices = overlappingSlices;
     }
 
