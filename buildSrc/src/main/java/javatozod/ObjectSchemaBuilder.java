@@ -3,6 +3,7 @@ package javatozod;
 import cz.habarta.typescript.generator.parser.BeanModel;
 import cz.habarta.typescript.generator.parser.Model;
 import cz.habarta.typescript.generator.parser.ModelParser;
+import cz.habarta.typescript.generator.parser.PropertyModel;
 import javatozod.schema.ObjectSchema;
 import javatozod.schema.Schema;
 import javatozod.schema.attribute.Attribute;
@@ -42,11 +43,14 @@ public class ObjectSchemaBuilder {
 
     private Map<String, Schema> getFields(BeanModel beanModel) {
         Class<?> clazz = beanModel.getOrigin();
-        LinkedHashMap<String, Schema> fields = new LinkedHashMap<String, Schema>();
-        beanModel.getProperties().forEach(propertyModel -> {
-            var typeDescriptor = new TypeDescriptor(clazz, propertyModel);
+        LinkedHashMap<String, Schema> fields = new LinkedHashMap<>();
+        if (clazz == null) {
+            return fields;
+        }
+        for (PropertyModel propertyModel : beanModel.getProperties()) {
+            TypeDescriptor typeDescriptor = new TypeDescriptor(clazz, propertyModel);
             fields.put(propertyModel.getName(), converter.getReferentialSchema(typeDescriptor));
-        });
+        }
         return fields;
     }
 }

@@ -41,20 +41,25 @@ public class TypeDescriptor {
                     if (method.getDeclaringClass().getSuperclass() == Object.class) {
                         return null;
                     }
-                    try {
-                        return method.getDeclaringClass()
-                                .getSuperclass()
-                                .getDeclaredMethod(method.getName(), method.getParameterTypes());
-                    } catch (NoSuchMethodException ignored) {
-                        return null;
-                    }
+                    return Optional.of(method)
+                            .map(Method::getDeclaringClass)
+                            .map(Class::getSuperclass)
+                            .map(clazz -> {
+                                        try {
+                                            return clazz.getDeclaredMethod(method.getName(), method.getParameterTypes());
+                                        } catch (NoSuchMethodException ignored) {
+                                            return null;
+                                        }
+                                    }
+                            )
+                            .orElse(null);
                 })
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
     }
 
     private Optional<Field> getField(Class<?> container, PropertyModel propertyModel) {
-        if (container == Object.class) {
+        if (container == null || container == Object.class) {
             return Optional.empty();
         }
         if (propertyModel.getOriginalMember() instanceof Field) {
