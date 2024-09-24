@@ -3,33 +3,47 @@ package com.futuredyme.Scheduling.TaskSources.CostFunctions.CaptiveTime;
 import com.futuredyme.Entities.Time.CycleSlice;
 
 import java.time.LocalTime;
+import java.util.Objects;
 
-public record OutlierPair(CycleSlice earliest, CycleSlice latest) implements CycleSlice {
+public final class OutlierPair extends GenericCycleSlice implements CycleSlice {
+    private final CycleSlice earliest;
+    private final CycleSlice latest;
 
-    public boolean overlapsWith(CycleSlice cycleSlice) {
-        return cycleSlice.overlaps(cycleSlice);
+    public OutlierPair(CycleSlice earliest, CycleSlice latest) {
+        super(earliest.getStartTime(), latest.getEndTime(), earliest.getCycleDay());
+        if (earliest.getStartTime().isAfter(latest.getEndTime())) throw new IllegalArgumentException("Slices provided in wrong order.");
+        this.earliest = earliest;
+        this.latest = latest;
     }
 
-    public LocalTime getEarliestStartTime() {
-        return earliest.getStartTime();
-    };
-    public LocalTime getEarliestEndTime() {
-        return latest.getEndTime();
-    };
 
-    @Override
-    public LocalTime getStartTime() {
-        return earliest().getStartTime();
+    public CycleSlice earliest() {
+        return earliest;
     }
 
-    @Override
-    public int getCycleDay() {
-        return earliest().getCycleDay();
+    public CycleSlice latest() {
+        return latest;
     }
 
     @Override
-    public LocalTime getEndTime() {
-        return latest().getEndTime();
+    public boolean equals(Object obj) {
+        if (obj == this) return true;
+        if (obj == null || obj.getClass() != this.getClass()) return false;
+        var that = (OutlierPair) obj;
+        return Objects.equals(this.earliest, that.earliest) &&
+                Objects.equals(this.latest, that.latest);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(earliest, latest);
+    }
+
+    @Override
+    public String toString() {
+        return "OutlierPair[" +
+                "earliest=" + earliest + ", " +
+                "latest=" + latest + ']';
     }
 
 
