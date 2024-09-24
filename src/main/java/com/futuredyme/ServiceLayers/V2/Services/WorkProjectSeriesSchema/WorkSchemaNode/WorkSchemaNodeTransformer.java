@@ -243,7 +243,7 @@ public class WorkSchemaNodeTransformer {
     }
 
     private void addStaticAllocations(List<DeliveryAllocationLeaf> leavesWithStartTimes, WorkProjectSeriesSchema workProjectSeriesSchema) {
-        List<UUID> cycleSubspanGroupIdList = new ArrayList<>();
+        List<Long> cycleSubspanGroupIdList = new ArrayList<>();
         for (DeliveryAllocationLeaf leafWithStartTime : leavesWithStartTimes) {
             Optional<StartTime> startTime = Optional.ofNullable(leafWithStartTime.getStartTime());
             startTime

@@ -64,7 +64,7 @@ public class CycleService extends AbstractBaseService<Cycle, CycleDto, Long> {
         CycleModelGenerator cycleModelGenerator = new CycleModelGenerator(initDto, cycleRepository, timeSpanService, cycleSubspanGroupRepository, cycleSubspanRepository);
         Cycle cycle = cycleModelGenerator.getCycle();
         HashSet<CycleSubspanGroup> cycleSubspanGroups = new HashSet<>(cycle.getValidCycleSubspanGroups());
-        cycleSubspanGroupRepository.saveAllAndFlush(cycleSubspanGroups);
+//        cycleSubspanGroupRepository.saveAllAndFlush(cycleSubspanGroups);
         return cycle.convertToDto();
     }
 }

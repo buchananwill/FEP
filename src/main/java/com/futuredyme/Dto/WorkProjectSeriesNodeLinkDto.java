@@ -11,5 +11,5 @@ import java.util.UUID;
 public record WorkProjectSeriesNodeLinkDto(
         Long id,
         UUID workProjectSeriesId,
-        UUID outcomeId) implements Serializable {
+        Long outcomeId) implements Serializable {
 }

@@ -13,7 +13,7 @@ import java.util.UUID;
 @GenerateZodSchema
 public record StaticDeliveryAllocationItemDto(
         Long id,
-        UUID cycleSubspanGroupId,
+        Long cycleSubspanGroupId,
         StaticDeliveryAllocationDto staticDeliveryAllocation
 ) implements Serializable, DtoWrapper<StaticDeliveryAllocationItem, StaticDeliveryAllocationItemDto, Long> {
     @Override

@@ -14,7 +14,7 @@ public record CycleSubspanJoinNestedDto(
         Long id,
         Long cycleSubspanId,
         Integer cycleSubspanGroupSize,
-        UUID cycleSubspanGroupId,
+        Long cycleSubspanGroupId,
         Integer joinOrdinal
 ) implements Serializable {
   public static CycleSubspanJoinNestedDto extract(CycleSubspanJoin cycleSubspanJoin) {

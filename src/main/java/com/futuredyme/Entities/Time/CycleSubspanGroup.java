@@ -37,7 +37,7 @@ public class CycleSubspanGroup implements
     private final Map<CycleSlice, Boolean> overlapsCacheMap = new HashMap<>();
 
     @Column(name = "size", nullable = false)
-    private Integer size;
+    private Integer size = 0;
 
     @OneToMany(cascade = {CascadeType.ALL}, fetch = FetchType.LAZY, mappedBy = "cycleSubspanGroup")
 //    @Fetch(FetchMode.SUBSELECT)

@@ -15,7 +15,7 @@ public record WorkTaskSeriesDto(
         Long id,
         Long workTaskTypeId,
         Integer cycleSubSpanGroupSize,
-        UUID cycleSubSpanGroupId,
+        Long cycleSubspanGroupId,
         List<WorkTaskSeriesUnitDto> workTaskSeriesUnits
 ) implements Serializable {
 }
