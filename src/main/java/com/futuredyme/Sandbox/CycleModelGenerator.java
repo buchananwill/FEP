@@ -4,6 +4,10 @@ import com.futuredyme.Dto.Generic.Primary.BreakDto;
 import com.futuredyme.Dto.Generic.Primary.CycleInitDto;
 import com.futuredyme.Dto.Generic.Tertiary.TimeSpanDto;
 import com.futuredyme.Entities.Time.*;
+import com.futuredyme.ServiceLayers.Repositories.CycleRepository;
+import com.futuredyme.ServiceLayers.Repositories.CycleSubspanGroupRepository;
+import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;
+import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanGroupService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.TimeSpanService;
 import org.jetbrains.annotations.NotNull;
 
@@ -20,13 +24,19 @@ import java.util.stream.IntStream;
 public class CycleModelGenerator {
 
     private final Cycle cycle;
-
+    private final CycleRepository cycleRepository;
     private final TimeSpanService timeSpanService;
+    private final CycleSubspanGroupRepository cycleSubspanGroupService;
+    private final CycleSubspanRepository cycleSubspanRepository;
 
-    public CycleModelGenerator(CycleInitDto initDto, TimeSpanService timeSpanService) {
+    public CycleModelGenerator(CycleInitDto initDto, CycleRepository cycleRepository, TimeSpanService timeSpanService, CycleSubspanGroupRepository cycleSubspanGroupService, CycleSubspanRepository subspanRepository) {
         cycle = initCycle(initDto.durationInWeeks(), initDto.startDay());
+        this.cycleRepository = cycleRepository;
         this.timeSpanService = timeSpanService;
+        this.cycleSubspanGroupService = cycleSubspanGroupService;
+        cycleSubspanRepository = subspanRepository;
         generateCycleSubspans(initDto);
+        cycleRepository.saveAndFlush(cycle);
         addCycleSubspanGroupSizes(initDto.groupSizes(), initDto.breaks());
     }
 
@@ -96,7 +106,7 @@ public class CycleModelGenerator {
                 .flatMap(size -> IntStream.range(0, filteredList.size() - size + 1)
                         .mapToObj(i -> new ArrayList<>(filteredList.subList(i, i + size)))
                         .filter(continuousGroupCalculator::apply)
-                        .map(CycleSubspanGroup::new))
+                        .map(list -> CycleSubspanGroup.createCycleSubspanGroup(list.stream().map(CycleSubspan::getId).toList(), cycleSubspanGroupService, cycleSubspanRepository)))
                 .collect(Collectors.toSet());
 
     }

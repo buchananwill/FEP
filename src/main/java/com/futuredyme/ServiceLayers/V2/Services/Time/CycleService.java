@@ -8,6 +8,7 @@ import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Sandbox.CycleModelGenerator;
 import com.futuredyme.ServiceLayers.Repositories.CycleRepository;
 import com.futuredyme.ServiceLayers.Repositories.CycleSubspanGroupRepository;
+import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -25,11 +26,13 @@ public class CycleService extends AbstractBaseService<Cycle, CycleDto, Long> {
 
     private final CycleSubspanGroupRepository cycleSubspanGroupRepository;
     private final TimeSpanService timeSpanService;
+    private final CycleSubspanRepository cycleSubspanRepository;
 
-    public CycleService(CycleRepository cycleRepository, CycleSubspanGroupRepository cycleSubspanGroupRepository, TimeSpanService timeSpanService) {
+    public CycleService(CycleRepository cycleRepository, CycleSubspanGroupRepository cycleSubspanGroupRepository, TimeSpanService timeSpanService, CycleSubspanRepository cycleSubspanRepository) {
         this.cycleRepository = cycleRepository;
         this.cycleSubspanGroupRepository = cycleSubspanGroupRepository;
         this.timeSpanService = timeSpanService;
+        this.cycleSubspanRepository = cycleSubspanRepository;
     }
 
     @Override
@@ -58,8 +61,8 @@ public class CycleService extends AbstractBaseService<Cycle, CycleDto, Long> {
 
     @Transactional
     public CycleDto createFromInitDto(CycleInitDto initDto) {
-        CycleModelGenerator cycleModelGenerator = new CycleModelGenerator(initDto, timeSpanService);
-        Cycle cycle = cycleRepository.saveAndFlush(cycleModelGenerator.getCycle());
+        CycleModelGenerator cycleModelGenerator = new CycleModelGenerator(initDto, cycleRepository, timeSpanService, cycleSubspanGroupRepository, cycleSubspanRepository);
+        Cycle cycle = cycleModelGenerator.getCycle();
         HashSet<CycleSubspanGroup> cycleSubspanGroups = new HashSet<>(cycle.getValidCycleSubspanGroups());
         cycleSubspanGroupRepository.saveAllAndFlush(cycleSubspanGroups);
         return cycle.convertToDto();

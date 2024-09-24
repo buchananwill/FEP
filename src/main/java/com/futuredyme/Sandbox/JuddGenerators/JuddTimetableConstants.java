@@ -6,7 +6,6 @@ import com.futuredyme.ServiceLayers.Repositories.CycleSubspanGroupRepository;
 import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;
 import com.futuredyme.ServiceLayers.Repositories.TimeSpanRepository;
 import com.futuredyme.Sandbox.GeneratorsV2.CycleSubspanGroupGenerator;
-import org.hibernate.SessionFactory;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,7 +20,6 @@ public class JuddTimetableConstants {
 
     public static final int JUDD_CYCLE_LENGTH_IN_WEEKS = 2;
     public static final int JUDD_MAX_GROUP_SIZE = 2;
-    private final SessionFactory sessionFactory;
 
     private final TimeSpanRepository timeSpanRepository;
 
@@ -31,8 +29,7 @@ public class JuddTimetableConstants {
 
     private final CycleRepository cycleRepository;
 
-    public JuddTimetableConstants(SessionFactory sessionFactory, TimeSpanRepository timeSpanRepository, CycleSubspanRepository cycleSubspanRepository, CycleSubspanGroupRepository cycleSubspanGroupRepository, CycleRepository cycleRepository) {
-        this.sessionFactory = sessionFactory;
+    public JuddTimetableConstants(TimeSpanRepository timeSpanRepository, CycleSubspanRepository cycleSubspanRepository, CycleSubspanGroupRepository cycleSubspanGroupRepository, CycleRepository cycleRepository) {
         this.timeSpanRepository = timeSpanRepository;
         this.cycleSubspanRepository = cycleSubspanRepository;
         this.cycleSubspanGroupRepository = cycleSubspanGroupRepository;
@@ -44,12 +41,15 @@ public class JuddTimetableConstants {
         Cycle cycle = this.buildTimetable();
         Set<CycleSubspanGroup> validCycleSubspanGroups = new HashSet<>(cycle.getValidCycleSubspanGroups());
         List<CycleSubspan> cycleSubspanList = validCycleSubspanGroups.stream().map(CycleSubspanGroup::getCycleSubSpans).flatMap(Collection::stream).distinct().toList();
-        List<TimeSpan> timeSpanList = cycleSubspanList.stream().map(CycleSubspan::getTimeSpan).distinct().toList();
-        cycleRepository.save(cycle);
-        timeSpanRepository.saveAll(timeSpanList);
-        cycleSubspanRepository.saveAll(cycleSubspanList);
-        validCycleSubspanGroups.forEach(CycleSubspanGroup::onJoinsChange);
-        cycleSubspanGroupRepository.saveAllAndFlush(validCycleSubspanGroups);
+
+        /*
+         * I think these are all redundant, having moved to a "save CSG before adding joins" policy.
+         * */
+//        List<TimeSpan> timeSpanList = cycleSubspanList.stream().map(CycleSubspan::getTimeSpan).distinct().toList();
+//        timeSpanRepository.saveAll(timeSpanList);
+//        cycleSubspanRepository.saveAll(cycleSubspanList);
+//        validCycleSubspanGroups.forEach(CycleSubspanGroup::onJoinsChange);
+//        cycleSubspanGroupRepository.saveAllAndFlush(validCycleSubspanGroups);
     }
 
     private static final int NUMBER_OF_PERIODS = 6;
@@ -203,7 +203,8 @@ public class JuddTimetableConstants {
                 LocalTime.of(10, 25)
         );
 
-        CycleSubspanGroupGenerator.generateContiguousCycleSubspanGroups(juddCycle, exceptionTimes);
+        cycleRepository.saveAndFlush(juddCycle);
+        CycleSubspanGroupGenerator.generateContiguousCycleSubspanGroups(juddCycle, exceptionTimes, cycleSubspanGroupRepository, cycleSubspanRepository);
 
 
         juddCycle.setCycleStartDay(DayOfWeek.MONDAY);

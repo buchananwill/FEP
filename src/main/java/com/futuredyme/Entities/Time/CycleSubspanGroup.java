@@ -4,8 +4,11 @@ import com.futuredyme.Dto.Generic.Primary.CycleSubspanGroupDto;
 import com.futuredyme.Entities.Interfaces.CollectionEntity;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItem;
+import com.futuredyme.ServiceLayers.Repositories.CycleSubspanGroupRepository;
+import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
+import org.jetbrains.annotations.NotNull;
 
 import java.time.DayOfWeek;
 import java.time.LocalTime;
@@ -24,8 +27,8 @@ import java.util.stream.Stream;
 @Table(name = "cycle_subspan_group")
 @Audited
 public class CycleSubspanGroup implements
-        CollectionEntity<CycleSubspanGroup, CycleSubspanJoin, CycleSubspan, UUID>,
-        SelfSerializing<CycleSubspanGroup, CycleSubspanGroupDto, UUID>,
+        CollectionEntity<CycleSubspanGroup, CycleSubspanJoin, CycleSubspan, Long>,
+        SelfSerializing<CycleSubspanGroup, CycleSubspanGroupDto, Long>,
         CycleSlice
 {
     public static final String CYCLE_SUBSPAN_GROUP = "cycleSubspanGroup";
@@ -41,7 +44,8 @@ public class CycleSubspanGroup implements
     private Set<CycleSubspanJoin> cycleSubspanJoins = new LinkedHashSet<>();
 
     @Id
-    private UUID id;
+    @GeneratedValue
+    private Long id;
 
     @OneToMany(mappedBy = "cycleSubspanGroup", orphanRemoval = true)
     private List<StaticDeliveryAllocationItem> staticDeliveryAllocationItems = new ArrayList<>();
@@ -49,15 +53,12 @@ public class CycleSubspanGroup implements
     @OneToMany(mappedBy = "cycleSubspanGroup", cascade = {CascadeType.MERGE, CascadeType.REMOVE, CascadeType.REFRESH, CascadeType.DETACH}, orphanRemoval = true)
     private List<CycleLayerItem> cycleLayerItems = new ArrayList<>();
 
-    public CycleSubspanGroup(UUID uuid) {
-        id = uuid;
-    }
 
-    public CycleSubspanGroup(List<CycleSubspan> cycleSubspanList) {
-        setId(UUID.randomUUID());
-        ArrayList<CycleSubspan> cycleSubspans = new ArrayList<>(cycleSubspanList);
-        cycleSubspans.sort(Comparator.naturalOrder());
-        cycleSubspanList.forEach(this::addCycleSubspanJoin);
+    public static @NotNull CycleSubspanGroup createCycleSubspanGroup(List<Long> cycleSubspanIdList, CycleSubspanGroupRepository groupRepository, CycleSubspanRepository subspanRepository) {
+        CycleSubspanGroup cycleSubspanGroup = groupRepository.save(new CycleSubspanGroup());
+        List<CycleSubspan> cycleSubspanList = subspanRepository.findAllById(cycleSubspanIdList);
+        cycleSubspanList.forEach(cycleSubspanGroup::addCycleSubspanJoin);
+        return cycleSubspanGroup;
     }
 
     public CycleSubspanJoin addCycleSubspanJoin(CycleSubspan cycleSubspan) {
@@ -78,7 +79,7 @@ public class CycleSubspanGroup implements
     }
 
     /** For <strong>Hibernate</strong> */
-    protected CycleSubspanGroup() {
+    public CycleSubspanGroup() {
     }
 
     public List<CycleLayerItem> getCycleLayerItems() {
@@ -109,13 +110,10 @@ public class CycleSubspanGroup implements
         return Objects.equals(id, that.getId());
     }
 
-    public UUID getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(UUID id) {
-        this.id = id;
-    }
 
     @Override
     public String toString() {
@@ -161,6 +159,10 @@ public class CycleSubspanGroup implements
         return otherSlice.getStartTime().isBefore(this.getEndTime()) && otherSlice.getEndTime().isAfter(this.getStartTime());
     }
 
+    public List<CycleSubspanJoin> getCycleSubspanJoins() {
+        return new ArrayList<>(cycleSubspanJoins);
+    }
+
     public Integer getSize() {
         if (size != null) return size;
         else return cycleSubspanJoins.size();
@@ -183,10 +185,6 @@ public class CycleSubspanGroup implements
     @Override
     public List<CycleSubspanJoin> getIntersectionItems() {
         return getCycleSubspanJoins();
-    }
-
-    public List<CycleSubspanJoin> getCycleSubspanJoins() {
-        return new ArrayList<>(cycleSubspanJoins);
     }
 
     @Override

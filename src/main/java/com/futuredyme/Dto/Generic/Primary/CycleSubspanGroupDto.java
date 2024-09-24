@@ -18,11 +18,11 @@ import java.util.stream.Collectors;
  * DTO for {@link CycleSubspanGroup}
  */
 @GenerateZodSchema
-public class CycleSubspanGroupDto implements Serializable, DtoWrapper<CycleSubspanGroup, CycleSubspanGroupDto, UUID>, CollectionDto<CycleSubspanJoinDto, Long> {
+public class CycleSubspanGroupDto implements Serializable, DtoWrapper<CycleSubspanGroup, CycleSubspanGroupDto, Long>, CollectionDto<CycleSubspanJoinDto, Long> {
     private final List<CycleSubspanJoinDto> cycleSubspanJoins;
-    private final UUID id;
+    private final Long id;
 
-    public CycleSubspanGroupDto(UUID id, List<CycleSubspanJoinDto> cycleSubspanJoins) {
+    public CycleSubspanGroupDto(Long id, List<CycleSubspanJoinDto> cycleSubspanJoins) {
         this.cycleSubspanJoins = cycleSubspanJoins;
         this.id = id;
     }
@@ -37,7 +37,7 @@ public class CycleSubspanGroupDto implements Serializable, DtoWrapper<CycleSubsp
         return cycleSubspanJoins;
     }
 
-    public UUID getId() {
+    public Long getId() {
         return id;
     }
 

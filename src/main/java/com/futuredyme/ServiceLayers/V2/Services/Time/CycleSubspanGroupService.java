@@ -11,21 +11,19 @@ import com.futuredyme.Entities.Time.CycleSubspanJoin;
 import com.futuredyme.Sandbox.GeneratorsV2.CycleSubspanGroupGenerator;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
-import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import org.jetbrains.annotations.NotNull;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
-public class CycleSubspanGroupService extends AbstractCollectionBatchService<CycleSubspanGroup, CycleSubspanGroupDto, CycleSubspanJoin, CycleSubspan, Long, CycleSubspanJoinDto> {
+public class CycleSubspanGroupService extends AbstractBaseService<CycleSubspanGroup, CycleSubspanGroupDto, Long> {
 
     private final CycleSubspanGroupRepository cycleSubspanGroupRepository;
 
@@ -42,56 +40,50 @@ public class CycleSubspanGroupService extends AbstractCollectionBatchService<Cyc
         this.cycleRepository = cycleRepository;
     }
 
-    @Override
-    protected JpaRepository<CycleSubspanGroup, UUID> getRepository() {
-        return cycleSubspanGroupRepository;
-    }
 
     @Override
     protected JpaSpecificationExecutor<CycleSubspanGroup> getSpecificationExecutor() {
         return cycleSubspanGroupRepository;
     }
 
+
+    /**
+     * Must save immediately in order to add joins before returning.
+     * */
     @Override
-    protected Function<CycleSubspanGroupDto, CycleSubspanGroup> getEntityCreationWithoutItemsFunction() {
-        return (cycleSubspanGroupDto -> new CycleSubspanGroup(UUID.randomUUID()));
+    protected Function<CycleSubspanGroupDto, CycleSubspanGroup> getEntityCreateAndSaveFunction() {
+        return cycleSubspanGroupDto -> getEntityCreationFunction().apply(cycleSubspanGroupDto);
     }
 
     @Override
-    protected JpaRepository<CycleSubspanJoin, Long> getItemRepository() {
-        return cycleSubspanJoinRepository;
+    protected Function<CycleSubspanGroupDto, CycleSubspanGroup> getEntityCreationFunction() {
+        return cycleSubspanGroupDto -> {
+            List<Long> cycleSubspanIdList = cycleSubspanGroupDto.getCycleSubspanJoins()
+                    .stream()
+                    .map(CycleSubspanJoinDto::getCycleSubspanId)
+                    .toList();
+            CycleSubspanGroup cycleSubspanGroup = CycleSubspanGroup.createCycleSubspanGroup(cycleSubspanIdList, cycleSubspanGroupRepository, cycleSubspanRepository);
+            return cycleSubspanGroup;
+        };
     }
 
+    /**
+     * Does nothing as CSGs are immutable.
+     * */
     @Override
-    protected JpaRepository<CycleSubspan, Long> getEntityReferencedRepository() {
-        return cycleSubspanRepository;
-    }
-
-    @Override
-    protected JpaSpecificationExecutor<CycleSubspanJoin> getItemExecutor() {
-        return cycleSubspanJoinRepository;
-    }
-
-    @Override
-    protected Specification<CycleSubspanJoin> getCollectionIdItemSpecification(List<UUID> idList) {
-        return SpecificationUtils.createSpecificationIn(root -> root.get("cycleSubspanGroup").get("id"), idList);
-    }
-
-    @Override
-    protected BiFunction<CycleSubspanGroup, CycleSubspan, CycleSubspanJoin> getCollectionElementItemMapper() {
-        return (CycleSubspanGroup::addCycleSubspanJoin);
-    }
-
-    @Override
-    protected PatchFromDto<CycleSubspanGroup, CycleSubspanGroupDto> getPutEntityItselfFunction() {
+    protected PatchFromDto<CycleSubspanGroup, CycleSubspanGroupDto> getPatchingFunction() {
         return (cycleSubspanGroup, cycleSubspanGroupDto) -> cycleSubspanGroup;
     }
 
+    @Override
+    protected JpaRepository<CycleSubspanGroup, Long> getRepository() {
+        return cycleSubspanGroupRepository;
+    }
 
     /**
      * TODO Take this example of mixing a defined query with a graph, and use it to optimise other fetch-join situations.
      * */
-    @Override
+
     protected Function<Map<CycleSubspanGroup, List<CycleSubspanJoin>>, List<CycleSubspanGroupDto>> getMapToDtoListFunction() {
         return (cycleSubspanGroupListMap -> {
             Map<CycleSubspanJoin, CycleSubspanJoinDto> joinToDtoMap = cycleSubspanJoinRepository.findAllWithGraph().stream().collect(Collectors.toMap(
@@ -175,7 +167,9 @@ public class CycleSubspanGroupService extends AbstractCollectionBatchService<Cyc
                         int safeIndex = j % cycleSubspans.size();
                         cycleSubspansForNewGroup.add(cycleSubspans.get(safeIndex));
                     }
-                    creationSet.add(new CycleSubspanGroup(cycleSubspansForNewGroup));
+                    CycleSubspanGroup cycleSubspanGroup = cycleSubspanGroupRepository.save(new CycleSubspanGroup());
+                    cycleSubspansForNewGroup.forEach(cycleSubspanGroup::addCycleSubspanJoin);
+                    creationSet.add(cycleSubspanGroup);
                 }
             }
         }
@@ -198,7 +192,8 @@ public class CycleSubspanGroupService extends AbstractCollectionBatchService<Cyc
         }
 
         cycleSubspanGroupRepository.deleteAll(deletionSet);
-        cycleSubspanGroupRepository.saveAllAndFlush(creationSet);
+
+//        cycleSubspanGroupRepository.saveAllAndFlush(creationSet); // <-- I think this is redundant now because we need to save the new CSGs inline. 24-9-2024
 
         // Use the get method to return the updated groups.
         return getGroupEditList(parentCycleId);
@@ -206,8 +201,7 @@ public class CycleSubspanGroupService extends AbstractCollectionBatchService<Cyc
 
     @Transactional
     public List<CycleSubspanGroupDto> generateDefaultContiguousCycleSubspanGroups(Long cycleId) {
-        return cycleRepository.findById(cycleId).map(cycle -> CycleSubspanGroupGenerator.generateContiguousCycleSubspanGroups(cycle, new HashSet<>())).map(list -> {
-            cycleSubspanGroupRepository.saveAllAndFlush(list);
+        return cycleRepository.findById(cycleId).map(cycle -> CycleSubspanGroupGenerator.generateContiguousCycleSubspanGroups(cycle, new HashSet<>(), cycleSubspanGroupRepository, cycleSubspanRepository)).map(list -> {
             return list.stream().map(CycleSubspanGroup::convertToDto).toList();
         }).orElse(new ArrayList<>());
     }
