@@ -53,14 +53,6 @@ public class CycleSubspanGroup implements
         id = uuid;
     }
 
-    public List<CycleLayerItem> getCycleLayerItems() {
-        return cycleLayerItems;
-    }
-
-    public void setCycleLayerItems(List<CycleLayerItem> cycleLayerItems) {
-        this.cycleLayerItems = cycleLayerItems;
-    }
-
     public CycleSubspanGroup(List<CycleSubspan> cycleSubspanList) {
         setId(UUID.randomUUID());
         ArrayList<CycleSubspan> cycleSubspans = new ArrayList<>(cycleSubspanList);
@@ -77,8 +69,24 @@ public class CycleSubspanGroup implements
 
     }
 
+    public void onJoinsChange() {
+        List<CycleSubspanJoin> list = cycleSubspanJoins.stream().sorted(Comparator.comparing(CycleSubspanJoin::getCycleSubspan)).toList();
+        for (int i = 0; i < list.size(); i++) {
+            list.get(i).setJoinOrdinal(i+1);
+        }
+        this.setSize(cycleSubspanJoins.size());
+    }
+
     /** For <strong>Hibernate</strong> */
     protected CycleSubspanGroup() {
+    }
+
+    public List<CycleLayerItem> getCycleLayerItems() {
+        return cycleLayerItems;
+    }
+
+    public void setCycleLayerItems(List<CycleLayerItem> cycleLayerItems) {
+        this.cycleLayerItems = cycleLayerItems;
     }
 
     public List<StaticDeliveryAllocationItem> getStaticDeliveryAllocationItems() {
@@ -87,37 +95,6 @@ public class CycleSubspanGroup implements
 
     public void setStaticDeliveryAllocationItems(List<StaticDeliveryAllocationItem> staticDeliveryAllocationItems) {
         this.staticDeliveryAllocationItems = staticDeliveryAllocationItems;
-    }
-
-    @Override
-    public LocalTime getStartTime() {
-        return getCycleSubSpans().stream().sorted().toList().get(0).getStartTime();
-    }
-
-    public Set<CycleSubspan> getCycleSubSpans() {
-        return cycleSubspanJoins.stream().map(CycleSubspanJoin::getCycleSubspan).collect(Collectors.toSet());
-    }
-
-    @Override
-    public LocalTime getEndTime() {
-        List<CycleSubspan> periodList = getCycleSubSpans().stream().sorted().toList();
-        return periodList.get(periodList.size() - 1).getEndTime();
-    }
-
-    public List<CycleSubspan> getCycleSubspansList() {
-        return this.streamCycleSubspans().toList();
-    }
-
-    public UUID getId() {
-        return id;
-    }
-
-    public Stream<CycleSubspan> streamCycleSubspans() {
-        return cycleSubspanJoins.stream().sorted(Comparator.comparing(CycleSubspanJoin::getCycleSubspan)).map(CycleSubspanJoin::getCycleSubspan);
-    }
-
-    public void setId(UUID id) {
-        this.id = id;
     }
 
     @Override
@@ -132,9 +109,56 @@ public class CycleSubspanGroup implements
         return Objects.equals(id, that.getId());
     }
 
+    public UUID getId() {
+        return id;
+    }
+
+    public void setId(UUID id) {
+        this.id = id;
+    }
+
     @Override
     public String toString() {
         return "CycleSubspanGroup{day=" +getCycleDay() + ", " + "start=" + getStartTime() + ", end=" + getEndTime() + '}';
+    }
+
+    @Override
+    public LocalTime getStartTime() {
+        return getCycleSubSpans().stream().sorted().toList().get(0).getStartTime();
+    }
+
+    public List<CycleSubspan> getCycleSubspansList() {
+        return this.streamCycleSubspans().toList();
+    }
+
+    public Set<CycleSubspan> getCycleSubSpans() {
+        return cycleSubspanJoins.stream().map(CycleSubspanJoin::getCycleSubspan).collect(Collectors.toSet());
+    }
+
+    public Stream<CycleSubspan> streamCycleSubspans() {
+        return cycleSubspanJoins.stream().sorted(Comparator.comparing(CycleSubspanJoin::getCycleSubspan)).map(CycleSubspanJoin::getCycleSubspan);
+    }
+
+    public int getCycleDay() {
+        return getCycleSubspansList().get(0).getZeroIndexedCycleDay();
+    }
+
+    @Override
+    public LocalTime getEndTime() {
+        List<CycleSubspan> periodList = getCycleSubSpans().stream().sorted().toList();
+        return periodList.get(periodList.size() - 1).getEndTime();
+    }
+
+    @Override
+    public boolean overlaps(CycleSlice other) {
+        return overlapsCacheMap.computeIfAbsent(other, k -> computeOverlaps(other));
+    }
+
+    private Boolean computeOverlaps(CycleSlice otherSlice) {
+        if (otherSlice.equals(this)) return true;
+        if (getCycleSubspanJoins().isEmpty()) return false;
+        if (otherSlice.getCycleDay() != this.getCycleDay()) return false;
+        return otherSlice.getStartTime().isBefore(this.getEndTime()) && otherSlice.getEndTime().isAfter(this.getStartTime());
     }
 
     public Integer getSize() {
@@ -144,19 +168,6 @@ public class CycleSubspanGroup implements
 
     protected void setSize(Integer size) {
         this.size = size;
-    }
-
-
-    public void onJoinsChange() {
-        List<CycleSubspanJoin> list = cycleSubspanJoins.stream().sorted(Comparator.comparing(CycleSubspanJoin::getCycleSubspan)).toList();
-        for (int i = 0; i < list.size(); i++) {
-            list.get(i).setJoinOrdinal(i+1);
-        }
-        this.setSize(cycleSubspanJoins.size());
-    }
-
-    public int getCycleDay() {
-        return getCycleSubspansList().get(0).getZeroIndexedCycleDay();
     }
 
     public DayOfWeek getDayOfWeek() {
@@ -181,17 +192,5 @@ public class CycleSubspanGroup implements
     @Override
     public CycleSubspanGroupDto convertToDto() {
         return CycleSubspanGroupDto.extract(this);
-    }
-
-    @Override
-    public boolean overlaps(CycleSlice other) {
-        return overlapsCacheMap.computeIfAbsent(other, k -> computeOverlaps(other));
-    }
-
-    private Boolean computeOverlaps(CycleSlice otherSlice) {
-        if (otherSlice.equals(this)) return true;
-        if (getCycleSubspanJoins().isEmpty()) return false;
-        if (otherSlice.getCycleDay() != this.getCycleDay()) return false;
-        return otherSlice.getStartTime().isBefore(this.getEndTime()) && otherSlice.getEndTime().isAfter(this.getStartTime());
     }
 }
