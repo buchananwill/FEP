@@ -61,10 +61,13 @@ dependencies {
     implementation("com.microsoft.kiota:microsoft-kiota-serialization-json:1.3.0")
     // https://mvnrepository.com/artifact/com.microsoft.kiota/microsoft-kiota-http-okHttp
     implementation("com.microsoft.kiota:microsoft-kiota-http-okHttp:1.3.0")
+// https://mvnrepository.com/artifact/sh.ivan/java-to-zod-maven-plugin
+    implementation("sh.ivan:java-to-zod-maven-plugin:0.5.0")
 
 
 
     implementation("cz.habarta.typescript-generator:typescript-generator-core:3.2.1263")
+    implementation(gradleApi())
 
 
     testImplementation(platform("org.junit:junit-bom:5.10.3"))
