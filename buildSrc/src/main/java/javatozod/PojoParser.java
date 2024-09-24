@@ -1,5 +1,4 @@
-package javatozodfork;
-
+package javatozod;
 
 import cz.habarta.typescript.generator.*;
 import cz.habarta.typescript.generator.parser.Model;
@@ -7,6 +6,7 @@ import org.gradle.api.DefaultTask;
 import org.gradle.api.tasks.Input;
 import org.gradle.api.tasks.Optional;
 import org.gradle.api.tasks.OutputFile;
+import org.gradle.api.tasks.TaskAction;
 import org.slf4j.LoggerFactory;
 import sh.ivan.zod.Configuration;
 import sh.ivan.zod.JavaToZodConverter;
@@ -25,19 +25,14 @@ import java.util.Map;
 
 public class PojoParser extends DefaultTask {
 
+    public static final String SUBSCRIBE_TO_NUMBER_CONTEXT = """
+            
+            const { currentState: %s } = useSelectiveContextListenerNumber(
+             `${uniqueGraphName}-%s`,
+                `${uniqueGraphName}-%s-listener`
+              );
+            """;
     private static final org.slf4j.Logger log = LoggerFactory.getLogger(PojoParser.class);
-
-    public static void main(String[] args) {
-        PojoParser dtoParser = new PojoParser();
-        try {
-            dtoParser.init();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-
-
     // Path and name of generated file
     private File outputFile = null;
 
@@ -104,6 +99,100 @@ public class PojoParser extends DefaultTask {
     // Skip processing
     private boolean skip = false;
 
+
+    public PojoParser() {
+    }
+
+    @TaskAction
+    public void runTask() {
+        try {
+            init();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void init() throws IOException {
+        TypeScriptGenerator.setLogger(new cz.habarta.typescript.generator.Logger(loggingLevel));
+        TypeScriptGenerator.printVersion();
+        if (skip) {
+            TypeScriptGenerator.getLogger().info("Skipping plugin execution");
+            return;
+        }
+
+        // class loader
+        List<URL> urls = new ArrayList<>();
+        try {
+            // Retrieve the classpath using Gradle's compileClasspath configuration
+            getProject().getConfigurations().getByName("compileClasspath").forEach(file -> {
+                try {
+                    urls.add(file.toURI().toURL());
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            });
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to resolve classpath", e);
+        }
+
+
+        // Create a class loader using URLs from the classpath
+        try (URLClassLoader classLoader = new URLClassLoader(
+                urls.toArray(new URL[0]),
+                Thread.currentThread().getContextClassLoader())) {
+
+            // Get project name (equivalent to Maven's project.getArtifactId())
+            String artifactId = getProject().getName();
+
+
+            Settings settings = createSettings(classLoader);
+
+
+            cz.habarta.typescript.generator.Input.Parameters parameters = new cz.habarta.typescript.generator.Input.Parameters();
+            parameters.classNames = classes;
+            parameters.classNamePatterns = classPatterns;
+            parameters.classesWithAnnotations = classesWithAnnotations;
+            parameters.classesImplementingInterfaces = classesImplementingInterfaces;
+            parameters.classesExtendingClasses = classesExtendingClasses;
+            parameters.jaxrsApplicationClassName = classesFromJaxrsApplication;
+            parameters.automaticJaxrsApplication = classesFromAutomaticJaxrsApplication;
+            parameters.isClassNameExcluded = settings.getExcludeFilter();
+//            parameters.classLoader = classLoader;
+            parameters.scanningAcceptedPackages = scanningAcceptedPackages;
+            parameters.debug = loggingLevel == cz.habarta.typescript.generator.Logger.Level.Debug;
+
+            cz.habarta.typescript.generator.Input input = cz.habarta.typescript.generator.Input.from(parameters);
+            TypeScriptGenerator typeScriptGenerator = new TypeScriptGenerator(settings);
+            Model model = typeScriptGenerator.getModelParser().parseModel(input.getSourceTypes());
+            Configuration configuration = Configuration.builder()
+                    .schemaNamePrefix(schemaNamePrefix)
+                    .schemaNameSuffix(schemaNameSuffix)
+                    .build();
+            JavaToZodConverter javaToZodConverter = new JavaToZodConverter(typeScriptGenerator.getModelParser(), configuration);
+            Map<String, ObjectSchema> beanSchemas = javaToZodConverter.getBeanSchemas(model);
+            SchemaFileWriter schemaFileWriter = new SchemaFileWriter(beanSchemas, outputFile);
+            schemaFileWriter.write();
+
+        } catch (IOException e) {
+            log.error(e.getMessage());
+        }
+    }
+
+    private Settings createSettings(URLClassLoader classLoader) {
+        Settings settings = new Settings();
+        settings.setExcludeFilter(excludeClasses, excludeClassPatterns);
+        settings.jsonLibrary = jsonLibrary;
+        settings.setJackson2Configuration(classLoader, jackson2Configuration);
+        settings.gsonConfiguration = gsonConfiguration;
+        settings.jsonbConfiguration = jsonbConfiguration;
+        settings.scanSpringApplication = scanSpringApplication;
+        settings.loadIncludePropertyAnnotations(classLoader, includePropertyAnnotations);
+        settings.loadExcludePropertyAnnotations(classLoader, excludePropertyAnnotations);
+        settings.classLoader = classLoader;
+        settings.outputKind = TypeScriptOutputKind.global; // Unused, but required by settings validation
+        settings.outputFileType = TypeScriptFileType.implementationFile;
+        return settings;
+    }
 
     @OutputFile
     public File getOutputFile() {
@@ -198,7 +287,6 @@ public class PojoParser extends DefaultTask {
     }
 
     @Input
-    @Optional
     public boolean isClassesFromAutomaticJaxrsApplication() {
         return classesFromAutomaticJaxrsApplication;
     }
@@ -297,7 +385,6 @@ public class PojoParser extends DefaultTask {
     }
 
     @Input
-    @Optional
     public boolean isScanSpringApplication() {
         return scanSpringApplication;
     }
@@ -317,105 +404,12 @@ public class PojoParser extends DefaultTask {
     }
 
     @Input
-    @Optional
     public boolean isSkip() {
         return skip;
     }
 
     public void setSkip(boolean skip) {
         this.skip = skip;
-    }
-    public static final String SUBSCRIBE_TO_NUMBER_CONTEXT = """
-            
-            const { currentState: %s } = useSelectiveContextListenerNumber(
-             `${uniqueGraphName}-%s`,
-                `${uniqueGraphName}-%s-listener`
-              );
-            """;
-
-    public PojoParser() {
-    }
-
-    private Settings createSettings(URLClassLoader classLoader) {
-        Settings settings = new Settings();
-        settings.setExcludeFilter(excludeClasses, excludeClassPatterns);
-        settings.jsonLibrary = jsonLibrary;
-        settings.setJackson2Configuration(classLoader, jackson2Configuration);
-        settings.gsonConfiguration = gsonConfiguration;
-        settings.jsonbConfiguration = jsonbConfiguration;
-        settings.scanSpringApplication = scanSpringApplication;
-        settings.loadIncludePropertyAnnotations(classLoader, includePropertyAnnotations);
-        settings.loadExcludePropertyAnnotations(classLoader, excludePropertyAnnotations);
-        settings.classLoader = classLoader;
-        settings.outputKind = TypeScriptOutputKind.global; // Unused, but required by settings validation
-        settings.outputFileType = TypeScriptFileType.implementationFile;
-        return settings;
-    }
-
-
-    public void init() throws IOException {
-        TypeScriptGenerator.setLogger(new cz.habarta.typescript.generator.Logger(loggingLevel));
-        TypeScriptGenerator.printVersion();
-        if (skip) {
-            TypeScriptGenerator.getLogger().info("Skipping plugin execution");
-            return;
-        }
-
-        // class loader
-        List<URL> urls = new ArrayList<>();
-        try {
-            // Retrieve the classpath using Gradle's compileClasspath configuration
-            getProject().getConfigurations().getByName("compileClasspath").forEach(file -> {
-                try {
-                    urls.add(file.toURI().toURL());
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                }
-            });
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to resolve classpath", e);
-        }
-
-
-        // Create a class loader using URLs from the classpath
-        try (URLClassLoader classLoader = new URLClassLoader(
-                urls.toArray(new URL[0]),
-                Thread.currentThread().getContextClassLoader())) {
-
-            // Get project name (equivalent to Maven's project.getArtifactId())
-            String artifactId = getProject().getName();
-
-
-            Settings settings = createSettings(classLoader);
-
-            cz.habarta.typescript.generator.Input.Parameters parameters = new cz.habarta.typescript.generator.Input.Parameters();
-            parameters.classNames = classes;
-            parameters.classNamePatterns = classPatterns;
-            parameters.classesWithAnnotations = classesWithAnnotations;
-            parameters.classesImplementingInterfaces = classesImplementingInterfaces;
-            parameters.classesExtendingClasses = classesExtendingClasses;
-            parameters.jaxrsApplicationClassName = classesFromJaxrsApplication;
-            parameters.automaticJaxrsApplication = classesFromAutomaticJaxrsApplication;
-            parameters.isClassNameExcluded = settings.getExcludeFilter();
-            parameters.classLoader = classLoader;
-            parameters.scanningAcceptedPackages = scanningAcceptedPackages;
-            parameters.debug = loggingLevel == cz.habarta.typescript.generator.Logger.Level.Debug;
-
-            cz.habarta.typescript.generator.Input input = cz.habarta.typescript.generator.Input.from(parameters);
-            TypeScriptGenerator typeScriptGenerator = new TypeScriptGenerator(settings);
-            Model model = typeScriptGenerator.getModelParser().parseModel(input.getSourceTypes());
-            Configuration configuration = Configuration.builder()
-                    .schemaNamePrefix(schemaNamePrefix)
-                    .schemaNameSuffix(schemaNameSuffix)
-                    .build();
-            JavaToZodConverter javaToZodConverter = new JavaToZodConverter(typeScriptGenerator.getModelParser(), configuration);
-            Map<String, ObjectSchema> beanSchemas = javaToZodConverter.getBeanSchemas(model);
-            SchemaFileWriter schemaFileWriter = new SchemaFileWriter(beanSchemas, outputFile);
-            schemaFileWriter.write();
-
-        } catch (IOException e) {
-            log.error(e.getMessage());
-        }
     }
 
 }

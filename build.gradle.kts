@@ -1,5 +1,7 @@
 import cz.habarta.typescript.generator.*
 
+
+
 plugins {
     id("org.springframework.boot") version "3.3.3"
     id("java")
@@ -122,4 +124,10 @@ tasks {
         optionalPropertiesDeclaration = OptionalPropertiesDeclaration.questionMark
         mapDate = DateMapping.asString
     }
+    register<javatozod.PojoParser>("parsePojo") {
+        outputFile = file("${buildDir}/java-to-zod/schemas.ts")
+        jsonLibrary = JsonLibrary.jackson2
+    }
+
 }
+
