@@ -2,16 +2,14 @@ package javatozod;
 
 import cz.habarta.typescript.generator.*;
 import cz.habarta.typescript.generator.parser.Model;
+import javatozod.schema.ObjectSchema;
+import lombok.Setter;
 import org.gradle.api.DefaultTask;
 import org.gradle.api.tasks.Input;
 import org.gradle.api.tasks.Optional;
 import org.gradle.api.tasks.OutputFile;
 import org.gradle.api.tasks.TaskAction;
 import org.slf4j.LoggerFactory;
-import sh.ivan.zod.Configuration;
-import sh.ivan.zod.JavaToZodConverter;
-import sh.ivan.zod.SchemaFileWriter;
-import sh.ivan.zod.schema.ObjectSchema;
 
 import java.io.File;
 import java.io.IOException;
@@ -23,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 
+@Setter
 public class PojoParser extends DefaultTask {
 
     public static final String SUBSCRIBE_TO_NUMBER_CONTEXT = """
@@ -122,17 +121,12 @@ public class PojoParser extends DefaultTask {
 
         // class loader
         List<URL> urls = new ArrayList<>();
-        try {
-            // Retrieve the classpath using Gradle's compileClasspath configuration
-            getProject().getConfigurations().getByName("compileClasspath").forEach(file -> {
-                try {
-                    urls.add(file.toURI().toURL());
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                }
-            });
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to resolve classpath", e);
+        // Add the output directory for your compiled classes (this excludes dependencies)
+        File classesDir = new File(getProject().getBuildDir(), "classes/java/main");
+
+        // Check if the directory exists before adding it
+        if (classesDir.exists()) {
+            urls.add(classesDir.toURI().toURL());
         }
 
 
@@ -157,7 +151,7 @@ public class PojoParser extends DefaultTask {
             parameters.jaxrsApplicationClassName = classesFromJaxrsApplication;
             parameters.automaticJaxrsApplication = classesFromAutomaticJaxrsApplication;
             parameters.isClassNameExcluded = settings.getExcludeFilter();
-//            parameters.classLoader = classLoader;
+            parameters.classLoader = classLoader;
             parameters.scanningAcceptedPackages = scanningAcceptedPackages;
             parameters.debug = loggingLevel == cz.habarta.typescript.generator.Logger.Level.Debug;
 
@@ -203,18 +197,10 @@ public class PojoParser extends DefaultTask {
         return outputFile;
     }
 
-    public void setOutputFile(File outputFile) {
-        this.outputFile = outputFile;
-    }
-
     @Input
     @Optional
     public String getSchemaNamePrefix() {
         return schemaNamePrefix;
-    }
-
-    public void setSchemaNamePrefix(String schemaNamePrefix) {
-        this.schemaNamePrefix = schemaNamePrefix;
     }
 
     @Input
@@ -223,17 +209,9 @@ public class PojoParser extends DefaultTask {
         return schemaNameSuffix;
     }
 
-    public void setSchemaNameSuffix(String schemaNameSuffix) {
-        this.schemaNameSuffix = schemaNameSuffix;
-    }
-
     @Input
     public List<String> getClasses() {
         return classes;
-    }
-
-    public void setClasses(List<String> classes) {
-        this.classes = classes;
     }
 
     @Input
@@ -242,18 +220,10 @@ public class PojoParser extends DefaultTask {
         return classPatterns;
     }
 
-    public void setClassPatterns(List<String> classPatterns) {
-        this.classPatterns = classPatterns;
-    }
-
     @Input
     @Optional
     public List<String> getClassesWithAnnotations() {
         return classesWithAnnotations;
-    }
-
-    public void setClassesWithAnnotations(List<String> classesWithAnnotations) {
-        this.classesWithAnnotations = classesWithAnnotations;
     }
 
     @Input
@@ -262,18 +232,10 @@ public class PojoParser extends DefaultTask {
         return classesImplementingInterfaces;
     }
 
-    public void setClassesImplementingInterfaces(List<String> classesImplementingInterfaces) {
-        this.classesImplementingInterfaces = classesImplementingInterfaces;
-    }
-
     @Input
     @Optional
     public List<String> getClassesExtendingClasses() {
         return classesExtendingClasses;
-    }
-
-    public void setClassesExtendingClasses(List<String> classesExtendingClasses) {
-        this.classesExtendingClasses = classesExtendingClasses;
     }
 
     @Input
@@ -282,17 +244,9 @@ public class PojoParser extends DefaultTask {
         return classesFromJaxrsApplication;
     }
 
-    public void setClassesFromJaxrsApplication(String classesFromJaxrsApplication) {
-        this.classesFromJaxrsApplication = classesFromJaxrsApplication;
-    }
-
     @Input
     public boolean isClassesFromAutomaticJaxrsApplication() {
         return classesFromAutomaticJaxrsApplication;
-    }
-
-    public void setClassesFromAutomaticJaxrsApplication(boolean classesFromAutomaticJaxrsApplication) {
-        this.classesFromAutomaticJaxrsApplication = classesFromAutomaticJaxrsApplication;
     }
 
     @Input
@@ -301,18 +255,10 @@ public class PojoParser extends DefaultTask {
         return scanningAcceptedPackages;
     }
 
-    public void setScanningAcceptedPackages(List<String> scanningAcceptedPackages) {
-        this.scanningAcceptedPackages = scanningAcceptedPackages;
-    }
-
     @Input
     @Optional
     public List<String> getExcludeClasses() {
         return excludeClasses;
-    }
-
-    public void setExcludeClasses(List<String> excludeClasses) {
-        this.excludeClasses = excludeClasses;
     }
 
     @Input
@@ -321,18 +267,10 @@ public class PojoParser extends DefaultTask {
         return excludeClassPatterns;
     }
 
-    public void setExcludeClassPatterns(List<String> excludeClassPatterns) {
-        this.excludeClassPatterns = excludeClassPatterns;
-    }
-
     @Input
     @Optional
     public List<String> getIncludePropertyAnnotations() {
         return includePropertyAnnotations;
-    }
-
-    public void setIncludePropertyAnnotations(List<String> includePropertyAnnotations) {
-        this.includePropertyAnnotations = includePropertyAnnotations;
     }
 
     @Input
@@ -341,17 +279,9 @@ public class PojoParser extends DefaultTask {
         return excludePropertyAnnotations;
     }
 
-    public void setExcludePropertyAnnotations(List<String> excludePropertyAnnotations) {
-        this.excludePropertyAnnotations = excludePropertyAnnotations;
-    }
-
     @Input
     public JsonLibrary getJsonLibrary() {
         return jsonLibrary;
-    }
-
-    public void setJsonLibrary(JsonLibrary jsonLibrary) {
-        this.jsonLibrary = jsonLibrary;
     }
 
     @Input
@@ -360,18 +290,10 @@ public class PojoParser extends DefaultTask {
         return jackson2Configuration;
     }
 
-    public void setJackson2Configuration(Jackson2Configuration jackson2Configuration) {
-        this.jackson2Configuration = jackson2Configuration;
-    }
-
     @Input
     @Optional
     public GsonConfiguration getGsonConfiguration() {
         return gsonConfiguration;
-    }
-
-    public void setGsonConfiguration(GsonConfiguration gsonConfiguration) {
-        this.gsonConfiguration = gsonConfiguration;
     }
 
     @Input
@@ -380,17 +302,9 @@ public class PojoParser extends DefaultTask {
         return jsonbConfiguration;
     }
 
-    public void setJsonbConfiguration(JsonbConfiguration jsonbConfiguration) {
-        this.jsonbConfiguration = jsonbConfiguration;
-    }
-
     @Input
     public boolean isScanSpringApplication() {
         return scanSpringApplication;
-    }
-
-    public void setScanSpringApplication(boolean scanSpringApplication) {
-        this.scanSpringApplication = scanSpringApplication;
     }
 
     @Input
@@ -399,17 +313,9 @@ public class PojoParser extends DefaultTask {
         return loggingLevel;
     }
 
-    public void setLoggingLevel(Logger.Level loggingLevel) {
-        this.loggingLevel = loggingLevel;
-    }
-
     @Input
     public boolean isSkip() {
         return skip;
-    }
-
-    public void setSkip(boolean skip) {
-        this.skip = skip;
     }
 
 }

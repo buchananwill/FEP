@@ -127,6 +127,7 @@ tasks {
     register<javatozod.PojoParser>("parsePojo") {
         outputFile = file("${buildDir}/java-to-zod/schemas.ts")
         jsonLibrary = JsonLibrary.jackson2
+        classPatterns = mutableListOf("**.Dto.*")
     }
 
 }

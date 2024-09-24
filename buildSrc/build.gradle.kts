@@ -15,9 +15,15 @@ repositories {
 
 dependencies {
 
-// https://mvnrepository.com/artifact/sh.ivan/java-to-zod-maven-plugin
-    implementation("sh.ivan:java-to-zod-maven-plugin:0.5.0")
+// https://mvnrepository.com/artifact/jakarta.validation/jakarta.validation-api
+    implementation("jakarta.validation:jakarta.validation-api:3.1.0")
 
+
+    // https://mvnrepository.com/artifact/org.projectlombok/lombok
+    implementation("org.projectlombok:lombok:1.18.34")
+    annotationProcessor("org.projectlombok:lombok:1.18.34")
+// https://mvnrepository.com/artifact/com.google.guava/guava
+    implementation("com.google.guava:guava:33.3.1-jre")
 
 
     implementation("cz.habarta.typescript-generator:typescript-generator-core:3.2.1263")
@@ -39,13 +45,6 @@ tasks.withType<JavaCompile> {
     options.annotationProcessorPath = configurations["annotationProcessor"]
 }
 
-
-buildscript {
-    dependencies {
-        classpath("org.postgresql:postgresql:42.7.3")
-        classpath("org.flywaydb:flyway-database-postgresql:10.17.0")
-    }
-}
 
 
 
