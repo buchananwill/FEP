@@ -32,20 +32,20 @@ public class ArraySchemaBuilder {
     }
 
     private Set<AnnotatedElement> getComponentAnnotatedElements(TypeDescriptor typeDescriptor) {
-        var annotatedElements = new HashSet<AnnotatedElement>();
-        typeDescriptor.getAnnotatedElements().forEach(annotatedElement -> {
+        HashSet<AnnotatedElement> annotatedElements = new HashSet<AnnotatedElement>();
+        for (AnnotatedElement annotatedElement : typeDescriptor.getAnnotatedElements()) {
             if (annotatedElement instanceof Method) {
                 if (((Method) annotatedElement).getParameterCount() == 0) {
-                    var annotatedType = ((Method) annotatedElement).getAnnotatedReturnType();
+                    AnnotatedType annotatedType = ((Method) annotatedElement).getAnnotatedReturnType();
                     getComponentAnnotatedElement(annotatedType).ifPresent(annotatedElements::add);
                 }
             } else if (annotatedElement instanceof Field) {
-                var annotatedType = ((Field) annotatedElement).getAnnotatedType();
+                AnnotatedType annotatedType = ((Field) annotatedElement).getAnnotatedType();
                 getComponentAnnotatedElement(annotatedType).ifPresent(annotatedElements::add);
             } else if (annotatedElement instanceof AnnotatedType) {
                 getComponentAnnotatedElement((AnnotatedType) annotatedElement).ifPresent(annotatedElements::add);
             }
-        });
+        }
         return annotatedElements;
     }
 

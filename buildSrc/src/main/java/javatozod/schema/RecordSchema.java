@@ -11,16 +11,19 @@ import java.util.Set;
 @ToString(callSuper = true)
 @EqualsAndHashCode(callSuper = true)
 public class RecordSchema extends Schema {
-    private final Schema componentType;
+    private final Schema keyTypeDescriptor;
+    private final Schema valueTypeDescriptor;
 
-    public RecordSchema(Schema componentType, Set<Attribute> attributes) {
+    public RecordSchema(Schema keyTypeDescriptor, Schema valueTypeDescriptor, Set<Attribute> attributes) {
         super(attributes);
-        this.componentType = componentType;
+        this.keyTypeDescriptor = keyTypeDescriptor;
+        this.valueTypeDescriptor = valueTypeDescriptor;
     }
 
     @Override
     protected String zodType(String prefix) {
-        return prefix + "record(" + componentType.asZodSchema(prefix) + ")";
+        return String.format("%srecord(%s, %s)", prefix, keyTypeDescriptor.asZodSchema(prefix), valueTypeDescriptor.asZodSchema(prefix));
+
     }
 
     @Override

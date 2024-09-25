@@ -22,7 +22,7 @@ public class TypeDescriptor {
 
     public TypeDescriptor(Class<?> container, PropertyModel propertyModel) {
         this.type = propertyModel.getType();
-        var annotatedElements = new HashSet<AnnotatedElement>();
+        HashSet<AnnotatedElement> annotatedElements = new HashSet<AnnotatedElement>();
         getField(container, propertyModel).ifPresent(annotatedElements::add);
         annotatedElements.addAll(getAllMethods(propertyModel));
         this.annotatedElements = Set.copyOf(annotatedElements);

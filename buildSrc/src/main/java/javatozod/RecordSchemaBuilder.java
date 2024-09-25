@@ -1,8 +1,7 @@
 package javatozod;
 
-import cz.habarta.typescript.generator.type.JGenericArrayType;
 import cz.habarta.typescript.generator.type.JParameterizedType;
-import javatozod.schema.ArraySchema;
+import javatozod.schema.RecordSchema;
 import javatozod.schema.Schema;
 import javatozod.schema.attribute.Attribute;
 
@@ -20,48 +19,89 @@ public class RecordSchemaBuilder {
     }
 
     public Schema build(TypeDescriptor typeDescriptor, Set<Attribute> attributes) {
-        TypeDescriptor componentTypeDescriptor = getComponentTypeDescriptor(typeDescriptor);
-        return new ArraySchema(converter.getReferentialSchema(componentTypeDescriptor), attributes);
+        TypeDescriptor keyTypeDescriptor = getKeyTypeDescriptor(typeDescriptor);
+        TypeDescriptor valueTypeDescriptor = getValueTypeDescriptor(typeDescriptor);
+
+        return new RecordSchema(
+                converter.getReferentialSchema(keyTypeDescriptor),
+                converter.getReferentialSchema(valueTypeDescriptor),
+                attributes
+        );
     }
 
-    private TypeDescriptor getComponentTypeDescriptor(TypeDescriptor typeDescriptor) {
-        Type componentType = getComponentType(typeDescriptor.getType());
-        Set<AnnotatedElement> componentAnnotatedElements = getComponentAnnotatedElements(typeDescriptor);
-        return new TypeDescriptor(componentType, componentAnnotatedElements);
+    private TypeDescriptor getKeyTypeDescriptor(TypeDescriptor typeDescriptor) {
+        Type keyType = getKeyType(typeDescriptor.getType());
+        Set<AnnotatedElement> keyAnnotatedElements = getKeyAnnotatedElements(typeDescriptor);
+        return new TypeDescriptor(keyType, keyAnnotatedElements);
     }
 
-    private Set<AnnotatedElement> getComponentAnnotatedElements(TypeDescriptor typeDescriptor) {
-        var annotatedElements = new HashSet<AnnotatedElement>();
-        typeDescriptor.getAnnotatedElements().forEach(annotatedElement -> {
+
+    private TypeDescriptor getValueTypeDescriptor(TypeDescriptor typeDescriptor) {
+        Type valueType = getValueType(typeDescriptor.getType());
+        Set<AnnotatedElement> valueAnnotatedElements = getValueAnnotatedElements(typeDescriptor);
+        return new TypeDescriptor(valueType, valueAnnotatedElements);
+    }
+    private Set<AnnotatedElement> getKeyAnnotatedElements(TypeDescriptor typeDescriptor) {
+        HashSet<AnnotatedElement> annotatedElements = new HashSet<>();
+        for (AnnotatedElement annotatedElement : typeDescriptor.getAnnotatedElements()) {
             if (annotatedElement instanceof Method) {
                 if (((Method) annotatedElement).getParameterCount() == 0) {
-                    var annotatedType = ((Method) annotatedElement).getAnnotatedReturnType();
-                    getComponentAnnotatedElement(annotatedType).ifPresent(annotatedElements::add);
+                    AnnotatedType annotatedType = ((Method) annotatedElement).getAnnotatedReturnType();
+                    getKeyAnnotatedElement(annotatedType).ifPresent(annotatedElements::add);
                 }
             } else if (annotatedElement instanceof Field) {
-                var annotatedType = ((Field) annotatedElement).getAnnotatedType();
-                getComponentAnnotatedElement(annotatedType).ifPresent(annotatedElements::add);
+                AnnotatedType annotatedType = ((Field) annotatedElement).getAnnotatedType();
+                getKeyAnnotatedElement(annotatedType).ifPresent(annotatedElements::add);
             } else if (annotatedElement instanceof AnnotatedType) {
-                getComponentAnnotatedElement((AnnotatedType) annotatedElement).ifPresent(annotatedElements::add);
+                getKeyAnnotatedElement((AnnotatedType) annotatedElement).ifPresent(annotatedElements::add);
             }
-        });
+        }
         return annotatedElements;
     }
 
-    private Optional<AnnotatedElement> getComponentAnnotatedElement(AnnotatedType annotatedType) {
+    private Optional<AnnotatedElement> getKeyAnnotatedElement(AnnotatedType annotatedType) {
         if (annotatedType instanceof AnnotatedParameterizedType) {
             return Optional.of(((AnnotatedParameterizedType) annotatedType).getAnnotatedActualTypeArguments()[0]);
         }
         return Optional.empty();
     }
 
-    private Type getComponentType(Type type) {
-        if (type instanceof Class<?> && ((Class<?>) type).isArray()) {
-            return ((Class<?>) type).getComponentType();
-        } else if (type instanceof JParameterizedType parameterizedType) {
-            return parameterizedType.getActualTypeArguments()[0];
-        } else if (type instanceof JGenericArrayType) {
-            return ((JGenericArrayType) type).getGenericComponentType();
+    private Set<AnnotatedElement> getValueAnnotatedElements(TypeDescriptor typeDescriptor) {
+        HashSet<AnnotatedElement> annotatedElements = new HashSet<>();
+        for (AnnotatedElement annotatedElement : typeDescriptor.getAnnotatedElements()) {
+            if (annotatedElement instanceof Method) {
+                if (((Method) annotatedElement).getParameterCount() == 0) {
+                    AnnotatedType annotatedType = ((Method) annotatedElement).getAnnotatedReturnType();
+                    getValueAnnotatedElement(annotatedType).ifPresent(annotatedElements::add);
+                }
+            } else if (annotatedElement instanceof Field) {
+                AnnotatedType annotatedType = ((Field) annotatedElement).getAnnotatedType();
+                getValueAnnotatedElement(annotatedType).ifPresent(annotatedElements::add);
+            } else if (annotatedElement instanceof AnnotatedType) {
+                getValueAnnotatedElement((AnnotatedType) annotatedElement).ifPresent(annotatedElements::add);
+            }
+        }
+        return annotatedElements;
+    }
+
+    private Optional<AnnotatedElement> getValueAnnotatedElement(AnnotatedType annotatedType) {
+        if (annotatedType instanceof AnnotatedParameterizedType) {
+            return Optional.of(((AnnotatedParameterizedType) annotatedType).getAnnotatedActualTypeArguments()[1]);
+        }
+        return Optional.empty();
+    }
+
+    private Type getKeyType(Type type) {
+        if (type instanceof JParameterizedType parameterizedType) {
+            return parameterizedType.getActualTypeArguments()[0];  // Key type
+        } else {
+            throw new IllegalArgumentException("Unsupported type: " + type);
+        }
+    }
+
+    private Type getValueType(Type type) {
+        if (type instanceof JParameterizedType parameterizedType) {
+            return parameterizedType.getActualTypeArguments()[1];  // Value type
         } else {
             throw new IllegalArgumentException("Unsupported type: " + type);
         }
