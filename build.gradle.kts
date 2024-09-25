@@ -63,8 +63,7 @@ dependencies {
     implementation("com.microsoft.kiota:microsoft-kiota-serialization-json:1.3.0")
     // https://mvnrepository.com/artifact/com.microsoft.kiota/microsoft-kiota-http-okHttp
     implementation("com.microsoft.kiota:microsoft-kiota-http-okHttp:1.3.0")
-// https://mvnrepository.com/artifact/sh.ivan/java-to-zod-maven-plugin
-    implementation("sh.ivan:java-to-zod-maven-plugin:0.5.0")
+
 
 
 
@@ -128,6 +127,7 @@ tasks {
         outputFile = file("${buildDir}/java-to-zod/schemas.ts")
         jsonLibrary = JsonLibrary.jackson2
         classPatterns = mutableListOf("**.Dto.*")
+        classesWithAnnotations = mutableListOf("org.javatozod.GenerateZodSchema")
         excludeClasses = mutableListOf("java.util.function.Function", "com.futuredyme.Dto.WorkTaskTypeMatrix",  "com.futuredyme.Dto.Interfaces.NestedDto", "com.futuredyme.Dto.GenericNestedDto", "com.futuredyme.Dto.EventSource", "com.futuredyme.Dto.Bespoke.InitRequests.BulkRepeatPostRequest", "com.futuredyme.Dto.DataSummaries.GenericTableRow")
         excludeClassPatterns = mutableListOf("com.futuredyme.Algorithms.**", "com.futuredyme.Entities.**")
     }

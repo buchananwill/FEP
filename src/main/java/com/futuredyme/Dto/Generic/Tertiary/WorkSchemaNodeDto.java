@@ -4,6 +4,7 @@ import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import jakarta.annotation.Nullable;
+import jakarta.validation.constraints.NotNull;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
@@ -16,9 +17,13 @@ import java.util.UUID;
  */
 @GenerateZodSchema
 public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNode, WorkSchemaNodeDto, Long>, LongIdentifiable {
+    @NotNull(message = "allowBundle missing")
     private final Boolean allowBundle;
+    @NotNull(message = "preferCarousel missing")
     private final Boolean preferCarousel;
+    @NotNull(message = "dominanceFactor missing")
     private final Float dominanceFactor;
+    @NotNull(message = "priority missing")
     private final Float priority;
     private final List<Long> workSchemaNodeAssignmentIds;
     @Nullable

@@ -15,7 +15,7 @@ import org.slf4j.LoggerFactory;
 
 import java.lang.reflect.Type;
 import java.math.BigInteger;
-import java.time.Instant;
+import java.time.*;
 import java.util.*;
 
 public class JavaToZodConverter {
@@ -35,6 +35,21 @@ public class JavaToZodConverter {
             Byte.class,
             Short.class,
             BigInteger.class);
+
+    private static final Set<Class<?>> JAVA_ZONED_DATE_TIME_TYPES = Set.of(
+            ZonedDateTime.class
+    );
+    private static final Set<Class<?>> JAVA_LOCAL_DATE_TIME_TYPES = Set.of(
+            Instant.class,
+            LocalDateTime.class
+    );
+    private static final Set<Class<?>> JAVA_LOCAL_DATE = Set.of(
+            LocalDate.class
+    );
+    private static final Set<Class<?>> JAVA_LOCAL_TIME_TYPES = Set.of(
+            LocalTime.class
+    );
+    public static final String ZOD_ANY = "any()";
 
     private final AttributeProcessor attributeProcessor;
     private final ObjectSchemaBuilder objectSchemaBuilder;
@@ -63,9 +78,6 @@ public class JavaToZodConverter {
         return buildSchema(type, null, attributes, false);
     }
 
-    /**
-     * TODO: Add an "if(isMap(type)) statement.
-     * */
     private Schema buildSchema(
             Type type, TypeDescriptor typeDescriptor, Set<Attribute> attributes, boolean useReferenceForObject) {
         if (type == String.class) {
@@ -82,6 +94,18 @@ public class JavaToZodConverter {
         if (isDate(type)) {
             return new DateSchema(attributes);
         }
+        if (isJavaDateTime(type)) {
+            return new JavaDateTimeSchema(attributes);
+        }
+        if (isJavaLocalDate(type)) {
+            return new JavaLocalDateSchema(attributes);
+        }
+        if (isJavaLocalDateTime(type)) {
+            return new JavaLocalDateTimeSchema(attributes);
+        }
+        if (isJavaLocalTime(type)) {
+            return new JavaLocalTimeSchema(attributes);
+        }
         if (isNumber(type)) {
             return buildNumberSchema((Class<?>) type, attributes);
         }
@@ -95,6 +119,7 @@ public class JavaToZodConverter {
             return recordSchemaBuilder.build(typeDescriptor, attributes);
         }
         if (useReferenceForObject) {
+
             return new ReferenceSchema(getSchemaName(type), attributes);
         }
         return objectSchemaBuilder.build((Class<?>) type, attributes);
@@ -123,7 +148,24 @@ public class JavaToZodConverter {
     }
 
     private boolean isDate(Type type) {
-        return type == Date.class || type == Instant.class;
+        return type == Date.class;
+    }
+
+    private boolean isJavaDateTime(Type type) {
+        if (type instanceof Class<?> clazz) return JAVA_ZONED_DATE_TIME_TYPES.contains(clazz);
+        return false;
+    }
+    private boolean isJavaLocalTime(Type type) {
+        if (type instanceof Class<?> clazz) return JAVA_LOCAL_TIME_TYPES.contains(clazz);
+        return false;
+    }
+    private boolean isJavaLocalDateTime(Type type) {
+        if (type instanceof Class<?> clazz) return JAVA_LOCAL_DATE_TIME_TYPES.contains(clazz);
+        return false;
+    }
+    private boolean isJavaLocalDate(Type type) {
+        if (type instanceof Class<?> clazz) return JAVA_LOCAL_DATE.contains(clazz);
+        return false;
     }
 
     private boolean isEnum(Type type) {
@@ -156,6 +198,6 @@ public class JavaToZodConverter {
                     + configuration.getSchemaNameSuffix();
         }
         logger.error("No name for {}", type);
-        return "";
+        return ZOD_ANY;
     }
 }

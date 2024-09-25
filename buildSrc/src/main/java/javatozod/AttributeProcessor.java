@@ -3,7 +3,7 @@ package javatozod;
 import jakarta.validation.constraints.*;
 import javatozod.schema.attribute.*;
 
-
+import javax.annotation.Nullable;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.AnnotatedElement;
 import java.lang.reflect.Method;
@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class AttributeProcessor {
-    private static final Set<Class<? extends Annotation>> JSR_380_ANNOTATIONS = Set.of(
+    private static final Set<Class<? extends Annotation>> JSR_380_ANNOTATIONS_AND_JAVAX = Set.of(
             AssertFalse.class,
             AssertTrue.class,
             DecimalMax.class, // Not yet implemented
@@ -29,6 +29,7 @@ public class AttributeProcessor {
             NotBlank.class,
             NotEmpty.class,
             NotNull.class,
+            Nullable.class,
             Null.class, // Not yet implemented
             Past.class, // Not yet implemented
             PastOrPresent.class, // Not yet implemented
@@ -62,7 +63,8 @@ public class AttributeProcessor {
     public Set<Attribute> getAttributesForAnnotations(Type type, Set<Annotation> annotations) {
         HashSet<Attribute> attributes = new HashSet<>(processAnnotations(type, annotations));
         if (isNullable(type, annotations)) {
-            attributes.add(new OptionalNullableAttribute());
+            attributes.add(new NullableAttribute());
+            attributes.add(new OptionalAttribute());
         }
         if (attributes.contains(new SizeAttribute(1, Integer.MAX_VALUE))
                 && attributes.stream()
@@ -77,12 +79,12 @@ public class AttributeProcessor {
 
     private boolean isNullable(Type type, Set<Annotation> annotations) {
         return !(type instanceof Class<?> && ((Class<?>) type).isPrimitive())
-                && annotations.stream().map(Annotation::annotationType).noneMatch(NOT_NULL_ANNOTATIONS::contains);
+                && annotations.stream().map(Annotation::annotationType).anyMatch(Nullable.class::equals);
     }
 
     private Set<Attribute> processAnnotations(Type type, Set<Annotation> annotations) {
         return annotations.stream()
-                .filter(annotation -> JSR_380_ANNOTATIONS.contains(annotation.annotationType()))
+                .filter(annotation -> JSR_380_ANNOTATIONS_AND_JAVAX.contains(annotation.annotationType()))
                 .map(annotation -> processAnnotation(type, annotation))
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());

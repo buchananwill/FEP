@@ -135,10 +135,6 @@ public class PojoParser extends DefaultTask {
                 urls.toArray(new URL[0]),
                 Thread.currentThread().getContextClassLoader())) {
 
-            // Get project name (equivalent to Maven's project.getArtifactId())
-            String artifactId = getProject().getName();
-
-
             Settings settings = createSettings(classLoader);
 
 

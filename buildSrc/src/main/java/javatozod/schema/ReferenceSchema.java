@@ -7,6 +7,8 @@ import lombok.ToString;
 
 import java.util.Set;
 
+import static javatozod.JavaToZodConverter.ZOD_ANY;
+
 @Getter
 @ToString(callSuper = true)
 @EqualsAndHashCode(callSuper = true)
@@ -25,6 +27,10 @@ public class ReferenceSchema extends Schema {
 
     @Override
     public String asZodSchema(String prefix) {
-        return prefix + "lazy(() => " + reference + Attribute.writeAttributes(getAttributes()) + ")";
+        String writtenAttributes = Attribute.writeAttributes(getAttributes());
+        if (reference.equals(ZOD_ANY)) {
+            return prefix + reference + writtenAttributes;
+        }
+        return prefix + "lazy(() => " + reference + writtenAttributes + ")";
     }
 }

@@ -5,7 +5,6 @@ import java.util.List;
 public class RolePostRequest<T> {
 
     private final T baseEntity;
-
     private final List<SuitabilityPostRequest> suitabilities;
     private final List<AvailabilityPostRequest> availabilities;
 
