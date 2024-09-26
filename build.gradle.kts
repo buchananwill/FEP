@@ -1,5 +1,4 @@
 import cz.habarta.typescript.generator.*
-import java.util.function.Function
 
 
 plugins {
@@ -124,13 +123,13 @@ tasks {
         mapDate = DateMapping.asString
     }
     register<javatozod.PojoParser>("parsePojo") {
-        outputFile = file("${buildDir}/java-to-zod/schemas.ts")
+        outputFile = file("D:\\Coding\\fep-dashboard-1.0.0\\src\\api\\generated-schemas\\schemas.ts")
         jsonLibrary = JsonLibrary.jackson2
         classPatterns = mutableListOf("**.Dto.*")
-        classes = mutableListOf("com.futuredyme.Dto.TestDto")
         classesWithAnnotations = mutableListOf("org.javatozod.GenerateZodSchema")
+        optionalAnnotations = mutableListOf("javax.annotation.Nullable")
         excludeClasses = mutableListOf("java.util.function.Function", "com.futuredyme.Dto.WorkTaskTypeMatrix",  "com.futuredyme.Dto.Interfaces.NestedDto", "com.futuredyme.Dto.GenericNestedDto", "com.futuredyme.Dto.EventSource", "com.futuredyme.Dto.Bespoke.InitRequests.BulkRepeatPostRequest", "com.futuredyme.Dto.DataSummaries.GenericTableRow")
-        excludeClassPatterns = mutableListOf("com.futuredyme.Algorithms.**", "com.futuredyme.Entities.**")
+        excludeClassPatterns = mutableListOf("com.futuredyme.Algorithms.**", "com.futuredyme.Entities.**", "com.futuredyme.Dto.DataSummaries.Feasibility.**")
     }
 
 }

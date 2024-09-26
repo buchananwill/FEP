@@ -13,6 +13,7 @@ import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.io.IOException;
+import java.lang.annotation.Annotation;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.util.ArrayList;
@@ -90,6 +91,7 @@ public class PojoParser extends DefaultTask {
 
     // Skip processing
     private boolean skip = false;
+    private List<String> optionalAnnotations = Collections.emptyList();
 
 
     public PojoParser() {
@@ -174,6 +176,7 @@ public class PojoParser extends DefaultTask {
         settings.classLoader = classLoader;
         settings.outputKind = TypeScriptOutputKind.global; // Unused, but required by settings validation
         settings.outputFileType = TypeScriptFileType.implementationFile;
+        settings.loadOptionalAnnotations(classLoader, optionalAnnotations);
         return settings;
     }
 
@@ -266,6 +269,12 @@ public class PojoParser extends DefaultTask {
     @Optional
     public List<String> getExcludePropertyAnnotations() {
         return excludePropertyAnnotations;
+    }
+
+    @Input
+    @Optional
+    public List<String> getOptionalAnnotations() {
+        return optionalAnnotations;
     }
 
     @Input

@@ -3,14 +3,14 @@ package com.futuredyme.Dto.Generic.Tertiary;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
-import jakarta.annotation.Nullable;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeTypes;
 import jakarta.validation.constraints.NotNull;
 import org.javatozod.GenerateZodSchema;
 
+import javax.annotation.Nullable;
 import java.io.Serializable;
 import java.util.List;
 import java.util.Objects;
-import java.util.UUID;
 
 /**
  * DTO for {@link WorkSchemaNode}
@@ -40,29 +40,7 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
     private final Long carouselId;
     @Nullable
     private final Long workProjectSeriesSchemaId;
-    private final String resolutionMode;
-
-    public WorkSchemaNodeDto(Long workProjectSeriesSchemaId, Long id, String name, Long knowledgeLevelId, Long knowledgeDomainId, Long carouselId, Long carouselGroupId, List<Long> workSchemaNodeAssignmentIds,
-                             Long carouselOptionId,
-                             Boolean allowBundle,
-                             Float priority,
-                             Float dominanceFactor,
-                             Boolean preferCarousel, String resolutionMode) {
-        this.workProjectSeriesSchemaId = workProjectSeriesSchemaId;
-        this.id = id;
-        this.name = name;
-        this.knowledgeLevelId = knowledgeLevelId;
-        this.knowledgeDomainId = knowledgeDomainId;
-        this.carouselId = carouselId;
-        this.carouselGroupId = carouselGroupId;
-        this.workSchemaNodeAssignmentIds = workSchemaNodeAssignmentIds;
-        this.carouselOptionId = carouselOptionId;
-        this.allowBundle = allowBundle;
-        this.priority = priority;
-        this.dominanceFactor = dominanceFactor;
-        this.preferCarousel = preferCarousel;
-        this.resolutionMode = resolutionMode;
-    }
+    private final WorkSchemaNodeTypes resolutionMode;
 
     private WorkSchemaNodeDto(Builder builder) {
         this.workProjectSeriesSchemaId = builder.workProjectSeriesSchemaId;
@@ -81,7 +59,7 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
         this.resolutionMode = builder.resolutionMode;
     }
 
-    public String getResolutionMode() {
+    public WorkSchemaNodeTypes getResolutionMode() {
         return resolutionMode;
     }
 
@@ -176,7 +154,7 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
     }
 
     public static class Builder {
-        public String resolutionMode;
+        public WorkSchemaNodeTypes resolutionMode;
         private Long carouselOptionId;
         private Long workProjectSeriesSchemaId;
         private Long id;
@@ -254,7 +232,7 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
             this.preferCarousel = preferCarousel;
             return this;
         }
-        public Builder withResolutionMode(String resolutionMode) {
+        public Builder withResolutionMode(WorkSchemaNodeTypes resolutionMode) {
             this.resolutionMode = resolutionMode;
             return this;
         }

@@ -323,7 +323,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
                 .withDominanceFactor(dominanceFactor)
                 .withPriority(priority)
                 .withPreferCarousel(preferCarousel)
-                .withResolutionMode(getResolutionMode().name())
+                .withResolutionMode(getResolutionMode())
                 .withKnowledgeLevelId(knowledgeLevelId)
                 .withKnowledgeDomainId(knowledgeDomainId)
                 .withCarouselId(carouselId)
