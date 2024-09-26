@@ -4,6 +4,7 @@ import cz.habarta.typescript.generator.parser.PropertyModel;
 import lombok.Data;
 
 import java.beans.Introspector;
+import java.lang.annotation.Annotation;
 import java.lang.reflect.*;
 import java.util.HashSet;
 import java.util.Objects;
@@ -22,19 +23,35 @@ public class TypeDescriptor {
         HashSet<AnnotatedElement> annotatedElements = new HashSet<>();
         // Check if the class is a record
         if (container.isRecord()) {
-            // Add all annotations from the record components
-            RecordComponent[] components = container.getRecordComponents();
-            for (RecordComponent component : components) {
-                if (component.getName().equals(propertyModel.getOriginalMember().getName())) {
-                    annotatedElements.add(component);
-                }
-            }
+            addAnnotationsFromRecordConstructor(container, propertyModel, annotatedElements);
         } else {
             // Existing field handling
             getField(container, propertyModel).ifPresent(annotatedElements::add);
             annotatedElements.addAll(getAllMethods(propertyModel));
         }
         this.annotatedElements = Set.copyOf(annotatedElements);
+    }
+
+    private static void addAnnotationsFromRecordConstructor(Class<?> container, PropertyModel propertyModel, HashSet<AnnotatedElement> annotatedElements) {
+        // Get the primary constructor of the record
+        Constructor<?>[] constructors = container.getDeclaredConstructors();
+        for (Constructor<?> constructor : constructors) {
+            if (constructor.getParameterCount() == container.getRecordComponents().length) {
+                // We found the primary constructor
+                Parameter[] parameters = constructor.getParameters();
+                for (int i = 0; i < parameters.length; i++) {
+                    // Match the parameter with the record component
+                    if (parameters[i].getName().equals(propertyModel.getOriginalMember().getName())) {
+                        // Get the annotations from the constructor parameter
+                        Annotation[] annotations = parameters[i].getAnnotations();
+                        // Process these annotations
+                        for (Annotation annotation : annotations) {
+                            annotatedElements.add(parameters[i]); // Or handle as needed
+                        }
+                    }
+                }
+            }
+        }
     }
 
     public TypeDescriptor(Type type, Set<AnnotatedElement> annotatedElements) {

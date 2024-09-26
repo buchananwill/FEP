@@ -4,17 +4,18 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.futuredyme.Dto.Generic.Primary.KnowledgeLevelSeriesDto;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
 import org.javatozod.GenerateZodSchema;
 
 import java.util.List;
 
 @GenerateZodSchema
 public record WorkTaskTypeListMatrix(
-        @Min(value = 1, message = ValidationErrorMessages.PLEASE_SUPPLY_AT_LEAST_ONE + "knowledgeLevelSeries")
+        @Size(min = 1, message = ValidationErrorMessages.PLEASE_SUPPLY_AT_LEAST_ONE + "knowledgeLevelSeries")
         List<KnowledgeLevelSeriesDto> knowledgeLevelSeriesDtoList,
-        @Min(value = 1, message = ValidationErrorMessages.PLEASE_SUPPLY_AT_LEAST_ONE + "knowledgeDomain")
+        @Size(min = 1, message = ValidationErrorMessages.PLEASE_SUPPLY_AT_LEAST_ONE + "knowledgeDomain")
         List<KnowledgeDomainDto> knowledgeDomainDtoList,
-        @Min(value = 1, message = ValidationErrorMessages.PLEASE_SUPPLY_AT_LEAST_ONE + "workTaskTypeName")
+        @Size(min = 1, message = ValidationErrorMessages.PLEASE_SUPPLY_AT_LEAST_ONE + "workTaskTypeName")
         List<String> workTaskTypeNames
 ) {
 

@@ -24,13 +24,6 @@ import java.util.Map;
 @Setter
 public class PojoParser extends DefaultTask {
 
-    public static final String SUBSCRIBE_TO_NUMBER_CONTEXT = """
-            
-            const { currentState: %s } = useSelectiveContextListenerNumber(
-             `${uniqueGraphName}-%s`,
-                `${uniqueGraphName}-%s-listener`
-              );
-            """;
     private static final org.slf4j.Logger log = LoggerFactory.getLogger(PojoParser.class);
     // Path and name of generated file
     private File outputFile = null;
