@@ -1,11 +1,13 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Time;
 
+import com.futuredyme.Dto.CycleSubspanWithJoinsListDto;
 import com.futuredyme.Dto.Generic.Primary.CycleSubspanGroupDto;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanGroupEditDto;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanJoinDto;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;
+import com.futuredyme.EntityViews.time.CycleSubspanGroupViewDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchController;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForCollections;
@@ -64,4 +66,11 @@ public class CycleSubspanGroupController extends AbstractCrudBatchController<Cyc
     protected BaseBatchService<CycleSubspanGroup, CycleSubspanGroupDto, Long> getBatchingService() {
         return cycleSubspanGroupBatchService;
     }
+
+    @GetMapping("/cycleSubspanGroupView/{cycleId}")
+    public ResponseEntity<List<CycleSubspanGroupViewDto>> getCycleSubspanGroupViewList(@PathVariable Long cycleId) {
+        System.out.println(cycleId);
+        return  ResponseEntity.ok(cycleSubspanGroupService.getGroupViewList(cycleId));
+    }
+
 }

@@ -6,6 +6,7 @@ import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
+import java.util.Comparator;
 import java.util.Objects;
 
 @NamedEntityGraph(
@@ -117,7 +118,7 @@ public class CycleSubspanJoin implements ItemEntityRead<CycleSubspanGroup, Cycle
      * ONE-INDEXED
      * */
     public Integer getJoinOrdinal() {
-        return getCycleSubspanGroup().getCycleSubspanJoins().indexOf(this)+1;
+        return getCycleSubspanGroup().getCycleSubspanJoins().stream().sorted(Comparator.comparing(CycleSubspanJoin::getCycleSubspan)).toList().indexOf(this)+1;
     }
 
     public Long getId() {

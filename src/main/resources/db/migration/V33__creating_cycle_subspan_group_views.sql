@@ -16,8 +16,8 @@ CREATE VIEW cycle_subspan_group_view AS
 WITH earliest_start_time AS (
     SELECT
         csg.id AS group_id,
-        MIN(cssetv.start_time) AS csg_start_time,
-        MAX(cssetv.end_time) as csg_end_time,
+        MIN(cssetv.start_time) AS group_start_time,
+        MAX(cssetv.end_time) as group_end_time,
         COUNT(csj.id) AS size
     FROM
         cycle_subspan_start_end_time_view cssetv
@@ -33,10 +33,11 @@ SELECT
     cssetv.start_time,
     cssetv.end_time,
     cssetv.zero_indexed_cycle_day,
+    cssetv.cycle_id,
     csj.id as cycle_subspan_join_id,
     csg.id as cycle_subspan_group_id,
-    est.csg_start_time,
-    est.csg_end_time,
+    est.group_start_time,
+    est.group_end_time,
     est.size,
     ROW_NUMBER() OVER (PARTITION BY csg.id ORDER BY cssetv.start_time) AS join_ordinal
 FROM
@@ -48,4 +49,17 @@ FROM
         JOIN
     earliest_start_time est ON csg.id = est.group_id
 ORDER BY
-    cssetv.zero_indexed_cycle_day, est.csg_start_time, est.size, cssetv.start_time;
+    cssetv.zero_indexed_cycle_day, est.group_start_time, est.size, cssetv.start_time;
+
+create view cycle_aggregate_view as
+select
+    cy.*,
+    count(distinct cs.id)  as cycle_subspan_count,
+    count(distinct csgv.cycle_subspan_group_id) as cycle_subspan_group_count,
+    max(csgv.size) as max_cycle_subspan_group_size,
+    min(csgv.size) as min_cycle_subspan_group_size,
+    ARRAY_AGG(distinct csgv.size order by csgv.size) as cycle_subspan_group_sizes
+from cycle cy
+         join cycle_subspan_start_end_time_view cs on cy.id = cs.cycle_id
+         join cycle_subspan_group_view csgv on cs.id = csgv.cycle_subspan_id
+group by cy.id;

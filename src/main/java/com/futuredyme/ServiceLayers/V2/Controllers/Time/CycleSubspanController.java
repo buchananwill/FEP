@@ -76,4 +76,6 @@ public class CycleSubspanController extends AbstractCrudBatchWithTypeController<
         System.out.println(cycleId);
         return  ResponseEntity.ok(cycleSubspanService.getCycleSubspansWithJoinsListDtos(cycleId));
     }
+
+
 }

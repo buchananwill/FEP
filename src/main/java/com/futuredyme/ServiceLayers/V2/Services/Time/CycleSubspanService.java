@@ -7,10 +7,15 @@ import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
 import com.futuredyme.Dto.CycleSubspanWithJoinsListDto;
 import com.futuredyme.Entities.Time.TimeSpan;
+import com.futuredyme.EntityViews.time.CycleSubspanGroupViewDto;
+import com.futuredyme.EntityViews.time.CycleSubspanJoinView;
+import com.futuredyme.EntityViews.time.CycleSubspanView;
+import com.futuredyme.EntityViews.time.CycleSubspanViewRepository;
 import com.futuredyme.ServiceLayers.Repositories.CycleRepository;
 import com.futuredyme.ServiceLayers.Repositories.CycleSubspanJoinRepository;
 import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
 import jakarta.persistence.EntityNotFoundException;
@@ -24,11 +29,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.DayOfWeek;
 import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class CycleSubspanService extends AbstractBaseWithTypeService<
@@ -45,12 +49,17 @@ public class CycleSubspanService extends AbstractBaseWithTypeService<
     private final TimeSpanService timeSpanService;
 
     protected final CycleSubspanJoinRepository cycleSubspanJoinRepository;
+    private final CycleSubspanGroupService cycleSubspanGroupService;
+    private final CycleSubspanViewRepository cycleSubspanViewRepository;
 
-    public CycleSubspanService(CycleSubspanRepository cycleSubspanRepository, CycleRepository cycleRepository, TimeSpanService timeSpanService, CycleSubspanJoinRepository cycleSubspanJoinRepository) {
+    public CycleSubspanService(CycleSubspanRepository cycleSubspanRepository, CycleRepository cycleRepository, TimeSpanService timeSpanService, CycleSubspanJoinRepository cycleSubspanJoinRepository, CycleSubspanGroupService cycleSubspanGroupService,
+                               CycleSubspanViewRepository cycleSubspanViewRepository) {
         this.cycleSubspanRepository = cycleSubspanRepository;
         this.cycleRepository = cycleRepository;
         this.timeSpanService = timeSpanService;
         this.cycleSubspanJoinRepository = cycleSubspanJoinRepository;
+        this.cycleSubspanGroupService = cycleSubspanGroupService;
+        this.cycleSubspanViewRepository = cycleSubspanViewRepository;
     }
 
 
@@ -88,10 +97,19 @@ public class CycleSubspanService extends AbstractBaseWithTypeService<
 
     @Transactional(readOnly = true)
     public List<CycleSubspanWithJoinsListDto> getCycleSubspansWithJoinsListDtos(Long cycleId) {
-        List<CycleSubspan> list = cycleSubspanRepository.findByCycle_Id(cycleId);
-                return list.stream()
-                .sorted(CycleSubspan::compareTo)
-                .map(CycleSubspanWithJoinsListDto::extract)
+        List<CycleSubspanGroupViewDto> groupViewList = cycleSubspanGroupService.getGroupViewList(cycleId);
+        Map<Long, CycleSubspanGroupViewDto> longCycleSubspanGroupViewDtoMap = MappingFunctions.mapIdsToEntities(groupViewList);
+        List<CycleSubspanView> cycleSubspanViews = cycleSubspanViewRepository.findByCycleId(cycleId);
+        Map<Long, List<CycleSubspanGroupViewDto.CycleSubspanJoinViewLeanDto>> cycleSubspanIdToLeanJoinList = groupViewList.stream().map(CycleSubspanGroupViewDto::cycleSubspanJoinViewLeanDtos)
+                .flatMap(Collection::stream)
+                .collect(Collectors.groupingBy(CycleSubspanGroupViewDto.CycleSubspanJoinViewLeanDto::cycleSubspanId));
+        return cycleSubspanViews
+                .stream()
+                .map(vcsView -> CycleSubspanWithJoinsListDto.extract(
+                        vcsView,
+                        cycleSubspanIdToLeanJoinList.getOrDefault(vcsView.getId(), new ArrayList<>()),
+                        longCycleSubspanGroupViewDtoMap)
+                )
                 .toList();
     }
 

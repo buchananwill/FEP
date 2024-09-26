@@ -5,9 +5,13 @@ import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanGroupEditDto;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanJoinDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;
+import com.futuredyme.EntityViews.time.CycleSubspanGroupView;
+import com.futuredyme.EntityViews.time.CycleSubspanGroupViewDto;
+import com.futuredyme.EntityViews.time.CycleSubspanGroupViewRepository;
 import com.futuredyme.Sandbox.GeneratorsV2.CycleSubspanGroupGenerator;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
@@ -32,12 +36,15 @@ public class CycleSubspanGroupService extends AbstractBaseService<CycleSubspanGr
     private final CycleSubspanJoinRepository cycleSubspanJoinRepository;
 
     private final CycleRepository cycleRepository;
+    private final CycleSubspanGroupViewRepository cycleSubspanGroupViewRepository;
 
-    public CycleSubspanGroupService(CycleSubspanGroupRepository cycleSubspanGroupRepository, CycleSubspanRepository cycleSubspanRepository, CycleSubspanJoinRepository cycleSubspanJoinRepository, CycleRepository cycleRepository) {
+    public CycleSubspanGroupService(CycleSubspanGroupRepository cycleSubspanGroupRepository, CycleSubspanRepository cycleSubspanRepository, CycleSubspanJoinRepository cycleSubspanJoinRepository, CycleRepository cycleRepository,
+                                    CycleSubspanGroupViewRepository cycleSubspanGroupViewRepository) {
         this.cycleSubspanGroupRepository = cycleSubspanGroupRepository;
         this.cycleSubspanRepository = cycleSubspanRepository;
         this.cycleSubspanJoinRepository = cycleSubspanJoinRepository;
         this.cycleRepository = cycleRepository;
+        this.cycleSubspanGroupViewRepository = cycleSubspanGroupViewRepository;
     }
 
 
@@ -205,4 +212,8 @@ public class CycleSubspanGroupService extends AbstractBaseService<CycleSubspanGr
         }).orElse(new ArrayList<>());
     }
 
+    public List<CycleSubspanGroupViewDto> getGroupViewList(Long cycleId) {
+        List<CycleSubspanGroupView> csgViews = cycleSubspanGroupViewRepository.findByCycle_Id(cycleId);
+        return csgViews.stream().distinct().map(SelfSerializing::convertToDto).toList();
+    }
 }
