@@ -42,6 +42,26 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
     private final Long workProjectSeriesSchemaId;
     private final WorkSchemaNodeTypes resolutionMode;
 
+    /**
+     * Needed for Jackson
+     * */
+    public WorkSchemaNodeDto(Boolean allowBundle, Boolean preferCarousel, Float dominanceFactor, Float priority, List<Long> workSchemaNodeAssignmentIds, @Nullable Long carouselOptionId, Long id, @Nullable Long knowledgeDomainId, @Nullable Long knowledgeLevelId, String name, @Nullable Long carouselGroupId, @Nullable Long carouselId, @Nullable Long workProjectSeriesSchemaId, WorkSchemaNodeTypes resolutionMode) {
+        this.allowBundle = allowBundle;
+        this.preferCarousel = preferCarousel;
+        this.dominanceFactor = dominanceFactor;
+        this.priority = priority;
+        this.workSchemaNodeAssignmentIds = workSchemaNodeAssignmentIds;
+        this.carouselOptionId = carouselOptionId;
+        this.id = id;
+        this.knowledgeDomainId = knowledgeDomainId;
+        this.knowledgeLevelId = knowledgeLevelId;
+        this.name = name;
+        this.carouselGroupId = carouselGroupId;
+        this.carouselId = carouselId;
+        this.workProjectSeriesSchemaId = workProjectSeriesSchemaId;
+        this.resolutionMode = resolutionMode;
+    }
+
     private WorkSchemaNodeDto(Builder builder) {
         this.workProjectSeriesSchemaId = builder.workProjectSeriesSchemaId;
         this.id = builder.id;

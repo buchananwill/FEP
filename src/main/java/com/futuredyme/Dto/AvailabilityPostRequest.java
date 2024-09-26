@@ -14,10 +14,10 @@ import java.util.List;
 @GenerateZodSchema
 public record AvailabilityPostRequest(
         DayOfWeek day,
-        @JsonFormat(pattern = HOUR_MINUTES_SECONDS)
+        @JsonFormat(pattern = HOURS_MINUTES_SECONDS)
         @Schema(type = "string", format = "time", example = "10:20:00")
         LocalTime startTime,
-        @JsonFormat(pattern = HOUR_MINUTES_SECONDS)
+        @JsonFormat(pattern = HOURS_MINUTES_SECONDS)
         @Schema(type = "string", format = "time", example = "11:00:00")
         LocalTime endTime,
         @Min(value = 1, message = "Please provide exactly one role type")
@@ -25,5 +25,5 @@ public record AvailabilityPostRequest(
         List<String> roleTypeNames,
         AvailabilityCode availabilityCode
 ) {
-        public static final String HOUR_MINUTES_SECONDS = "HH:mm:ss";
+        public static final String HOURS_MINUTES_SECONDS = "HH:mm:ss";
 }

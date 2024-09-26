@@ -10,13 +10,15 @@ import java.io.Serializable;
 import java.time.LocalTime;
 import java.util.Objects;
 
+import static com.futuredyme.Dto.AvailabilityPostRequest.HOURS_MINUTES_SECONDS;
+
 /**
  * DTO for {@link TimeDivision}
  */
 @GenerateZodSchema
 public class TimeDivisionDto implements Serializable, DtoWrapper<TimeDivision, TimeDivisionDto, Long> {
     private final Long id;
-    @JsonFormat(pattern = "HH:mm:ss")
+    @JsonFormat(pattern = HOURS_MINUTES_SECONDS)
     @Schema(type = "string", format = "time", example = "10:20:00")
     private final LocalTime instant;
 

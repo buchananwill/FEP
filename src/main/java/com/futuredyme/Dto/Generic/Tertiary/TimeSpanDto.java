@@ -10,17 +10,19 @@ import java.io.Serializable;
 import java.time.LocalTime;
 import java.util.Objects;
 
+import static com.futuredyme.Dto.AvailabilityPostRequest.HOURS_MINUTES_SECONDS;
+
 /**
  * DTO for {@link TimeSpan}
  */
 //@Schema
 @GenerateZodSchema
 public class TimeSpanDto implements Serializable, TypeDto<TimeSpan, TimeSpanDto> {
-    @JsonFormat(pattern = "HH:mm:ss")
+    @JsonFormat(pattern = HOURS_MINUTES_SECONDS)
     @Schema(type = "string", format = "time", example = "10:20:00")
     private LocalTime startTimeDivisionInstant;
 
-    @JsonFormat(pattern = "HH:mm:ss")
+    @JsonFormat(pattern = HOURS_MINUTES_SECONDS)
     @Schema(type = "string", format = "time", example = "11:00:00")
     private LocalTime endTimeDivisionInstant;
     private Long id;
