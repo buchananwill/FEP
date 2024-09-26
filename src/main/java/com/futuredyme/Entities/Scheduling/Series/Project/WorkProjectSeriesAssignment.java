@@ -36,7 +36,6 @@ import org.hibernate.envers.Audited;
                 @NamedSubgraph(
                         name = "cycleSubspanGroup.subgraph",
                         attributeNodes = {
-                                @NamedAttributeNode("size"),
                         }
                 ),
                 @NamedSubgraph(

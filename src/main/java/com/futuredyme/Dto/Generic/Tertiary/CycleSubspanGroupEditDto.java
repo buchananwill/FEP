@@ -30,26 +30,22 @@ public class CycleSubspanGroupEditDto implements Serializable, LongIdentifiable 
     @JsonSetter(nulls = Nulls.AS_EMPTY, contentNulls = Nulls.AS_EMPTY)
     private final List<Integer> sizesStartingAtCycleSubspanId;
 
-    private final Integer maxGroupSize;
-
     @JsonCreator
-    public CycleSubspanGroupEditDto(Long id, TimeSpanDto timeSpanDto, Long parentCycleId, String name, Integer zeroIndexedCycleDay, @Nullable List<Integer> sizesStartingAtCycleSubspanId, Integer maxGroupSize) {
+    public CycleSubspanGroupEditDto(Long id, TimeSpanDto timeSpanDto, Long parentCycleId, String name, Integer zeroIndexedCycleDay, @Nullable List<Integer> sizesStartingAtCycleSubspanId) {
         this.id = id;
         this.timeSpanDto = timeSpanDto;
         this.parentCycleId = parentCycleId;
         this.name = name;
         this.zeroIndexedCycleDay = zeroIndexedCycleDay;
         this.sizesStartingAtCycleSubspanId = sizesStartingAtCycleSubspanId == null ? new ArrayList<>() : sizesStartingAtCycleSubspanId;
-        this.maxGroupSize = maxGroupSize;
     }
-    public CycleSubspanGroupEditDto(CycleSubspanDto cycleSubspanDto, List<Integer> sizesStartingAtCycleSubspanId, Integer maxGroupSize) {
+    public CycleSubspanGroupEditDto(CycleSubspanDto cycleSubspanDto, List<Integer> sizesStartingAtCycleSubspanId) {
         id = cycleSubspanDto.getId();
         timeSpanDto = cycleSubspanDto.getTimeSpanDto();
         parentCycleId = cycleSubspanDto.getParentCycleId();
         name = cycleSubspanDto.getName();
         zeroIndexedCycleDay = cycleSubspanDto.getZeroIndexedCycleDay();
         this.sizesStartingAtCycleSubspanId = sizesStartingAtCycleSubspanId;
-        this.maxGroupSize = maxGroupSize;
     }
 
 
@@ -104,7 +100,4 @@ public class CycleSubspanGroupEditDto implements Serializable, LongIdentifiable 
         return sizesStartingAtCycleSubspanId;
     }
 
-    public Integer getMaxGroupSize() {
-        return maxGroupSize;
-    }
 }

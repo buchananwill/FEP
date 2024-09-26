@@ -9,8 +9,6 @@ import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.CycleSubspanGrou
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.Scheduling.Cache.CycleModel;
 import jakarta.persistence.*;
-import org.hibernate.annotations.Fetch;
-import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 
 import java.time.DayOfWeek;
@@ -63,8 +61,6 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
 
     @Column(name = "cycle_day_zero")
     private DayOfWeek cycleDayZero;
-    @Column(name = "max_group_size", nullable = false)
-    private Integer maxGroupSize = 2;
 
     @OneToMany(mappedBy = "cycle", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<Schedule> schedules = new ArrayList<>();
@@ -127,7 +123,6 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
                 getId(),
                 getCycleLengthInDays(),
                 getCycleDayZero(),
-                getMaxGroupSize(),
                 getCycleLengthInWeeks(),
                 getValidCycleSubspanGroupSizes().stream().sorted(Comparator.comparing(Integer::intValue)).toList()
         );
@@ -137,13 +132,7 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
         return cycleDayZero;
     }
 
-    /**
-     * Need to create a view to compute this.
-     * */
-    @Deprecated
-    public Integer getMaxGroupSize() {
-        return maxGroupSize;
-    }
+
 
     @Override
     public List<CycleSubspan> getCycleSubSpans() {
@@ -203,11 +192,6 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
 
     public void setCycleStartDay(DayOfWeek cycleDayZero) {
         this.cycleDayZero = cycleDayZero;
-    }
-
-    @Deprecated
-    public void setMaxGroupSize(Integer maxGroupSize) {
-        this.maxGroupSize = maxGroupSize;
     }
 
     public void createCycleSubspanGroupSnapshotList(FeasibilityReport feasibilityReport) {

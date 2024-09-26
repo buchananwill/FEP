@@ -19,7 +19,6 @@ public class CycleDto implements Serializable, DtoWrapper<Cycle, CycleDto, Long>
 
     private final Long id;
     private final Integer cycleLengthInDays;
-    private final Integer maxGroupSize;
     private final List<Integer> cycleSubspanGroupSizes;
 
     @NotNull(message = "Start day must be non-null")
@@ -30,13 +29,12 @@ public class CycleDto implements Serializable, DtoWrapper<Cycle, CycleDto, Long>
     private final Integer cycleLengthInWeeks;
 
     public CycleDto(Long id, Integer cycleLengthInDays, DayOfWeek cycleDayZero,
-                    Integer maxGroupSize,
                     Integer cycleLengthInWeeks, List<Integer> cycleSubspanGroupSizes) {
         this.id = id;
         this.cycleLengthInDays = cycleLengthInDays;
         this.cycleDayZero = cycleDayZero;
 
-        this.maxGroupSize = maxGroupSize;
+
         this.cycleLengthInWeeks = cycleLengthInWeeks;
         this.cycleSubspanGroupSizes = cycleSubspanGroupSizes;
     }
@@ -83,10 +81,6 @@ public class CycleDto implements Serializable, DtoWrapper<Cycle, CycleDto, Long>
     @Override
     public CycleDto unWrapDto() {
         return this;
-    }
-
-    public Integer getMaxGroupSize() {
-        return maxGroupSize;
     }
 
     public Integer getCycleLengthInWeeks() {

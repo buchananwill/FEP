@@ -170,7 +170,6 @@ public class JuddTimetableConstants {
         Map<LocalTime, TimeSpan> timeDivisionMap = new HashMap<>();
 
         Cycle juddCycle = new Cycle(JUDD_CYCLE_LENGTH_IN_WEEKS);
-        juddCycle.setMaxGroupSize(JUDD_MAX_GROUP_SIZE);
         for (int week = 0; week < juddCycle.getCycleLengthInWeeks(); week++) {
             for (int dayValue = 0; dayValue < getSchoolDays().length; dayValue++) {
                 DayOfWeek day = getSchoolDays()[dayValue];

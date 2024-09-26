@@ -36,9 +36,6 @@ public class CycleSubspanGroup implements
     @Transient
     private final Map<CycleSlice, Boolean> overlapsCacheMap = new HashMap<>();
 
-    @Column(name = "size", nullable = false)
-    private Integer size = 0;
-
     @OneToMany(cascade = {CascadeType.ALL}, fetch = FetchType.LAZY, mappedBy = "cycleSubspanGroup")
 //    @Fetch(FetchMode.SUBSELECT)
     private Set<CycleSubspanJoin> cycleSubspanJoins = new LinkedHashSet<>();
@@ -64,19 +61,11 @@ public class CycleSubspanGroup implements
     public CycleSubspanJoin addCycleSubspanJoin(CycleSubspan cycleSubspan) {
         CycleSubspanJoin cycleSubspanJoin = new CycleSubspanJoin(cycleSubspan, this);
         cycleSubspanJoins.add(cycleSubspanJoin);
-        onJoinsChange();
         return cycleSubspanJoin;
 
 
     }
 
-    public void onJoinsChange() {
-        List<CycleSubspanJoin> list = cycleSubspanJoins.stream().sorted(Comparator.comparing(CycleSubspanJoin::getCycleSubspan)).toList();
-        for (int i = 0; i < list.size(); i++) {
-            list.get(i).setJoinOrdinal(i+1);
-        }
-        this.setSize(cycleSubspanJoins.size());
-    }
 
     /** For <strong>Hibernate</strong> */
     public CycleSubspanGroup() {
@@ -164,12 +153,7 @@ public class CycleSubspanGroup implements
     }
 
     public Integer getSize() {
-        if (size != null) return size;
-        else return cycleSubspanJoins.size();
-    }
-
-    protected void setSize(Integer size) {
-        this.size = size;
+        return cycleSubspanJoins.size();
     }
 
     public DayOfWeek getDayOfWeek() {

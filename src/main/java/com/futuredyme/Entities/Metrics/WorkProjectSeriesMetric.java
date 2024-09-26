@@ -35,7 +35,6 @@ import java.util.Objects;
                 @NamedSubgraph(
                         name = "cycleSubspanGroup.graph",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "size"),
                                 @NamedAttributeNode(value = "cycleSubspanJoins", subgraph = "cycleSubspanJoins.subgraph")
                         }
 
@@ -44,7 +43,6 @@ import java.util.Objects;
                         name = "cycleSubspanJoins.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "cycleSubspan"),
-                                @NamedAttributeNode(value = "joinOrdinal")
                         }
                 )
         }

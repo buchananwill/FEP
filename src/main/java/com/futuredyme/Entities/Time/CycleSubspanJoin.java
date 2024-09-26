@@ -5,7 +5,6 @@ import com.futuredyme.Entities.Interfaces.ItemEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
@@ -98,11 +97,6 @@ public class CycleSubspanJoin implements ItemEntityRead<CycleSubspanGroup, Cycle
     @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
     @JoinColumn(name = "cycle_subspan_group_id", nullable = false)
     private CycleSubspanGroup cycleSubspanGroup;
-    /**
-     * joinOrdinal is one-indexed. E.g. 1 of 2 is the first of a pair, and 2 of 2 is the last.
-     * */
-    @Column(name = "join_ordinal", nullable = false)
-    private Integer joinOrdinal;
 
     protected CycleSubspanJoin() {
     }
@@ -119,12 +113,11 @@ public class CycleSubspanJoin implements ItemEntityRead<CycleSubspanGroup, Cycle
         if (!parentCyclesMatch) throw new IllegalArgumentException("Parent cycles of every cycleSubspan in a group must match");
     }
 
+    /**
+     * ONE-INDEXED
+     * */
     public Integer getJoinOrdinal() {
-        return joinOrdinal;
-    }
-
-    public void setJoinOrdinal(Integer joinOrdinal) {
-        this.joinOrdinal = joinOrdinal;
+        return getCycleSubspanGroup().getCycleSubspanJoins().indexOf(this)+1;
     }
 
     public Long getId() {

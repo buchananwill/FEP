@@ -38,7 +38,6 @@ import java.util.*;
                         name = "cycleSubspanJoin.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "cycleSubspanGroup"),
-                                @NamedAttributeNode(value = "joinOrdinal"),
                         }
                 )
         }

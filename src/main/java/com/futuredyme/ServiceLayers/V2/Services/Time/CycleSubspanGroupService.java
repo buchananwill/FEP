@@ -117,8 +117,7 @@ public class CycleSubspanGroupService extends AbstractBaseService<CycleSubspanGr
                     cycleId,
                     cycleSubspanDto.getName(),
                     cycleSubspanDto.getZeroIndexedCycleDay(),
-                    sizesList,
-                    entry.getKey().getCycle().getMaxGroupSize()
+                    sizesList
             );
         }).toList();
     }
