@@ -67,7 +67,6 @@ dependencies {
 
 
     implementation("cz.habarta.typescript-generator:typescript-generator-core:3.2.1263")
-    implementation(gradleApi())
 
 
     testImplementation(platform("org.junit:junit-bom:5.10.3"))

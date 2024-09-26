@@ -10,16 +10,16 @@ import java.util.stream.Collectors;
 public interface Attribute {
     List<Class<? extends Attribute>> ATTRIBUTES_BY_PRIORITY = List.of(
             EqualsBooleanAttribute.class,
-            NotBlankAttribute.class,
             IntegerAttribute.class,
+            MinAttribute.class,
+            MaxAttribute.class,
+            SizeAttribute.class,
+            NotBlankAttribute.class,
             RegexAttribute.class,
             UuidAttribute.class,
             EmailAttribute.class,
             NegativeAttribute.class,
             PositiveAttribute.class,
-            MinAttribute.class,
-            MaxAttribute.class,
-            SizeAttribute.class,
             OptionalAttribute.class,
             NullableAttribute.class
     );
