@@ -126,7 +126,7 @@ tasks {
         optionalPropertiesDeclaration = OptionalPropertiesDeclaration.questionMark
         mapDate = DateMapping.asString
     }
-    parsePojo {
+    generateZodSchemas {
         outputFile = file("D:\\Coding\\fep-dashboard-1.0.0\\src\\api\\generated-schemas\\schemas.ts")
         jsonLibrary = JsonLibrary.jackson2
         classPatterns = mutableListOf("**.Dto.*")
