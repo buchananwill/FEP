@@ -1,12 +1,15 @@
 import cz.habarta.typescript.generator.*
 
 
+
+
 plugins {
     id("org.springframework.boot") version "3.3.3"
     id("java")
     id("org.hibernate.orm") version "6.6.0.Final"
     id("org.springdoc.openapi-gradle-plugin") version "1.8.0"
     id("cz.habarta.typescript-generator") version "3.2.1263"
+    id("java-to-zod-gradle-plugin") version "1.0-SNAPSHOT"
     id("org.flywaydb.flyway") version "10.0.0"
 }
 
@@ -16,12 +19,14 @@ group = "com.futuredyme"
 version = "1.0-SNAPSHOT"
 
 repositories {
+    mavenLocal()
     mavenCentral()
 }
 
 
 
 dependencies {
+
     implementation(platform("org.hibernate.orm:hibernate-platform:6.6.0.Final"))
     implementation("org.apache.poi:poi:5.3.0")
     implementation("org.apache.poi:poi-ooxml:5.3.0")
@@ -121,7 +126,7 @@ tasks {
         optionalPropertiesDeclaration = OptionalPropertiesDeclaration.questionMark
         mapDate = DateMapping.asString
     }
-    register<javatozod.PojoParser>("parsePojo") {
+    parsePojo {
         outputFile = file("D:\\Coding\\fep-dashboard-1.0.0\\src\\api\\generated-schemas\\schemas.ts")
         jsonLibrary = JsonLibrary.jackson2
         classPatterns = mutableListOf("**.Dto.*")
@@ -129,7 +134,10 @@ tasks {
         optionalAnnotations = mutableListOf("javax.annotation.Nullable")
         excludeClasses = mutableListOf("java.util.function.Function", "com.futuredyme.Dto.WorkTaskTypeMatrix",  "com.futuredyme.Dto.Interfaces.NestedDto", "com.futuredyme.Dto.GenericNestedDto", "com.futuredyme.Dto.EventSource", "com.futuredyme.Dto.Bespoke.InitRequests.BulkRepeatPostRequest", "com.futuredyme.Dto.DataSummaries.GenericTableRow")
         excludeClassPatterns = mutableListOf("com.futuredyme.Algorithms.**", "com.futuredyme.Entities.**", "com.futuredyme.Dto.DataSummaries.Feasibility.**")
+
     }
+
+
 
 }
 
