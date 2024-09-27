@@ -2456,8 +2456,6 @@ create table public.work_task_type_aud
         constraint fkdn7pgp1l0gwwhpo0c6bsrgwbj
             references public.revinfo,
     revtype                                smallint,
-    duration_in_cycle_subspans             integer,
-    duration_in_minutes                    integer,
     name                                   varchar(255),
     short_code                             varchar(2),
     work_task_type_resource_requirement_id bigint,
@@ -2535,8 +2533,6 @@ create table public.work_task_type
 (
     id                                     bigint  not null
         primary key,
-    duration_in_cycle_subspans             integer not null,
-    duration_in_minutes                    integer,
     short_code                             varchar(2),
     knowledge_domain_id                    bigint
         constraint fkflvqqbc203n0wcyq6s42tgcwy

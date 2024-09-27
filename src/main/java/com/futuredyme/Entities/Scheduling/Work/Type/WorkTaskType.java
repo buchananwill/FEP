@@ -117,12 +117,6 @@ public class WorkTaskType implements
     @JoinColumn(name = "validation_type_id")
     private ValidationType validationType;
 
-    @Column(name = "duration_in_cycle_subspans", nullable = false)
-    private Integer durationInCycleSubspans = 1;
-
-    @Column(name = "duration_in_minutes")
-    private Integer durationInMinutes;
-
     @OneToMany(mappedBy = "workTaskType")
     private Collection<WorkProjectSeriesSchema> workProjectSeriesSchemas = new HashSet<>();
     @OneToMany(mappedBy = "workTaskType")
@@ -206,21 +200,8 @@ public class WorkTaskType implements
         return assetRoleTypeWorkTaskTypeSuitabilities;
     }
 
-    public Integer getDurationInMinutes() {
-        return durationInMinutes;
-    }
 
-    public void setDurationInMinutes(Integer durationInMinutes) {
-        this.durationInMinutes = durationInMinutes;
-    }
 
-    public Integer getDurationInCycleSubspans() {
-        return durationInCycleSubspans;
-    }
-
-    public void setDurationInCycleSubspans(Integer durationInCycleSubspans) {
-        this.durationInCycleSubspans = durationInCycleSubspans;
-    }
 
     public Collection<TaskSequenceSchemaItem> getWorkProjectSchemaItems() {
         return taskSequenceSchemaItems;

@@ -21,7 +21,6 @@ public record WorkTaskDto(Long id,
                           Long serviceProductSeriesSchemaId,
                           String workProjectSeriesSchemaName,
                           WorkTaskTypeDto workTaskTypeDto,
-                          Integer taskLength,
                           LocalDateTime completedDate,
                           String notes) implements Serializable {
     public static WorkTaskDto extract(WorkTask workTask) {
@@ -31,7 +30,6 @@ public record WorkTaskDto(Long id,
                 workTask.getType().getId(),
                 workTask.getType().getName(),
                 WorkTaskTypeDto.extract(workTask.getType()),
-                workTask.getType().getDurationInCycleSubspans(),
                 workTask.getCompletedDate(),
                 workTask.getNotes()
 
