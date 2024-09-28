@@ -2,8 +2,8 @@
 <project version="4">
   <component name="JpaBuddyIdeaProjectConfig" newRepositoryParent="com.cosium.spring.data.jpa.entity.graph.repository.EntityGraphJpaRepository">
     <option name="defaultUnitInitialized" value="true" />
-    <option name="newEntityIdStrategy" value="Auto" />
     <option name="newEntityIdType" value="Long" />
+    <option name="newEntitySequenceItemName" value="&lt;Provided by ORM&gt;" />
     <option name="reLastEntityCreationPackage" value="src/main/java/com/futuredyme/EntityViews/Party" />
     <option name="renamerInitialized" value="true" />
     <option name="reverseEngineeringLastDbConnectionId" value="b2424d2c-1b06-4a3e-9dc0-568058f937c4" />

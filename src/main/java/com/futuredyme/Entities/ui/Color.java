@@ -1,5 +1,9 @@
 package com.futuredyme.Entities.ui;
 
+import com.futuredyme.Entities.Interfaces.HasColor;
+import com.futuredyme.Entities.Interfaces.HasColorAttribute;
+import com.futuredyme.Entities.Interfaces.HasColorSettable;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
@@ -21,49 +25,57 @@ import java.util.Set;
 @Entity
 @Table(name = "color")
 @Audited
-public class Color {
+public class Color implements SelfSerializing<Color, ColorDto, Long>, HasColor, HasColorSettable, HasColorAttribute {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
     private Long id;
     @Embedded
-    private ColorEmbeddable colorEmbeddable;
+    private ColorEmbeddable colorEmbeddable = new ColorEmbeddable();
 
     @Column(name = "name", length = 63)
     private String name;
 
-    @OneToMany(mappedBy = "color", orphanRemoval = true)
+    @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<KnowledgeDomain> knowledgeDomains = new LinkedHashSet<>();
 
-    @OneToMany(mappedBy = "color", orphanRemoval = true)
+    @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<ProviderRole> providerRoles = new LinkedHashSet<>();
 
-    @OneToMany(mappedBy = "color", orphanRemoval = true)
+    @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<AssetRole> assetRoles = new LinkedHashSet<>();
 
-    @OneToMany(mappedBy = "color", orphanRemoval = true)
+    @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<UserRole> userRoles = new LinkedHashSet<>();
 
-    @OneToMany(mappedBy = "color", orphanRemoval = true)
+    @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<UserRoleType> userRoleTypes = new LinkedHashSet<>();
 
-    @OneToMany(mappedBy = "color", orphanRemoval = true)
+    @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<ProviderRoleType> providerRoleTypes = new LinkedHashSet<>();
 
-    @OneToMany(mappedBy = "color", orphanRemoval = true)
+    @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<Party> parties = new LinkedHashSet<>();
 
-    @OneToMany(mappedBy = "color", orphanRemoval = true)
+    @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<OrganizationType> organizationTypes = new LinkedHashSet<>();
 
-    @OneToMany(mappedBy = "color", orphanRemoval = true)
+    @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<KnowledgeLevel> knowledgeLevels = new LinkedHashSet<>();
 
-    @OneToMany(mappedBy = "color", orphanRemoval = true)
+    @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<KnowledgeLevelSeries> knowledgeLevelSeries = new LinkedHashSet<>();
 
-    @OneToMany(mappedBy = "color", orphanRemoval = true)
+    @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<WorkTaskTypeName> workTaskTypeNames = new LinkedHashSet<>();
+
+    public Color() {
+        
+    }
+
+    public Color(HasColor colorDto) {
+        setAll(colorDto);
+    }
 
     public Set<WorkTaskTypeName> getWorkTaskTypeNames() {
         return workTaskTypeNames;
@@ -186,5 +198,94 @@ public class Color {
 
     public void setColorEmbeddable(ColorEmbeddable colorEmbeddable) {
         this.colorEmbeddable = colorEmbeddable;
+    }
+
+    @Override
+    public ColorDto convertToDto() {
+        return ColorDto.extract(this);
+    }
+
+    @Override
+    public short getRed() {
+        return colorEmbeddable.getRed();
+    }
+
+    @Override
+    public Color setRed(short red) {
+        colorEmbeddable.setRed(red);
+        return this;
+    }
+
+    @Override
+    public short getGreen() {
+        return colorEmbeddable.getGreen();
+    }
+
+    @Override
+    public Color setGreen(short green) {
+        colorEmbeddable.setGreen(green);
+        return this;
+    }
+
+    @Override
+    public short getBlue() {
+        return colorEmbeddable.getBlue();
+    }
+
+    @Override
+    public Color setBlue(short blue) {
+        colorEmbeddable.setBlue(blue);
+        return this;
+    }
+
+    @Override
+    public float getAlpha() {
+        return colorEmbeddable.getAlpha();
+    }
+
+    @Override
+    public Color setAlpha(float alpha) {
+        colorEmbeddable.setAlpha(alpha);
+        return this;
+    }
+
+    @Override
+    public Color setAll(HasColor otherColor) {
+        colorEmbeddable.setAll(otherColor);
+        return this;
+    }
+
+    @Override
+    public Color setRed(HasColor otherColor) {
+        colorEmbeddable.setRed(otherColor);
+        return this;
+    }
+
+    @Override
+    public Color setGreen(HasColor otherColor) {
+        colorEmbeddable.setGreen(otherColor);
+        return this;
+    }
+
+    @Override
+    public Color setBlue(HasColor otherColor) {
+        colorEmbeddable.setBlue(otherColor);
+        return this;
+    }
+
+    @Override
+    public Color setAlpha(HasColor otherColor) {
+        colorEmbeddable.setAlpha(otherColor);
+        return this;
+    }
+
+    @Override
+    public HasColor getColor() {
+        return colorEmbeddable;
+    }
+
+    @Override
+    public HasColorAttribute setColor(HasColor hasColor) {
+        return setAll(hasColor);
     }
 }

@@ -2,7 +2,9 @@ package com.futuredyme.Dto.Generic.Secondary;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.ui.ColorDto;
 import org.javatozod.GenerateZodSchema;
 
 import javax.annotation.Nullable;
@@ -19,12 +21,16 @@ public class KnowledgeDomainDto implements Serializable, DtoWrapper<KnowledgeDom
     private final String name;
     @Nullable
     private final String shortCode;
+    @Nullable
+    private final ColorDto color;
 
     public KnowledgeDomainDto(Long id, String name,
-                              @Nullable String shortCode) {
+                              @Nullable String shortCode,
+                              @Nullable ColorDto color) {
         this.id = id;
         this.name = name;
         this.shortCode = shortCode;
+        this.color = color;
     }
 
     public Long getId() {
@@ -61,7 +67,8 @@ public class KnowledgeDomainDto implements Serializable, DtoWrapper<KnowledgeDom
         return new KnowledgeDomainDto(
                 knowledgeDomain.getId(),
                 knowledgeDomain.getName(),
-                knowledgeDomain.getShortCode()
+                knowledgeDomain.getShortCode(),
+                Optional.ofNullable(knowledgeDomain.getColor()).map(SelfSerializing::convertToDto).orElse(null)
         );
     }
 
@@ -70,11 +77,17 @@ public class KnowledgeDomainDto implements Serializable, DtoWrapper<KnowledgeDom
         return this;
     }
 
+    @Nullable
     public String getShortCode() {
         return shortCode;
     }
 
     public String shortCodeOrName() {
         return Optional.ofNullable(shortCode).orElse(name);
+    }
+
+    @Nullable
+    public ColorDto getColor() {
+        return color;
     }
 }

@@ -1,10 +1,14 @@
 package com.futuredyme.ServiceLayers.Repositories;
 
+import com.futuredyme.Entities.Interfaces.HasColor;
+import com.futuredyme.Entities.Interfaces.HasColorAttribute;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import jakarta.persistence.criteria.Path;
 import jakarta.persistence.criteria.Root;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
 
+import javax.annotation.Nullable;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.function.Function;
@@ -34,6 +38,10 @@ public class SpecificationUtils {
 
     public static <T, U> Specification<T> createSpecificationWithOptional(Function<Root<T>, Path<U>> rootPathFunction, @NotNull Optional<U> variable) {
         return createSpecification(rootPathFunction, variable.orElse(null));
+    }
+
+    public static <T extends HasColorAttribute> Specification<T> createColorSpecification(Class<T> clazz, @Nullable HasColor colorOrNull) {
+        return SpecificationUtils.createSpecification(root -> root.get("color"), colorOrNull);
     }
 
 

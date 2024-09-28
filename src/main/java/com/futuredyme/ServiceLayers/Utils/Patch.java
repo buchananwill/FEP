@@ -7,9 +7,12 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 public class Patch {
     public static <S extends SelfSerializing<S, U, T>, T, U extends DtoWrapper<S, U, T>, V extends Identifiable<W>, W> void setFieldFromIdReference(
@@ -36,5 +39,21 @@ public class Patch {
     public static <E extends Nameable & SelfSerializing<E, D, I>, D extends DtoWrapper<E, D, I> & HasName, I> E patchEntityName(E entity, D dto) {
         entity.setName(dto.getName());
         return entity;
+    }
+
+    public static <Dto, Entity> void applyIfPresentAndDifferent(Supplier<Dto> dtoSupplier, Function<Dto, Entity> hydrator, Supplier<Entity> entitySupplier, Consumer<Entity> entityConsumer) {
+        Optional.ofNullable(dtoSupplier.get()).map(hydrator).ifPresent(compareAndConsume(entitySupplier, entityConsumer));
+    }
+
+
+    public static <Dto, Entity> void applyIfNullOrDifferent(Supplier<Dto> dtoSupplier, Function<Dto, Entity> hydrator, Supplier<Entity> entitySupplier, Consumer<Entity> entityConsumer) {
+        Optional.ofNullable(dtoSupplier.get()).map(hydrator).ifPresentOrElse(compareAndConsume(entitySupplier, entityConsumer), () -> entityConsumer.accept(null));
+    }
+
+    private static <Entity> @NotNull Consumer<Entity> compareAndConsume(Supplier<Entity> entitySupplier, Consumer<Entity> entityConsumer) {
+        return entity -> {
+            if (!entity.equals(entitySupplier.get()))
+                entityConsumer.accept(entity);
+        };
     }
 }

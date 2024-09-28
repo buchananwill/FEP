@@ -3,6 +3,8 @@ package com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
+import com.futuredyme.Entities.Interfaces.HasColor;
+import com.futuredyme.Entities.Interfaces.HasColorAttribute;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
@@ -22,10 +24,11 @@ import java.util.*;
         name = "KnowledgeDomain",
         attributeNodes = {
                 @NamedAttributeNode(value = "name"),
+                @NamedAttributeNode(value = "color")
         }
 )
 @Audited
-public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<KnowledgeDomain, KnowledgeDomainDto, Long>, ClosureNode<KnowledgeDomain, KnowledgeDomainClosure> {
+public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<KnowledgeDomain, KnowledgeDomainDto, Long>, ClosureNode<KnowledgeDomain, KnowledgeDomainClosure>, HasColorAttribute {
 
     @Transient
     private final ClosureManager<KnowledgeDomain, KnowledgeDomainClosure> closureManager = new ClosureManager<>(this, KnowledgeDomainClosure::new);
@@ -61,20 +64,30 @@ public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<Knowle
     @OrderBy("depth asc")
     private List<KnowledgeDomainClosure> closuresAsParent = new ArrayList<>();
 
-    public Color getColor() {
-        return color;
-    }
-
-    public void setColor(Color color) {
-        this.color = color;
-    }
-
     public KnowledgeDomain(String name) {
         setName(name);
         closureManager.addRecursiveRelationship();
     }
 
     protected KnowledgeDomain() {
+    }
+
+    public Color getColor() {
+        return color;
+    }
+
+    @Override
+    public KnowledgeDomain setColor(HasColor hasColor) {
+        if (color != null) {
+            color.setAll(hasColor);
+        } else {
+            setColor(new Color(hasColor));
+        }
+        return this;
+    }
+
+    public void setColor(Color color) {
+        this.color = color;
     }
 
     public List<KnowledgeDomainClosure> getClosuresAsParent() {

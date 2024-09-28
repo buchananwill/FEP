@@ -1,10 +1,11 @@
 package com.futuredyme.Entities.ui;
 
-import com.futuredyme.Entities.Interfaces.IColor;
+import com.futuredyme.Entities.Interfaces.HasColor;
+import com.futuredyme.Entities.Interfaces.HasColorSettable;
 import jakarta.persistence.*;
 
 @Embeddable
-public class ColorEmbeddable implements IColor {
+public class ColorEmbeddable implements HasColorSettable {
 
     @Column(name = "red", nullable = false)
     private short red;
@@ -35,8 +36,9 @@ public class ColorEmbeddable implements IColor {
     }
 
     @Override
-    public void setRed(short red) {
+    public Color setRed(short red) {
         this.red = red;
+        return null;
     }
 
     @Override
@@ -45,8 +47,9 @@ public class ColorEmbeddable implements IColor {
     }
 
     @Override
-    public void setGreen(short green) {
+    public Color setGreen(short green) {
         this.green = green;
+        return null;
     }
 
     @Override
@@ -55,8 +58,9 @@ public class ColorEmbeddable implements IColor {
     }
 
     @Override
-    public void setBlue(short blue) {
+    public Color setBlue(short blue) {
         this.blue = blue;
+        return null;
     }
 
     @Override
@@ -65,8 +69,9 @@ public class ColorEmbeddable implements IColor {
     }
 
     @Override
-    public void setAlpha(float alpha) {
+    public Color setAlpha(float alpha) {
         this.alpha = alpha;
+        return null;
     }
 
     // Method to set all values from another Color instance
@@ -119,32 +124,37 @@ public class ColorEmbeddable implements IColor {
 
     // Method to set all values from another IColor instance
     @Override
-    public void setAll(IColor otherColor) {
+    public ColorEmbeddable setAll(HasColor otherColor) {
         this.red = otherColor.getRed();
         this.green = otherColor.getGreen();
         this.blue = otherColor.getBlue();
         this.alpha = otherColor.getAlpha();
+        return this;
     }
 
     // Overloaded methods to set individual color components from another IColor instance
     @Override
-    public void setRed(IColor otherColor) {
+    public ColorEmbeddable setRed(HasColor otherColor) {
         this.red = otherColor.getRed();
+        return this;
     }
 
     @Override
-    public void setGreen(IColor otherColor) {
+    public ColorEmbeddable setGreen(HasColor otherColor) {
         this.green = otherColor.getGreen();
+        return this;
     }
 
     @Override
-    public void setBlue(IColor otherColor) {
+    public ColorEmbeddable setBlue(HasColor otherColor) {
         this.blue = otherColor.getBlue();
+        return this;
     }
 
     @Override
-    public void setAlpha(IColor otherColor) {
+    public ColorEmbeddable setAlpha(HasColor otherColor) {
         this.alpha = otherColor.getAlpha();
+        return this;
     }
 
 }
