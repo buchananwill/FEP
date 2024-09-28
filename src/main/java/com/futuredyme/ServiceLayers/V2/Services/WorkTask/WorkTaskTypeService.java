@@ -9,9 +9,9 @@ import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Dto.ResourceRequirementItemRequest;
 import com.futuredyme.Dto.WorkTaskTypeMatrix;
 import com.futuredyme.Dto.WorkTaskTypeResourceRequirementPostRequest;
+import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
-import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.*;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.ValidationType;
@@ -20,7 +20,7 @@ import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.Utils.IntersectionGenerator;
 import com.futuredyme.ServiceLayers.Utils.Specifications.WorkTaskTypeSpec;
 import com.futuredyme.ServiceLayers.V2.Interfaces.NamedEntitySearch;
-import com.futuredyme.ServiceLayers.V2.Services.AbstractTypeService;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetRoleTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelService;
@@ -38,10 +38,10 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 @Service
-public class WorkTaskTypeService extends AbstractTypeService<
-        WorkTask,
+public class WorkTaskTypeService extends AbstractBaseService<
         WorkTaskType,
-        WorkTaskTypeDto
+        WorkTaskTypeDto,
+        Long
         > implements NamedEntitySearch<WorkTaskType, WorkTaskTypeDto, Long> {
 
     private final WorkTaskTypeRepository workTaskTypeRepository;
@@ -82,10 +82,9 @@ public class WorkTaskTypeService extends AbstractTypeService<
         });
     }
 
-
-
-    protected @NotNull WorkTaskTypeName findOrCreateName(@NotNull String name) {
-        return workTaskTypeNameRepository.findByName(name).orElseGet(() -> workTaskTypeNameRepository.save(new WorkTaskTypeName(name)));
+    @Override
+    protected PatchFromDto<WorkTaskType, WorkTaskTypeDto> getPatchingFunction() {
+        return (workTaskType, workTaskTypeDto) -> workTaskType;
     }
 
     @Override
@@ -98,14 +97,20 @@ public class WorkTaskTypeService extends AbstractTypeService<
         return workTaskTypeRepository;
     }
 
+
+    protected @NotNull WorkTaskTypeName findOrCreateName(@NotNull String name) {
+        return workTaskTypeNameRepository.findByName(name).orElseGet(() -> workTaskTypeNameRepository.save(new WorkTaskTypeName(name)));
+    }
+
+
+
     @Override
     protected Specification<WorkTaskType> createSpecFromDto(WorkTaskTypeDto workTaskTypeDto) {
         Specification<WorkTaskType> spec = Specification.where(null);
-        return spec.and(WorkTaskTypeSpec.hasKnowledgeLevelSeriesId(workTaskTypeDto.getKnowledgeLevelSeriesId()))
+        return spec
                 .and(WorkTaskTypeSpec.hasKnowledgeLevelOrdinal(workTaskTypeDto.getKnowledgeLevelLevelOrdinal()))
-                .and(WorkTaskTypeSpec.hasKnowledgeDomainId(workTaskTypeDto.getKnowledgeDomainId()))
                 .and(WorkTaskTypeSpec.hasKnowledgeDomainName(workTaskTypeDto.getKnowledgeDomainName()))
-                .and(WorkTaskTypeSpec.hasValidationTypeId(workTaskTypeDto.getDeliveryValidationTypeId()))
+                .and(WorkTaskTypeSpec.hasValidationTypeName(workTaskTypeDto.getDeliveryValidationTypeName()))
                 .and(WorkTaskTypeSpec.hasName(workTaskTypeDto.getName()));
     }
 

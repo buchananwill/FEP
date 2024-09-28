@@ -1,8 +1,7 @@
 package com.futuredyme.ServiceLayers.Repositories;
 
 import com.futuredyme.Entities.Interfaces.HasColor;
-import com.futuredyme.Entities.Interfaces.HasColorAttribute;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Interfaces.HasColorRelation;
 import jakarta.persistence.criteria.Path;
 import jakarta.persistence.criteria.Root;
 import org.jetbrains.annotations.NotNull;
@@ -40,7 +39,7 @@ public class SpecificationUtils {
         return createSpecification(rootPathFunction, variable.orElse(null));
     }
 
-    public static <T extends HasColorAttribute> Specification<T> createColorSpecification(Class<T> clazz, @Nullable HasColor colorOrNull) {
+    public static <T extends HasColorRelation> Specification<T> createColorSpecification(Class<T> clazz, @Nullable HasColor colorOrNull) {
         return SpecificationUtils.createSpecification(root -> root.get("color"), colorOrNull);
     }
 

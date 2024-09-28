@@ -84,7 +84,9 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
 
             try {
                 List<Entity> entitiesFromDtoExampleList = getEntitiesFromDtoExampleList(List.of(dto));
-                if (entitiesFromDtoExampleList.size() == 1) return entitiesFromDtoExampleList.get(0);
+                if (entitiesFromDtoExampleList.size() == 1) {
+                    return entitiesFromDtoExampleList.get(0);
+                }
                 if (entitiesFromDtoExampleList.size() > 1) throw new IllegalArgumentException("Ambiguous search criteria - unable to find singleton entity to return");
             } catch (IllegalArgumentException notImplemented) {
                 // If the error wasn't the default not-implemented error, we re-throw it.

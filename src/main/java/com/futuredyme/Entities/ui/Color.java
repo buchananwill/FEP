@@ -1,7 +1,6 @@
 package com.futuredyme.Entities.ui;
 
 import com.futuredyme.Entities.Interfaces.HasColor;
-import com.futuredyme.Entities.Interfaces.HasColorAttribute;
 import com.futuredyme.Entities.Interfaces.HasColorSettable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
@@ -17,6 +16,7 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Knowl
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeName;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
+import org.hibernate.envers.NotAudited;
 
 import java.util.LinkedHashSet;
 import java.util.Objects;
@@ -25,52 +25,56 @@ import java.util.Set;
 @Entity
 @Table(name = "color")
 @Audited
-public class Color implements SelfSerializing<Color, ColorDto, Long>, HasColor, HasColorSettable, HasColorAttribute {
+public class Color implements SelfSerializing<Color, ColorDto, Long>, HasColor, HasColorSettable {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
     private Long id;
     @Embedded
     private ColorEmbeddable colorEmbeddable = new ColorEmbeddable();
-
     @Column(name = "name", length = 63)
     private String name;
-
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
+    @NotAudited
     private Set<KnowledgeDomain> knowledgeDomains = new LinkedHashSet<>();
-
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
+    @NotAudited
     private Set<ProviderRole> providerRoles = new LinkedHashSet<>();
-
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
+    @NotAudited
     private Set<AssetRole> assetRoles = new LinkedHashSet<>();
-
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
+    @NotAudited
     private Set<UserRole> userRoles = new LinkedHashSet<>();
-
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
+    @NotAudited
     private Set<UserRoleType> userRoleTypes = new LinkedHashSet<>();
-
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
+    @NotAudited
     private Set<ProviderRoleType> providerRoleTypes = new LinkedHashSet<>();
-
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
+    @NotAudited
     private Set<Party> parties = new LinkedHashSet<>();
-
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
+    @NotAudited
     private Set<OrganizationType> organizationTypes = new LinkedHashSet<>();
-
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
+    @NotAudited
     private Set<KnowledgeLevel> knowledgeLevels = new LinkedHashSet<>();
-
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
+    @NotAudited
     private Set<KnowledgeLevelSeries> knowledgeLevelSeries = new LinkedHashSet<>();
-
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
+    @NotAudited
     private Set<WorkTaskTypeName> workTaskTypeNames = new LinkedHashSet<>();
 
     public Color() {
-        
+
+    }
+
+    public Color(ColorDto colorDto) {
+        setAll(colorDto);
+        this.setName(colorDto.getName());
     }
 
     public Color(HasColor colorDto) {
@@ -165,23 +169,19 @@ public class Color implements SelfSerializing<Color, ColorDto, Long>, HasColor, 
         this.knowledgeDomains = knowledgeDomains;
     }
 
-
     public String getName() {
         return name;
     }
 
-    public void setName(String name) {
+    public Color setName(String name) {
         this.name = name;
-    }
-
-
-    public Long getId() {
-        return id;
+        return this;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id * 31);
+        if (id != null) return Objects.hash(id * 31);
+        else return colorEmbeddable.hashCode();
     }
 
     @Override
@@ -190,6 +190,10 @@ public class Color implements SelfSerializing<Color, ColorDto, Long>, HasColor, 
         if (!(o instanceof Color color)) return false;
         if (color.getId() != null && this.getId() != null) return getId().equals(color.getId());
         else return Objects.equals(getColorEmbeddable(), color.getColorEmbeddable());
+    }
+
+    public Long getId() {
+        return id;
     }
 
     public ColorEmbeddable getColorEmbeddable() {
@@ -217,6 +221,12 @@ public class Color implements SelfSerializing<Color, ColorDto, Long>, HasColor, 
     }
 
     @Override
+    public Color setRed(HasColor otherColor) {
+        colorEmbeddable.setRed(otherColor);
+        return this;
+    }
+
+    @Override
     public short getGreen() {
         return colorEmbeddable.getGreen();
     }
@@ -228,6 +238,12 @@ public class Color implements SelfSerializing<Color, ColorDto, Long>, HasColor, 
     }
 
     @Override
+    public Color setGreen(HasColor otherColor) {
+        colorEmbeddable.setGreen(otherColor);
+        return this;
+    }
+
+    @Override
     public short getBlue() {
         return colorEmbeddable.getBlue();
     }
@@ -235,6 +251,12 @@ public class Color implements SelfSerializing<Color, ColorDto, Long>, HasColor, 
     @Override
     public Color setBlue(short blue) {
         colorEmbeddable.setBlue(blue);
+        return this;
+    }
+
+    @Override
+    public Color setBlue(HasColor otherColor) {
+        colorEmbeddable.setBlue(otherColor);
         return this;
     }
 
@@ -256,36 +278,11 @@ public class Color implements SelfSerializing<Color, ColorDto, Long>, HasColor, 
     }
 
     @Override
-    public Color setRed(HasColor otherColor) {
-        colorEmbeddable.setRed(otherColor);
-        return this;
-    }
-
-    @Override
-    public Color setGreen(HasColor otherColor) {
-        colorEmbeddable.setGreen(otherColor);
-        return this;
-    }
-
-    @Override
-    public Color setBlue(HasColor otherColor) {
-        colorEmbeddable.setBlue(otherColor);
-        return this;
-    }
-
-    @Override
     public Color setAlpha(HasColor otherColor) {
         colorEmbeddable.setAlpha(otherColor);
         return this;
     }
 
-    @Override
-    public HasColor getColor() {
-        return colorEmbeddable;
-    }
 
-    @Override
-    public HasColorAttribute setColor(HasColor hasColor) {
-        return setAll(hasColor);
-    }
+
 }

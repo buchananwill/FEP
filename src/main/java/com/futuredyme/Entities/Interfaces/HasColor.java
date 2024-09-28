@@ -10,5 +10,4 @@ public interface HasColor {
 
     float getAlpha();
 
-
 }

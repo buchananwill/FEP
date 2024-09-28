@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
 import java.util.function.Function;
 
 @Service
@@ -39,7 +40,12 @@ public class ColorService extends AbstractBaseService<Color, ColorDto, Long> {
 
     @Override
     protected Specification<Color> createSpecFromDto(ColorDto colorDto) {
-        return SpecificationUtils.createColorSpecification(Color.class, colorDto);
+        Optional<ColorDto> colorDtoOptional = Optional.ofNullable(colorDto);
+        Specification<Color> specificationR = SpecificationUtils.createSpecification(root -> root.get("colorEmbeddable").get("red"), colorDtoOptional.map(ColorDto::r).orElse(null));
+        Specification<Color> specificationG = SpecificationUtils.createSpecification(root -> root.get("colorEmbeddable").get("green"), colorDtoOptional.map(ColorDto::g).orElse(null));
+        Specification<Color> specificationB = SpecificationUtils.createSpecification(root -> root.get("colorEmbeddable").get("blue"), colorDtoOptional.map(ColorDto::b).orElse(null));
+        Specification<Color> specificationA = SpecificationUtils.createSpecification(root -> root.get("colorEmbeddable").get("alpha"), colorDtoOptional.map(ColorDto::a).orElse(null));
+        return specificationR.and(specificationG).and(specificationB).and(specificationA);
     }
 
     @Override

@@ -52,6 +52,7 @@ public class RoleSuitabilityGenerator<BaseEntity, RoleEntity, RoleSuitabilityEnt
                 new KnowledgeDomainDto(
                 knowledgeDomainId,
                 null,
+                        null,
                         null
                 ),
                 null,

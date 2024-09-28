@@ -4,7 +4,7 @@ import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Entities.Interfaces.HasColor;
-import com.futuredyme.Entities.Interfaces.HasColorAttribute;
+import com.futuredyme.Entities.Interfaces.HasColorRelation;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
@@ -28,10 +28,11 @@ import java.util.*;
         }
 )
 @Audited
-public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<KnowledgeDomain, KnowledgeDomainDto, Long>, ClosureNode<KnowledgeDomain, KnowledgeDomainClosure>, HasColorAttribute {
+public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<KnowledgeDomain, KnowledgeDomainDto, Long>, ClosureNode<KnowledgeDomain, KnowledgeDomainClosure>, HasColorRelation {
 
     @Transient
     private final ClosureManager<KnowledgeDomain, KnowledgeDomainClosure> closureManager = new ClosureManager<>(this, KnowledgeDomainClosure::new);
+
     @Basic(fetch = FetchType.EAGER)
     String name;
 

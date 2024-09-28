@@ -5,14 +5,15 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Interfaces.TypeDto;
+import com.futuredyme.Dto.ValidationTypeDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.ValidationType;
-import com.futuredyme.Dto.ValidationTypeDto;
+import com.futuredyme.Entities.ui.ColorDto;
 import org.javatozod.GenerateZodSchema;
-import javax.annotation.Nullable;
 
+import javax.annotation.Nullable;
 import java.io.Serializable;
 import java.util.Optional;
 
@@ -126,6 +127,25 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
         private Long id;
         private Long knowledgeLevelSeriesId;
         private String knowledgeDomainName;
+
+        private ColorDto knowledgeDomainColor;
+        private ColorDto knowledgeLevelColor;
+        private ColorDto workTaskTypeColor;
+
+        public Builder withKnowledgeDomainColor(ColorDto knowledgeDomainColor) {
+            this.knowledgeDomainColor = knowledgeDomainColor;
+            return this;
+        }
+
+        public Builder withKnowledgeLevelColor(ColorDto knowledgeLevelColor) {
+            this.knowledgeLevelColor = knowledgeLevelColor;
+            return this;
+        }
+
+        public Builder withWorkTaskTypeColor(ColorDto workTaskTypeColor) {
+            this.workTaskTypeColor = workTaskTypeColor;
+            return this;
+        }
         private Long knowledgeDomainId;
         private String knowledgeLevelName;
         private Integer knowledgeLevelLevelOrdinal;
@@ -189,21 +209,23 @@ public final class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType
 
         public WorkTaskTypeDto build() {
             return new WorkTaskTypeDto(
-                    id, name,
+                    id,
+                    name,
                     new KnowledgeDomainDto(
-                    knowledgeDomainId,
-                    knowledgeDomainName,
-                    shortCode
+                        knowledgeDomainId,
+                        knowledgeDomainName,
+                        shortCode,
+                        knowledgeDomainColor
                     ),
                     new KnowledgeLevelDto(
-                    knowledgeLevelId,
-                    knowledgeLevelName,
-                    knowledgeLevelLevelOrdinal,
-                            knowledgeLevelSeriesId
+                        knowledgeLevelId,
+                        knowledgeLevelName,
+                        knowledgeLevelLevelOrdinal,
+                        knowledgeLevelSeriesId
                     ),
                     new ValidationTypeDto(
-                    deliveryValidationTypeId,
-                    deliveryValidationTypeName
+                        deliveryValidationTypeId,
+                        deliveryValidationTypeName
                     )
             );
         }

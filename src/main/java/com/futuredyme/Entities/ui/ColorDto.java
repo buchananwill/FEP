@@ -1,19 +1,22 @@
 package com.futuredyme.Entities.ui;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.HasColor;
+import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
 
 /**
  * DTO for {@link Color}
  */
+@GenerateZodSchema
 public record ColorDto(
         Long id,
-        short red,
-        short green,
-        short blue,
-        float alpha,
+        short r,
+        short g,
+        short b,
+        float a,
         String name
 ) implements Serializable, DtoWrapper<Color, ColorDto, Long>, HasColor {
 
@@ -42,23 +45,31 @@ public record ColorDto(
     return id();
   }
 
+  public String getName() {
+    return name();
+  }
+
   @Override
+  @JsonIgnore
   public short getRed() {
-    return red();
+    return r();
   }
 
   @Override
+  @JsonIgnore
   public short getGreen() {
-    return green();
+    return g();
   }
 
   @Override
+  @JsonIgnore
   public short getBlue() {
-    return blue();
+    return b();
   }
 
   @Override
+  @JsonIgnore
   public float getAlpha() {
-    return alpha();
+    return a();
   }
 }

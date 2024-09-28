@@ -36,7 +36,6 @@ public class KnowledgeDomainService extends AbstractBaseService<KnowledgeDomain,
         return (knowledgeDomainDto -> {
             String name = knowledgeDomainDto.getName();
             KnowledgeDomain knowledgeDomain = new KnowledgeDomain(name);
-
             getPatchingFunction().apply(knowledgeDomain, knowledgeDomainDto);
             return knowledgeDomain;
         });
@@ -46,7 +45,7 @@ public class KnowledgeDomainService extends AbstractBaseService<KnowledgeDomain,
     protected Specification<KnowledgeDomain> createSpecFromDto(KnowledgeDomainDto knowledgeDomainDto) {
         String domainDtoName = knowledgeDomainDto.getName();
         Specification<KnowledgeDomain> name = SpecificationUtils.createSpecification(root -> root.get("name"), domainDtoName);
-        Color colorOrNull = Optional.ofNullable(knowledgeDomainDto.getColor()).map(ColorDto::toEntity).orElse(null);
+        Color colorOrNull = Optional.ofNullable(knowledgeDomainDto.getColor()).map(colorService::getOrCreateEntity).orElse(null);
         Specification<KnowledgeDomain> colorSpecification = SpecificationUtils.createColorSpecification(KnowledgeDomain.class, colorOrNull);
         return name.and(colorSpecification);
     }
@@ -69,7 +68,6 @@ public class KnowledgeDomainService extends AbstractBaseService<KnowledgeDomain,
             );
             Patch.applyIfNullOrDifferent(
                     knowledgeDomainDto::getShortCode,
-
                     Function.identity(),
                     knowledgeDomain::getShortCode,
                     knowledgeDomain::setShortCode
