@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes;
 
+import com.futuredyme.Entities.ui.Color;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -14,6 +15,18 @@ public class WorkTaskTypeName {
 
     @Column(name = "name")
     private String name;
+
+    @ManyToOne(cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "color_id")
+    private Color color;
+
+    public Color getColor() {
+        return color;
+    }
+
+    public void setColor(Color color) {
+        this.color = color;
+    }
 
     public WorkTaskTypeName() {
     }

@@ -6,6 +6,7 @@ import com.futuredyme.Entities.Interfaces.TypeFor;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
+import com.futuredyme.Entities.ui.Color;
 import jakarta.persistence.*;
 
 import java.util.*;
@@ -34,6 +35,18 @@ public class OrganizationType implements
     @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")
     private List<OrganizationTypeClosure> closuresAsChild = new ArrayList<>();
+
+    @ManyToOne(cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "color_id")
+    private Color color;
+
+    public Color getColor() {
+        return color;
+    }
+
+    public void setColor(Color color) {
+        this.color = color;
+    }
 
     protected OrganizationType() {
     }

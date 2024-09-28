@@ -17,6 +17,7 @@ import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesResourceRequ
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspan;
+import com.futuredyme.Entities.ui.Color;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
@@ -64,6 +65,11 @@ public class ProviderRole
     private Party party;
     @Column(name = "maximum_weekly_hours", nullable = false)
     private Float maximumWeeklyHours = 48F;
+
+    @ManyToOne(cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "color_id")
+    private Color color;
+
     @OneToMany(mappedBy = "providerRole", cascade = CascadeType.ALL, orphanRemoval = true)
     private Collection<ProviderRoleAvailability> providerRoleAvailability = new ArrayList<>();
     @ManyToOne
@@ -73,6 +79,14 @@ public class ProviderRole
     private Set<WorkTaskSeriesResourceRequirementItem> workTaskSeriesResourceRequirementItems = new LinkedHashSet<>();
     @Transient
     private final RoleCycleSubspanManager roleCycleSubspanManager = new RoleCycleSubspanManager(this::getProviderAvailabilities, this::getWorkTaskSeriesResourceRequirementItems);
+
+    public Color getColor() {
+        return color;
+    }
+
+    public void setColor(Color color) {
+        this.color = color;
+    }
 
     public ProviderRole(Party party) {
         initWithParty(party);

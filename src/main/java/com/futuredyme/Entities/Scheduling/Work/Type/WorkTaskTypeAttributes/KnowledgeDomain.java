@@ -8,6 +8,7 @@ import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.ui.Color;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
@@ -30,6 +31,10 @@ public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<Knowle
     private final ClosureManager<KnowledgeDomain, KnowledgeDomainClosure> closureManager = new ClosureManager<>(this, KnowledgeDomainClosure::new);
     @Basic(fetch = FetchType.EAGER)
     String name;
+
+    @ManyToOne(cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "color_id")
+    private Color color;
 
     @Id
     @GeneratedValue
@@ -55,6 +60,14 @@ public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<Knowle
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth asc")
     private List<KnowledgeDomainClosure> closuresAsParent = new ArrayList<>();
+
+    public Color getColor() {
+        return color;
+    }
+
+    public void setColor(Color color) {
+        this.color = color;
+    }
 
     public KnowledgeDomain(String name) {
         setName(name);

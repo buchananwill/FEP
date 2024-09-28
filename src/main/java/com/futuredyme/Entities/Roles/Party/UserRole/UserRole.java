@@ -17,6 +17,7 @@ import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnroll
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesEnrollment;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
 import com.futuredyme.Entities.Time.CycleSubspan;
+import com.futuredyme.Entities.ui.Color;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
@@ -48,6 +49,10 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
 
     public static final String USER_ROLE = "userRole";
 
+    @ManyToOne(cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "color_id")
+    private Color color;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "knowledge_level_series_id", nullable = false)
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
@@ -70,6 +75,14 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
 
     @OneToMany(mappedBy = "userRole")
     private Collection<WorkProjectSeriesEnrollment> workProjectSeriesEnrollment;
+
+    public Color getColor() {
+        return color;
+    }
+
+    public void setColor(Color color) {
+        this.color = color;
+    }
 
     public UserRole(KnowledgeLevelSeries knowledgeLevelSeries, Party party) {
         setKnowledgeLevelSeries(knowledgeLevelSeries);

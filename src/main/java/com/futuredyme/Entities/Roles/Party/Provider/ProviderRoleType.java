@@ -5,6 +5,7 @@ import com.futuredyme.Entities.Interfaces.TypeFor;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
+import com.futuredyme.Entities.ui.Color;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -17,6 +18,10 @@ public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderR
 
     @Transient
     private Integer cachedHashcode = null;
+
+    @ManyToOne(cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "color_id")
+    private Color color;
 
     @OneToMany(mappedBy = "providerRoleType", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<ResourceRequirementItem> resourceRequirementItems = new ArrayList<>();
@@ -61,6 +66,14 @@ public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderR
 
     @OneToMany(mappedBy = "type")
     private Collection<ProviderRole> entities = new ArrayList<>();
+
+    public Color getColor() {
+        return color;
+    }
+
+    public void setColor(Color color) {
+        this.color = color;
+    }
 
     public List<ResourceRequirementItem> getResourceRequirementItems() {
         return resourceRequirementItems;

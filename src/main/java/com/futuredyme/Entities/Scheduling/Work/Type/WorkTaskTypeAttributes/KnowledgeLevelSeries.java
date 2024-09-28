@@ -6,6 +6,7 @@ import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
+import com.futuredyme.Entities.ui.Color;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
@@ -31,6 +32,18 @@ public class KnowledgeLevelSeries implements LongIdentifiable, Nameable, SelfSer
     @OneToMany(mappedBy = "knowledgeLevelSeries", cascade = CascadeType.ALL, orphanRemoval = true)
     @NotAudited
     private Set<UserRole> userRoles = new LinkedHashSet<>();
+
+    @ManyToOne(cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "color_id")
+    private Color color;
+
+    public Color getColor() {
+        return color;
+    }
+
+    public void setColor(Color color) {
+        this.color = color;
+    }
 
     public Set<UserRole> getUserRoles() {
         return userRoles;

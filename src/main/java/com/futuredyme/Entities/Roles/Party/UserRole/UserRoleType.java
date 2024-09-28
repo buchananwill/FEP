@@ -5,6 +5,7 @@ import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.TypeFor;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
+import com.futuredyme.Entities.ui.Color;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -16,6 +17,10 @@ import java.util.List;
 @Table(name = "user_role_type")
 @Audited
 public class UserRoleType implements TypeFor<UserRole, UserRoleType,UserRoleTypeDto>, ClosureNode<UserRoleType, UserRoleTypeClosure>, SelfSerializing<UserRoleType, UserRoleTypeDto, Long> {
+    @ManyToOne(cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "color_id")
+    private Color color;
+
     @Transient
     private final ClosureManager<UserRoleType, UserRoleTypeClosure> closureManager = new ClosureManager<>(this, UserRoleTypeClosure::new);
     @Id
@@ -32,6 +37,14 @@ public class UserRoleType implements TypeFor<UserRole, UserRoleType,UserRoleType
     private String name;
     @OneToMany(mappedBy = "userRoleType", cascade = CascadeType.ALL)
     private Collection<UserRole> userRole = new ArrayList<>();
+
+    public Color getColor() {
+        return color;
+    }
+
+    public void setColor(Color color) {
+        this.color = color;
+    }
 
     /**
      * Hibernate ONLY

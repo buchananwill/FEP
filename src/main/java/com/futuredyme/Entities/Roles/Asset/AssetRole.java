@@ -11,6 +11,7 @@ import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesResourceRequ
 import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspan;
+import com.futuredyme.Entities.ui.Color;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -23,6 +24,10 @@ public class AssetRole implements SelfSerializing<AssetRole, AssetRoleDto, Long>
 
     @Transient
     private final RoleCycleSubspanManager roleCycleSubspanManager = new RoleCycleSubspanManager(this::getAssetRoleAvailabilities, this::getWorkTaskSeriesResourceRequirementItems);
+
+    @ManyToOne(cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "color_id")
+    private Color color;
 
     public static final String CAMEL_CASE = "assetRole";
     @ManyToOne
@@ -45,6 +50,14 @@ public class AssetRole implements SelfSerializing<AssetRole, AssetRoleDto, Long>
     @OneToMany(mappedBy = "assetRoleFulfillment", orphanRemoval = true)
     private Set<WorkTaskSeriesResourceRequirementItem> workTaskSeriesResourceRequirementItems = new LinkedHashSet<>();
     private static final Set<String> LOCATION_TYPES = Set.of("room", "studio", "classroom", "class room", "location");
+
+    public Color getColor() {
+        return color;
+    }
+
+    public void setColor(Color color) {
+        this.color = color;
+    }
 
     public Set<WorkTaskSeriesResourceRequirementItem> getWorkTaskSeriesResourceRequirementItems() {
         return workTaskSeriesResourceRequirementItems;

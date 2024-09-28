@@ -8,6 +8,7 @@ import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskType
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Time.CycleSubspan;
+import com.futuredyme.Entities.ui.Color;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -22,6 +23,9 @@ import java.util.stream.Collectors;
 @Inheritance(strategy = InheritanceType.JOINED)
 @Audited
 public abstract class Party implements Nameable, LongIdentifiable {
+    @ManyToOne(cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "color_id")
+    private Color color;
 
     public static final String CAMEL_CASE = "party";
     @Id
@@ -42,6 +46,14 @@ public abstract class Party implements Nameable, LongIdentifiable {
 
     @OneToMany(mappedBy = "party", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<ProviderRoleTypeWorkTaskTypeSuitability> workTaskTypeProviderRoleTypeSuitabilities = new ArrayList<>();
+
+    public Color getColor() {
+        return color;
+    }
+
+    public void setColor(Color color) {
+        this.color = color;
+    }
 
     public List<ProviderRoleAvailability> getProviderRoleAvailabilities(Predicate<ProviderRoleAvailability> providerRoleTypePredicate) {
         return getProviderRoleAvailabilities()
