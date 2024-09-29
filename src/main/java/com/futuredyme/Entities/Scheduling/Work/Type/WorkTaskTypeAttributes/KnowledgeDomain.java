@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes;
 
-import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
+import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Entities.Interfaces.HasColor;

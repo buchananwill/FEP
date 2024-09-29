@@ -1,7 +1,7 @@
 package com.futuredyme.Sandbox.GeneratorsV2;
 
 
-import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
+import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;

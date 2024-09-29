@@ -1,6 +1,8 @@
 package com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes;
 
+import com.futuredyme.Dto.Generic.Primary.CycleDto;
 import com.futuredyme.Dto.Generic.Primary.KnowledgeLevelSeriesDto;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeNameDto;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -12,16 +14,22 @@ public final class KnowledgeLevelSeriesGroup<T extends KnowledgeTreeNode> implem
     @Nullable
     private final String organizationTypeName;
     private final List<KnowledgeLevelGroup<T>> children;
+    private final WorkTaskTypeNameDto workTaskTypeName;
+    @Nullable
+    private final CycleDto cycle;
     private String path;
+
     public KnowledgeLevelSeriesGroup(
             String path,
-            KnowledgeLevelSeriesDto knowledgeLevelSeries, @org.jetbrains.annotations.Nullable String organizationTypeName,
-            List<KnowledgeLevelGroup<T>> children
+            KnowledgeLevelSeriesDto knowledgeLevelSeries, @Nullable String organizationTypeName,
+            List<KnowledgeLevelGroup<T>> children, WorkTaskTypeNameDto workTaskTypeName, @Nullable CycleDto cycle
     ) {
         this.path = path;
         this.knowledgeLevelSeries = knowledgeLevelSeries;
         this.organizationTypeName = organizationTypeName;
         this.children = children;
+        this.workTaskTypeName = workTaskTypeName;
+        this.cycle = cycle;
     }
 
     public String getOrganizationTypeName() {
@@ -84,4 +92,11 @@ public final class KnowledgeLevelSeriesGroup<T extends KnowledgeTreeNode> implem
                 ']';
     }
 
+    public WorkTaskTypeNameDto getWorkTaskTypeName() {
+        return workTaskTypeName;
+    }
+
+    public CycleDto getCycle() {
+        return cycle;
+    }
 }

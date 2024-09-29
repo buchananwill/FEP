@@ -1,8 +1,9 @@
-package com.futuredyme.Entities.ui;
+package com.futuredyme.Dto.Generic.Primary;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.HasColor;
+import com.futuredyme.Entities.ui.Color;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;

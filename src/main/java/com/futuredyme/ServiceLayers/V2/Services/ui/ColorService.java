@@ -2,7 +2,7 @@ package com.futuredyme.ServiceLayers.V2.Services.ui;
 
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.ui.Color;
-import com.futuredyme.Entities.ui.ColorDto;
+import com.futuredyme.Dto.Generic.Primary.ColorDto;
 import com.futuredyme.Entities.ui.ColorRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;

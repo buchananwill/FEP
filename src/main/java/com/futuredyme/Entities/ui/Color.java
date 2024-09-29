@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.ui;
 
+import com.futuredyme.Dto.Generic.Primary.ColorDto;
 import com.futuredyme.Entities.Interfaces.HasColor;
 import com.futuredyme.Entities.Interfaces.HasColorSettable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;

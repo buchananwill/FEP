@@ -1,6 +1,6 @@
 package com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes;
 
-import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
+import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
 
 import java.util.List;
 import java.util.Objects;

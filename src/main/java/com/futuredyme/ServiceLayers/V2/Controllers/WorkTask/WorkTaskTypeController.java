@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.WorkTask;
 
 import com.futuredyme.Dto.Bespoke.IntersectionGeneratorMatrix;
-import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
+import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Dto.WorkTaskTypeResourceRequirementPostRequest;

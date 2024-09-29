@@ -6,7 +6,6 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeName;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeNameDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeNameRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkSchemaClosureRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeRepository;
@@ -19,6 +18,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -103,8 +103,6 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
                             return new KnowledgeLevelGroup<DeliveryAllocationList>(
                                     entry.getKey().getId().toString(),
                                     entry.getKey().convertToDto(),
-                                    workTaskTypeNameRepositoryByName.map(WorkTaskTypeNameDto::extract).orElse(null),
-                                    null,
                                     list);
                         }
                 ).toList();
@@ -112,7 +110,9 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
                 id.toString(),
                 knowledgeLevelSeries.convertToDto(),
                 null,
-                knowledgeLevelGroupList
+                knowledgeLevelGroupList,
+                workTaskTypeNameRepositoryByName.map(WorkTaskTypeName::convertToDto).orElseThrow(NoSuchElementException::new),
+                null
         );
         knowledgeLevelSeriesGroup.normalizePaths(null, 0);
         return GenericNestedNode.wrap(knowledgeLevelSeriesGroup);

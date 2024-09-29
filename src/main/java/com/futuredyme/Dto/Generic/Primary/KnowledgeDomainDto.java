@@ -1,10 +1,9 @@
-package com.futuredyme.Dto.Generic.Secondary;
+package com.futuredyme.Dto.Generic.Primary;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Entities.ui.ColorDto;
 import org.javatozod.GenerateZodSchema;
 
 import javax.annotation.Nullable;

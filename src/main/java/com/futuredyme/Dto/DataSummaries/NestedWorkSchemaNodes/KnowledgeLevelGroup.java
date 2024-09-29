@@ -9,19 +9,17 @@ import java.util.Objects;
 
 public final class KnowledgeLevelGroup<T extends KnowledgeTreeNode> implements KnowledgeTreeNode, NodeWithChildren<Bundle<T>> {
     private final KnowledgeLevelDto knowledgeLevel;
-    private final WorkTaskTypeNameDto workTaskTypeName;
-    private final CycleDto cycle;
+
     private final List<Bundle<T>> children;
     private String path;
     public KnowledgeLevelGroup(
             String path,
-            KnowledgeLevelDto knowledgeLevel, WorkTaskTypeNameDto workTaskTypeName, CycleDto cycle,
+            KnowledgeLevelDto knowledgeLevel,
             List<Bundle<T>> children
     ) {
         this.path = path;
         this.knowledgeLevel = knowledgeLevel;
-        this.workTaskTypeName = workTaskTypeName;
-        this.cycle = cycle;
+
         this.children = children;
     }
 
@@ -76,12 +74,6 @@ public final class KnowledgeLevelGroup<T extends KnowledgeTreeNode> implements K
                 "children=" + children + ']';
     }
 
-    public WorkTaskTypeNameDto getWorkTaskTypeName() {
-        return workTaskTypeName;
-    }
 
-    public CycleDto getCycle() {
-        return cycle;
-    }
 }
 

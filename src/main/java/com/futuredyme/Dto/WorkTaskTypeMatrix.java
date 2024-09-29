@@ -1,7 +1,7 @@
 package com.futuredyme.Dto;
 
 import com.futuredyme.Dto.Generic.Primary.KnowledgeLevelSeriesDto;
-import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
+import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
 
 import java.util.*;
 

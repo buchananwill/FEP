@@ -2,8 +2,7 @@ package com.futuredyme.Dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.futuredyme.Dto.Generic.Primary.KnowledgeLevelSeriesDto;
-import com.futuredyme.Dto.Generic.Secondary.KnowledgeDomainDto;
-import jakarta.validation.constraints.Min;
+import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
 import jakarta.validation.constraints.Size;
 import org.javatozod.GenerateZodSchema;
 

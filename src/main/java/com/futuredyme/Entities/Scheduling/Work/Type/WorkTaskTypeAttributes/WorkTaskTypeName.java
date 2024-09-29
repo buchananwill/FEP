@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes;
 
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.ui.Color;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -7,7 +8,7 @@ import org.hibernate.envers.Audited;
 @Entity
 @Table(name = "work_task_type_name")
 @Audited
-public class WorkTaskTypeName {
+public class WorkTaskTypeName implements SelfSerializing<WorkTaskTypeName, WorkTaskTypeNameDto, Long> {
     @Id
     @Column(name = "id", nullable = false)
     @GeneratedValue
@@ -51,4 +52,8 @@ public class WorkTaskTypeName {
         this.id = id;
     }
 
+    @Override
+    public WorkTaskTypeNameDto convertToDto() {
+        return WorkTaskTypeNameDto.extract(this);
+    }
 }
