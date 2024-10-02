@@ -23,15 +23,13 @@ import java.util.stream.Collectors;
 @Inheritance(strategy = InheritanceType.JOINED)
 @Audited
 public abstract class Party implements Nameable, LongIdentifiable {
-    @ManyToOne(cascade = CascadeType.PERSIST)
-    @JoinColumn(name = "color_id")
-    private Color color;
-
     public static final String CAMEL_CASE = "party";
     @Id
     @GeneratedValue
     protected Long id;
-
+    @ManyToOne(cascade = CascadeType.PERSIST)
+    @JoinColumn(name = "color_id")
+    private Color color;
     @Column
     private LocalDate dateOfBirth;
 
@@ -55,6 +53,11 @@ public abstract class Party implements Nameable, LongIdentifiable {
         this.color = color;
     }
 
+    public List<ProviderRoleAvailability> getProviderRoleAvailabilities(ProviderRoleType providerRoleType) {
+        Predicate<ProviderRoleAvailability> predicate = ProviderRoleAvailability.getProviderRoleTypePredicate(providerRoleType);
+        return getProviderRoleAvailabilities(predicate);
+    }
+
     public List<ProviderRoleAvailability> getProviderRoleAvailabilities(Predicate<ProviderRoleAvailability> providerRoleTypePredicate) {
         return getProviderRoleAvailabilities()
                 .stream()
@@ -62,9 +65,8 @@ public abstract class Party implements Nameable, LongIdentifiable {
                 .toList();
     }
 
-    public List<ProviderRoleAvailability> getProviderRoleAvailabilities(ProviderRoleType providerRoleType) {
-        Predicate<ProviderRoleAvailability> predicate = ProviderRoleAvailability.getProviderRoleTypePredicate(providerRoleType);
-        return getProviderRoleAvailabilities(predicate);
+    public Collection<ProviderRoleAvailability> getProviderRoleAvailabilities() {
+        return providerRoleAvailability;
     }
 
     public List<ProviderRoleTypeWorkTaskTypeSuitability> getWorkTaskTypeProviderRoleTypeSuitabilities() {
@@ -104,22 +106,16 @@ public abstract class Party implements Nameable, LongIdentifiable {
         return id;
     }
 
-    public abstract String getPartyType();
-
-
-
-    public Collection<ProviderRole> getProviderRoles() {
-        return providerRoles;
-    }
-
-    public Collection<ProviderRoleAvailability> getProviderRoleAvailabilities() {
-        return providerRoleAvailability;
-    }
+    public abstract PartyType getPartyType();
 
     public Optional<ProviderRole> getProviderRole(ProviderRoleType providerRoleType) {
         return getProviderRoles().stream()
                 .filter(pr -> pr.getType().equals(providerRoleType))
                 .findFirst();
+    }
+
+    public Collection<ProviderRole> getProviderRoles() {
+        return providerRoles;
     }
 
     /**

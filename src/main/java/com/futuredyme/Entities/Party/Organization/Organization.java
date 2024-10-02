@@ -8,6 +8,7 @@ import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Dto.Generic.Secondary.OrganizationDto;
 import com.futuredyme.Entities.Party.Party;
+import com.futuredyme.Entities.Party.PartyType;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
@@ -88,8 +89,8 @@ public class Organization extends Party implements ClosureNode<Organization, Org
     }
 
     @Override
-    public String getPartyType() {
-        return PASCAL_CASE;
+    public PartyType getPartyType() {
+        return PartyType.ORGANIZATION;
     }
 
     public List<OrganizationRelationship> getClosuresAsParent() {

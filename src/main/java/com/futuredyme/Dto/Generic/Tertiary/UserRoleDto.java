@@ -3,10 +3,7 @@ package com.futuredyme.Dto.Generic.Tertiary;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.futuredyme.Dto.Generic.Types.UserRoleTypeDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
-import com.futuredyme.Entities.Party.Person.Person;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
-import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
@@ -27,7 +24,7 @@ public record UserRoleDto(
         Long knowledgeLevelSeriesId,
         String partyName,
         Long partyId,
-        String partyType,
+        com.futuredyme.Entities.Party.PartyType partyType,
         LocalDate partyDateOfBirth, UserRoleTypeDto userRoleType) implements Serializable, DtoWrapper<UserRole, UserRoleDto, Long> {
 
     public UserRoleDto(UserRole userRole) {

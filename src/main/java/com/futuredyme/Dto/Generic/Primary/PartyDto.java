@@ -1,6 +1,7 @@
 package com.futuredyme.Dto.Generic.Primary;
 
 import com.futuredyme.Entities.Party.Party;
+import com.futuredyme.Entities.Party.PartyType;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
@@ -13,9 +14,9 @@ import java.util.Objects;
 public class PartyDto implements Serializable {
     private final Long id;
     private final String name;
-    private final String partyType;
+    private final PartyType partyType;
 
-    public PartyDto(Long id, String name, String partyType) {
+    public PartyDto(Long id, String name, PartyType partyType) {
         this.id = id;
         this.name = name;
         this.partyType = partyType;
@@ -56,7 +57,7 @@ public class PartyDto implements Serializable {
         );
     }
 
-    public String getPartyType() {
+    public PartyType getPartyType() {
         return partyType;
     }
 

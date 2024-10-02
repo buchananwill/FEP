@@ -3,6 +3,7 @@ package com.futuredyme.Entities.Party.Person;
 import com.futuredyme.Dto.PersonDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Party;
+import com.futuredyme.Entities.Party.PartyType;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
@@ -54,8 +55,8 @@ public class Person extends Party implements SelfSerializing<Person, PersonDto, 
     }
 
     @Override
-    public String getPartyType() {
-        return PERSON;
+    public PartyType getPartyType() {
+        return PartyType.PERSON;
     }
 
     public String getName() {
