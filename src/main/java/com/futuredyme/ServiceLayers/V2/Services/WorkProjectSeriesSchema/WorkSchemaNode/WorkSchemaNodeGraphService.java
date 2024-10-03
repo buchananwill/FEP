@@ -100,7 +100,7 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
                                     .map(BundleBuilder::new)
                                     .map(BundleBuilder::build)
                                     .toList();
-                            return new KnowledgeLevelGroup<DeliveryAllocationList>(
+                            return new KnowledgeLevelGroup<>(
                                     entry.getKey().getId().toString(),
                                     entry.getKey().convertToDto(),
                                     list);

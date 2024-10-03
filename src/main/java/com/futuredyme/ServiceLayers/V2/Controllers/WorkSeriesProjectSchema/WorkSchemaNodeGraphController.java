@@ -17,7 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping(ApiV2.API_V_2 + "/workSchemaNode")
+@RequestMapping(ApiV2.API_V_2 + "/workSchemaNodes")
 public class WorkSchemaNodeGraphController extends AbstractCrudControllerForGraphs<WorkSchemaNode, WorkSchemaNodeDto, WorkSchemaClosure> {
 
     private final WorkSchemaNodeGraphService workSchemaNodeGraphService;
@@ -40,7 +40,7 @@ public class WorkSchemaNodeGraphController extends AbstractCrudControllerForGrap
         return logger;
     }
 
-    @GetMapping("/nestedWorkSchemaNodeGraph/{rootId}")
+    @GetMapping("/sunburstChart/byRootId/{rootId}")
     public ResponseEntity<GenericNestedNode<?>> getNestedWorkSchemaNodeGraph(@PathVariable Long rootId) {
         return ResponseEntity.ok(workSchemaNodeGraphService.getNestedWorkSchemaNodeGraph(rootId));
     }
@@ -50,7 +50,7 @@ public class WorkSchemaNodeGraphController extends AbstractCrudControllerForGrap
         return ResponseEntity.ok(workSchemaNodeTransformer.postKnowledgeLevelSeriesGroup(knowledgeLevelSeriesGroup));
     }
 
-    @GetMapping("/nestedWorkSchemaNodeGraph/byKnowledgeLevelSeries/{id}")
+    @GetMapping("/sunburstChart/byKnowledgeLevelSeries/{id}")
     public ResponseEntity<GenericNestedNode<KnowledgeLevelSeriesGroup<DeliveryAllocationList>>> getByKLSGroup(@PathVariable Long id, @RequestParam String workTaskTypeName) {
         return ResponseEntity.ok(workSchemaNodeGraphService.getKnowledgeLevelSeriesGroupAndWorkTaskTypeName(id, workTaskTypeName));
     }
