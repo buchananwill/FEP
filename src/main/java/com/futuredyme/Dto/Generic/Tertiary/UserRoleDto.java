@@ -6,6 +6,7 @@ import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import org.javatozod.GenerateZodSchema;
 
+import javax.annotation.Nullable;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -19,6 +20,7 @@ import java.time.LocalDateTime;
 public record UserRoleDto(
         Long id, String name,
         LocalDateTime startDate,
+        @Nullable
         LocalDateTime thruDate,
         String knowledgeLevelSeriesName,
         Long knowledgeLevelSeriesId,

@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping(ApiV2.API_V_2 + "/workSchemaNode")
+@RequestMapping(ApiV2.API_V_2 + "/workSchemaNodes")
 public class WorkSchemaNodeController extends AbstractCrudBatchController<WorkSchemaNode, WorkSchemaNodeDto, Long> {
 
     private final WorkSchemaNodeService workSchemaNodeService;

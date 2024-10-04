@@ -5,6 +5,7 @@ import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeTypes;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import org.javatozod.GenerateZodSchema;
 
 import javax.annotation.Nullable;
@@ -33,6 +34,8 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
     private final Long knowledgeDomainId;
     @Nullable
     private final Long knowledgeLevelId;
+    @Nullable
+    @Size(min = 1, max = 50)
     private final String name;
     @Nullable
     private final Long carouselGroupId;
