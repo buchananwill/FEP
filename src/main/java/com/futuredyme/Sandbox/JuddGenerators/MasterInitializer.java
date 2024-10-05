@@ -22,7 +22,7 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
     private final ApplicationContext applicationContext;
 
     private final InitializeTypes initializeTypes;
-//    private final JuddCourseGenerator juddCoursePresets;
+    private final JuddCourseGenerator juddCoursePresets;
 //    private final JuddStudentsGenerator juddStudentsGenerator;
     private final JuddTimetableConstants juddTimetableConstants;
 //    private final SessionFactory sessionFactory;
@@ -37,8 +37,8 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
             InitializeTypes initializeTypes,
             JuddTimetableConstants juddTimetableConstants,
             InitializeKnowledgeLabels initializeKnowledgeLabels,
-            InitializeWorkTaskTypes initializeWorkTaskTypes
-//            JuddCourseGenerator juddCoursePresets,
+            InitializeWorkTaskTypes initializeWorkTaskTypes,
+            JuddCourseGenerator juddCoursePresets
 //            JuddStudentsGenerator juddStudentsGenerator,
 //            SessionFactory sessionFactory,
 //            HierarchyTestGenerator hierarchyTestGenerator,
@@ -51,7 +51,7 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
         this.juddTimetableConstants = juddTimetableConstants;
         this.initializeKnowledgeLabels = initializeKnowledgeLabels;
         this.initializeWorkTaskTypes = initializeWorkTaskTypes;
-//        this.juddCoursePresets = juddCoursePresets;
+        this.juddCoursePresets = juddCoursePresets;
 //        this.juddStudentsGenerator = juddStudentsGenerator;
 //        this.sessionFactory = sessionFactory;
 //        this.hierarchyTestGenerator = hierarchyTestGenerator;
@@ -64,7 +64,7 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
         this.juddTimetableConstants.run(); // 2
         this.initializeKnowledgeLabels.run(); // 3
         this.initializeWorkTaskTypes.run(); // 4
-//        this.juddCoursePresets.run(); // 5
+        this.juddCoursePresets.run(); // 5
 //        this.juddStudentsGenerator.run(); // 6
 //        runInit(this.hierarchyTestGenerator); // 7
 //        initFromJsonProviderRole.initEntitiesFromJson(PROVIDER_ROLE_INIT_JSON); // 8

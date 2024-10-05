@@ -3,6 +3,7 @@ package com.futuredyme.Dto.Generic.Primary;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
+import lombok.Builder;
 import org.javatozod.GenerateZodSchema;
 
 import javax.annotation.Nullable;
@@ -16,9 +17,10 @@ import java.util.stream.Collectors;
  * DTO for {@link KnowledgeLevelSeries}
  */
 @GenerateZodSchema
+@Builder
 public class KnowledgeLevelSeriesDto implements Serializable, DtoWrapper<KnowledgeLevelSeries, KnowledgeLevelSeriesDto,Long> {
-    private final String name;
     private final Long id;
+    private final String name;
     @Nullable
     private final String knowledgeLevelDescriptor;
     private final List<KnowledgeLevelDto> knowledgeLevels;

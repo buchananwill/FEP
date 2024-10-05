@@ -1,24 +1,24 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
+import com.futuredyme.Dto.Generic.Primary.KnowledgeLevelSeriesDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
 import com.futuredyme.Poi.Xssf.CourseSummaryXlsxWriter;
 import com.futuredyme.Poi.Xssf.ShortCodeParser;
 import com.futuredyme.Poi.Xssf.XssfReadWrite;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.JuddPartyConstants;
-import com.futuredyme.ServiceLayers.Hibernate.Create;
-import com.futuredyme.ServiceLayers.Hibernate.Find;
-import org.hibernate.HibernateException;
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.Transaction;
+import com.futuredyme.ServiceLayers.Repositories.KnowledgeDomainRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
+import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSeriesService;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.util.*;
@@ -27,13 +27,12 @@ import java.util.stream.Collectors;
 import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.*;
 
 
-//@Component
-//@Profile("init-judd")
+@Component
+@Profile("init-judd")
 public class JuddCourseGenerator {
 
     public static final String OPTIONS_SHORT_CODE_CONVERTOR = System.getenv("OPTIONS_SHORT_CODE_CONVERTOR");
 
-    private final SessionFactory sessionFactory;
     private final Map<Integer, KnowledgeLevel> integerToAcademicYearMap = new HashMap<>();
 
     private final HashMap<String, KnowledgeDomain> nameToSubjectMap = new HashMap<>();
@@ -44,40 +43,47 @@ public class JuddCourseGenerator {
     private final HashMap<GcseSubjectCategories, List<Integer>> year10LessonAllocations = new HashMap<>();
     private final HashMap<GcseSubjectCategories, List<Integer>> year11LessonAllocations = new HashMap<>();
     private final HashMap<ALevelSubjectCategories, List<Integer>> ALevelLessonAllocations = new HashMap<>();
-    private final Set<WorkProjectSeriesSchema> allCourses = new HashSet<>();
+    private final List<WorkProjectSeriesSchema> allCourses = new ArrayList<>();
     private final Map<String, Integer> teachersPerSubjectMap = new HashMap<>();
     private final Map<Integer, Map<String, WorkProjectSeriesSchema>> yearSubjectCourseMap = new HashMap<>();
+    private final KnowledgeLevelSeriesService knowledgeLevelSeriesService;
+    private final KnowledgeDomainRepository knowledgeDomainRepository;
+    private final WorkTaskTypeRepository workTaskTypeRepository;
     private Map<Integer, List<WorkTaskType>> workTaskTypeListHashMap = new HashMap<>();
-    private final List<WorkProjectSeriesSchema> carouselMap = new ArrayList<>();
     private final AddGamesStaticAllocationHelper addGamesStaticAllocationHelper;
-
-    private KnowledgeLevelSeries secondaryEducationService;
-
-
-    public JuddCourseGenerator(SessionFactory sessionFactory, AddGamesStaticAllocationHelper addGamesStaticAllocationHelper) {
-        this.sessionFactory = sessionFactory;
+    private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
+    private KnowledgeLevelSeries secondaryEducationKnowledgeLevelSeries;
 
 
+    public JuddCourseGenerator(
+            AddGamesStaticAllocationHelper addGamesStaticAllocationHelper,
+            KnowledgeLevelSeriesService knowledgeLevelSeriesService,
+            KnowledgeDomainRepository knowledgeDomainRepository,
+            WorkTaskTypeRepository workTaskTypeRepository,
+            WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository
+    ) {
         this.addGamesStaticAllocationHelper = addGamesStaticAllocationHelper;
+        this.knowledgeLevelSeriesService = knowledgeLevelSeriesService;
+        this.knowledgeDomainRepository = knowledgeDomainRepository;
+        this.workTaskTypeRepository = workTaskTypeRepository;
+        this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
     }
 
+    @Transactional
     public void run() {
         List<WorkProjectSeriesSchemaDto> workProjectSeriesSchemaDtos = new ArrayList<>();
 
-        try (Session session = sessionFactory.openSession()) {      // Category Types
-            Transaction tx = null;
-            tx = session.beginTransaction();
-            try {
-                this.secondaryEducationService = Find.findUniquelyNamedEntityByName(session, AcademicConstants.SECONDARY, KnowledgeLevelSeries.class);
+
+        this.secondaryEducationKnowledgeLevelSeries = knowledgeLevelSeriesService.getEntitiesFromDtoExampleList(List.of(KnowledgeLevelSeriesDto.builder().name(SECONDARY).build())).get(0);
 
                 compileAllocationMaps();
-                compileLevelMap(session);
-                compileSubjectAsCategoryMap(session);
+        compileLevelMap();
+        compileSubjectAsCategoryMap();
 
                 JuddPartyConstants.compileTeachersPerSubjectMap(this.teachersPerSubjectMap);
 
 
-                List<WorkTaskType> allWorkTaskTypes = Find.findAllWorkTaskTypes(session);
+        List<WorkTaskType> allWorkTaskTypes = workTaskTypeRepository.findAll();
                 workTaskTypeListHashMap = allWorkTaskTypes.stream().filter(workTaskType -> workTaskType.getKnowledgeLevel()!=null).collect(Collectors.groupingBy(wtt -> wtt.getKnowledgeLevel().getLevelOrdinal()));
 
 
@@ -112,47 +118,25 @@ public class JuddCourseGenerator {
                                     if (!(workTaskTypeName.contains(PE_AS_AN_OPTION) == foundName.contains(PE_AS_AN_OPTION)))
                                         continue;
                                 }
-//                                Integer levelOrdinal = schema.getWorkTaskType().getKnowledgeLevel().getLevelOrdinal();
                                 String shortCode = shortCodeMap.get(workTaskTypeName);
-//                                String withSuffix = getShortCodeWithSuffix(levelOrdinal, shortCode);
                                 schema.getWorkTaskType().setShortCode(shortCode);
                             }
                         }
                     }
                 }
 
-                for (WorkProjectSeriesSchema course : this.allCourses) {
-                    try {
-                        session.persist(course);
-                    } catch (Exception e) {
-                        System.out.println(course);
-                        System.out.println("Caused error: " + e.getMessage());
-                    }
-
-                }
+        workProjectSeriesSchemaRepository.saveAll(this.allCourses);
 
 
-                Create.persistEntityList(session, this.carouselMap);
-
-                session.flush();
-                this.allCourses.stream()
+        this.allCourses.stream()
                                 .map(WorkProjectSeriesSchema::convertToDto)
                                         .forEach(workProjectSeriesSchemaDtos::add);
-                tx.commit();
-            } catch (HibernateException e) {
-                if (tx.isActive()) {
-                    tx.rollback();
-                    throw new RuntimeException(String.format("Hibernate exception: %s", e.getMessage()));
-                }
-            }
-        }
 
         addGamesStaticAllocationHelper.addGamesStaticAllocations(workProjectSeriesSchemaDtos);
 
         try {
             XssfReadWrite xssfReadWrite = XssfReadWrite.openWorkBook(HierarchyTestGenerator.workbookPath);
             List<WorkProjectSeriesSchema> actuallyAllCourses = new ArrayList<>(allCourses);
-            actuallyAllCourses.addAll(carouselMap);
             Map<KnowledgeLevel, List<WorkProjectSeriesSchema>> collect = actuallyAllCourses.stream().collect(Collectors.groupingBy(WorkProjectSeriesSchema::getKnowledgeLevel));
             CourseSummaryXlsxWriter courseSummaryXlsxWriter = new CourseSummaryXlsxWriter(collect, xssfReadWrite);
             courseSummaryXlsxWriter.write();
@@ -253,24 +237,20 @@ public class JuddCourseGenerator {
         ALevelLessonAllocations.put(ALevelSubjectCategories.REGISTRATION, List.of(1, 1));
     }
 
-    private void compileSubjectAsCategoryMap(Session session) {
-        session.createSelectionQuery("from KnowledgeDomain kd ", KnowledgeDomain.class)
-                .getResultList()
-                .forEach(subject -> {
-                    nameToSubjectMap.put(subject.getName(), subject);
-                });
-
-    }
-
-    private void compileLevelMap(Session session) {
-        session.createSelectionQuery("from KnowledgeLevel kl " +
-                        "where kl.knowledgeLevelSeries = :secondaryEducation", KnowledgeLevel.class)
-                .setParameter("secondaryEducation", this.secondaryEducationService)
-                .getResultList()
+    private void compileLevelMap() {
+        secondaryEducationKnowledgeLevelSeries.getKnowledgeLevels()
                 .forEach(knowledgeLevel -> {
                     integerToAcademicYearMap.put(knowledgeLevel.getLevelOrdinal(), knowledgeLevel);
                 });
 
+
+    }
+
+    private void compileSubjectAsCategoryMap() {
+        knowledgeDomainRepository.findAll()
+                .forEach(subject -> {
+                    nameToSubjectMap.put(subject.getName(), subject);
+                });
 
     }
 
