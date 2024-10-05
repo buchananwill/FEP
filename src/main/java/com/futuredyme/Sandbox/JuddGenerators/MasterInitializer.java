@@ -28,7 +28,7 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
 //    private final SessionFactory sessionFactory;
 //    private final HierarchyTestGenerator hierarchyTestGenerator;
     private final InitializeKnowledgeLabels initializeKnowledgeLabels;
-//    private final InitializeWorkTaskTypes initializeWorkTaskTypes;
+    private final InitializeWorkTaskTypes initializeWorkTaskTypes;
 //    private final InitFromJson<ProviderRolePostRequest, ProviderRole> initFromJsonProviderRole;
 //    private final InitFromJson<AssetRolePostRequest, AssetRole> assetRoleInitFromJson;
 
@@ -36,12 +36,12 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
             ApplicationContext applicationContext,
             InitializeTypes initializeTypes,
             JuddTimetableConstants juddTimetableConstants,
-            InitializeKnowledgeLabels initializeKnowledgeLabels
+            InitializeKnowledgeLabels initializeKnowledgeLabels,
+            InitializeWorkTaskTypes initializeWorkTaskTypes
 //            JuddCourseGenerator juddCoursePresets,
 //            JuddStudentsGenerator juddStudentsGenerator,
 //            SessionFactory sessionFactory,
 //            HierarchyTestGenerator hierarchyTestGenerator,
-//            InitializeWorkTaskTypes initializeWorkTaskTypes,
 //            ProviderRoleInitProcessor initFromJsonProviderRole,
 //            InitFromJson<AssetRolePostRequest, AssetRole> assetRoleInitFromJson
     ) {
@@ -50,11 +50,11 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
         this.initializeTypes = initializeTypes;
         this.juddTimetableConstants = juddTimetableConstants;
         this.initializeKnowledgeLabels = initializeKnowledgeLabels;
+        this.initializeWorkTaskTypes = initializeWorkTaskTypes;
 //        this.juddCoursePresets = juddCoursePresets;
 //        this.juddStudentsGenerator = juddStudentsGenerator;
 //        this.sessionFactory = sessionFactory;
 //        this.hierarchyTestGenerator = hierarchyTestGenerator;
-//        this.initializeWorkTaskTypes = initializeWorkTaskTypes;
 //        this.initFromJsonProviderRole = initFromJsonProviderRole;
 //        this.assetRoleInitFromJson = assetRoleInitFromJson;
     }
@@ -63,7 +63,7 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
         this.initializeTypes.run(); // 1
         this.juddTimetableConstants.run(); // 2
         this.initializeKnowledgeLabels.run(); // 3
-//        runInit(this.initializeWorkTaskTypes); // 4
+        this.initializeWorkTaskTypes.run(); // 4
 //        this.juddCoursePresets.run(); // 5
 //        this.juddStudentsGenerator.run(); // 6
 //        runInit(this.hierarchyTestGenerator); // 7

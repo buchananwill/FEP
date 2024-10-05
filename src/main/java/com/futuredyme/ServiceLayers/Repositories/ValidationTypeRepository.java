@@ -4,4 +4,5 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Valid
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ValidationTypeRepository extends JpaRepository<ValidationType, Long> {
+    ValidationType findByName(String name);
 }

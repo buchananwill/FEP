@@ -14,10 +14,13 @@ import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
 import com.futuredyme.Sandbox.CoreTypes.ServiceConstants;
 import com.futuredyme.ServiceLayers.Hibernate.Create;
 import com.futuredyme.ServiceLayers.Hibernate.Find;
+import com.futuredyme.ServiceLayers.Repositories.*;
+import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
 import org.hibernate.Session;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,28 +31,55 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.SECONDARY;
+import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.TEACHING;
 
-//@Component
-//@Profile("init-judd")
-public class InitializeWorkTaskTypes implements Consumer<Session> {
+@Component
+@Profile("init-judd")
+public class InitializeWorkTaskTypes implements Runnable {
+
+
+    private final KnowledgeDomainRepository knowledgeDomainRepository;
+    private final KnowledgeLevelRepository knowledgeLevelRepository;
+    private final KnowledgeLevelSeriesRepository knowledgeLevelSeriesRepository;
+    private final ValidationTypeRepository validationTypeRepository;
+    private final ProviderRoleTypeRepository providerRoleTypeRepository;
+    private final AssetRoleTypeRepository assetRoleTypeRepository;
+    private final WorkTaskTypeService workTaskTypeService;
+    private final WorkTaskTypeRepository workTaskTypeRepository;
+
+    public InitializeWorkTaskTypes(KnowledgeDomainRepository knowledgeDomainRepository, KnowledgeLevelRepository knowledgeLevelRepository, KnowledgeLevelSeriesRepository knowledgeLevelSeriesRepository, ValidationTypeRepository validationTypeRepository, ProviderRoleTypeRepository providerRoleTypeRepository, AssetRoleTypeRepository assetRoleTypeRepository, WorkTaskTypeService workTaskTypeService, WorkTaskTypeRepository workTaskTypeRepository) {
+        this.knowledgeDomainRepository = knowledgeDomainRepository;
+        this.knowledgeLevelRepository = knowledgeLevelRepository;
+        this.knowledgeLevelSeriesRepository = knowledgeLevelSeriesRepository;
+        this.validationTypeRepository = validationTypeRepository;
+        this.providerRoleTypeRepository = providerRoleTypeRepository;
+        this.assetRoleTypeRepository = assetRoleTypeRepository;
+        this.workTaskTypeService = workTaskTypeService;
+        this.workTaskTypeRepository = workTaskTypeRepository;
+    }
+
+    @Transactional
     @Override
-    public void accept(Session session) {
-        Map<String, KnowledgeDomain> knowledgeDomainMap = Find.findAllKnowledgeDomains(session).stream().collect(Collectors.toMap(
+    public void run() {
+        Map<String, KnowledgeDomain> knowledgeDomainMap = knowledgeDomainRepository.findAll().
+                stream().collect(Collectors.toMap(
                 KnowledgeDomain::getName,
                 Function.identity()
         ));
-        Map<String, KnowledgeLevel> knowledgeLevelMap = Find.findAllKnowledgeLevels(session).stream().collect(Collectors.toMap(
+        Map<String, KnowledgeLevel> knowledgeLevelMap =  knowledgeLevelRepository.findAll()
+                .stream()
+                .collect(Collectors.toMap(
                 KnowledgeLevel::getName,
                 Function.identity()
         ));
-        KnowledgeLevelSeries secondaryKnowledgeLevelSeries = Find.findUniquelyNamedEntityByName(session, SECONDARY, KnowledgeLevelSeries.class);
-        ValidationType attendance = Find.findUniquelyNamedEntityByName(session, ServiceConstants.ATTENDANCE, ValidationType.class);
-        ProviderRoleType teacherRoleType = Find.findUniquelyNamedEntityByName(session, PartyAndRoleTypes.TEACHER_PROVIDER_ROLE_TYPE_NAME, ProviderRoleType.class);
-        AssetRoleType classroomRoleType = Find.findUniquelyNamedEntityByName(session, AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME, AssetRoleType.class);
+        KnowledgeLevelSeries secondaryKnowledgeLevelSeries = knowledgeLevelSeriesRepository.findByName(SECONDARY);
+        ValidationType attendance = validationTypeRepository.findByName(ServiceConstants.ATTENDANCE);
+        ProviderRoleType teacherRoleType = providerRoleTypeRepository.findByName(PartyAndRoleTypes.TEACHER_PROVIDER_ROLE_TYPE_NAME).orElseThrow();
+        AssetRoleType classroomRoleType = assetRoleTypeRepository.findByName(AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME).orElseThrow();
 
 
 
-        WorkTaskTypeName teaching = findOrCreateWorkTaskTypeName(session);
+        WorkTaskTypeName teaching = workTaskTypeService.findOrCreateName(TEACHING);
 
         List<WorkTaskType> workTaskTypes = new ArrayList<>();
 
@@ -59,24 +89,16 @@ public class InitializeWorkTaskTypes implements Consumer<Session> {
                 if (knowledgeDomain.getName().equals(AcademicConstants.GENERAL)) continue;
 
                 WorkTaskType workTaskType = new WorkTaskType(teaching, knowledgeDomain, knowledgeLevel, attendance);
-                session.persist(workTaskType);
                 workTaskTypes.add(workTaskType);
             }
 
         }
+        workTaskTypeRepository.saveAll(workTaskTypes);
         for (WorkTaskType workTaskType : workTaskTypes) {
             workTaskType.addResourceRequirementItem(teacherRoleType, classroomRoleType);
         }
 
-
-        Create.persistEntityList(session, workTaskTypes);
     }
 
-    private static @NotNull WorkTaskTypeName findOrCreateWorkTaskTypeName(Session session) {
-        return Optional.ofNullable(Find.findUniquelyNamedEntityByName(session, AcademicConstants.TEACHING, WorkTaskTypeName.class)).orElseGet(() -> {
-            WorkTaskTypeName workTaskTypeName = new WorkTaskTypeName(AcademicConstants.TEACHING);
-            session.persist(workTaskTypeName);
-            return workTaskTypeName;
-        });
-    }
+
 }

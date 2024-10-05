@@ -98,7 +98,7 @@ public class WorkTaskTypeService extends AbstractBaseService<
     }
 
 
-    protected @NotNull WorkTaskTypeName findOrCreateName(@NotNull String name) {
+    public @NotNull WorkTaskTypeName findOrCreateName(@NotNull String name) {
         return workTaskTypeNameRepository.findByName(name).orElseGet(() -> workTaskTypeNameRepository.save(new WorkTaskTypeName(name)));
     }
 
