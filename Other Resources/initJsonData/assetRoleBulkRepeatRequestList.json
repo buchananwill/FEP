@@ -6,7 +6,7 @@
           "roleTypeExample": {
             "name": "Class Room"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "English",
@@ -157,7 +157,7 @@
           "roleTypeExample": {
             "name": "Class Room"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "Drama",
@@ -312,7 +312,7 @@
           "roleTypeExample": {
             "name": "Class Room"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "Economics",
@@ -443,7 +443,7 @@
           "roleTypeExample": {
             "name": "Class Room"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "GP",
@@ -578,7 +578,7 @@
           "roleTypeExample": {
             "name": "Class Room"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "PE",
@@ -761,7 +761,7 @@
           "roleTypeExample": {
             "name": "Class Room"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "RS",
@@ -924,7 +924,7 @@
           "roleTypeExample": {
             "name": "Class Room"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "Classical Civ",
@@ -1087,7 +1087,7 @@
           "roleTypeExample": {
             "name": "Class Room"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "name": "Maths: 7"
@@ -1247,7 +1247,7 @@
           "roleTypeExample": {
             "name": "Class Room"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "Music",
@@ -1390,7 +1390,7 @@
           "roleTypeExample": {
             "name": "Class Room"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "Music",
@@ -1525,7 +1525,7 @@
           "roleTypeExample": {
             "name": "Class Room"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "Art",
@@ -1668,7 +1668,7 @@
           "roleTypeExample": {
             "name": "Class Room"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "Art",
@@ -1803,7 +1803,7 @@
           "roleTypeExample": {
             "name": "Class Room"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "French",
@@ -1986,7 +1986,7 @@
           "roleTypeExample": {
             "name": "Class Room"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "Games",
@@ -2141,7 +2141,7 @@
           "roleTypeExample": {
             "name": "Class Room"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "name": "Maths: 7"
@@ -2493,7 +2493,7 @@
           "roleTypeExample": {
             "name": "Class Room"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "Biology",
@@ -2648,7 +2648,7 @@
           "roleTypeExample": {
             "name": "Class Room"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "Chemistry",
@@ -2803,7 +2803,7 @@
           "roleTypeExample": {
             "name": "Class Room"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "Computing",
@@ -2958,7 +2958,7 @@
           "roleTypeExample": {
             "name": "Class Room"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "Design and T",
@@ -3113,7 +3113,7 @@
           "roleTypeExample": {
             "name": "Class Room"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "French",
@@ -3268,7 +3268,7 @@
           "roleTypeExample": {
             "name": "Class Room"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "German",
@@ -3423,7 +3423,7 @@
           "roleTypeExample": {
             "name": "Class Room"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "Geography",
@@ -3578,7 +3578,7 @@
           "roleTypeExample": {
             "name": "Class Room"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "History",
@@ -3733,7 +3733,7 @@
           "roleTypeExample": {
             "name": "Class Room"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "Physics",
