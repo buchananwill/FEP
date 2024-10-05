@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.Hibernate.InitBeans;
+package com.futuredyme.ServiceLayers.Hibernate.UpdateBean;
 
 import org.hibernate.boot.model.naming.*;
 import org.hibernate.boot.model.source.spi.AttributePath;

@@ -29,8 +29,8 @@ import java.util.stream.Collectors;
 
 import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.SECONDARY;
 
-@Component
-@Profile("init-judd")
+//@Component
+//@Profile("init-judd")
 public class InitializeWorkTaskTypes implements Consumer<Session> {
     @Override
     public void accept(Session session) {

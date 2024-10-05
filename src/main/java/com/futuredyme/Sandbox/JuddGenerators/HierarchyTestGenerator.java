@@ -24,8 +24,8 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-@org.springframework.stereotype.Component
-@Profile("init-judd")
+//@org.springframework.stereotype.Component
+//@Profile("init-judd")
 public class HierarchyTestGenerator implements Consumer<Session> {
     private static final Map<WorkProjectSeriesSchema, AtomicInteger> schemaToNodeCounterMap = new HashMap<>();
 

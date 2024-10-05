@@ -48,8 +48,8 @@ import java.util.stream.Collectors;
 
 import static com.futuredyme.ServiceLayers.Hibernate.Create.persistEntityList;
 
-@Component
-@Profile("init-judd")
+//@Component
+//@Profile("init-judd")
 public class JuddStudentsGenerator {
 
     private static final Logger logger = LoggerFactory.getLogger(JuddStudentsGenerator.class);

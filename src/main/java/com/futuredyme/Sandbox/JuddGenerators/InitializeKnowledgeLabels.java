@@ -17,8 +17,8 @@ import java.util.function.Consumer;
 
 import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.*;
 
-@Component
-@Profile("init-judd")
+//@Component
+//@Profile("init-judd")
 public class InitializeKnowledgeLabels implements Consumer<Session> {
 
     @Override

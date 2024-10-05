@@ -17,7 +17,6 @@ import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleService
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSeriesService;
 import jakarta.persistence.EntityNotFoundException;
-import org.hibernate.SessionFactory;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
@@ -46,7 +45,7 @@ public class UserRoleGenerator {
     private final PersonGenerator personGenerator;
     private final UserRoleTypeService userRoleTypeService;
 
-    public UserRoleGenerator(CarouselGroupRepository carouselGroupRepository, PersonGenerator personGenerator, KnowledgeLevelSeriesService knowledgeLevelSeriesService, CarouselOrderRepository carouselOrderRepository, UserRoleService userRoleService, UserRoleRepository userRoleRepository, UserRoleTypeService userRoleTypeService, SessionFactory sessionFactory, CarouselOrderService carouselOrderService, CarouselOptionRepository carouselOptionRepository) {
+    public UserRoleGenerator(CarouselGroupRepository carouselGroupRepository, PersonGenerator personGenerator, KnowledgeLevelSeriesService knowledgeLevelSeriesService, CarouselOrderRepository carouselOrderRepository, UserRoleService userRoleService, UserRoleRepository userRoleRepository, UserRoleTypeService userRoleTypeService, CarouselOrderService carouselOrderService, CarouselOptionRepository carouselOptionRepository) {
         this.carouselGroupRepository = carouselGroupRepository;
         this.personGenerator = personGenerator;
         this.knowledgeLevelSeriesService = knowledgeLevelSeriesService;

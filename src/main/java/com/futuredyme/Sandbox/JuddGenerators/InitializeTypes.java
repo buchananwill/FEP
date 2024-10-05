@@ -1,27 +1,32 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
-import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
-import com.futuredyme.Entities.Party.Organization.OrganizationType;
-import com.futuredyme.Entities.Party.Graph.PartyNodeRelationshipType;
+import com.futuredyme.Dto.Generic.Types.*;
 import com.futuredyme.Entities.Asset.AssetType;
-import com.futuredyme.Entities.Asset.AssetTypeClosure;
-import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
-import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Closures.ClosureNode;
+import com.futuredyme.Entities.Party.Graph.PartyNodeRelationshipType;
+import com.futuredyme.Entities.Party.Graph.PartyNodeRelationshipTypeRepository;
+import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
 import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
-import com.futuredyme.ServiceLayers.Hibernate.Create;
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
+import com.futuredyme.ServiceLayers.Repositories.OrganizationTypeRepository;
+import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetRoleTypeService;
+import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetTypeService;
+import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationTypeService;
+import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleTypeService;
+import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleTypeService;
 import org.hibernate.Transaction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 
 @Component
@@ -32,133 +37,128 @@ public class InitializeTypes {
     public static final String CLASS_BLOCK = "Class Block";
     public static final String SECONDARY_SCHOOL = "Secondary School";
 
-    private final SessionFactory sessionFactory;
+    private final OrganizationTypeService organizationTypeService;
 
 
     // Party Types
-    private  final OrganizationType DIVISION = new OrganizationType(PartyAndRoleTypes.ORGANISATION_DIVISION_GROUP_TYPE_NAME);
     private  final OrganizationTypeDto DIVISION_DTO = OrganizationTypeDto.builder().name(PartyAndRoleTypes.ORGANISATION_DIVISION_GROUP_TYPE_NAME).build(); //();
-    private  final OrganizationType DEPARTMENT = new OrganizationType(PartyAndRoleTypes.DEPARTMENT_TYPE_NAME);
-    private  final OrganizationType STUDENT_GROUP = new OrganizationType(PartyAndRoleTypes.STUDENT_USER_ROLE_TYPE_NAME);
-    private  final OrganizationType YEAR_GROUP = new OrganizationType(PartyAndRoleTypes.YEAR_GROUP_TYPE_NAME);
-    private  final OrganizationType YEAR_GROUP_COHORT = new OrganizationType(PartyAndRoleTypes.YEAR_GROUP_COHORT_TYPE_NAME);
+    private  final OrganizationTypeDto DEPARTMENT_DTO = OrganizationTypeDto.builder().name(PartyAndRoleTypes.DEPARTMENT_TYPE_NAME).build();
+    private  final OrganizationTypeDto STUDENT_GROUP_DTO = OrganizationTypeDto.builder().name(PartyAndRoleTypes.STUDENT_USER_ROLE_TYPE_NAME).build();
+    private  final OrganizationTypeDto YEAR_GROUP_DTO = OrganizationTypeDto.builder().name(PartyAndRoleTypes.YEAR_GROUP_TYPE_NAME).build();
+    private  final OrganizationTypeDto YEAR_GROUP_COHORT_DTO = OrganizationTypeDto.builder().name(PartyAndRoleTypes.YEAR_GROUP_COHORT_TYPE_NAME).build();
+    private  final OrganizationTypeDto CLASS_BLOCK_DTO = OrganizationTypeDto.builder().name(CLASS_BLOCK).build();
+    private  final OrganizationTypeDto SECONDARY_SCHOOL_DTO = OrganizationTypeDto.builder().name(SECONDARY_SCHOOL).build();
+    private final List<OrganizationTypeDto> orgTypesList = List.of(
+            DIVISION_DTO,
+            DEPARTMENT_DTO,
+            STUDENT_GROUP_DTO,
+            YEAR_GROUP_DTO,
+            YEAR_GROUP_COHORT_DTO,
+            CLASS_BLOCK_DTO,
+            SECONDARY_SCHOOL_DTO
+    );
 
     // Role Types
 
-    private final UserRoleType STUDENT_USER_ROLE_TYPE = new UserRoleType(PartyAndRoleTypes.STUDENT_USER_ROLE_TYPE_NAME);
-
-    private final AssetRoleType CLASSROOM_ROLE_TYPE = new AssetRoleType(AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME);
-
-    private final ProviderRoleType TEACHER_ROLE_TYPE = new ProviderRoleType(PartyAndRoleTypes.TEACHER_PROVIDER_ROLE_TYPE_NAME);
-
-
-    private final ProviderRoleType FACULTY_ROLE_TYPE = new ProviderRoleType(PartyAndRoleTypes.FACULTY_GROUP_NAME);
+    private final UserRoleTypeDto STUDENT_USER_ROLE_TYPE = UserRoleTypeDto.builder().name(PartyAndRoleTypes.STUDENT_USER_ROLE_TYPE_NAME).build();
+    private final AssetRoleTypeDto CLASSROOM_ROLE_TYPE = AssetRoleTypeDto.builder().name(AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME).build();
+    private final ProviderRoleTypeDto TEACHER_ROLE_TYPE = ProviderRoleTypeDto.builder().name(PartyAndRoleTypes.TEACHER_PROVIDER_ROLE_TYPE_NAME).build();
+    private final ProviderRoleTypeDto FACULTY_ROLE_TYPE = ProviderRoleTypeDto.builder().name(PartyAndRoleTypes.FACULTY_GROUP_NAME).build();
 
 
 
     // Relationship Types
-    private  final PartyNodeRelationshipType MEMBERSHIP = new PartyNodeRelationshipType(PartyAndRoleTypes.MEMBERSHIP_RELATIONSHIP_TYPE_NAME);
-    private  final PartyNodeRelationshipType YEAR_GROUP_MEMBERSHIP = new PartyNodeRelationshipType(PartyAndRoleTypes.YEAR_GROUP_MEMBERSHIP_TYPE_NAME).setParentType(MEMBERSHIP);
+    private final PartyNodeRelationshipTypeDto MEMBERSHIP = PartyNodeRelationshipTypeDto.builder().name(PartyAndRoleTypes.MEMBERSHIP_RELATIONSHIP_TYPE_NAME).build();
+    private final PartyNodeRelationshipTypeDto YEAR_GROUP_MEMBERSHIP = PartyNodeRelationshipTypeDto.builder().name(PartyAndRoleTypes.YEAR_GROUP_MEMBERSHIP_TYPE_NAME).build();
 
     // Asset Type
-    private  final AssetType PREMISES = new AssetType(AssetTypes.PREMISES_ASSET_TYPE_NAME, false);
-    private  final AssetType LEARNING_SPACE = new AssetType(AssetTypes.LEARNING_SPACE_ASSET_TYPE_NAME, false);
-    private  final AssetType CLASS_ROOM = new AssetType(AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME, false);
-    private  final AssetType BUILDING = new AssetType(AssetTypes.BUILDING_ASSET_TYPE_NAME, false);
-    private  final AssetType FLOOR = new AssetType(AssetTypes.FLOOR_OF_BUILDING_ASSET_TYPE_NAME, false);
-    private  final AssetType CAMPUS = new AssetType(AssetTypes.CAMPUS_ASSET_TYPE_NAME, false);
+
+    private final AssetTypeDto PREMISES = AssetTypeDto.builder().name(AssetTypes.PREMISES_ASSET_TYPE_NAME).isMoveable(false).build();
+    private final AssetTypeDto LEARNING_SPACE = AssetTypeDto.builder().name(AssetTypes.LEARNING_SPACE_ASSET_TYPE_NAME).isMoveable(false).build();
+    private final AssetTypeDto CLASS_ROOM = AssetTypeDto.builder().name(AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME).isMoveable(false).build();
+    private final AssetTypeDto BUILDING = AssetTypeDto.builder().name(AssetTypes.BUILDING_ASSET_TYPE_NAME).isMoveable(false).build();
+    private final AssetTypeDto FLOOR = AssetTypeDto.builder().name(AssetTypes.FLOOR_OF_BUILDING_ASSET_TYPE_NAME).isMoveable(false).build();
+    private final AssetTypeDto CAMPUS = AssetTypeDto.builder().name(AssetTypes.CAMPUS_ASSET_TYPE_NAME).isMoveable(false).build();
+    private final List<AssetTypeDto> assetTypeDtos = List.of(PREMISES, LEARNING_SPACE, CLASS_ROOM, BUILDING, FLOOR, CAMPUS);
+    private final AssetTypeService assetTypeService;
+    private final PartyNodeRelationshipTypeRepository partyNodeRelationshipTypeRepository;
+    private final OrganizationTypeRepository organizationTypeRepository;
+    private final UserRoleTypeService userRoleTypeService;
+    private final AssetRoleTypeService assetRoleTypeService;
+    private final ProviderRoleTypeService providerRoleTypeService;
 
 
-    public InitializeTypes(SessionFactory sessionFactory) {
-        this.sessionFactory = sessionFactory;
+    public InitializeTypes(OrganizationTypeService organizationTypeService, AssetTypeService assetTypeService,
+                           PartyNodeRelationshipTypeRepository partyNodeRelationshipTypeRepository,
+                           OrganizationTypeRepository organizationTypeRepository, UserRoleTypeService userRoleTypeService, AssetRoleTypeService assetRoleTypeService, ProviderRoleTypeService providerRoleTypeService) {
+        this.organizationTypeService = organizationTypeService;
+        this.assetTypeService = assetTypeService;
+        this.partyNodeRelationshipTypeRepository = partyNodeRelationshipTypeRepository;
+        this.organizationTypeRepository = organizationTypeRepository;
+        this.userRoleTypeService = userRoleTypeService;
+        this.assetRoleTypeService = assetRoleTypeService;
+        this.providerRoleTypeService = providerRoleTypeService;
     }
 
-    public static int getLevel(KnowledgeDomain knowledgeDomain) {
-        String parentName = knowledgeDomain.getName();
-        int colonPosition = parentName.indexOf(":");
-        return Integer.parseInt(parentName.substring(0, colonPosition));
-    }
 
+
+    @Transactional
     public void run() {
         Transaction tx = null;
 
-        try (Session session = sessionFactory.openSession()) {
-            try {
-                tx = session.beginTransaction();
+        Map<OrganizationTypeDto, OrganizationType> organizationTypeDtoMap = orgTypesList.stream().collect(Collectors.toMap(
+                Function.identity(),
+                organizationTypeService::getOrCreateEntity
+        ));
 
-                session.persist(DIVISION);
-                session.persist(DEPARTMENT);
+        Map<AssetTypeDto, AssetType> assetTypeDtoAssetTypeMap = assetTypeDtos.stream().collect(
+                Collectors.toMap(
+                        Function.identity(),
+                        assetTypeService::getOrCreateEntity
+                )
+        );
 
-                session.persist(PREMISES);
-                session.persist(LEARNING_SPACE);
-                session.persist(CLASS_ROOM);
-                session.persist(BUILDING);
-                session.persist(FLOOR);
-                session.persist(CAMPUS);
+        BiConsumer<AssetTypeDto, AssetTypeDto> attachAssetTypeChildToParent = getAttachChildToParentFunction(assetTypeDtoAssetTypeMap);
+        
+        attachAssetTypeChildToParent.accept(BUILDING, PREMISES);
+        attachAssetTypeChildToParent.accept(FLOOR, PREMISES);
+        attachAssetTypeChildToParent.accept(LEARNING_SPACE, PREMISES);
+        attachAssetTypeChildToParent.accept(CAMPUS, PREMISES);
+        attachAssetTypeChildToParent.accept(CLASS_ROOM, LEARNING_SPACE);
 
-                BUILDING.attachToParent(PREMISES);
-                FLOOR.attachToParent(PREMISES);
-                LEARNING_SPACE.attachToParent(PREMISES);
-                CAMPUS.attachToParent(PREMISES);
-                CLASS_ROOM.attachToParent(LEARNING_SPACE);
+        BiConsumer<OrganizationTypeDto, OrganizationTypeDto> attachOrgTypeToParent = getAttachChildToParentFunction(organizationTypeDtoMap);
+        
+        attachOrgTypeToParent.accept(YEAR_GROUP_DTO, STUDENT_GROUP_DTO);
+        attachOrgTypeToParent.accept(YEAR_GROUP_COHORT_DTO, STUDENT_GROUP_DTO);
+        attachOrgTypeToParent.accept(CLASS_BLOCK_DTO, STUDENT_GROUP_DTO);
 
-                List<AssetTypeClosure> assetTypeClosures = BUILDING.getAllNodes().stream()
-                        .map(AssetType::getAllClosures)
-                        .flatMap(List::stream)
-                        .distinct()
-                        .toList();
+        OrganizationType type = organizationTypeDtoMap.get(CLASS_BLOCK_DTO);
 
-                Create.persistEntityList(session, assetTypeClosures);
+        userRoleTypeService.createEntity(STUDENT_USER_ROLE_TYPE);
+        assetRoleTypeService.createEntity(CLASSROOM_ROLE_TYPE);
+        providerRoleTypeService.createEntity(FACULTY_ROLE_TYPE);
+        providerRoleTypeService.createEntity(TEACHER_ROLE_TYPE);
 
-                // Rel Types
-                session.persist(MEMBERSHIP);
-                session.persist(YEAR_GROUP_MEMBERSHIP);
-
-                // Org Types
-                session.persist(STUDENT_GROUP);
-                session.persist(YEAR_GROUP);
-                session.persist(YEAR_GROUP_COHORT);
-
-                YEAR_GROUP.attachToParent(STUDENT_GROUP);
-                YEAR_GROUP_COHORT.attachToParent(STUDENT_GROUP);
-
-
-                OrganizationType classBlock = new OrganizationType(CLASS_BLOCK, STUDENT_GROUP);
-                session.persist(classBlock);
-
-                List<OrganizationType> yearBlockTypeList = new ArrayList<>();
-                for (int i = 0; i < 7; i++) {
-                    String yearBlockTypeName = String.format("Year %s", i + 7);
-                    OrganizationType organizationType = new OrganizationType(yearBlockTypeName, classBlock);
-                    yearBlockTypeList.add(organizationType);
-                }
-                Create.persistEntityList(session, yearBlockTypeList);
-                OrganizationType secondarySchoolOrgType = new OrganizationType(SECONDARY_SCHOOL);
-                session.persist(secondarySchoolOrgType);
-
-                // Role Types
-
-                session.persist(STUDENT_USER_ROLE_TYPE);
-                session.persist(CLASSROOM_ROLE_TYPE);
-                session.persist(TEACHER_ROLE_TYPE);
-                session.persist(FACULTY_ROLE_TYPE);
-
-
-
-
-
-                session.flush();
-                tx.commit();
-            } catch (Exception e) {
-                if (tx != null && tx.isActive()) tx.rollback();
-
-                throw new RuntimeException(e);
-            }
-        } catch (Exception e) {
+        List<OrganizationType> yearBlockTypeList = new ArrayList<>();
+        for (int i = 0; i < 7; i++) {
+            String yearBlockTypeName = String.format("Year %s", i + 7);
+            OrganizationType organizationType = new OrganizationType(yearBlockTypeName, type);
+            yearBlockTypeList.add(organizationType);
         }
+        organizationTypeRepository.saveAll(yearBlockTypeList);
 
+        PartyNodeRelationshipType membership = partyNodeRelationshipTypeRepository.save(new PartyNodeRelationshipType(MEMBERSHIP.getName()));
+        PartyNodeRelationshipType yearGroupMembership = partyNodeRelationshipTypeRepository.save(new PartyNodeRelationshipType(YEAR_GROUP_MEMBERSHIP.getName()));
+        yearGroupMembership.setParentType(membership);
 
     }
+    
+    private static <T extends ClosureNode<T,?>, DtoOfT> BiConsumer<DtoOfT, DtoOfT> getAttachChildToParentFunction(Map<DtoOfT, T> map) {
+        return (DtoOfT child, DtoOfT parent) -> {
+            T t = map.get(parent);
+            map.get(child).getClosureManager().attachToParent(t);
+        };
+    } 
 
 
 

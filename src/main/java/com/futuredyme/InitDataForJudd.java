@@ -8,7 +8,6 @@ import org.springframework.context.annotation.Profile;
 
 @SpringBootApplication(scanBasePackages = "com.futuredyme")
 @Profile("init-judd")
-
 public class InitDataForJudd {
     public static void main(String[] args) {
         SpringApplication applicationContext = new  SpringApplication(InitDataForJudd.class);
