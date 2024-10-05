@@ -11,11 +11,14 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Knowl
 import com.futuredyme.Poi.Xssf.XssfReadWrite;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.ServiceLayers.Hibernate.Find;
+import com.futuredyme.ServiceLayers.Repositories.*;
 import org.hibernate.Session;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.util.*;
@@ -24,25 +27,37 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-//@org.springframework.stereotype.Component
-//@Profile("init-judd")
-public class HierarchyTestGenerator implements Consumer<Session> {
+@Component
+@Profile("init-judd")
+public class HierarchyTestGenerator implements Runnable {
     private static final Map<WorkProjectSeriesSchema, AtomicInteger> schemaToNodeCounterMap = new HashMap<>();
 
     public static String workbookPath = System.getenv("HIERARCHY_XLSX");
 
     private final Logger logger = LoggerFactory.getLogger(HierarchyTestGenerator.class);
+    private final OrganizationTypeRepository organizationTypeRepository;
+    private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
 
     private XssfReadWrite workbookReader;
-    private Map<String, Organization> organizationMap;
+    private final OrganizationRepository organizationRepository;
+    private final WorkSchemaNodeRepository workSchemaNodeRepository;
+    private final WorkSchemaNodeAssignmentRepository workSchemaNodeAssignmentRepository;
 
 
-    public HierarchyTestGenerator() {
-
+    public HierarchyTestGenerator(OrganizationTypeRepository organizationTypeRepository,
+                                  OrganizationRepository organizationRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository,
+                                  WorkSchemaNodeRepository workSchemaNodeRepository,
+                                  WorkSchemaNodeAssignmentRepository workSchemaNodeAssignmentRepository) {
+        this.organizationTypeRepository = organizationTypeRepository;
+        this.organizationRepository = organizationRepository;
+        this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
+        this.workSchemaNodeRepository = workSchemaNodeRepository;
+        this.workSchemaNodeAssignmentRepository = workSchemaNodeAssignmentRepository;
     }
 
     @Override
-    public void accept(Session session) {
+    @Transactional
+    public void run() {
         try {
             workbookReader = XssfReadWrite.openWorkBook(workbookPath);
         } catch (IOException e) {
@@ -50,12 +65,13 @@ public class HierarchyTestGenerator implements Consumer<Session> {
         }
 
 
+
         for (int year = 0; year < 7; year++) {
             int currentYear = year + 7;
             String yearBlockTypeName = String.format("Year %s", year + 7);
-            OrganizationType yearBlock = Find.findUniquelyNamedEntityByName(session, yearBlockTypeName, OrganizationType.class);
+            OrganizationType yearBlock = organizationTypeRepository.findByName(yearBlockTypeName).orElseThrow(); // Find.findUniquelyNamedEntityByName(session, yearBlockTypeName, OrganizationType.class);
 
-            organizationMap = new HashMap<>();
+            Map<String, Organization> organizationMap = new HashMap<>();
             List<List<String>> organizationSheet = workbookReader.getAllRowsAsStrings(year*2);
             int size = organizationSheet.size();
 
@@ -67,7 +83,7 @@ public class HierarchyTestGenerator implements Consumer<Session> {
                 organizationMap.put(s, new Organization(s, yearBlock));
                 organizationNames.add(s);
             }
-            organizationMap.values().forEach(session::persist);
+            organizationRepository.saveAll(organizationMap.values());
 
             for (int i = 1; i < size ; i++) {
 
@@ -91,19 +107,21 @@ public class HierarchyTestGenerator implements Consumer<Session> {
 
             }
 
-            organizationMap.values().stream().map(Organization::getAllClosures).flatMap(List::stream).forEach(session::persist);
+//            organizationMap.values().stream().map(Organization::getAllClosures).flatMap(List::stream).forEach(session::persist);
 
             List<List<String>> allRowsAsStringsForSchemas = workbookReader.getAllRowsAsStrings(year*2+1);
             List<String> schemaNameList = allRowsAsStringsForSchemas.stream().map(l -> l.get(0)).toList();
 
-            Map<String, WorkProjectSeriesSchema> nameToSchemaMap = Find.findWorkProjectSchemasByName(session, new HashSet<>(schemaNameList)).stream().collect(Collectors.toMap(
+            Map<String, WorkProjectSeriesSchema> nameToSchemaMap = workProjectSeriesSchemaRepository.findByNameIn(schemaNameList)// Find.findWorkProjectSchemasByName(session, new HashSet<>(schemaNameList))
+                    .stream().collect(Collectors.toMap(
                     WorkProjectSeriesSchema::getName,
                     workProjectSeriesSchema -> workProjectSeriesSchema
             ));
 
-            Map<Integer, KnowledgeLevel> fromKnowledgeLevelKl = session.createSelectionQuery("from KnowledgeLevel kl", KnowledgeLevel.class)
-                    .getResultList()
+            Map<Integer, KnowledgeLevel> fromKnowledgeLevelKl = nameToSchemaMap.values()
                     .stream()
+                    .map(WorkProjectSeriesSchema::getKnowledgeLevel)
+                    .distinct()
                     .collect(Collectors.toMap(
                             KnowledgeLevel::getLevelOrdinal,
                             Function.identity()
@@ -129,12 +147,11 @@ public class HierarchyTestGenerator implements Consumer<Session> {
                         if (optionalBundleKey == null) continue;
                         String bundleKey = optionalBundleKey;
                         WorkSchemaNode workSchemaRootNode = rootSchemaNodeMap.computeIfAbsent(bundleKey, k -> {
-                            WorkSchemaNode computedRootNode = new WorkSchemaNode(String.format("Year %s: Bundle %s", currentYear, bundleKey));
+                            WorkSchemaNode computedRootNode = workSchemaNodeRepository.save(new WorkSchemaNode(String.format("Year %s: Bundle %s", currentYear, bundleKey)));
                             Optional.ofNullable(fromKnowledgeLevelKl.get(currentYear)).ifPresent(computedRootNode::setKnowledgeLevel);
-                            session.persist(computedRootNode);
                             return computedRootNode;
                         });
-                        addToBundle(workProjectSeriesSchema, workSchemaRootNode, session);
+                        addToBundle(workProjectSeriesSchema, workSchemaRootNode);
                     }
                 }
 
@@ -145,12 +162,12 @@ public class HierarchyTestGenerator implements Consumer<Session> {
 
 
 
-            rootSchemaNodeMap.values()
-                    .stream()
-                    .map(WorkSchemaNode::getClosureManager)
-                    .map(cm -> cm.getChildren(1))
-                    .flatMap(Set::stream)
-                    .forEach(session::persist);
+//            rootSchemaNodeMap.values()
+//                    .stream()
+//                    .map(WorkSchemaNode::getClosureManager)
+//                    .map(cm -> cm.getChildren(1))
+//                    .flatMap(Set::stream)
+//                    .forEach(session::persist);
 
             for (CarouselGroup cg : fromKnowledgeLevelKl.get(currentYear)
                     .getCarouselGroups()) {
@@ -174,14 +191,15 @@ public class HierarchyTestGenerator implements Consumer<Session> {
                 }
             }
 
-            bundleDeliveries.forEach(session::persist);
+            workSchemaNodeAssignmentRepository.saveAll(bundleDeliveries);
+            workSchemaNodeRepository.flush();
         }
 
-        session.flush();
+
 
     }
 
-    private static void addToBundle(WorkProjectSeriesSchema workProjectSeriesSchema, WorkSchemaNode workSchemaRootNode, Session session) {
+    private void addToBundle(WorkProjectSeriesSchema workProjectSeriesSchema, WorkSchemaNode workSchemaRootNode) {
         if (workProjectSeriesSchema == null) {
             throw new IllegalArgumentException("Schema is null");
         }
@@ -190,27 +208,25 @@ public class HierarchyTestGenerator implements Consumer<Session> {
         }
         Integer levelOrdinal = workProjectSeriesSchema.getWorkTaskType().getKnowledgeLevel().getLevelOrdinal();
         if (workProjectSeriesSchema.getWorkTaskType().getKnowledgeDomain().getName().equals(AcademicConstants.MATHS) && Set.of(8, 9, 10, 11).contains(levelOrdinal)) {
-            createParallelSets(workProjectSeriesSchema, workSchemaRootNode, session, levelOrdinal, Map.of(8, 3, 9, 7, 10, 6, 11, 6));
+            createParallelSets(workProjectSeriesSchema, workSchemaRootNode, levelOrdinal, Map.of(8, 3, 9, 7, 10, 6, 11, 6));
         } else if (workProjectSeriesSchema.getWorkTaskType().getKnowledgeDomain().getName().equals(AcademicConstants.DESIGN_AND_T) && Set.of(7, 8).contains(levelOrdinal)) {
-            createParallelSets(workProjectSeriesSchema, workSchemaRootNode, session, levelOrdinal, Map.of(8, 2, 7, 2));
+            createParallelSets(workProjectSeriesSchema, workSchemaRootNode, levelOrdinal, Map.of(8, 2, 7, 2));
         } else {
-            WorkSchemaNode workSchemaNode = new WorkSchemaNode(workProjectSeriesSchema);
+            WorkSchemaNode workSchemaNode = workSchemaNodeRepository.save(new WorkSchemaNode(workProjectSeriesSchema));
             workSchemaNode.getClosureManager().attachToParent(workSchemaRootNode);
         }
     }
 
-    private static void createParallelSets(WorkProjectSeriesSchema workProjectSeriesSchema, WorkSchemaNode workSchemaRootNode, Session session, Integer levelOrdinal, Map<Integer, Integer> depthMap) {
+    private void createParallelSets(WorkProjectSeriesSchema workProjectSeriesSchema, WorkSchemaNode workSchemaRootNode, Integer levelOrdinal, Map<Integer, Integer> depthMap) {
         AtomicInteger setCounter = schemaToNodeCounterMap.computeIfAbsent(workProjectSeriesSchema, k -> new AtomicInteger(1));
         int depth = depthMap.getOrDefault(levelOrdinal, 1);
         String subjectName = workProjectSeriesSchema.getWorkTaskType().getKnowledgeDomain().getName();
-        WorkSchemaNode intermediateNode = new WorkSchemaNode(String.format("%s Sets Year %d:%d", subjectName, levelOrdinal, (setCounter.get() / depth)+1));
+        WorkSchemaNode intermediateNode = workSchemaNodeRepository.save(new WorkSchemaNode(String.format("%s Sets Year %d:%d", subjectName, levelOrdinal, (setCounter.get() / depth) + 1)));
         intermediateNode.setPreferCarousel(true);
         intermediateNode.setAllowBundle(false);
-        session.persist(intermediateNode);
         for (int setNum = 0; setNum < depth; setNum++) {
-            WorkSchemaNode workSchemaNode = new WorkSchemaNode(workProjectSeriesSchema);
+            WorkSchemaNode workSchemaNode = workSchemaNodeRepository.save(new WorkSchemaNode(workProjectSeriesSchema));
             workSchemaNode.setName(String.format("Year %s %s Set %s", levelOrdinal, subjectName, setCounter.getAndIncrement()));
-            session.persist(workSchemaNode);
             workSchemaNode.getClosureManager().attachToParent(intermediateNode);
         }
         intermediateNode.getClosureManager().attachToParent(workSchemaRootNode);
