@@ -6,6 +6,7 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeTypes;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import lombok.Builder;
 import org.javatozod.GenerateZodSchema;
 
 import javax.annotation.Nullable;
@@ -17,6 +18,7 @@ import java.util.Objects;
  * DTO for {@link WorkSchemaNode}
  */
 @GenerateZodSchema
+@Builder
 public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNode, WorkSchemaNodeDto, Long>, LongIdentifiable {
     @NotNull(message = "allowBundle missing")
     private final Boolean allowBundle;

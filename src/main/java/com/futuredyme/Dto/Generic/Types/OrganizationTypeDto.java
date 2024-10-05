@@ -3,6 +3,7 @@ package com.futuredyme.Dto.Generic.Types;
 import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import lombok.Builder;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
@@ -12,6 +13,7 @@ import java.util.Objects;
  * DTO for {@link OrganizationType}
  */
 @GenerateZodSchema
+@Builder
 public class OrganizationTypeDto implements Serializable, TypeDto<OrganizationType, OrganizationTypeDto> {
     private final Long id;
     private final String name;

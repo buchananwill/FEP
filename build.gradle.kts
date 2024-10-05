@@ -66,7 +66,8 @@ dependencies {
     implementation("com.microsoft.kiota:microsoft-kiota-serialization-json:1.3.0")
     // https://mvnrepository.com/artifact/com.microsoft.kiota/microsoft-kiota-http-okHttp
     implementation("com.microsoft.kiota:microsoft-kiota-http-okHttp:1.3.0")
-
+    implementation("org.projectlombok:lombok:1.18.34")
+    annotationProcessor("org.projectlombok:lombok:1.18.34")
 
 
 

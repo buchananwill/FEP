@@ -1,5 +1,6 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
+import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.Entities.Party.Graph.PartyNodeRelationshipType;
 import com.futuredyme.Entities.Asset.AssetType;
@@ -36,6 +37,7 @@ public class InitializeTypes {
 
     // Party Types
     private  final OrganizationType DIVISION = new OrganizationType(PartyAndRoleTypes.ORGANISATION_DIVISION_GROUP_TYPE_NAME);
+    private  final OrganizationTypeDto DIVISION_DTO = OrganizationTypeDto.builder().name(PartyAndRoleTypes.ORGANISATION_DIVISION_GROUP_TYPE_NAME).build(); //();
     private  final OrganizationType DEPARTMENT = new OrganizationType(PartyAndRoleTypes.DEPARTMENT_TYPE_NAME);
     private  final OrganizationType STUDENT_GROUP = new OrganizationType(PartyAndRoleTypes.STUDENT_USER_ROLE_TYPE_NAME);
     private  final OrganizationType YEAR_GROUP = new OrganizationType(PartyAndRoleTypes.YEAR_GROUP_TYPE_NAME);
