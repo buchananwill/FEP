@@ -26,12 +26,10 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
     private static final Logger logger = LoggerFactory.getLogger(MasterInitializer.class);
 
     private final ApplicationContext applicationContext;
-
     private final InitializeTypes initializeTypes;
     private final JuddTimetableConstants juddTimetableConstants;
     private final JuddCourseGenerator juddCoursePresets;
     private final JuddStudentsGenerator juddStudentsGenerator;
-//    private final SessionFactory sessionFactory;
     private final HierarchyTestGenerator hierarchyTestGenerator;
     private final InitializeKnowledgeLabels initializeKnowledgeLabels;
     private final InitializeWorkTaskTypes initializeWorkTaskTypes;
@@ -47,38 +45,32 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
             JuddCourseGenerator juddCoursePresets,
             JuddStudentsGenerator juddStudentsGenerator,
             HierarchyTestGenerator hierarchyTestGenerator,
-//            SessionFactory sessionFactory,
             ProviderRoleInitProcessor initFromJsonProviderRole,
             InitFromJson<AssetRolePostRequest, AssetRole> assetRoleInitFromJson
     ) {
         this.applicationContext = applicationContext;
-
         this.initializeTypes = initializeTypes;
         this.juddTimetableConstants = juddTimetableConstants;
         this.initializeKnowledgeLabels = initializeKnowledgeLabels;
         this.initializeWorkTaskTypes = initializeWorkTaskTypes;
         this.juddCoursePresets = juddCoursePresets;
         this.juddStudentsGenerator = juddStudentsGenerator;
-//        this.sessionFactory = sessionFactory;
         this.hierarchyTestGenerator = hierarchyTestGenerator;
         this.initFromJsonProviderRole = initFromJsonProviderRole;
         this.assetRoleInitFromJson = assetRoleInitFromJson;
     }
 
     public void init() {
-//        this.initializeTypes.run(); // 1
-//        this.juddTimetableConstants.run(); // 2
-//        this.initializeKnowledgeLabels.run(); // 3
-//        this.initializeWorkTaskTypes.run(); // 4
-//        this.juddCoursePresets.run(); // 5
-//        this.juddStudentsGenerator.run(); // 6
-//          this.hierarchyTestGenerator.run(); // 7
-//        initFromJsonProviderRole.initEntitiesFromJson(PROVIDER_ROLE_INIT_JSON); // 8
+        this.initializeTypes.run(); // 1
+        this.juddTimetableConstants.run(); // 2
+        this.initializeKnowledgeLabels.run(); // 3
+        this.initializeWorkTaskTypes.run(); // 4
+        this.juddCoursePresets.run(); // 5
+        this.juddStudentsGenerator.run(); // 6
+          this.hierarchyTestGenerator.run(); // 7
+        initFromJsonProviderRole.initEntitiesFromJson(PROVIDER_ROLE_INIT_JSON); // 8
         assetRoleInitFromJson.initEntitiesFromJson(ASSET_ROLE_INIT_JSON); // 9
     }
-
-
-
 
     @Override
     public void onApplicationEvent(@NotNull ContextRefreshedEvent event) {
