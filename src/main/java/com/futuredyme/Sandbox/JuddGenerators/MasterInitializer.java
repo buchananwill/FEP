@@ -27,7 +27,7 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
     private final JuddTimetableConstants juddTimetableConstants;
 //    private final SessionFactory sessionFactory;
 //    private final HierarchyTestGenerator hierarchyTestGenerator;
-//    private final InitializeKnowledgeLabels initializeKnowledgeLabels;
+    private final InitializeKnowledgeLabels initializeKnowledgeLabels;
 //    private final InitializeWorkTaskTypes initializeWorkTaskTypes;
 //    private final InitFromJson<ProviderRolePostRequest, ProviderRole> initFromJsonProviderRole;
 //    private final InitFromJson<AssetRolePostRequest, AssetRole> assetRoleInitFromJson;
@@ -35,12 +35,12 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
     public MasterInitializer(
             ApplicationContext applicationContext,
             InitializeTypes initializeTypes,
+            JuddTimetableConstants juddTimetableConstants,
+            InitializeKnowledgeLabels initializeKnowledgeLabels
 //            JuddCourseGenerator juddCoursePresets,
 //            JuddStudentsGenerator juddStudentsGenerator,
-            JuddTimetableConstants juddTimetableConstants
 //            SessionFactory sessionFactory,
 //            HierarchyTestGenerator hierarchyTestGenerator,
-//            InitializeKnowledgeLabels initializeKnowledgeLabels,
 //            InitializeWorkTaskTypes initializeWorkTaskTypes,
 //            ProviderRoleInitProcessor initFromJsonProviderRole,
 //            InitFromJson<AssetRolePostRequest, AssetRole> assetRoleInitFromJson
@@ -48,12 +48,12 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
         this.applicationContext = applicationContext;
 
         this.initializeTypes = initializeTypes;
+        this.juddTimetableConstants = juddTimetableConstants;
+        this.initializeKnowledgeLabels = initializeKnowledgeLabels;
 //        this.juddCoursePresets = juddCoursePresets;
 //        this.juddStudentsGenerator = juddStudentsGenerator;
-        this.juddTimetableConstants = juddTimetableConstants;
 //        this.sessionFactory = sessionFactory;
 //        this.hierarchyTestGenerator = hierarchyTestGenerator;
-//        this.initializeKnowledgeLabels = initializeKnowledgeLabels;
 //        this.initializeWorkTaskTypes = initializeWorkTaskTypes;
 //        this.initFromJsonProviderRole = initFromJsonProviderRole;
 //        this.assetRoleInitFromJson = assetRoleInitFromJson;
@@ -62,7 +62,7 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
     public void init() {
         this.initializeTypes.run(); // 1
         this.juddTimetableConstants.run(); // 2
-//        runInit(this.initializeKnowledgeLabels); // 3
+        this.initializeKnowledgeLabels.run(); // 3
 //        runInit(this.initializeWorkTaskTypes); // 4
 //        this.juddCoursePresets.run(); // 5
 //        this.juddStudentsGenerator.run(); // 6

@@ -7,9 +7,14 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Valid
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.ServiceConstants;
 import com.futuredyme.ServiceLayers.Hibernate.Create;
+import com.futuredyme.ServiceLayers.Repositories.InteractionBasedValidationRepository;
+import com.futuredyme.ServiceLayers.Repositories.KnowledgeDomainRepository;
+import com.futuredyme.ServiceLayers.Repositories.KnowledgeLevelRepository;
+import com.futuredyme.ServiceLayers.Repositories.KnowledgeLevelSeriesRepository;
 import org.hibernate.Session;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,21 +22,36 @@ import java.util.function.Consumer;
 
 import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.*;
 
-//@Component
-//@Profile("init-judd")
-public class InitializeKnowledgeLabels implements Consumer<Session> {
+@Component
+@Profile("init-judd")
+public class InitializeKnowledgeLabels implements Runnable {
 
-    @Override
-    public void accept(Session session) {
+    private final KnowledgeLevelSeriesRepository knowledgeLevelSeriesRepository;
+    private final KnowledgeLevelRepository knowledgeLevelRepository;
+    private final KnowledgeDomainRepository knowledgeDomainRepository;
+    private final InteractionBasedValidationRepository interactionBasedValidationRepository;
+
+    public InitializeKnowledgeLabels(KnowledgeLevelSeriesRepository knowledgeLevelSeriesRepository, KnowledgeLevelRepository knowledgeLevelRepository, KnowledgeDomainRepository knowledgeDomainRepository, InteractionBasedValidationRepository interactionBasedValidationRepository) {
+        this.knowledgeLevelSeriesRepository = knowledgeLevelSeriesRepository;
+        this.knowledgeLevelRepository = knowledgeLevelRepository;
+        this.knowledgeDomainRepository = knowledgeDomainRepository;
+        this.interactionBasedValidationRepository = interactionBasedValidationRepository;
+    }
+
+    @Transactional
+    public void run() {
 
         KnowledgeLevelSeries.Builder levelSeriesBuilder = new KnowledgeLevelSeries.Builder();
+
+
 
         // UK Education in General
         KnowledgeLevelSeries primary = levelSeriesBuilder
                 .setKnowledgeLevelDescriptor(ACADEMIC_YEAR)
                 .setName(PRIMARY)
                 .build();
-        session.persist(primary);
+
+        knowledgeLevelSeriesRepository.save(primary);
 
         List<KnowledgeDomain> knowledgeDomains = new ArrayList<>();
         for (String domain : List.of(ACADEMIC, PSHE)) {
@@ -46,11 +66,12 @@ public class InitializeKnowledgeLabels implements Consumer<Session> {
             stageOrdinal++;
             knowledgeLevels.add(knowledgeLevel);
         }
-        Create.persistEntityList(session, knowledgeLevels);
-        Create.persistEntityList(session, knowledgeDomains);
+        knowledgeLevelRepository.saveAll(knowledgeLevels);
+        knowledgeDomainRepository.saveAll(knowledgeDomains);
 
         InteractionBasedValidation attendance = new InteractionBasedValidation(ServiceConstants.ATTENDANCE);
-        session.persist(attendance);
+
+        interactionBasedValidationRepository.save(attendance);
 
 
 
@@ -59,12 +80,11 @@ public class InitializeKnowledgeLabels implements Consumer<Session> {
                 .setKnowledgeLevelDescriptor(ACADEMIC_YEAR)
                 .setName(SECONDARY)
                 .build();
-        session.persist(secondaryEducation);
-
+        knowledgeLevelSeriesRepository.save(secondaryEducation);
 
         // Work Task Types
         KnowledgeDomain generalKnowledge = new KnowledgeDomain(GENERAL);
-        session.persist(generalKnowledge);
+        knowledgeDomainRepository.save(generalKnowledge);
 
 
 
@@ -83,9 +103,8 @@ public class InitializeKnowledgeLabels implements Consumer<Session> {
         }
 
 
-
-        Create.persistEntityList(session, knowledgeDomains);
-        Create.persistEntityList(session, knowledgeLevels);
+        knowledgeDomainRepository.saveAll(knowledgeDomains);
+        knowledgeLevelRepository.saveAll(knowledgeLevels);
 
 
 
