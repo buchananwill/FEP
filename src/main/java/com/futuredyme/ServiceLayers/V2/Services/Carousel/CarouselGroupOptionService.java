@@ -51,7 +51,7 @@ public class CarouselGroupOptionService extends AbstractBiIntersectionService<Ca
 
     @Override
     protected BiFunction<WorkProjectSeriesSchema, CarouselGroup, CarouselGroupOption> getIntersectionMapper() {
-        return ((workProjectSeriesSchema, carouselGroup) -> new CarouselGroupOption(carouselGroup, workProjectSeriesSchema));
+        return ((workProjectSeriesSchema, carouselGroup) -> carouselGroup.addOption(workProjectSeriesSchema));
     }
 
     @Override

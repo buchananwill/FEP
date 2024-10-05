@@ -82,16 +82,6 @@ public class CarouselOrder implements CollectionEntity<CarouselOrder, CarouselOr
         this.userRole.getCarouselOrders().add(this);
     }
 
-    public CarouselGroup getCarouselGroup() {
-        return carouselGroup;
-    }
-
-    public void setCarouselGroup(CarouselGroup carouselGroup) {
-        this.carouselGroup = carouselGroup;
-        List<CarouselOrder> carouselOrders = this.carouselGroup.getCarouselOrders();
-        if (!carouselOrders.contains(this)) carouselOrders.add(this);
-    }
-
     /**
      * Cascades the final order of preferences to the entities in the list, ensuring they can be recalled correctly in this sequence.
      * */
@@ -144,6 +134,16 @@ public class CarouselOrder implements CollectionEntity<CarouselOrder, CarouselOr
 
     public UserRole getUserRole() {
         return userRole;
+    }
+
+    public CarouselGroup getCarouselGroup() {
+        return carouselGroup;
+    }
+
+    public void setCarouselGroup(CarouselGroup carouselGroup) {
+        this.carouselGroup = carouselGroup;
+        List<CarouselOrder> carouselOrders = this.carouselGroup.getCarouselOrders();
+        if (!carouselOrders.contains(this)) carouselOrders.add(this);
     }
 
     public void setUserRole(UserRole userRole) {

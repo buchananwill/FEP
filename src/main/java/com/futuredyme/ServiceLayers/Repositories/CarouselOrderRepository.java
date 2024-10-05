@@ -7,6 +7,7 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -16,4 +17,6 @@ public interface CarouselOrderRepository extends EntityGraphJpaRepository<Carous
     @NotNull
     @EntityGraph(CarouselOrder.GRAPH)
     List<CarouselOrder> findAll(@NotNull Specification<CarouselOrder> spec);
+
+    List<CarouselOrder> findByUserRole_IdIn(Collection<Long> ids);
 }

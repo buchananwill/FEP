@@ -33,7 +33,7 @@ public abstract class Party implements Nameable, LongIdentifiable {
     @Column
     private LocalDate dateOfBirth;
 
-    @OneToMany(mappedBy = "party", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "party", orphanRemoval = true, fetch = FetchType.LAZY)
     private List<PartyNode> partyNodes = new ArrayList<>();
 
     @OneToMany(mappedBy = "party", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)

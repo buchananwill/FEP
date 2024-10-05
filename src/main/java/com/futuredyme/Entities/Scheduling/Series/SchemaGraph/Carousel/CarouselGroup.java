@@ -3,6 +3,7 @@ package com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel;
 import com.futuredyme.Entities.Interfaces.CollectionEntity;
 import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
@@ -181,4 +182,9 @@ public class CarouselGroup implements
     }
 
 
+    public CarouselOrder addOrder(UserRole userRole) {
+        CarouselOrder carouselOrder = new CarouselOrder(userRole);
+        carouselOrders.add(carouselOrder);
+        return carouselOrder;
+    }
 }

@@ -28,7 +28,8 @@ public class CarouselOrderGenerator {
     }
 
     public CarouselOrder generateOrder(UserRole userRole) {
-        CarouselOrder carouselOrder = new CarouselOrder(userRole);
+
+        CarouselOrder carouselOrder = carouselGroup.addOrder(userRole);
         carouselOrder.setCarouselGroup(carouselGroup);
         List<WorkProjectSeriesSchema> randomSchemaList = getRandomSchemaList(this.orderItemFrequencyMap);
         Set<WorkProjectSeriesSchema> bannedSchemas = new HashSet<>();

@@ -1,5 +1,6 @@
 package com.futuredyme.Sandbox;
 
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Scheduling.Build.Jank.CourseCache;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
@@ -74,9 +75,9 @@ public class RandomElectiveSubjects {
 
     }
 
-    public CarouselOrder getControlledRandomElectives(int howMany, KnowledgeLevel knowledgeLevel, UserRole userRole) {
+    public CarouselOrder getControlledRandomElectives(int howMany, KnowledgeLevel knowledgeLevel, UserRole userRole, CarouselGroup carouselGroup) {
 
-        CarouselOrder carouselOrder = new CarouselOrder(userRole);
+        CarouselOrder carouselOrder = carouselGroup.addOrder(userRole);
         List<CarouselOrderItem> carouselOrderItems = carouselOrder.getOrderItems();
 
         Set<WorkProjectSeriesSchema> optionalCourse = courseCache.getOptionalCourses(knowledgeLevel);
