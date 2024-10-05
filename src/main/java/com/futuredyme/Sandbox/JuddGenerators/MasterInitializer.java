@@ -1,5 +1,11 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
+import com.futuredyme.Dto.Bespoke.InitRequests.AssetRolePostRequest;
+import com.futuredyme.Dto.Bespoke.InitRequests.ProviderRolePostRequest;
+import com.futuredyme.Entities.Roles.Asset.AssetRole;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
+import com.futuredyme.Sandbox.JuddGenerators.Json.InitFromJson;
+import com.futuredyme.Sandbox.JuddGenerators.Json.ProviderRoleInitProcessor;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,8 +35,8 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
     private final HierarchyTestGenerator hierarchyTestGenerator;
     private final InitializeKnowledgeLabels initializeKnowledgeLabels;
     private final InitializeWorkTaskTypes initializeWorkTaskTypes;
-//    private final InitFromJson<ProviderRolePostRequest, ProviderRole> initFromJsonProviderRole;
-//    private final InitFromJson<AssetRolePostRequest, AssetRole> assetRoleInitFromJson;
+    private final InitFromJson<ProviderRolePostRequest, ProviderRole> initFromJsonProviderRole;
+    private final InitFromJson<AssetRolePostRequest, AssetRole> assetRoleInitFromJson;
 
     public MasterInitializer(
             ApplicationContext applicationContext,
@@ -40,10 +46,10 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
             InitializeWorkTaskTypes initializeWorkTaskTypes,
             JuddCourseGenerator juddCoursePresets,
             JuddStudentsGenerator juddStudentsGenerator,
-            HierarchyTestGenerator hierarchyTestGenerator
+            HierarchyTestGenerator hierarchyTestGenerator,
 //            SessionFactory sessionFactory,
-//            ProviderRoleInitProcessor initFromJsonProviderRole,
-//            InitFromJson<AssetRolePostRequest, AssetRole> assetRoleInitFromJson
+            ProviderRoleInitProcessor initFromJsonProviderRole,
+            InitFromJson<AssetRolePostRequest, AssetRole> assetRoleInitFromJson
     ) {
         this.applicationContext = applicationContext;
 
@@ -55,8 +61,8 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
         this.juddStudentsGenerator = juddStudentsGenerator;
 //        this.sessionFactory = sessionFactory;
         this.hierarchyTestGenerator = hierarchyTestGenerator;
-//        this.initFromJsonProviderRole = initFromJsonProviderRole;
-//        this.assetRoleInitFromJson = assetRoleInitFromJson;
+        this.initFromJsonProviderRole = initFromJsonProviderRole;
+        this.assetRoleInitFromJson = assetRoleInitFromJson;
     }
 
     public void init() {
@@ -66,9 +72,9 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
 //        this.initializeWorkTaskTypes.run(); // 4
 //        this.juddCoursePresets.run(); // 5
 //        this.juddStudentsGenerator.run(); // 6
-          this.hierarchyTestGenerator.run(); // 7
+//          this.hierarchyTestGenerator.run(); // 7
 //        initFromJsonProviderRole.initEntitiesFromJson(PROVIDER_ROLE_INIT_JSON); // 8
-//        assetRoleInitFromJson.initEntitiesFromJson(ASSET_ROLE_INIT_JSON); // 9
+        assetRoleInitFromJson.initEntitiesFromJson(ASSET_ROLE_INIT_JSON); // 9
     }
 
 

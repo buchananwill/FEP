@@ -6,7 +6,7 @@
           "roleTypeExample": {
             "name": "Teacher"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "English",
@@ -157,7 +157,7 @@
           "roleTypeExample": {
             "name": "Teacher"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "Drama",
@@ -312,7 +312,7 @@
           "roleTypeExample": {
             "name": "Teacher"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "Economics",
@@ -443,7 +443,7 @@
           "roleTypeExample": {
             "name": "Teacher"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "GP",
@@ -578,7 +578,7 @@
           "roleTypeExample": {
             "name": "Teacher"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "PE",
@@ -789,7 +789,7 @@
           "roleTypeExample": {
             "name": "Teacher"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "RS",
@@ -940,7 +940,7 @@
           "roleTypeExample": {
             "name": "Teacher"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "Philosophy",
@@ -1075,7 +1075,7 @@
           "roleTypeExample": {
             "name": "Teacher"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "Classical Civ",
@@ -1238,7 +1238,7 @@
           "roleTypeExample": {
             "name": "Teacher"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "name": "Maths: 7"
@@ -1382,7 +1382,7 @@
           "roleTypeExample": {
             "name": "Teacher"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "name": "Further Maths 1: 12"
@@ -1521,7 +1521,7 @@
           "roleTypeExample": {
             "name": "Teacher"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "Art",
@@ -1676,7 +1676,7 @@
           "roleTypeExample": {
             "name": "Teacher"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "Biology",
@@ -1831,7 +1831,7 @@
           "roleTypeExample": {
             "name": "Teacher"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "Chemistry",
@@ -1986,7 +1986,7 @@
           "roleTypeExample": {
             "name": "Teacher"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "Computing",
@@ -2141,7 +2141,7 @@
           "roleTypeExample": {
             "name": "Teacher"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "Design and T",
@@ -2296,7 +2296,7 @@
           "roleTypeExample": {
             "name": "Teacher"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "French",
@@ -2451,7 +2451,7 @@
           "roleTypeExample": {
             "name": "Teacher"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "Geography",
@@ -2606,7 +2606,7 @@
           "roleTypeExample": {
             "name": "Teacher"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "German",
@@ -2761,7 +2761,7 @@
           "roleTypeExample": {
             "name": "Teacher"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "History",
@@ -2916,7 +2916,7 @@
           "roleTypeExample": {
             "name": "Teacher"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "Music",
@@ -3071,7 +3071,7 @@
           "roleTypeExample": {
             "name": "Teacher"
           },
-          "rating": 4,
+          "rating": 1,
           "workTaskTypeExampleList": [
             {
               "knowledgeDomainName": "Physics",
