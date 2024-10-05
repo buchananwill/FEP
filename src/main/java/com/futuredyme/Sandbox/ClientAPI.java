@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.V1;
+package com.futuredyme.Sandbox;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

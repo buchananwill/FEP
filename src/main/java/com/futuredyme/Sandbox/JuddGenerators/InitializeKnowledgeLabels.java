@@ -4,21 +4,17 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Knowl
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.InteractionBasedValidation;
-import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.ServiceConstants;
-import com.futuredyme.ServiceLayers.Hibernate.Create;
 import com.futuredyme.ServiceLayers.Repositories.InteractionBasedValidationRepository;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeDomainRepository;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeLevelRepository;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeLevelSeriesRepository;
-import org.hibernate.Session;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
 
 import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.*;
 

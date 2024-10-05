@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.Hibernate.UpdateBean;
+package com.futuredyme.ServiceLayers.Hibernate;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
@@ -24,7 +24,7 @@ import static com.futuredyme.AcademicServer.UPDATE_ACADEMIC;
 @Configuration
 @Profile(value = {"update-workshop", UPDATE_ACADEMIC, "multiThreadBuild", "init-judd"})
 @EnableAsync
-public class LocalSessionFactoryConfig {
+public class EntityManagerFactoryConfig {
 
     private static final String DATABASE_URL = System.getenv("DB_URL");
     private static final String DATABASE_USERNAME = System.getenv("DB_USERNAME");
@@ -46,7 +46,7 @@ public class LocalSessionFactoryConfig {
         // Set additional properties if needed
          Properties properties = new Properties();
          properties.setProperty(AvailableSettings.PHYSICAL_NAMING_STRATEGY, "org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy");
-         properties.setProperty(AvailableSettings.IMPLICIT_NAMING_STRATEGY, "com.futuredyme.ServiceLayers.Hibernate.UpdateBean.CamelCaseToUnderscoresImplicitNamingStrategy");
+         properties.setProperty(AvailableSettings.IMPLICIT_NAMING_STRATEGY, "com.futuredyme.ServiceLayers.Hibernate.CamelCaseToUnderscoresImplicitNamingStrategy");
          properties.setProperty("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect");
          em.setJpaProperties(properties);
 
@@ -70,14 +70,6 @@ public class LocalSessionFactoryConfig {
         return new HikariDataSource(config);
     }
 
-
-
-
-//    @Bean
-//    public SessionFactory sessionFactory() {
-//
-//        return HibernateDatabaseAccess.getUpdateSessionFactory();
-//    }
 
     @Bean
     public PlatformTransactionManager transactionManager(EntityManagerFactory entityManagerFactory) {

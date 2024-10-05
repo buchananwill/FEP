@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.Hibernate.UpdateBean;
+package com.futuredyme.ServiceLayers.Hibernate;
 
 import com.cosium.spring.data.jpa.entity.graph.repository.support.EntityGraphJpaRepositoryFactoryBean;
 import org.springframework.context.annotation.Configuration;
