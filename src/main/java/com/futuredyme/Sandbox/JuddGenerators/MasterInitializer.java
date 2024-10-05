@@ -24,7 +24,7 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
     private final InitializeTypes initializeTypes;
 //    private final JuddCourseGenerator juddCoursePresets;
 //    private final JuddStudentsGenerator juddStudentsGenerator;
-//    private final JuddTimetableConstants juddTimetableConstants;
+    private final JuddTimetableConstants juddTimetableConstants;
 //    private final SessionFactory sessionFactory;
 //    private final HierarchyTestGenerator hierarchyTestGenerator;
 //    private final InitializeKnowledgeLabels initializeKnowledgeLabels;
@@ -34,10 +34,10 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
 
     public MasterInitializer(
             ApplicationContext applicationContext,
-            InitializeTypes initializeTypes
+            InitializeTypes initializeTypes,
 //            JuddCourseGenerator juddCoursePresets,
 //            JuddStudentsGenerator juddStudentsGenerator,
-//            JuddTimetableConstants juddTimetableConstants,
+            JuddTimetableConstants juddTimetableConstants
 //            SessionFactory sessionFactory,
 //            HierarchyTestGenerator hierarchyTestGenerator,
 //            InitializeKnowledgeLabels initializeKnowledgeLabels,
@@ -50,7 +50,7 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
         this.initializeTypes = initializeTypes;
 //        this.juddCoursePresets = juddCoursePresets;
 //        this.juddStudentsGenerator = juddStudentsGenerator;
-//        this.juddTimetableConstants = juddTimetableConstants;
+        this.juddTimetableConstants = juddTimetableConstants;
 //        this.sessionFactory = sessionFactory;
 //        this.hierarchyTestGenerator = hierarchyTestGenerator;
 //        this.initializeKnowledgeLabels = initializeKnowledgeLabels;
@@ -61,7 +61,7 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
 
     public void init() {
         this.initializeTypes.run(); // 1
-//        this.juddTimetableConstants.run(); // 2
+        this.juddTimetableConstants.run(); // 2
 //        runInit(this.initializeKnowledgeLabels); // 3
 //        runInit(this.initializeWorkTaskTypes); // 4
 //        this.juddCoursePresets.run(); // 5

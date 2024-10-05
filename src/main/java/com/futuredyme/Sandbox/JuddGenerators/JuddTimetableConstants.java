@@ -14,12 +14,13 @@ import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.*;
 
-//@Component
-//@Profile("init-judd")
+@Component
+@Profile("init-judd")
 public class JuddTimetableConstants {
 
     public static final int JUDD_CYCLE_LENGTH_IN_WEEKS = 2;
     public static final int JUDD_MAX_GROUP_SIZE = 2;
+    public static final Set<Integer> JUDD_VALID_CYCLE_SUBSPAN_GROUP_SIZES = Set.of(1, 2);
 
     private final TimeSpanRepository timeSpanRepository;
 
@@ -203,7 +204,7 @@ public class JuddTimetableConstants {
         );
 
         cycleRepository.saveAndFlush(juddCycle);
-        CycleSubspanGroupGenerator.generateContiguousCycleSubspanGroups(juddCycle, exceptionTimes, cycleSubspanGroupRepository, cycleSubspanRepository);
+        CycleSubspanGroupGenerator.generateContiguousCycleSubspanGroups(juddCycle, exceptionTimes, cycleSubspanGroupRepository, cycleSubspanRepository, JUDD_VALID_CYCLE_SUBSPAN_GROUP_SIZES);
 
 
         juddCycle.setCycleStartDay(DayOfWeek.MONDAY);

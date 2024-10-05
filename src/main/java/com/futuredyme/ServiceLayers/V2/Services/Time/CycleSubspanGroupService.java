@@ -207,7 +207,7 @@ public class CycleSubspanGroupService extends AbstractBaseService<CycleSubspanGr
 
     @Transactional
     public List<CycleSubspanGroupDto> generateDefaultContiguousCycleSubspanGroups(Long cycleId) {
-        return cycleRepository.findById(cycleId).map(cycle -> CycleSubspanGroupGenerator.generateContiguousCycleSubspanGroups(cycle, new HashSet<>(), cycleSubspanGroupRepository, cycleSubspanRepository)).map(list -> {
+        return cycleRepository.findById(cycleId).map(cycle -> CycleSubspanGroupGenerator.generateContiguousCycleSubspanGroups(cycle, new HashSet<>(), cycleSubspanGroupRepository, cycleSubspanRepository, cycle.getValidCycleSubspanGroupSizes())).map(list -> {
             return list.stream().map(CycleSubspanGroup::convertToDto).toList();
         }).orElse(new ArrayList<>());
     }

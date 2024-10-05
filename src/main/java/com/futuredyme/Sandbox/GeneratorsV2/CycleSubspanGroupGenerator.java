@@ -14,13 +14,13 @@ import java.util.Set;
 import java.util.function.Function;
 
 public class CycleSubspanGroupGenerator {
-    public static List<CycleSubspanGroup> generateContiguousCycleSubspanGroups(Cycle cycle, Set<LocalTime> exceptionTimes, CycleSubspanGroupRepository cycleSubspanGroupRepository, CycleSubspanRepository cycleSubspanRepository) {
+    public static List<CycleSubspanGroup> generateContiguousCycleSubspanGroups(Cycle cycle, Set<LocalTime> exceptionTimes, CycleSubspanGroupRepository cycleSubspanGroupRepository, CycleSubspanRepository cycleSubspanRepository, Set<Integer> validCycleSubspanGroupSizes) {
         Function<List<CycleSubspan>, Boolean> continuousLessonCalculator = CycleModelGenerator.getContinuousLessonCalculator(cycle, exceptionTimes);
         List<CycleSubspan> cycleSubSpans = new ArrayList<>(cycle.getCycleSubSpans());
         cycleSubSpans.sort(CycleSubspan::compareTo);
 
         List<CycleSubspanGroup> list = new ArrayList<>();
-        for (Integer size : cycle.getValidCycleSubspanGroupSizes()) {
+        for (Integer size : validCycleSubspanGroupSizes) {
             int bound = cycleSubSpans.size() - size + 1;
             for (int i = 0; i < bound; i++) {
                 List<CycleSubspan> cycleSubspans = cycleSubSpans.subList(i, i + size);
