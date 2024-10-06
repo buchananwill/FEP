@@ -2,7 +2,7 @@ package com.futuredyme.Sandbox.JuddGenerators.Json;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.futuredyme.Dto.Bespoke.InitRequests.BulkRepeatPostRequest;
+import com.futuredyme.Dto.InitRequests.BulkRepeatPostRequest;
 import com.futuredyme.Sandbox.GeneratorsV2.BulkRequestProcessors.BulkRequestProcessorList;
 import org.springframework.stereotype.Component;
 

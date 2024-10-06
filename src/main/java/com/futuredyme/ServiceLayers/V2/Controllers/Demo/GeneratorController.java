@@ -1,8 +1,8 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Demo;
 
-import com.futuredyme.Dto.Bespoke.InitRequests.AssetRolePostRequest;
-import com.futuredyme.Dto.Bespoke.InitRequests.BulkRepeatPostRequest;
-import com.futuredyme.Dto.Bespoke.InitRequests.ProviderRolePostRequest;
+import com.futuredyme.Dto.InitRequests.AssetRolePostRequest;
+import com.futuredyme.Dto.InitRequests.BulkRepeatPostRequest;
+import com.futuredyme.Dto.InitRequests.ProviderRolePostRequest;
 import com.futuredyme.Dto.Generic.Secondary.AssetRoleDto;
 import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleDto;
 import com.futuredyme.Dto.Generic.Tertiary.UserRoleDto;

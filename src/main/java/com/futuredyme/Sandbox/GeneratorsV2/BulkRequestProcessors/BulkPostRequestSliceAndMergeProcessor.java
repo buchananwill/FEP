@@ -1,7 +1,7 @@
 package com.futuredyme.Sandbox.GeneratorsV2.BulkRequestProcessors;
 
-import com.futuredyme.Dto.Bespoke.InitRequests.BulkRepeatPostRequest;
-import com.futuredyme.Dto.Bespoke.InitRequests.RepeatPostRequest;
+import com.futuredyme.Dto.InitRequests.BulkRepeatPostRequest;
+import com.futuredyme.Dto.InitRequests.RepeatPostRequest;
 
 import java.util.*;
 import java.util.function.Function;

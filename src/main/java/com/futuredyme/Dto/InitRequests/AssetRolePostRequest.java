@@ -1,4 +1,4 @@
-package com.futuredyme.Dto.Bespoke.InitRequests;
+package com.futuredyme.Dto.InitRequests;
 
 import com.futuredyme.Dto.Generic.Types.AssetRoleTypeDto;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;

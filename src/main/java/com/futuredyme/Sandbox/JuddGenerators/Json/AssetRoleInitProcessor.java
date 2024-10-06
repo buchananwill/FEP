@@ -2,8 +2,8 @@ package com.futuredyme.Sandbox.JuddGenerators.Json;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.futuredyme.Dto.Bespoke.InitRequests.AssetRolePostRequest;
-import com.futuredyme.Dto.Bespoke.InitRequests.BulkRepeatPostRequest;
+import com.futuredyme.Dto.InitRequests.AssetRolePostRequest;
+import com.futuredyme.Dto.InitRequests.BulkRepeatPostRequest;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Sandbox.GeneratorsV2.BulkRequestProcessors.AssetRoleBulkRequestProcessor;
 import com.futuredyme.Sandbox.GeneratorsV2.BulkRequestProcessors.BulkRequestProcessorList;

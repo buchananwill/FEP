@@ -1,7 +1,7 @@
 package com.futuredyme.Sandbox.GeneratorsV2.BulkRequestProcessors;
 
-import com.futuredyme.Dto.Bespoke.InitRequests.AssetRolePostRequest;
-import com.futuredyme.Dto.Bespoke.InitRequests.BulkRepeatPostRequest;
+import com.futuredyme.Dto.InitRequests.AssetRolePostRequest;
+import com.futuredyme.Dto.InitRequests.BulkRepeatPostRequest;
 import com.futuredyme.Dto.Generic.Secondary.AssetRoleDto;
 import com.futuredyme.Dto.Generic.Types.AssetTypeDto;
 import com.futuredyme.Entities.Asset.Asset;

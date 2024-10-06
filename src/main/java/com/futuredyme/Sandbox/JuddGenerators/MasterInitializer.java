@@ -1,7 +1,7 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
-import com.futuredyme.Dto.Bespoke.InitRequests.AssetRolePostRequest;
-import com.futuredyme.Dto.Bespoke.InitRequests.ProviderRolePostRequest;
+import com.futuredyme.Dto.InitRequests.AssetRolePostRequest;
+import com.futuredyme.Dto.InitRequests.ProviderRolePostRequest;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Sandbox.JuddGenerators.Json.InitFromJson;

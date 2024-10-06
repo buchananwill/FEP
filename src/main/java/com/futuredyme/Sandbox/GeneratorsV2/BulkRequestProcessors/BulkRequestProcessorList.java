@@ -1,6 +1,6 @@
 package com.futuredyme.Sandbox.GeneratorsV2.BulkRequestProcessors;
 
-import com.futuredyme.Dto.Bespoke.InitRequests.BulkRepeatPostRequest;
+import com.futuredyme.Dto.InitRequests.BulkRepeatPostRequest;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;

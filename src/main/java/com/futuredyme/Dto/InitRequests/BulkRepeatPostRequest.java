@@ -1,4 +1,4 @@
-package com.futuredyme.Dto.Bespoke.InitRequests;
+package com.futuredyme.Dto.InitRequests;
 
 import java.util.Map;
 

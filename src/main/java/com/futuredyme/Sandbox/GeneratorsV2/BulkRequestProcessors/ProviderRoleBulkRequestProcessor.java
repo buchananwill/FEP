@@ -1,6 +1,6 @@
 package com.futuredyme.Sandbox.GeneratorsV2.BulkRequestProcessors;
 
-import com.futuredyme.Dto.Bespoke.InitRequests.ProviderRolePostRequest;
+import com.futuredyme.Dto.InitRequests.ProviderRolePostRequest;
 import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleDto;
 import com.futuredyme.Entities.Party.Person.Person;
 import com.futuredyme.Entities.Roles.AvailabilityCode;
