@@ -54,9 +54,8 @@ public class CycleSubspanGroup implements
     private List<CycleLayerItem> cycleLayerItems = new ArrayList<>();
 
 
-    public static @NotNull CycleSubspanGroup createCycleSubspanGroup(List<Long> cycleSubspanIdList, CycleSubspanGroupRepository groupRepository, CycleSubspanRepository subspanRepository) {
+    public static @NotNull CycleSubspanGroup createCycleSubspanGroup(List<CycleSubspan> cycleSubspanList, CycleSubspanGroupRepository groupRepository) {
         CycleSubspanGroup cycleSubspanGroup = groupRepository.save(new CycleSubspanGroup());
-        List<CycleSubspan> cycleSubspanList = subspanRepository.findAllById(cycleSubspanIdList);
         cycleSubspanList.forEach(cycleSubspanGroup::addItem);
         return cycleSubspanGroup;
     }

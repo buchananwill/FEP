@@ -69,8 +69,8 @@ public class CycleSubspanGroupService extends AbstractBaseService<CycleSubspanGr
                     .stream()
                     .map(CycleSubspanJoinDto::getCycleSubspanId)
                     .toList();
-            CycleSubspanGroup cycleSubspanGroup = CycleSubspanGroup.createCycleSubspanGroup(cycleSubspanIdList, cycleSubspanGroupRepository, cycleSubspanRepository);
-            return cycleSubspanGroup;
+            List<CycleSubspan> cycleSubspanList = cycleSubspanRepository.findAllById(cycleSubspanIdList);
+            return CycleSubspanGroup.createCycleSubspanGroup(cycleSubspanList, cycleSubspanGroupRepository);
         };
     }
 

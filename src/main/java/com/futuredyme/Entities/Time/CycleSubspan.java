@@ -8,6 +8,8 @@ import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
@@ -58,22 +60,29 @@ public class CycleSubspan implements
     public static final String GRAPH = "cycleSubspansAndTimeSpansAndCycle";
     public static final String CAMEL_CASE = "cycleSubspan";
 
+    @Getter
     @Basic
     @Id
     @GeneratedValue
     private Long id;
 
+    @Setter
+    @Getter
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST})
     @NotNull
     private TimeSpan timeSpan;
 
+    @Getter
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_id")
     private Cycle cycle;
 
+    @Getter
+    @Setter
     @Basic
     private String name;
 
+    @Getter
     @OneToMany(cascade = CascadeType.REMOVE, fetch = FetchType.LAZY, mappedBy = "cycleSubspan")
     @Fetch(FetchMode.SUBSELECT)
     private List<CycleSubspanJoin> cycleSubspanJoins = new ArrayList<>();
@@ -81,6 +90,7 @@ public class CycleSubspan implements
     @Transient
     private CycleSubspanGroup singletonGroup = null;
 
+    @Getter
     @Basic
     @Column(name = "zero_indexed_cycle_day")
     @NotNull
@@ -95,14 +105,6 @@ public class CycleSubspan implements
     public CycleSubspan() {
     }
 
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
     @Override
     public int compareTo(@NotNull @org.jetbrains.annotations.NotNull CycleSubspan other) {
         if (this.equals(other)) return 0;
@@ -111,26 +113,6 @@ public class CycleSubspan implements
             return this.getZeroIndexedCycleDay() - other.getZeroIndexedCycleDay();
         else return this.getTimeSpan().compareTo(other.getTimeSpan());
 
-    }
-
-    public Integer getZeroIndexedCycleDay() {
-        return zeroIndexedCycleDay;
-    }
-
-    public TimeSpan getTimeSpan() {
-        return timeSpan;
-    }
-
-    public void setTimeSpan(TimeSpan timeSpan) {
-        this.timeSpan = timeSpan;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public Cycle getCycle() {
-        return cycle;
     }
 
     private void setCycle(Cycle cycle) {
@@ -181,10 +163,6 @@ public class CycleSubspan implements
 
     public LocalTime getEndTime() {
         return timeSpan.getEndTime();
-    }
-
-    public List<CycleSubspanJoin> getCycleSubspanJoins() {
-        return cycleSubspanJoins;
     }
 
     public CycleSubspanGroup getSingletonGroup() {

@@ -63,7 +63,7 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
     private Integer cycleLengthInWeeks;
 
     @Getter
-    @Column(name = "cycle_day_zero")
+    @Column(name = "cycle_day_zero", nullable = false)
     private DayOfWeek cycleDayZero;
 
     @Getter
@@ -71,7 +71,7 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
     private List<Schedule> schedules = new ArrayList<>();
 
     @Getter
-    @OneToMany(mappedBy = "cycle", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
+    @OneToMany(mappedBy = "cycle", orphanRemoval = true)
     private List<StaticDeliveryAllocation> staticDeliveryAllocations = new ArrayList<>();
 
     public Cycle(int cycleLengthInWeeks) {
