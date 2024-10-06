@@ -64,7 +64,7 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
 
     @Getter
     @Column(name = "cycle_day_zero", nullable = false)
-    private DayOfWeek cycleDayZero;
+    private DayOfWeek cycleDayZero = DayOfWeek.MONDAY;
 
     @Getter
     @OneToMany(mappedBy = "cycle", cascade = CascadeType.REMOVE, orphanRemoval = true)

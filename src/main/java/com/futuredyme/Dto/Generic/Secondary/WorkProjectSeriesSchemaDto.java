@@ -19,7 +19,6 @@ public record WorkProjectSeriesSchemaDto(
         Long id,
         String name,
         Map<Integer, DeliveryAllocationDto> deliveryAllocations,
-        int workProjectBandwidth,
         float userToProviderRatio,
         WorkTaskTypeDto workTaskType) implements Serializable, DtoWrapper<WorkProjectSeriesSchema, WorkProjectSeriesSchemaDto, Long>, CollectionDto<DeliveryAllocationDto, Long> {
     public static WorkProjectSeriesSchemaDto extract(WorkProjectSeriesSchema workProjectSeriesSchema) {
@@ -30,7 +29,6 @@ public record WorkProjectSeriesSchemaDto(
                         DeliveryAllocationDto::deliveryAllocationSize,
                         Function.identity()
                 )),
-                workProjectSeriesSchema.getWorkProjectBandwidth(),
                 workProjectSeriesSchema.getUserToProviderRatio(),
                 workProjectSeriesSchema.getWorkTaskType().convertToDto()
         );
@@ -105,7 +103,6 @@ public record WorkProjectSeriesSchemaDto(
                     id,
                     name,
                     deliveryAllocations,
-                    workProjectBandwidth,
                     userToProviderRatio,
                     workTaskType
             );

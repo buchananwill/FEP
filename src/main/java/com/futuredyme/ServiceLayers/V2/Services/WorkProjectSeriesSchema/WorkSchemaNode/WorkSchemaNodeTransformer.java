@@ -190,7 +190,6 @@ public class WorkSchemaNodeTransformer {
                             null,
                             null,
                             localMap,
-                            1,
                             30,
                             workTaskType.convertToDto()
                     ));

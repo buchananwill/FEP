@@ -261,7 +261,6 @@ public class JuddCourseGenerator {
             if (!subjectWorkTaskType.getKnowledgeDomain().getName().equals(AcademicConstants.GENERAL)) {
                 WorkProjectSeriesSchema workProjectSeriesSchema = new WorkProjectSeriesSchema(subjectWorkTaskType);
                 if (specificLessonAllocation(workProjectSeriesSchema)) {
-                    this.setLessonBandwidth(workProjectSeriesSchema);
                     workProjectSeriesSchema.constructSchemaName();
                     subjectNameCourseMap.put(
                             subjectWorkTaskType.getNameSpaceIdentifier(),
@@ -326,11 +325,7 @@ public class JuddCourseGenerator {
         int level = workTaskType.getKnowledgeLevel().getLevelOrdinal();
 
         String academicSubject = workTaskType.getName();
-        if (academicSubject.equals(AcademicConstants.MATHS) && (level >= 7 && level <= 11)) {
-            builder.setWorkProjectBandwidth(6);
-        } else if (academicSubject.equals(AcademicConstants.DESIGN_AND_T) && (level == 7 || level == 8)) {
-            builder.setWorkProjectBandwidth(2);
-        } else builder.setWorkProjectBandwidth(1);
+
     }
 
 

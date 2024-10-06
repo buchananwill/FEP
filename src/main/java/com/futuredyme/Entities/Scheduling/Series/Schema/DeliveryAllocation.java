@@ -175,7 +175,7 @@ public class DeliveryAllocation implements SelfSerializing<DeliveryAllocation, D
     }
 
     public Integer getVolume() {
-        return getAllocationArea().getArea() * getWorkProjectSeriesSchema().getWorkProjectBandwidth();
+        return getAllocationArea().getArea() * getWorkProjectSeriesSchema().getProviderRequirementCount();
     }
 
     public StaticDeliveryAllocationItem addStaticAllocation(CycleSubspanGroup cycleSubspanGroup) {

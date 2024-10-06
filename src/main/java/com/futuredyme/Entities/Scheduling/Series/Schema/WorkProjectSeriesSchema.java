@@ -36,7 +36,6 @@ import java.util.stream.Stream;
 @NamedEntityGraph(
         name = WorkProjectSeriesSchema.CAMEL_CASE,
         attributeNodes = {
-                @NamedAttributeNode(value = "workProjectBandwidth"),
                 @NamedAttributeNode(value = "userToProviderRatio"),
                 @NamedAttributeNode(value = "workTaskType", subgraph = "workTaskType.subgraph"),
                 @NamedAttributeNode(value = "deliveryAllocations", subgraph = "subgraph.deliveryAllocations")
@@ -88,10 +87,6 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     @Fetch(FetchMode.SUBSELECT)
     private List<DeliveryAllocation> deliveryAllocations = new ArrayList<>();
 
-    @Deprecated // TODO remove.
-    @Setter
-    @Column(name = "work_project_bandwidth")
-    private int workProjectBandwidth = 1;
 
     @Setter
     @Column(name = "user_to_provider_ratio")
@@ -108,11 +103,10 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     @NotAudited
     private Collection<WorkSchemaNode> workSchemaNodes = new ArrayList<>();
 
-    public WorkProjectSeriesSchema(String name, WorkTaskType workTaskType, int workProjectBandwidth, float userToProviderRatio) {
+    public WorkProjectSeriesSchema(String name, WorkTaskType workTaskType, float userToProviderRatio) {
 
         this.name = name;
         this.workTaskType = workTaskType;
-        this.workProjectBandwidth = workProjectBandwidth;
         this.userToProviderRatio = userToProviderRatio;
         workTaskType.getWorkProjectSeriesSchemas().add(this);
     }
@@ -223,7 +217,6 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     public WorkProjectSeriesSchema shallowCopy() {
         WorkProjectSeriesSchema schema = new WorkProjectSeriesSchema();
         schema.setName(this.getName() + "(Copy)");
-        schema.setWorkProjectBandwidth(getWorkProjectBandwidth());
 
         List<DeliveryAllocation> list = deliveryAllocations.stream().map(devAl -> devAl.copyTo(schema)).toList();
         schema.getDeliveryAllocations().addAll(list);
@@ -272,5 +265,9 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     public DeliveryAllocation removeDeliveryAllocation(@NotNull DeliveryAllocation deliveryAllocation) {
         deliveryAllocations.remove(deliveryAllocation);
         return deliveryAllocation;
+    }
+
+    public int getProviderRequirementCount() {
+        return (int) getWorkTaskType().getResourceRequirementItems().stream().filter(rri -> rri.getProviderRoleType() != null).count();
     }
 }

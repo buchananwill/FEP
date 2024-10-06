@@ -207,7 +207,6 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
                 workProjectSeriesSchemaVariable.getId(),
                 workProjectSeriesSchemaVariable.getName(),
                 workTaskTypeDtoOfSchema,
-                workProjectSeriesSchemaVariable.getWorkProjectBandwidth(),
                 workProjectSeriesSchemaVariable.getUserToProviderRatio()
         );
         return new WorkProjectSeriesWithSchemaLabelsDto(

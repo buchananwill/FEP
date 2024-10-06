@@ -91,7 +91,7 @@ public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentif
                             .map(cycleSubspan -> cycleSubspanSetMap.getOrDefault(cycleSubspan, new HashSet<>()))
                             .map(setOfWorkProjectSeriesForSumming -> setOfWorkProjectSeriesForSumming.stream()
                                         .map(WorkProjectSeries::getWorkProjectSeriesSchema)
-                                        .map(WorkProjectSeriesSchema::getWorkProjectBandwidth)
+                                        .map(WorkProjectSeriesSchema::getProviderRequirementCount) // TODO: COUNT PROVIDERS OR ASSETS CORRECTLY DEPENDING ON WHAT KIND OF SNAPSHOT!!!
                                         .reduce(Integer::sum)
                                         .orElse(0))
                             .max(Integer::compareTo) // we only need to know the max concurrency across any CycleSubspan within this group.

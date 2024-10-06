@@ -58,7 +58,6 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
                 return new WorkProjectSeriesSchema(
                         workProjectSeriesSchemaDto.name(),
                         workTaskType,
-                        workProjectSeriesSchemaDto.workProjectBandwidth(),
                         workProjectSeriesSchemaDto.userToProviderRatio()
                         );
 
@@ -99,8 +98,7 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
                      workProjectSeriesSchemaDto.id(),
                      workProjectSeriesSchemaDto.name(),
                      workProjectSeriesSchemaDto.deliveryAllocations(),
-                     workProjectSeriesSchemaDto.workProjectBandwidth(),
-                     workProjectSeriesSchemaDto.userToProviderRatio(),
+                    workProjectSeriesSchemaDto.userToProviderRatio(),
                      workTaskType.convertToDto()
              ));
             entity = workProjectSeriesSchema.orElseGet(schemaSupplier);
@@ -128,7 +126,6 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
     @Override
     protected PatchFromDto<WorkProjectSeriesSchema, WorkProjectSeriesSchemaDto> getPatchingFunction() {
         return ((workProjectSeriesSchema, workProjectSeriesSchemaDto) -> {
-            workProjectSeriesSchema.setWorkProjectBandwidth(workProjectSeriesSchemaDto.workProjectBandwidth());
             workProjectSeriesSchema.setName(workProjectSeriesSchemaDto.name());
             workProjectSeriesSchema.setUserToProviderRatio(workProjectSeriesSchemaDto.userToProviderRatio());
             Map<Integer, DeliveryAllocationDto> integerDeliveryAllocationDtoMap = workProjectSeriesSchemaDto.deliveryAllocations();
