@@ -47,8 +47,7 @@ public class RoleSuitabilityGenerator<BaseEntity, RoleEntity, RoleSuitabilityEnt
         // Retrieve existing data context
         KnowledgeDomain knowledgeDomain = knowledgeDomainService.getEntityById(knowledgeDomainId);
         List<WorkTaskType> entitiesFromDtoExampleList = workTaskTypeService.getEntitiesFromDtoExampleList(List.of(new WorkTaskTypeDto(
-                null,
-                null,
+                null, null,
                 new KnowledgeDomainDto(
                 knowledgeDomainId,
                 null,

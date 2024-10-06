@@ -4,6 +4,8 @@ import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
 import org.javatozod.GenerateZodSchema;
 
 import javax.annotation.Nullable;
@@ -15,8 +17,11 @@ import java.util.Optional;
  * DTO for {@link KnowledgeDomain}
  */
 @GenerateZodSchema
+@EqualsAndHashCode(of = {"id", "name"})
 public class KnowledgeDomainDto implements Serializable, DtoWrapper<KnowledgeDomain, KnowledgeDomainDto, Long>, LongIdentifiable {
+    @Getter
     private final Long id;
+    @Getter
     private final String name;
     @Nullable
     private final String shortCode;
@@ -32,43 +37,11 @@ public class KnowledgeDomainDto implements Serializable, DtoWrapper<KnowledgeDom
         this.color = color;
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        KnowledgeDomainDto entity = (KnowledgeDomainDto) o;
-        return Objects.equals(this.id, entity.id) &&
-                Objects.equals(this.name, entity.name);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id,
-                name);
-    }
-
     @Override
     public String toString() {
         return getClass().getSimpleName() + "(" +
                 "id = " + id + ", " +
                 "name = " + name + ")";
-    }
-
-    public static KnowledgeDomainDto extract(KnowledgeDomain knowledgeDomain) {
-        return new KnowledgeDomainDto(
-                knowledgeDomain.getId(),
-                knowledgeDomain.getName(),
-                knowledgeDomain.getShortCode(),
-                Optional.ofNullable(knowledgeDomain.getColor()).map(SelfSerializing::convertToDto).orElse(null)
-        );
     }
 
     @Override

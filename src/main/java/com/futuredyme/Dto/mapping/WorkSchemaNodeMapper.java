@@ -1,4 +1,4 @@
-package com.futuredyme.Dto.Generic.mapping;
+package com.futuredyme.Dto.mapping;
 
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;

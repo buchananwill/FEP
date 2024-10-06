@@ -29,7 +29,7 @@ public record WorkTaskDto(Long id,
                 workTask.getDueDate(),
                 workTask.getType().getId(),
                 workTask.getType().getName(),
-                WorkTaskTypeDto.extract(workTask.getType()),
+                workTask.getType().convertToDto(),
                 workTask.getCompletedDate(),
                 workTask.getNotes()
 

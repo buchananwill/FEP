@@ -1,6 +1,7 @@
 package com.futuredyme.Entities.Scheduling.Work.Type;
 
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
+import com.futuredyme.Dto.mapping.WorkTaskTypeMapper;
 import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.TypeFor;
@@ -14,7 +15,9 @@ import com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchemaItem;
 import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.*;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.ValidationType;
+import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.*;
+import lombok.Getter;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
 import org.jetbrains.annotations.NotNull;
@@ -108,6 +111,7 @@ public class WorkTaskType implements
     @JoinColumn(name = "knowledge_domain_id", nullable = false)
     private KnowledgeDomain knowledgeDomain;
 
+    @Getter
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "knowledge_level_id")
     private KnowledgeLevel knowledgeLevel;
@@ -117,35 +121,34 @@ public class WorkTaskType implements
     @JoinColumn(name = "validation_type_id")
     private ValidationType validationType;
 
+    @Getter
     @OneToMany(mappedBy = "workTaskType")
     private Collection<WorkProjectSeriesSchema> workProjectSeriesSchemas = new HashSet<>();
     @OneToMany(mappedBy = "workTaskType")
     private Collection<TaskSequenceSchemaItem> taskSequenceSchemaItems;
 
+    @Getter
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<AssetRoleTypeWorkTaskTypeSuitability> assetRoleTypeWorkTaskTypeSuitabilities = new ArrayList<>();
+    @Getter
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Collection<ProviderRoleTypeWorkTaskTypeSuitability> providerRoleTypeWorkTaskTypeSuitabilities = new ArrayList<>();
 
     @OneToMany(mappedBy = "type")
     private Collection<WorkTask> entities = new ArrayList<>();
 
+    @Getter
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkTaskSeries> workTaskSeries = new LinkedHashSet<>();
 
+    @Getter
     @OneToMany(mappedBy = "workTaskType", cascade = {CascadeType.MERGE, CascadeType.REMOVE, CascadeType.REFRESH, CascadeType.DETACH}, orphanRemoval = true)
     private List<WorkTaskTypeCycleLayerExclusion> workTaskTypeCycleLayerExclusions = new ArrayList<>();
 
+    @Getter
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ResourceRequirementItem> resourceRequirementItems = new LinkedHashSet<>();
 
-    public Set<ResourceRequirementItem> getResourceRequirementItems() {
-        return resourceRequirementItems;
-    }
-
-    public void setResourceRequirementItems(Set<ResourceRequirementItem> resourceRequirementItems) {
-        this.resourceRequirementItems = resourceRequirementItems;
-    }
 
     /**
      * For <strong>Hibernate</strong>.
@@ -171,13 +174,6 @@ public class WorkTaskType implements
                 .collect(Collectors.toSet());
     }
 
-    public List<WorkTaskTypeCycleLayerExclusion> getWorkTaskTypeCycleLayerPermissions() {
-        return workTaskTypeCycleLayerExclusions;
-    }
-
-    public void setWorkTaskTypeCycleLayerPermissions(List<WorkTaskTypeCycleLayerExclusion> workTaskTypeCycleLayerExclusions) {
-        this.workTaskTypeCycleLayerExclusions = workTaskTypeCycleLayerExclusions;
-    }
 
     public String getShortCode() {
         return knowledgeDomain.getShortCode();
@@ -187,25 +183,7 @@ public class WorkTaskType implements
         this.getKnowledgeDomain().setShortCode(shortCode);
     }
 
-    public Set<WorkTaskSeries> getWorkTaskSeries() {
-        return workTaskSeries;
-    }
 
-    public void setWorkTaskSeries(Set<WorkTaskSeries> workTaskSeries) {
-        this.workTaskSeries = workTaskSeries;
-    }
-
-
-    public List<AssetRoleTypeWorkTaskTypeSuitability> getAssetRoleTypeWorkTaskTypeSuitabilities() {
-        return assetRoleTypeWorkTaskTypeSuitabilities;
-    }
-
-
-
-
-    public Collection<TaskSequenceSchemaItem> getWorkProjectSchemaItems() {
-        return taskSequenceSchemaItems;
-    }
 
     @Override
     public int hashCode() {
@@ -251,10 +229,6 @@ public class WorkTaskType implements
         return Optional.ofNullable(getKnowledgeLevel()).map(KnowledgeLevel::getKnowledgeLevelSeries).orElse(null);
     }
 
-    public KnowledgeLevel getKnowledgeLevel() {
-        return knowledgeLevel;
-    }
-
     public KnowledgeDomain getKnowledgeDomain() {
         return knowledgeDomain;
     }
@@ -264,26 +238,9 @@ public class WorkTaskType implements
     }
 
 
-
-
-
-
-
-    public Collection<WorkProjectSeriesSchema> getWorkProjectSeriesSchemas() {
-        return workProjectSeriesSchemas;
-    }
-
-    public void setServiceProductCycleSchemas(Collection<WorkProjectSeriesSchema> workProjectSeriesSchemas) {
-        this.workProjectSeriesSchemas = workProjectSeriesSchemas;
-    }
-
     @Override
     public WorkTaskTypeDto convertToDto() {
-        return WorkTaskTypeDto.extract(this);
-    }
-
-    public Collection<ProviderRoleTypeWorkTaskTypeSuitability> getProviderRoleTypeWorkTaskTypeSuitabilities() {
-        return providerRoleTypeWorkTaskTypeSuitabilities;
+        return MapperProvider.getMapper(WorkTaskTypeMapper.class).toDto(this);
     }
 
     @Override

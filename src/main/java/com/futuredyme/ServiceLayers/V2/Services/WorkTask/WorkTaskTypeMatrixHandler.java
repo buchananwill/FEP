@@ -36,8 +36,7 @@ public class WorkTaskTypeMatrixHandler {
                         knowledgeLevelDtos.stream().flatMap(knowledgeLevelDto ->
                                 workTaskTypeNames.stream().map(name ->
                                         new WorkTaskTypeDto(
-                                                null,
-                                                name,
+                                                null, name,
                                                 knowledgeDomainDto,
                                                 knowledgeLevelDto,
                                                 null
