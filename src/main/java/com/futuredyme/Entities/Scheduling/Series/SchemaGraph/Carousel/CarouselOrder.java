@@ -57,7 +57,7 @@ public class CarouselOrder implements CollectionEntity<CarouselOrder, CarouselOr
     private UUID id;
 
     @ManyToOne
-    @JoinColumn(name = "carousel_group_id")
+    @JoinColumn(name = "carousel_group_id", nullable = false)
     private CarouselGroup carouselGroup;
 
     @OneToMany(mappedBy = "carouselOrder", cascade = CascadeType.ALL, fetch = FetchType.LAZY)

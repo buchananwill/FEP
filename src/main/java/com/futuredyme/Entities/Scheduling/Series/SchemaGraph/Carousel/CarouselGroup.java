@@ -148,6 +148,7 @@ public class CarouselGroup implements
 
     public CarouselOrder addOrder(UserRole userRole) {
         CarouselOrder carouselOrder = new CarouselOrder(userRole);
+        carouselOrder.setCarouselGroup(this);
         carouselOrders.add(carouselOrder);
         return carouselOrder;
     }

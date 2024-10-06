@@ -43,14 +43,16 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
 
     private final CarouselOptionService carouselOptionService;
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
+    private final CarouselGroupRepository carouselGroupRepository;
 
-    public CarouselOrderService(CarouselOrderRepository carouselOrderRepository, CarouselOrderItemRepository carouselOrderItemRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, UserRoleRepository userRoleRepository, CarouselOptionService carouselOptionService, WorkSchemaNodeRepository workSchemaNodeRepository) {
+    public CarouselOrderService(CarouselOrderRepository carouselOrderRepository, CarouselOrderItemRepository carouselOrderItemRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, UserRoleRepository userRoleRepository, CarouselOptionService carouselOptionService, WorkSchemaNodeRepository workSchemaNodeRepository, CarouselGroupRepository carouselGroupRepository) {
         this.carouselOrderRepository = carouselOrderRepository;
         this.carouselOrderItemRepository = carouselOrderItemRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.userRoleRepository = userRoleRepository;
         this.carouselOptionService = carouselOptionService;
         this.workSchemaNodeRepository = workSchemaNodeRepository;
+        this.carouselGroupRepository = carouselGroupRepository;
     }
 
     @Transactional(readOnly = true)
@@ -139,8 +141,10 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
         return carouselOrderDto -> {
             Long userRoleId = carouselOrderDto.getUserRoleId();
             if (userRoleId == null) throw new IllegalArgumentException("Must supply userRoleId for Carousel Order");
-            UserRole referenceById = userRoleRepository.getReferenceById(userRoleId);
-            return new CarouselOrder(referenceById);
+
+            CarouselGroup carouselGroup = carouselGroupRepository.findById(carouselOrderDto.getCarouselGroupId()).orElseThrow();
+            UserRole userRole = userRoleRepository.findById(userRoleId).orElseThrow();
+            return carouselGroup.addOrder(userRole);
         };
     }
 
