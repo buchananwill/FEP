@@ -82,7 +82,6 @@ public class JuddStudentsGenerator {
     private final CarouselGroupRepository carouselGroupRepository;
     private final CarouselOrderRepository carouselOrderRepository;
     private final PartyRoleRelationshipRepository partyRoleRelationshipRepository;
-    private final ProviderRoleRepository providerRoleRepository;
     private final Map<Integer, CarouselGroup> integerCarouselGroupMap = new HashMap<>();
 
 
@@ -91,7 +90,7 @@ public class JuddStudentsGenerator {
                                  CarouselGroupRepository carouselGroupRepository,
                                  CarouselOrderRepository carouselOrderRepository,
                                  PartyRoleRelationshipRepository partyRoleRelationshipRepository,
-                                 ProviderRoleRepository providerRoleRepository, ElectiveCarouselOptimisation electiveCarouselOptimisation, WorkTaskTypeRepository workTaskTypeRepository) {
+                                 ElectiveCarouselOptimisation electiveCarouselOptimisation, WorkTaskTypeRepository workTaskTypeRepository) {
         this.userRoleTypeRepository = userRoleTypeRepository;
         this.organizationTypeRepository = organizationTypeRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
@@ -103,7 +102,6 @@ public class JuddStudentsGenerator {
         this.carouselGroupRepository = carouselGroupRepository;
         this.carouselOrderRepository = carouselOrderRepository;
         this.partyRoleRelationshipRepository = partyRoleRelationshipRepository;
-        this.providerRoleRepository = providerRoleRepository;
         this.electiveCarouselOptimisation = electiveCarouselOptimisation;
         this.workTaskTypeRepository = workTaskTypeRepository;
     }
@@ -176,15 +174,15 @@ public class JuddStudentsGenerator {
             ArrayList<CarouselOrder> carouselOrders = new ArrayList<>(personElectiveRankingMap.values());
 
         carouselGroupRepository.saveAll((integerCarouselGroupMap.values()));
-        carouselOrderRepository.saveAll(carouselOrders);
         partyRoleRelationshipRepository.saveAll(this.relationshipList);
+        carouselOrderRepository.saveAllAndFlush(carouselOrders);
 
 
-        for (int i = 9; i < 14; i++) {
-            CarouselGroup carouselGroup = integerCarouselGroupMap.get(i);
-            electiveCarouselOptimisation.initialiseAndPersistCarousels(yearGroupUserROleCohortMap.get(i), carouselGroup);
-
-        }
+//        for (int i = 9; i < 14; i++) {
+//            CarouselGroup carouselGroup = integerCarouselGroupMap.get(i);
+//            electiveCarouselOptimisation.initialiseAndPersistCarousels(yearGroupUserROleCohortMap.get(i), carouselGroup);
+//
+//        }
 
 
         List<WorkTaskType> allWorkTaskTypes = yearGroupKnowledgeLevelMap.values()
@@ -319,44 +317,13 @@ public class JuddStudentsGenerator {
         return userRole;
 
     }
-//
-//    private void generateFormGroups(List<UserRole> userRoleList) {
-//        int formGroupSizeCounter = 0;
-//        ProviderRole currentFormGroup = null;
-//        List<ProviderRole> formGroupRoleList = new ArrayList<>();
-//        List<PartyRoleRelationship> relationshipList = this.relationshipList;
-//        for (UserRole userRole : userRoleList) {
-//            if (currentFormGroup == null || formGroupSizeCounter >= 30) {
-//                currentFormGroup = getNextFormGroup();
-//                formGroupRoleList.add(currentFormGroup);
-//                formGroupSizeCounter = 0;
-//            }
-//            KnowledgeLevel knowledgeLevel = yearGroupServiceCategoryMap.get(currentYearGroupInit);
-//            WorkTaskType workTaskType = knowledgeLevelServiceProductTypeHashMap.get(knowledgeLevel);
-//            if (workTaskType == null) {
-//                System.out.println("Halt, who goes there!");
-//                continue;
-//            }
-//            PartyRoleRelationship partyRoleRelationship = new PartyRoleRelationship(workTaskType, currentFormGroup, userRole);
-//            relationshipList.add(partyRoleRelationship);
-//            formGroupSizeCounter++;
-//        }
-//        formGroupMap.put(currentYearGroupInit, formGroupRoleList);
-//
-//    }
+
 
     private List<UserRole> getStudentsInCohort(int cohortInt) {
         Set<Party> personsInCohort = new HashSet<>(getPersonsInCohort(cohortInt));
         return allStudents.stream().filter(userRole -> personsInCohort.contains(userRole.getParty())).toList();
     }
-//
-//    private ProviderRole getNextFormGroup() {
-//        KnowledgeLevel knowledgeLevel = yearGroupServiceCategoryMap.get(currentYearGroupInit);
-//        WorkTaskType workTaskType = knowledgeLevelServiceProductTypeHashMap.get(knowledgeLevel);
-//        Organization nextFormGroup = new Organization(String.format("Form Group %s", formGroupCounter.getAndIncrement())).setOrganizationType(studentGroupType);
-//        partyNodeMap.put(nextFormGroup, new PartyNode(nextFormGroup));
-//        return new ProviderRole(workTaskType.getKnowledgeDomain(), nextFormGroup);
-//    }
+
 
     private Set<Person> getPersonsInCohort(int cohortYearGroupInt) {
         Organization organization = yearGroupCohortMap.get(cohortYearGroupInt);

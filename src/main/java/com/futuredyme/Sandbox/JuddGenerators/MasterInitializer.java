@@ -35,6 +35,7 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
     private final InitializeWorkTaskTypes initializeWorkTaskTypes;
     private final InitFromJson<ProviderRolePostRequest, ProviderRole> initFromJsonProviderRole;
     private final InitFromJson<AssetRolePostRequest, AssetRole> assetRoleInitFromJson;
+    private final JuddCarouselOptimizer juddCarouselOptimizer;
 
     public MasterInitializer(
             ApplicationContext applicationContext,
@@ -46,8 +47,8 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
             JuddStudentsGenerator juddStudentsGenerator,
             HierarchyTestGenerator hierarchyTestGenerator,
             ProviderRoleInitProcessor initFromJsonProviderRole,
-            InitFromJson<AssetRolePostRequest, AssetRole> assetRoleInitFromJson
-    ) {
+            InitFromJson<AssetRolePostRequest, AssetRole> assetRoleInitFromJson,
+            JuddCarouselOptimizer juddCarouselOptimizer) {
         this.applicationContext = applicationContext;
         this.initializeTypes = initializeTypes;
         this.juddTimetableConstants = juddTimetableConstants;
@@ -58,6 +59,7 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
         this.hierarchyTestGenerator = hierarchyTestGenerator;
         this.initFromJsonProviderRole = initFromJsonProviderRole;
         this.assetRoleInitFromJson = assetRoleInitFromJson;
+        this.juddCarouselOptimizer = juddCarouselOptimizer;
     }
 
     public void init() {
@@ -67,6 +69,7 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
         this.initializeWorkTaskTypes.run(); // 4
         this.juddCoursePresets.run(); // 5
         this.juddStudentsGenerator.run(); // 6
+        juddCarouselOptimizer.run(); // 6.5
           this.hierarchyTestGenerator.run(); // 7
         initFromJsonProviderRole.initEntitiesFromJson(PROVIDER_ROLE_INIT_JSON); // 8
         assetRoleInitFromJson.initEntitiesFromJson(ASSET_ROLE_INIT_JSON); // 9

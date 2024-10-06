@@ -18,12 +18,12 @@ import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.Carousel.AggregatingEntryTokenManager;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import jakarta.persistence.*;
+import lombok.Getter;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 
 import java.util.*;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 
@@ -61,15 +61,18 @@ public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<
 
     private String name;
 
+    @Getter
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "carousel", orphanRemoval = true)
     @Fetch(FetchMode.SUBSELECT)
     private List<CarouselOption> carouselOptions = new ArrayList<>();
 
     /** Carousel Ordinal is one-indexed
      * */
+    @Getter
     @Column(name = "carousel_ordinal")
     private Integer carouselOrdinal;
 
+    @Getter
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "carousel_group_id", nullable = false)
     private CarouselGroup carouselGroup;
@@ -146,7 +149,7 @@ public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<
     }
 
     public Set<CarouselOrderItem> getSubscribers() {
-        return carouselOptions.stream().map(CarouselOption::getAssignedCarouselOrderItems).flatMap(Set::stream).collect(Collectors.toSet());
+        return carouselOptions.stream().map(CarouselOption::getAssignedCarouselOrderItems).flatMap(Collection::stream).collect(Collectors.toSet());
     }
 
     public CarouselOption getOption(WorkTaskType workTaskType) {
@@ -163,19 +166,6 @@ public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<
         return Optional.<CarouselOption>empty().orElseThrow();
     }
 
-    public void copyToCarouselGroup(CarouselGroup carouselGroup, Function<String, WorkSchemaNode> schemaNodeFunction) {
-        Carousel copiedCarousel = Factory.create(schemaNodeFunction, carouselGroup, getCarouselOrdinal());
-        copiedCarousel.setName(buildName(carouselOrdinal, carouselGroup));
-
-        this.getCarouselOptions().forEach(carouselOption -> carouselOption.copyToCarousel(copiedCarousel, schemaNodeFunction));
-
-
-    }
-
-    public Integer getCarouselOrdinal() {
-        return carouselOrdinal;
-    }
-
     public void setCarouselOrdinal(Integer carouselOrdinal) {
         this.carouselOrdinal = carouselOrdinal;
         setName(buildName(carouselOrdinal, getCarouselGroup()));
@@ -183,14 +173,6 @@ public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<
 
     private String buildName(Integer carouselOrdinal, CarouselGroup carouselGroup1) {
         return String.format("%s - %s", carouselGroup1.getName(), carouselOrdinal);
-    }
-
-    public List<CarouselOption> getCarouselOptions() {
-        return carouselOptions;
-    }
-
-    public CarouselGroup getCarouselGroup() {
-        return carouselGroup;
     }
 
     public void setCarouselGroup(CarouselGroup carouselGroup) {

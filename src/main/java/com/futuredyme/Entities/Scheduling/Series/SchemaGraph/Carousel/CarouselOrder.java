@@ -7,6 +7,8 @@ import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
 
@@ -14,9 +16,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/**
- * RENAME TO: ServiceProductCycleSchemaOrder
- * */
+
 
 @Entity
 @Table(name = "carousel_order", uniqueConstraints = {
@@ -41,7 +41,7 @@ import java.util.stream.Collectors;
                                 @NamedAttributeNode(value = "workProjectSeriesSchema"),
                                 @NamedAttributeNode(value = "preferencePosition"),
                                 @NamedAttributeNode(value = "active"),
-                                @NamedAttributeNode(value = "assignedCarouselOption")
+                                @NamedAttributeNode(value = "carouselOption")
                         }
                 ),
 
@@ -53,9 +53,13 @@ public class CarouselOrder implements CollectionEntity<CarouselOrder, CarouselOr
     public static final String CAMEL_CASE = "carouselOrder";
     public static final String GRAPH = "graph.carouselOrder";
 
+    @Setter
+    @Getter
     @Id
     private UUID id;
 
+    @Setter
+    @Getter
     @ManyToOne
     @JoinColumn(name = "carousel_group_id", nullable = false)
     private CarouselGroup carouselGroup;
@@ -63,6 +67,8 @@ public class CarouselOrder implements CollectionEntity<CarouselOrder, CarouselOr
     @OneToMany(mappedBy = "carouselOrder", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<CarouselOrderItem> carouselOrderItems = new ArrayList<>();
 
+    @Setter
+    @Getter
     @ManyToOne
     @JoinColumn(name = "user_role_id")
     private UserRole userRole;
@@ -82,18 +88,6 @@ public class CarouselOrder implements CollectionEntity<CarouselOrder, CarouselOr
         this.userRole.getCarouselOrders().add(this);
     }
 
-    /**
-     * Cascades the final order of preferences to the entities in the list, ensuring they can be recalled correctly in this sequence.
-     * */
-    @PrePersist
-    private void confirmSequencePositions() {
-        carouselOrderItems.forEach(elective -> {
-            elective.setCarouselOrder(this);
-            int indexOf = carouselOrderItems.indexOf(elective);
-            elective.setPreferencePosition(indexOf + 1);
-        });
-    }
-
     public List<CarouselOrderItem> getListOfActiveElectives() {
         return carouselOrderItems.stream().filter(CarouselOrderItem::isActive).toList();
     }
@@ -111,6 +105,7 @@ public class CarouselOrder implements CollectionEntity<CarouselOrder, CarouselOr
     public CarouselOrderItem addItem(WorkProjectSeriesSchema referencedEntity) {
         CarouselOrderItem carouselOrderItem = new CarouselOrderItem(this, referencedEntity);
         carouselOrderItems.add(carouselOrderItem);
+        carouselOrderItem.setPreferencePosition(carouselOrderItems.size());
         return carouselOrderItem;
     }
 
@@ -131,29 +126,4 @@ public class CarouselOrder implements CollectionEntity<CarouselOrder, CarouselOr
         );
     }
 
-    public UUID getId() {
-        return id;
-    }
-
-    public void setId(UUID carouselOrderId) {
-        this.id = carouselOrderId;
-    }
-
-    public UserRole getUserRole() {
-        return userRole;
-    }
-
-    public CarouselGroup getCarouselGroup() {
-        return carouselGroup;
-    }
-
-    public void setCarouselGroup(CarouselGroup carouselGroup) {
-        this.carouselGroup = carouselGroup;
-        List<CarouselOrder> carouselOrders = this.carouselGroup.getCarouselOrders();
-        if (!carouselOrders.contains(this)) carouselOrders.add(this);
-    }
-
-    public void setUserRole(UserRole userRole) {
-        this.userRole = userRole;
-    }
 }

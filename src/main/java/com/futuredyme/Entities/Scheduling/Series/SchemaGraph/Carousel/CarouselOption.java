@@ -13,7 +13,6 @@ import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
-import java.util.function.Function;
 
 
 @NamedQueries({
@@ -71,11 +70,11 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
     @JoinColumn(name = "work_project_series_schema_id", nullable = false)
     private WorkProjectSeriesSchema workProjectSeriesSchema;
 
-    @OneToMany(mappedBy = "assignedCarouselOption")
-    private Set<CarouselOrderItem> assignedCarouselOptions = new HashSet<>();
+    @OneToMany(mappedBy = "carouselOption")
+    private List<CarouselOrderItem> assignedCarouselOptions = new ArrayList<>();
 
     @Getter
-    @OneToOne(orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
     @MapsId
     private WorkSchemaNode workSchemaNode;
 
@@ -83,7 +82,6 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
     }
 
     public CarouselOption(Carousel carousel, WorkProjectSeriesSchema workProjectSeriesSchema) {
-
         this.carousel = carousel;
         this.workProjectSeriesSchema = workProjectSeriesSchema;
         workProjectSeriesSchema.getCarouselOptions().add(this);
@@ -123,10 +121,6 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
         this.id = idValue;
     }
 
-    public void copyToCarousel(Carousel copiedCarousel, Function<String, WorkSchemaNode> schemaNodeFunction) {
-        Factory.create(schemaNodeFunction, copiedCarousel, getWorkProjectSeriesSchema());
-    }
-
     @Override
     public CarouselOptionDto convertToDto() {
         return new CarouselOptionDto(getId(), getCarousel().getId(), getWorkProjectSeriesSchema().getId());
@@ -151,7 +145,7 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
         getWorkProjectSeriesSchema().getCarouselOptions().remove(this);
     }
 
-    public Set<CarouselOrderItem> getAssignedCarouselOrderItems() {
+    public List<CarouselOrderItem> getAssignedCarouselOrderItems() {
         return assignedCarouselOptions;
     }
 }
