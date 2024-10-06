@@ -17,6 +17,8 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Knowl
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
@@ -28,6 +30,7 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+@Getter
 @NamedEntityGraph(
         name = WorkProjectSeriesSchema.CAMEL_CASE,
         attributeNodes = {
@@ -67,8 +70,13 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     @Id
     @GeneratedValue
     private Long id;
+    @Setter
     private String name;
 
+    /**
+     * -- GETTER --
+     *  Returns the immediate type of the ServiceProductCycleSchema, which corresponds to teaching a specific subject type (e.g. Pure Maths, or Orgnanic Chemistry, distinct from Maths or Chemistry) to a specific year group.
+     */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "work_task_type_id", nullable = false)
     private WorkTaskType workTaskType;
@@ -77,9 +85,11 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     @Fetch(FetchMode.SUBSELECT)
     private List<DeliveryAllocation> deliveryAllocations = new ArrayList<>();
 
+    @Setter
     @Column(name = "work_project_bandwidth")
     private int workProjectBandwidth = 1;
 
+    @Setter
     @Column(name = "user_to_provider_ratio")
     private float userToProviderRatio = 30;
 
@@ -138,28 +148,13 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
                 .findFirst();
     }
 
-    public List<DeliveryAllocation> getDeliveryAllocations() {
-        return deliveryAllocations;
-    }
-
     protected void setDeliveryAllocations(List<DeliveryAllocation> deliveryAllocations) {
         this.deliveryAllocations.clear();
         this.deliveryAllocations.addAll(deliveryAllocations);
     }
 
-    public List<CarouselGroupOption> getCarouselGroupOptions() {
-        return carouselGroupOptions;
-    }
-
     public String getShortCode() {
         return getWorkTaskType().getShortCode();
-    }
-
-    /**
-     * Returns the immediate type of the ServiceProductCycleSchema, which corresponds to teaching a specific subject type (e.g. Pure Maths, or Orgnanic Chemistry, distinct from Maths or Chemistry) to a specific year group.
-     */
-    public WorkTaskType getWorkTaskType() {
-        return workTaskType;
     }
 
     protected void setWorkTaskType(WorkTaskType serviceType) {
@@ -215,10 +210,6 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
         return Objects.equals(id, workProjectSeriesSchema.getId());
     }
 
-    public Long getId() {
-        return id;
-    }
-
 
     @Override
     public String toString() {
@@ -241,34 +232,6 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
         return schema;
     }
 
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public int getWorkProjectBandwidth() {
-        return this.workProjectBandwidth;
-    }
-
-    public void setWorkProjectBandwidth(int projectBandwidth) {
-        this.workProjectBandwidth = projectBandwidth;
-    }
-
-    public float getUserToProviderRatio() {
-        return userToProviderRatio;
-    }
-
-    public void setUserToProviderRatio(float personToTeacherRatio) {
-        this.userToProviderRatio = personToTeacherRatio;
-    }
-
-
-    public List<DeliveryAllocation> getIntersectionItems() {
-        return getDeliveryAllocations();
-    }
 
     public void constructSchemaName() {
         String wttName = getWorkTaskType().getNameSpaceIdentifier();
@@ -286,27 +249,12 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
         return WorkProjectSeriesSchemaDto.extract(this);
     }
 
-    public Collection<CarouselOption> getCarouselOptions() {
-        return carouselOptions;
-    }
-
-    public void setCarouselOptions(Collection<CarouselOption> carouselOptions) {
-        this.carouselOptions = carouselOptions;
-    }
-
     public String getSubjectNamePrefix() {
         String wttName = getWorkTaskType().getName();
         int colonIndex = wttName.indexOf(":");
         return colonIndex > 0 ? wttName.substring(0, colonIndex) : wttName;
     }
 
-    public Collection<WorkSchemaNode> getWorkSchemaNodes() {
-        return workSchemaNodes;
-    }
-
-    protected void setWorkSchemaNodes(Collection<WorkSchemaNode> workSchemaNodes) {
-        this.workSchemaNodes = workSchemaNodes;
-    }
 
     public DeliveryAllocation addDeliveryAllocation(DeliveryAllocationDto deliveryAllocationDto) {
         DeliveryAllocation deliveryAllocation = new DeliveryAllocation(this, new IntegerScalarProduct(deliveryAllocationDto.count(), deliveryAllocationDto.deliveryAllocationSize()));
