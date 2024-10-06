@@ -15,29 +15,29 @@ import java.util.Objects;
 /**
  * DTO for {@link Cycle}
  */
+@Getter
 @GenerateZodSchema
 public class CycleDto implements Serializable, DtoWrapper<Cycle, CycleDto, Long> {
 
-    @Getter
     private final Long id;
-    @Getter
     private final List<Integer> cycleSubspanGroupSizes;
 
-    @Getter
     @NotNull(message = "Start day must be non-null")
     private final DayOfWeek cycleDayZero;
 
-    @Getter
     @NotNull(message = "Cycle length in weeks cannot be null")
     @Min(value = 1, message = "Cycle length must be at least 1 week")
     private final Integer cycleLengthInWeeks;
+    private final Short nominalCycleSubspanLengthInMinutes;
 
     public CycleDto(Long id, DayOfWeek cycleDayZero,
-                    Integer cycleLengthInWeeks, List<Integer> cycleSubspanGroupSizes) {
+                    Integer cycleLengthInWeeks, List<Integer> cycleSubspanGroupSizes,
+                    Short nominalCycleSubspanLengthInMinutes) {
         this.id = id;
         this.cycleDayZero = cycleDayZero;
         this.cycleLengthInWeeks = cycleLengthInWeeks;
         this.cycleSubspanGroupSizes = cycleSubspanGroupSizes;
+        this.nominalCycleSubspanLengthInMinutes = nominalCycleSubspanLengthInMinutes;
     }
 
     @Override

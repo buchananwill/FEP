@@ -31,7 +31,6 @@ import java.util.stream.Stream;
                                 @NamedAttributeNode(value = "timeSpan", subgraph = "timeSpanGraph"),
                                 @NamedAttributeNode(value = "cycle"),
                         }
-
                 ),
                 @NamedSubgraph(
                         name = "timeSpanGraph",
@@ -58,6 +57,11 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
     @OneToMany(cascade = {CascadeType.REMOVE, CascadeType.PERSIST}, mappedBy = "cycle", fetch = FetchType.LAZY, orphanRemoval = true)
 //    @Fetch(FetchMode.SUBSELECT)
     private List<CycleSubspan> cycleSubspans = new ArrayList<>();
+
+    @Setter
+    @Getter
+    @Column(name = "nominal_cycle_subspan_length_in_minutes", nullable = false)
+    private Short nominalCycleSubspanLengthInMinutes = 50;
 
     @Setter
     @Column(name = "cycle_length_in_weeks")
@@ -106,7 +110,8 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
                 getId(),
                 getCycleDayZero(),
                 getCycleLengthInWeeks(),
-                getValidCycleSubspanGroupSizes().stream().sorted(Comparator.comparing(Integer::intValue)).toList()
+                getValidCycleSubspanGroupSizes().stream().sorted(Comparator.comparing(Integer::intValue)).toList(),
+                nominalCycleSubspanLengthInMinutes
         );
     }
 
