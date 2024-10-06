@@ -50,6 +50,7 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
     @Transient
     private final Map<Integer, List<CycleSubspan>> dayOrdinalCacheMap = new HashMap<>();
 
+    @Getter
     @Id
     @GeneratedValue
     private Long id;
@@ -97,14 +98,6 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
         if (!(o instanceof Cycle cycle)) return false;
         return Objects.equals(id, cycle.getId());
 
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
     }
 
     @Override
