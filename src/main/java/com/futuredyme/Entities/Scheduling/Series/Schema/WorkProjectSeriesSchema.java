@@ -4,6 +4,7 @@ package com.futuredyme.Entities.Scheduling.Series.Schema;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.Dto.mapping.WorkProjectSeriesSchemaMapper;
 import com.futuredyme.Entities.Interfaces.*;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
@@ -15,6 +16,7 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
+import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -67,6 +69,7 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     public static final String CAMEL_CASE = "workProjectSeriesSchema";
     public static final String WORK_PROJECT_SERIES_SCHEMA_FIND_BY_SERVICE_PRODUCT_TYPE = "WorkProjectSeriesSchema.findByWorkTaskType";
     public static final String WORK_PROJECT_SERIES_SCHEMA_FIND_BY_ID_SET = "WorkProjectSeriesSchema.findByIdSet";
+
     @Id
     @GeneratedValue
     private Long id;
@@ -85,6 +88,7 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     @Fetch(FetchMode.SUBSELECT)
     private List<DeliveryAllocation> deliveryAllocations = new ArrayList<>();
 
+    @Deprecated // TODO remove.
     @Setter
     @Column(name = "work_project_bandwidth")
     private int workProjectBandwidth = 1;
@@ -115,11 +119,7 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
 
 
 
-    /**
-     * Constructor for use by application logic, via Builder.
-     */
     public WorkProjectSeriesSchema(@NotNull WorkTaskType workTaskType) {
-
         setWorkTaskType(workTaskType);
         workTaskType.getWorkProjectSeriesSchemas().add(this);
     }
@@ -246,7 +246,7 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
 
     @Override
     public WorkProjectSeriesSchemaDto convertToDto() {
-        return WorkProjectSeriesSchemaDto.extract(this);
+        return MapperProvider.getMapper(WorkProjectSeriesSchemaMapper.class).toDto(this);
     }
 
     public String getSubjectNamePrefix() {

@@ -9,6 +9,8 @@ import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.CycleSubspanGrou
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.Scheduling.Cache.CycleModel;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.envers.Audited;
 
 import java.time.DayOfWeek;
@@ -56,15 +58,19 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
 //    @Fetch(FetchMode.SUBSELECT)
     private List<CycleSubspan> cycleSubspans = new ArrayList<>();
 
+    @Setter
     @Column(name = "cycle_length_in_weeks")
     private Integer cycleLengthInWeeks;
 
+    @Getter
     @Column(name = "cycle_day_zero")
     private DayOfWeek cycleDayZero;
 
+    @Getter
     @OneToMany(mappedBy = "cycle", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<Schedule> schedules = new ArrayList<>();
 
+    @Getter
     @OneToMany(mappedBy = "cycle", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
     private List<StaticDeliveryAllocation> staticDeliveryAllocations = new ArrayList<>();
 
@@ -78,22 +84,6 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
     }
 
     public Cycle() {
-    }
-
-    public List<StaticDeliveryAllocation> getStaticDeliveryAllocations() {
-        return staticDeliveryAllocations;
-    }
-
-    public void setStaticDeliveryAllocations(List<StaticDeliveryAllocation> staticDeliveryAllocations) {
-        this.staticDeliveryAllocations = staticDeliveryAllocations;
-    }
-
-    public List<Schedule> getSchedules() {
-        return schedules;
-    }
-
-    public void setSchedules(List<Schedule> schedules) {
-        this.schedules = schedules;
     }
 
     @Override
@@ -121,17 +111,11 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
     public CycleDto convertToDto() {
         return new CycleDto(
                 getId(),
-                getCycleLengthInDays(),
                 getCycleDayZero(),
                 getCycleLengthInWeeks(),
                 getValidCycleSubspanGroupSizes().stream().sorted(Comparator.comparing(Integer::intValue)).toList()
         );
     }
-
-    public DayOfWeek getCycleDayZero() {
-        return cycleDayZero;
-    }
-
 
 
     @Override
@@ -147,10 +131,6 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
     @Override
     public int getCycleLengthInWeeks() {
         return cycleLengthInWeeks;
-    }
-
-    public void setCycleLengthInWeeks(Integer cycleLengthInWeeks) {
-        this.cycleLengthInWeeks = cycleLengthInWeeks;
     }
 
     @Override
