@@ -152,7 +152,7 @@ public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<
     public CarouselOption getOption(WorkTaskType workTaskType) {
         for (CarouselOption carouselOption : carouselOptions) {
             WorkProjectSeriesSchema workProjectSeriesSchema = carouselOption.getWorkProjectSeriesSchema();
-            if (workProjectSeriesSchema== null) {
+            if (workProjectSeriesSchema == null) {
                     System.out.println("about to error");
                     throw new NullPointerException();
             }

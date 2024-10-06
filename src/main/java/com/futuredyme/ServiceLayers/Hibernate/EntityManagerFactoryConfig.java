@@ -50,7 +50,6 @@ public class EntityManagerFactoryConfig {
          properties.setProperty("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect");
          em.setJpaProperties(properties);
 
-
         return em;
     }
 
