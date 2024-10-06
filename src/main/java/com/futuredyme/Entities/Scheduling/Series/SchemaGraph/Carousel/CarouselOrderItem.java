@@ -95,7 +95,6 @@ public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, Carousel
     public CarouselOrderItem(CarouselOrder carouselOrder, WorkProjectSeriesSchema workProjectSeriesSchema) {
         setCourse(workProjectSeriesSchema);
         setCarouselOrder(carouselOrder);
-        carouselOrder.getOrderItems().add(this);
         setActive(true);
     }
 

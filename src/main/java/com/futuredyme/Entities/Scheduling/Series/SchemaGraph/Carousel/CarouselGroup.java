@@ -8,8 +8,9 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
-import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeRepository;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
@@ -50,23 +51,31 @@ public class CarouselGroup implements
     @Column(name = "work_schema_node_id")
     private Long id;
 
+    @Setter
+    @Getter
     @ManyToOne
     @JoinColumn(name = "knowledge_level_id")
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private KnowledgeLevel knowledgeLevel;
 
+    @Setter
+    @Getter
     @Column(name = "name", unique = true)
     private String name;
 
+    @Getter
     @OneToMany(mappedBy = "carouselGroup", cascade = {CascadeType.REMOVE, CascadeType.PERSIST}, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<Carousel> carousels = new ArrayList<>();
 
+    @Getter
     @OneToMany(mappedBy = "carouselGroup", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<CarouselGroupOption> carouselGroupOptions = new ArrayList<>();
 
+    @Getter
     @OneToMany(mappedBy = "carouselGroup", cascade = {CascadeType.REMOVE}, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<CarouselOrder> carouselOrders = new ArrayList<>();
 
+    @Getter
     @OneToOne(orphanRemoval = true, fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
     @MapsId
     private WorkSchemaNode workSchemaNode;
@@ -87,40 +96,6 @@ public class CarouselGroup implements
     protected CarouselGroup() {
     }
 
-
-
-    public WorkSchemaNode getWorkSchemaNode() {
-        return workSchemaNode;
-    }
-
-    protected void setWorkSchemaNode(WorkSchemaNode workSchemaNode) {
-        this.workSchemaNode = workSchemaNode;
-    }
-
-    public List<CarouselOrder> getCarouselOrders() {
-        return carouselOrders;
-    }
-
-    protected void setCarouselOrders(List<CarouselOrder> carouselOrders) {
-        this.carouselOrders = carouselOrders;
-    }
-
-    public KnowledgeLevel getKnowledgeLevel() {
-        return knowledgeLevel;
-    }
-
-    public void setKnowledgeLevel(KnowledgeLevel knowledgeLevel) {
-        this.knowledgeLevel = knowledgeLevel;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
     @Override
     public int hashCode() {
         return Objects.hash(id);
@@ -138,17 +113,9 @@ public class CarouselGroup implements
         return id;
     }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     @Override
     public List<CarouselGroupOption> getIntersectionItems() {
         return getCarouselGroupOptions();
-    }
-
-    public List<CarouselGroupOption> getCarouselGroupOptions() {
-        return carouselGroupOptions;
     }
 
     @Override
@@ -163,10 +130,6 @@ public class CarouselGroup implements
                 .toList();
     }
 
-    public List<Carousel> getCarousels() {
-        return carousels;
-    }
-
     public Carousel addCarousel(WorkSchemaNode workSchemaNode) {
         Carousel carousel = new Carousel(this, workSchemaNode);
         carousels.add(carousel);
@@ -175,7 +138,8 @@ public class CarouselGroup implements
 
     }
 
-    public CarouselGroupOption addOption(WorkProjectSeriesSchema workProjectSeriesSchema) {
+    @Override
+    public CarouselGroupOption addItem(WorkProjectSeriesSchema workProjectSeriesSchema) {
         CarouselGroupOption carouselGroupOption = new CarouselGroupOption(this, workProjectSeriesSchema);
         carouselGroupOptions.add(carouselGroupOption);
         return carouselGroupOption;

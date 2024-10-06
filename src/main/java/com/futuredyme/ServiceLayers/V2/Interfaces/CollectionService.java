@@ -4,7 +4,6 @@ import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.*;
 
-import java.util.List;
 import java.util.UUID;
 
 public interface CollectionService<

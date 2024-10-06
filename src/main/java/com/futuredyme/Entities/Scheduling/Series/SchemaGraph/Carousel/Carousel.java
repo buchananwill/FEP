@@ -228,8 +228,8 @@ public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<
         this.name = name;
     }
 
-    public CarouselOption addOption(WorkProjectSeriesSchema workProjectSeriesSchema, WorkSchemaNode workSchemaNode) {
-        CarouselOption carouselOption = new CarouselOption(workSchemaNode, this, workProjectSeriesSchema);
+    public CarouselOption addItem(WorkProjectSeriesSchema workProjectSeriesSchema) {
+        CarouselOption carouselOption = new CarouselOption(this, workProjectSeriesSchema);
         carouselOptions.add(carouselOption);
         return carouselOption;
     }

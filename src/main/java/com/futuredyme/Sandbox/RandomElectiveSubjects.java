@@ -213,7 +213,7 @@ public class RandomElectiveSubjects {
     }
 
     private static void addToOrder(int howMany, CarouselOrder carouselOrder, WorkProjectSeriesSchema nextWorkProjectSeriesSchema) {
-        CarouselOrderItem carouselOrderItem = new CarouselOrderItem(carouselOrder, nextWorkProjectSeriesSchema);
+        CarouselOrderItem carouselOrderItem = carouselOrder.addItem(nextWorkProjectSeriesSchema);
 
         if (carouselOrder.getOrderItems().size() > howMany) {
             carouselOrderItem.setActive(false);

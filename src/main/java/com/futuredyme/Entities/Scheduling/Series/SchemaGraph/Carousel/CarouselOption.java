@@ -8,6 +8,7 @@ import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import jakarta.persistence.*;
+import lombok.Getter;
 import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
 
@@ -61,6 +62,7 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
     @Column(name = "work_schema_node_id")
     private Long id;
 
+    @Getter
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "carousel_id", nullable = false)
     private Carousel carousel;
@@ -72,6 +74,7 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
     @OneToMany(mappedBy = "assignedCarouselOption")
     private Set<CarouselOrderItem> assignedCarouselOptions = new HashSet<>();
 
+    @Getter
     @OneToOne(orphanRemoval = true, fetch = FetchType.LAZY)
     @MapsId
     private WorkSchemaNode workSchemaNode;
@@ -79,21 +82,16 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
     protected CarouselOption() {
     }
 
-    public CarouselOption(WorkSchemaNode newWorkSchemaNode, Carousel carousel, WorkProjectSeriesSchema workProjectSeriesSchema) {
-        this.workSchemaNode = newWorkSchemaNode;
+    public CarouselOption(Carousel carousel, WorkProjectSeriesSchema workProjectSeriesSchema) {
+
         this.carousel = carousel;
         this.workProjectSeriesSchema = workProjectSeriesSchema;
-        workSchemaNode.setWorkProjectSeriesSchema(workProjectSeriesSchema);
         workProjectSeriesSchema.getCarouselOptions().add(this);
     }
 
 
-
-    public WorkSchemaNode getWorkSchemaNode() {
-        return workSchemaNode;
-    }
-
     public void setWorkSchemaNode(WorkSchemaNode workSchemaNode) {
+        workSchemaNode.setWorkProjectSeriesSchema(workProjectSeriesSchema);
         this.workSchemaNode = workSchemaNode;
     }
 
@@ -113,14 +111,6 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
     @Override
     public Long getId() {
         return id;
-    }
-
-    public Carousel getCarousel() {
-        return carousel;
-    }
-
-    public void setCarousel(Carousel carousel) {
-        this.carousel = carousel;
     }
 
     @NotNull

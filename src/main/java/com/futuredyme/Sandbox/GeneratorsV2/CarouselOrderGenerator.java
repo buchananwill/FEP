@@ -39,7 +39,7 @@ public class CarouselOrderGenerator {
             while (findingSchema) {
                 WorkProjectSeriesSchema next = randomSchemaList.remove(0);
                 if (bannedSchemas.contains(next) || includedSchemas.contains(next)) continue;
-                CarouselOrderItem carouselOrderItem = new CarouselOrderItem(carouselOrder, next);
+                CarouselOrderItem carouselOrderItem = carouselOrder.addItem(next);
                 boolean orderRemainsValid = orderValidationPredicates.stream().allMatch(pred -> pred.test(carouselOrder));
                 if (!orderRemainsValid) {
                     carouselOrder.getOrderItems().remove(carouselOrderItem);

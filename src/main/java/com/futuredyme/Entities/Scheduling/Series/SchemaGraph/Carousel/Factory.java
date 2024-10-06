@@ -32,7 +32,9 @@ public class Factory {
     public static CarouselOption create(Function<String, WorkSchemaNode> stringToNodeFunction, Carousel carousel, WorkProjectSeriesSchema workProjectSeriesSchema) {
         WorkSchemaNode workSchemaNode = stringToNodeFunction.apply(UUID.randomUUID().toString());
         attachToParent(carousel.getWorkSchemaNode(), workSchemaNode);
-        return carousel.addOption(workProjectSeriesSchema, workSchemaNode);
+        CarouselOption carouselOption = carousel.addItem(workProjectSeriesSchema);
+        carouselOption.setWorkSchemaNode(workSchemaNode);
+        return carouselOption;
     }
 
 

@@ -32,7 +32,7 @@ public class Utils {
         int roleCounter = 0;
         for (UserRole userRole : userRoleList) {
             CarouselOrder carouselOrder = carouselGroup.addOrder(userRole);
-            optionShortCodes.get(roleCounter).stream().map(shortCodeShemaMap::get).forEach(schema -> new CarouselOrderItem(carouselOrder, schema));
+            optionShortCodes.get(roleCounter).stream().map(shortCodeShemaMap::get).forEach(carouselOrder::addItem);
             personElectiveRankingMap.put(userRole, carouselOrder);
             List<WorkProjectSeriesSchema> cycleSchemas = carouselOrder.getListOfActiveElectives().stream().map(CarouselOrderItem::getWorkProjectSeriesSchema).toList();
             map.put(userRole, cycleSchemas);

@@ -181,7 +181,7 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
 
     @Override
     protected BiFunction<CarouselOrder, WorkProjectSeriesSchema, CarouselOrderItem> getCollectionElementItemMapper() {
-        return (CarouselOrderItem::new);
+        return CarouselOrder::addItem;
     }
 
     @Override

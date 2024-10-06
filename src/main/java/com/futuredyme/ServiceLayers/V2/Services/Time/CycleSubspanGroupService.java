@@ -174,7 +174,7 @@ public class CycleSubspanGroupService extends AbstractBaseService<CycleSubspanGr
                         cycleSubspansForNewGroup.add(cycleSubspans.get(safeIndex));
                     }
                     CycleSubspanGroup cycleSubspanGroup = cycleSubspanGroupRepository.save(new CycleSubspanGroup());
-                    cycleSubspansForNewGroup.forEach(cycleSubspanGroup::addCycleSubspanJoin);
+                    cycleSubspansForNewGroup.forEach(cycleSubspanGroup::addItem);
                     creationSet.add(cycleSubspanGroup);
                 }
             }

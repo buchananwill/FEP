@@ -8,13 +8,11 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.Repositories.CarouselGroupOptionRepository;
 import com.futuredyme.ServiceLayers.Repositories.CarouselGroupRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
-import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBiIntersectionService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
-import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -51,7 +49,7 @@ public class CarouselGroupOptionService extends AbstractBiIntersectionService<Ca
 
     @Override
     protected BiFunction<WorkProjectSeriesSchema, CarouselGroup, CarouselGroupOption> getIntersectionMapper() {
-        return ((workProjectSeriesSchema, carouselGroup) -> carouselGroup.addOption(workProjectSeriesSchema));
+        return ((workProjectSeriesSchema, carouselGroup) -> carouselGroup.addItem(workProjectSeriesSchema));
     }
 
     @Override
@@ -80,7 +78,7 @@ public class CarouselGroupOptionService extends AbstractBiIntersectionService<Ca
             CarouselGroup carouselGroup = carouselGroupRepository.findById(dto.getCarouselGroupId())
                     .orElseThrow();
             WorkProjectSeriesSchema workProjectSeriesSchema = workProjectSeriesSchemaRepository.findById(dto.getWorkProjectSeriesSchemaId()).orElseThrow();
-            return carouselGroup.addOption(workProjectSeriesSchema);
+            return carouselGroup.addItem(workProjectSeriesSchema);
         };
     }
 

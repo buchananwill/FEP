@@ -107,6 +107,13 @@ public class CarouselOrder implements CollectionEntity<CarouselOrder, CarouselOr
         return getOrderItems();
     }
 
+    @Override
+    public CarouselOrderItem addItem(WorkProjectSeriesSchema referencedEntity) {
+        CarouselOrderItem carouselOrderItem = new CarouselOrderItem(this, referencedEntity);
+        carouselOrderItems.add(carouselOrderItem);
+        return carouselOrderItem;
+    }
+
     public List<CarouselOrderItem> getOrderItems() {
         return carouselOrderItems;
     }

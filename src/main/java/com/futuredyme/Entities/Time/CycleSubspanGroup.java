@@ -7,6 +7,7 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocation
 import com.futuredyme.ServiceLayers.Repositories.CycleSubspanGroupRepository;
 import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;
 import jakarta.persistence.*;
+import lombok.Getter;
 import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
 
@@ -37,16 +38,18 @@ public class CycleSubspanGroup implements
     private final Map<CycleSlice, Boolean> overlapsCacheMap = new HashMap<>();
 
     @OneToMany(cascade = {CascadeType.ALL}, fetch = FetchType.LAZY, mappedBy = "cycleSubspanGroup")
-//    @Fetch(FetchMode.SUBSELECT)
     private Set<CycleSubspanJoin> cycleSubspanJoins = new LinkedHashSet<>();
 
+    @Getter
     @Id
     @GeneratedValue
     private Long id;
 
+    @Getter
     @OneToMany(mappedBy = "cycleSubspanGroup", orphanRemoval = true)
     private List<StaticDeliveryAllocationItem> staticDeliveryAllocationItems = new ArrayList<>();
 
+    @Getter
     @OneToMany(mappedBy = "cycleSubspanGroup", cascade = {CascadeType.MERGE, CascadeType.REMOVE, CascadeType.REFRESH, CascadeType.DETACH}, orphanRemoval = true)
     private List<CycleLayerItem> cycleLayerItems = new ArrayList<>();
 
@@ -54,11 +57,12 @@ public class CycleSubspanGroup implements
     public static @NotNull CycleSubspanGroup createCycleSubspanGroup(List<Long> cycleSubspanIdList, CycleSubspanGroupRepository groupRepository, CycleSubspanRepository subspanRepository) {
         CycleSubspanGroup cycleSubspanGroup = groupRepository.save(new CycleSubspanGroup());
         List<CycleSubspan> cycleSubspanList = subspanRepository.findAllById(cycleSubspanIdList);
-        cycleSubspanList.forEach(cycleSubspanGroup::addCycleSubspanJoin);
+        cycleSubspanList.forEach(cycleSubspanGroup::addItem);
         return cycleSubspanGroup;
     }
 
-    public CycleSubspanJoin addCycleSubspanJoin(CycleSubspan cycleSubspan) {
+    @Override
+    public CycleSubspanJoin addItem(CycleSubspan cycleSubspan) {
         CycleSubspanJoin cycleSubspanJoin = new CycleSubspanJoin(cycleSubspan, this);
         cycleSubspanJoins.add(cycleSubspanJoin);
         return cycleSubspanJoin;
@@ -71,21 +75,6 @@ public class CycleSubspanGroup implements
     public CycleSubspanGroup() {
     }
 
-    public List<CycleLayerItem> getCycleLayerItems() {
-        return cycleLayerItems;
-    }
-
-    public void setCycleLayerItems(List<CycleLayerItem> cycleLayerItems) {
-        this.cycleLayerItems = cycleLayerItems;
-    }
-
-    public List<StaticDeliveryAllocationItem> getStaticDeliveryAllocationItems() {
-        return staticDeliveryAllocationItems;
-    }
-
-    public void setStaticDeliveryAllocationItems(List<StaticDeliveryAllocationItem> staticDeliveryAllocationItems) {
-        this.staticDeliveryAllocationItems = staticDeliveryAllocationItems;
-    }
 
     @Override
     public int hashCode() {
@@ -97,10 +86,6 @@ public class CycleSubspanGroup implements
         if (this == o) return true;
         if (!(o instanceof CycleSubspanGroup that)) return false;
         return Objects.equals(id, that.getId());
-    }
-
-    public Long getId() {
-        return id;
     }
 
 

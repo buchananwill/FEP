@@ -232,7 +232,7 @@ public class JuddStudentsGenerator {
             carouselGroup.addCarousel(workSchemaNodeForCarousel);
         }
         optionalCourses
-                .forEach(carouselGroup::addOption);
+                .forEach(carouselGroup::addItem);
         return carouselGroup;
     }
 
