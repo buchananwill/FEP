@@ -7,6 +7,7 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeTypes
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Builder;
+import lombok.Getter;
 import org.javatozod.GenerateZodSchema;
 
 import javax.annotation.Nullable;
@@ -17,6 +18,7 @@ import java.util.Objects;
 /**
  * DTO for {@link WorkSchemaNode}
  */
+@Getter
 @GenerateZodSchema
 @Builder
 public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNode, WorkSchemaNodeDto, Long>, LongIdentifiable {
@@ -45,6 +47,7 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
     private final Long carouselId;
     @Nullable
     private final Long workProjectSeriesSchemaId;
+
     private final WorkSchemaNodeTypes resolutionMode;
 
     /**
@@ -65,59 +68,6 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
         this.carouselId = carouselId;
         this.workProjectSeriesSchemaId = workProjectSeriesSchemaId;
         this.resolutionMode = resolutionMode;
-    }
-
-    private WorkSchemaNodeDto(Builder builder) {
-        this.workProjectSeriesSchemaId = builder.workProjectSeriesSchemaId;
-        this.id = builder.id;
-        this.name = builder.name;
-        this.knowledgeLevelId = builder.knowledgeLevelId;
-        this.knowledgeDomainId = builder.knowledgeDomainId;
-        this.carouselId = builder.carouselId;
-        this.carouselGroupId = builder.carouselGroupId;
-        this.workSchemaNodeAssignmentIds = builder.workSchemaNodeAssignmentIds;
-        this.carouselOptionId = builder.carouselOptionId;
-        this.allowBundle = builder.allowBundle;
-        this.priority = builder.priority;
-        this.dominanceFactor = builder.dominanceFactor;
-        this.preferCarousel = builder.preferCarousel;
-        this.resolutionMode = builder.resolutionMode;
-    }
-
-    public WorkSchemaNodeTypes getResolutionMode() {
-        return resolutionMode;
-    }
-
-    public Long getWorkProjectSeriesSchemaId() {
-        return workProjectSeriesSchemaId;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public Long getKnowledgeLevelId() {
-        return knowledgeLevelId;
-    }
-
-    public Long getKnowledgeDomainId() {
-        return knowledgeDomainId;
-    }
-
-    public Long getCarouselId() {
-        return carouselId;
-    }
-
-    public Long getCarouselGroupId() {
-        return carouselGroupId;
-    }
-
-    public List<Long> getWorkSchemaNodeAssignmentIds() {
-        return workSchemaNodeAssignmentIds;
     }
 
     @Override
@@ -158,119 +108,5 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
         return this;
     }
 
-    public Long getCarouselOptionId() {
-        return carouselOptionId;
-    }
 
-    public Boolean getAllowBundle() {
-        return allowBundle;
-    }
-
-    public Float getPriority() {
-        return priority;
-    }
-
-    public Float getDominanceFactor() {
-        return dominanceFactor;
-    }
-
-    public Boolean getPreferCarousel() {
-        return preferCarousel;
-    }
-
-    public static class Builder {
-        public WorkSchemaNodeTypes resolutionMode;
-        private Long carouselOptionId;
-        private Long workProjectSeriesSchemaId;
-        private Long id;
-        private String name;
-        private Long knowledgeLevelId;
-        private Long knowledgeDomainId;
-        private Long carouselId;
-        private Long carouselGroupId;
-        private List<Long> workSchemaNodeAssignmentIds;
-        private Boolean allowBundle;
-        private Float priority;
-        private Float dominanceFactor;
-        private Boolean preferCarousel;
-
-        public Builder withWorkProjectSeriesSchemaId(Long workProjectSeriesSchemaId) {
-            this.workProjectSeriesSchemaId = workProjectSeriesSchemaId;
-            return this;
-        }
-
-        public Builder withAllowBundle(Boolean allowBundle) {
-            this.allowBundle = allowBundle;
-            return this;
-        }
-
-        public Builder withPriority(Float priority) {
-            this.priority = priority;
-            return this;
-        }
-
-        public Builder withDominanceFactor(Float dominanceFactor) {
-            this.dominanceFactor = dominanceFactor;
-            return this;
-        }
-
-        public Builder withId(Long id) {
-            this.id = id;
-            return this;
-        }
-
-        public Builder withName(String name) {
-            this.name = name;
-            return this;
-        }
-
-        public Builder withKnowledgeLevelId(Long knowledgeLevelId) {
-            this.knowledgeLevelId = knowledgeLevelId;
-            return this;
-        }
-
-        public Builder withKnowledgeDomainId(Long knowledgeDomainId) {
-            this.knowledgeDomainId = knowledgeDomainId;
-            return this;
-        }
-
-        public Builder withCarouselId(Long carouselId) {
-            this.carouselId = carouselId;
-            return this;
-        }
-        public Builder withCarouselOptionId(Long carouselOptionId) {
-            this.carouselOptionId = carouselOptionId;
-            return this;
-        }
-
-        public Builder withCarouselGroupId(Long carouselGroupId) {
-            this.carouselGroupId = carouselGroupId;
-            return this;
-        }
-
-        public Builder withWorkSchemaNodeAssignmentIds(List<Long> workSchemaNodeAssignmentIds) {
-            this.workSchemaNodeAssignmentIds = workSchemaNodeAssignmentIds;
-            return this;
-        }
-
-        public Builder withPreferCarousel(Boolean preferCarousel) {
-            this.preferCarousel = preferCarousel;
-            return this;
-        }
-        public Builder withResolutionMode(WorkSchemaNodeTypes resolutionMode) {
-            this.resolutionMode = resolutionMode;
-            return this;
-        }
-
-
-        public WorkSchemaNodeDto build() {
-            return new WorkSchemaNodeDto(this);
-        }
-    }
-
-    public static WorkSchemaNodeDto buildWithName(String name) {
-        return new WorkSchemaNodeDto.Builder()
-                .withName(name)
-                .build();
-    }
 }

@@ -1,6 +1,7 @@
 package com.futuredyme.Entities.Scheduling.Series.SchemaGraph;
 
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
+import com.futuredyme.Dto.Generic.mapping.WorkSchemaNodeMapper;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
@@ -253,32 +254,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
 
     @Override
     public WorkSchemaNodeDto convertToDto() {
-        Long workProjectSeriesSchemaId = workProjectSeriesSchema != null ? workProjectSeriesSchema.getId() : carouselOption != null ? carouselOption.getWorkProjectSeriesSchema().getId() : null;
-        Long knowledgeLevelId = knowledgeLevel != null ? knowledgeLevel.getId() : null;
-        Long knowledgeDomainId = knowledgeDomain != null ? knowledgeDomain.getId() : null;
-        Long carouselGroupId = carouselGroup != null ? carouselGroup.getId() : null;
-        Long carouselId = carousel != null ? carousel.getId() : null;
-        Long carouselOptionId = carouselOption != null ? carouselOption.getId() : null;
-        List<Long> workSchemaNodeAssignmentIds = workSchemaNodeAssignments.stream()
-                .map(WorkSchemaNodeAssignment::getId)
-                .collect(Collectors.toList());
-
-        return new WorkSchemaNodeDto.Builder()
-                .withWorkProjectSeriesSchemaId(workProjectSeriesSchemaId)
-                .withId(id)
-                .withName(name)
-                .withAllowBundle(allowBundle)
-                .withDominanceFactor(dominanceFactor)
-                .withPriority(priority)
-                .withPreferCarousel(preferCarousel)
-                .withResolutionMode(getResolutionMode())
-                .withKnowledgeLevelId(knowledgeLevelId)
-                .withKnowledgeDomainId(knowledgeDomainId)
-                .withCarouselId(carouselId)
-                .withCarouselGroupId(carouselGroupId)
-                .withWorkSchemaNodeAssignmentIds(workSchemaNodeAssignmentIds)
-                .withCarouselOptionId(carouselOptionId)
-                .build();
+        return WorkSchemaNodeMapper.INSTANCE.toDto(this);
     }
 
     @Override
@@ -335,6 +311,10 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
 
     public static String generateCarouselName(CarouselGroup carouselGroup, int ordinal) {
         return String.format("Carousel %s.%d", carouselGroup.getName(), ordinal);
+    }
+
+    public List<Long> getWorkSchemaNodeAssignmentIds() {
+        return workSchemaNodeAssignments.stream().map(WorkSchemaNodeAssignment::getId).toList();
     }
 
 }

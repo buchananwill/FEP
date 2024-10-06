@@ -68,7 +68,9 @@ dependencies {
     implementation("com.microsoft.kiota:microsoft-kiota-http-okHttp:1.3.0")
     implementation("org.projectlombok:lombok:1.18.34")
     annotationProcessor("org.projectlombok:lombok:1.18.34")
-
+    implementation("org.mapstruct:mapstruct:1.6.2")
+    annotationProcessor("org.mapstruct:mapstruct-processor:1.6.2")
+    testAnnotationProcessor("org.mapstruct:mapstruct-processor:1.6.2")
 
 
     implementation("cz.habarta.typescript-generator:typescript-generator-core:3.2.1263")
