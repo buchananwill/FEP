@@ -1,8 +1,5 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.WorkTask;
 
-import com.futuredyme.Dto.Bespoke.IntersectionGeneratorMatrix;
-import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
-import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Dto.WorkTaskTypeResourceRequirementPostRequest;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
@@ -56,11 +53,6 @@ public class WorkTaskTypeController extends AbstractCrudBatchController<WorkTask
     @PostMapping("/byWorkProjectSeriesSchemaIdList")
     public ResponseEntity<?> getWorkTaskTypesBySchemaIdList(@RequestBody List<UUID> uuidList) {
         return ResponseEntity.ok(workTaskTypeBatchService.getWorkTaskTypesBySchemaIdList(uuidList));
-    }
-
-    @PostMapping("/generateFromIntersectionMatrix")
-    public ResponseEntity<List<WorkTaskTypeDto>> generateWorkTaskTypesFromIntersectionMatrix(@RequestBody IntersectionGeneratorMatrix<KnowledgeDomainDto, KnowledgeLevelDto> intersectionGeneratorMatrix, @RequestParam(value = "validationTypeId") Long validationTypeId) {
-        return ResponseEntity.ok(workTaskTypeService.generateWorkTaskTypeDtoListFromMatrix(intersectionGeneratorMatrix, validationTypeId));
     }
 
     @GetMapping("/names")

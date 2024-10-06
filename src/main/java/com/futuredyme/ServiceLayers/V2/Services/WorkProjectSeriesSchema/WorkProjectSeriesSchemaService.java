@@ -1,13 +1,10 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema;
 
-import com.futuredyme.Dto.Bespoke.LessonAllocationInit;
-import com.futuredyme.Dto.Bespoke.SchoolYearPlanInitDto;
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
-import com.futuredyme.Entities.Scheduling.Series.Schema.IntegerScalarProduct;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.ServiceLayers.Repositories.DeliveryAllocationRepository;
@@ -18,14 +15,11 @@ import com.futuredyme.ServiceLayers.Utils.FieldMapper;
 import com.futuredyme.ServiceLayers.Utils.SelectiveCloner;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
-import com.futuredyme.Utils.StringUtils;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -42,15 +36,12 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
 
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
 
-    private final WorkTaskTypeRepository workTaskTypeRepository;
-
     private final WorkTaskTypeService workTaskTypeService;
     private final DeliveryAllocationService deliveryAllocationService;
 
 
     public WorkProjectSeriesSchemaService(WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, DeliveryAllocationRepository deliveryAllocationRepository, WorkTaskTypeRepository workTaskTypeRepository, WorkTaskTypeService workTaskTypeService, DeliveryAllocationService deliveryAllocationService) {
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
-        this.workTaskTypeRepository = workTaskTypeRepository;
         this.workTaskTypeService = workTaskTypeService;
         this.deliveryAllocationService = deliveryAllocationService;
     }
@@ -176,40 +167,4 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
     }
 
 
-
-    @Transactional
-    public List<WorkProjectSeriesSchemaDto> createFromSchoolYearPlans(SchoolYearPlanInitDto schoolYearPlanInitDto) {
-        Map<Integer, Map<String, LessonAllocationInit>> schoolYearPlans = schoolYearPlanInitDto.getYearLessonAllocationPlans();
-        List<WorkProjectSeriesSchema> allSavedSchemas = new ArrayList<>();
-        for (Integer schoolYearInt : schoolYearPlans.keySet()) {
-            List<WorkProjectSeriesSchema> newSchemas = new ArrayList<>();
-            Map<String, LessonAllocationInit> stringLessonAllocationInitMap = schoolYearPlans.get(schoolYearInt);
-            Specification<WorkTaskType> wttSpec = SpecificationUtils.createSpecification(root -> root.get("knowledgeLevel").get("levelOrdinal"), schoolYearInt);
-            List<WorkTaskType> workTaskTypes = workTaskTypeRepository.findAll(wttSpec);
-            for (WorkTaskType workTaskType : workTaskTypes) {
-                LessonAllocationInit lessonAllocationInit = stringLessonAllocationInitMap.get(StringUtils.toPascalCase(workTaskType.getKnowledgeDomain().getName()));
-                if (lessonAllocationInit == null) continue;
-                WorkProjectSeriesSchema workProjectSeriesSchema = new WorkProjectSeriesSchema(workTaskType);
-                int remainingForSinglePeriods = addDoubleAllocation(lessonAllocationInit, workProjectSeriesSchema);
-                workProjectSeriesSchema.addDeliveryAllocation(new DeliveryAllocationDto(null, 1, remainingForSinglePeriods, workProjectSeriesSchema.getId()));
-                workProjectSeriesSchema.constructSchemaName();
-                newSchemas.add(workProjectSeriesSchema);
-            }
-            allSavedSchemas.addAll(workProjectSeriesSchemaRepository.saveAll(newSchemas));
-        }
-        workProjectSeriesSchemaRepository.flush();
-
-        return allSavedSchemas.stream().map(WorkProjectSeriesSchema::convertToDto).toList();
-    }
-
-    private static int addDoubleAllocation(LessonAllocationInit lessonAllocationInit, WorkProjectSeriesSchema workProjectSeriesSchema) {
-        int totalPeriods = lessonAllocationInit.totalPeriods();
-        if (lessonAllocationInit.doubleLessons() > 0) {
-            DeliveryAllocationDto deliveryAllocationDto = new DeliveryAllocationDto(null, 2, lessonAllocationInit.doubleLessons(), workProjectSeriesSchema.getId());
-            DeliveryAllocation deliveryAllocation = workProjectSeriesSchema.addDeliveryAllocation(deliveryAllocationDto);
-            totalPeriods = totalPeriods - deliveryAllocation.getAllocationArea().getArea();
-            if (totalPeriods < 0) throw new IllegalArgumentException("Number of double lessons exceeds total number of periods!");
-        }
-        return totalPeriods;
-    }
 }
