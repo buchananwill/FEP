@@ -13,6 +13,8 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Knowl
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.annotations.Check;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
@@ -37,61 +39,83 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     @Transient
     private final ClosureManager<WorkSchemaNode, WorkSchemaClosure> closureManager = new ClosureManager<>(this, WorkSchemaClosure::new);
 
+    @Getter
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
     private Long id;
 
+    @Setter
+    @Getter
     @Column(name = "name", unique = true, length = 50)
     private String name;
 
+    @Setter
+    @Getter
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "knowledge_level_id")
     @NotAudited
     private KnowledgeLevel knowledgeLevel;
 
+    @Setter
+    @Getter
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "knowledge_domain_id")
     @NotAudited
     private KnowledgeDomain knowledgeDomain;
 
+    @Getter
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "work_project_series_schema_id")
     private WorkProjectSeriesSchema workProjectSeriesSchema = null;
 
+    @Getter
     @OneToOne(orphanRemoval = true, fetch = FetchType.LAZY)
     @JoinColumn(name = "carousel_id")
     private Carousel carousel = null;
 
+    @Getter
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "carousel_group_id")
     private CarouselGroup carouselGroup = null;
 
+    @Getter
     @OneToOne(orphanRemoval = true, fetch = FetchType.LAZY)
     @JoinColumn(name = "carousel_option_id")
     private CarouselOption carouselOption;
 
+    @Setter
     @Column(name = "allow_bundle", nullable = false)
     private Boolean allowBundle = true;
 
+    @Setter
+    @Getter
     @Column(name = "prefer_carousel", nullable = false)
     private Boolean preferCarousel = false;
 
+    @Setter
+    @Getter
     @Column(name = "priority", nullable = false)
     private Float priority = 1F;
 
+    @Setter
+    @Getter
     @Column(name = "dominance_factor", nullable = false)
     private Float dominanceFactor = 1F;
 
+    @Getter
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<WorkSchemaClosure> closuresAsParent = new ArrayList<>();
 
+    @Getter
     @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<WorkSchemaClosure> closuresAsChild = new ArrayList<>();
 
+    @Getter
     @OneToMany(mappedBy = "workSchemaNode", fetch = FetchType.LAZY)
     private List<WorkSchemaNodeAssignment> workSchemaNodeAssignments = new ArrayList<>();
 
+    @Getter
     @OneToMany(mappedBy = "sourceNode", orphanRemoval = true)
     private List<WorkProjectSeriesAssignment> workProjectSeriesAssignments = new ArrayList<>();
 
@@ -149,58 +173,6 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         closureManager.addRecursiveRelationship();
     }
 
-    public List<WorkProjectSeriesAssignment> getWorkProjectSeriesAssignments() {
-        return workProjectSeriesAssignments;
-    }
-
-    public void setWorkProjectSeriesAssignments(List<WorkProjectSeriesAssignment> workProjectSeriesAssignments) {
-        this.workProjectSeriesAssignments = workProjectSeriesAssignments;
-    }
-
-    public Boolean getPreferCarousel() {
-        return preferCarousel;
-    }
-
-    public Float getDominanceFactor() {
-        return dominanceFactor;
-    }
-
-    public void setDominanceFactor(Float dominanceFactor) {
-        this.dominanceFactor = dominanceFactor;
-    }
-
-    public Float getPriority() {
-        return priority;
-    }
-
-    public void setPriority(Float priority) {
-        this.priority = priority;
-    }
-
-    public CarouselOption getCarouselOption() {
-        return carouselOption;
-    }
-
-    protected void setCarouselOption(CarouselOption carouselOption) {
-        this.carouselOption = carouselOption;
-    }
-
-    public KnowledgeDomain getKnowledgeDomain() {
-        return knowledgeDomain;
-    }
-
-    public void setKnowledgeDomain(KnowledgeDomain knowledgeDomain) {
-        this.knowledgeDomain = knowledgeDomain;
-    }
-
-    public KnowledgeLevel getKnowledgeLevel() {
-        return knowledgeLevel;
-    }
-
-    public void setKnowledgeLevel(KnowledgeLevel knowledgeLevel) {
-        this.knowledgeLevel = knowledgeLevel;
-    }
-
     @Override
     public int hashCode() {
         if (id != null) return Objects.hash(id);
@@ -213,22 +185,6 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         if (!(o instanceof WorkSchemaNode that)) return false;
         if (id != null && that.getId() != null) return id.equals(that.getId());
         return Objects.equals(workProjectSeriesSchema, that.getWorkProjectSeriesSchema()) && Objects.equals(carousel, that.getCarousel()) && Objects.equals(carouselGroup, that.getCarouselGroup());
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
-        return workProjectSeriesSchema;
-    }
-
-    public Carousel getCarousel() {
-        return carousel;
-    }
-
-    public CarouselGroup getCarouselGroup() {
-        return carouselGroup;
     }
 
     public void setCarouselGroup(CarouselGroup carouselGroup) {
@@ -256,16 +212,8 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         }
     }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     public boolean isPreferCarousel() {
         return carousel != null || preferCarousel || getClosureManager().getParents(1).stream().anyMatch(workSchemaNode -> workSchemaNode.getResolutionMode().equals(CAROUSEL_GROUP));
-    }
-
-    public void setPreferCarousel(Boolean preferCarousel) {
-        this.preferCarousel = preferCarousel;
     }
 
     private void validateProposedResolutionPath(WorkSchemaNodeTypes proposedType) {
@@ -333,29 +281,9 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
                 .build();
     }
 
-    public List<WorkSchemaClosure> getClosuresAsParent() {
-        return closuresAsParent;
-    }
-
-    public List<WorkSchemaClosure> getClosuresAsChild() {
-        return closuresAsChild;
-    }
-
     @Override
     public ClosureManager<WorkSchemaNode, WorkSchemaClosure> getClosureManager() {
         return this.closureManager;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public List<WorkSchemaNodeAssignment> getWorkSchemaNodeAssignments() {
-        return workSchemaNodeAssignments;
     }
 
     public boolean isUniqueRoot() {
@@ -378,10 +306,6 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
 
     public Boolean getAllowBundle() {
         return allowBundle && getSingletonCoercionReferences().stream().allMatch(Objects::isNull);
-    }
-
-    public void setAllowBundle(Boolean allowBundle) {
-        this.allowBundle = allowBundle;
     }
 
     public boolean resolveAllowBundleRollup() {
