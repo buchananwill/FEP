@@ -29,7 +29,6 @@ public class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType, Work
 
     private final Long id;
 
-    @Nullable
     private final KnowledgeDomainDto knowledgeDomain;
 
     @Nullable
@@ -40,7 +39,7 @@ public class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType, Work
 
     public WorkTaskTypeDto(
             Long id, String name,
-            @Nullable KnowledgeDomainDto knowledgeDomain,
+            KnowledgeDomainDto knowledgeDomain,
             @Nullable KnowledgeLevelDto knowledgeLevel,
             @Nullable ValidationTypeDto validationType
     ) {
