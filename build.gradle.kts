@@ -9,7 +9,7 @@ plugins {
     id("org.hibernate.orm") version "6.6.0.Final"
     id("org.springdoc.openapi-gradle-plugin") version "1.8.0"
     id("cz.habarta.typescript-generator") version "3.2.1263"
-    id("java-to-zod-gradle-plugin") version "0.6.0-SNAPSHOT"
+    id("java-to-zod-gradle-plugin") version "0.8.8-SNAPSHOT"
     id("org.flywaydb.flyway") version "10.0.0"
 }
 
@@ -128,13 +128,13 @@ tasks {
     }
     generateZodSchemas {
         outputFile = file("D:\\Coding\\fep-dashboard-1.0.0\\src\\api\\generated-schemas\\test_schemas.ts")
-        jsonLibrary = JsonLibrary.jackson2
-        classPatterns = mutableListOf("**.Dto.*")
-        classesWithAnnotations = mutableListOf("org.javatozod.GenerateZodSchema")
-        optionalAnnotations = mutableListOf("javax.annotation.Nullable")
+        pluginParameters.jsonLibrary = JsonLibrary.jackson2
+        pluginParameters.classPatterns = mutableListOf("**.Dto.*")
+        pluginParameters.classesWithAnnotations = mutableListOf("org.javatozod.GenerateZodSchema")
+        pluginParameters.optionalAnnotations = mutableListOf("javax.annotation.Nullable")
 //        classes = mutableListOf("com.futuredyme.Dto.TestPersonClass", "com.futuredyme.Dto.TestPersonRecord")
-        excludeClasses = mutableListOf("java.util.function.Function", "com.futuredyme.Dto.WorkTaskTypeMatrix",  "com.futuredyme.Dto.Interfaces.NestedDto", "com.futuredyme.Dto.GenericNestedDto", "com.futuredyme.Dto.EventSource", "com.futuredyme.Dto.Bespoke.InitRequests.BulkRepeatPostRequest", "com.futuredyme.Dto.DataSummaries.GenericTableRow", "com.futuredyme.Dto.Interfaces.DtoWrapper", "java.io.Serializable")
-        excludeClassPatterns = mutableListOf("com.futuredyme.Algorithms.**", "com.futuredyme.Entities.**", "com.futuredyme.Dto.DataSummaries.Feasibility.**", "com.futuredyme.Entities.**")
+        pluginParameters.excludeClasses = mutableListOf("java.util.function.Function", "com.futuredyme.Dto.WorkTaskTypeMatrix",  "com.futuredyme.Dto.Interfaces.NestedDto", "com.futuredyme.Dto.GenericNestedDto", "com.futuredyme.Dto.EventSource", "com.futuredyme.Dto.Bespoke.InitRequests.BulkRepeatPostRequest", "com.futuredyme.Dto.DataSummaries.GenericTableRow", "com.futuredyme.Dto.Interfaces.DtoWrapper", "java.io.Serializable")
+        pluginParameters.excludeClassPatterns = mutableListOf("com.futuredyme.Algorithms.**", "com.futuredyme.Entities.**", "com.futuredyme.Dto.DataSummaries.Feasibility.**", "com.futuredyme.Entities.**")
 
     }
 
