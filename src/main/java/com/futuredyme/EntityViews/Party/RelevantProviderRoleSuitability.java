@@ -20,10 +20,17 @@ public class RelevantProviderRoleSuitability {
     @EmbeddedId
     private RelevantProviderRoleSuitabilityId id;
 
+    public Long getPartyId() {
+        return getId().getPartyId();
+    }
+
     @Column(name = "work_task_type_id")
     private Long workTaskTypeId;
 
     @Column(name = "provider_role_type_id")
     private Long providerRoleTypeId;
 
+    public Long getResourceRequirementItemId() {
+        return getId().getResourceRequirementItemId();
+    }
 }

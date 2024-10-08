@@ -1,0 +1,13 @@
+package com.futuredyme.EntityViews.Party;
+
+import com.cosium.spring.data.jpa.entity.graph.repository.EntityGraphJpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+
+import java.util.Collection;
+import java.util.List;
+
+public interface RelevantProviderRoleSuitabilityRepository extends EntityGraphJpaRepository<RelevantProviderRoleSuitability, RelevantProviderRoleSuitabilityId>, JpaSpecificationExecutor<RelevantProviderRoleSuitability> {
+  List<RelevantProviderRoleSuitability> findByWorkTaskTypeIdAndProviderRoleTypeId(Long workTaskTypeId, Long providerRoleTypeId);
+
+  List<RelevantProviderRoleSuitability> findById_ResourceRequirementItemIdIn(Collection<Long> resourceRequirementItemIds);
+}
