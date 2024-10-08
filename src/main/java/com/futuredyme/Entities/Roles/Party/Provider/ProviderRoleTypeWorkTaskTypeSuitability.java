@@ -5,6 +5,7 @@ import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleTypeWorkTaskTypeSuitabilityDto;
 import jakarta.persistence.*;
+import lombok.Setter;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 import org.jetbrains.annotations.NotNull;
@@ -45,6 +46,7 @@ public class ProviderRoleTypeWorkTaskTypeSuitability implements
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private WorkTaskType workTaskType;
 
+    @Setter
     @Column(name = "rating", nullable = false)
     private Float rating = 0F;
 
@@ -107,10 +109,6 @@ public class ProviderRoleTypeWorkTaskTypeSuitability implements
 
     public Float getRating() {
         return rating;
-    }
-
-    public void setRating(Float rating) {
-        this.rating = rating;
     }
 
     @Override

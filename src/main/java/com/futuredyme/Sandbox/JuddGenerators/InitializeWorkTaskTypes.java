@@ -19,6 +19,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -92,6 +93,19 @@ public class InitializeWorkTaskTypes implements Runnable {
             workTaskType.addResourceRequirementItem(teacherRoleType, classroomRoleType);
         }
 
+        randomlyAddASecondRequirementToSomeWorkTaskTypes(workTaskTypes, teacherRoleType, classroomRoleType);
+
+    }
+
+    private void randomlyAddASecondRequirementToSomeWorkTaskTypes(List<WorkTaskType> workTaskTypes, ProviderRoleType teacherRoleType, AssetRoleType classroomRoleType) {
+        ArrayList<WorkTaskType> copiedList = new ArrayList<>(workTaskTypes);
+        Collections.shuffle(copiedList);
+        int stopAt = Math.round((float) Math.random() * copiedList.size());
+        for (int i = 0; i < stopAt; i++) {
+            ProviderRoleType providerRoleType = Math.random() > 0.5F ? teacherRoleType : null;
+            AssetRoleType assetRoleType = Math.random() > 0.5F ? classroomRoleType : null;
+            copiedList.get(i).addResourceRequirementItem(providerRoleType, assetRoleType);
+        }
     }
 
 
