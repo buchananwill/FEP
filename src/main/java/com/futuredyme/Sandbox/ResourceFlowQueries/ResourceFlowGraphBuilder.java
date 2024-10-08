@@ -1,5 +1,6 @@
 package com.futuredyme.Sandbox.ResourceFlowQueries;
 
+import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQuery;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowResponse;
 import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.EntityViews.Party.IndividualClassificationsOnProviderRoleSuitability;
@@ -11,15 +12,29 @@ import org.jgrapht.alg.flow.EdmondsKarpMFImpl;
 import org.jgrapht.graph.DefaultDirectedWeightedGraph;
 import org.jgrapht.graph.DefaultWeightedEdge;
 
+import java.time.Duration;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class ResourceFlowGraphBuilder {
 
-    protected static @NotNull ResourceFlowResponse getResourceFlowResponse(List<RelevantProviderRoleSuitability> byIdResourceRequirementItemIdIn, List<IndividualClassificationsOnProviderRoleSuitability> resourceRequirementItems, Map<Long, Integer> resourceFlowQuery) {
+    private final Function<ResourceFlowQuery, ResourceFlowInputData> inputDataSource;
+
+    public ResourceFlowGraphBuilder(Function<ResourceFlowQuery, ResourceFlowInputData> inputDataSource) {
+        this.inputDataSource = inputDataSource;
+    }
+
+    public @NotNull ResourceFlowResponse getResourceFlowResponse(ResourceFlowQuery resourceFlowQuery) {
+        Map<Long, Integer> queryTargets = resourceFlowQuery.items();
+        ResourceFlowInputData resourceFlowInputData = inputDataSource.apply(resourceFlowQuery);
+        List<RelevantProviderRoleSuitability> byIdResourceRequirementItemIdIn = resourceFlowInputData.byIdResourceRequirementItemIdIn();
+        List<IndividualClassificationsOnProviderRoleSuitability> resourceRequirementItems = resourceFlowInputData.resourceRequirementItems();
+        LocalTime start = LocalTime.now();
         Graph<String, DefaultWeightedEdge> graph = new DefaultDirectedWeightedGraph<>(DefaultWeightedEdge.class);
         Map<Long, List<RelevantProviderRoleSuitability>> longListMap = byIdResourceRequirementItemIdIn.stream().collect(Collectors.groupingBy(RelevantProviderRoleSuitability::getResourceRequirementItemId));
 
@@ -45,7 +60,7 @@ public class ResourceFlowGraphBuilder {
             String rriNode = getRequirementItemId(queryItem);
             graph.addVertex(rriNode);
             graph.addEdge("Source", rriNode);
-            Integer countForThisRri = resourceFlowQuery.get(queryItem.getWorkTaskTypeId());
+            Integer countForThisRri = queryTargets.get(queryItem.getWorkTaskTypeId());
             totalResourcesRequired += countForThisRri;
             graph.setEdgeWeight("Source", rriNode, countForThisRri);
 
@@ -66,6 +81,9 @@ public class ResourceFlowGraphBuilder {
         } else {
             System.out.println("Failure");
         }
+        LocalTime end = LocalTime.now();
+
+        System.out.println(Duration.between(start, end).toNanos());
 
         return new ResourceFlowResponse(
                 (int) Math.round(flowValue),
