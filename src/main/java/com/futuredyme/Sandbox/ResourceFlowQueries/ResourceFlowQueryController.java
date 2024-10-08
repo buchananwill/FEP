@@ -11,17 +11,17 @@ import org.springframework.web.bind.annotation.*;
 @Slf4j
 public class ResourceFlowQueryController {
 
-    private final ResourceFlowGraphBuilder resourceFlowGraphBuilder;
+    private final ResourceFlowGraphService resourceFlowGraphService;
 
-    public ResourceFlowQueryController(ResourceFlowGraphBuilder resourceFlowGraphBuilder) {
-        this.resourceFlowGraphBuilder = resourceFlowGraphBuilder;
+    public ResourceFlowQueryController(ResourceFlowGraphService resourceFlowGraphService) {
+        this.resourceFlowGraphService = resourceFlowGraphService;
     }
 
     @PostMapping
     public ResponseEntity<?> getResourceFlowOutcome(@RequestBody ResourceFlowQuery query) {
 
 
-        return ResponseEntity.ok(resourceFlowGraphBuilder.buildGraph(query));
+        return ResponseEntity.ok(resourceFlowGraphService.buildGraph(query));
     }
 
 }

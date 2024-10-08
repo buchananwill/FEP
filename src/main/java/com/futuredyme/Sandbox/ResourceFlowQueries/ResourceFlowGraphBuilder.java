@@ -1,55 +1,26 @@
 package com.futuredyme.Sandbox.ResourceFlowQueries;
 
-import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQuery;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowResponse;
 import com.futuredyme.Entities.Interfaces.Identifiable;
-import com.futuredyme.Entities.Party.Party;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
-import com.futuredyme.EntityViews.Party.*;
-import com.futuredyme.ServiceLayers.Repositories.ProviderRoleTypeWorkTaskTypeSuitabilityRepository;
-import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
-import com.futuredyme.ServiceLayers.V2.Services.WorkTask.ResourceRequirementItemRepository;
+import com.futuredyme.EntityViews.Party.IndividualClassificationsOnProviderRoleSuitability;
+import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitability;
+import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitabilityId;
 import org.jetbrains.annotations.NotNull;
 import org.jgrapht.Graph;
 import org.jgrapht.alg.flow.EdmondsKarpMFImpl;
 import org.jgrapht.graph.DefaultDirectedWeightedGraph;
 import org.jgrapht.graph.DefaultWeightedEdge;
-import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
-import java.util.function.Function;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
-@Component
 public class ResourceFlowGraphBuilder {
 
-    private final ResourceRequirementItemRepository resourceRequirementItemRepository;
-    private final ProviderRoleTypeWorkTaskTypeSuitabilityRepository providerRoleTypeWorkTaskTypeSuitabilityRepository;
-    private final RelevantProviderRoleSuitabilityRepository relevantProviderRoleSuitabilityRepository;
-    private final IndividualClassificationsOnProviderRoleSuitabilityRepository individualClassificationsOnProviderRoleSuitabilityRepository;
-
-    public ResourceFlowGraphBuilder(ResourceRequirementItemRepository resourceRequirementItemRepository, ProviderRoleTypeWorkTaskTypeSuitabilityRepository providerRoleTypeWorkTaskTypeSuitabilityRepository,
-                                    RelevantProviderRoleSuitabilityRepository relevantProviderRoleSuitabilityRepository,
-                                    IndividualClassificationsOnProviderRoleSuitabilityRepository individualClassificationsOnProviderRoleSuitabilityRepository) {
-        this.resourceRequirementItemRepository = resourceRequirementItemRepository;
-        this.providerRoleTypeWorkTaskTypeSuitabilityRepository = providerRoleTypeWorkTaskTypeSuitabilityRepository;
-        this.relevantProviderRoleSuitabilityRepository = relevantProviderRoleSuitabilityRepository;
-        this.individualClassificationsOnProviderRoleSuitabilityRepository = individualClassificationsOnProviderRoleSuitabilityRepository;
-    }
-
-    @Transactional
-    public ResourceFlowResponse buildGraph(ResourceFlowQuery query) {
-        Map<Long, Integer> resourceFlowQuery = query.items();
+    protected static @NotNull ResourceFlowResponse getResourceFlowResponse(List<RelevantProviderRoleSuitability> byIdResourceRequirementItemIdIn, List<IndividualClassificationsOnProviderRoleSuitability> resourceRequirementItems, Map<Long, Integer> resourceFlowQuery) {
         Graph<String, DefaultWeightedEdge> graph = new DefaultDirectedWeightedGraph<>(DefaultWeightedEdge.class);
-
-
-        List<IndividualClassificationsOnProviderRoleSuitability> resourceRequirementItems = individualClassificationsOnProviderRoleSuitabilityRepository.findByWorkTaskTypeIdIn(resourceFlowQuery.keySet());
-        List<Long> rriIdList = MappingFunctions.listToOtherList(resourceRequirementItems, IndividualClassificationsOnProviderRoleSuitability::getResourceRequirementItemId);
-
-        List<RelevantProviderRoleSuitability> byIdResourceRequirementItemIdIn = relevantProviderRoleSuitabilityRepository.findById_ResourceRequirementItemIdIn(rriIdList);
-
         Map<Long, List<RelevantProviderRoleSuitability>> longListMap = byIdResourceRequirementItemIdIn.stream().collect(Collectors.groupingBy(RelevantProviderRoleSuitability::getResourceRequirementItemId));
 
         Set<Long> partyIds = byIdResourceRequirementItemIdIn.stream().map(RelevantProviderRoleSuitability::getId).map(RelevantProviderRoleSuitabilityId::getPartyId).collect(Collectors.toSet());
@@ -101,7 +72,6 @@ public class ResourceFlowGraphBuilder {
                 totalResourcesRequired,
                 flowValue >= totalResourcesRequired
         );
-
     }
 
     private static @NotNull String getRequirementItemId(Identifiable<?> queryItem) {
@@ -111,5 +81,4 @@ public class ResourceFlowGraphBuilder {
     private static @NotNull String getResourceNodeId(Long resourceId) {
         return "Resource_" + resourceId;
     }
-
 }
