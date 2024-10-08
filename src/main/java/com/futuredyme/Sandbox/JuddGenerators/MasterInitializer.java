@@ -36,6 +36,7 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
     private final InitFromJson<ProviderRolePostRequest, ProviderRole> initFromJsonProviderRole;
     private final InitFromJson<AssetRolePostRequest, AssetRole> assetRoleInitFromJson;
     private final JuddCarouselOptimizer juddCarouselOptimizer;
+    private final AddRandomProviderSuitabilities addRandomProviderSuitabilities;
 
     public MasterInitializer(
             ApplicationContext applicationContext,
@@ -48,7 +49,7 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
             HierarchyTestGenerator hierarchyTestGenerator,
             ProviderRoleInitProcessor initFromJsonProviderRole,
             InitFromJson<AssetRolePostRequest, AssetRole> assetRoleInitFromJson,
-            JuddCarouselOptimizer juddCarouselOptimizer) {
+            JuddCarouselOptimizer juddCarouselOptimizer, AddRandomProviderSuitabilities addRandomProviderSuitabilities) {
         this.applicationContext = applicationContext;
         this.initializeTypes = initializeTypes;
         this.juddTimetableConstants = juddTimetableConstants;
@@ -60,6 +61,7 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
         this.initFromJsonProviderRole = initFromJsonProviderRole;
         this.assetRoleInitFromJson = assetRoleInitFromJson;
         this.juddCarouselOptimizer = juddCarouselOptimizer;
+        this.addRandomProviderSuitabilities = addRandomProviderSuitabilities;
     }
 
     public void init() {
@@ -67,12 +69,13 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
         this.juddTimetableConstants.run(); // 2
         this.initializeKnowledgeLabels.run(); // 3
         this.initializeWorkTaskTypes.run(); // 4
-        this.juddCoursePresets.run(); // 5
-        this.juddStudentsGenerator.run(); // 6
-        juddCarouselOptimizer.run(); // 6.5
-          this.hierarchyTestGenerator.run(); // 7
+//        this.juddCoursePresets.run(); // 5
+//        this.juddStudentsGenerator.run(); // 6
+//        juddCarouselOptimizer.run(); // 6.5
+//          this.hierarchyTestGenerator.run(); // 7
         initFromJsonProviderRole.initEntitiesFromJson(PROVIDER_ROLE_INIT_JSON); // 8
         assetRoleInitFromJson.initEntitiesFromJson(ASSET_ROLE_INIT_JSON); // 9
+        addRandomProviderSuitabilities.accept(0.02F);
     }
 
     @Override

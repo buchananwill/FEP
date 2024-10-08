@@ -63,6 +63,8 @@ public class InitializeTypes {
     private final UserRoleTypeDto STUDENT_USER_ROLE_TYPE = UserRoleTypeDto.builder().name(PartyAndRoleTypes.STUDENT_USER_ROLE_TYPE_NAME).build();
     private final AssetRoleTypeDto CLASSROOM_ROLE_TYPE = AssetRoleTypeDto.builder().name(AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME).build();
     private final ProviderRoleTypeDto TEACHER_ROLE_TYPE = ProviderRoleTypeDto.builder().name(PartyAndRoleTypes.TEACHER_PROVIDER_ROLE_TYPE_NAME).build();
+    private final ProviderRoleTypeDto ASSISTANT_ROLE_TYPE = ProviderRoleTypeDto.builder().name(PartyAndRoleTypes.ASSISTANT).build();
+    private final ProviderRoleTypeDto TECHNICIAN_ROLE_TYPE = ProviderRoleTypeDto.builder().name(PartyAndRoleTypes.TECHNICIAN).build();
     private final ProviderRoleTypeDto FACULTY_ROLE_TYPE = ProviderRoleTypeDto.builder().name(PartyAndRoleTypes.FACULTY_GROUP_NAME).build();
 
 
@@ -138,6 +140,8 @@ public class InitializeTypes {
         assetRoleTypeService.createEntity(CLASSROOM_ROLE_TYPE);
         providerRoleTypeService.createEntity(FACULTY_ROLE_TYPE);
         providerRoleTypeService.createEntity(TEACHER_ROLE_TYPE);
+        providerRoleTypeService.createEntity(TECHNICIAN_ROLE_TYPE);
+        providerRoleTypeService.createEntity(ASSISTANT_ROLE_TYPE);
 
         List<OrganizationType> yearBlockTypeList = new ArrayList<>();
         for (int i = 0; i < 7; i++) {

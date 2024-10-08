@@ -11,4 +11,6 @@ public class PartyAndRoleTypes {
     public static final String YEAR_GROUP_MEMBERSHIP_TYPE_NAME = "Year Group Membership";
     public static final String YEAR_GROUP_TYPE_NAME = "Year Group";
     public static final String YEAR_GROUP_COHORT_TYPE_NAME = "Year Group Cohort";
+    public static final String ASSISTANT = "Assistant";
+    public static final String TECHNICIAN = "Technician";
 }

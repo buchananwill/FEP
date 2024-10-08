@@ -70,6 +70,8 @@ public class InitializeWorkTaskTypes implements Runnable {
         KnowledgeLevelSeries secondaryKnowledgeLevelSeries = knowledgeLevelSeriesRepository.findByName(SECONDARY);
         ValidationType attendance = validationTypeRepository.findByName(ServiceConstants.ATTENDANCE);
         ProviderRoleType teacherRoleType = providerRoleTypeRepository.findByName(PartyAndRoleTypes.TEACHER_PROVIDER_ROLE_TYPE_NAME).orElseThrow();
+        ProviderRoleType assistantRoleType = providerRoleTypeRepository.findByName(PartyAndRoleTypes.ASSISTANT).orElseThrow();
+        ProviderRoleType technicianRoleType = providerRoleTypeRepository.findByName(PartyAndRoleTypes.TECHNICIAN).orElseThrow();
         AssetRoleType classroomRoleType = assetRoleTypeRepository.findByName(AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME).orElseThrow();
 
 
@@ -93,16 +95,17 @@ public class InitializeWorkTaskTypes implements Runnable {
             workTaskType.addResourceRequirementItem(teacherRoleType, classroomRoleType);
         }
 
-        randomlyAddASecondRequirementToSomeWorkTaskTypes(workTaskTypes, teacherRoleType, classroomRoleType);
+        randomlyAddASecondRequirementToSomeWorkTaskTypes(workTaskTypes, List.of(teacherRoleType, assistantRoleType, technicianRoleType), classroomRoleType);
 
     }
 
-    private void randomlyAddASecondRequirementToSomeWorkTaskTypes(List<WorkTaskType> workTaskTypes, ProviderRoleType teacherRoleType, AssetRoleType classroomRoleType) {
+    private void randomlyAddASecondRequirementToSomeWorkTaskTypes(List<WorkTaskType> workTaskTypes, List<ProviderRoleType> providerRoleTypes, AssetRoleType classroomRoleType) {
         ArrayList<WorkTaskType> copiedList = new ArrayList<>(workTaskTypes);
         Collections.shuffle(copiedList);
         int stopAt = Math.round((float) Math.random() * copiedList.size());
         for (int i = 0; i < stopAt; i++) {
-            ProviderRoleType providerRoleType = Math.random() > 0.5F ? teacherRoleType : null;
+            int prtIndex = (int) Math.round(Math.random() * (providerRoleTypes.size()));
+            ProviderRoleType providerRoleType = prtIndex < providerRoleTypes.size() ? providerRoleTypes.get(prtIndex) : null;
             AssetRoleType assetRoleType = Math.random() > 0.5F ? classroomRoleType : null;
             copiedList.get(i).addResourceRequirementItem(providerRoleType, assetRoleType);
         }
