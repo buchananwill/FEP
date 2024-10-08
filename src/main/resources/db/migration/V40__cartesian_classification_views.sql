@@ -17,15 +17,21 @@ WHERE
 CREATE VIEW individual_classifications_on_provider_role_suitability AS
 SELECT
     rri.work_task_type_id,
-    rri.resource_requirement_item_id,
+    rri.id AS resource_requirement_item_id,
     rri.provider_role_type_id,
-    STRING_AGG(rri.party_id::text, ',' ORDER BY rri.party_id) AS party_subset
+    COALESCE(STRING_AGG(rt_wtt_s.party_id::text, ',' ORDER BY rt_wtt_s.party_id), 'NULL') AS party_subset
 FROM
-    relevant_provider_role_suitabilities rri
+    resource_requirement_item rri
+        LEFT JOIN
+    provider_role_type_work_task_type_suitability rt_wtt_s
+    ON rri.provider_role_type_id = rt_wtt_s.provider_role_type_id
+        AND rri.work_task_type_id = rt_wtt_s.work_task_type_id
+        AND rt_wtt_s.rating > 0
+WHERE rri.provider_role_type_id is not null
 GROUP BY
     rri.work_task_type_id,
-    rri.resource_requirement_item_id,
-    rri.provider_role_type_id;
+    rri.id;
+
 
 CREATE VIEW combined_classifications_on_provider_role_suitability AS
 SELECT
