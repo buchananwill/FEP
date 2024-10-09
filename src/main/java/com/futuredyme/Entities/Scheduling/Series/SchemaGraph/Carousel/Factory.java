@@ -12,7 +12,6 @@ public class Factory {
 
     public static Carousel create(Function<String, WorkSchemaNode> stringToNodeFunction, CarouselGroup carouselGroup, Integer carouselOrdinal) {
         WorkSchemaNode workSchemaNode = stringToNodeFunction.apply(WorkSchemaNode.generateCarouselName(carouselGroup, carouselOrdinal));
-        attachToParent(carouselGroup.getWorkSchemaNode(), workSchemaNode);
         return carouselGroup.addCarousel(workSchemaNode);
     }
 
@@ -31,7 +30,6 @@ public class Factory {
 
     public static CarouselOption create(Function<String, WorkSchemaNode> stringToNodeFunction, Carousel carousel, WorkProjectSeriesSchema workProjectSeriesSchema) {
         WorkSchemaNode workSchemaNode = stringToNodeFunction.apply(UUID.randomUUID().toString());
-        attachToParent(carousel.getWorkSchemaNode(), workSchemaNode);
         CarouselOption carouselOption = carousel.addItem(workProjectSeriesSchema);
         carouselOption.setWorkSchemaNode(workSchemaNode);
         return carouselOption;

@@ -99,12 +99,12 @@ public class CarouselGroup implements
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof CarouselGroup that)) return false;
-        return Objects.equals(id, that.getId());
+        return Objects.equals(getId(), that.getId());
     }
 
     @Override
     public Long getId() {
-        return id;
+        return id != null ? id : workSchemaNode.getId();
     }
 
     @Override
@@ -128,6 +128,7 @@ public class CarouselGroup implements
         Carousel carousel = new Carousel(this, workSchemaNode);
         carousels.add(carousel);
         carousel.setCarouselOrdinal(carousels.size());
+        workSchemaNode.getClosureManager().attachToParent(this.workSchemaNode);
         return carousel;
 
     }

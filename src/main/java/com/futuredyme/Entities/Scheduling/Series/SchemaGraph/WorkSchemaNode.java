@@ -70,51 +70,42 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     private WorkProjectSeriesSchema workProjectSeriesSchema = null;
 
     @Getter
-    @OneToOne(orphanRemoval = true, fetch = FetchType.LAZY)
-    @JoinColumn(name = "carousel_id")
+    @OneToOne(mappedBy = "workSchemaNode")
     private Carousel carousel = null;
 
     @Getter
-    @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "carousel_group_id")
+    @OneToOne(mappedBy = "workSchemaNode")
     private CarouselGroup carouselGroup = null;
 
     @Getter
-    @OneToOne(orphanRemoval = true, fetch = FetchType.LAZY)
-    @JoinColumn(name = "carousel_option_id")
+    @OneToOne(mappedBy = "workSchemaNode")
     private CarouselOption carouselOption;
+
 
     @Setter
     @Column(name = "allow_bundle", nullable = false)
     private Boolean allowBundle = true;
-
     @Setter
     @Getter
     @Column(name = "prefer_carousel", nullable = false)
     private Boolean preferCarousel = false;
-
     @Setter
     @Getter
     @Column(name = "priority", nullable = false)
     private Float priority = 1F;
-
     @Setter
     @Getter
     @Column(name = "dominance_factor", nullable = false)
     private Float dominanceFactor = 1F;
-
     @Getter
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<WorkSchemaClosure> closuresAsParent = new ArrayList<>();
-
     @Getter
     @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<WorkSchemaClosure> closuresAsChild = new ArrayList<>();
-
     @Getter
     @OneToMany(mappedBy = "workSchemaNode", fetch = FetchType.LAZY)
     private List<WorkSchemaNodeAssignment> workSchemaNodeAssignments = new ArrayList<>();
-
     @Getter
     @OneToMany(mappedBy = "sourceNode", orphanRemoval = true)
     private List<WorkProjectSeriesAssignment> workProjectSeriesAssignments = new ArrayList<>();
@@ -173,6 +164,11 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         closureManager.addRecursiveRelationship();
     }
 
+    public static String generateCarouselName(CarouselGroup carouselGroup, int ordinal) {
+        return String.format("Carousel %s.%d", carouselGroup.getName(), ordinal);
+    }
+
+
     @Override
     public int hashCode() {
         if (id != null) return Objects.hash(id);
@@ -190,6 +186,12 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     public void setCarouselGroup(CarouselGroup carouselGroup) {
         validateProposedResolutionPath(CAROUSEL_GROUP);
         this.carouselGroup = carouselGroup;
+    }
+
+    public void setCarouselOption(CarouselOption carouselOption) {
+        validateProposedResolutionPath(CAROUSEL_OPTION);
+        this.carouselOption = carouselOption;
+        setWorkProjectSeriesSchema(carouselOption.getWorkProjectSeriesSchema());
     }
 
     public void setCarousel(Carousel carousel) {
@@ -256,13 +258,13 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         return WorkSchemaNodeMapper.INSTANCE.toDto(this);
     }
 
+    public boolean isUniqueRoot() {
+        return getClosureManager().isUniqueRoot();
+    }
+
     @Override
     public ClosureManager<WorkSchemaNode, WorkSchemaClosure> getClosureManager() {
         return this.closureManager;
-    }
-
-    public boolean isUniqueRoot() {
-        return getClosureManager().isUniqueRoot();
     }
 
     @Override
@@ -306,10 +308,6 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     @PreRemove
     public void onDelete() {
         workSchemaNodeAssignments.forEach(workSchemaNodeAssignment -> workSchemaNodeAssignment.setWorkSchemaNode(null));
-    }
-
-    public static String generateCarouselName(CarouselGroup carouselGroup, int ordinal) {
-        return String.format("Carousel %s.%d", carouselGroup.getName(), ordinal);
     }
 
     public List<Long> getWorkSchemaNodeAssignmentIds() {

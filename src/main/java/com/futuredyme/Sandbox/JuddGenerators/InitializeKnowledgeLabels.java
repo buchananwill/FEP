@@ -50,10 +50,7 @@ public class InitializeKnowledgeLabels implements Runnable {
         knowledgeLevelSeriesRepository.save(primary);
 
         List<KnowledgeDomain> knowledgeDomains = new ArrayList<>();
-        for (String domain : List.of(ACADEMIC, PSHE)) {
-            KnowledgeDomain knowledgeDomain = new KnowledgeDomain(domain);
-            knowledgeDomains.add(knowledgeDomain);
-        }
+
 
         List<KnowledgeLevel> knowledgeLevels = new ArrayList<>();
         int stageOrdinal = -1;
@@ -63,7 +60,6 @@ public class InitializeKnowledgeLabels implements Runnable {
             knowledgeLevels.add(knowledgeLevel);
         }
         knowledgeLevelRepository.saveAll(knowledgeLevels);
-        knowledgeDomainRepository.saveAll(knowledgeDomains);
 
         InteractionBasedValidation attendance = new InteractionBasedValidation(ServiceConstants.ATTENDANCE);
 
@@ -85,7 +81,6 @@ public class InitializeKnowledgeLabels implements Runnable {
 
 
         knowledgeLevels.clear();
-        knowledgeDomains.clear();
         for (String subject : SUBJECTS) {
             knowledgeDomains.add(new KnowledgeDomain(subject));
         }

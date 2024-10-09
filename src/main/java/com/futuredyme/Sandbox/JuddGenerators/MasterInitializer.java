@@ -75,7 +75,7 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
           this.hierarchyTestGenerator.run(); // 7
         initFromJsonProviderRole.initEntitiesFromJson(PROVIDER_ROLE_INIT_JSON); // 8
         assetRoleInitFromJson.initEntitiesFromJson(ASSET_ROLE_INIT_JSON); // 9
-        addRandomProviderSuitabilities.accept(0.02F);
+//        addRandomProviderSuitabilities.accept(0.02F);
     }
 
     @Override

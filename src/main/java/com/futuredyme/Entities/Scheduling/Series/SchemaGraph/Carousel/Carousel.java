@@ -3,8 +3,8 @@ package com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.DeliveryAllocationLeaf;
 import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.DeliveryAllocationList;
-import com.futuredyme.Dto.Generic.Secondary.CarouselDto;
 import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
+import com.futuredyme.Dto.Generic.Secondary.CarouselDto;
 import com.futuredyme.Entities.Interfaces.CollectionEntity;
 import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Interfaces.Nameable;
@@ -80,13 +80,21 @@ public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<
     /**
      *
      * */
+
+    @Getter
     @OneToOne(orphanRemoval = true, fetch = FetchType.LAZY)
     @MapsId
+    @JoinColumn(name = "work_schema_node_id")
     private WorkSchemaNode workSchemaNode;
 
     protected Carousel(CarouselGroup carouselGroup, WorkSchemaNode workSchemaNode) {
         this.carouselGroup = carouselGroup;
+        setWorkSchemaNode(workSchemaNode);
+    }
+
+    public void setWorkSchemaNode(WorkSchemaNode workSchemaNode) {
         this.workSchemaNode = workSchemaNode;
+        workSchemaNode.setCarousel(this);
     }
 
     protected Carousel() {
@@ -120,28 +128,20 @@ public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<
                 .toList();
     }
 
-    public WorkSchemaNode getWorkSchemaNode() {
-        return workSchemaNode;
-    }
-
-    public void setWorkSchemaNode(WorkSchemaNode workSchemaNode) {
-        this.workSchemaNode = workSchemaNode;
-    }
-
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(getId());
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof Carousel carousel)) return false;
-        return Objects.equals(id, carousel.getId());
+        return Objects.equals(getId(), carousel.getId());
     }
 
     public Long getId() {
-        return id;
+        return id != null ? id : workSchemaNode.getId();
     }
 
     public Set<WorkProjectSeriesSchema> getWorkProjectSeriesSchemas() {

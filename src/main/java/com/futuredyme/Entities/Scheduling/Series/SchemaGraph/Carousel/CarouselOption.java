@@ -89,8 +89,9 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
 
 
     public void setWorkSchemaNode(WorkSchemaNode workSchemaNode) {
-        workSchemaNode.setWorkProjectSeriesSchema(workProjectSeriesSchema);
         this.workSchemaNode = workSchemaNode;
+        workSchemaNode.setCarouselOption(this);
+        workSchemaNode.getClosureManager().attachToParent(getCarousel().getWorkSchemaNode());
     }
 
     @Override
@@ -108,7 +109,7 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
 
     @Override
     public Long getId() {
-        return id;
+        return id != null ? id : workSchemaNode.getId();
     }
 
     @NotNull

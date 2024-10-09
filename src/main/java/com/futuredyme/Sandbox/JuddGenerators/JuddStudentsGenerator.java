@@ -26,7 +26,6 @@ import com.futuredyme.Sandbox.GeneratorsV2.PersonGenerator;
 import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
 import com.futuredyme.Sandbox.RandomElectiveSubjects;
 import com.futuredyme.Sandbox.Utils;
-import com.futuredyme.Scheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
@@ -70,7 +69,6 @@ public class JuddStudentsGenerator {
     private final OrganizationRepository organizationRepository;
     private final UserRoleRepository userRoleRepository;
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
-    private final ElectiveCarouselOptimisation electiveCarouselOptimisation;
     private final WorkTaskTypeRepository workTaskTypeRepository;
     private int currentYearGroupInit = 0;
 
@@ -91,7 +89,7 @@ public class JuddStudentsGenerator {
                                  CarouselGroupRepository carouselGroupRepository,
                                  CarouselOrderRepository carouselOrderRepository,
                                  PartyRoleRelationshipRepository partyRoleRelationshipRepository,
-                                 ElectiveCarouselOptimisation electiveCarouselOptimisation, WorkTaskTypeRepository workTaskTypeRepository) {
+                                 WorkTaskTypeRepository workTaskTypeRepository) {
         this.userRoleTypeRepository = userRoleTypeRepository;
         this.organizationTypeRepository = organizationTypeRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
@@ -103,7 +101,6 @@ public class JuddStudentsGenerator {
         this.carouselGroupRepository = carouselGroupRepository;
         this.carouselOrderRepository = carouselOrderRepository;
         this.partyRoleRelationshipRepository = partyRoleRelationshipRepository;
-        this.electiveCarouselOptimisation = electiveCarouselOptimisation;
         this.workTaskTypeRepository = workTaskTypeRepository;
     }
 
@@ -162,29 +159,21 @@ public class JuddStudentsGenerator {
         userRoleRepository.saveAll(allStudents);
         partyNodeRepository.saveAll(partyNodeList);
         partyNodeRepository.saveAll(organizationPartyNodeMap.values());
+        partyRoleRelationshipRepository.saveAll(this.relationshipList);
 
             // Returning this to 4 subjects for everyone but year 9. A-Level no longer 5 blocks.
             for (int i = 9; i < 14; i++) {
                 if (i == 12) continue;
                 int howMany = i < 11 ? 5 : 4;
                 CarouselGroup carouselGroup = initializeCarouselGroup(i, howMany);
+
                 List<UserRole> userRoleList = new ArrayList<>(this.getStudentsInCohort(i));
                 Map<UserRole, List<WorkProjectSeriesSchema>> nextElectives = Utils.randomiseElectives(userRoleList, randomElectiveSubjects, this.yearGroupKnowledgeLevelMap.get(i), howMany, personElectiveRankingMap, carouselGroup);
             }
 
             ArrayList<CarouselOrder> carouselOrders = new ArrayList<>(personElectiveRankingMap.values());
 
-        carouselGroupRepository.saveAll((integerCarouselGroupMap.values()));
-        partyRoleRelationshipRepository.saveAll(this.relationshipList);
         carouselOrderRepository.saveAllAndFlush(carouselOrders);
-
-
-//        for (int i = 9; i < 14; i++) {
-//            CarouselGroup carouselGroup = integerCarouselGroupMap.get(i);
-//            electiveCarouselOptimisation.initialiseAndPersistCarousels(yearGroupUserROleCohortMap.get(i), carouselGroup);
-//
-//        }
-
 
         List<WorkTaskType> allWorkTaskTypes = yearGroupKnowledgeLevelMap.values()
                 .stream()
@@ -230,7 +219,7 @@ public class JuddStudentsGenerator {
         }
         optionalCourses
                 .forEach(carouselGroup::addItem);
-        return carouselGroup;
+        return carouselGroupRepository.saveAndFlush(carouselGroup);
     }
 
     private static String getCarouseGroupName(int i) {

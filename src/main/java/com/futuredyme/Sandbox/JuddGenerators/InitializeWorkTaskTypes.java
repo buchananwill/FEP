@@ -95,7 +95,7 @@ public class InitializeWorkTaskTypes implements Runnable {
             workTaskType.addResourceRequirementItem(teacherRoleType, classroomRoleType);
         }
 
-        randomlyAddASecondRequirementToSomeWorkTaskTypes(workTaskTypes, List.of(teacherRoleType, assistantRoleType, technicianRoleType), classroomRoleType);
+//        randomlyAddASecondRequirementToSomeWorkTaskTypes(workTaskTypes, List.of(teacherRoleType, assistantRoleType, technicianRoleType), classroomRoleType);
 
     }
 
