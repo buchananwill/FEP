@@ -19,7 +19,9 @@ SELECT
     rri.work_task_type_id,
     rri.id AS resource_requirement_item_id,
     rri.provider_role_type_id,
-    COALESCE(STRING_AGG(rt_wtt_s.party_id::text, ',' ORDER BY rt_wtt_s.party_id), 'NULL') AS party_subset
+    COALESCE(STRING_AGG(rt_wtt_s.party_id::text, ',' ORDER BY rt_wtt_s.party_id), 'NULL') AS party_subset,
+    DENSE_RANK() OVER (ORDER BY COALESCE(STRING_AGG(rt_wtt_s.party_id::text, ',' ORDER BY rt_wtt_s.party_id), 'NULL')) AS classification_set_id,
+    COUNT(DISTINCT rt_wtt_s.party_id) as available_party_count
 FROM
     resource_requirement_item rri
         LEFT JOIN

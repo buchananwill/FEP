@@ -18,7 +18,9 @@ SELECT
     rri.work_task_type_id,
     rri.id as resource_requirement_item_id,
     rri.asset_role_type_id,
-    COALESCE(STRING_AGG(rt_wtt_s.asset_id::text, ',' ORDER BY rri.asset_role_type_id), 'NULL') AS asset_subset
+    COALESCE(STRING_AGG(rt_wtt_s.asset_id::text, ',' ORDER BY rri.asset_role_type_id), 'NULL') AS asset_subset,
+    DENSE_RANK() OVER (ORDER BY COALESCE(STRING_AGG(rt_wtt_s.asset_id::text, ',' ORDER BY rt_wtt_s.asset_id), 'NULL')) AS classification_set_id,
+    COUNT(DISTINCT rt_wtt_s.asset_id) as available_asset_count
 FROM
     resource_requirement_item rri
         LEFT JOIN

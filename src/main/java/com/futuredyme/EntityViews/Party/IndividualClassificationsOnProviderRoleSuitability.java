@@ -31,6 +31,12 @@ public class IndividualClassificationsOnProviderRoleSuitability implements LongI
     @Column(name = "party_subset", length = Integer.MAX_VALUE)
     private String partySubset;
 
+    @Column(name = "classification_set_id")
+    private Long classificationSetId;
+
+    @Column(name = "available_party_count")
+    private Long availablePartyCount;
+
     @Override
     public Long getId() {
         return resourceRequirementItemId;
