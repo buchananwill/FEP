@@ -35,7 +35,6 @@ public class ResourceFlowGraphBuilder implements ResourceFlowQueryHandler {
         ResourceFlowInputData resourceFlowInputData = inputDataSource.apply(resourceFlowQuery);
         List<RelevantProviderRoleSuitability> byIdResourceRequirementItemIdIn = resourceFlowInputData.byIdResourceRequirementItemIdIn();
         List<IndividualClassificationsOnProviderRoleSuitability> resourceRequirementItems = resourceFlowInputData.resourceRequirementItems();
-        LocalTime start = LocalTime.now();
         Graph<String, DefaultWeightedEdge> graph = new DefaultDirectedWeightedGraph<>(DefaultWeightedEdge.class);
         Map<Long, List<RelevantProviderRoleSuitability>> longListMap = byIdResourceRequirementItemIdIn.stream().collect(Collectors.groupingBy(RelevantProviderRoleSuitability::getResourceRequirementItemId));
 
@@ -76,15 +75,6 @@ public class ResourceFlowGraphBuilder implements ResourceFlowQueryHandler {
 // Compute maximum flow using a library algorithm like Edmonds-Karp
         EdmondsKarpMFImpl<String, DefaultWeightedEdge> maxFlow = new EdmondsKarpMFImpl<>(graph);
         double flowValue = maxFlow.calculateMaximumFlow("Source", "Sink");
-
-        if (flowValue == totalResourcesRequired) {
-            System.out.println("Success");
-        } else {
-            System.out.println("Failure");
-        }
-        LocalTime end = LocalTime.now();
-
-        System.out.println(Duration.between(start, end).toNanos());
 
         return new ResourceFlowResponse(
                 (int) Math.round(flowValue),
