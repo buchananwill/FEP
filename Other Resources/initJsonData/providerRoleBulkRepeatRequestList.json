@@ -2365,25 +2365,60 @@
           "rating": 1,
           "workTaskTypeExampleList": [
             {
-              "name": "Maths: 7"
+              "knowledgeDomain": {
+                "name": "Maths"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
             },
             {
-              "name": "Maths: 8"
+              "knowledgeDomain": {
+                "name": "Maths"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
             },
             {
-              "name": "Maths: 9"
+              "knowledgeDomain": {
+                "name": "Maths"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
             },
             {
-              "name": "Maths: 10"
+              "knowledgeDomain": {
+                "name": "Maths"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
             },
             {
-              "name": "Maths: 11"
+              "knowledgeDomain": {
+                "name": "Maths"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
             },
             {
-              "name": "Maths: 12"
+              "knowledgeDomain": {
+                "name": "Maths"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
             },
             {
-              "name": "Maths: 13"
+              "knowledgeDomain": {
+                "name": "Maths"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
             },
             {
               "knowledgeDomain": {
@@ -2621,16 +2656,36 @@
           "rating": 1,
           "workTaskTypeExampleList": [
             {
-              "name": "Further Maths 1: 12"
+              "knowledgeDomain": {
+                "name": "Further Maths 1"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
             },
             {
-              "name": "Further Maths 2: 12"
+              "knowledgeDomain": {
+                "name": "Further Maths 1"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
             },
             {
-              "name": "Further Maths 1: 13"
+              "knowledgeDomain": {
+                "name": "Further Maths 2"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
             },
             {
-              "name": "Further Maths 2: 13"
+              "knowledgeDomain": {
+                "name": "Further Maths 2"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
             },
             {
               "knowledgeDomain": {

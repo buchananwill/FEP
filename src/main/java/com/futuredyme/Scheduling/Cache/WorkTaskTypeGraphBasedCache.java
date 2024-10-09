@@ -15,8 +15,10 @@ import org.jgrapht.graph.DefaultWeightedEdge;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.*;
-import java.util.function.BiConsumer;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -57,16 +59,19 @@ public class WorkTaskTypeGraphBasedCache implements SchedulingWorkProjectSeriesC
         boolean stateChange = workProjectSeries.removeWorkTaskSeries(cycleSubSpanGroup);
         if (stateChange) {
             propagateToManagers(manager -> manager.removeSeriesClassificationFromCache(workProjectSeries));
-            updateAllCache(cycleSubSpanGroup, (workTaskTypeIntegerMap, integerIntegerFunction) -> {
-                integerIntegerFunction.apply(workTaskTypeIntegerMap.computeIfAbsent(workProjectSeries.getWorkTaskType(), k -> 0));
-            }, integer -> integer - 1);
+            updateAllCache(cycleSubSpanGroup, integer -> integer - 1, workProjectSeries.getWorkTaskType());
         } else {
             logger.warn("No removal, so no propagation.");
         }
     }
 
-    private void updateAllCache(CycleSubspanGroup cycleSubSpanGroup, BiConsumer<Map<WorkTaskType, Integer>, Function<Integer, Integer>> mapMapper, Function<Integer, Integer> countMapper) {
-        cycleSubSpanGroup.getCycleSubSpans().forEach(cs -> mapMapper.accept(allAllocationsMap.computeIfAbsent(cs, k -> new HashMap<>()), countMapper));
+    private void updateAllCache(CycleSubspanGroup cycleSubSpanGroup, Function<Integer, Integer> integerFunction, WorkTaskType workTaskType) {
+        cycleSubSpanGroup.getCycleSubSpans().forEach(cs -> {
+                    Map<WorkTaskType, Integer> workTaskTypeIntegerMap = allAllocationsMap.computeIfAbsent(cs, k -> new HashMap<>());
+                    Integer prevValue = workTaskTypeIntegerMap.computeIfAbsent(workTaskType, k -> 0);
+                    workTaskTypeIntegerMap.put(workTaskType, integerFunction.apply(prevValue));
+                }
+        );
     }
 
     @Override
@@ -74,9 +79,7 @@ public class WorkTaskTypeGraphBasedCache implements SchedulingWorkProjectSeriesC
         boolean stateChange = workProjectSeries.addWorkTaskSeries(cycleSubSpanGroup);
         if (stateChange) {
             propagateToManagers(manager -> manager.addCycleSubspanGroupToSeries(workProjectSeries));
-            updateAllCache(cycleSubSpanGroup, (workTaskTypeIntegerMap, integerIntegerFunction) -> {
-                integerIntegerFunction.apply(workTaskTypeIntegerMap.computeIfAbsent(workProjectSeries.getWorkTaskType(), k -> 0));
-            }, integer -> integer + 1);
+            updateAllCache(cycleSubSpanGroup, integer -> integer + 1, workProjectSeries.getWorkTaskType());
         } else {
             logger.info("No addition, so no propagation.");
         }

@@ -30,16 +30,15 @@ public class AssignmentResolverConcrete implements AssignmentResolver {
 
     private final TimetableQuery timetableQuery;
     private final AllocationCostFunctionGenerator costFunctionGenerator;
-    private final ResourceFlowQueryHandler resourceFlowQueryHandler;
 
     public AssignmentResolverConcrete(
             @NotNull SchedulingWorkProjectSeriesCache workProjectSeriesCache,
             @NotNull Schedule schedule,
-            TimetableQueryProducer timetableQueryProducer, ResourceFlowQueryHandler resourceFlowQueryHandler
+            TimetableQueryProducer timetableQueryProducer,
+            ResourceFlowQueryHandler resourceFlowQueryHandler
     ) {
         this.workProjectSeriesCache = workProjectSeriesCache;
         this.schedule = schedule;
-        this.resourceFlowQueryHandler = resourceFlowQueryHandler;
         timetableQuery = timetableQueryProducer.apply(schedule.getCycle().getId());
         costFunctionGenerator = new CostFunctionFactory(new AllocationData(workProjectSeriesCache, timetableQuery, resourceFlowQueryHandler), getCreators(schedule));
     }
