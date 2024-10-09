@@ -14,6 +14,7 @@ import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Factory;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
@@ -218,9 +219,7 @@ public class JuddStudentsGenerator {
         KnowledgeLevel knowledgeLevel = juddCourses.getKnowledgeLevel(i);
         Set<WorkProjectSeriesSchema> optionalCourses = juddCourses.getOptionalCourses(knowledgeLevel);
         String carouseGroupName = getCarouseGroupName(i);
-        WorkSchemaNode workSchemaNode = new WorkSchemaNode(carouseGroupName);
-        workSchemaNodeRepository.save(workSchemaNode);
-        CarouselGroup carouselGroup = new CarouselGroup(workSchemaNode);
+        CarouselGroup carouselGroup = Factory.create((name) -> Factory.getWorkSchemaNode(workSchemaNodeRepository, name), carouseGroupName);
         carouselGroup.setKnowledgeLevel(knowledgeLevel);
         integerCarouselGroupMap.put(i, carouselGroup);
         carouselGroup.setName(carouseGroupName);

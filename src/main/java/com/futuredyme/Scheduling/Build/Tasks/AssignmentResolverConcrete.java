@@ -5,6 +5,7 @@ import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
+import com.futuredyme.Sandbox.ResourceFlowQueries.ResourceFlowQueryHandler;
 import com.futuredyme.Scheduling.Build.Boxes.TimetableQueryProducer;
 import com.futuredyme.Scheduling.Cache.AllocationData;
 import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
@@ -29,16 +30,18 @@ public class AssignmentResolverConcrete implements AssignmentResolver {
 
     private final TimetableQuery timetableQuery;
     private final AllocationCostFunctionGenerator costFunctionGenerator;
+    private final ResourceFlowQueryHandler resourceFlowQueryHandler;
 
     public AssignmentResolverConcrete(
             @NotNull SchedulingWorkProjectSeriesCache workProjectSeriesCache,
             @NotNull Schedule schedule,
-            TimetableQueryProducer timetableQueryProducer
+            TimetableQueryProducer timetableQueryProducer, ResourceFlowQueryHandler resourceFlowQueryHandler
     ) {
         this.workProjectSeriesCache = workProjectSeriesCache;
         this.schedule = schedule;
+        this.resourceFlowQueryHandler = resourceFlowQueryHandler;
         timetableQuery = timetableQueryProducer.apply(schedule.getCycle().getId());
-        costFunctionGenerator = new CostFunctionFactory(new AllocationData(workProjectSeriesCache, timetableQuery), getCreators(schedule));
+        costFunctionGenerator = new CostFunctionFactory(new AllocationData(workProjectSeriesCache, timetableQuery, resourceFlowQueryHandler), getCreators(schedule));
     }
 
 

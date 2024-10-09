@@ -36,7 +36,7 @@ public class AddRandomProviderSuitabilities implements Consumer<Float> {
             throw new IllegalArgumentException("Must provide value between 0 and 1");
 
         List<ProviderRoleType> providerRoleTypes = providerRoleTypeRepository.findAll();
-        List<Party> partyList = partyRepository.findAll();
+        List<Party> partyList = partyRepository.findAll().stream().filter(party -> !party.getProviderRoles().isEmpty()).toList();
         List<WorkTaskType> workTaskTypeList = workTaskTypeRepository.findAll();
 
         RandomFromList<ProviderRoleType> providerRoleTypeRandomFromList = new RandomFromList<>(providerRoleTypes);

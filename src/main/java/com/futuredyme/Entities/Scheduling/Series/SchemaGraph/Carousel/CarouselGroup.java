@@ -80,12 +80,6 @@ public class CarouselGroup implements
     @MapsId
     private WorkSchemaNode workSchemaNode;
 
-    /**
-     * TODO: revise the WorkSchemaNode architecture, so all entities which effectively extend WSN functionality do this:
-     * 1. The WSN is created and saved first.
-     * 2. The dependent entity has a MapsId relationship to the WSN, sharing its ID.
-     * 3. The dependent entity is created by passing the requisite data to a WSN, which returns the desired dependent.
-     * */
     public CarouselGroup(WorkSchemaNode workSchemaNode) {
         this.workSchemaNode = workSchemaNode;
     }

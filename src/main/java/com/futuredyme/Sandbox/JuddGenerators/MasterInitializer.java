@@ -69,10 +69,10 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
         this.juddTimetableConstants.run(); // 2
         this.initializeKnowledgeLabels.run(); // 3
         this.initializeWorkTaskTypes.run(); // 4
-//        this.juddCoursePresets.run(); // 5
-//        this.juddStudentsGenerator.run(); // 6
-//        juddCarouselOptimizer.run(); // 6.5
-//          this.hierarchyTestGenerator.run(); // 7
+        this.juddCoursePresets.run(); // 5
+        this.juddStudentsGenerator.run(); // 6
+        juddCarouselOptimizer.run(); // 6.5
+          this.hierarchyTestGenerator.run(); // 7
         initFromJsonProviderRole.initEntitiesFromJson(PROVIDER_ROLE_INIT_JSON); // 8
         assetRoleInitFromJson.initEntitiesFromJson(ASSET_ROLE_INIT_JSON); // 9
         addRandomProviderSuitabilities.accept(0.02F);

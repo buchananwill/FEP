@@ -16,6 +16,7 @@ public class CostFunctionCreatorFactory {
     public static final String ASSET_ABSOLUTE_CONCURRENCY = "ASSET_ABSOLUTE_CONCURRENCY";
     public static final String PARTY_CYCLE_SUBSPAN_CONCURRENCY = "PARTY_CYCLE_SUBSPAN_CONCURRENCY";
     public static final String CAPTIVE_TIME = "CAPTIVE_TIME";
+    public static final String RESOURCE_FLOW = "RESOURCE_FLOW";
 
     public CostFunctionCreatorFactory() {
         CostFunctionCreator deltaCreator = new DeltaOverlapClassificationCostFunction.Creator<>(allocationContext -> allocationContext.getWorkProjectSeriesCache().getPartySnapshot());
@@ -35,6 +36,9 @@ public class CostFunctionCreatorFactory {
 
         CostFunctionCreator captiveTimeCostFunction = new CaptiveTimeCostFunction.Creator(allocationContext -> allocationContext.getWorkProjectSeriesCache().getPartySnapshot());
         costFunctionCreatorMap.put(CAPTIVE_TIME, captiveTimeCostFunction);
+
+        CostFunctionCreator resourceFlowCostFunction = new ResourceFlowAnalysisCostFunction.Creator();
+        costFunctionCreatorMap.put(RESOURCE_FLOW, resourceFlowCostFunction);
     }
 
     public static List<String> getDefaultList() {
@@ -44,7 +48,8 @@ public class CostFunctionCreatorFactory {
                 PARTY_CYCLE_SUBSPAN_CONCURRENCY,
                 CAPTIVE_TIME,
                 DELTA_OVERLAPS,
-                PHASE_DIFFERENCE_FROM_IDEAL
+                PHASE_DIFFERENCE_FROM_IDEAL,
+                RESOURCE_FLOW
         );
     }
 

@@ -12,6 +12,8 @@ import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import com.futuredyme.Scheduling.DataAnalysis.ProviderRoleSuitabilityClassification;
 import com.futuredyme.Scheduling.DataAnalysis.WorkTaskTypeClassification;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 
@@ -46,33 +48,48 @@ import static com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classific
 @Table(name = "task_type_classification")
 public class TaskTypeClassification {
     public static final String WITHOUT_WORK_TASK_TYPE_ITEMS = "TaskTypeClassification.withItems";
+    @Setter
+    @Getter
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(name = "id", nullable = false)
     private Long id;
 
+    @Setter
+    @Getter
     @Column(name = "name", length = 50)
     private String name;
 
+    @Setter
+    @Getter
     @Column(name = "cycle_subspan_total")
     private Integer cycleSubspanTotal;
 
+    @Setter
+    @Getter
     @ManyToOne(optional = false)
     @JoinColumn(name = "feasibility_report_id", nullable = false)
     private FeasibilityReport feasibilityReport;
 
+    @Getter
+    @Setter
     @OneToMany(mappedBy = "taskTypeClassification", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
     @Fetch(FetchMode.SUBSELECT)
     private List<TaskTypeClassificationItem> taskTypeClassificationItems = new ArrayList<>();
 
+    @Getter
     @OneToMany(mappedBy = "taskTypeClassification", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
     @Fetch(FetchMode.SUBSELECT)
     private List<PartyClassificationItem> partyClassificationItems = new ArrayList<>();
 
+    @Setter
+    @Getter
     @OneToMany(mappedBy = "taskTypeClassification", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
     @Fetch(FetchMode.SUBSELECT)
     private List<AssetClassificationItem> assetClassificationItems = new ArrayList<>();
 
+    @Getter
+    @Setter
     @Enumerated(EnumType.STRING)
     @Column(name = "classification_type", nullable = false)
     private ClassificationType classificationType;
@@ -109,26 +126,6 @@ public class TaskTypeClassification {
         );
     }
 
-    public ClassificationType getClassificationType() {
-        return classificationType;
-    }
-
-    public void setClassificationType(ClassificationType classificationType) {
-        this.classificationType = classificationType;
-    }
-
-    public List<TaskTypeClassificationItem> getTaskTypeClassificationItems() {
-        return taskTypeClassificationItems;
-    }
-
-    public List<PartyClassificationItem> getPartyClassificationItems() {
-        return partyClassificationItems;
-    }
-
-    public void setTaskTypeClassificationItems(List<TaskTypeClassificationItem> taskTypeClassificationItems) {
-        this.taskTypeClassificationItems = taskTypeClassificationItems;
-    }
-
     public AssetRoleSuitabilityClassification getAssetRoleSuitabilityClassification() {
         if (!getClassificationType().equals(ASSET_TO_WORK_TASK_TYPE)) throw new IllegalArgumentException("Incorrect classification type for this entity");
         Set<WorkTaskType> workTaskTypes = getTaskTypeClassificationItems().stream().map(TaskTypeClassificationItem::getWorkTaskType).collect(Collectors.toSet());
@@ -138,15 +135,7 @@ public class TaskTypeClassification {
         );
     }
 
-    public List<AssetClassificationItem> getAssetClassificationItems() {
-        return assetClassificationItems;
-    }
-
-    public void setAssetClassificationItems(List<AssetClassificationItem> assetClassificationItems) {
-        this.assetClassificationItems = assetClassificationItems;
-    }
-
-        public Classification<WorkTaskType, Party, Set<ResourceRequirementItem>> getWorkTaskTypeBandwidthClassification() {
+    public Classification<WorkTaskType, Party, Set<ResourceRequirementItem>> getWorkTaskTypeBandwidthClassification() {
         if (!(getClassificationType().equals(ClassificationType.WORK_TASK_TYPE_TO_PARTY) || getClassificationType().equals(WORK_TASK_TYPE_TO_ASSET))) throw new IllegalArgumentException("Incorrect classification type for this entity");
         return new WorkTaskTypeClassification<>(
                 getTaskTypeClassificationItems().stream().map(TaskTypeClassificationItem::getWorkTaskType).collect(Collectors.toSet()),
@@ -185,14 +174,6 @@ public class TaskTypeClassification {
         );
     }
 
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
     private String generateConcatNameAssets(List<AssetClassificationItem> assetClassificationItems) {
         return joinAndTruncate(assetClassificationItems.stream()
                 .map(AssetClassificationItem::getAsset)
@@ -213,33 +194,9 @@ public class TaskTypeClassification {
                         .map(WorkTaskType::getNameSpaceIdentifier));
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public Integer getCycleSubspanTotal() {
-        return cycleSubspanTotal;
-    }
-
-    public FeasibilityReport getFeasibilityReport() {
-        return feasibilityReport;
-    }
-
-    public void setFeasibilityReport(FeasibilityReport feasibilityReport) {
-        this.feasibilityReport = feasibilityReport;
-    }
-
     private static String joinAndTruncate(Stream<String> stringStream) {
         String result = stringStream.collect(Collectors.joining(", "));
         return result.length() > 50 ? result.substring(0, 47) + "..." : result;
-    }
-
-    public void setCycleSubspanTotal(Integer cycleSubspanTotal) {
-        this.cycleSubspanTotal = cycleSubspanTotal;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
     }
 
     public boolean hasWorkTaskType(WorkTaskType workTaskType) {

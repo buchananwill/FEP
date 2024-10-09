@@ -10,6 +10,7 @@ import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Map;
 import java.util.Set;
 
 public interface SchedulingWorkProjectSeriesCache {
@@ -26,4 +27,6 @@ public interface SchedulingWorkProjectSeriesCache {
     WorkTaskTypeConcurrencySnapshot<Asset> getAssetSnapshot();
 
     Set<Classification<WorkTaskType, Party, Set<ResourceRequirementItem>>> getAllPartyClassifications();
+
+    Map<WorkTaskType, Integer> getCurrentWorkTaskLoad(CycleSubspanGroup cycleSubspanGroup);
 }

@@ -36,27 +36,28 @@ package com.futuredyme.Scheduling.Cache;
  */
 
 
+import com.futuredyme.Sandbox.ResourceFlowQueries.ResourceFlowQueryHandler;
+import lombok.Getter;
+import lombok.Setter;
+
 public class AllocationData implements AllocationContext {
 
+    @Setter
     private SchedulingWorkProjectSeriesCache lessonCycles;
+    @Setter
     private TimetableQuery timetableQuery;
+    @Getter
+    private ResourceFlowQueryHandler resourceFlowQueryHandler;
 
-    public AllocationData(SchedulingWorkProjectSeriesCache lessonCycles, TimetableQuery timetableQuery) {
+    public AllocationData(SchedulingWorkProjectSeriesCache lessonCycles, TimetableQuery timetableQuery, ResourceFlowQueryHandler resourceFlowQueryHandler) {
+        this.resourceFlowQueryHandler = resourceFlowQueryHandler;
         setLessonCycles(lessonCycles);
         setTimetableQuery(timetableQuery);
-    }
-
-    public void setLessonCycles(SchedulingWorkProjectSeriesCache lessonCycles) {
-        this.lessonCycles = lessonCycles;
     }
 
     @Override
     public TimetableQuery getTimetableQuery() {
         return timetableQuery;
-    }
-
-    public void setTimetableQuery(TimetableQuery timetableQuery) {
-        this.timetableQuery = timetableQuery;
     }
 
     @Override

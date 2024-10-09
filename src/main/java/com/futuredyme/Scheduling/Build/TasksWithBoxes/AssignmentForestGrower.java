@@ -6,6 +6,7 @@ import com.futuredyme.Scheduling.Build.Tasks.AssignmentResolverConcrete;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
+import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -14,6 +15,7 @@ import java.util.*;
 public class AssignmentForestGrower {
 
     private final PartyBoxCache partyBoxCache;
+    @Getter
     private final TaskSourceBoxCache taskSourceBoxCache;
     private final AssignmentResolverConcrete assignmentResolverConcrete;
     private static final Logger logger = LoggerFactory.getLogger(AssignmentForestGrower.class);
@@ -26,10 +28,6 @@ public class AssignmentForestGrower {
 
     private static void validateRoot(WorkSchemaNodeAssignment rootAssignmentTree) {
         if (!rootAssignmentTree.getOrganization().getClosureManager().isUniqueRoot()) throw new IllegalArgumentException("Must build forest beginning at a unique root.");
-    }
-
-    public TaskSourceBoxCache getTaskSourceBoxCache() {
-        return taskSourceBoxCache;
     }
 
     public void growForest(WorkSchemaNodeAssignment rootAssignmentTree) {

@@ -21,6 +21,8 @@ import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.ReportStatus;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.JGraphT.Graphs.ClassificationGraph;
 import com.futuredyme.JGraphT.Graphs.WorkTaskTypeBandwidthGraphBuilder;
+import com.futuredyme.Sandbox.ResourceFlowQueries.ResourceFlowGraphBuilder;
+import com.futuredyme.Sandbox.ResourceFlowQueries.ResourceFlowGraphService;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.Build.Boxes.*;
 import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
@@ -62,6 +64,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private final OrganizationService organizationService;
     private final ScheduleRepository scheduleRepository;
     private final WorkAssignmentMapper workAssignmentMapper;
+    private final ResourceFlowGraphService resourceFlowGraphService;
     private TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> taskQueueBuilder;
     private AssignmentForestGrower assignmentForestGrower;
     private Cycle cycle;
@@ -74,7 +77,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     public ModularScheduleBuilder(CycleService cycleService, TimetableQueryProducer timetableQueryProducer, OrganizationService organizationService, WorkTaskTypeBandwidthGraphBuilder workTaskTypeBandwidthGraphBuilder,
                                   ScheduleRepository scheduleRepository, WorkAssignmentMapper workAssignmentMapper,
-                                  BuildMetricRepository buildMetricRepository) {
+                                  BuildMetricRepository buildMetricRepository, ResourceFlowGraphService resourceFlowGraphService) {
         this.cycleService = cycleService;
         this.timetableQueryProducer = timetableQueryProducer;
         this.organizationService = organizationService;
@@ -85,6 +88,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         metricExtractor = new CycleBuildMetricExtractor();
         this.scheduleRepository = scheduleRepository;
         this.buildMetricRepository = buildMetricRepository;
+        this.resourceFlowGraphService = resourceFlowGraphService;
     }
 
     private Integer getPartyCapacity(Party party, Set<ResourceRequirementItem> workTaskTypeResourceRequirements) {
@@ -253,7 +257,8 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         if (assignmentResolverConcrete == null) assignmentResolverConcrete = new AssignmentResolverConcrete(
                 workProjectSeriesCache,
                 getSchedule(cycle),
-                timetableQueryProducer
+                timetableQueryProducer,
+                resourceFlowGraphService::buildGraph
         );
         return assignmentResolverConcrete;
     }

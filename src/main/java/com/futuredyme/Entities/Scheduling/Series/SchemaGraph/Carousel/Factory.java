@@ -26,7 +26,7 @@ public class Factory {
     }
 
     public static @NotNull WorkSchemaNode getWorkSchemaNode(WorkSchemaNodeRepository workSchemaNodeRepository, String name) {
-        return workSchemaNodeRepository.save(new WorkSchemaNode(name));
+        return workSchemaNodeRepository.saveAndFlush(new WorkSchemaNode(name));
     }
 
     public static CarouselOption create(Function<String, WorkSchemaNode> stringToNodeFunction, Carousel carousel, WorkProjectSeriesSchema workProjectSeriesSchema) {

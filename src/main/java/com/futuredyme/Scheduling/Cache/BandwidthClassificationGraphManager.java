@@ -8,6 +8,7 @@ import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.JGraphT.Graphs.ClassificationGraph;
 import com.futuredyme.Scheduling.DataAnalysis.Classification;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
+import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jgrapht.graph.DefaultWeightedEdge;
 import org.slf4j.Logger;
@@ -22,6 +23,7 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
     private static final Logger log = LoggerFactory.getLogger(BandwidthClassificationGraphManager.class);
     private final Map<Classification<WorkTaskType, T, Set<ResourceRequirementItem>>, Set<WorkProjectSeries>> bandwidthClassificationWorkProjectSeriesMap = new HashMap<>();
     private final ClassificationCacheMap<T> cycleSubspanAllocationCache = new ClassificationCacheHashMap<>();
+    @Getter
     private final ClassificationGraph<WorkTaskType, T, Set<ResourceRequirementItem>, DefaultWeightedEdge> workTaskTypeClassificationGraph;
     private WorkTaskTypeConcurrencySnapshot<T> currentSnapshot = null;
     private final BiFunction<T, Set<ResourceRequirementItem>, Integer> capacityTFunction;
@@ -29,10 +31,6 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
     public BandwidthClassificationGraphManager(ClassificationGraph<WorkTaskType, T, Set<ResourceRequirementItem>, DefaultWeightedEdge> workTaskTypeClassificationGraph, BiFunction<T, Set<ResourceRequirementItem>, Integer> capacityTFunction) {
         this.workTaskTypeClassificationGraph = workTaskTypeClassificationGraph;
         this.capacityTFunction = capacityTFunction;
-    }
-
-    public ClassificationGraph<WorkTaskType, T, Set<ResourceRequirementItem>, DefaultWeightedEdge> getWorkTaskTypeClassificationGraph() {
-        return workTaskTypeClassificationGraph;
     }
 
     public void addEntry(@NotNull WorkProjectSeries workProjectSeries) {

@@ -5,6 +5,7 @@ import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
+import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.JGraphT.Graphs.ClassificationGraph;
 import com.futuredyme.Scheduling.DataAnalysis.Classification;
@@ -14,9 +15,12 @@ import org.jgrapht.graph.DefaultWeightedEdge;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.Set;
+import java.util.*;
+import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public class WorkTaskTypeGraphBasedCache implements SchedulingWorkProjectSeriesCache {
 
@@ -24,6 +28,7 @@ public class WorkTaskTypeGraphBasedCache implements SchedulingWorkProjectSeriesC
 
     private final BandwidthClassificationGraphManager<Party> partyGraphManager;
     private final BandwidthClassificationGraphManager<Asset> assetGraphManager;
+    private final Map<CycleSubspan, Map<WorkTaskType, Integer>> allAllocationsMap = new HashMap<>();
 
     public WorkTaskTypeGraphBasedCache(
             ClassificationGraph<WorkTaskType, Party, Set<ResourceRequirementItem>, DefaultWeightedEdge> workTaskTypeClassificationGraph,
@@ -52,9 +57,16 @@ public class WorkTaskTypeGraphBasedCache implements SchedulingWorkProjectSeriesC
         boolean stateChange = workProjectSeries.removeWorkTaskSeries(cycleSubSpanGroup);
         if (stateChange) {
             propagateToManagers(manager -> manager.removeSeriesClassificationFromCache(workProjectSeries));
+            updateAllCache(cycleSubSpanGroup, (workTaskTypeIntegerMap, integerIntegerFunction) -> {
+                integerIntegerFunction.apply(workTaskTypeIntegerMap.computeIfAbsent(workProjectSeries.getWorkTaskType(), k -> 0));
+            }, integer -> integer - 1);
         } else {
             logger.warn("No removal, so no propagation.");
         }
+    }
+
+    private void updateAllCache(CycleSubspanGroup cycleSubSpanGroup, BiConsumer<Map<WorkTaskType, Integer>, Function<Integer, Integer>> mapMapper, Function<Integer, Integer> countMapper) {
+        cycleSubSpanGroup.getCycleSubSpans().forEach(cs -> mapMapper.accept(allAllocationsMap.computeIfAbsent(cs, k -> new HashMap<>()), countMapper));
     }
 
     @Override
@@ -62,6 +74,9 @@ public class WorkTaskTypeGraphBasedCache implements SchedulingWorkProjectSeriesC
         boolean stateChange = workProjectSeries.addWorkTaskSeries(cycleSubSpanGroup);
         if (stateChange) {
             propagateToManagers(manager -> manager.addCycleSubspanGroupToSeries(workProjectSeries));
+            updateAllCache(cycleSubSpanGroup, (workTaskTypeIntegerMap, integerIntegerFunction) -> {
+                integerIntegerFunction.apply(workTaskTypeIntegerMap.computeIfAbsent(workProjectSeries.getWorkTaskType(), k -> 0));
+            }, integer -> integer + 1);
         } else {
             logger.info("No addition, so no propagation.");
         }
@@ -87,5 +102,17 @@ public class WorkTaskTypeGraphBasedCache implements SchedulingWorkProjectSeriesC
     @Override
     public Set<Classification<WorkTaskType, Party, Set<ResourceRequirementItem>>> getAllPartyClassifications() {
         return partyGraphManager.getWorkTaskTypeClassificationGraph().getAllTypeAReferences();
+    }
+
+    @Override
+    public Map<WorkTaskType, Integer> getCurrentWorkTaskLoad(CycleSubspanGroup cycleSubspanGroup) {
+        return cycleSubspanGroup.getCycleSubSpans().stream().map(allAllocationsMap::get).filter(Objects::nonNull)
+                .map(Map::entrySet)
+                .flatMap(Set::stream)
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        Map.Entry::getValue,
+                        Math::max
+                ));
     }
 }
