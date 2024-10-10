@@ -4,14 +4,13 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskBatch;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.Algorithms.QueueTree.WorkerPoolManager;
-import com.futuredyme.Algorithms.Tessellation.TessellationBox;
+import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.Build.Managers.FactoryWorkerPoolManager;
 import com.futuredyme.Scheduling.Build.TasksWithBoxes.TaskSourceBoxCache;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
-import com.futuredyme.Entities.Party.Organization.Organization;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -40,12 +39,15 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
                 taskBatchBoxMap.get(batch2).getOwner()
         );
 
+        Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskSizeComparator = Comparator.comparing(TaskBatch::getTaskSize);
+
         Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchComparator = TaskBatch.getComparator();
 
 
         taskBatchSortedSet = new TreeSet<>(
-                ownerComparator
-                .thenComparing(taskBatchComparator)
+                taskSizeComparator.reversed()
+                        .thenComparing(ownerComparator)
+                        .thenComparing(taskBatchComparator)
         );
         return taskBatchSortedSet;
     }
