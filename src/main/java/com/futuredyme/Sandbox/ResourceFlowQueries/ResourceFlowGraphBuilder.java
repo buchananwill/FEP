@@ -2,15 +2,10 @@ package com.futuredyme.Sandbox.ResourceFlowQueries;
 
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQuery;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowResponse;
-import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.EntityViews.Party.IndividualClassificationsOnProviderRoleSuitability;
 import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitability;
 import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitabilityId;
 import org.jetbrains.annotations.NotNull;
-import org.jgrapht.Graph;
-import org.jgrapht.alg.flow.EdmondsKarpMFImpl;
-import org.jgrapht.graph.DefaultDirectedWeightedGraph;
-import org.jgrapht.graph.DefaultWeightedEdge;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,46 +28,29 @@ public class ResourceFlowGraphBuilder implements ResourceFlowQueryHandler {
         ResourceFlowInputData resourceFlowInputData = inputDataSource.apply(resourceFlowQuery);
         List<RelevantProviderRoleSuitability> byIdResourceRequirementItemIdIn = resourceFlowInputData.byIdResourceRequirementItemIdIn();
         List<IndividualClassificationsOnProviderRoleSuitability> resourceRequirementItems = resourceFlowInputData.resourceRequirementItems();
-        Graph<String, DefaultWeightedEdge> graph = new DefaultDirectedWeightedGraph<>(DefaultWeightedEdge.class);
+        ResourceFlowGraphInterface resourceFlowGraph = new ResourceFlowGraph();
         Map<Long, List<RelevantProviderRoleSuitability>> longListMap = byIdResourceRequirementItemIdIn.stream().collect(Collectors.groupingBy(RelevantProviderRoleSuitability::getResourceRequirementItemId));
 
         Set<Long> partyIds = byIdResourceRequirementItemIdIn.stream().map(RelevantProviderRoleSuitability::getId).map(RelevantProviderRoleSuitabilityId::getPartyId).collect(Collectors.toSet());
 
-        // Create Source and Sink nodes
-        graph.addVertex("Source");
-        graph.addVertex("Sink");
-
         // Add Resource nodes and edges from Resource nodes to Sink
-        for (Long resource : partyIds) {
-            String resourceNode = getResourceNodeId(resource);
-            graph.addVertex(resourceNode);
-            graph.addEdge(resourceNode, "Sink");
-            graph.setEdgeWeight(resourceNode, "Sink", 1);
-
-        }
+        resourceFlowGraph.addResources(partyIds);
 
         int totalResourcesRequired = 0;
 
         // Add RRI nodes and edges from Source to RRI nodes
         for (IndividualClassificationsOnProviderRoleSuitability queryItem : resourceRequirementItems) {
-            String rriNode = getRequirementItemId(queryItem);
-            graph.addVertex(rriNode);
-            graph.addEdge("Source", rriNode);
             Integer countForThisRri = queryTargets.get(queryItem.getWorkTaskTypeId());
+            resourceFlowGraph.addTask(queryItem.getId(), countForThisRri);
             totalResourcesRequired += countForThisRri;
-            graph.setEdgeWeight("Source", rriNode, countForThisRri);
 
             // Connect Resource to suitable RRI nodes
             for (RelevantProviderRoleSuitability suitableResource : longListMap.getOrDefault(queryItem.getId(), new ArrayList<>())) {
-                String resourceNodeId = getResourceNodeId(suitableResource.getPartyId());
-                graph.addEdge(rriNode, resourceNodeId);
-                graph.setEdgeWeight(rriNode, resourceNodeId, 1);
+                resourceFlowGraph.addTaskResourcePath(queryItem.getId(), suitableResource.getPartyId());
             }
         }
 
-// Compute maximum flow using a library algorithm like Edmonds-Karp
-        EdmondsKarpMFImpl<String, DefaultWeightedEdge> maxFlow = new EdmondsKarpMFImpl<>(graph);
-        double flowValue = maxFlow.calculateMaximumFlow("Source", "Sink");
+        double flowValue = resourceFlowGraph.computeMaxFlow();
 
         return new ResourceFlowResponse(
                 (int) Math.round(flowValue),
@@ -81,11 +59,4 @@ public class ResourceFlowGraphBuilder implements ResourceFlowQueryHandler {
         );
     }
 
-    private static @NotNull String getRequirementItemId(Identifiable<?> queryItem) {
-        return "RRI_" + queryItem.getId();
-    }
-
-    private static @NotNull String getResourceNodeId(Long resourceId) {
-        return "Resource_" + resourceId;
-    }
 }

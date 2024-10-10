@@ -1,5 +1,7 @@
 package com.futuredyme.Sandbox.ResourceFlowQueries;
 
+import java.util.Set;
+
 public interface ResourceFlowGraphInterface {
     void addResource(Long resourceId, double capacity);
 
@@ -14,4 +16,6 @@ public interface ResourceFlowGraphInterface {
     void addTaskResourcePath(Long taskId, Long resourceId);
 
     double computeMaxFlow();
+
+    void addResources(Set<Long> resourceIdSet);
 }

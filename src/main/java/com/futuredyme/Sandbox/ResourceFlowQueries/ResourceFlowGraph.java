@@ -1,6 +1,5 @@
 package com.futuredyme.Sandbox.ResourceFlowQueries;
 
-import com.futuredyme.Entities.Interfaces.Identifiable;
 import org.jgrapht.Graph;
 import org.jgrapht.alg.flow.EdmondsKarpMFImpl;
 import org.jgrapht.graph.DefaultDirectedWeightedGraph;
@@ -8,6 +7,7 @@ import org.jgrapht.graph.DefaultWeightedEdge;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class ResourceFlowGraph implements ResourceFlowGraphInterface {
@@ -61,6 +61,10 @@ public class ResourceFlowGraph implements ResourceFlowGraphInterface {
         addTask(taskId, 1);
     }
 
+    public void addTasks(Set<Long> taskIds) {
+        taskIds.forEach(this::addResource);
+    }
+
     @Override
     public void addTaskResourcePath(Long taskId, Long resourceId, double capacity) {
         Integer taskIndex = taskIndexMap.get(taskId);
@@ -78,5 +82,10 @@ public class ResourceFlowGraph implements ResourceFlowGraphInterface {
     public double computeMaxFlow() {
         EdmondsKarpMFImpl<Integer, DefaultWeightedEdge> maxFlow = new EdmondsKarpMFImpl<>(graph);
         return maxFlow.calculateMaximumFlow(sourceIndex, sinkIndex);
+    }
+
+    @Override
+    public void addResources(Set<Long> resourceIdSet) {
+        resourceIdSet.forEach(this::addResource);
     }
 }
