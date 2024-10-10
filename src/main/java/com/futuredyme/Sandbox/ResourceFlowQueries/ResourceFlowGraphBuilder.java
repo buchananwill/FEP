@@ -16,18 +16,18 @@ import java.util.stream.Collectors;
 
 public class ResourceFlowGraphBuilder implements ResourceFlowQueryHandler {
 
-    private final Function<ResourceFlowQuery, ResourceFlowInputData> inputDataSource;
+    private final Function<ResourceFlowQuery, ResourceFlowNodesData> inputDataSource;
 
-    public ResourceFlowGraphBuilder(Function<ResourceFlowQuery, ResourceFlowInputData> inputDataSource) {
+    public ResourceFlowGraphBuilder(Function<ResourceFlowQuery, ResourceFlowNodesData> inputDataSource) {
         this.inputDataSource = inputDataSource;
     }
 
     @Override
     public @NotNull ResourceFlowResponse getResourceFlowResponse(ResourceFlowQuery resourceFlowQuery) {
-        Map<Long, Integer> queryTargets = resourceFlowQuery.items();
-        ResourceFlowInputData resourceFlowInputData = inputDataSource.apply(resourceFlowQuery);
-        List<RelevantProviderRoleSuitability> byIdResourceRequirementItemIdIn = resourceFlowInputData.byIdResourceRequirementItemIdIn();
-        List<IndividualClassificationsOnProviderRoleSuitability> resourceRequirementItems = resourceFlowInputData.resourceRequirementItems();
+        Map<Long, Integer> queryTargets = resourceFlowQuery.workTaskTypeIdToLoadMap();
+        ResourceFlowNodesData resourceFlowNodesData = inputDataSource.apply(resourceFlowQuery);
+        List<RelevantProviderRoleSuitability> byIdResourceRequirementItemIdIn = resourceFlowNodesData.providerRoleSuitabilities();
+        List<IndividualClassificationsOnProviderRoleSuitability> resourceRequirementItems = resourceFlowNodesData.resourceRequirementItems();
         ResourceFlowGraphInterface resourceFlowGraph = new ResourceFlowGraph();
         Map<Long, List<RelevantProviderRoleSuitability>> longListMap = byIdResourceRequirementItemIdIn.stream().collect(Collectors.groupingBy(RelevantProviderRoleSuitability::getResourceRequirementItemId));
 

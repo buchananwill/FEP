@@ -1,7 +1,6 @@
 package com.futuredyme.Dto.ResourceFlowQueries;
 
 import java.util.Map;
-import java.util.TreeMap;
 
 public class WorkTaskTypeTrie {
     private final TrieNode root;
@@ -12,7 +11,7 @@ public class WorkTaskTypeTrie {
 
     // Method to insert a new unviable query into the Trie
     public void insert(ResourceFlowQuery query) {
-        Map<Long, Integer> taskItems = query.items();
+        Map<Long, Integer> taskItems = query.workTaskTypeIdToLoadMap();
         TrieNode currentNode = root;
 
         for (Map.Entry<Long, Integer> entry : taskItems.entrySet()) {
@@ -43,7 +42,7 @@ public class WorkTaskTypeTrie {
         for (Map.Entry<Long, TrieNode> entry : currentNode.getChildren().entrySet()) {
             Long taskTypeId = entry.getKey();
             TrieNode childNode = entry.getValue();
-            int queryTaskCount = query.items().getOrDefault(taskTypeId, 0); // Get count from the query map
+            int queryTaskCount = query.workTaskTypeIdToLoadMap().getOrDefault(taskTypeId, 0); // Get count from the query map
 
             // Only proceed if the current query has at least the count required for the child node
             if (queryTaskCount >= childNode.getTaskCount()) {

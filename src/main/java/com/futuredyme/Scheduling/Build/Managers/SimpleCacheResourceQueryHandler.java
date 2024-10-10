@@ -5,7 +5,7 @@ import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowResponse;
 import com.futuredyme.EntityViews.Party.IndividualClassificationsOnProviderRoleSuitability;
 import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitability;
 import com.futuredyme.Sandbox.ResourceFlowQueries.ResourceFlowGraphBuilder;
-import com.futuredyme.Sandbox.ResourceFlowQueries.ResourceFlowInputData;
+import com.futuredyme.Sandbox.ResourceFlowQueries.ResourceFlowNodesData;
 import com.futuredyme.Sandbox.ResourceFlowQueries.ResourceFlowQueryHandler;
 import org.jetbrains.annotations.NotNull;
 
@@ -36,10 +36,10 @@ public class SimpleCacheResourceQueryHandler implements ResourceFlowQueryHandler
         return new ResourceFlowGraphBuilder(this::getInputData).getResourceFlowResponse(resourceFlowQuery);
     }
 
-    private ResourceFlowInputData getInputData(ResourceFlowQuery query) {
-        List<IndividualClassificationsOnProviderRoleSuitability> requirementList = query.items().keySet().stream().map(workTaskTypeIdToRequirementsMap::get).flatMap(Collection::stream).toList();
+    private ResourceFlowNodesData getInputData(ResourceFlowQuery query) {
+        List<IndividualClassificationsOnProviderRoleSuitability> requirementList = query.workTaskTypeIdToLoadMap().keySet().stream().map(workTaskTypeIdToRequirementsMap::get).flatMap(Collection::stream).toList();
         List<RelevantProviderRoleSuitability> suitabilityList = requirementList.stream().map(IndividualClassificationsOnProviderRoleSuitability::getResourceRequirementItemId).map(suitabilities::get).flatMap(Collection::stream).toList();
-        return new ResourceFlowInputData(
+        return new ResourceFlowNodesData(
                 suitabilityList,
                 requirementList
         );

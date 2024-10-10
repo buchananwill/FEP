@@ -88,4 +88,9 @@ public class ResourceFlowGraph implements ResourceFlowGraphInterface {
     public void addResources(Set<Long> resourceIdSet) {
         resourceIdSet.forEach(this::addResource);
     }
+
+    @Override
+    public void setMaxResourceCapacity(Long resourceId, int capacity) {
+        graph.setEdgeWeight(resourceIndexMap.get(resourceId), sinkIndex, capacity);
+    }
 }

@@ -18,4 +18,6 @@ public interface ResourceFlowGraphInterface {
     double computeMaxFlow();
 
     void addResources(Set<Long> resourceIdSet);
+
+    void setMaxResourceCapacity(Long id, int size);
 }

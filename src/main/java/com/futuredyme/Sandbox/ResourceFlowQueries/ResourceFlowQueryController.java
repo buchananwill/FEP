@@ -1,6 +1,7 @@
 package com.futuredyme.Sandbox.ResourceFlowQueries;
 
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQuery;
+import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowResponse;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -22,6 +23,11 @@ public class ResourceFlowQueryController {
 
 
         return ResponseEntity.ok(resourceFlowGraphService.buildGraph(query));
+    }
+
+    @GetMapping
+    public ResponseEntity<ResourceFlowResponse> getFlowTestFullPlan() {
+        return ResponseEntity.ok(resourceFlowGraphService.flowTestFullPlan());
     }
 
 }

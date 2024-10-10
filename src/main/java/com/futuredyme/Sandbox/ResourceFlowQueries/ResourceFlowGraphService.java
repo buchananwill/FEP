@@ -2,28 +2,40 @@ package com.futuredyme.Sandbox.ResourceFlowQueries;
 
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQuery;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowResponse;
+import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.EntityViews.Party.IndividualClassificationsOnProviderRoleSuitability;
 import com.futuredyme.EntityViews.Party.IndividualClassificationsOnProviderRoleSuitabilityRepository;
 import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitability;
 import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitabilityRepository;
+import com.futuredyme.EntityViews.TaskAreaPerWorkTaskType;
+import com.futuredyme.EntityViews.TaskAreaPerWorkTaskTypeRepository;
+import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
+import org.apache.logging.log4j.spi.LoggerRegistry;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class ResourceFlowGraphService {
 
     private final RelevantProviderRoleSuitabilityRepository relevantProviderRoleSuitabilityRepository;
     private final IndividualClassificationsOnProviderRoleSuitabilityRepository individualClassificationsOnProviderRoleSuitabilityRepository;
+    private final TaskAreaPerWorkTaskTypeRepository taskAreaPerWorkTaskTypeRepository;
+    private final PartyRepository partyRepository;
 
     public ResourceFlowGraphService(RelevantProviderRoleSuitabilityRepository relevantProviderRoleSuitabilityRepository,
-                                    IndividualClassificationsOnProviderRoleSuitabilityRepository individualClassificationsOnProviderRoleSuitabilityRepository) {
+                                    IndividualClassificationsOnProviderRoleSuitabilityRepository individualClassificationsOnProviderRoleSuitabilityRepository,
+                                    TaskAreaPerWorkTaskTypeRepository taskAreaPerWorkTaskTypeRepository, PartyRepository partyRepository) {
         this.relevantProviderRoleSuitabilityRepository = relevantProviderRoleSuitabilityRepository;
         this.individualClassificationsOnProviderRoleSuitabilityRepository = individualClassificationsOnProviderRoleSuitabilityRepository;
+        this.taskAreaPerWorkTaskTypeRepository = taskAreaPerWorkTaskTypeRepository;
+        this.partyRepository = partyRepository;
     }
 
     @Transactional
@@ -33,15 +45,33 @@ public class ResourceFlowGraphService {
 
     }
 
-    private @NotNull ResourceFlowInputData getResourceFlowInputData(ResourceFlowQuery query1) {
-        Map<Long, Integer> resourceFlowQuery = query1.items();
+    private @NotNull ResourceFlowNodesData getResourceFlowInputData(ResourceFlowQuery query1) {
+        Map<Long, Integer> resourceFlowQuery = query1.workTaskTypeIdToLoadMap();
 
         List<IndividualClassificationsOnProviderRoleSuitability> resourceRequirementItems = individualClassificationsOnProviderRoleSuitabilityRepository.findByWorkTaskTypeIdIn(resourceFlowQuery.keySet());
         List<Long> rriIdList = MappingFunctions.listToOtherList(resourceRequirementItems, IndividualClassificationsOnProviderRoleSuitability::getResourceRequirementItemId);
 
         List<RelevantProviderRoleSuitability> byIdResourceRequirementItemIdIn = relevantProviderRoleSuitabilityRepository.findById_ResourceRequirementItemIdIn(rriIdList);
-        return new ResourceFlowInputData(byIdResourceRequirementItemIdIn, resourceRequirementItems);
+        return new ResourceFlowNodesData(byIdResourceRequirementItemIdIn, resourceRequirementItems);
     }
 
 
+    @Transactional(readOnly = true)
+    public ResourceFlowResponse flowTestFullPlan() {
+        List<TaskAreaPerWorkTaskType> taskAreaList = taskAreaPerWorkTaskTypeRepository.findAll();
+        Map<Long, Integer> items = taskAreaList.stream().collect(Collectors.toMap(
+                        TaskAreaPerWorkTaskType::getId,
+                        taskArea -> (int) Math.round(taskArea.getTaskArea())
+                )
+        );
+        ResourceFlowQuery resourceFlowQuery = new ResourceFlowQuery(items);
+        ResourceFlowNodesData resourceFlowNodesData = getResourceFlowInputData(resourceFlowQuery);
+        Set<Long> partyIdSet = resourceFlowNodesData.providerRoleSuitabilities().stream().map(RelevantProviderRoleSuitability::getPartyId).collect(Collectors.toSet());
+        List<Party> partyList = partyRepository.findAllById(partyIdSet);
+        Map<Long, Party> longPartyMap = MappingFunctions.mapIdsToEntities(partyList);
+
+        return new DynamicCapacityGraphBuilder(resourceFlowQuery, resourceFlowNodesData, longPartyMap).computeFlowTest();
+
+
+    }
 }

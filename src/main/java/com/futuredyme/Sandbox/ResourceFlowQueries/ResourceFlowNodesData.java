@@ -4,10 +4,9 @@ import com.futuredyme.EntityViews.Party.IndividualClassificationsOnProviderRoleS
 import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitability;
 
 import java.util.List;
-import java.util.Map;
 
-public record ResourceFlowInputData(
-        List<RelevantProviderRoleSuitability> byIdResourceRequirementItemIdIn,
+public record ResourceFlowNodesData(
+        List<RelevantProviderRoleSuitability> providerRoleSuitabilities,
         List<IndividualClassificationsOnProviderRoleSuitability> resourceRequirementItems
 ) {
 }
