@@ -1,6 +1,8 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Schedules;
 
 import com.futuredyme.Dto.DataSummaries.Feasibility.*;
+import com.futuredyme.Dto.DataSummaries.OrganizationLeafCycleSubspanGroupFeasibilityDto;
+import com.futuredyme.Dto.DataSummaries.OrganizationLeafTotalAllocationFeasibilityDto;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.Classification.ClassificationType;
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
@@ -9,6 +11,7 @@ import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudController;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
 import com.futuredyme.ServiceLayers.V2.Services.Schedules.FeasibilityReportService;
+import com.futuredyme.ServiceLayers.V2.Services.Schedules.OrganizationFeasibilityService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -24,9 +27,11 @@ public class FeasibilityController extends AbstractCrudBatchController<Feasibili
     private final Logger logger = LoggerFactory.getLogger(FeasibilityController.class);
 
     private final FeasibilityReportService feasibilityReportService;
+    private final OrganizationFeasibilityService organizationFeasibilityService;
 
-    public FeasibilityController(FeasibilityReportService feasibilityReportService) {
+    public FeasibilityController(FeasibilityReportService feasibilityReportService, OrganizationFeasibilityService organizationFeasibilityService) {
         this.feasibilityReportService = feasibilityReportService;
+        this.organizationFeasibilityService = organizationFeasibilityService;
     }
 
     @Override
@@ -92,6 +97,16 @@ public class FeasibilityController extends AbstractCrudBatchController<Feasibili
                     return ResponseEntity.badRequest().build();
                 }
         );
+    }
+
+    @GetMapping("/organizationLeafTotals/{cycleId}")
+    public ResponseEntity<List<OrganizationLeafTotalAllocationFeasibilityDto>> getOrganizationLeafTotals(@PathVariable Long cycleId) {
+        return ResponseEntity.ok(organizationFeasibilityService.getTotalAllocations(cycleId));
+    }
+
+    @GetMapping("/organizationLeafCycleSubspanGroups/{cycleId}/{organizationId}")
+    public ResponseEntity<List<OrganizationLeafCycleSubspanGroupFeasibilityDto>> getOrganizationCycleSubspanGroups(@PathVariable Long cycleId, @PathVariable Long organizationId) {
+        return ResponseEntity.ok(organizationFeasibilityService.getCycleSubspanGroupAllocations(cycleId, organizationId));
     }
 
 }

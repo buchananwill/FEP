@@ -1,6 +1,7 @@
-package com.futuredyme.EntityViews.Party;
+package com.futuredyme.ServiceLayers.Repositories;
 
 import com.cosium.spring.data.jpa.entity.graph.repository.EntityGraphJpaRepository;
+import com.futuredyme.EntityViews.Party.IndividualClassificationsOnProviderRoleSuitability;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 import java.util.Collection;

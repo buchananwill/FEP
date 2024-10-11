@@ -1,0 +1,11 @@
+package com.futuredyme.ServiceLayers.Repositories;
+
+import com.cosium.spring.data.jpa.entity.graph.repository.EntityGraphJpaRepository;
+import com.futuredyme.EntityViews.Party.OrganizationLeafTotalAllocationFeasibility;
+import com.futuredyme.EntityViews.Party.OrganizationLeafTotalAllocationFeasibilityId;
+
+import java.util.List;
+
+public interface OrganizationLeafTotalAllocationFeasibilityRepository extends EntityGraphJpaRepository<OrganizationLeafTotalAllocationFeasibility, OrganizationLeafTotalAllocationFeasibilityId> {
+  List<OrganizationLeafTotalAllocationFeasibility> findById_CycleId(Long cycleId);
+}

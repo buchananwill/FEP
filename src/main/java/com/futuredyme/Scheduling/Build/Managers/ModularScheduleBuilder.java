@@ -20,7 +20,7 @@ import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityRepor
 import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.ReportStatus;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.EntityViews.Party.IndividualClassificationsOnProviderRoleSuitability;
-import com.futuredyme.EntityViews.Party.IndividualClassificationsOnProviderRoleSuitabilityRepository;
+import com.futuredyme.ServiceLayers.Repositories.IndividualClassificationsOnProviderRoleSuitabilityRepository;
 import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitability;
 import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitabilityRepository;
 import com.futuredyme.JGraphT.Graphs.ClassificationGraph;
