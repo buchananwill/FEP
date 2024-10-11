@@ -50,6 +50,7 @@ public class Organization extends Party implements ClosureNode<Organization, Org
     @OrderBy("depth ASC")
     @Fetch(FetchMode.SUBSELECT)
     private List<OrganizationRelationship> closuresAsParent = new ArrayList<>();
+
     @Getter
     @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")
@@ -64,7 +65,7 @@ public class Organization extends Party implements ClosureNode<Organization, Org
     private OrganizationType type;
 
     @Getter
-    @OneToMany(mappedBy = "organization", orphanRemoval = true)
+    @OneToMany(mappedBy = "organization", orphanRemoval = true, fetch = FetchType.LAZY)
     private List<WorkProjectSeriesAssignment> workProjectSeriesAssignments = new ArrayList<>();
 
     /**

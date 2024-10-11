@@ -119,7 +119,7 @@ flyway {
 
 tasks {
     generateTypeScript {
-        classPatterns = mutableListOf("**.Dto.*", "com.futuredyme.Dto.Generic.**", "com.futuredyme.Dto.DataSummaries.**")
+        classPatterns = mutableListOf("**.Dto.*", "com.futuredyme.Dto.Generic.**", "com.futuredyme.Dto.DataSummaries.**", "com.futuredyme.Dto.ResourceFlowQueries.**")
         excludeClassPatterns = mutableListOf("com.futuredyme.Entities.**", "**.**Builder")
         jsonLibrary = JsonLibrary.jackson2
         outputKind = TypeScriptOutputKind.module

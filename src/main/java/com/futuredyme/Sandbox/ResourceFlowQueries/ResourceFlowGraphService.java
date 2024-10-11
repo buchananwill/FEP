@@ -58,19 +58,34 @@ public class ResourceFlowGraphService {
     @Transactional(readOnly = true)
     public ResourceFlowResponse flowTestFullPlan() {
         List<TaskAreaPerWorkTaskType> taskAreaList = taskAreaPerWorkTaskTypeRepository.findAll();
+        ResourceFlowQuery resourceFlowQuery = getResourceFlowQuery(taskAreaList);
+        return getResourceFlowWithAllProviderAvailabilities(resourceFlowQuery);
+
+    }
+
+    private static @NotNull ResourceFlowQuery getResourceFlowQuery(List<TaskAreaPerWorkTaskType> taskAreaList) {
         Map<Long, Integer> items = taskAreaList.stream().collect(Collectors.toMap(
                         TaskAreaPerWorkTaskType::getId,
                         taskArea -> (int) Math.round(taskArea.getTaskArea())
                 )
         );
-        ResourceFlowQuery resourceFlowQuery = new ResourceFlowQuery(items);
+        return new ResourceFlowQuery(items);
+    }
+
+    @Transactional(readOnly = true)
+    public ResourceFlowResponse getResourceFlowWithAllProviderAvailabilities(ResourceFlowQuery resourceFlowQuery) {
         ResourceFlowNodesData resourceFlowNodesData = getResourceFlowInputData(resourceFlowQuery);
         Set<Long> partyIdSet = resourceFlowNodesData.providerRoleSuitabilities().stream().map(RelevantProviderRoleSuitability::getPartyId).collect(Collectors.toSet());
         List<Party> partyList = partyRepository.findAllById(partyIdSet);
         Map<Long, Party> longPartyMap = MappingFunctions.mapIdsToEntities(partyList);
 
         return new DynamicCapacityGraphBuilder(resourceFlowQuery, resourceFlowNodesData, longPartyMap).computeFlowTest();
+    }
 
 
+    @Transactional(readOnly = true)
+    public ResourceFlowResponse flowTestWorkTaskTypeArea(List<TaskAreaPerWorkTaskType> taskAreaPerWorkTaskTypes) {
+        ResourceFlowQuery resourceFlowQuery = getResourceFlowQuery(taskAreaPerWorkTaskTypes);
+        return getResourceFlowWithAllProviderAvailabilities(resourceFlowQuery);
     }
 }

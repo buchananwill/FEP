@@ -30,4 +30,6 @@ public interface WorkTaskTypeRepository extends EntityGraphJpaRepository<WorkTas
     List<WorkTaskType> findByName_NameIn(Collection<String> names);
 
         List<WorkTaskType> findByName_NameLike(String name);
-    }
+
+    List<WorkTaskType> findByKnowledgeDomain_Id(Long id);
+}
