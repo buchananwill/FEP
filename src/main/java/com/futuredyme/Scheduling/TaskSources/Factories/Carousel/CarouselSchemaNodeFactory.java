@@ -8,10 +8,13 @@ import com.futuredyme.Algorithms.QueueTree.QueueProcessObserver;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.Algorithms.Tessellation.Observer;
 import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
+import com.futuredyme.Entities.Metrics.QueueTreeNode;
+import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.WorkSchemaNodeFeasibility;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.FlexibleEntryToken;
@@ -20,11 +23,6 @@ import com.futuredyme.Scheduling.TaskSources.Factories.Managers.AggregateCycleTe
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
-import com.futuredyme.Entities.Metrics.QueueTreeNode;
-import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -406,13 +404,6 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         }
     }
 
-    @Override
-    public WorkSchemaNodeFeasibility joinFeasibilityReport(FeasibilityReport feasibilityReport) {
-        List<WorkSchemaNodeFeasibility> list = taskSources.stream()
-                .map(source -> source.joinFeasibilityReport(feasibilityReport))
-                .toList();
-        return super.joinFeasibilityReport(feasibilityReport);
-    }
 
     @Override
     public int getTotalExpectedAllocationVolume() {

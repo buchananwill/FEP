@@ -6,7 +6,6 @@ import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.JGraphT.Graphs.ClassificationGraph;
 import com.futuredyme.Scheduling.Build.TasksWithBoxes.TaskSourceBoxCache;
 import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
@@ -24,8 +23,6 @@ public interface ScheduleBuilderBean {
     ClassificationGraph<WorkTaskType, Party, Set<ResourceRequirementItem>, DefaultWeightedEdge> getPartySuitabilityBandwidthGraph();
 
     TaskSourceBoxCache getTaskSourceBoxCache(Long cycleId);
-
-    FeasibilityReport getFeasibilityReport(Long cycleId);
 
     /**
      * TODO: Could we add a parameter here for the ProviderRoleType??

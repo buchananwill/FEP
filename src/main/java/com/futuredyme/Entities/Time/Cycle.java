@@ -3,10 +3,7 @@ package com.futuredyme.Entities.Time;
 import com.futuredyme.Dto.Generic.Primary.CycleDto;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
-import com.futuredyme.Entities.Scheduling.Series.Schema.IntegerScalarProduct;
 import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocation;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.CycleSubspanGroupSnapshot;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.Scheduling.Cache.CycleModel;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -170,13 +167,6 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
 
     public void setCycleStartDay(DayOfWeek cycleDayZero) {
         this.cycleDayZero = cycleDayZero;
-    }
-
-    public void createCycleSubspanGroupSnapshotList(FeasibilityReport feasibilityReport) {
-        new HashSet<>(getValidCycleSubspanGroups()).stream()
-                .collect(Collectors.groupingBy(CycleSubspanGroup::getSize))
-                .forEach((key, value) -> new CycleSubspanGroupSnapshot(new IntegerScalarProduct(value.size(), key), feasibilityReport));
-
     }
 
     public Integer getDayOrdinal(CycleSubspan cycleSubspan) {

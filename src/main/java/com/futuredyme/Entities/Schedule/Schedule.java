@@ -6,7 +6,7 @@ import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.ReportStatus;
+import com.futuredyme.Entities.Scheduling.Series.ReportStatus;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.CostFunctionCreatorFactory;
 import jakarta.persistence.*;

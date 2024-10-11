@@ -5,7 +5,6 @@ import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.JGraphT.Graphs.ClassificationGraph;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.DataAnalysis.Classification;
@@ -21,8 +20,6 @@ public interface BuildDataQueries {
     Set<WorkProjectSeries> getWorkProjectSeriesSet();
     List<NoOverlapDomainBox> getNoOverlapDomainBoxList();
     List<WorkSchemaNodeTaskSource> getTaskSourceList(NoOverlapDomainBox noOverlapDomainBox);
-
-    FeasibilityReport getFeasibilityReport();
 
     @NotNull
     ClassificationGraph<WorkTaskType, Party, Set<ResourceRequirementItem>, DefaultWeightedEdge> getPartyBandwidthGraph();

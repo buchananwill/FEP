@@ -7,7 +7,6 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
 import com.futuredyme.JGraphT.Graphs.ClassificationGraph;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
@@ -44,12 +43,6 @@ public class ScheduleBuilderBeanDataQueries implements BuildDataQueries{
     @Override
     public List<WorkSchemaNodeTaskSource> getTaskSourceList(NoOverlapDomainBox noOverlapDomainBox) {
         return scheduleBuilderBean.getTaskSourceBoxCache(cycleId).getTaskSourceList(noOverlapDomainBox);
-    }
-
-    @Override
-    public FeasibilityReport getFeasibilityReport() {
-
-        return scheduleBuilderBean.getFeasibilityReport(cycleId);
     }
 
     @Override

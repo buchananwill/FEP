@@ -16,16 +16,13 @@ import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.ReportStatus;
+import com.futuredyme.Entities.Scheduling.Series.ReportStatus;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.EntityViews.Party.IndividualClassificationsOnProviderRoleSuitability;
-import com.futuredyme.ServiceLayers.Repositories.IndividualClassificationsOnProviderRoleSuitabilityRepository;
 import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitability;
 import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitabilityRepository;
 import com.futuredyme.JGraphT.Graphs.ClassificationGraph;
 import com.futuredyme.JGraphT.Graphs.WorkTaskTypeBandwidthGraphBuilder;
-import com.futuredyme.Sandbox.ResourceFlowQueries.ResourceFlowGraphService;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.Build.Boxes.*;
 import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
@@ -41,6 +38,7 @@ import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 import com.futuredyme.ServiceLayers.Repositories.BuildMetricRepository;
+import com.futuredyme.ServiceLayers.Repositories.IndividualClassificationsOnProviderRoleSuitabilityRepository;
 import com.futuredyme.ServiceLayers.Repositories.ScheduleRepository;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleService;
@@ -67,14 +65,12 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private final OrganizationService organizationService;
     private final ScheduleRepository scheduleRepository;
     private final WorkAssignmentMapper workAssignmentMapper;
-    private final ResourceFlowGraphService resourceFlowGraphService;
     private final IndividualClassificationsOnProviderRoleSuitabilityRepository individualClassificationsOnProviderRoleSuitabilityRepository;
     private final RelevantProviderRoleSuitabilityRepository relevantProviderRoleSuitabilityRepository;
     private TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> taskQueueBuilder;
     private AssignmentForestGrower assignmentForestGrower;
     private Cycle cycle;
     private Schedule schedule;
-    private FeasibilityReport feasibilityReport;
     private AssignmentResolverConcrete assignmentResolverConcrete;
     private PartyBoxCache partyBoxCache;
     private TaskSourceBoxCache taskBoxSourceCache;
@@ -82,7 +78,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     public ModularScheduleBuilder(CycleService cycleService, TimetableQueryProducer timetableQueryProducer, OrganizationService organizationService, WorkTaskTypeBandwidthGraphBuilder workTaskTypeBandwidthGraphBuilder,
                                   ScheduleRepository scheduleRepository, WorkAssignmentMapper workAssignmentMapper,
-                                  BuildMetricRepository buildMetricRepository, ResourceFlowGraphService resourceFlowGraphService, IndividualClassificationsOnProviderRoleSuitabilityRepository individualClassificationsOnProviderRoleSuitabilityRepository, RelevantProviderRoleSuitabilityRepository relevantProviderRoleSuitabilityRepository) {
+                                  BuildMetricRepository buildMetricRepository, IndividualClassificationsOnProviderRoleSuitabilityRepository individualClassificationsOnProviderRoleSuitabilityRepository, RelevantProviderRoleSuitabilityRepository relevantProviderRoleSuitabilityRepository) {
         this.cycleService = cycleService;
         this.timetableQueryProducer = timetableQueryProducer;
         this.organizationService = organizationService;
@@ -93,7 +89,6 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         metricExtractor = new CycleBuildMetricExtractor();
         this.scheduleRepository = scheduleRepository;
         this.buildMetricRepository = buildMetricRepository;
-        this.resourceFlowGraphService = resourceFlowGraphService;
         this.individualClassificationsOnProviderRoleSuitabilityRepository = individualClassificationsOnProviderRoleSuitabilityRepository;
         this.relevantProviderRoleSuitabilityRepository = relevantProviderRoleSuitabilityRepository;
     }
@@ -188,16 +183,6 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
                     .forEach(assignmentForestGrower::growForest);
         }
         return taskBoxSourceCache;
-    }
-
-    /**
-     * TODO create safeguards so this cannot be called before a cycle has been set via the createTaskQueue
-     * */
-    @Override
-    @Transactional
-    public FeasibilityReport getFeasibilityReport(@NotNull Long cycleId) {
-        if (feasibilityReport == null) feasibilityReport = new FeasibilityReport(getCycle(cycleId));
-        return feasibilityReport;
     }
 
     private Cycle getCycle(Long cycleId) {

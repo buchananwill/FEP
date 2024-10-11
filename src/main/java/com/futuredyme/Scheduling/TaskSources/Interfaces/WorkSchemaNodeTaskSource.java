@@ -6,8 +6,6 @@ import com.futuredyme.Algorithms.Tessellation.Observer;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.WorkSchemaNodeFeasibility;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
@@ -28,8 +26,6 @@ public interface WorkSchemaNodeTaskSource extends DomainConstrainedTaskSource<Wo
     void setWorkTaskTypeBandwidthsForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest, Map<WorkTaskType, Integer> workTaskTypeBandwidthMap);
 
     WorkSchemaNode getWorkSchemaNode();
-
-    WorkSchemaNodeFeasibility joinFeasibilityReport(FeasibilityReport feasibilityReport);
 
     int getTotalExpectedAllocationVolume();
 
