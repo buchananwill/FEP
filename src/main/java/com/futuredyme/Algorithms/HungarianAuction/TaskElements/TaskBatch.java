@@ -49,11 +49,13 @@ public class TaskBatch<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>>
     public static <T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> Comparator<TaskBatch<T,W>> getComparator() {
         Comparator<TaskBatch<T,W>> taskSize = Comparator.comparing(TaskBatch::getTaskSize);
         Comparator<TaskBatch<T,W>> size = Comparator.comparing(TaskBatch::getBatchSize);
-        Comparator<TaskBatch<T,W>> bandwidth = Comparator.comparing(TaskBatch::getTotalTaskBandwidth);
+        Comparator<TaskBatch<T,W>> totalBandwidth = Comparator.comparing(TaskBatch::getTotalTaskBandwidth);
+        Comparator<TaskBatch<T,W>> maxBandwidth = Comparator.comparing(TaskBatch::getMaxTaskBandwidth);
         Comparator<TaskBatch<T,W>> taskID = Comparator.comparing(TaskBatch::getId);
         return taskSize.reversed()
                 .thenComparing(size)
-                .thenComparing(bandwidth)
+                .thenComparing(totalBandwidth.reversed())
+                .thenComparing(maxBandwidth.reversed())
                 .thenComparing(taskID);
     }
 

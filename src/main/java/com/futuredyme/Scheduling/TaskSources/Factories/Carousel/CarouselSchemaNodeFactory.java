@@ -165,11 +165,18 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
 
     @Override
     public int getMaxTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        return outerTaskToMiddleWareTaskMap.get(taskRequest)
-                .entrySet().stream()
-                .map(entry -> entry.getKey().getMaxTaskBandwidth(entry.getValue()))
-                .reduce(Integer::sum)
-                .orElse(0);
+        return Math.toIntExact(getWorkTaskTypesForRequest(taskRequest)
+                .stream()
+                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
+                .values().stream()
+                .reduce(Math::max)
+                .orElse(0L));
+
+//        return outerTaskToMiddleWareTaskMap.get(taskRequest)
+//                .entrySet().stream()
+//                .map(entry -> entry.getKey().getMaxTaskBandwidth(entry.getValue()))
+//                .reduce(Integer::sum)
+//                .orElse(0);
     }
 
 
