@@ -130,6 +130,14 @@ public class WorkTaskType implements
     @NotAudited
     private Long partyClassificationSetId;
 
+    @Formula("""
+            (SELECT cwaac.classification_set_id FROM classification_with_available_assets_count cwaac
+            where cwaac.work_task_type_id = id)
+            """)
+    @Getter
+    @NotAudited
+    private Long assetClassificationSetId;
+
     @Getter
     @OneToMany(mappedBy = "workTaskType")
     private Collection<WorkProjectSeriesSchema> workProjectSeriesSchemas = new HashSet<>();

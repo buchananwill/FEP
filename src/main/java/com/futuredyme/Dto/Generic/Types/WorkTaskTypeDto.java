@@ -35,19 +35,22 @@ public class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType, Work
     private final ValidationTypeDto validationType;
     @Nullable
     private final Long partyClassificationSetId;
+    private final Long assetClassificationSetId;
 
     public WorkTaskTypeDto(
             Long id, String name,
             KnowledgeDomainDto knowledgeDomain,
             @Nullable KnowledgeLevelDto knowledgeLevel,
             @Nullable ValidationTypeDto validationType,
-            @Nullable Long partyClassificationSetId) {
+            @Nullable Long partyClassificationSetId,
+            Long assetClassificationSetId) {
         this.name = name;
         this.id = id;
         this.knowledgeDomain = knowledgeDomain;
         this.knowledgeLevel = knowledgeLevel;
         this.validationType = validationType;
         this.partyClassificationSetId = partyClassificationSetId;
+        this.assetClassificationSetId = assetClassificationSetId;
     }
 
     @Override
