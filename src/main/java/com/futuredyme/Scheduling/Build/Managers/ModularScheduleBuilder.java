@@ -15,6 +15,7 @@ import com.futuredyme.Entities.Scheduling.Series.ReportStatus;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.EntityViews.Party.IndividualClassificationsOnProviderRoleSuitability;
+import com.futuredyme.EntityViews.Party.OrganizationLeafTotalAllocationFeasibility;
 import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitability;
 import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitabilityRepository;
 import com.futuredyme.EntityViews.TaskAreaPerWorkTaskType;
@@ -37,6 +38,7 @@ import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 import com.futuredyme.ServiceLayers.Repositories.BuildMetricRepository;
 import com.futuredyme.ServiceLayers.Repositories.IndividualClassificationsOnProviderRoleSuitabilityRepository;
+import com.futuredyme.ServiceLayers.Repositories.OrganizationLeafTotalAllocationFeasibilityRepository;
 import com.futuredyme.ServiceLayers.Repositories.ScheduleRepository;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationService;
@@ -47,6 +49,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Component
 @Scope("prototype")
@@ -63,6 +66,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private final IndividualClassificationsOnProviderRoleSuitabilityRepository individualClassificationsOnProviderRoleSuitabilityRepository;
     private final RelevantProviderRoleSuitabilityRepository relevantProviderRoleSuitabilityRepository;
     private final TaskAreaPerWorkTaskTypeRepository taskAreaPerWorkTaskTypeRepository;
+    private final OrganizationLeafTotalAllocationFeasibilityRepository organizationLeafTotalAllocationFeasibilityRepository;
     private TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> taskQueueBuilder;
     private AssignmentForestGrower assignmentForestGrower;
     private Cycle cycle;
@@ -81,8 +85,8 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
             BuildMetricRepository buildMetricRepository,
             IndividualClassificationsOnProviderRoleSuitabilityRepository individualClassificationsOnProviderRoleSuitabilityRepository,
             RelevantProviderRoleSuitabilityRepository relevantProviderRoleSuitabilityRepository,
-            TaskAreaPerWorkTaskTypeRepository taskAreaPerWorkTaskTypeRepository
-    ) {
+            TaskAreaPerWorkTaskTypeRepository taskAreaPerWorkTaskTypeRepository,
+            OrganizationLeafTotalAllocationFeasibilityRepository organizationLeafTotalAllocationFeasibilityRepository) {
         this.cycleService = cycleService;
         this.timetableQueryProducer = timetableQueryProducer;
         this.organizationService = organizationService;
@@ -94,6 +98,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         this.individualClassificationsOnProviderRoleSuitabilityRepository = individualClassificationsOnProviderRoleSuitabilityRepository;
         this.relevantProviderRoleSuitabilityRepository = relevantProviderRoleSuitabilityRepository;
         this.taskAreaPerWorkTaskTypeRepository = taskAreaPerWorkTaskTypeRepository;
+        this.organizationLeafTotalAllocationFeasibilityRepository = organizationLeafTotalAllocationFeasibilityRepository;
     }
 
     public static Comparator<Organization> getOrganizationNameComparator() {
@@ -138,7 +143,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
         taskQueueBuilder = new TaskForestQueueBuilder(
                 taskBoxSourceCache,
-                getOwnerComparator()
+                getOwnerComparator(cycleId)
         );
 
     }
@@ -209,10 +214,10 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         return scheduleRepository.saveAndFlush(schedule);
     }
 
-    private Comparator<Organization> getOwnerComparator() {
-        Comparator<Organization> comparingTotalAllocation = getComparingTotalAllocationAsc();
+    private Comparator<Organization> getOwnerComparator(Long cycleId) {
+        Comparator<Organization> comparingTotalAllocation = getComparingTotalAllocationAsc(cycleId);
         Comparator<Organization> mostDescendantsComparator = getMostDescendantsComparator();
-        Comparator<Organization> rootComparator = getRootComparator(mostDescendantsComparator.thenComparing(comparingTotalAllocation));
+        Comparator<Organization> rootComparator = getRootComparator(mostDescendantsComparator.thenComparing(comparingTotalAllocation), cycleId);
         return (org1, org2) -> {
             if (org1.equals(org2)) return 0;
             else return rootComparator.compare(org1, org2);
@@ -251,28 +256,18 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         return assignmentForestGrower;
     }
 
-    private Comparator<Organization> getRootComparator(Comparator<Organization> inGroupTieBreaker) {
-        Comparator<Organization> comparingTotalAllocation = getComparingTotalAllocationAsc();
+    private Comparator<Organization> getRootComparator(Comparator<Organization> inGroupTieBreaker, Long cycleId) {
+        Comparator<Organization> comparingTotalAllocation = getComparingTotalAllocationAsc(cycleId);
         return getRootBasedComparator(comparingTotalAllocation.reversed(), inGroupTieBreaker);
     }
 
-    private Comparator<Organization> getComparingTotalAllocationAsc() {
-        return Comparator.comparing(organization -> {
-            NoOverlapDomainBox box = partyBoxCache.getBox(organization);
-            List<WorkSchemaNodeTaskSource> taskSourceList = taskBoxSourceCache.getTaskSourceList(box);
-            boolean seen = false;
-            Integer acc = null;
-            for (WorkSchemaNodeTaskSource workSchemaNodeTaskSource : taskSourceList) {
-                Integer totalExpectedAllocationVolume = workSchemaNodeTaskSource.getTotalExpectedAllocationVolume();
-                if (!seen) {
-                    seen = true;
-                    acc = totalExpectedAllocationVolume;
-                } else {
-                    acc = acc + totalExpectedAllocationVolume;
-                }
-            }
-            return seen ? acc : 0;
-        });
+    private Comparator<Organization> getComparingTotalAllocationAsc(Long cycleId) {
+        Map<Long, OrganizationLeafTotalAllocationFeasibility> allocationFeasibilityMap = organizationLeafTotalAllocationFeasibilityRepository.findById_CycleId(cycleId).stream().collect(Collectors.toMap(feasibility -> feasibility.getId().getOrganizationId(), f -> f));
+
+        return Comparator.comparing(organization ->
+                Optional.ofNullable(allocationFeasibilityMap.get(organization.getId()))
+                .map(OrganizationLeafTotalAllocationFeasibility::getResidualCycleSubspanCount)
+                .orElse(Integer.MAX_VALUE));
     }
 
     public static Comparator<Organization> getMostDescendantsComparator() {
