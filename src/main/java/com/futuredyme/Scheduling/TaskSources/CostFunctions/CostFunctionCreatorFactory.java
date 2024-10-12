@@ -24,9 +24,6 @@ public class CostFunctionCreatorFactory {
         CostFunctionCreator phaseCostFunction = new PhaseCostFunction.Creator();
         costFunctionCreatorMap.put(PHASE_DIFFERENCE_FROM_IDEAL, phaseCostFunction);
 
-        CostFunctionCreator partyCycleSubspanConcurrencyFunction = new PartyCycleSubspanConcurrencyFunction.Creator(allocationContext -> allocationContext.getWorkProjectSeriesCache().getPartySnapshot());
-        costFunctionCreatorMap.put(PARTY_CYCLE_SUBSPAN_CONCURRENCY, partyCycleSubspanConcurrencyFunction);
-
         CostFunctionCreator captiveTimeCostFunction = new CaptiveTimeCostFunction.Creator(allocationContext -> allocationContext.getWorkProjectSeriesCache().getPartySnapshot());
         costFunctionCreatorMap.put(CAPTIVE_TIME, captiveTimeCostFunction);
 

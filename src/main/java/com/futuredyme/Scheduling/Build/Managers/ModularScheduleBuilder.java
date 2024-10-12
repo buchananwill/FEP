@@ -5,26 +5,20 @@ import com.futuredyme.Algorithms.QueueTree.BuildMetricExtractor;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.Dto.ScheduleParametersDto;
-import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
-import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Schedule.AutoBuildParameters;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.ReportStatus;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.EntityViews.Party.IndividualClassificationsOnProviderRoleSuitability;
 import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitability;
 import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitabilityRepository;
 import com.futuredyme.EntityViews.TaskAreaPerWorkTaskType;
 import com.futuredyme.EntityViews.TaskAreaPerWorkTaskTypeRepository;
-import com.futuredyme.JGraphT.Graphs.ClassificationGraph;
-import com.futuredyme.JGraphT.Graphs.WorkTaskTypeBandwidthGraphBuilder;
 import com.futuredyme.Sandbox.ResourceFlowQueries.ResourceFlowQueryHandler;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.Build.Boxes.*;
@@ -35,7 +29,7 @@ import com.futuredyme.Scheduling.Build.Tasks.AssignmentResolverConcrete;
 import com.futuredyme.Scheduling.Build.TasksWithBoxes.AssignmentForestGrower;
 import com.futuredyme.Scheduling.Build.TasksWithBoxes.TaskSourceBoxCache;
 import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
-import com.futuredyme.Scheduling.Cache.WorkTaskTypeGraphBasedCache;
+import com.futuredyme.Scheduling.Cache.WorkTaskTypeClassificationBasedCache;
 import com.futuredyme.Scheduling.ResourceFulfillment.SimpleWorkTaskSeriesResourceAssigner;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.ResourceType;
@@ -48,21 +42,17 @@ import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleService;
 import org.jetbrains.annotations.NotNull;
-import org.jgrapht.graph.DefaultWeightedEdge;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
-import java.util.function.Function;
 
 @Component
 @Scope("prototype")
 public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     public static final String COLON_SEPARATOR = ":";
-    private final ClassificationGraph<WorkTaskType, Party, Set<ResourceRequirementItem>, DefaultWeightedEdge> partySuitabilityBandwidthGraph;
-    private final ClassificationGraph<WorkTaskType, Asset, Set<ResourceRequirementItem>, DefaultWeightedEdge> assetSuitabilityBandwidthGraph;
     private final BuildMetricExtractor<WorkProjectSeriesFactory, CycleWorkerGrouping, BuildMetric> metricExtractor;
     private final SchedulingWorkProjectSeriesCache workProjectSeriesCache;
     private final CycleService cycleService;
@@ -82,45 +72,28 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private TaskSourceBoxCache taskBoxSourceCache;
     private final BuildMetricRepository buildMetricRepository;
 
-    public ModularScheduleBuilder(CycleService cycleService, TimetableQueryProducer timetableQueryProducer, OrganizationService organizationService, WorkTaskTypeBandwidthGraphBuilder workTaskTypeBandwidthGraphBuilder,
-                                  ScheduleRepository scheduleRepository, WorkAssignmentMapper workAssignmentMapper,
-                                  BuildMetricRepository buildMetricRepository, IndividualClassificationsOnProviderRoleSuitabilityRepository individualClassificationsOnProviderRoleSuitabilityRepository, RelevantProviderRoleSuitabilityRepository relevantProviderRoleSuitabilityRepository, TaskAreaPerWorkTaskTypeRepository taskAreaPerWorkTaskTypeRepository) {
+    public ModularScheduleBuilder(
+            CycleService cycleService,
+            TimetableQueryProducer timetableQueryProducer,
+            OrganizationService organizationService,
+            ScheduleRepository scheduleRepository,
+            WorkAssignmentMapper workAssignmentMapper,
+            BuildMetricRepository buildMetricRepository,
+            IndividualClassificationsOnProviderRoleSuitabilityRepository individualClassificationsOnProviderRoleSuitabilityRepository,
+            RelevantProviderRoleSuitabilityRepository relevantProviderRoleSuitabilityRepository,
+            TaskAreaPerWorkTaskTypeRepository taskAreaPerWorkTaskTypeRepository
+    ) {
         this.cycleService = cycleService;
         this.timetableQueryProducer = timetableQueryProducer;
         this.organizationService = organizationService;
-        partySuitabilityBandwidthGraph = workTaskTypeBandwidthGraphBuilder.getPartySuitabilityBandwidthGraph();
-        assetSuitabilityBandwidthGraph = workTaskTypeBandwidthGraphBuilder.getAssetSuitabilityBandwidthGraph();
         this.workAssignmentMapper = workAssignmentMapper;
-        workProjectSeriesCache = new WorkTaskTypeGraphBasedCache(partySuitabilityBandwidthGraph, assetSuitabilityBandwidthGraph, this::getAssetCapacity, this::getPartyCapacity);
+        workProjectSeriesCache = new WorkTaskTypeClassificationBasedCache();
         metricExtractor = new CycleBuildMetricExtractor();
         this.scheduleRepository = scheduleRepository;
         this.buildMetricRepository = buildMetricRepository;
         this.individualClassificationsOnProviderRoleSuitabilityRepository = individualClassificationsOnProviderRoleSuitabilityRepository;
         this.relevantProviderRoleSuitabilityRepository = relevantProviderRoleSuitabilityRepository;
         this.taskAreaPerWorkTaskTypeRepository = taskAreaPerWorkTaskTypeRepository;
-    }
-
-    private Integer getPartyCapacity(Party party, Set<ResourceRequirementItem> workTaskTypeResourceRequirements) {
-        return getRoleCapacity(party::getProviderRole, providerRole -> providerRole.getMaximumAllocationPerCycle(cycle), workTaskTypeResourceRequirements, ResourceRequirementItem::getProviderRoleType);
-    }
-
-    private <RoleEntityType, RoleEntity> Integer getRoleCapacity(Function<RoleEntityType, Optional<RoleEntity>> roleEntityTypeOptionalFunction, Function<RoleEntity, Integer> roleEntityIntegerFunction, Set<ResourceRequirementItem> resourceRequirementItems, Function<ResourceRequirementItem, RoleEntityType> requirementToRoleTypeItem) {
-        if (this.cycle == null) throw new IllegalStateException("Cannot calculate capacity before cycle is defined.");
-        Integer sumOfMatchingRoleTypeCapacities = resourceRequirementItems.stream()
-                .map(requirementToRoleTypeItem)
-                .filter(Objects::nonNull)
-                .map(roleEntityTypeOptionalFunction)
-                .filter(Optional::isPresent)
-                .map(Optional::get)
-                .map(roleEntityIntegerFunction)
-                .reduce(Integer::sum)
-                .orElse(0);
-        return Math.min(cycle.getCycleSubSpans().size(), sumOfMatchingRoleTypeCapacities);
-
-    }
-
-    private Integer getAssetCapacity(Asset asset, Set<ResourceRequirementItem> resourceRequirementItems) {
-        return getRoleCapacity(asset::getAssetRole, assetRole -> assetRole.getMaximumAllocationPerCycle(cycle), resourceRequirementItems, ResourceRequirementItem::getAssetRoleType);
     }
 
     public static Comparator<Organization> getOrganizationNameComparator() {
@@ -157,11 +130,6 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         } catch (NumberFormatException e) {
             return -1;
         }
-    }
-
-    @Override
-    public @NotNull ClassificationGraph<WorkTaskType, Party, Set<ResourceRequirementItem>, DefaultWeightedEdge> getPartySuitabilityBandwidthGraph() {
-        return partySuitabilityBandwidthGraph;
     }
 
     private void createTaskQueue(Long cycleId) {
