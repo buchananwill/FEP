@@ -13,18 +13,6 @@ public class FactoryMetricManager {
 
     private final WorkProjectSeries workProjectSeries;
 
-    public Map<CycleSubspanGroup, WorkProjectSeriesMetric> getSubspanGroupWorkProjectSeriesMetricMap() {
-        return subspanGroupWorkProjectSeriesMetricMap;
-    }
-
-    public Map<CycleSubspanGroup, Integer> getCycleSubspanGroupInfinityCountMap() {
-        return cycleSubspanGroupInfinityCountMap;
-    }
-
-    public Map<CycleSubspanGroup, Integer> getCycleSubspanGroupFiniteCountMap() {
-        return cycleSubspanGroupFiniteCountMap;
-    }
-
     final Map<CycleSubspanGroup, WorkProjectSeriesMetric> subspanGroupWorkProjectSeriesMetricMap = new HashMap<CycleSubspanGroup, WorkProjectSeriesMetric>();
     final Map<CycleSubspanGroup, Integer> cycleSubspanGroupInfinityCountMap = new HashMap<CycleSubspanGroup, Integer>();
     final Map<CycleSubspanGroup, Integer> cycleSubspanGroupFiniteCountMap = new HashMap<CycleSubspanGroup, Integer>();

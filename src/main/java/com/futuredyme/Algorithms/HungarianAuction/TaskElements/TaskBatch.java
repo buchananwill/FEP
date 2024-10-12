@@ -2,6 +2,7 @@ package com.futuredyme.Algorithms.HungarianAuction.TaskElements;
 
 import com.futuredyme.Algorithms.HungarianAuction.Method.Assignment;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
+import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -13,13 +14,11 @@ public class TaskBatch<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>>
     private static final int BASE_TASK_SIZE = 1;
     private static final AtomicInteger taskBatchCounter = new AtomicInteger();
     private final Set<TaskRequest<T, W>> tasks = new HashSet<>();
+    @Getter
     private final int degreeOfNesting;
+    @Getter
     private final int taskSize;
-
-    public int getId() {
-        return id;
-    }
-
+    @Getter
     private final int id;
     private Set<Assignment<T,W>> outcomes;
 
@@ -48,27 +47,14 @@ public class TaskBatch<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>>
     }
 
     public static <T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> Comparator<TaskBatch<T,W>> getComparator() {
-        Comparator<TaskBatch<T,W>> nesting = Comparator.comparing(TaskBatch::getDegreeOfNesting);
-        Comparator<TaskBatch<T,W>> taskLength = Comparator.comparing(TaskBatch::getTaskSize);
+        Comparator<TaskBatch<T,W>> taskSize = Comparator.comparing(TaskBatch::getTaskSize);
         Comparator<TaskBatch<T,W>> size = Comparator.comparing(TaskBatch::getBatchSize);
         Comparator<TaskBatch<T,W>> bandwidth = Comparator.comparing(TaskBatch::getTotalTaskBandwidth);
         Comparator<TaskBatch<T,W>> taskID = Comparator.comparing(TaskBatch::getId);
-        return taskID;
-/*
-        return nesting // Least nesting first - i.e. the root of the allocation tree.
-                .thenComparing(taskLength.reversed())  // Largest task lengths first.
-                .thenComparing(size) // Batches with fewest tasks first, to keep the combinations suppressed.
-                .thenComparing(bandwidth.reversed()) // Bigger bandwidth first.
-                .thenComparing(taskID); // Tie-breaker using the ID.
-*/
-    }
-
-    public int getDegreeOfNesting() {
-        return this.degreeOfNesting;
-    }
-
-    public int getTaskSize(){
-        return this.taskSize;
+        return taskSize.reversed()
+                .thenComparing(size)
+                .thenComparing(bandwidth)
+                .thenComparing(taskID);
     }
 
     public int getBatchSize() {
