@@ -1,5 +1,6 @@
 package com.futuredyme.EntityViews.Party;
 
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.EntityViews.ResourceRoleSuitability;
 import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
@@ -17,7 +18,7 @@ import org.hibernate.annotations.Immutable;
 @Entity
 @Immutable
 @Table(name = "relevant_provider_role_suitabilities")
-public class RelevantProviderRoleSuitability implements ResourceRoleSuitability {
+public class RelevantProviderRoleSuitability implements ResourceRoleSuitability<ProviderRole> {
     @EmbeddedId
     private RelevantProviderRoleSuitabilityId id;
 

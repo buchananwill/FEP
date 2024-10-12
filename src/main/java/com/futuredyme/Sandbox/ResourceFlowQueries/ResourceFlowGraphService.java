@@ -3,7 +3,9 @@ package com.futuredyme.Sandbox.ResourceFlowQueries;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQuery;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowResponse;
 import com.futuredyme.Entities.Party.Party;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.EntityViews.Party.IndividualClassificationsOnProviderRoleSuitability;
+import com.futuredyme.EntityViews.ResourceRoleSuitability;
 import com.futuredyme.ServiceLayers.Repositories.IndividualClassificationsOnProviderRoleSuitabilityRepository;
 import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitability;
 import com.futuredyme.ServiceLayers.Repositories.RelevantProviderRoleSuitabilityRepository;
@@ -40,18 +42,18 @@ public class ResourceFlowGraphService {
     @Transactional
     public ResourceFlowResponse buildGraph(ResourceFlowQuery query) {
 
-        return new ResourceFlowGraphBuilder(this::getResourceFlowInputData).getResourceFlowResponse(query);
+        return new ResourceFlowGraphBuilder<>(this::getResourceFlowInputData).getResourceFlowResponse(query);
 
     }
 
-    private @NotNull ResourceFlowNodesData getResourceFlowInputData(ResourceFlowQuery query1) {
+    private @NotNull ResourceFlowNodesData<ProviderRole> getResourceFlowInputData(ResourceFlowQuery query1) {
         Map<Long, Integer> resourceFlowQuery = query1.workTaskTypeIdToLoadMap();
 
         List<IndividualClassificationsOnProviderRoleSuitability> resourceRequirementItems = individualClassificationsOnProviderRoleSuitabilityRepository.findByWorkTaskTypeIdIn(resourceFlowQuery.keySet());
         List<Long> rriIdList = MappingFunctions.listToOtherList(resourceRequirementItems, IndividualClassificationsOnProviderRoleSuitability::getResourceRequirementItemId);
 
         List<RelevantProviderRoleSuitability> byIdResourceRequirementItemIdIn = relevantProviderRoleSuitabilityRepository.findById_ResourceRequirementItemIdIn(rriIdList);
-        return new ResourceFlowNodesData(byIdResourceRequirementItemIdIn, resourceRequirementItems);
+        return new ResourceFlowNodesData<>(byIdResourceRequirementItemIdIn, resourceRequirementItems);
     }
 
 
@@ -74,12 +76,12 @@ public class ResourceFlowGraphService {
 
     @Transactional(readOnly = true)
     public ResourceFlowResponse getResourceFlowWithAllProviderAvailabilities(ResourceFlowQuery resourceFlowQuery) {
-        ResourceFlowNodesData resourceFlowNodesData = getResourceFlowInputData(resourceFlowQuery);
-        Set<Long> partyIdSet = resourceFlowNodesData.providerRoleSuitabilities().stream().map(RelevantProviderRoleSuitability::getPartyId).collect(Collectors.toSet());
+        ResourceFlowNodesData<ProviderRole> resourceFlowNodesData = getResourceFlowInputData(resourceFlowQuery);
+        Set<Long> partyIdSet = resourceFlowNodesData.resourceRoleSuitabilities().stream().map(ResourceRoleSuitability::getBaseResourceId).collect(Collectors.toSet());
         List<Party> partyList = partyRepository.findAllById(partyIdSet);
         Map<Long, Party> longPartyMap = MappingFunctions.mapIdsToEntities(partyList);
 
-        return new DynamicCapacityGraphBuilder(resourceFlowQuery, resourceFlowNodesData, longPartyMap).computeFlowTest();
+        return new DynamicCapacityGraphBuilder<>(resourceFlowQuery, resourceFlowNodesData, longPartyMap).computeFlowTest();
     }
 
 

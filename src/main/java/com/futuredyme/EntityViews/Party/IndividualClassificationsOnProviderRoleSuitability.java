@@ -1,6 +1,8 @@
 package com.futuredyme.EntityViews.Party;
 
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
+import com.futuredyme.EntityViews.ResourceRequirementItemWithClassification;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -17,7 +19,7 @@ import org.hibernate.annotations.Immutable;
 @Entity
 @Immutable
 @Table(name = "individual_classifications_on_provider_role_suitability")
-public class IndividualClassificationsOnProviderRoleSuitability implements LongIdentifiable {
+public class IndividualClassificationsOnProviderRoleSuitability implements LongIdentifiable, ResourceRequirementItemWithClassification<ProviderRole> {
     @Id
     @Column(name = "resource_requirement_item_id")
     private Long resourceRequirementItemId;
@@ -40,5 +42,25 @@ public class IndividualClassificationsOnProviderRoleSuitability implements LongI
     @Override
     public Long getId() {
         return resourceRequirementItemId;
+    }
+
+    @Override
+    public Long getClassificationSetId() {
+        return classificationSetId;
+    }
+
+    @Override
+    public Long getResourceRequirementItemId() {
+        return resourceRequirementItemId;
+    }
+
+    @Override
+    public Long getWorkTaskTypeId() {
+        return workTaskTypeId;
+    }
+
+    @Override
+    public Long getResourceRoleTypeId() {
+        return providerRoleTypeId;
     }
 }

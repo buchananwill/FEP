@@ -3,12 +3,11 @@ package com.futuredyme.Entities.Party;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Party.Graph.PartyNode;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
+import com.futuredyme.Entities.Roles.Party.Provider.*;
+import com.futuredyme.Entities.Roles.ResourceWithAvailability;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.ui.Color;
+import com.futuredyme.EntityViews.ResourceRequirementItemWithClassification;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -24,7 +23,7 @@ import java.util.stream.Collectors;
 @Table(name = "party")
 @Inheritance(strategy = InheritanceType.JOINED)
 @Audited
-public abstract class Party implements Nameable, LongIdentifiable {
+public abstract class Party implements Nameable, LongIdentifiable, ResourceWithAvailability<ProviderRole> {
     public static final String CAMEL_CASE = "party";
     @Id
     @GeneratedValue
@@ -67,6 +66,21 @@ public abstract class Party implements Nameable, LongIdentifiable {
 
     public Collection<ProviderRoleAvailability> getProviderRoleAvailabilities() {
         return providerRoleAvailability;
+    }
+
+    @Override
+    public List<RoleAvailability<ProviderRole>> getRoleAvailabilities() {
+        return new ArrayList<>(providerRoleAvailability);
+    }
+
+    @Override
+    public List<RoleAvailability<ProviderRole>> getRoleAvailabilities(ResourceRequirementItemWithClassification<ProviderRole> requirementItemWithClassification) {
+        Long resourceRoleTypeId = requirementItemWithClassification.getResourceRoleTypeId();
+        List<ProviderRoleAvailability> list = getProviderRoleAvailabilities()
+                .stream()
+                .filter(pra -> pra.getProviderRole().getType().getId().equals(resourceRoleTypeId))
+                .toList();
+        return new ArrayList<>(list);
     }
 
     protected void setWorkTaskTypeProviderRoleTypeSuitabilities(List<ProviderRoleTypeWorkTaskTypeSuitability> workTaskTypeProviderRoleTypeSuitabilities) {

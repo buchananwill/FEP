@@ -21,17 +21,17 @@ public class RelevantProviderRoleSuitabilityId implements Serializable {
     private Long partyId;
 
     @Override
+    public int hashCode() {
+        return Objects.hash(partyId, resourceRequirementItemId);
+    }
+
+    @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || Hibernate.getClass(this) != Hibernate.getClass(o)) return false;
         RelevantProviderRoleSuitabilityId entity = (RelevantProviderRoleSuitabilityId) o;
         return Objects.equals(this.partyId, entity.partyId) &&
                 Objects.equals(this.resourceRequirementItemId, entity.resourceRequirementItemId);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(partyId, resourceRequirementItemId);
     }
 
 }

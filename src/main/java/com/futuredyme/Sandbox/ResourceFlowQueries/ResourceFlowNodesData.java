@@ -1,12 +1,12 @@
 package com.futuredyme.Sandbox.ResourceFlowQueries;
 
-import com.futuredyme.EntityViews.Party.IndividualClassificationsOnProviderRoleSuitability;
-import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitability;
+import com.futuredyme.EntityViews.ResourceRequirementItemWithClassification;
+import com.futuredyme.EntityViews.ResourceRoleSuitability;
 
 import java.util.List;
 
-public record ResourceFlowNodesData(
-        List<RelevantProviderRoleSuitability> providerRoleSuitabilities,
-        List<IndividualClassificationsOnProviderRoleSuitability> resourceRequirementItems
+public record ResourceFlowNodesData<T>(
+        List<? extends ResourceRoleSuitability<T>> resourceRoleSuitabilities,
+        List<? extends ResourceRequirementItemWithClassification<T>> resourceRequirementItems
 ) {
 }

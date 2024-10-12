@@ -14,6 +14,10 @@ import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.ReportStatus;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Time.Cycle;
+import com.futuredyme.EntityViews.Asset.IndividualClassificationsOnAssetRoleSuitability;
+import com.futuredyme.EntityViews.Asset.IndividualClassificationsOnAssetRoleSuitabilityRepository;
+import com.futuredyme.EntityViews.Asset.RelevantAssetRoleSuitability;
+import com.futuredyme.EntityViews.Asset.RelevantAssetRoleSuitabilityRepository;
 import com.futuredyme.EntityViews.Party.IndividualClassificationsOnProviderRoleSuitability;
 import com.futuredyme.EntityViews.Party.OrganizationLeafTotalAllocationFeasibility;
 import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitability;
@@ -73,6 +77,8 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private PartyBoxCache partyBoxCache;
     private TaskSourceBoxCache taskBoxSourceCache;
     private final BuildMetricRepository buildMetricRepository;
+    private final IndividualClassificationsOnAssetRoleSuitabilityRepository individualClassificationsOnAssetRoleSuitabilityRepository;
+    private final RelevantAssetRoleSuitabilityRepository relevantAssetRoleSuitabilityRepository;
 
     public ModularScheduleBuilder(
             CycleService cycleService,
@@ -84,7 +90,9 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
             IndividualClassificationsOnProviderRoleSuitabilityRepository individualClassificationsOnProviderRoleSuitabilityRepository,
             RelevantProviderRoleSuitabilityRepository relevantProviderRoleSuitabilityRepository,
             TaskAreaPerWorkTaskTypeRepository taskAreaPerWorkTaskTypeRepository,
-            OrganizationLeafTotalAllocationFeasibilityRepository organizationLeafTotalAllocationFeasibilityRepository) {
+            OrganizationLeafTotalAllocationFeasibilityRepository organizationLeafTotalAllocationFeasibilityRepository,
+            IndividualClassificationsOnAssetRoleSuitabilityRepository individualClassificationsOnAssetRoleSuitabilityRepository,
+            RelevantAssetRoleSuitabilityRepository relevantAssetRoleSuitabilityRepository) {
         this.cycleService = cycleService;
         this.timetableQueryProducer = timetableQueryProducer;
         this.organizationService = organizationService;
@@ -97,6 +105,8 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         this.relevantProviderRoleSuitabilityRepository = relevantProviderRoleSuitabilityRepository;
         this.taskAreaPerWorkTaskTypeRepository = taskAreaPerWorkTaskTypeRepository;
         this.organizationLeafTotalAllocationFeasibilityRepository = organizationLeafTotalAllocationFeasibilityRepository;
+        this.individualClassificationsOnAssetRoleSuitabilityRepository = individualClassificationsOnAssetRoleSuitabilityRepository;
+        this.relevantAssetRoleSuitabilityRepository = relevantAssetRoleSuitabilityRepository;
     }
 
     public static Comparator<Organization> getOrganizationNameComparator() {
@@ -241,8 +251,13 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         List<Long> workTaskTypeIdList = MappingFunctions.listToOtherList(taskAreaPerWorkTaskTypeRepository.findAll(), TaskAreaPerWorkTaskType::getId);
         List<IndividualClassificationsOnProviderRoleSuitability> classifications = individualClassificationsOnProviderRoleSuitabilityRepository.findByWorkTaskTypeIdIn(workTaskTypeIdList);
         List<RelevantProviderRoleSuitability> suitabilities = relevantProviderRoleSuitabilityRepository.findByWorkTaskTypeIdIn(workTaskTypeIdList);
+        List<IndividualClassificationsOnAssetRoleSuitability> assetRequirementClassifications = individualClassificationsOnAssetRoleSuitabilityRepository.findByWorkTaskTypeIdIn(workTaskTypeIdList);
+        List<RelevantAssetRoleSuitability> assetRoleSuitabilityList = relevantAssetRoleSuitabilityRepository.findByWorkTaskTypeIdIn(workTaskTypeIdList);
 
-        return Map.of(ResourceType.PARTY, new PartySimpleCacheResourceQueryHandler(suitabilities, classifications));
+        return Map.of(
+                ResourceType.PARTY, new SimpleCacheResourceQueryHandler<>(suitabilities, classifications),
+                ResourceType.ASSET, new SimpleCacheResourceQueryHandler<>(assetRoleSuitabilityList, assetRequirementClassifications)
+        );
     }
 
     private @NotNull PartyBoxCache getPartyBoxCache() {

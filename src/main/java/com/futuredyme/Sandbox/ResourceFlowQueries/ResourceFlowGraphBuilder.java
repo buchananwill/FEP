@@ -2,9 +2,8 @@ package com.futuredyme.Sandbox.ResourceFlowQueries;
 
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQuery;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowResponse;
-import com.futuredyme.EntityViews.Party.IndividualClassificationsOnProviderRoleSuitability;
-import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitability;
-import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitabilityId;
+import com.futuredyme.EntityViews.ResourceRequirementItemWithClassification;
+import com.futuredyme.EntityViews.ResourceRoleSuitability;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -14,39 +13,39 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-public class ResourceFlowGraphBuilder implements ResourceFlowQueryHandler {
+public class ResourceFlowGraphBuilder<T> implements ResourceFlowQueryHandler {
 
-    private final Function<ResourceFlowQuery, ResourceFlowNodesData> inputDataSource;
+    private final Function<ResourceFlowQuery, ResourceFlowNodesData<T>> inputDataSource;
 
-    public ResourceFlowGraphBuilder(Function<ResourceFlowQuery, ResourceFlowNodesData> inputDataSource) {
+    public ResourceFlowGraphBuilder(Function<ResourceFlowQuery, ResourceFlowNodesData<T>> inputDataSource) {
         this.inputDataSource = inputDataSource;
     }
 
     @Override
     public @NotNull ResourceFlowResponse getResourceFlowResponse(ResourceFlowQuery resourceFlowQuery) {
         Map<Long, Integer> queryTargets = resourceFlowQuery.workTaskTypeIdToLoadMap();
-        ResourceFlowNodesData resourceFlowNodesData = inputDataSource.apply(resourceFlowQuery);
-        List<RelevantProviderRoleSuitability> byIdResourceRequirementItemIdIn = resourceFlowNodesData.providerRoleSuitabilities();
-        List<IndividualClassificationsOnProviderRoleSuitability> resourceRequirementItems = resourceFlowNodesData.resourceRequirementItems();
+        ResourceFlowNodesData<T> resourceFlowNodesData = inputDataSource.apply(resourceFlowQuery);
+        List<? extends ResourceRoleSuitability<T>> byIdResourceRequirementItemIdIn = resourceFlowNodesData.resourceRoleSuitabilities();
+        List<? extends ResourceRequirementItemWithClassification<T>> resourceRequirementItems = resourceFlowNodesData.resourceRequirementItems();
         ResourceFlowGraphInterface resourceFlowGraph = new ResourceFlowGraph();
-        Map<Long, List<RelevantProviderRoleSuitability>> longListMap = byIdResourceRequirementItemIdIn.stream().collect(Collectors.groupingBy(RelevantProviderRoleSuitability::getResourceRequirementItemId));
+        Map<Long, List<ResourceRoleSuitability<T>>> longListMap = byIdResourceRequirementItemIdIn.stream().collect(Collectors.groupingBy(ResourceRoleSuitability::getResourceRequirementItemId));
 
-        Set<Long> partyIds = byIdResourceRequirementItemIdIn.stream().map(RelevantProviderRoleSuitability::getId).map(RelevantProviderRoleSuitabilityId::getPartyId).collect(Collectors.toSet());
+        Set<Long> baseResourceIds = byIdResourceRequirementItemIdIn.stream().map(ResourceRoleSuitability::getBaseResourceId).collect(Collectors.toSet());
 
         // Add Resource nodes and edges from Resource nodes to Sink
-        resourceFlowGraph.addResources(partyIds);
+        resourceFlowGraph.addResources(baseResourceIds);
 
         int totalResourcesRequired = 0;
 
         // Add RRI nodes and edges from Source to RRI nodes
-        for (IndividualClassificationsOnProviderRoleSuitability queryItem : resourceRequirementItems) {
+        for (ResourceRequirementItemWithClassification<?> queryItem : resourceRequirementItems) {
             Integer countForThisRri = queryTargets.get(queryItem.getWorkTaskTypeId());
-            resourceFlowGraph.addTask(queryItem.getId(), countForThisRri);
+            resourceFlowGraph.addTask(queryItem.getResourceRequirementItemId(), countForThisRri);
             totalResourcesRequired += countForThisRri;
 
             // Connect Resource to suitable RRI nodes
-            for (RelevantProviderRoleSuitability suitableResource : longListMap.getOrDefault(queryItem.getId(), new ArrayList<>())) {
-                resourceFlowGraph.addTaskResourcePath(queryItem.getId(), suitableResource.getPartyId());
+            for (ResourceRoleSuitability<T> suitableResource : longListMap.getOrDefault(queryItem.getResourceRequirementItemId(), new ArrayList<>())) {
+                resourceFlowGraph.addTaskResourcePath(queryItem.getResourceRequirementItemId(), suitableResource.getBaseResourceId());
             }
         }
 
