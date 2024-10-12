@@ -2,7 +2,7 @@ package com.futuredyme.ServiceLayers.V2.Services.Schedules;
 
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowResponse;
 import com.futuredyme.EntityViews.TaskAreaPerWorkTaskType;
-import com.futuredyme.EntityViews.TaskAreaPerWorkTaskTypeRepository;
+import com.futuredyme.ServiceLayers.Repositories.TaskAreaPerWorkTaskTypeRepository;
 import com.futuredyme.Sandbox.ResourceFlowQueries.ResourceFlowGraphService;
 import org.springframework.stereotype.Service;
 

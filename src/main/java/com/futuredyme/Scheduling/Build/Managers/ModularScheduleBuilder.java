@@ -17,11 +17,10 @@ import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.EntityViews.Party.IndividualClassificationsOnProviderRoleSuitability;
 import com.futuredyme.EntityViews.Party.OrganizationLeafTotalAllocationFeasibility;
 import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitability;
-import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitabilityRepository;
+import com.futuredyme.ServiceLayers.Repositories.RelevantProviderRoleSuitabilityRepository;
 import com.futuredyme.EntityViews.TaskAreaPerWorkTaskType;
-import com.futuredyme.EntityViews.TaskAreaPerWorkTaskTypeRepository;
+import com.futuredyme.ServiceLayers.Repositories.TaskAreaPerWorkTaskTypeRepository;
 import com.futuredyme.Sandbox.ResourceFlowQueries.ResourceFlowQueryHandler;
-import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.Build.Boxes.*;
 import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
 import com.futuredyme.Scheduling.Build.Process.ProcessBuild;
@@ -35,7 +34,6 @@ import com.futuredyme.Scheduling.ResourceFulfillment.SimpleWorkTaskSeriesResourc
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.ResourceType;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
-import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 import com.futuredyme.ServiceLayers.Repositories.BuildMetricRepository;
 import com.futuredyme.ServiceLayers.Repositories.IndividualClassificationsOnProviderRoleSuitabilityRepository;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationLeafTotalAllocationFeasibilityRepository;
@@ -243,6 +241,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         List<Long> workTaskTypeIdList = MappingFunctions.listToOtherList(taskAreaPerWorkTaskTypeRepository.findAll(), TaskAreaPerWorkTaskType::getId);
         List<IndividualClassificationsOnProviderRoleSuitability> classifications = individualClassificationsOnProviderRoleSuitabilityRepository.findByWorkTaskTypeIdIn(workTaskTypeIdList);
         List<RelevantProviderRoleSuitability> suitabilities = relevantProviderRoleSuitabilityRepository.findByWorkTaskTypeIdIn(workTaskTypeIdList);
+
         return Map.of(ResourceType.PARTY, new PartySimpleCacheResourceQueryHandler(suitabilities, classifications));
     }
 

@@ -4,7 +4,7 @@ import com.futuredyme.Dto.DataSummaries.TaskAreaPerKnowledgeDomainDto;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowResponse;
 import com.futuredyme.Dto.mapping.TaskAreaPerKnowledgeDomainMapper;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.EntityViews.TaskAreaPerWorkTaskTypeRepository;
+import com.futuredyme.ServiceLayers.Repositories.TaskAreaPerWorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.Repositories.TaskAreaPerKnowledgeDomainRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import org.springframework.stereotype.Service;
