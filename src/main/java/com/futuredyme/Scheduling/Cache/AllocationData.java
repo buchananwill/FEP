@@ -37,8 +37,11 @@ package com.futuredyme.Scheduling.Cache;
 
 
 import com.futuredyme.Sandbox.ResourceFlowQueries.ResourceFlowQueryHandler;
+import com.futuredyme.Scheduling.TaskSources.CostFunctions.ResourceType;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.Map;
 
 public class AllocationData implements AllocationContext {
 
@@ -46,11 +49,11 @@ public class AllocationData implements AllocationContext {
     private SchedulingWorkProjectSeriesCache lessonCycles;
     @Setter
     private TimetableQuery timetableQuery;
-    @Getter
-    private ResourceFlowQueryHandler resourceFlowQueryHandler;
 
-    public AllocationData(SchedulingWorkProjectSeriesCache lessonCycles, TimetableQuery timetableQuery, ResourceFlowQueryHandler resourceFlowQueryHandler) {
-        this.resourceFlowQueryHandler = resourceFlowQueryHandler;
+    private Map<ResourceType, ResourceFlowQueryHandler> resourceFlowQueryHandlerMap;
+
+    public AllocationData(SchedulingWorkProjectSeriesCache lessonCycles, TimetableQuery timetableQuery, Map<ResourceType, ResourceFlowQueryHandler> resourceFlowQueryHandlerMap) {
+        this.resourceFlowQueryHandlerMap = resourceFlowQueryHandlerMap;
         setLessonCycles(lessonCycles);
         setTimetableQuery(timetableQuery);
     }
@@ -58,6 +61,11 @@ public class AllocationData implements AllocationContext {
     @Override
     public TimetableQuery getTimetableQuery() {
         return timetableQuery;
+    }
+
+    @Override
+    public ResourceFlowQueryHandler getResourceFlowQueryHandler(ResourceType resourceType) {
+        return resourceFlowQueryHandlerMap.get(resourceType);
     }
 
     @Override

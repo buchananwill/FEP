@@ -15,14 +15,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-public class SimpleCacheResourceQueryHandler implements ResourceFlowQueryHandler {
+public class PartySimpleCacheResourceQueryHandler implements ResourceFlowQueryHandler {
 
     private final Map<ResourceFlowQuery, ResourceFlowResponse> queryCache = new HashMap<>();
 
     private final Map<Long, List<RelevantProviderRoleSuitability>> suitabilities;
     private final Map<Long, List<IndividualClassificationsOnProviderRoleSuitability>> workTaskTypeIdToRequirementsMap;
 
-    public SimpleCacheResourceQueryHandler(List<RelevantProviderRoleSuitability> suitabilities, List<IndividualClassificationsOnProviderRoleSuitability> classifications) {
+    public PartySimpleCacheResourceQueryHandler(List<RelevantProviderRoleSuitability> suitabilities, List<IndividualClassificationsOnProviderRoleSuitability> classifications) {
         this.suitabilities = suitabilities.stream().collect(Collectors.groupingBy(RelevantProviderRoleSuitability::getResourceRequirementItemId));
         workTaskTypeIdToRequirementsMap = classifications.stream().collect(Collectors.groupingBy(IndividualClassificationsOnProviderRoleSuitability::getWorkTaskTypeId));
     }

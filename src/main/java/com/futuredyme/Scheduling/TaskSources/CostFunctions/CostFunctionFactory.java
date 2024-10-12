@@ -10,6 +10,7 @@ import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Function;
 
 /*
@@ -57,6 +58,7 @@ public class CostFunctionFactory implements AllocationCostFunctionGenerator {
 
         return creatorList.stream()
                 .map(mapper)
+                .filter(Objects::nonNull)
                 .toList();
 
 

@@ -10,4 +10,6 @@ public interface RelevantProviderRoleSuitabilityRepository extends EntityGraphJp
   List<RelevantProviderRoleSuitability> findByWorkTaskTypeIdAndProviderRoleTypeId(Long workTaskTypeId, Long providerRoleTypeId);
 
   List<RelevantProviderRoleSuitability> findById_ResourceRequirementItemIdIn(Collection<Long> resourceRequirementItemIds);
+
+  List<RelevantProviderRoleSuitability> findByWorkTaskTypeIdIn(Collection<Long> workTaskTypeIds);
 }

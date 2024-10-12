@@ -7,9 +7,6 @@ import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Dto.ValidationTypeDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.ValidationType;
 import lombok.Getter;
 import org.javatozod.GenerateZodSchema;
 
@@ -36,18 +33,21 @@ public class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType, Work
 
     @Nullable
     private final ValidationTypeDto validationType;
+    @Nullable
+    private final Long partyClassificationSetId;
 
     public WorkTaskTypeDto(
             Long id, String name,
             KnowledgeDomainDto knowledgeDomain,
             @Nullable KnowledgeLevelDto knowledgeLevel,
-            @Nullable ValidationTypeDto validationType
-    ) {
+            @Nullable ValidationTypeDto validationType,
+            @Nullable Long partyClassificationSetId) {
         this.name = name;
         this.id = id;
         this.knowledgeDomain = knowledgeDomain;
         this.knowledgeLevel = knowledgeLevel;
         this.validationType = validationType;
+        this.partyClassificationSetId = partyClassificationSetId;
     }
 
     @Override

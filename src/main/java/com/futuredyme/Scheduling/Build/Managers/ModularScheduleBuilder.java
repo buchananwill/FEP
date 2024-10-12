@@ -13,16 +13,19 @@ import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Schedule.AutoBuildParameters;
 import com.futuredyme.Entities.Schedule.Schedule;
+import com.futuredyme.Entities.Scheduling.Series.ReportStatus;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
-import com.futuredyme.Entities.Scheduling.Series.ReportStatus;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.EntityViews.Party.IndividualClassificationsOnProviderRoleSuitability;
 import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitability;
 import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitabilityRepository;
+import com.futuredyme.EntityViews.TaskAreaPerWorkTaskType;
+import com.futuredyme.EntityViews.TaskAreaPerWorkTaskTypeRepository;
 import com.futuredyme.JGraphT.Graphs.ClassificationGraph;
 import com.futuredyme.JGraphT.Graphs.WorkTaskTypeBandwidthGraphBuilder;
+import com.futuredyme.Sandbox.ResourceFlowQueries.ResourceFlowQueryHandler;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.Build.Boxes.*;
 import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
@@ -35,11 +38,13 @@ import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
 import com.futuredyme.Scheduling.Cache.WorkTaskTypeGraphBasedCache;
 import com.futuredyme.Scheduling.ResourceFulfillment.SimpleWorkTaskSeriesResourceAssigner;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.TaskSources.CostFunctions.ResourceType;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 import com.futuredyme.ServiceLayers.Repositories.BuildMetricRepository;
 import com.futuredyme.ServiceLayers.Repositories.IndividualClassificationsOnProviderRoleSuitabilityRepository;
 import com.futuredyme.ServiceLayers.Repositories.ScheduleRepository;
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleService;
 import org.jetbrains.annotations.NotNull;
@@ -67,6 +72,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private final WorkAssignmentMapper workAssignmentMapper;
     private final IndividualClassificationsOnProviderRoleSuitabilityRepository individualClassificationsOnProviderRoleSuitabilityRepository;
     private final RelevantProviderRoleSuitabilityRepository relevantProviderRoleSuitabilityRepository;
+    private final TaskAreaPerWorkTaskTypeRepository taskAreaPerWorkTaskTypeRepository;
     private TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> taskQueueBuilder;
     private AssignmentForestGrower assignmentForestGrower;
     private Cycle cycle;
@@ -78,7 +84,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     public ModularScheduleBuilder(CycleService cycleService, TimetableQueryProducer timetableQueryProducer, OrganizationService organizationService, WorkTaskTypeBandwidthGraphBuilder workTaskTypeBandwidthGraphBuilder,
                                   ScheduleRepository scheduleRepository, WorkAssignmentMapper workAssignmentMapper,
-                                  BuildMetricRepository buildMetricRepository, IndividualClassificationsOnProviderRoleSuitabilityRepository individualClassificationsOnProviderRoleSuitabilityRepository, RelevantProviderRoleSuitabilityRepository relevantProviderRoleSuitabilityRepository) {
+                                  BuildMetricRepository buildMetricRepository, IndividualClassificationsOnProviderRoleSuitabilityRepository individualClassificationsOnProviderRoleSuitabilityRepository, RelevantProviderRoleSuitabilityRepository relevantProviderRoleSuitabilityRepository, TaskAreaPerWorkTaskTypeRepository taskAreaPerWorkTaskTypeRepository) {
         this.cycleService = cycleService;
         this.timetableQueryProducer = timetableQueryProducer;
         this.organizationService = organizationService;
@@ -91,6 +97,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         this.buildMetricRepository = buildMetricRepository;
         this.individualClassificationsOnProviderRoleSuitabilityRepository = individualClassificationsOnProviderRoleSuitabilityRepository;
         this.relevantProviderRoleSuitabilityRepository = relevantProviderRoleSuitabilityRepository;
+        this.taskAreaPerWorkTaskTypeRepository = taskAreaPerWorkTaskTypeRepository;
     }
 
     private Integer getPartyCapacity(Party party, Set<ResourceRequirementItem> workTaskTypeResourceRequirements) {
@@ -246,16 +253,24 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     }
 
     private @NotNull AssignmentResolverConcrete getAssignmentResolverConcrete(Cycle cycle) {
-        List<IndividualClassificationsOnProviderRoleSuitability> classifications = individualClassificationsOnProviderRoleSuitabilityRepository.findAll();
-        List<RelevantProviderRoleSuitability> suitabilities = relevantProviderRoleSuitabilityRepository.findAll();
 
-        if (assignmentResolverConcrete == null) assignmentResolverConcrete = new AssignmentResolverConcrete(
-                workProjectSeriesCache,
-                getSchedule(cycle),
-                timetableQueryProducer,
-                new SimpleCacheResourceQueryHandler(suitabilities, classifications)
-        );
+        if (assignmentResolverConcrete == null) {
+            Map<ResourceType, ResourceFlowQueryHandler> queryHandlerMap = getResourceFlowQueryHandlerMap();
+            assignmentResolverConcrete = new AssignmentResolverConcrete(
+                    workProjectSeriesCache,
+                    getSchedule(cycle),
+                    timetableQueryProducer,
+                    queryHandlerMap
+            );
+        }
         return assignmentResolverConcrete;
+    }
+
+    private @NotNull Map<ResourceType, ResourceFlowQueryHandler> getResourceFlowQueryHandlerMap() {
+        List<Long> workTaskTypeIdList = MappingFunctions.listToOtherList(taskAreaPerWorkTaskTypeRepository.findAll(), TaskAreaPerWorkTaskType::getId);
+        List<IndividualClassificationsOnProviderRoleSuitability> classifications = individualClassificationsOnProviderRoleSuitabilityRepository.findByWorkTaskTypeIdIn(workTaskTypeIdList);
+        List<RelevantProviderRoleSuitability> suitabilities = relevantProviderRoleSuitabilityRepository.findByWorkTaskTypeIdIn(workTaskTypeIdList);
+        return Map.of(ResourceType.PARTY, new PartySimpleCacheResourceQueryHandler(suitabilities, classifications));
     }
 
     private @NotNull PartyBoxCache getPartyBoxCache() {

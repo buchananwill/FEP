@@ -18,6 +18,7 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Valid
 import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.*;
 import lombok.Getter;
+import org.hibernate.annotations.Formula;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
 import org.jetbrains.annotations.NotNull;
@@ -120,6 +121,14 @@ public class WorkTaskType implements
     @NotAudited
     @JoinColumn(name = "validation_type_id")
     private ValidationType validationType;
+
+    @Formula("""
+            (SELECT cwapc.classification_set_id FROM classification_with_available_parties_count cwapc
+            where cwapc.work_task_type_id = id)
+            """)
+    @Getter
+    @NotAudited
+    private Long partyClassificationSetId;
 
     @Getter
     @OneToMany(mappedBy = "workTaskType")

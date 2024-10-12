@@ -55,6 +55,7 @@ public class RoleSuitabilityGenerator<BaseEntity, RoleEntity, RoleSuitabilityEnt
                         null
                 ),
                 null,
+                null,
                 null
         ))); // Work Task Type is same in both scenarios
 

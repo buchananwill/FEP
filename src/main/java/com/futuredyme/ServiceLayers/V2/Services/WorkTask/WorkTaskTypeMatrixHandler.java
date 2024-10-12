@@ -39,6 +39,7 @@ public class WorkTaskTypeMatrixHandler {
                                                 null, name,
                                                 knowledgeDomainDto,
                                                 knowledgeLevelDto,
+                                                null,
                                                 null
                                         )
                                 )

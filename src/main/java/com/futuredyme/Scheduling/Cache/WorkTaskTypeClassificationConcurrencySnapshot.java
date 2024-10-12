@@ -4,7 +4,6 @@ import com.futuredyme.DataStructures.BiMap;
 import com.futuredyme.DataStructures.HashBiMap;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.Entities.Time.CycleSubspan;
@@ -32,7 +31,6 @@ public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentif
     private final Function<WorkTaskType, Set<WorkProjectSeries>> workProjectSeriesSetFunction;
     private final ClassificationGraph<WorkTaskType, T, Set<ResourceRequirementItem>, DefaultWeightedEdge> classificationGraph;
     private final BiFunction<T, Set<ResourceRequirementItem>, Integer> tCapacityFunction;
-    private final BiMap<ClassificationComponentTraversalMap<WorkTaskType, T, Set<ResourceRequirementItem>>, CycleSubspanGroup, Double> traversalQueryCacheMap = new HashBiMap<>();
     private final BiMap<Set<WorkTaskType>, CycleSubspanGroup, Map<CycleSubspan, Set<WorkProjectSeries>>> allocationsAcrossCacheMap = new HashBiMap<>();
 
     public WorkTaskTypeClassificationConcurrencySnapshot(
@@ -61,56 +59,6 @@ public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentif
     @Override
     public ClassificationGraph<WorkTaskType, T, Set<ResourceRequirementItem>, DefaultWeightedEdge> getBandwidthClassificationGraph() {
         return classificationGraph;
-    }
-
-    @Override
-    public Double compareComponentTraversal(ClassificationComponentTraversalMap<WorkTaskType, T, Set<ResourceRequirementItem>> concurrencyDeltaAndLimitMap, CycleSubspanGroup cycleSubspanGroup) {
-        if (concurrencyDeltaAndLimitMap.isEmpty()) {
-            logger.debug("Empty concurrencyDeltaAndLimit map.");
-            return 0D;
-        };
-        if (traversalQueryCacheMap.containsKey(concurrencyDeltaAndLimitMap, cycleSubspanGroup)) return traversalQueryCacheMap.get(concurrencyDeltaAndLimitMap, cycleSubspanGroup);
-
-        double firstResidual = 0D;
-        double firstLimit = 0D;
-        Double currentConcurrency = 0D;
-        Integer currentLimit;
-        boolean firstLayer = true;
-        for (Map.Entry<Set<Classification<WorkTaskType, T, Set<ResourceRequirementItem>>>, List<Integer>> setListEntry : concurrencyDeltaAndLimitMap.entrySet()) {
-            Set<Classification<WorkTaskType, T, Set<ResourceRequirementItem>>> classificationSet = setListEntry.getKey();
-            List<Integer> deltaAndLimit = setListEntry.getValue();
-            currentLimit = deltaAndLimit.get(1);
-            for (Classification<WorkTaskType, T, Set<ResourceRequirementItem>> classification : classificationSet) {
-                int sumConcurrencyThisClassification;
-                Map<CycleSubspan, Set<WorkProjectSeries>> cycleSubspanSetMap = Optional.ofNullable(classificationAllocationCacheMap.get(classification))
-                        .orElse(new HashMap<>());
-                if (cycleSubspanSetMap.isEmpty()) {
-                    sumConcurrencyThisClassification = 0;
-                } else {
-                    sumConcurrencyThisClassification = cycleSubspanGroup.getCycleSubSpans().stream()
-                            .map(cycleSubspan -> cycleSubspanSetMap.getOrDefault(cycleSubspan, new HashSet<>()))
-                            .map(setOfWorkProjectSeriesForSumming -> setOfWorkProjectSeriesForSumming.stream()
-                                        .map(WorkProjectSeries::getWorkProjectSeriesSchema)
-                                        .map(WorkProjectSeriesSchema::getProviderRequirementCount) // TODO: COUNT PROVIDERS OR ASSETS CORRECTLY DEPENDING ON WHAT KIND OF SNAPSHOT!!!
-                                        .reduce(Integer::sum)
-                                        .orElse(0))
-                            .max(Integer::compareTo) // we only need to know the max concurrency across any CycleSubspan within this group.
-                            .orElse(0); // Use 0 as a default value.
-                }
-                currentConcurrency += sumConcurrencyThisClassification;
-            }
-            if ((deltaAndLimit.get(0) + currentConcurrency) > currentLimit) {
-                return Double.POSITIVE_INFINITY;
-            }
-            if (firstLayer) {
-                firstResidual = currentLimit - currentConcurrency;
-                firstLimit = currentLimit;
-            }
-            firstLayer = false;
-        }
-
-        traversalQueryCacheMap.put(concurrencyDeltaAndLimitMap, cycleSubspanGroup, firstResidual);
-        return firstResidual; // TODO create an option to alter the preference for clumping (increases likelihood of smoothly completion) or spreading (results in lower peak concurrency)
     }
 
     @Override

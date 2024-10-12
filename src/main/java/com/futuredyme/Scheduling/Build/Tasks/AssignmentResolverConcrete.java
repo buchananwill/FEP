@@ -17,10 +17,7 @@ import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 public class AssignmentResolverConcrete implements AssignmentResolver {
 
@@ -35,7 +32,7 @@ public class AssignmentResolverConcrete implements AssignmentResolver {
             @NotNull SchedulingWorkProjectSeriesCache workProjectSeriesCache,
             @NotNull Schedule schedule,
             TimetableQueryProducer timetableQueryProducer,
-            ResourceFlowQueryHandler resourceFlowQueryHandler
+            Map<ResourceType, ResourceFlowQueryHandler> resourceFlowQueryHandler
     ) {
         this.workProjectSeriesCache = workProjectSeriesCache;
         this.schedule = schedule;
