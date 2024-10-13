@@ -14,9 +14,9 @@ public interface WorkerGrouping<T extends TaskSource<T,W>, W extends WorkerGroup
     Set<Worker<T, W>> getWorkers();
     int getSize();
 
-    void setScarcityFactor(double scarcityFactor);
+    void setScarcityFactor(int scarcityFactor);
 
-    double getScarcityFactor();
+    int getScarcityFactor();
 
     TaskCost calculateMaxWorkerCost(TaskRequest<T,W> taskRequest);
     TaskCost calculateMinWorkerCost(TaskRequest<T,W> taskRequest);

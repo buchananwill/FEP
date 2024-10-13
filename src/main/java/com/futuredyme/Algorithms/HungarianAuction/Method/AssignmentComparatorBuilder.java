@@ -20,27 +20,27 @@ public class AssignmentComparatorBuilder<T extends TaskSource<T, W>, W extends W
 
     public Comparator<Assignment<T, W>> build() {
         return (assignment1, assignment2) -> {
-            double crossedSum1 = getSumOfRowAndColumnForAssignment(assignment1);
-            double crossedSum2 = getSumOfRowAndColumnForAssignment(assignment2);
+            int crossedSum1 = getSumOfRowAndColumnForAssignment(assignment1);
+            int crossedSum2 = getSumOfRowAndColumnForAssignment(assignment2);
             if (crossedSum1 == crossedSum2) return assignment1.hashCode() - assignment2.hashCode();
-            else return Double.compare(crossedSum1, crossedSum2);
+            else return Integer.compare(crossedSum1, crossedSum2);
         };
     }
 
 
-    private double getSumOfRowAndColumnForAssignment(Assignment<T, W> assignment) {
-        double sum = 0D;
+    private int getSumOfRowAndColumnForAssignment(Assignment<T, W> assignment) {
+        int sum = 0;
         TaskRequest<T, W> task = assignment.task();
         WorkerGrouping<T, W> tWorkerGrouping = assignment.workerGrouping();
         for (WorkerGrouping<T, W> worker : this.workers) {
-            double cost = task.getCost(worker);
-            if (cost < Double.POSITIVE_INFINITY)
+            int cost = task.getCost(worker);
+            if (cost < Integer.MAX_VALUE)
                 sum += cost;
         }
         for (TaskRequest<T, W> taskRequest : this.taskRequests) {
             if (taskRequest == task) continue;
-            double cost = taskRequest.getCost(tWorkerGrouping);
-            if (cost < Double.POSITIVE_INFINITY)
+            int cost = taskRequest.getCost(tWorkerGrouping);
+            if (cost < Integer.MAX_VALUE)
                 sum += cost;
         }
         return sum;

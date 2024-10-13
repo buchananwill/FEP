@@ -1,33 +1,33 @@
 package com.futuredyme.Algorithms.HungarianAuction.TaskElements;
 
 public class TaskCost {
-    private double sum = 0;
-    private double product = 1.0;
+    private int sum = 0;
+    private int product = 1;
 
     public TaskCost() {
     }
 
-    public TaskCost(double sum) {
+    public TaskCost(int sum) {
         this.sum = sum;
     }
 
-    public double getSum() {
+    public int getSum() {
         return sum;
     }
 
-    public void modifySum(double value) {
+    public void modifySum(int value) {
         this.sum += value;
     }
 
-    public double getProduct() {
+    public int getProduct() {
         return product;
     }
 
-    public void modifyProduct(double value) {
+    public void modifyProduct(int value) {
         this.product *= value;
     }
 
-    public double getFinalValue() {
+    public int getFinalValue() {
         return sum * product;
     }
 

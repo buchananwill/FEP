@@ -20,7 +20,7 @@ public interface TaskSource<T extends TaskSource<T,W>, W extends WorkerGrouping<
      * */
     TaskRequest<T, W> getTaskRequest(Integer size);
 
-    double offerFee(W workerGrouping, TaskRequest<T,W> taskRequest);
+    int offerFee(W workerGrouping, TaskRequest<T,W> taskRequest);
 
     void receiveWorkerGrouping(@NotNull WorkerGrouping<T, W> workerGrouping, @NotNull TaskRequest<T, W> taskRequest);
     void recallWorkerGrouping(@NotNull WorkerGrouping<T, W> workerGrouping, @NotNull TaskRequest<T, W> taskRequest);

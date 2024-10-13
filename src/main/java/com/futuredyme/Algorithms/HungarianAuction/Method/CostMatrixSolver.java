@@ -162,7 +162,7 @@ public class CostMatrixSolver<T extends TaskSource<T, W>, W extends WorkerGroupi
         Set<WorkerGrouping<T, W>> workerGroupings = viableAssignmentMap.computeIfAbsent(taskRequest, k -> new HashSet<>());
         workerGroupingMap.entrySet()
                 .stream()
-                .filter(entry -> entry.getValue().getFinalValue() != Double.POSITIVE_INFINITY)
+                .filter(entry -> entry.getValue().getFinalValue() != Integer.MAX_VALUE)
                 .forEach(entry -> workerGroupings.add(entry.getKey()));
     }
 
@@ -328,7 +328,7 @@ public class CostMatrixSolver<T extends TaskSource<T, W>, W extends WorkerGroupi
                     continue;
                 }
                 Set<Assignment<T, W>> nextAssignmentsToOverride = new HashSet<>(nextCombination);
-                nextAssignmentsToOverride.forEach(assignment -> activeCostMatrix.overrideAssignmentCost(assignment, Double.POSITIVE_INFINITY));
+                nextAssignmentsToOverride.forEach(assignment -> activeCostMatrix.overrideAssignmentCost(assignment, Integer.MAX_VALUE));
                 activeCostMatrix.computeMarginalTaskCosts();
                 // It also has to still be a viable matrix.
                 if (activeCostMatrix.checkRowsAndColumnsAreViable()) {
@@ -492,7 +492,7 @@ public class CostMatrixSolver<T extends TaskSource<T, W>, W extends WorkerGroupi
      * <h4>Iterating</h4>
      * */
     private void permanentlyEliminateAssignment(Assignment<T, W> assignment) {
-        templateCostMatrix.overrideAssignmentCost(assignment, Double.POSITIVE_INFINITY);
+        templateCostMatrix.overrideAssignmentCost(assignment, Integer.MAX_VALUE);
         removeAssignmentFromViableMap(assignment);
     }
 
@@ -520,10 +520,6 @@ public class CostMatrixSolver<T extends TaskSource<T, W>, W extends WorkerGroupi
 
     public Set<Assignment<T, W>> getAssignedTasks() {
         return confirmedAssignmentSet.stream().filter(assignment -> !assignment.task().getClass().equals(DoNothingTask.class)).collect(Collectors.toUnmodifiableSet());
-    }
-
-    public double getSumOfAssignmentCosts() {
-        return activeCostMatrix.getSumOfAssignments();
     }
 
     /**

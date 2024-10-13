@@ -18,13 +18,13 @@ public class MarginalCostComparatorBuilder<T extends TaskSource<T, W>, W extends
 
     private Comparator<Assignment<T, W>> getMarginalCostLevelComparator() {
         return (assignment1, assignment2) -> {
-            double assignmentCost1 = templateCostMatrix.getAssignmentCost(assignment1);
-            double assignmentCost2 = templateCostMatrix.getAssignmentCost(assignment2);
+            int assignmentCost1 = templateCostMatrix.getAssignmentCost(assignment1);
+            int assignmentCost2 = templateCostMatrix.getAssignmentCost(assignment2);
             if (assignmentCost1 < 0)
                 assignmentCost1 = assignment1.task().getCost(assignment1.workerGrouping());
             if (assignmentCost2 < 0)
                 assignmentCost2 = assignment1.task().getCost(assignment2.workerGrouping());
-            return Double.compare(assignmentCost1, assignmentCost2);
+            return Integer.compare(assignmentCost1, assignmentCost2);
         };
     }
 

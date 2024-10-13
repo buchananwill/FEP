@@ -1,11 +1,13 @@
 package com.futuredyme.Algorithms.HungarianAuction.TaskElements;
 
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
+import lombok.Getter;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class TaskRequest<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
+    @Getter
     private final TaskSource<T, W> taskSource;
 
     private static final AtomicInteger taskOfferingCounter = new AtomicInteger();
@@ -22,12 +24,8 @@ public class TaskRequest<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W
         id = taskOfferingCounter.incrementAndGet();
     }
 
-    public TaskSource<T, W> getTaskSource() {
-        return taskSource;
-    }
-
-    public double getCost(WorkerGrouping<T,W> workerGrouping) {
-        return mapWorkerGroupingTaskCost.getOrDefault(workerGrouping, new TaskCost(Double.POSITIVE_INFINITY)).getFinalValue();
+    public int getCost(WorkerGrouping<T,W> workerGrouping) {
+        return mapWorkerGroupingTaskCost.getOrDefault(workerGrouping, new TaskCost(Integer.MAX_VALUE)).getFinalValue();
     }
 
     public int getEntryTokenSize() {
@@ -40,7 +38,7 @@ public class TaskRequest<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W
     }
 
 
-    public void modifyValueSum(WorkerGrouping<T,W> worker, double increase) {
+    public void modifyValueSum(WorkerGrouping<T,W> worker, int increase) {
         mapWorkerGroupingTaskCost.computeIfAbsent(worker, k -> new TaskCost()).modifySum(increase);
     }
 
@@ -78,7 +76,7 @@ public class TaskRequest<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W
         if (mapWorkerGroupingTaskCost.containsKey(workerGrouping))
             return;
         TaskCost cost = workerGrouping.calculateTotalCost(this);
-        if (cost.getFinalValue()==Double.POSITIVE_INFINITY)
+        if (cost.getFinalValue()==Integer.MAX_VALUE)
             return;
         modifyValueSum(workerGrouping, cost.getFinalValue());
     }

@@ -17,11 +17,12 @@ import java.util.function.Function;
 
 public class CaptiveTimeCostFunction extends AllocationCostFunction {
 
+    public static final int DEFAULT_CAPTIVE_TIME_COST_COEFFICIENT = 1;
     private final CaptiveTimeOutliers outliersMap;
 
-    private final Double costCoefficient;
+    private final int costCoefficient;
 
-    public CaptiveTimeCostFunction(CaptiveTimeOutliers captiveTimeOutliers, Double costCoefficient) {
+    public CaptiveTimeCostFunction(CaptiveTimeOutliers captiveTimeOutliers, int costCoefficient) {
         this.outliersMap = captiveTimeOutliers;
         this.costCoefficient = costCoefficient;
     }
@@ -39,12 +40,12 @@ public class CaptiveTimeCostFunction extends AllocationCostFunction {
             WorkTaskType workTaskTypeThisRequest = workProjectSeriesFactory.getWorkTaskType(taskRequest);
             List<CycleSubspanGroup> cycleSubspanGroupList = partySnapshot.getAllAllocatedCycleSubspanGroups(workTaskTypeThisRequest);
             CaptiveTimeOutliers captiveTimeOutliers = CaptiveTimeOutliersFactory.create(cycleSubspanGroupList);
-            return new CaptiveTimeCostFunction(captiveTimeOutliers, 1D);
+            return new CaptiveTimeCostFunction(captiveTimeOutliers, DEFAULT_CAPTIVE_TIME_COST_COEFFICIENT);
         }
     }
 
     @Override
-    public Double apply(CycleSubspanGroup cycleSubspanGroup) {
-        return (double) outliersMap.computeCaptiveTimeDelta(cycleSubspanGroup).toMinutes() * costCoefficient;
+    public Integer apply(CycleSubspanGroup cycleSubspanGroup) {
+        return Math.toIntExact(outliersMap.computeCaptiveTimeDelta(cycleSubspanGroup).toMinutes() * costCoefficient);
     }
 }

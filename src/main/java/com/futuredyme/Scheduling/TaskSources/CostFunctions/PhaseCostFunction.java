@@ -14,33 +14,36 @@ import java.util.function.Supplier;
 /** Calculates how far a candidate lesson time diverges from the ideal next allocation for this CycleFactory.
  * Designed to ensure an even spacing of the cycle's lessons across the Timetable.
  * */
-public class PhaseCostFunction extends AllocationCostFunction{
+public class PhaseCostFunction extends AllocationCostFunction {
 
+    public static final int DEFAULT_SCALE_FACTOR = 128;
     private final Supplier<CycleSubspan> idealCycleSubspanSupplier;
     private final TimetableQuery dataSource;
+    private final Integer scaleFactor;
 
-    public PhaseCostFunction(Supplier<CycleSubspan> idealCycleSubspanSupplier, TimetableQuery dataSource) {
+    public PhaseCostFunction(Supplier<CycleSubspan> idealCycleSubspanSupplier, TimetableQuery dataSource, Integer scaleFactor) {
         this.idealCycleSubspanSupplier = idealCycleSubspanSupplier;
         this.dataSource = dataSource;
+        this.scaleFactor = scaleFactor;
     }
 
     public static class Creator implements CostFunctionCreator {
 
         @Override
         public CycleSubspanGroupCostFunction createWith(AllocationContext allocationContext, WorkProjectSeriesFactory workProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-            return new PhaseCostFunction(() -> workProjectSeriesFactory.getIdealCycleSubspanManager().peekIdealPeriod(), allocationContext.getTimetableQuery());
+            return new PhaseCostFunction(() -> workProjectSeriesFactory.getIdealCycleSubspanManager().peekIdealPeriod(), allocationContext.getTimetableQuery(), DEFAULT_SCALE_FACTOR);
         }
     }
 
     @SchedulingLogic.SchedulingConstraint("Soft: allocations for a specific LessonCycle are to be evenly spread across the Cycle.")
-    private Double phaseFromIdealPeriod(CycleSubspanGroup cycleSubSpanGroup) {
+    private Integer phaseFromIdealPeriod(CycleSubspanGroup cycleSubSpanGroup) {
 
-        return dataSource.getPhaseDifference(
+        return (int) Math.round(scaleFactor * dataSource.getPhaseDifference(
                 cycleSubSpanGroup.getCycleSubspansList().get(0),
-                idealCycleSubspanSupplier.get());
+                idealCycleSubspanSupplier.get()));
     }
     @Override
-    public Double apply(CycleSubspanGroup cycleSubSpanGroup) {
-        return phaseFromIdealPeriod(cycleSubSpanGroup);
+    public Integer apply(CycleSubspanGroup cycleSubSpanGroup) {
+        return phaseFromIdealPeriod(cycleSubSpanGroup) ;
     }
 }

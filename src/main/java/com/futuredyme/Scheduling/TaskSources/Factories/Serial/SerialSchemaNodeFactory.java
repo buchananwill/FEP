@@ -142,8 +142,8 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
     }
 
     @Override
-    public double offerFee(CycleWorkerGrouping workerGrouping, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        if (aggregateCycleTessellatable.getAssignedWorkers().stream().anyMatch(worker -> workerGrouping.getWorkers().contains(worker))) return Double.POSITIVE_INFINITY;
+    public int offerFee(CycleWorkerGrouping workerGrouping, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        if (aggregateCycleTessellatable.getAssignedWorkers().stream().anyMatch(worker -> workerGrouping.getWorkers().contains(worker))) return Integer.MAX_VALUE;
         return new DelegateFunction<>((source, request) -> source.offerFee(workerGrouping, request)).delegateRequestToInnerSource(taskRequest);
     }
 

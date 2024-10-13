@@ -324,10 +324,10 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
                 for (int i = 0; i < 3; i++) {
                     updatedFactor *= updatedFactor;
                 }
-
             }
+            int finalFactor = Double.isInfinite(updatedFactor) ? Integer.MAX_VALUE : Math.toIntExact(Math.round(updatedFactor));
             for (WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> grouping : workerGroupings) {
-                grouping.setScarcityFactor(updatedFactor);
+                grouping.setScarcityFactor(finalFactor);
             }
         }
     }

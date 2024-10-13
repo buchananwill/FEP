@@ -3,11 +3,9 @@ package com.futuredyme.Scheduling.TaskSources.CostFunctions;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
-import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.Cache.AllocationContext;
-import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
@@ -25,17 +23,14 @@ import java.util.function.Function;
  * */
 public class DeltaOverlapClassificationCostFunction<T extends LongIdentifiable> extends AllocationCostFunction {
 
-    private static final ConcurrentHashMap<Integer, Double> exponentialLookUpTable = new ConcurrentHashMap<>();
-
-    @SchedulingLogic.Assumption("All Knowledge domains use the same scale factor.")
-    private static final ConcurrentHashMap<Double, Double> scaleFactorLookUpTable = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<Integer, Integer> exponentialLookUpTable = new ConcurrentHashMap<>();
 
     private final WorkProjectSeries workProjectSeries;
     private final WorkTaskTypeConcurrencySnapshot<T> workConcurrencySnapshot;
     private final Set<WorkProjectSeries> existingExclusionCache;
-    private final double scaleFactor;
+    private final Integer scaleFactor;
 
-    protected DeltaOverlapClassificationCostFunction(WorkProjectSeries workProjectSeries, WorkTaskTypeConcurrencySnapshot<T> workConcurrencySnapshot, Double strengthFactor) {
+    protected DeltaOverlapClassificationCostFunction(WorkProjectSeries workProjectSeries, WorkTaskTypeConcurrencySnapshot<T> workConcurrencySnapshot, Integer strengthFactor) {
         this.workProjectSeries = workProjectSeries;
         this.workConcurrencySnapshot = workConcurrencySnapshot;
         existingExclusionCache = Set.copyOf(getExistingExclusions(workProjectSeries, workConcurrencySnapshot));
@@ -57,19 +52,19 @@ public class DeltaOverlapClassificationCostFunction<T extends LongIdentifiable> 
         @Override
         public CycleSubspanGroupCostFunction createWith(AllocationContext allocationContext, WorkProjectSeriesFactory workProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
             WorkTaskTypeConcurrencySnapshot<T> partySnapshot = snapshotFunction.apply(allocationContext);
-            return new DeltaOverlapClassificationCostFunction<>(workProjectSeriesFactory.getWorkProjectSeries(), partySnapshot, 1D );
+            return new DeltaOverlapClassificationCostFunction<>(workProjectSeriesFactory.getWorkProjectSeries(), partySnapshot, 1 );
 
         }
     }
 
 
     @NotNull
-    private static Double computeConcurrencyExponent(Integer concurrency) {
-        return exponentialLookUpTable.computeIfAbsent(concurrency, k -> Math.exp((double) concurrency));
+    private static Integer computeConcurrencyExponent(Integer concurrency) {
+        return exponentialLookUpTable.computeIfAbsent(concurrency, k -> Math.toIntExact(Math.round(Math.pow((double) concurrency, 2))));
     }
 
     @SchedulingLogic.SchedulingConstraint("Delta for {overlaps with other workProjectSeries in this WorkTaskType classification}.")
-    private double calculateExclusionIncrease(CycleSubspanGroup prospectiveCycleSubspanGroup) {
+    private Integer calculateExclusionIncrease(CycleSubspanGroup prospectiveCycleSubspanGroup) {
 
         Set<WorkProjectSeries> prospectiveOverlaps = workConcurrencySnapshot.getCycleOverlaps(
                 workProjectSeries.getWorkTaskType(),
@@ -82,8 +77,8 @@ public class DeltaOverlapClassificationCostFunction<T extends LongIdentifiable> 
 
         int overlaps = existingExclusionCache.size();
 
-        Double projectedOverlapExponent = computeConcurrencyExponent(projectedOverlaps);
-        Double overlapExponent = computeConcurrencyExponent(overlaps);
+        @NotNull Integer projectedOverlapExponent = computeConcurrencyExponent(projectedOverlaps);
+        @NotNull Integer overlapExponent = computeConcurrencyExponent(overlaps);
 
 
         return (projectedOverlapExponent - overlapExponent ) * scaleFactor;
@@ -102,7 +97,7 @@ public class DeltaOverlapClassificationCostFunction<T extends LongIdentifiable> 
     }
 
     @Override
-    public Double apply(CycleSubspanGroup cycleSubSpanGroup) {
+    public Integer apply(CycleSubspanGroup cycleSubSpanGroup) {
 
         return calculateExclusionIncrease(cycleSubSpanGroup);
     }

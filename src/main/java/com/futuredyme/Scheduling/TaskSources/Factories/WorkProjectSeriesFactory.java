@@ -204,15 +204,15 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
      * */
     @Override
     @SchedulingLogic.SchedulingConstraint("Calculates desirability based on injected functions.")
-    public double offerFee(CycleWorkerGrouping cycleWorkerGrouping, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+    public int offerFee(CycleWorkerGrouping cycleWorkerGrouping, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         CycleSubspanGroup cycleSubspanGroup = cycleWorkerGrouping.getCycleSubspanGroup();
         if (allocationCostFunctionList == null) acquireCostFunctionList(taskRequest);
-        if (!workerDomainManager.workerGroupingIsDomainFeasible(new CycleWorkerGrouping(cycleSubspanGroup))) return Double.POSITIVE_INFINITY;
-        double fee = 0D;
+        if (!workerDomainManager.workerGroupingIsDomainFeasible(new CycleWorkerGrouping(cycleSubspanGroup))) return Integer.MAX_VALUE;
+        int fee = 0;
         for (CycleSubspanGroupCostFunction function : allocationCostFunctionList) {
 //            if (function.isActive()) // Currently assuming that all cost functions that have been instantiated are applied.
                 fee += function.apply(cycleSubspanGroup);
-            if (fee == Double.POSITIVE_INFINITY) {
+            if (fee == Integer.MAX_VALUE) {
                 factoryMetricManager.incrementInfinityCount(cycleSubspanGroup);
                 return fee;
             }

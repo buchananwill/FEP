@@ -23,15 +23,15 @@ public class CarouselFactoryFeeManager {
         this.carouselSchemaNodeFactory = carouselSchemaNodeFactory;
     }
 
-    public double offerFee(CycleWorkerGrouping cycleWorkerGrouping, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+    public int offerFee(CycleWorkerGrouping cycleWorkerGrouping, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         boolean isDomainFeasible = carouselSchemaNodeFactory.getWorkerDomainManager().workerGroupingIsDomainFeasible(cycleWorkerGrouping);
-        if (!isDomainFeasible) return Double.POSITIVE_INFINITY;
+        if (!isDomainFeasible) return Integer.MAX_VALUE;
 
         CycleSubspanGroup cycleSubSpanGroup = cycleWorkerGrouping.getCycleSubspanGroup();
         EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> entryTokenManager = carouselSchemaNodeFactory.getEntryTokenManager();
 
         if (carouselSchemaNodeFactory.getTaskBatchForwardsQueue()==null) carouselSchemaNodeFactory.initTaskBatchForwardsQueue();
-        List<Double> list = new ArrayList<>();
+        List<Integer> list = new ArrayList<>();
 
 
         int entryTokenSize = cycleSubSpanGroup.getSize();
@@ -82,10 +82,10 @@ public class CarouselFactoryFeeManager {
                 }
                 // Todo:  Use the smaller groups to find a cheapest cost and enter that.
                 Set<CycleSubspanGroup> cycleSubspanGroups = cacheOfSmallerCycleSubspanGroups.get(size);
-                double bestFee = Double.POSITIVE_INFINITY;
+                int bestFee = Integer.MAX_VALUE;
                 CycleSubspanGroup optimalGroup = null;
                 for (CycleSubspanGroup cycleSubspanGroup : cycleSubspanGroups) {
-                    double offeredFee = taskSource.offerFee(cycleWorkerGrouping, cycleFactoryFlexibleEntryToken.getTaskRequest());
+                    int offeredFee = taskSource.offerFee(cycleWorkerGrouping, cycleFactoryFlexibleEntryToken.getTaskRequest());
                     if (offeredFee <= bestFee) {
                         bestFee = offeredFee;
                         optimalGroup = cycleSubspanGroup;
@@ -95,13 +95,13 @@ public class CarouselFactoryFeeManager {
                 list.add(bestFee);
             } else {
                 TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> request = cycleFactoryEntryTokenMap.get(taskSource);
-                Double offerFee = taskSource.offerFee(cycleWorkerGrouping, request);
+                int offerFee = taskSource.offerFee(cycleWorkerGrouping, request);
                 list.add(offerFee);
             }
         }
-        if (list.stream().anyMatch(aDouble -> aDouble.isInfinite())) {
-            return Double.POSITIVE_INFINITY;
+        if (list.stream().anyMatch(anInteger -> anInteger.equals(Integer.MAX_VALUE))) {
+            return Integer.MAX_VALUE;
         }
-        return list.stream().reduce(Double::sum).map(aDouble -> aDouble / list.size()).orElse(0D);
+        return list.stream().reduce(Integer::sum).map(aDouble -> aDouble / list.size()).orElse(0);
     }
 }

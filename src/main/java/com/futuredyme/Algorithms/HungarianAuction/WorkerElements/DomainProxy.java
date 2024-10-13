@@ -30,7 +30,7 @@ public class DomainProxy<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W
                 '}';
     }    @Override
 
-    public void setScarcityFactor(double scarcityFactor) {
+    public void setScarcityFactor(int scarcityFactor) {
 
     }
 
@@ -58,8 +58,8 @@ public class DomainProxy<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W
 
 
     @Override
-    public double getScarcityFactor() {
-        return proxySet.stream().map(WorkerGrouping::getScarcityFactor).max(Comparator.naturalOrder()).orElse(Double.POSITIVE_INFINITY);
+    public int getScarcityFactor() {
+        return proxySet.stream().map(WorkerGrouping::getScarcityFactor).max(Comparator.naturalOrder()).orElse(Integer.MAX_VALUE);
     }
 
 

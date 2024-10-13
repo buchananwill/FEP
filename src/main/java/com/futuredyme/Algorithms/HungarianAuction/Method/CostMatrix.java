@@ -26,9 +26,9 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
     public static final int ROW_INDEX = 0;
     public static final int COLUMN_INDEX = 1;
     private static final AtomicInteger matrixCounter = new AtomicInteger();
-    private static final double NO_ASSIGNMENTS_MADE = -1;
+    private static final int NO_ASSIGNMENTS_MADE = Integer.MAX_VALUE;
     private final int id;
-    private final double[][] costsWorkerTask;
+    private final int[][] costsWorkerTask;
 //    private final List<int[]> zeroLocations = new ArrayList<>();
     private final List<WorkerGrouping<T,W>> workers;
     private final Map<WorkerGrouping<T,W>, Integer> workerIndexMap = new HashMap<>();
@@ -65,15 +65,15 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
             taskIndexMap.put(task, i);
         }
 
-        costsWorkerTask = new double[size][size];
+        costsWorkerTask = new int[size][size];
         rowsCrossed = new boolean[size];
         columnsCrossed = new boolean[size];
         starredValues = new boolean[size][size];
         primedValues = new boolean[size][size];
 
         for (int array = 0; array < size; array++) {
-            double[] row = costsWorkerTask[array];
-            Arrays.fill(row, Double.POSITIVE_INFINITY);
+            int[] row = costsWorkerTask[array];
+            Arrays.fill(row, Integer.MAX_VALUE);
         }
         workers.forEach(this::addCostsToMatrix);
         id = matrixCounter.getAndIncrement();
@@ -93,7 +93,7 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
                 tasks) {
             int workerIndex = workerIndexMap.get(workerGrouping); // workers.indexOf(workerGrouping);
             int taskIndex = taskIndexMap.get(task); //tasks.indexOf(task);
-            double cost = task.getCost(workerGrouping);
+            int cost = task.getCost(workerGrouping);
             costsWorkerTask[workerIndex][taskIndex] = cost; // INITIALIZATION
         }
     }
@@ -101,7 +101,7 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
     /**
      * Part of the <b>Iterate Matrix</b> process.
      * */
-    private CostMatrix(double[][] costsWorkerTask, List<WorkerGrouping<T, W>> workers, List<TaskRequest<T, W>> tasks, boolean[] rowsCrossed, boolean[] columnsCrossed, boolean[][] starredValues, boolean[][] primedValues, int size, Map<WorkerGrouping<T,W>, Integer> workerIndexMap, Map<TaskRequest<T,W>, Integer> taskIndexMap) {
+    private CostMatrix(int[][] costsWorkerTask, List<WorkerGrouping<T, W>> workers, List<TaskRequest<T, W>> tasks, boolean[] rowsCrossed, boolean[] columnsCrossed, boolean[][] starredValues, boolean[][] primedValues, int size, Map<WorkerGrouping<T,W>, Integer> workerIndexMap, Map<TaskRequest<T,W>, Integer> taskIndexMap) {
         this.id = matrixCounter.getAndIncrement();
         this.costsWorkerTask = costsWorkerTask;
         this.workers = workers;
@@ -124,7 +124,7 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
         int[] viableDimensions = new int[arraysToCheck];
         for (int row = 0; row < size; row++) {
             for (int column = 0; column < size; column++) {
-                if (costsWorkerTask[row][column] == Double.POSITIVE_INFINITY) {
+                if (costsWorkerTask[row][column] == Integer.MAX_VALUE) {
                     if (++viableDimensions[row] == size) return false;
                     if (++viableDimensions[size + column] == size) return false;
                 }
@@ -143,10 +143,10 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
      * Outcome retrieval
      * */
     @Override
-    public double getAssignmentCost(Assignment<T,W> assignment) {
+    public int getAssignmentCost(Assignment<T,W> assignment) {
         int workerIndex = workerIndexMap.get(assignment.workerGrouping()); // workers.indexOf(assignment.workerGrouping());
         int taskIndex = taskIndexMap.get(assignment.task());tasks.indexOf(assignment.task());
-        if (workerIndex < 0 || taskIndex < 0) return -1D;
+        if (workerIndex < 0 || taskIndex < 0) return -1;
         return costsWorkerTask[workerIndex][taskIndex];
     }
 
@@ -155,7 +155,7 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
      * */
     @Override
     public CostMatrixInterface<T,W> cloneMatrix() {
-        double[][] clonedCostsWorkerTasks = new double[this.size][this.size];
+        int[][] clonedCostsWorkerTasks = new int[this.size][this.size];
         for (int i = 0; i < this.costsWorkerTask.length; i++) {
             clonedCostsWorkerTasks[i] = costsWorkerTask[i].clone();
         }
@@ -218,19 +218,19 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
         int task = 0;
 
         for (int outer = 0; outer < this.size; outer++) {
-            double lowestValueChecked = Double.MAX_VALUE;
+            int lowestValueChecked = Integer.MAX_VALUE;
             if (normalisedAxis == Dimension.TASK) task = outer;
             else worker = outer;
             for (int inner = 0; inner < this.size; inner++) {
                 if (normalisedAxis == Dimension.TASK) worker = inner;
                 else task = inner;
-                double nextValue = costsWorkerTask[worker][task];
+                int nextValue = costsWorkerTask[worker][task];
                 lowestValueChecked = Math.min(lowestValueChecked, nextValue);
             }
             for (int inner = 0; inner < this.size; inner++) {
                 if (normalisedAxis == Dimension.TASK) worker = inner;
                 else task = inner;
-                double absoluteValue = costsWorkerTask[worker][task];
+                int absoluteValue = costsWorkerTask[worker][task];
                 costsWorkerTask[worker][task] = absoluteValue - lowestValueChecked; // MODIFICATION
 
             }
@@ -507,7 +507,7 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
     @Override
     public boolean modifyCostsByLowestUncrossedValue() {
 //        zeroLocations.clear();
-        double lowestUncrossedValue = Double.MAX_VALUE;
+        int lowestUncrossedValue = Integer.MAX_VALUE;
         for (int worker = 0; worker < this.size; worker++) {
             for (int task = 0; task < this.size; task++) {
                 if (!rowsCrossed[worker] && !columnsCrossed[task])
@@ -517,13 +517,13 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
         boolean anyFiniteValuesUncrossed = false;
         for (int worker = 0; worker < this.size; worker++) {
             for (int task = 0; task < this.size; task++) {
-                if (costsWorkerTask[worker][task] == Double.POSITIVE_INFINITY)
+                if (costsWorkerTask[worker][task] == Integer.MAX_VALUE)
                     continue;
                 int crossingsCoefficient = -1;
                 if (rowsCrossed[worker]) crossingsCoefficient += 1;
                 if (columnsCrossed[task]) crossingsCoefficient += 1;
                 anyFiniteValuesUncrossed = anyFiniteValuesUncrossed || crossingsCoefficient != 0;
-                double modifiedValue = costsWorkerTask[worker][task] + (crossingsCoefficient * lowestUncrossedValue);
+                int modifiedValue = costsWorkerTask[worker][task] + (crossingsCoefficient * lowestUncrossedValue);
                 costsWorkerTask[worker][task] = modifiedValue; // MODIFICATION
 //                if (modifiedValue == 0) {
 //                    zeroLocations.add(new int[]{worker, task});
@@ -532,7 +532,7 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
         }
 
         // TODO This line changed
-        return lowestUncrossedValue != Double.MAX_VALUE && anyFiniteValuesUncrossed;
+        return lowestUncrossedValue != Integer.MAX_VALUE && anyFiniteValuesUncrossed;
     }
 
     /**
@@ -547,7 +547,7 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
      * Part of the <b>Iterate Matrix</b> process.
      * */
     @Override
-    public void overrideAssignmentCost(Assignment<T,W> invalidAssignment, double cost) {
+    public void overrideAssignmentCost(Assignment<T,W> invalidAssignment, int cost) {
 //        zeroLocations.clear();
         int taskIndex = taskIndexMap.get(invalidAssignment.task()); // tasks.indexOf(invalidAssignment.task());
         int workerIndex = workerIndexMap.get(invalidAssignment.workerGrouping()); // workers.indexOf(invalidAssignment.workerGrouping());
@@ -560,21 +560,23 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
      * Diagnostic method to check the combinatorial iteration is generating different, progressively less optimal outcomes.
      * */
     @Override
-    public double getSumOfAssignments() {
+    public int getSumOfAssignments() {
         if (assignedTasks.isEmpty()) return NO_ASSIGNMENTS_MADE;
-        double sum = 0.0;
+        int sum = 0;
         for (Assignment<T,W> assignedTask : assignedTasks) {
-            double trueAssignmentCost = getTrueAssignmentCost(assignedTask);
+            int trueAssignmentCost = getTrueAssignmentCost(assignedTask);
             sum += trueAssignmentCost;
         }
         return sum;
     }
 
+    @Deprecated
     @Override
     public boolean anyNaN() {
-        for (double[] doubles : costsWorkerTask) {
-            for (double aDouble : doubles) {
-                if (Double.isNaN(aDouble)) return true;
+        for (int[] ints : costsWorkerTask) {
+            for (int value : ints) {
+//                if (Double.isNaN(value)) return true;
+                return false; // NO LONGER A VALID CHECK
             }
         }
         return false;
@@ -583,7 +585,7 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
     /**
      * Part of the diagnostic method getSumOfAssignments()
      * */
-    private double getTrueAssignmentCost(Assignment<T,W> assignment) {
+    private int getTrueAssignmentCost(Assignment<T,W> assignment) {
 
         // TODO This line changed
         return assignment.task().getCost(assignment.workerGrouping());

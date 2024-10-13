@@ -10,7 +10,7 @@ public interface CostMatrixInterface<T extends TaskSource<T,W>, W extends Worker
 
     int getId();
 
-    double getAssignmentCost(Assignment<T, W> assignment);
+    int getAssignmentCost(Assignment<T, W> assignment);
 
     CostMatrixInterface<T, W> cloneMatrix();
 
@@ -22,9 +22,9 @@ public interface CostMatrixInterface<T extends TaskSource<T,W>, W extends Worker
 
     Set<Assignment<T, W>> getAssignments();
 
-    void overrideAssignmentCost(Assignment<T, W> invalidAssignment, double cost);
+    void overrideAssignmentCost(Assignment<T, W> invalidAssignment, int cost);
 
-    double getSumOfAssignments();
+    int getSumOfAssignments();
 
     boolean anyNaN();
 }
