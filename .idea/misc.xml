@@ -2,10 +2,11 @@
 <project version="4">
   <component name="EntryPointsManager">
     <writeAnnotations>
-      <writeAnnotation name="jakarta.persistence.OneToMany" />
       <writeAnnotation name="jakarta.persistence.Column" />
       <writeAnnotation name="jakarta.persistence.Embedded" />
       <writeAnnotation name="jakarta.persistence.GeneratedValue" />
+      <writeAnnotation name="jakarta.persistence.OneToMany" />
+      <writeAnnotation name="org.hibernate.annotations.Formula" />
     </writeAnnotations>
   </component>
   <component name="ExternalStorageConfigurationManager" enabled="true" />

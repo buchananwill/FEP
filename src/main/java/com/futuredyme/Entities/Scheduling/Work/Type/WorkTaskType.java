@@ -25,7 +25,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -96,9 +95,6 @@ public class WorkTaskType implements
 
     @Transient
     Integer cachedHashcode = null;
-
-    @Transient
-    private final Map<ProviderRoleType, Long> providerRoleTypeCountMapCache = new HashMap<>();
 
     @JoinColumn(name = "name")
     @ManyToOne(cascade = CascadeType.PERSIST, optional = false)
@@ -286,16 +282,7 @@ public class WorkTaskType implements
     public ResourceRequirementItem addResourceRequirementItem(ProviderRoleType providerRoleType, AssetRoleType assetRoleType) {
         ResourceRequirementItem resourceRequirementItem = new ResourceRequirementItem(this, providerRoleType, assetRoleType);
         resourceRequirementItems.add(resourceRequirementItem);
-        providerRoleTypeCountMapCache.clear();
         return resourceRequirementItem;
-    }
-
-    public Map<ProviderRoleType, Long> getProviderRoleTypeCountMap() {
-        if (providerRoleTypeCountMapCache.isEmpty()) {
-            Map<ProviderRoleType, Long> collect = resourceRequirementItems.stream().map(ResourceRequirementItem::getProviderRoleType).filter(Objects::nonNull).collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
-            providerRoleTypeCountMapCache.putAll(collect);
-        }
-        return Map.copyOf(providerRoleTypeCountMapCache);
     }
 
 }

@@ -8,7 +8,6 @@ import com.futuredyme.Dto.WorkProjectSeriesSchemaWithLabelsDto;
 import com.futuredyme.Dto.WorkProjectSeriesWithSchemaLabelsDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
@@ -246,10 +245,6 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
         return cycleSubspanManager.getWorkTaskSeriesSetView().stream()
                 .map(WorkTaskSeries::getCycleSubspanGroup)
                 .toList();
-    }
-
-    public Map<ProviderRoleType, Long> getProviderRoleTypeCountMap() {
-        return getWorkTaskType().getProviderRoleTypeCountMap();
     }
 
     public WorkTaskType getWorkTaskType() {

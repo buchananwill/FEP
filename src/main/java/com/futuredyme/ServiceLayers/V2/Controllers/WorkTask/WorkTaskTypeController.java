@@ -60,14 +60,14 @@ public class WorkTaskTypeController extends AbstractCrudBatchController<WorkTask
         return ResponseEntity.ok(workTaskTypeService.getNames());
     }
 
-    @PostMapping("/resourceRequirements")
-    public ResponseEntity<List<WorkTaskTypeDto>> createResourceRequirementsWithMatrix(@RequestBody WorkTaskTypeResourceRequirementPostRequest request) {
-        return ResponseEntity.ok(workTaskTypeService.createResourceRequirements(request));
-    }
-    @PostMapping("/resourceRequirementsList")
-    public ResponseEntity<List<WorkTaskTypeDto>> createResourceRequirementsWithMatrixFromList(@RequestBody List<WorkTaskTypeResourceRequirementPostRequest> request) {
-        return ResponseEntity.ok(request.stream().map(workTaskTypeService::createResourceRequirements).flatMap(Collection::stream).toList());
-    }
+//    @PostMapping("/resourceRequirements")
+//    public ResponseEntity<List<WorkTaskTypeDto>> createResourceRequirementsWithMatrix(@RequestBody WorkTaskTypeResourceRequirementPostRequest request) {
+//        return ResponseEntity.ok(workTaskTypeService.createResourceRequirements(request));
+//    }
+//    @PostMapping("/resourceRequirementsList")
+//    public ResponseEntity<List<WorkTaskTypeDto>> createResourceRequirementsWithMatrixFromList(@RequestBody List<WorkTaskTypeResourceRequirementPostRequest> request) {
+//        return ResponseEntity.ok(request.stream().map(workTaskTypeService::createResourceRequirements).flatMap(Collection::stream).toList());
+//    }
 
 
 

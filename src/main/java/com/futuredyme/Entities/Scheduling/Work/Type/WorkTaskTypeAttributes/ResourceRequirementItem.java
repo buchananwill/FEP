@@ -1,9 +1,12 @@
 package com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes;
 
+import com.futuredyme.Dto.ResourceRequirementItemDto;
+import com.futuredyme.Dto.mapping.ResourceRequirementItemMapper;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -71,12 +74,7 @@ public class ResourceRequirementItem implements SelfSerializing<ResourceRequirem
 
     @Override
     public ResourceRequirementItemDto convertToDto() {
-        return new ResourceRequirementItemDto(
-                this.workTaskType.getId(),
-                this.providerRoleType.convertToDto(),
-                this.assetRoleType.convertToDto(),
-                this.getId()
-        );
+        return MapperProvider.getMapper(ResourceRequirementItemMapper.class).toDto(this);
     }
 
     public boolean matchAssetRoleType(AssetRoleType type) {
