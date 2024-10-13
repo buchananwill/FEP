@@ -16,8 +16,16 @@ public class TaskCost {
     }
 
     public void modifySum(int value) {
-        this.sum += value;
+        this.sum = cappedSum(sum, value);
     }
+
+    public static int cappedSum(int a, int b) {
+        if (a > 0 && b > 0 && a > Integer.MAX_VALUE - b) {
+            return Integer.MAX_VALUE;  // Overflow would occur, return the max value
+        }
+        return a + b;  // No overflow, return the actual sum
+    }
+
 
     public int getProduct() {
         return product;
@@ -28,7 +36,8 @@ public class TaskCost {
     }
 
     public int getFinalValue() {
-        return sum * product;
+
+        return sum == Integer.MAX_VALUE ? sum : sum * product;
     }
 
 

@@ -26,7 +26,7 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
     public static final int ROW_INDEX = 0;
     public static final int COLUMN_INDEX = 1;
     private static final AtomicInteger matrixCounter = new AtomicInteger();
-    private static final int NO_ASSIGNMENTS_MADE = Integer.MAX_VALUE;
+    private static final int NO_ASSIGNMENTS_MADE = -1;
     private final int id;
     private final int[][] costsWorkerTask;
 //    private final List<int[]> zeroLocations = new ArrayList<>();

@@ -522,6 +522,10 @@ public class CostMatrixSolver<T extends TaskSource<T, W>, W extends WorkerGroupi
         return confirmedAssignmentSet.stream().filter(assignment -> !assignment.task().getClass().equals(DoNothingTask.class)).collect(Collectors.toUnmodifiableSet());
     }
 
+    public double getSumOfAssignmentCosts() {
+        return activeCostMatrix.getSumOfAssignments();
+    }
+
     /**
      * Protected method for use in testing only.
      */

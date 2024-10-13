@@ -2,6 +2,7 @@ package com.futuredyme.Scheduling.TaskSources.Factories;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryTokenManager;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskCost;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.GenericWorkerDomainManager;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomainManager;
@@ -211,7 +212,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         int fee = 0;
         for (CycleSubspanGroupCostFunction function : allocationCostFunctionList) {
 //            if (function.isActive()) // Currently assuming that all cost functions that have been instantiated are applied.
-                fee += function.apply(cycleSubspanGroup);
+                fee = TaskCost.cappedSum(fee, function.apply(cycleSubspanGroup)); // Probably this line cause overrun.
             if (fee == Integer.MAX_VALUE) {
                 factoryMetricManager.incrementInfinityCount(cycleSubspanGroup);
                 return fee;

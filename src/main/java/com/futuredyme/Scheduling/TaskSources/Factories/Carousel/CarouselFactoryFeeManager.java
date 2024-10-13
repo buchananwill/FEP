@@ -2,6 +2,7 @@ package com.futuredyme.Scheduling.TaskSources.Factories.Carousel;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryTokenManager;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskCost;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.FlexibleEntryToken;
@@ -102,6 +103,6 @@ public class CarouselFactoryFeeManager {
         if (list.stream().anyMatch(anInteger -> anInteger.equals(Integer.MAX_VALUE))) {
             return Integer.MAX_VALUE;
         }
-        return list.stream().reduce(Integer::sum).map(aDouble -> aDouble / list.size()).orElse(0);
+        return list.stream().mapToInt(Integer::intValue).reduce(TaskCost::cappedSum).orElse(0); // Has risk of several large carousel costs hitting the cap.
     }
 }
