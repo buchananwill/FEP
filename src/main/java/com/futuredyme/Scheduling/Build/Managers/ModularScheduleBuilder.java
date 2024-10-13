@@ -9,22 +9,18 @@ import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
+import com.futuredyme.Entities.Roles.Asset.AssetRole;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Schedule.AutoBuildParameters;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.ReportStatus;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Time.Cycle;
-import com.futuredyme.EntityViews.Asset.IndividualClassificationsOnAssetRoleSuitability;
-import com.futuredyme.EntityViews.Asset.IndividualClassificationsOnAssetRoleSuitabilityRepository;
-import com.futuredyme.EntityViews.Asset.RelevantAssetRoleSuitability;
-import com.futuredyme.EntityViews.Asset.RelevantAssetRoleSuitabilityRepository;
-import com.futuredyme.EntityViews.Party.IndividualClassificationsOnProviderRoleSuitability;
 import com.futuredyme.EntityViews.Party.OrganizationLeafTotalAllocationFeasibility;
-import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitability;
-import com.futuredyme.ServiceLayers.Repositories.RelevantProviderRoleSuitabilityRepository;
+import com.futuredyme.Scheduling.Cache.ScheduleBuildConstraintsCache;
 import com.futuredyme.EntityViews.TaskAreaPerWorkTaskType;
 import com.futuredyme.ServiceLayers.Repositories.TaskAreaPerWorkTaskTypeRepository;
-import com.futuredyme.Sandbox.ResourceFlowQueries.ResourceFlowQueryHandler;
+import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
 import com.futuredyme.Scheduling.Build.Boxes.*;
 import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
 import com.futuredyme.Scheduling.Build.Process.ProcessBuild;
@@ -39,11 +35,11 @@ import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.ResourceType;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.ServiceLayers.Repositories.BuildMetricRepository;
-import com.futuredyme.ServiceLayers.Repositories.IndividualClassificationsOnProviderRoleSuitabilityRepository;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationLeafTotalAllocationFeasibilityRepository;
 import com.futuredyme.ServiceLayers.Repositories.ScheduleRepository;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationService;
+import com.futuredyme.ServiceLayers.V2.Services.Schedules.ScheduleConstraintService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.context.annotation.Scope;
@@ -65,10 +61,9 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private final OrganizationService organizationService;
     private final ScheduleRepository scheduleRepository;
     private final WorkAssignmentMapper workAssignmentMapper;
-    private final IndividualClassificationsOnProviderRoleSuitabilityRepository individualClassificationsOnProviderRoleSuitabilityRepository;
-    private final RelevantProviderRoleSuitabilityRepository relevantProviderRoleSuitabilityRepository;
     private final TaskAreaPerWorkTaskTypeRepository taskAreaPerWorkTaskTypeRepository;
     private final OrganizationLeafTotalAllocationFeasibilityRepository organizationLeafTotalAllocationFeasibilityRepository;
+    private final ScheduleConstraintService scheduleConstraintService;
     private TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> taskQueueBuilder;
     private AssignmentForestGrower assignmentForestGrower;
     private Cycle cycle;
@@ -77,8 +72,6 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private PartyBoxCache partyBoxCache;
     private TaskSourceBoxCache taskBoxSourceCache;
     private final BuildMetricRepository buildMetricRepository;
-    private final IndividualClassificationsOnAssetRoleSuitabilityRepository individualClassificationsOnAssetRoleSuitabilityRepository;
-    private final RelevantAssetRoleSuitabilityRepository relevantAssetRoleSuitabilityRepository;
 
     public ModularScheduleBuilder(
             CycleService cycleService,
@@ -87,12 +80,9 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
             ScheduleRepository scheduleRepository,
             WorkAssignmentMapper workAssignmentMapper,
             BuildMetricRepository buildMetricRepository,
-            IndividualClassificationsOnProviderRoleSuitabilityRepository individualClassificationsOnProviderRoleSuitabilityRepository,
-            RelevantProviderRoleSuitabilityRepository relevantProviderRoleSuitabilityRepository,
             TaskAreaPerWorkTaskTypeRepository taskAreaPerWorkTaskTypeRepository,
             OrganizationLeafTotalAllocationFeasibilityRepository organizationLeafTotalAllocationFeasibilityRepository,
-            IndividualClassificationsOnAssetRoleSuitabilityRepository individualClassificationsOnAssetRoleSuitabilityRepository,
-            RelevantAssetRoleSuitabilityRepository relevantAssetRoleSuitabilityRepository) {
+            ScheduleConstraintService scheduleConstraintService) {
         this.cycleService = cycleService;
         this.timetableQueryProducer = timetableQueryProducer;
         this.organizationService = organizationService;
@@ -101,12 +91,9 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         metricExtractor = new CycleBuildMetricExtractor();
         this.scheduleRepository = scheduleRepository;
         this.buildMetricRepository = buildMetricRepository;
-        this.individualClassificationsOnProviderRoleSuitabilityRepository = individualClassificationsOnProviderRoleSuitabilityRepository;
-        this.relevantProviderRoleSuitabilityRepository = relevantProviderRoleSuitabilityRepository;
         this.taskAreaPerWorkTaskTypeRepository = taskAreaPerWorkTaskTypeRepository;
         this.organizationLeafTotalAllocationFeasibilityRepository = organizationLeafTotalAllocationFeasibilityRepository;
-        this.individualClassificationsOnAssetRoleSuitabilityRepository = individualClassificationsOnAssetRoleSuitabilityRepository;
-        this.relevantAssetRoleSuitabilityRepository = relevantAssetRoleSuitabilityRepository;
+        this.scheduleConstraintService = scheduleConstraintService;
     }
 
     public static Comparator<Organization> getOrganizationNameComparator() {
@@ -249,14 +236,12 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     private @NotNull Map<ResourceType, ResourceFlowQueryHandler> getResourceFlowQueryHandlerMap() {
         List<Long> workTaskTypeIdList = MappingFunctions.listToOtherList(taskAreaPerWorkTaskTypeRepository.findAll(), TaskAreaPerWorkTaskType::getId);
-        List<IndividualClassificationsOnProviderRoleSuitability> classifications = individualClassificationsOnProviderRoleSuitabilityRepository.findByWorkTaskTypeIdIn(workTaskTypeIdList);
-        List<RelevantProviderRoleSuitability> suitabilities = relevantProviderRoleSuitabilityRepository.findByWorkTaskTypeIdIn(workTaskTypeIdList);
-        List<IndividualClassificationsOnAssetRoleSuitability> assetRequirementClassifications = individualClassificationsOnAssetRoleSuitabilityRepository.findByWorkTaskTypeIdIn(workTaskTypeIdList);
-        List<RelevantAssetRoleSuitability> assetRoleSuitabilityList = relevantAssetRoleSuitabilityRepository.findByWorkTaskTypeIdIn(workTaskTypeIdList);
+        ScheduleBuildConstraintsCache<ProviderRole> providerConstraintsCache = scheduleConstraintService.getProviderConstraintsCache(workTaskTypeIdList);
+        ScheduleBuildConstraintsCache<AssetRole> assetConstraintsCache = scheduleConstraintService.getAssetConstraintsCache(workTaskTypeIdList);
 
         return Map.of(
-                ResourceType.PARTY, new SimpleCacheResourceQueryHandler<>(suitabilities, classifications),
-                ResourceType.ASSET, new SimpleCacheResourceQueryHandler<>(assetRoleSuitabilityList, assetRequirementClassifications)
+                ResourceType.PARTY, new SimpleCacheResourceQueryHandler<>(providerConstraintsCache),
+                ResourceType.ASSET, new SimpleCacheResourceQueryHandler<>(assetConstraintsCache)
         );
     }
 

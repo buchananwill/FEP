@@ -1,4 +1,4 @@
-package com.futuredyme.Sandbox.ResourceFlowQueries;
+package com.futuredyme.ServiceLayers.V2.ResourceFlowQueries;
 
 import java.util.Set;
 

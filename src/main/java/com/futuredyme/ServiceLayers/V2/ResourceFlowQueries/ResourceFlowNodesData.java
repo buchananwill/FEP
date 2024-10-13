@@ -1,4 +1,4 @@
-package com.futuredyme.Sandbox.ResourceFlowQueries;
+package com.futuredyme.ServiceLayers.V2.ResourceFlowQueries;
 
 import com.futuredyme.EntityViews.ResourceRequirementItemWithClassification;
 import com.futuredyme.EntityViews.ResourceRoleSuitability;

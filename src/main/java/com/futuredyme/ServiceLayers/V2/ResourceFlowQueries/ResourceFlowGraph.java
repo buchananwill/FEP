@@ -1,4 +1,4 @@
-package com.futuredyme.Sandbox.ResourceFlowQueries;
+package com.futuredyme.ServiceLayers.V2.ResourceFlowQueries;
 
 import org.jgrapht.Graph;
 import org.jgrapht.alg.flow.EdmondsKarpMFImpl;

@@ -2,32 +2,24 @@ package com.futuredyme.Scheduling.Build.Managers;
 
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQuery;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowResponse;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
-import com.futuredyme.EntityViews.Party.IndividualClassificationsOnProviderRoleSuitability;
-import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitability;
 import com.futuredyme.EntityViews.ResourceRequirementItemWithClassification;
 import com.futuredyme.EntityViews.ResourceRoleSuitability;
-import com.futuredyme.Sandbox.ResourceFlowQueries.ResourceFlowGraphBuilder;
-import com.futuredyme.Sandbox.ResourceFlowQueries.ResourceFlowNodesData;
-import com.futuredyme.Sandbox.ResourceFlowQueries.ResourceFlowQueryHandler;
+import com.futuredyme.Scheduling.Cache.ScheduleBuildConstraintsCache;
+import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowGraphBuilder;
+import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowNodesData;
+import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
+import java.util.*;
 
 public class SimpleCacheResourceQueryHandler<T> implements ResourceFlowQueryHandler {
 
     private final Map<ResourceFlowQuery, ResourceFlowResponse> queryCache = new HashMap<>();
 
-    private final Map<Long, List<ResourceRoleSuitability<T>>> suitabilities;
-    private final Map<Long, List<ResourceRequirementItemWithClassification<T>>> workTaskTypeIdToRequirementsMap;
+    private final ScheduleBuildConstraintsCache<T> constraintsCache;
 
-    public SimpleCacheResourceQueryHandler(List<? extends ResourceRoleSuitability<T>> suitabilities, List<? extends ResourceRequirementItemWithClassification<T>> classifications) {
-        this.suitabilities = suitabilities.stream().collect(Collectors.groupingBy(ResourceRoleSuitability::getResourceRequirementItemId));
-        workTaskTypeIdToRequirementsMap = classifications.stream().collect(Collectors.groupingBy(ResourceRequirementItemWithClassification<T>::getWorkTaskTypeId));
+    public SimpleCacheResourceQueryHandler(ScheduleBuildConstraintsCache<T> constraintsCache) {
+        this.constraintsCache = constraintsCache;
     }
 
     @Override
@@ -40,8 +32,9 @@ public class SimpleCacheResourceQueryHandler<T> implements ResourceFlowQueryHand
     }
 
     private ResourceFlowNodesData<T> getInputData(ResourceFlowQuery query) {
-        List<ResourceRequirementItemWithClassification<T>> requirementList = query.workTaskTypeIdToLoadMap().keySet().stream().map(workTaskTypeIdToRequirementsMap::get).flatMap(Collection::stream).toList();
-        List<ResourceRoleSuitability<T>> suitabilityList = requirementList.stream().map(ResourceRequirementItemWithClassification<T>::getResourceRequirementItemId).map(suitabilities::get).flatMap(Collection::stream).toList();
+        Set<Long> workTaskTypeIdSet = query.getWorkTaskTypeIdSet();
+        List<ResourceRequirementItemWithClassification<T>> requirementList = constraintsCache.getRequirementList(workTaskTypeIdSet);
+        List<ResourceRoleSuitability<T>> suitabilityList = constraintsCache.getSuitabilityList(workTaskTypeIdSet);
         return new ResourceFlowNodesData<>(
                 suitabilityList,
                 requirementList
