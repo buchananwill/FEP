@@ -180,7 +180,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         boolean isSuccess = processBuild.doBuild(schedule.getMultiUndoIncrement(), schedule.getMultiUndoTimeoutMs()) == Auction.AuctionState.SUCCESS;
         if (schedule.saveBuild()) {
             saveSchedule(isSuccess);
-            fulfillWorkTaskSeries(schedule);
+//            fulfillWorkTaskSeries(schedule);
         }
         if (!isSuccess || schedule.forceSaveMetrics()) {
             BuildMetric buildMetric = metricExtractor.getBuildMetric();
