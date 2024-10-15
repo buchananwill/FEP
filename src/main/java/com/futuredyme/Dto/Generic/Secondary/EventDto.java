@@ -3,6 +3,7 @@ package com.futuredyme.Dto.Generic.Secondary;
 import com.futuredyme.Entities.Calendar.DateAndTimeAndZone;
 import com.futuredyme.Entities.Calendar.Event;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -125,6 +126,7 @@ public class EventDto implements Serializable {
      * DTO for {@link DateAndTimeAndZone}
      */
     public record DateAndTimeAndZoneDto(LocalDateTime dateTime, LocalDate date,
+                                        @Schema(type = "string")
                                         ZoneId timeZone) implements Serializable {
     }
 
