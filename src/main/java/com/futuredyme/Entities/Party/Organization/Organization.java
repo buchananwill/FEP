@@ -20,9 +20,32 @@ import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
+import org.springframework.data.jpa.repository.EntityGraph;
 
 import java.util.*;
 
+@NamedEntityGraph(
+        name = Organization.PASCAL_CASE,
+        attributeNodes = {
+                @NamedAttributeNode("name"),
+                @NamedAttributeNode(value = "workSchemaNodeAssignment", subgraph = "workSchemaNodeAssignmentSubgraph"),
+                @NamedAttributeNode(value = "type", subgraph = "organizationTypeSubgraph")
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "workSchemaNodeAssignmentSubgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode("workSchemaNodeId")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "organizationTypeSubgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode("name")
+                        }
+                )
+        }
+)
 @Entity
 @Table(name = "organization")
 @Inheritance(strategy = InheritanceType.JOINED)

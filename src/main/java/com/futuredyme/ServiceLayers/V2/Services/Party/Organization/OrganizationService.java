@@ -32,7 +32,6 @@ public class OrganizationService extends AbstractBaseWithTypeService<
     private final OrganizationRepository organizationRepository;
 
 
-
     private final WorkSchemaNodeAssignmentService workSchemaNodeAssignmentService;
 
     private final OrganizationTypeService organizationTypeService;
