@@ -1,9 +1,12 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode;
 
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
+import com.futuredyme.Dto.mapping.WorkSchemaNodeRootTotalDeliveryAllocationRollupMapper;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaNodeRootTotalDeliveryAllocationRollupDto;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
@@ -24,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, WorkSchemaNodeDto, Long> {
@@ -41,8 +45,12 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
     private final CarouselService carouselService;
 
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
+    private final WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository workSchemaNodeRootTotalDeliveryAllocationRollupRepository;
+    private final WorkSchemaNodeRootTotalDeliveryAllocationRollupMapper workSchemaNodeRootTotalDeliveryAllocationRollupMapper;
 
-    public WorkSchemaNodeService(WorkProjectSeriesSchemaService workProjectSeriesSchemaService, CarouselGroupService carouselGroupService, CarouselOptionService carouselOptionService, KnowledgeDomainService knowledgeDomainService, KnowledgeLevelService knowledgeLevelService, CarouselService carouselService, WorkSchemaNodeRepository workSchemaNodeRepository) {
+    public WorkSchemaNodeService(WorkProjectSeriesSchemaService workProjectSeriesSchemaService, CarouselGroupService carouselGroupService, CarouselOptionService carouselOptionService, KnowledgeDomainService knowledgeDomainService, KnowledgeLevelService knowledgeLevelService, CarouselService carouselService, WorkSchemaNodeRepository workSchemaNodeRepository,
+                                 WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository workSchemaNodeRootTotalDeliveryAllocationRollupRepository,
+                                 WorkSchemaNodeRootTotalDeliveryAllocationRollupMapper workSchemaNodeRootTotalDeliveryAllocationRollupMapper) {
         this.workProjectSeriesSchemaService = workProjectSeriesSchemaService;
         this.carouselGroupService = carouselGroupService;
         this.carouselOptionService = carouselOptionService;
@@ -50,6 +58,8 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
         this.knowledgeLevelService = knowledgeLevelService;
         this.carouselService = carouselService;
         this.workSchemaNodeRepository = workSchemaNodeRepository;
+        this.workSchemaNodeRootTotalDeliveryAllocationRollupRepository = workSchemaNodeRootTotalDeliveryAllocationRollupRepository;
+        this.workSchemaNodeRootTotalDeliveryAllocationRollupMapper = workSchemaNodeRootTotalDeliveryAllocationRollupMapper;
     }
 
     @Transactional(readOnly = true)
@@ -91,6 +101,13 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
 //        if (factory == null)
 //            throw new IllegalArgumentException("Dto did not supply a suitable constructor argument for a WorkSchemaNode");
         return factory;
+    }
+
+    public List<WorkSchemaNodeRootTotalDeliveryAllocationRollupDto> getRootNodesWithRollUps() {
+        return workSchemaNodeRootTotalDeliveryAllocationRollupRepository.findAll()
+                .stream()
+                .map(workSchemaNodeRootTotalDeliveryAllocationRollupMapper::toDto)
+                .collect(Collectors.toList());
     }
 
 
