@@ -2,14 +2,12 @@ package com.futuredyme.Sandbox;
 
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Entities.Party.Person.Person;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrderItem;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
 
 import java.util.*;
-import java.util.stream.Stream;
 
 public class Utils {
     public static Map<UserRole, List<WorkProjectSeriesSchema>> randomiseElectives(List<UserRole> userRoleList, RandomElectiveSubjects randomElectiveSubjects, KnowledgeLevel knowledgeLevel, int howMany, Map<UserRole, CarouselOrder> personElectiveRankingMap, CarouselGroup carouselGroup) {
@@ -40,24 +38,6 @@ public class Utils {
         }
 
         return map;
-
-    }
-
-    public static List<Person> generatePersons(int numberOfPersons, RandomNameGenerator randomNameGenerator) {
-        if (!randomNameGenerator.isUseEntityMap()) {
-            return Stream.generate(randomNameGenerator::getNextName)
-                    .limit(numberOfPersons)
-                    .map(Utils::splitNames)
-                    .map(array -> new Person(array[0], array[1]))
-                    .toList();
-        } else return Stream.generate(randomNameGenerator::getNextPersonName)
-                .limit(numberOfPersons)
-                .map(list -> new Person(list.get(0), list.get(1)))
-                .toList();
-    }
-
-    public static String[] splitNames(String fullName) {
-        return fullName.split(" ");
 
     }
 

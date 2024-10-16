@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
 @Component
 @Profile("init-judd")
 public class HierarchyTestGenerator implements Runnable {
-    private static final Map<WorkProjectSeriesSchema, AtomicInteger> schemaToNodeCounterMap = new HashMap<>();
+    private final Map<WorkProjectSeriesSchema, AtomicInteger> schemaToNodeCounterMap = new HashMap<>();
 
     public static String workbookPath = System.getenv("HIERARCHY_XLSX");
 
@@ -192,7 +192,7 @@ public class HierarchyTestGenerator implements Runnable {
             workSchemaNodeRepository.flush();
         }
 
-
+        schemaToNodeCounterMap.clear();
 
     }
 

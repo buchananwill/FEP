@@ -34,18 +34,6 @@ public class PersonName {
         return value;
     }
 
-    /**
-     * Internal factory class used to enforce single-instance name objects, preventing string ID clashes.
-     * Will be deprecated in a production deployment.
-     * */
-    public static class Factory {
-        private static final Map<String, PersonName> nameMap = new HashMap<>();
-
-        public static PersonName computeIfAbsent(String nameAsString) {
-            return nameMap.computeIfAbsent(nameAsString, k -> new PersonName(nameAsString));
-        }
-    }
-
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

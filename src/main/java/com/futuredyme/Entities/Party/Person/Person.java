@@ -37,12 +37,6 @@ public class Person extends Party implements SelfSerializing<Person, PersonDto, 
 
     }
 
-    public Person(String personalName, String familyName) {
-        setFamilyName(familyName);
-        setPersonalName(personalName);
-
-    }
-
     public Person() {
     }
 
@@ -88,9 +82,6 @@ public class Person extends Party implements SelfSerializing<Person, PersonDto, 
         return personNameJoins;
     }
 
-    public void setPersonNameJoins(List<PersonNameJoin> personNameJoins) {
-        this.personNameJoins = personNameJoins;
-    }
 
     public String getPersonalAndFamilyNames() {
         return getPersonalName() + " " + getFamilyName();
@@ -104,20 +95,6 @@ public class Person extends Party implements SelfSerializing<Person, PersonDto, 
         return !personNameJoins.isEmpty() ? personNameJoins.get(FAMILY_NAME_ORDINAL).getPersonName().toString() : "";
     }
 
-    public void setFamilyName(String familyName) {
-        personNameJoins.add(0, new PersonNameJoin(PersonName.Factory.computeIfAbsent(familyName), this, 0));
-    }
-
-    public void setPersonalName(String personalName) {
-        if (personNameJoins.isEmpty()) {
-            setFamilyName("");
-        }
-        personNameJoins.add(
-
-                new PersonNameJoin(PersonName.Factory.computeIfAbsent(personalName), this, 1));
-
-    }
-
     public String getFullName() {
         return getPersonalName() + " " + getMiddleNames() + " " + getFamilyName();
     }
@@ -125,21 +102,6 @@ public class Person extends Party implements SelfSerializing<Person, PersonDto, 
     public String getMiddleNames() {
         if (personNameJoins.size() < 3) return "";
         return String.join(" ", personNameJoins.stream().map(PersonNameJoin::getPersonName).map(PersonName::toString).toList());
-    }
-
-    public void setMiddleNames(List<PersonName> list) {
-        if (personNameJoins.size() < 3) {
-            this.setFamilyName("");
-            this.setPersonalName("");
-        }
-        for (int i = 0; i < list.size(); i++) {
-            PersonNameJoin personNameJoin = new PersonNameJoin(list.get(i), this, i + 2);
-            personNameJoins.add(i+2, personNameJoin);
-        }
-    }
-
-    public void addMiddleName(String middleName) {
-        personNameJoins.add(new PersonNameJoin(PersonName.Factory.computeIfAbsent(middleName), this, personNameJoins.size()));
     }
 
     @Override
