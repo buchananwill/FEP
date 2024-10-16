@@ -71,10 +71,11 @@ public abstract class AbstractGraphService<
 
     @Override
     public List<Dto> getDtoListOfRootNodes() {
-        return getGenericClosureService().findNodesWithOneParent(getEntityClass(), getEntityClosureClass())
+        List<Long> idList = getGenericClosureService().findNodesWithOneParent(getEntityClass(), getEntityClosureClass())
                 .stream()
-                .map(Entity::convertToDto)
+                .map(Entity::getId)
                 .toList();
+        return getBaseService().getDtosFromIdList(idList);
     }
 
     protected abstract GenericClosureService<Entity> getGenericClosureService();

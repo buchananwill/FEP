@@ -17,4 +17,8 @@ public class GenericClosureService<T> {
     public List<T> findNodesWithOneParent(Class<T> entityType, Class<?> closureEntityType) {
         return genericClosureRepository.findNodesWithParentChild(entityType, closureEntityType);
     }
+
+    public List<T> findDescendantsOf(Class<T> entityType, Class<?> closureEntityType, Long id) {
+        return genericClosureRepository.findDescendantsOf(entityType, closureEntityType, id);
+    }
 }

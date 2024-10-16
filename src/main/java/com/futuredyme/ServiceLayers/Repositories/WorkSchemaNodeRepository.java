@@ -1,12 +1,15 @@
 package com.futuredyme.ServiceLayers.Repositories;
 
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
+import org.jetbrains.annotations.NotNull;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface WorkSchemaNodeRepository extends JpaRepository<WorkSchemaNode, Long>, JpaSpecificationExecutor<WorkSchemaNode> {
 
@@ -24,6 +27,14 @@ public interface WorkSchemaNodeRepository extends JpaRepository<WorkSchemaNode, 
             ")")
     List<WorkSchemaNode> findNodesWithOneParentAndExactAssignmentCount(@Param("assignmentCount") long assignmentCount);
 
+    @EntityGraph(value = WorkSchemaNode.WORK_SCHEMA_NODE_GRAPH)
+    @Override
+    @NotNull List<WorkSchemaNode> findAllById(@NotNull Iterable<Long> longs);
+
+    @EntityGraph(value = WorkSchemaNode.WORK_SCHEMA_NODE_GRAPH)
+    @Override
+    @NotNull
+    Optional<WorkSchemaNode> findById(@NotNull Long workSchemaNodeId);
 
     List<WorkSchemaNode> findByWorkProjectSeriesSchema_WorkTaskType_KnowledgeLevel_KnowledgeLevelSeries_IdAndWorkProjectSeriesSchema_WorkTaskType_Name_Name(Long id, String name);
 }

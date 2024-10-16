@@ -17,6 +17,9 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.Check;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
+import org.hibernate.annotations.Formula;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
 
@@ -25,6 +28,23 @@ import java.util.function.BiFunction;
 
 import static com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeTypes.*;
 
+@NamedEntityGraph(
+        name = WorkSchemaNode.WORK_SCHEMA_NODE_GRAPH,
+        attributeNodes = {
+                @NamedAttributeNode(value = "name"),
+                @NamedAttributeNode(value = "knowledgeLevel"),
+                @NamedAttributeNode(value = "knowledgeDomain"),
+                @NamedAttributeNode(value = "workProjectSeriesSchema"),
+                @NamedAttributeNode(value = "carousel"),
+                @NamedAttributeNode(value = "carouselGroup"),
+                @NamedAttributeNode(value = "carouselOption"),
+                @NamedAttributeNode(value = "preferCarousel"),
+                @NamedAttributeNode(value = "dominanceFactor"),
+                @NamedAttributeNode(value = "priority"),
+                @NamedAttributeNode(value = "allowBundle"),
+                @NamedAttributeNode(value = "closuresAsChild")
+        }
+)
 @Entity
 @Check(constraints = "((work_project_series_schema_id IS NOT NULL)::int + " +
         "(carousel_group_id IS NOT NULL)::int + " +
@@ -36,6 +56,7 @@ import static com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNo
 @Table(name = "work_schema_node")
 public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClosure>, WorkSchemaNodeTaskSourceResolver, SelfSerializing<WorkSchemaNode, WorkSchemaNodeDto, Long> {
 
+    public static final String WORK_SCHEMA_NODE_GRAPH = "workSchemaNode.graph";
     @Transient
     private final ClosureManager<WorkSchemaNode, WorkSchemaClosure> closureManager = new ClosureManager<>(this, WorkSchemaClosure::new);
 
@@ -98,10 +119,10 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     @Column(name = "dominance_factor", nullable = false)
     private Float dominanceFactor = 1F;
     @Getter
-    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<WorkSchemaClosure> closuresAsParent = new ArrayList<>();
     @Getter
-    @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<WorkSchemaClosure> closuresAsChild = new ArrayList<>();
     @Getter
     @OneToMany(mappedBy = "sourceNode", orphanRemoval = true)
