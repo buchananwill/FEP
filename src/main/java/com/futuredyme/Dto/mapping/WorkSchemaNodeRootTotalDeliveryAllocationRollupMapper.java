@@ -1,7 +1,7 @@
 package com.futuredyme.Dto.mapping;
 
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaNodeRootTotalDeliveryAllocationRollup;
-import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaNodeRootTotalDeliveryAllocationRollupDto;
+import com.futuredyme.Dto.DataSummaries.WorkSchemaNodeRootTotalDeliveryAllocationRollupDto;
 import org.mapstruct.*;
 
 @Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE, componentModel = MappingConstants.ComponentModel.SPRING, uses = {WorkSchemaNodeMapper.class})

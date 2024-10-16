@@ -1,5 +1,6 @@
-package com.futuredyme.EntityViews.WorkSchemaNode;
+package com.futuredyme.Dto.DataSummaries;
 
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaNodeRootTotalDeliveryAllocationRollup;
 import jakarta.validation.constraints.Size;
 
 import java.io.Serializable;

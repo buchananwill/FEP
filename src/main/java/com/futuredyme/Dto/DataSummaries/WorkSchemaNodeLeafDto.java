@@ -1,6 +1,7 @@
-package com.futuredyme.EntityViews.WorkSchemaNode;
+package com.futuredyme.Dto.DataSummaries;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaNodeLeaf;
 
 import java.io.Serializable;
 

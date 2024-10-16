@@ -1,5 +1,6 @@
 package com.futuredyme.EntityViews.WorkSchemaNode;
 
+import com.futuredyme.Dto.DataSummaries.WorkSchemaNodeLeafDto;
 import com.futuredyme.Dto.mapping.WorkSchemaNodeLeafMapper;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.ServiceLayers.Config.MapperProvider;
