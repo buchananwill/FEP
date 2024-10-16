@@ -7,11 +7,10 @@ import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository;
+import com.futuredyme.ServiceLayers.Repositories.OrganizationRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeRepository;
-import com.futuredyme.ServiceLayers.Repositories.OrganizationRepository;
-import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeAssignmentService;
@@ -38,14 +37,16 @@ public class OrganizationService extends AbstractBaseWithTypeService<
 
     private final OrganizationTypeService organizationTypeService;
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
+    private final WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository workSchemaNodeRootTotalDeliveryAllocationRollupRepository;
 
     public OrganizationService(OrganizationRepository organizationRepository, WorkSchemaNodeAssignmentService workSchemaNodeAssignmentService, OrganizationTypeService organizationTypeService,
-                               WorkSchemaNodeRepository workSchemaNodeRepository) {
+                               WorkSchemaNodeRepository workSchemaNodeRepository, WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository workSchemaNodeRootTotalDeliveryAllocationRollupRepository) {
         this.organizationRepository = organizationRepository;
 
         this.workSchemaNodeAssignmentService = workSchemaNodeAssignmentService;
         this.organizationTypeService = organizationTypeService;
         this.workSchemaNodeRepository = workSchemaNodeRepository;
+        this.workSchemaNodeRootTotalDeliveryAllocationRollupRepository = workSchemaNodeRootTotalDeliveryAllocationRollupRepository;
     }
 
     @Override
@@ -78,9 +79,12 @@ public class OrganizationService extends AbstractBaseWithTypeService<
             // If present, the assignment entity must be instantiated even if the assignment itself is null.
             Optional.ofNullable(dto.getWorkSchemaNodeAssignment())
                     .ifPresent(assignmentDto -> {
-                        WorkSchemaNode workSchemaNode = Optional.ofNullable(assignmentDto.getWorkSchemaNodeId())
-                                .flatMap(workSchemaNodeRepository::findById).orElse(null);
-                        new WorkSchemaNodeAssignment(organization, workSchemaNode);
+                        Boolean falseWhenAssignmentIsPresentButInvalid = Optional.ofNullable(assignmentDto.getWorkSchemaNodeId())
+                                .map(workSchemaNodeRootTotalDeliveryAllocationRollupRepository::existsById)
+                                .orElse(true);
+                        if (falseWhenAssignmentIsPresentButInvalid) {
+                            new WorkSchemaNodeAssignment(organization, assignmentDto.getWorkSchemaNodeId());
+                        }
                     });
             return organization;
         };
@@ -123,7 +127,7 @@ public class OrganizationService extends AbstractBaseWithTypeService<
                         LongLongTuple bundleIdOrganizationIdTuple = new LongLongTuple(s.get(), organization.getId());
                         workSchemaNodeAssignmentService.postAssignments(List.of(bundleIdOrganizationIdTuple));
                     } else {
-                        organization.getWorkSchemaNodeAssignment().setWorkSchemaNode(null);
+                        organization.getWorkSchemaNodeAssignment().setWorkSchemaNodeId(null);
                     }
                 }
         );

@@ -184,7 +184,7 @@ public class HierarchyTestGenerator implements Runnable {
                 if (workSchemaNode == null) {
                     System.out.printf("Unexpected null: Year: %s, bundleStringKey: %s, organization: %s%n", currentYear, bundleStringKey, s);
                 } else {
-                    bundleDeliveries.add(new WorkSchemaNodeAssignment(organization, workSchemaNode));
+                    bundleDeliveries.add(new WorkSchemaNodeAssignment(organization, workSchemaNode.getId()));
                 }
             }
 

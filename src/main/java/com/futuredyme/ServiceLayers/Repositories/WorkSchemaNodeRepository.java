@@ -18,16 +18,12 @@ public interface WorkSchemaNodeRepository extends JpaRepository<WorkSchemaNode, 
             ") " +
             "AND wsn.id NOT IN (" +
             "  SELECT wsn2.id FROM WorkSchemaNode wsn2 " +
-            "  LEFT JOIN WorkSchemaNodeAssignment wsna ON wsn2.id = wsna.workSchemaNode.id " +
+            "  LEFT JOIN WorkSchemaNodeAssignment wsna ON wsn2.id = wsna.workSchemaNodeId " +
             "  GROUP BY wsn2.id " +
-            "  HAVING COUNT(wsna.workSchemaNode.id) <> :assignmentCount" +
+            "  HAVING COUNT(wsna.workSchemaNodeId) <> :assignmentCount" +
             ")")
     List<WorkSchemaNode> findNodesWithOneParentAndExactAssignmentCount(@Param("assignmentCount") long assignmentCount);
 
-
-    List<WorkSchemaNode> findByWorkProjectSeriesSchema_WorkTaskType_KnowledgeLevel_KnowledgeLevelSeries_Id(Long id);
-
-    List<WorkSchemaNode> findByKnowledgeLevel_KnowledgeLevelSeries_IdAndWorkProjectSeriesSchema_WorkTaskType_Name_Name(Long id, String name);
 
     List<WorkSchemaNode> findByWorkProjectSeriesSchema_WorkTaskType_KnowledgeLevel_KnowledgeLevelSeries_IdAndWorkProjectSeriesSchema_WorkTaskType_Name_Name(Long id, String name);
 }

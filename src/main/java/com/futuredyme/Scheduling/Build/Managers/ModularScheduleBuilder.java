@@ -19,7 +19,7 @@ import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.EntityViews.Party.OrganizationLeafTotalAllocationFeasibility;
 import com.futuredyme.Scheduling.Cache.ScheduleBuildConstraintsCache;
 import com.futuredyme.EntityViews.TaskAreaPerWorkTaskType;
-import com.futuredyme.ServiceLayers.Repositories.TaskAreaPerWorkTaskTypeRepository;
+import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
 import com.futuredyme.Scheduling.Build.Boxes.*;
 import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
@@ -34,9 +34,6 @@ import com.futuredyme.Scheduling.ResourceFulfillment.SimpleWorkTaskSeriesResourc
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.ResourceType;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
-import com.futuredyme.ServiceLayers.Repositories.BuildMetricRepository;
-import com.futuredyme.ServiceLayers.Repositories.OrganizationLeafTotalAllocationFeasibilityRepository;
-import com.futuredyme.ServiceLayers.Repositories.ScheduleRepository;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationService;
 import com.futuredyme.ServiceLayers.V2.Services.Schedules.ScheduleConstraintService;
@@ -64,6 +61,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private final TaskAreaPerWorkTaskTypeRepository taskAreaPerWorkTaskTypeRepository;
     private final OrganizationLeafTotalAllocationFeasibilityRepository organizationLeafTotalAllocationFeasibilityRepository;
     private final ScheduleConstraintService scheduleConstraintService;
+    private final WorkSchemaNodeRepository workSchemaNodeRepository;
     private TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> taskQueueBuilder;
     private AssignmentForestGrower assignmentForestGrower;
     private Cycle cycle;
@@ -82,7 +80,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
             BuildMetricRepository buildMetricRepository,
             TaskAreaPerWorkTaskTypeRepository taskAreaPerWorkTaskTypeRepository,
             OrganizationLeafTotalAllocationFeasibilityRepository organizationLeafTotalAllocationFeasibilityRepository,
-            ScheduleConstraintService scheduleConstraintService) {
+            ScheduleConstraintService scheduleConstraintService, WorkSchemaNodeRepository workSchemaNodeRepository) {
         this.cycleService = cycleService;
         this.timetableQueryProducer = timetableQueryProducer;
         this.organizationService = organizationService;
@@ -94,6 +92,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         this.taskAreaPerWorkTaskTypeRepository = taskAreaPerWorkTaskTypeRepository;
         this.organizationLeafTotalAllocationFeasibilityRepository = organizationLeafTotalAllocationFeasibilityRepository;
         this.scheduleConstraintService = scheduleConstraintService;
+        this.workSchemaNodeRepository = workSchemaNodeRepository;
     }
 
     public static Comparator<Organization> getOrganizationNameComparator() {
@@ -228,7 +227,8 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
                     workProjectSeriesCache,
                     getSchedule(cycle),
                     timetableQueryProducer,
-                    queryHandlerMap
+                    queryHandlerMap,
+                    workSchemaNodeRepository::findById
             );
         }
         return assignmentResolverConcrete;

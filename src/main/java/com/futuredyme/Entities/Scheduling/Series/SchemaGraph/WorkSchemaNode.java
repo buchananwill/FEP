@@ -104,9 +104,6 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<WorkSchemaClosure> closuresAsChild = new ArrayList<>();
     @Getter
-    @OneToMany(mappedBy = "workSchemaNode", fetch = FetchType.LAZY)
-    private List<WorkSchemaNodeAssignment> workSchemaNodeAssignments = new ArrayList<>();
-    @Getter
     @OneToMany(mappedBy = "sourceNode", orphanRemoval = true)
     private List<WorkProjectSeriesAssignment> workProjectSeriesAssignments = new ArrayList<>();
 
@@ -305,13 +302,5 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         return getClosureManager().findFurthestAncestor();
     }
 
-    @PreRemove
-    public void onDelete() {
-        workSchemaNodeAssignments.forEach(workSchemaNodeAssignment -> workSchemaNodeAssignment.setWorkSchemaNode(null));
-    }
-
-    public List<Long> getWorkSchemaNodeAssignmentIds() {
-        return workSchemaNodeAssignments.stream().map(WorkSchemaNodeAssignment::getId).toList();
-    }
 
 }

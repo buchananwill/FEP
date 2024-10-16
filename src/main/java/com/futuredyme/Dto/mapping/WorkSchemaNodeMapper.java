@@ -17,7 +17,6 @@ public interface WorkSchemaNodeMapper {
     @Mapping(source = "knowledgeLevel.id", target = "knowledgeLevelId")
     @Mapping(source = "knowledgeDomain.id", target = "knowledgeDomainId")
     @Mapping(source = "carouselOption.id", target = "carouselOptionId")
-    @Mapping(source = "workSchemaNodeAssignmentIds", target = "workSchemaNodeAssignmentIds")
     WorkSchemaNodeDto toDto(WorkSchemaNode entity);
 
 }

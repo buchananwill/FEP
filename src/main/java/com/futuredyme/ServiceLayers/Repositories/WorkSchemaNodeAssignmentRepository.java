@@ -9,6 +9,4 @@ import java.util.List;
 
 public interface WorkSchemaNodeAssignmentRepository extends JpaRepository<WorkSchemaNodeAssignment, Long>, JpaSpecificationExecutor<WorkSchemaNodeAssignment> {
     List<WorkSchemaNodeAssignment> findByOrganization_IdIn(Collection<Long> ids);
-
-    List<WorkSchemaNodeAssignment> findByWorkSchemaNodeIsNotNull();
 }
