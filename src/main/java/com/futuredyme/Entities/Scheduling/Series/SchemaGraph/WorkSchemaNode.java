@@ -79,7 +79,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
 
     @Getter
     @OneToOne(mappedBy = "workSchemaNode")
-    private CarouselOption carouselOption;
+    private CarouselOption carouselOption = null;
 
 
     @Setter
