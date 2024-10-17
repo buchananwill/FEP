@@ -132,9 +132,11 @@ public class ProviderRoleService extends AbstractBaseWithTypeService<
     }
 
     private void updateKnowledgeDomain(ProviderRole providerRole, ProviderRoleDto providerRoleDto) {
-        Long kdId = providerRole.getKnowledgeDomain().getId();
+        Long kdId = Optional.ofNullable(providerRole.getKnowledgeDomain()).map(KnowledgeDomain::getId).orElse(null);
         Long kdIdFromDto = providerRoleDto.knowledgeDomainId();
-        if (!kdId.equals(kdIdFromDto)) {
+        if (kdIdFromDto == null) {
+            providerRole.setKnowledgeDomain(null);
+        } else if (!kdIdFromDto.equals(kdId)) {
             KnowledgeDomain knowledgeDomain = knowledgeDomainRepository.findById(kdIdFromDto).orElseThrow();
             providerRole.setKnowledgeDomain(knowledgeDomain);
         }
@@ -143,7 +145,9 @@ public class ProviderRoleService extends AbstractBaseWithTypeService<
     private void updateName(ProviderRole providerRole, ProviderRoleDto providerRoleDto) {
         String name = providerRole.getName();
         String nameFromDto = providerRoleDto.name();
-        if (!nameFromDto.equals(name)) {
+        if (nameFromDto == null) {
+            providerRole.setName(null);
+        } else if (!nameFromDto.equals(name)) {
             providerRole.setName(nameFromDto);
         }
     }
