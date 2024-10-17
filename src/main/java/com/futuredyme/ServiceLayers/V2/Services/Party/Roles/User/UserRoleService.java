@@ -4,6 +4,7 @@ import com.futuredyme.Dto.PersonDto;
 import com.futuredyme.Dto.Generic.Tertiary.UserRoleDto;
 import com.futuredyme.Dto.Generic.Types.UserRoleTypeDto;
 import com.futuredyme.Dto.HierarchyEnrollmentRequest;
+import com.futuredyme.Dto.mapping.UserRoleViewMapper;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Organization.Organization;
@@ -14,11 +15,8 @@ import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
 import com.futuredyme.Dto.WorkProjectSeriesEnrollmentDto;
-import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesEnrollmentRepository;
-import com.futuredyme.ServiceLayers.Repositories.UserRoleTypeRepository;
+import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
-import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
-import com.futuredyme.ServiceLayers.Repositories.UserRoleRepository;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSeriesService;
@@ -34,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class UserRoleService extends AbstractBaseWithTypeService<UserRole, UserRoleDto, Long, UserRoleType, UserRoleTypeDto> {
@@ -49,9 +48,13 @@ public class UserRoleService extends AbstractBaseWithTypeService<UserRole, UserR
     private final ScheduleService scheduleService;
     private final OrganizationService organizationService;
     private final WorkProjectSeriesEnrollmentRepository workProjectSeriesEnrollmentRepository;
+    private final UserRoleViewRepository userRoleViewRepository;
+    private final UserRoleViewMapper userRoleViewMapper;
 
     public UserRoleService(UserRoleRepository userRoleRepository, UserRoleTypeRepository userRoleTypeRepository, UserRoleTypeService userRoleTypeService, KnowledgeLevelSeriesService knowledgeLevelSeriesService, PartyRepository partyRepository, PersonService personService, ScheduleService scheduleService, OrganizationService organizationService,
-                           WorkProjectSeriesEnrollmentRepository workProjectSeriesEnrollmentRepository) {
+                           WorkProjectSeriesEnrollmentRepository workProjectSeriesEnrollmentRepository,
+                           UserRoleViewRepository userRoleViewRepository,
+                           UserRoleViewMapper userRoleViewMapper) {
         this.userRoleRepository = userRoleRepository;
         this.userRoleTypeService = userRoleTypeService;
         this.knowledgeLevelSeriesService = knowledgeLevelSeriesService;
@@ -60,6 +63,8 @@ public class UserRoleService extends AbstractBaseWithTypeService<UserRole, UserR
         this.scheduleService = scheduleService;
         this.organizationService = organizationService;
         this.workProjectSeriesEnrollmentRepository = workProjectSeriesEnrollmentRepository;
+        this.userRoleViewRepository = userRoleViewRepository;
+        this.userRoleViewMapper = userRoleViewMapper;
     }
 
     @Override
@@ -96,6 +101,13 @@ public class UserRoleService extends AbstractBaseWithTypeService<UserRole, UserR
         return userRole;
     }
 
+    @Override
+    public List<UserRoleDto> getDtoList() {
+        return userRoleViewRepository.findAll()
+                .stream()
+                .map(userRoleViewMapper::toDto)
+                .collect(Collectors.toList());
+    }
 
     @Override
     protected Function<UserRoleDto, UserRoleTypeDto> getTypeDtoFromDtoExtractor() {

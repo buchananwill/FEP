@@ -13,6 +13,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 
@@ -27,7 +28,14 @@ public interface WorkProjectSeriesSchemaRepository extends JpaRepository<WorkPro
     List<WorkProjectSeriesSchema> findByWorkTaskTypeIn(Collection<WorkTaskType> workTaskTypes);
 
     @EntityGraph(WorkProjectSeriesSchema.CAMEL_CASE)
-    List<WorkProjectSeriesSchema> findByIdIn(Collection<Long> ids);
+    @Override
+    @NotNull
+    List<WorkProjectSeriesSchema> findAllById(@NotNull Iterable<Long> longs);
+
+    @EntityGraph(WorkProjectSeriesSchema.CAMEL_CASE)
+    @Override
+    @NotNull
+    Optional<WorkProjectSeriesSchema> findById(@NotNull Long aLong);
 
     @Override
     @NotNull

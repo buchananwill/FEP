@@ -5,24 +5,25 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Dto.mapping.WorkProjectSeriesSchemaMapper;
-import com.futuredyme.Entities.Interfaces.*;
-import com.futuredyme.Entities.Time.Cycle;
-import com.futuredyme.Entities.Time.CycleSubspanGroup;
-import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Entities.Interfaces.LongIdentifiable;
+import com.futuredyme.Entities.Interfaces.Nameable;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroupOption;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.ValidationType;
+import com.futuredyme.Entities.Time.Cycle;
+import com.futuredyme.Entities.Time.CycleSubspanGroup;
+import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
-import org.hibernate.annotations.Fetch;
-import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
 
@@ -50,10 +51,46 @@ import java.util.stream.Stream;
                 @NamedSubgraph(
                         name = "workTaskType.subgraph",
                         attributeNodes = {
+                                @NamedAttributeNode(value = "name", subgraph = "workTaskType.name"),
+                                @NamedAttributeNode(value = "knowledgeDomain", subgraph = "knowledgeDomain.subgraph"),
+                                @NamedAttributeNode(value = "knowledgeLevel", subgraph = "knowledgeLevel.subgraph"),
+                                @NamedAttributeNode(value = "validationType", subgraph = "deliveryValidationType.subgraph")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "workTaskType.name",
+                        attributeNodes = {
                                 @NamedAttributeNode(value = "name"),
+                                @NamedAttributeNode(value = "color")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "knowledgeDomain.subgraph",
+                        type = KnowledgeDomain.class,
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "name"),
+                                @NamedAttributeNode(value = "color")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "knowledgeLevel.subgraph",
+                        type = KnowledgeLevel.class,
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "name"),
+                                @NamedAttributeNode(value = "levelOrdinal"),
+                                @NamedAttributeNode(value = "knowledgeLevelSeries"),
+                                @NamedAttributeNode(value = "color")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "deliveryValidationType.subgraph",
+                        type = ValidationType.class,
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "name")
                         }
                 )
-
         }
 )
 @Entity
@@ -84,7 +121,7 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     private WorkTaskType workTaskType;
 
     @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = {CascadeType.ALL}, fetch = FetchType.LAZY, orphanRemoval = true)
-    @Fetch(FetchMode.SUBSELECT)
+//    @Fetch(FetchMode.SUBSELECT)
     private List<DeliveryAllocation> deliveryAllocations = new ArrayList<>();
 
 

@@ -46,10 +46,6 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
         this.deliveryAllocationService = deliveryAllocationService;
     }
 
-
-
-
-
     private WorkProjectSeriesSchema createWithoutItems(WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto) {
 
         WorkTaskType workTaskType = workTaskTypeService.getOrCreateEntity(workProjectSeriesSchemaDto.workTaskType());
@@ -62,13 +58,6 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
                         );
 
 
-    }
-
-
-    protected BiConsumer<DeliveryAllocation, DeliveryAllocationDto> getMetaDataPatcher() {
-        return ((deliveryAllocation, deliveryAllocationDto) -> {
-
-        });
     }
 
     @Override

@@ -18,7 +18,8 @@ import java.time.LocalDateTime;
 @JsonIgnoreProperties(ignoreUnknown = true)
 @GenerateZodSchema
 public record UserRoleDto(
-        Long id, String name,
+        Long id,
+        String name,
         LocalDateTime startDate,
         @Nullable
         LocalDateTime thruDate,
@@ -27,7 +28,9 @@ public record UserRoleDto(
         String partyName,
         Long partyId,
         com.futuredyme.Entities.Party.PartyType partyType,
-        LocalDate partyDateOfBirth, UserRoleTypeDto userRoleType) implements Serializable, DtoWrapper<UserRole, UserRoleDto, Long> {
+        LocalDate partyDateOfBirth,
+        UserRoleTypeDto userRoleType
+) implements Serializable, DtoWrapper<UserRole, UserRoleDto, Long> {
 
     public UserRoleDto(UserRole userRole) {
         this(

@@ -13,7 +13,6 @@ public interface UserRoleRepository extends JpaRepository<UserRole, Long>, JpaSp
     @EntityGraph(value = UserRole.USER_ROLE, type = EntityGraph.EntityGraphType.LOAD)
     List<UserRole> findByName(String name);
 
-
     @EntityGraph(value = UserRole.USER_ROLE, type = EntityGraph.EntityGraphType.LOAD)
     @Query(value = "from UserRole ur " +
             "join Person p on ur.party = p " +

@@ -5,6 +5,8 @@ import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Party.PartyType;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
@@ -13,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 
+@Getter
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
 @Audited
@@ -27,6 +30,7 @@ public class Person extends Party implements SelfSerializing<Person, PersonDto, 
     @Fetch(FetchMode.SUBSELECT)
     private List<PersonNameJoin> personNameJoins = new ArrayList<>();
 
+    @Setter
     @Enumerated(EnumType.STRING)
     @Column(name = "person_name_splitting_strategy", nullable = false)
     private PersonName.PersonNameStrategy personNameStrategy = PersonName.PersonNameStrategy.FAMILY_NAME_FIRST_PERSONAL_NAME_SECOND;
@@ -40,13 +44,6 @@ public class Person extends Party implements SelfSerializing<Person, PersonDto, 
     public Person() {
     }
 
-    public PersonName.PersonNameStrategy getPersonNameStrategy() {
-        return personNameStrategy;
-    }
-
-    public void setPersonNameStrategy(PersonName.PersonNameStrategy personNameStrategy) {
-        this.personNameStrategy = personNameStrategy;
-    }
 
     @Override
     public PartyType getPartyType() {
@@ -76,10 +73,6 @@ public class Person extends Party implements SelfSerializing<Person, PersonDto, 
                 List<PersonNameJoin> currentPersonNameJoins = getPersonNameJoins();
                 currentPersonNameJoins.get(0).setPersonName(new PersonName(personalName));
                 currentPersonNameJoins.get(1).setPersonName(new PersonName(familyName));
-    }
-
-    public List<PersonNameJoin> getPersonNameJoins() {
-        return personNameJoins;
     }
 
 
