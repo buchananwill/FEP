@@ -18,12 +18,12 @@ public class KnowledgeDomainGraphService extends AbstractGraphService<
         KnowledgeDomainClosure
         > {
 
-    private final GenericClosureService<KnowledgeDomain> knowledgeDomainGenericClosureService;
+    private final GenericClosureService<KnowledgeDomain, KnowledgeDomainClosure> knowledgeDomainGenericClosureService;
     private final KnowledgeDomainService knowledgeDomainService;
     private final KnowledgeDomainBatchService knowledgeDomainBatchService;
     private final KnowledgeDomainClosureRepository knowledgeDomainClosureRepository;
 
-    public KnowledgeDomainGraphService(GenericClosureService<KnowledgeDomain> knowledgeDomainGenericClosureService, KnowledgeDomainService knowledgeDomainService, KnowledgeDomainBatchService knowledgeDomainBatchService,
+    public KnowledgeDomainGraphService(GenericClosureService<KnowledgeDomain, KnowledgeDomainClosure> knowledgeDomainGenericClosureService, KnowledgeDomainService knowledgeDomainService, KnowledgeDomainBatchService knowledgeDomainBatchService,
                                        KnowledgeDomainClosureRepository knowledgeDomainClosureRepository) {
         this.knowledgeDomainGenericClosureService = knowledgeDomainGenericClosureService;
         this.knowledgeDomainService = knowledgeDomainService;
@@ -32,7 +32,7 @@ public class KnowledgeDomainGraphService extends AbstractGraphService<
     }
 
     @Override
-    protected GenericClosureService<KnowledgeDomain> getGenericClosureService() {
+    protected GenericClosureService<KnowledgeDomain, KnowledgeDomainClosure> getGenericClosureService() {
         return knowledgeDomainGenericClosureService;
     }
 

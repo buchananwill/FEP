@@ -31,13 +31,13 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
 
     private final WorkSchemaNodeBatchService workSchemaNodeBatchService;
 
-    private final GenericClosureService<WorkSchemaNode> workSchemaNodeGenericClosureService;
+    private final GenericClosureService<WorkSchemaNode, WorkSchemaClosure> workSchemaNodeGenericClosureService;
     private final KnowledgeLevelSeriesService knowledgeLevelSeriesService;
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
     private final WorkTaskTypeNameRepository workTaskTypeNameRepository;
 
 
-    public WorkSchemaNodeGraphService(WorkSchemaClosureRepository workSchemaClosureRepository, WorkSchemaNodeService workSchemaNodeService, WorkSchemaNodeBatchService workSchemaNodeBatchService, GenericClosureService<WorkSchemaNode> workSchemaNodeGenericClosureService, KnowledgeLevelSeriesService knowledgeLevelSeriesService,
+    public WorkSchemaNodeGraphService(WorkSchemaClosureRepository workSchemaClosureRepository, WorkSchemaNodeService workSchemaNodeService, WorkSchemaNodeBatchService workSchemaNodeBatchService, GenericClosureService<WorkSchemaNode, WorkSchemaClosure> workSchemaNodeGenericClosureService, KnowledgeLevelSeriesService knowledgeLevelSeriesService,
                                       WorkSchemaNodeRepository workSchemaNodeRepository, WorkTaskTypeNameRepository workTaskTypeNameRepository1) {
         this.workSchemaClosureRepository = workSchemaClosureRepository;
         this.workSchemaNodeService = workSchemaNodeService;
@@ -49,7 +49,7 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
     }
 
     @Override
-    protected GenericClosureService<WorkSchemaNode> getGenericClosureService() {
+    protected GenericClosureService<WorkSchemaNode, WorkSchemaClosure> getGenericClosureService() {
         return workSchemaNodeGenericClosureService;
     }
 

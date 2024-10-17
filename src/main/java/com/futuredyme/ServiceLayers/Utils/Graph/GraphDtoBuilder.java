@@ -38,7 +38,7 @@ public class GraphDtoBuilder<
     }
 
     @NotNull
-    private GraphDto<W> getGraphDto(Set<C> allClosures, Set<N> allNodes) {
+    public GraphDto<W> getGraphDto(Set<C> allClosures, Set<N> allNodes) {
         List<ClosureDto> closureDtoList = allClosures.stream().map(ClosureDto::extractWithLongId).toList();
         List<W> nodeDtoWrapperList = allNodes.stream().map(N::convertToDto).toList();
         Map<Long, Integer> depthFromRootMap = getDepthFromRootMap(allClosures);

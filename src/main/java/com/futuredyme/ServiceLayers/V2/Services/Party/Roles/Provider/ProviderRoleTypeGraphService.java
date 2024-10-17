@@ -21,9 +21,9 @@ public class ProviderRoleTypeGraphService extends AbstractGraphService<
 
     private final ProviderRoleTypeClosureRepository providerRoleTypeClosureRepository;
 
-    private final GenericClosureService<ProviderRoleType> providerRoleTypeGenericClosureService;
+    private final GenericClosureService<ProviderRoleType, ProviderRoleTypeClosure> providerRoleTypeGenericClosureService;
 
-    public ProviderRoleTypeGraphService(ProviderRoleTypeService providerRoleTypeService, ProviderRoleTypeBatchService providerRoleTypeBatchService, ProviderRoleTypeClosureRepository providerRoleTypeClosureRepository, GenericClosureService<ProviderRoleType> providerRoleTypeGenericClosureService) {
+    public ProviderRoleTypeGraphService(ProviderRoleTypeService providerRoleTypeService, ProviderRoleTypeBatchService providerRoleTypeBatchService, ProviderRoleTypeClosureRepository providerRoleTypeClosureRepository, GenericClosureService<ProviderRoleType, ProviderRoleTypeClosure> providerRoleTypeGenericClosureService) {
         this.providerRoleTypeService = providerRoleTypeService;
         this.providerRoleTypeBatchService = providerRoleTypeBatchService;
         this.providerRoleTypeClosureRepository = providerRoleTypeClosureRepository;
@@ -31,7 +31,7 @@ public class ProviderRoleTypeGraphService extends AbstractGraphService<
     }
 
     @Override
-    protected GenericClosureService<ProviderRoleType> getGenericClosureService() {
+    protected GenericClosureService<ProviderRoleType, ProviderRoleTypeClosure> getGenericClosureService() {
         return providerRoleTypeGenericClosureService;
     }
 
