@@ -3,26 +3,36 @@ package com.futuredyme.Entities.ui;
 import com.futuredyme.Entities.Interfaces.HasColor;
 import com.futuredyme.Entities.Interfaces.HasColorSettable;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 
 @Embeddable
 public class ColorEmbeddable implements HasColorSettable {
 
+    @Max(255)
+    @Min(0)
     @Column(name = "red", nullable = false)
     private short red;
 
+    @Max(255)
+    @Min(0)
     @Column(name = "green", nullable = false)
     private short green;
 
+    @Max(255)
+    @Min(0)
     @Column(name = "blue", nullable = false)
     private short blue;
 
+    @Max(255)
+    @Min(0)
     @Column(name = "alpha", nullable = false)
-    private float alpha;
+    private short alpha;
 
     // Constructors
     public ColorEmbeddable() {}
 
-    public ColorEmbeddable(short red, short green, short blue, float alpha) {
+    public ColorEmbeddable(short red, short green, short blue, short alpha) {
         this.red = red;
         this.green = green;
         this.blue = blue;
@@ -64,12 +74,12 @@ public class ColorEmbeddable implements HasColorSettable {
     }
 
     @Override
-    public float getAlpha() {
+    public short getAlpha() {
         return alpha;
     }
 
     @Override
-    public Color setAlpha(float alpha) {
+    public Color setAlpha(short alpha) {
         this.alpha = alpha;
         return null;
     }

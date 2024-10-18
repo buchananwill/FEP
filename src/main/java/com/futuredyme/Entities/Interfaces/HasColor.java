@@ -11,6 +11,6 @@ public interface HasColor {
     @JsonIgnore
     short getBlue();
     @JsonIgnore
-    float getAlpha();
+    short getAlpha();
 
 }

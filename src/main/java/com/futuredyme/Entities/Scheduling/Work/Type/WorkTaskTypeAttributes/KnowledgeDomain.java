@@ -90,7 +90,7 @@ public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<Knowle
         if (color != null) {
             color.setAll(hasColor);
         } else {
-            setColor(new Color(hasColor));
+            color = (new Color(hasColor));
         }
         return this;
     }

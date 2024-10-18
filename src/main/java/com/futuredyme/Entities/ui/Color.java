@@ -262,12 +262,12 @@ public class Color implements SelfSerializing<Color, ColorDto, Long>, HasColor, 
     }
 
     @Override
-    public float getAlpha() {
+    public short getAlpha() {
         return colorEmbeddable.getAlpha();
     }
 
     @Override
-    public Color setAlpha(float alpha) {
+    public Color setAlpha(short alpha) {
         colorEmbeddable.setAlpha(alpha);
         return this;
     }
