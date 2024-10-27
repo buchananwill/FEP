@@ -1,6 +1,6 @@
 
 
-create function public.create_classification_view(related_entity text, source_table text, classified_entity text) returns void
+create function create_classification_view(related_entity text, source_table text, classified_entity text) returns void
     language plpgsql
 as
 $$
@@ -30,9 +30,9 @@ BEGIN
 END;
 $$;
 
-alter function public.create_classification_view(text, text, text) owner to postgres;
+alter function create_classification_view(text, text, text) owner to postgres;
 
-create function public.create_suitability_view(suitability_table text, resource_entity text, role_entity_type text) returns void
+create function create_suitability_view(suitability_table text, resource_entity text, role_entity_type text) returns void
     language plpgsql
 as
 $$
@@ -70,7 +70,7 @@ BEGIN
 END;
 $$;
 
-alter function public.create_suitability_view(text, text, text) owner to postgres;
+alter function create_suitability_view(text, text, text) owner to postgres;
 
 -- Instance usage to create currently needed views.
 select create_suitability_view('provider_role_type_work_task_type_suitability', 'party', 'provider_role_type');

@@ -1,4 +1,4 @@
-create function public.create_complementary_classification_view(classified_entity text, other_entity text, role_entity text) returns void
+create function create_complementary_classification_view(classified_entity text, other_entity text, role_entity text) returns void
     language plpgsql
 as
 $$

@@ -133,7 +133,7 @@ ALTER TABLE work_schema_node
 ALTER TABLE work_schema_node_aud
     ADD work_project_series_schema_id BIGINT;
 
-alter table public.static_delivery_allocation_item_unit
+alter table static_delivery_allocation_item_unit
     add constraint uc_static_delivery_allocation_item_unit
         unique (work_project_series_schema_id, cycle_subspan_id);
 

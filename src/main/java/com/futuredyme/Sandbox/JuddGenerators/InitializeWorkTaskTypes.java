@@ -29,7 +29,7 @@ import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.SECONDARY;
 import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.TEACHING;
 
 @Component
-@Profile("init-judd")
+@Profile("init")
 public class InitializeWorkTaskTypes implements Runnable {
 
 

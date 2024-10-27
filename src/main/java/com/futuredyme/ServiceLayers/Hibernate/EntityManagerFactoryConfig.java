@@ -23,7 +23,7 @@ import static com.futuredyme.AcademicServer.UPDATE_ACADEMIC;
 
 
 @Configuration
-@Profile(value = {"update-workshop", UPDATE_ACADEMIC, "multiThreadBuild", "init-judd"})
+@Profile(value = {"update-workshop", UPDATE_ACADEMIC, "multiThreadBuild", "init"})
 @EnableAsync
 public class EntityManagerFactoryConfig {
 

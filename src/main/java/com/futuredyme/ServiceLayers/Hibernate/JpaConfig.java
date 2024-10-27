@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import static com.futuredyme.AcademicServer.UPDATE_ACADEMIC;
 
 @Configuration
-@Profile(value = {"init", "workshop-server", "init-judd", "multiThreadBuild", UPDATE_ACADEMIC})
+@Profile(value = {"init", "workshop-server", "init", "multiThreadBuild", UPDATE_ACADEMIC})
 @EnableJpaRepositories(basePackages = "com.futuredyme", repositoryFactoryBeanClass = EntityGraphJpaRepositoryFactoryBean.class)
 public class JpaConfig {
 }

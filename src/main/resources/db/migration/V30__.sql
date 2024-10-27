@@ -1,5 +1,5 @@
-alter table public.carousel_group_aud
+alter table carousel_group_aud
     drop column id;
 
-alter table public.carousel_option_aud
+alter table carousel_option_aud
     drop column id;

@@ -41,7 +41,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Component
-@Profile("init-judd")
+@Profile("init")
 public class JuddStudentsGenerator {
 
     private static final Logger logger = LoggerFactory.getLogger(JuddStudentsGenerator.class);

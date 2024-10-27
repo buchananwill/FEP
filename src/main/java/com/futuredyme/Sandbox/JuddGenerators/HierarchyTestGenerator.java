@@ -25,7 +25,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Component
-@Profile("init-judd")
+@Profile("init")
 public class HierarchyTestGenerator implements Runnable {
     private final Map<WorkProjectSeriesSchema, AtomicInteger> schemaToNodeCounterMap = new HashMap<>();
 

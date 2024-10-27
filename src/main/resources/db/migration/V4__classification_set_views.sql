@@ -1,6 +1,6 @@
 
 
-create function public.create_classification_set_view(classified_entity text, other_entity text) returns void
+create function create_classification_set_view(classified_entity text, other_entity text) returns void
     language plpgsql
 as
 $$

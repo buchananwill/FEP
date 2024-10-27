@@ -15,7 +15,7 @@ import java.time.LocalTime;
 import java.util.*;
 
 @Component
-@Profile("init-judd")
+@Profile("init")
 public class JuddTimetableConstants {
 
     public static final int JUDD_CYCLE_LENGTH_IN_WEEKS = 2;

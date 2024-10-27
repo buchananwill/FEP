@@ -6,6 +6,7 @@ import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Sandbox.JuddGenerators.Json.InitFromJson;
 import com.futuredyme.Sandbox.JuddGenerators.Json.ProviderRoleInitProcessor;
+import com.futuredyme.ServiceLayers.Security.SchemaContextHolder;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,11 +18,12 @@ import org.springframework.stereotype.Component;
 
 
 @Component
-@Profile("init-judd")
+@Profile("init")
 public class MasterInitializer implements ApplicationListener<ContextRefreshedEvent> {
 
     private final static String PROVIDER_ROLE_INIT_JSON = System.getenv("provider_role_init");
     private final static String ASSET_ROLE_INIT_JSON = System.getenv("asset_role_init");
+    private final static String SCHEMA_NAME = System.getenv("SCHEMA_NAME");
 
     private static final Logger logger = LoggerFactory.getLogger(MasterInitializer.class);
 
@@ -65,6 +67,9 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
     }
 
     public void init() {
+        if (SCHEMA_NAME != null) {
+            SchemaContextHolder.setSchema(SCHEMA_NAME);
+        }
         this.initializeTypes.run(); // 1
         this.juddTimetableConstants.run(); // 2
         this.initializeKnowledgeLabels.run(); // 3

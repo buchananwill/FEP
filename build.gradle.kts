@@ -46,6 +46,8 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web:3.3.3")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-data-rest:3.3.3")
+    implementation ("org.springframework.security:spring-security-web")
+    implementation("org.springframework.security:spring-security-config")
     implementation("com.cosium.spring.data:spring-data-jpa-entity-graph:3.2.2")
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.17.2")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.5.0")
@@ -112,7 +114,7 @@ flyway {
     password =
         System.getenv("DB_PASSWORD") ?: "password" // local
     baselineOnMigrate = true
-    schemas = (arrayOf("public"))
+    schemas = (arrayOf(System.getenv("SCHEMA_NAME") ?: "public"))
     locations = arrayOf("filesystem:src/main/resources/db/migration")
     cleanDisabled = false
 }

@@ -1,9 +1,9 @@
 
 
-drop function public.create_suitability_view(text, text, text);
+drop function create_suitability_view(text, text, text);
 
 
-create function public.create_suitability_view(suitability_table text, resource_entity text, role_entity_type text) returns void
+create function create_suitability_view(suitability_table text, resource_entity text, role_entity_type text) returns void
     language plpgsql
 as
 $$
@@ -41,7 +41,7 @@ BEGIN
 END;
 $$;
 
-alter function public.create_suitability_view(text, text, text) owner to postgres;
+alter function create_suitability_view(text, text, text) owner to postgres;
 
 -- Instance usage to create currently needed views.
 select create_suitability_view('provider_role_type_work_task_type_suitability', 'party', 'provider_role_type');

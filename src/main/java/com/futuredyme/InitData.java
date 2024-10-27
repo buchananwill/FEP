@@ -7,10 +7,10 @@ import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Profile;
 
 @SpringBootApplication(scanBasePackages = "com.futuredyme")
-@Profile("init-judd")
-public class InitDataForJudd {
+@Profile("init")
+public class InitData {
     public static void main(String[] args) {
-        SpringApplication applicationContext = new  SpringApplication(InitDataForJudd.class);
+        SpringApplication applicationContext = new  SpringApplication(InitData.class);
 
         ConfigurableApplicationContext runningApp = applicationContext.run(args);
 

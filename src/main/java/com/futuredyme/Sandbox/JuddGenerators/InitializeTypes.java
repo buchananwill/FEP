@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
 
 
 @Component
-@Profile("init-judd")
+@Profile("init")
 public class InitializeTypes {
 
     private static final Logger logger = LoggerFactory.getLogger(InitializeTypes.class);
@@ -101,6 +101,7 @@ public class InitializeTypes {
         this.assetRoleTypeService = assetRoleTypeService;
         this.providerRoleTypeService = providerRoleTypeService;
     }
+
 
 
 
