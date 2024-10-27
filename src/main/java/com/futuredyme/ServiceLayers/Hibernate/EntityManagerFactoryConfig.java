@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.Hibernate;
 
+import com.futuredyme.ServiceLayers.Security.SchemaRoutingDataSource;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import jakarta.persistence.EntityManagerFactory;
@@ -66,7 +67,7 @@ public class EntityManagerFactoryConfig {
         config.setKeepaliveTime(KEEPALIVE_TIME_MS_IS_30_seconds);
         config.setMaxLifetime(JUST_LESS_THAN_TWO_HOURS);
 
-        return new HikariDataSource(config);
+        return new SchemaRoutingDataSource(new HikariDataSource(config));
     }
 
 

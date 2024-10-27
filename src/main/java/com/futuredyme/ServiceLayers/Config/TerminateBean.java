@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.Hibernate;
+package com.futuredyme.ServiceLayers.Config;
 
 import jakarta.annotation.PreDestroy;
 
