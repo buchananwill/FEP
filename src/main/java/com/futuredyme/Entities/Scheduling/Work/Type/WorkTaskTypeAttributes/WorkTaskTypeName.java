@@ -5,6 +5,9 @@ import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.ui.Color;
 import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.envers.Audited;
@@ -21,6 +24,8 @@ public class WorkTaskTypeName implements SelfSerializing<WorkTaskTypeName, WorkT
     private Long id;
 
     @Column(name = "name")
+    @NotBlank
+    @NotEmpty
     private String name;
 
     @ManyToOne(cascade = CascadeType.PERSIST)

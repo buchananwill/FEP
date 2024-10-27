@@ -7,6 +7,8 @@ import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Dto.ValidationTypeDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import lombok.Getter;
 import org.javatozod.GenerateZodSchema;
 
@@ -22,6 +24,8 @@ import java.util.Optional;
 @GenerateZodSchema
 public class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType, WorkTaskTypeDto> {
 
+    @NotBlank
+    @NotEmpty
     private final String name;
 
     private final Long id;
