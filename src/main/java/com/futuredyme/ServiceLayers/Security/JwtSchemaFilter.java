@@ -46,7 +46,12 @@ public class JwtSchemaFilter extends OncePerRequestFilter {
     private Claims extractClaimsFromRequest(HttpServletRequest request) {
         String authorization = request.getHeader("authorization");
         if (authorization != null) {
-            return JwtUtil.extractClaims(authorization.split(" ")[1].trim());
+            try {
+                return JwtUtil.extractClaims(authorization.split(" ")[1].trim());
+            } catch (Exception e) {
+                logger.info(e);
+                throw new RuntimeException(e);
+            }
         }
         return null;
     }

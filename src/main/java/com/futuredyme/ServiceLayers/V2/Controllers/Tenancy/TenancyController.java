@@ -7,12 +7,14 @@ import com.futuredyme.ServiceLayers.V2.Services.TenancyService;
 import io.github.bucket4j.Bucket;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Duration;
 
+@Slf4j
 @RestController
 @RequestMapping(ApiV2.API_V_2 + "/tenancy")
 public class TenancyController {
@@ -43,13 +45,20 @@ public class TenancyController {
     public ResponseEntity<TenancyDto> createSchema(HttpServletRequest request, @RequestBody String schemaName) {
         if (!bucket.tryConsume(1)) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
+        } else {
+            boolean validSchemaName = tenancyService.checkSchemaNameAvailable(schemaName);
+            if (!validSchemaName) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+            }
         }
+
         String authorization = request.getHeader("authorization");
         if (authorization != null) {
             Claims claims = JwtUtil.extractClaims(authorization.split(" ")[1].trim());
             String userId = claims.get("userId", String.class);
             return ResponseEntity.ok(tenancyService.createSchema(schemaName, userId));
         } else {
+            log.info("Unauthenticated schema creation request: {}", schemaName);
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 

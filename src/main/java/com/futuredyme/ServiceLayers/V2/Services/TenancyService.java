@@ -7,9 +7,20 @@ import jakarta.persistence.Query;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Service
 public class TenancyService {
+
+    // Define the regex pattern
+    private static final Pattern SCHEMA_NAME_PATTERN = Pattern.compile("^org_[A-Za-z0-9_]*$");
+
+    // Method to validate schema name
+    public boolean isValidSchemaName(String schemaName) {
+        Matcher matcher = SCHEMA_NAME_PATTERN.matcher(schemaName);
+        return matcher.matches();
+    }
 
     @PersistenceContext
     private final EntityManager entityManager;
@@ -25,7 +36,7 @@ public class TenancyService {
     }
 
     public Boolean checkSchemaNameAvailable(String schemaName) {
-        if (!schemaName.startsWith(DATA_SCHEMA_PREFIX)) {
+        if (!isValidSchemaName(schemaName)) {
             return false;
         }
 
