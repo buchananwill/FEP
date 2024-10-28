@@ -118,7 +118,7 @@ flyway {
         System.getenv("DB_PASSWORD") ?: "password" // local
     baselineOnMigrate = true
     schemas = (arrayOf(System.getenv("SCHEMA_NAME") ?: "public"))
-    locations = arrayOf("filesystem:src/main/resources/db/migration")
+    locations = arrayOf(System.getenv("MIGRATIONS") ?: "filesystem:src/main/resources/db/data")
     cleanDisabled = false
 }
 
