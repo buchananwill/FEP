@@ -7,16 +7,14 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.jetbrains.annotations.NotNull;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
 @Component
 public class JwtSchemaFilter extends OncePerRequestFilter {
+    private static final String PUBLIC_SCHEMA = System.getenv("PUBLIC_SCHEMA");
 
     @Override
     protected void doFilterInternal(@NotNull HttpServletRequest request, @NotNull HttpServletResponse response, @NotNull FilterChain filterChain)
@@ -33,7 +31,8 @@ public class JwtSchemaFilter extends OncePerRequestFilter {
             SchemaContextHolder.setSchema(schemaName);
 
         } else {
-            throw HttpClientErrorException.Unauthorized.create(HttpStatusCode.valueOf(401), "claim not found", HttpHeaders.EMPTY, null, null);
+            SchemaContextHolder.setSchema(PUBLIC_SCHEMA);
+            logger.info(String.format("Using '%s' for unauthenticated access", PUBLIC_SCHEMA));
         }
 
         try {
