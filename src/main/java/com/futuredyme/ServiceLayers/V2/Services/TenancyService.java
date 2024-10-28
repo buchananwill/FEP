@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services;
 
+import com.futuredyme.Entities.Public.TenancyDto;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
@@ -35,5 +36,11 @@ public class TenancyService {
         List<?> result = query.getResultList();
 
         return result.isEmpty();
+    }
+
+    public TenancyDto createSchema(String schemaName, String userId) {
+        System.out.println(schemaName);
+        System.out.println(userId);
+        return null;
     }
 }

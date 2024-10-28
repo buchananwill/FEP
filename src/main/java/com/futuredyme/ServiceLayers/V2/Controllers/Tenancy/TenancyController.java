@@ -1,14 +1,15 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Tenancy;
 
+import com.futuredyme.Entities.Public.TenancyDto;
+import com.futuredyme.ServiceLayers.Utils.jwt.JwtUtil;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Services.TenancyService;
 import io.github.bucket4j.Bucket;
+import io.jsonwebtoken.Claims;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.time.Duration;
 
@@ -37,4 +38,21 @@ public class TenancyController {
 
         return ResponseEntity.ok(tenancyService.checkSchemaNameAvailable(schemaName));
     }
+
+    @PostMapping("/createSchema")
+    public ResponseEntity<TenancyDto> createSchema(HttpServletRequest request, @RequestBody String schemaName) {
+        if (!bucket.tryConsume(1)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
+        }
+        String authorization = request.getHeader("authorization");
+        if (authorization != null) {
+            Claims claims = JwtUtil.extractClaims(authorization.split(" ")[1].trim());
+            String userId = claims.get("userId", String.class);
+            return ResponseEntity.ok(tenancyService.createSchema(schemaName, userId));
+        } else {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+    }
+
 }
