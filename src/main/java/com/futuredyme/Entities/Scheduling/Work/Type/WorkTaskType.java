@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Scheduling.Work.Type;
 
+import com.futuredyme.DataStructures.AuctionHouseStateShort;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Dto.mapping.WorkTaskTypeMapper;
 import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
@@ -196,6 +197,12 @@ public class WorkTaskType implements
 
     public Long getWorkTaskTypeIndex() {
         return correctToZeroIndexing(workTaskTypeIndex);
+    }
+    public short getWorkTaskTypeIndexShort() {
+        Long longIndex = getWorkTaskTypeIndex();
+        if (AuctionHouseStateShort.indexExceedsRange(longIndex))
+            throw new IllegalArgumentException("Index for WorkTaskType exceeds permitted range.");
+        return longIndex.shortValue();
     }
 
     public Long getPartyClassificationSetId() {

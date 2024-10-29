@@ -43,14 +43,17 @@ public class ResourceFlowAnalysisCostFunction extends AllocationCostFunction{
 
     @Override
     public Double apply(CycleSubspanGroup cycleSubspanGroup) {
-        Map<WorkTaskType, Integer> currentWorkTaskLoad = workProjectSeriesCache.getCurrentWorkTaskLoad(cycleSubspanGroup);
+        Map<Long, Integer> currentWorkTaskLoad = workProjectSeriesCache.getCurrentWorkTaskLoadByWorkTaskTypeId(cycleSubspanGroup);
+
+        for (Map.Entry<WorkTaskType, Integer> workTaskTypeIntegerEntry : loadThisFactoryThisRequest.entrySet()) {
+            Long id = workTaskTypeIntegerEntry.getKey().getId();
+            Integer value = workTaskTypeIntegerEntry.getValue();
+            currentWorkTaskLoad.merge(id, value, Integer::sum);
+        }
 
 
 
-        Set<WorkTaskType> combinedWorkTaskTypeSet = getCombinedWorkTaskTypeSet(currentWorkTaskLoad);
-
-        Map<Long, Integer> combinedLoad = getCombinedWorkLoad(combinedWorkTaskTypeSet, currentWorkTaskLoad);
-        return resourceFlowQueryHandler.getResourceFlowResponse(new ResourceFlowQuery(combinedLoad)).outcome() ? 0 : Double.POSITIVE_INFINITY;
+        return resourceFlowQueryHandler.getResourceFlowResponse(new ResourceFlowQuery(currentWorkTaskLoad)).outcome() ? 0 : Double.POSITIVE_INFINITY;
     }
 
     private @NotNull Set<WorkTaskType> getCombinedWorkTaskTypeSet(Map<WorkTaskType, Integer> currentWorkTaskLoad) {
