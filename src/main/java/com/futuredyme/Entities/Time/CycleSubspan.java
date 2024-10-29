@@ -22,6 +22,8 @@ import java.time.Duration;
 import java.time.LocalTime;
 import java.util.*;
 
+import static com.futuredyme.Utils.Maths.correctToZeroIndexing;
+
 @NamedEntityGraph(
         name = CycleSubspan.GRAPH,
         attributeNodes = {
@@ -94,7 +96,6 @@ public class CycleSubspan implements
             (select csi.cycle_subspan_index from cycle_subspan_index csi 
             where csi.id = id)
             """)
-    @Getter
     @NotAudited
     private Long cycleSubspanIndex;
 
@@ -209,11 +210,14 @@ public class CycleSubspan implements
         return zeroIndexedCycleDay.equals(getZeroIndexedCycleDay()) && startTime.isBefore(getEndTime()) && endTime.isAfter(getStartTime());
     }
 
-    // TODO add a view to compute this in the database and a formula field to read it from the view.
     public short getIndex() {
-        long index = getCycleSubspanIndex()-1; // CONVERT TO ZERO-INDEX
+        long index = getCycleSubspanIndex(); // CONVERT TO ZERO-INDEX
         if (AuctionHouseStateShort.indexExceedsRange(index)) throw new IllegalArgumentException("CycleSubspan index exceeds short range. Cannot cast.");
         return (short) index;
+    }
+
+    public long getCycleSubspanIndex() {
+        return correctToZeroIndexing(cycleSubspanIndex);
     }
 
 }
