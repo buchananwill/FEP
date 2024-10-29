@@ -1,5 +1,6 @@
 package com.futuredyme.Scheduling.Cache;
 
+import com.futuredyme.DataStructures.AuctionHouseStateChunked;
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
@@ -12,6 +13,7 @@ import java.util.Map;
 import java.util.Set;
 
 public interface SchedulingWorkProjectSeriesCache {
+
     void addEntry(@NotNull WorkProjectSeries workProjectSeries);
 
     void removeCycleSubspanGroupFromSeries(CycleSubspanGroup cycleSubSpanGroup, WorkProjectSeries workProjectSeries);
@@ -25,4 +27,6 @@ public interface SchedulingWorkProjectSeriesCache {
     WorkTaskTypeConcurrencySnapshot<Asset> getAssetSnapshot();
 
     Map<WorkTaskType, Integer> getCurrentWorkTaskLoad(CycleSubspanGroup cycleSubspanGroup);
+
+    AuctionHouseStateChunked getStateChunked();
 }

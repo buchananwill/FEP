@@ -332,7 +332,8 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         * 3. To get the original request, we need the flexible token.
         * */
 
-        TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryTaskBatch = new TaskBatch<>(completeTaskRequestMap.values(), getBoxConstrainingCycle().getDegreeOfNesting(), sizeOfThisToken);
+        // TODO is this a code leak? I had to use null for the stateChunkedSupplier arg, since I can't access that from within a CarouselSchemaNodeFactory. Should this class not be using TaskBatch here?
+        TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryTaskBatch = new TaskBatch<>(completeTaskRequestMap.values(), getBoxConstrainingCycle().getDegreeOfNesting(), sizeOfThisToken, null);
         taskBatchTreeSet.add(cycleFactoryTaskBatch);
 
         Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskSourceTaskRequestMap = completeTaskRequestMap.entrySet().stream().collect(Collectors.toMap(

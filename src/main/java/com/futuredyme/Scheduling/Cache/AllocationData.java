@@ -45,15 +45,15 @@ import java.util.Map;
 public class AllocationData implements AllocationContext {
 
     @Setter
-    private SchedulingWorkProjectSeriesCache lessonCycles;
+    private SchedulingWorkProjectSeriesCache masterAllocationStateTracker;
     @Setter
     private TimetableQuery timetableQuery;
 
     private Map<ResourceType, ResourceFlowQueryHandler> resourceFlowQueryHandlerMap;
 
-    public AllocationData(SchedulingWorkProjectSeriesCache lessonCycles, TimetableQuery timetableQuery, Map<ResourceType, ResourceFlowQueryHandler> resourceFlowQueryHandlerMap) {
+    public AllocationData(SchedulingWorkProjectSeriesCache masterAllocationStateTracker, TimetableQuery timetableQuery, Map<ResourceType, ResourceFlowQueryHandler> resourceFlowQueryHandlerMap) {
         this.resourceFlowQueryHandlerMap = resourceFlowQueryHandlerMap;
-        setLessonCycles(lessonCycles);
+        setMasterAllocationStateTracker(masterAllocationStateTracker);
         setTimetableQuery(timetableQuery);
     }
 
@@ -69,7 +69,7 @@ public class AllocationData implements AllocationContext {
 
     @Override
     public SchedulingWorkProjectSeriesCache getWorkProjectSeriesCache() {
-        return lessonCycles;
+        return masterAllocationStateTracker;
     }
 
 

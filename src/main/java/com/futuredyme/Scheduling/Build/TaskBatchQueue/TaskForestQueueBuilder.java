@@ -4,6 +4,7 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskBatch;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.Algorithms.QueueTree.WorkerPoolManager;
+import com.futuredyme.DataStructures.AuctionHouseStateChunked;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.Build.Managers.FactoryWorkerPoolManager;
@@ -14,19 +15,22 @@ import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
+import java.util.function.Supplier;
 
 public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> {
     public static final int ZERO_TOKEN_SIZE = 0;
     private final TaskSourceBoxCache taskSourceBoxCache;
     private final Comparator<Organization> boxOwnerRootComparator;
+    private final Supplier<AuctionHouseStateChunked> stateChunkedSupplier;
     private final Set<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchSortedSet;
     private final Map<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>, NoOverlapDomainBox> taskBatchBoxMap = new HashMap<>();
     private FactoryWorkerPoolManager factoryWorkerPoolManager;
 
 
-    public TaskForestQueueBuilder(TaskSourceBoxCache taskSourceBoxCache, Comparator<Organization> boxOwnerComparator) {
+    public TaskForestQueueBuilder(TaskSourceBoxCache taskSourceBoxCache, Comparator<Organization> boxOwnerComparator, Supplier<AuctionHouseStateChunked> stateChunkedSupplier) {
         this.taskSourceBoxCache = taskSourceBoxCache;
         this.boxOwnerRootComparator = boxOwnerComparator;
+        this.stateChunkedSupplier = stateChunkedSupplier;
         taskBatchSortedSet = initializeTaskBatchTreeSet();
         taskSourceBoxCache.getBoxList().forEach(this::retrieveSourceListAndQueueBatches);
     }
@@ -88,7 +92,7 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
                 taskRequestList.add(taskOfSize);
             }
 
-            TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryTaskBatch = new TaskBatch<>(taskRequestList, degreeOfNesting, currentTokenSize);
+            TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryTaskBatch = new TaskBatch<>(taskRequestList, degreeOfNesting, currentTokenSize, stateChunkedSupplier);
             taskBatchBoxMap.put(cycleFactoryTaskBatch, noOverlapDomainBox);
             taskBatchSortedSet.add(cycleFactoryTaskBatch);
         }

@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Time;
 
+import com.futuredyme.DataStructures.AuctionHouseStateShort;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
 import com.futuredyme.Dto.Generic.Tertiary.TimeSpanDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
@@ -196,6 +197,15 @@ public class CycleSubspan implements
 
     public boolean overlapsWith(LocalTime startTime, LocalTime endTime, Integer zeroIndexedCycleDay) {
         return zeroIndexedCycleDay.equals(getZeroIndexedCycleDay()) && startTime.isBefore(getEndTime()) && endTime.isAfter(getStartTime());
+    }
+
+    // TODO add a view to compute this in the database and a formula field to read it from the view.
+    public short getIndex() {
+        List<CycleSubspan> cycleSubSpans = cycle.getCycleSubSpans();
+        cycleSubSpans.sort(CycleSubspan::compareTo);
+        int index = cycleSubSpans.indexOf(this);
+        if (AuctionHouseStateShort.indexExceedsRange(index)) throw new IllegalArgumentException("CycleSubspan index exceeds short range. Cannot cast.");
+        return (short) index;
     }
 
 }

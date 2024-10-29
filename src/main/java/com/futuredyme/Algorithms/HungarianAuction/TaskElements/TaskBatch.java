@@ -2,17 +2,22 @@ package com.futuredyme.Algorithms.HungarianAuction.TaskElements;
 
 import com.futuredyme.Algorithms.HungarianAuction.Method.Assignment;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
+import com.futuredyme.DataStructures.AuctionHouseStateChunked;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Supplier;
 
 public class TaskBatch<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>>{
 
     private static final int NO_NESTING = 0;
     private static final int BASE_TASK_SIZE = 1;
     private static final AtomicInteger taskBatchCounter = new AtomicInteger();
+    private static final Logger log = LoggerFactory.getLogger(TaskBatch.class);
     private final Set<TaskRequest<T, W>> tasks = new HashSet<>();
     @Getter
     private final int degreeOfNesting;
@@ -20,13 +25,12 @@ public class TaskBatch<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>>
     private final int taskSize;
     @Getter
     private final int id;
+    private final List<AuctionHouseStateChunked> blacklistedAuctionStates = new ArrayList<>();
+    private final Supplier<AuctionHouseStateChunked> stateChunkedSupplier;
     private Set<Assignment<T,W>> outcomes;
 
-    public TaskBatch(Collection<TaskRequest<T,W>> taskRequests) {
-        this(taskRequests, NO_NESTING, BASE_TASK_SIZE);
-    }
-
-    public TaskBatch(Collection<TaskRequest<T,W>> taskRequests, int degreeOfNesting, int taskSize) {
+    public TaskBatch(Collection<TaskRequest<T, W>> taskRequests, int degreeOfNesting, int taskSize, Supplier<AuctionHouseStateChunked> stateChunkedSupplier) {
+        this.stateChunkedSupplier = stateChunkedSupplier;
         id = taskBatchCounter.getAndIncrement();
         this.degreeOfNesting = degreeOfNesting;
         this.taskSize = taskSize;
@@ -89,24 +93,6 @@ public class TaskBatch<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>>
         return Objects.hash(id, degreeOfNesting, taskSize);
     }
 
-
-
-    @NotNull
-    public Set<Assignment<T,W>> getOutcomes() {
-        if (outcomes == null) return new HashSet<>();
-        return outcomes;
-    }
-
-    public void setOutcome(Set<Assignment<T,W>> outcomes) {
-        this.outcomes = outcomes;
-    }
-
-
-
-    public Set<TaskRequest<T,W>> getTasks() {
-        return new HashSet<>(tasks);
-    }
-
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -124,5 +110,41 @@ public class TaskBatch<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>>
                 "; Size: " + getBatchSize() +
                 "; tasks=" + tasks +
                 '}';
+    }
+
+    @NotNull
+    public Set<Assignment<T, W>> getOutcomes() {
+        if (outcomes == null) return new HashSet<>();
+        return outcomes;
+    }
+
+    public void setOutcome(Set<Assignment<T, W>> outcomes) {
+        this.outcomes = outcomes;
+    }
+
+    public Set<TaskRequest<T, W>> getTasks() {
+        return new HashSet<>(tasks);
+    }
+
+    public boolean isInBlacklistedState() {
+        if (stateChunkedSupplier == null) {
+            throw new IllegalStateException("Cannot check blacklisting without stateChunked supplier");
+        }
+        AuctionHouseStateChunked auctionHouseStateChunked = stateChunkedSupplier.get();
+        return blacklistedAuctionStates.stream().anyMatch(auctionHouseStateChunked::equals);
+    }
+
+    public void blackListCurrentState() {
+        if (stateChunkedSupplier == null) {
+            throw new IllegalStateException("Cannot add blacklisting without stateChunked supplier");
+        }
+        AuctionHouseStateChunked auctionHouseStateChunked = stateChunkedSupplier.get();
+        // TODO remove this once we're sure double blacklisting can't occur.
+        boolean alreadyBlacklisted = blacklistedAuctionStates.stream().anyMatch(auctionHouseStateChunked::equals);
+        if (alreadyBlacklisted) {
+            log.error("Double blacklisting error");
+        } else {
+            blacklistedAuctionStates.add(auctionHouseStateChunked);
+        }
     }
 }

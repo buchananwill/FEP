@@ -18,6 +18,10 @@ public class AuctionHouseStateShort {
         }
     }
 
+    public static boolean indexExceedsRange(long index) {
+        return index > 0xFFFF;
+    }
+
     public short incrementAndGet(final short workerIndex,final short taskIndex) {
         clearCache();
         return ++allocationMatrix[workerIndex][taskIndex];

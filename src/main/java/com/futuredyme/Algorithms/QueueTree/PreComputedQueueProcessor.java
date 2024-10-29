@@ -162,6 +162,9 @@ public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends Work
 
         if (buildMetricExtractor.getTotalAllocationLoops() == 1 && cycleFactoryWorkerPool.countAvailableWorkers() == 0)
             throw new IllegalStateException("Why no workers?");
+        if (nextBatch.isInBlacklistedState()) {
+            return false;
+        }
 
         // Holding the auction.
         Auction.AuctionState auctionState = this.auctionHouse.createNextAuction(cycleFactoryWorkerPool, nextBatch, useDomainProxies);

@@ -3,6 +3,7 @@ package com.futuredyme.Scheduling.Build.Managers;
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Algorithms.QueueTree.BuildMetricExtractor;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
+import com.futuredyme.DataStructures.AuctionHouseStateShort;
 import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.Dto.ScheduleParametersDto;
 import com.futuredyme.Entities.Metrics.BuildMetric;
@@ -15,6 +16,7 @@ import com.futuredyme.Entities.Schedule.AutoBuildParameters;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.ReportStatus;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
+import com.futuredyme.Entities.Scheduling.Work.Type.ResourceClassificationType;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.EntityViews.Party.OrganizationLeafTotalAllocationFeasibility;
 import com.futuredyme.Scheduling.Cache.ScheduleBuildConstraintsCache;
@@ -52,7 +54,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     public static final String COLON_SEPARATOR = ":";
     private final BuildMetricExtractor<WorkProjectSeriesFactory, CycleWorkerGrouping, BuildMetric> metricExtractor;
-    private final SchedulingWorkProjectSeriesCache workProjectSeriesCache;
+    private final WorkTaskTypeClassificationBasedCache workProjectSeriesCache;
     private final CycleService cycleService;
     private final TimetableQueryProducer timetableQueryProducer;
     private final OrganizationService organizationService;
@@ -62,6 +64,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private final OrganizationLeafTotalAllocationFeasibilityRepository organizationLeafTotalAllocationFeasibilityRepository;
     private final ScheduleConstraintService scheduleConstraintService;
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
+    private final WorkTaskTypeRepository workTaskTypeRepository;
     private TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> taskQueueBuilder;
     private AssignmentForestGrower assignmentForestGrower;
     private Cycle cycle;
@@ -80,11 +83,12 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
             BuildMetricRepository buildMetricRepository,
             TaskAreaPerWorkTaskTypeRepository taskAreaPerWorkTaskTypeRepository,
             OrganizationLeafTotalAllocationFeasibilityRepository organizationLeafTotalAllocationFeasibilityRepository,
-            ScheduleConstraintService scheduleConstraintService, WorkSchemaNodeRepository workSchemaNodeRepository) {
+            ScheduleConstraintService scheduleConstraintService, WorkSchemaNodeRepository workSchemaNodeRepository, WorkTaskTypeRepository workTaskTypeRepository) {
         this.cycleService = cycleService;
         this.timetableQueryProducer = timetableQueryProducer;
         this.organizationService = organizationService;
         this.workAssignmentMapper = workAssignmentMapper;
+
         workProjectSeriesCache = new WorkTaskTypeClassificationBasedCache();
         metricExtractor = new CycleBuildMetricExtractor();
         this.scheduleRepository = scheduleRepository;
@@ -93,6 +97,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         this.organizationLeafTotalAllocationFeasibilityRepository = organizationLeafTotalAllocationFeasibilityRepository;
         this.scheduleConstraintService = scheduleConstraintService;
         this.workSchemaNodeRepository = workSchemaNodeRepository;
+        this.workTaskTypeRepository = workTaskTypeRepository;
     }
 
     public static Comparator<Organization> getOrganizationNameComparator() {
@@ -137,7 +142,8 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
         taskQueueBuilder = new TaskForestQueueBuilder(
                 taskBoxSourceCache,
-                getOwnerComparator(cycleId)
+                getOwnerComparator(cycleId),
+                workProjectSeriesCache::getStateChunked
         );
 
     }
@@ -161,7 +167,19 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     private Cycle getCycle(Long cycleId) {
         if (this.cycle == null || !this.cycle.getId().equals(cycleId)) this.cycle = cycleService.getEntityById(cycleId);
+        initializeLiveState();
         return cycle;
+    }
+
+    private void initializeLiveState() {
+        long taskTypeByAssetClassificationCount = workTaskTypeRepository.countDistinctByAssetClassificationSetIdNotNull();
+        long taskTypesByPartyClassificationCount = workTaskTypeRepository.countDistinctByPartyClassificationSetIdNotNull();
+        long count = Math.min(taskTypeByAssetClassificationCount, taskTypesByPartyClassificationCount);
+        ResourceClassificationType classificationType = taskTypeByAssetClassificationCount == count ? ResourceClassificationType.ASSET : ResourceClassificationType.PARTY;
+        if (count > 0xFFFFL) throw new IllegalArgumentException("Task type count exceeded permitted amount.");
+        int size = cycle.getCycleSubSpans().size();
+        if (size > 0xFFFFL) throw new IllegalArgumentException("CycleSubspan count exceeded permitted amount.");
+        workProjectSeriesCache.setLiveState(new AuctionHouseStateShort((short) size,(short) count), classificationType);
     }
 
     @Override
