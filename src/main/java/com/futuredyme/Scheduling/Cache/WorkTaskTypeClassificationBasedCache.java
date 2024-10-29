@@ -11,6 +11,7 @@ import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
 import lombok.Getter;
+import lombok.Setter;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,9 +33,12 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
     private final BandwidthClassificationGraphManager<Party> partyClassificationManager;
     private final BandwidthClassificationGraphManager<Asset> assetClassificationManager;
     private final Map<CycleSubspan, Map<WorkTaskType, Integer>> allAllocationsMap = new HashMap<>();
+    private final Map<Long, WorkTaskType> indexToWorkTaskTypeMap = new HashMap<>();
     // TODO Make this final and re-work the modular schedule builder.
     @Getter
-    private AuctionHouseStateShort liveState = null;
+    private AuctionHouseStateShort liveStateForClassification = null;
+    @Setter
+    private AuctionHouseStateShort liveStateForIndividualWorkTaskTypes = null;
     private ResourceClassificationType classificationType;
     public WorkTaskTypeClassificationBasedCache() {
         partyClassificationManager = new BandwidthClassificationGraphManager<>(WorkTaskType::getPartyClassificationSetId);
@@ -43,13 +47,14 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
 
     }
 
-    public void setLiveState(AuctionHouseStateShort liveState, ResourceClassificationType classificationType) {
-        this.liveState = liveState;
+    public void setLiveStateForClassification(AuctionHouseStateShort liveState, ResourceClassificationType classificationType) {
+        this.liveStateForClassification = liveState;
         this.classificationType = classificationType;
     }
 
     @Override
     public void addEntry(@NotNull WorkProjectSeries workProjectSeries) {
+        indexToWorkTaskTypeMap.computeIfAbsent(workProjectSeries.getWorkTaskType().getId(), k -> workProjectSeries.getWorkTaskType());
         propagateToManagers(manager -> manager.addEntry(workProjectSeries));
     }
 
@@ -74,6 +79,7 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
         boolean increment = integerFunction.apply(0) > 0;
 
         cycleSubSpanGroup.getCycleSubSpans().forEach(cs -> {
+
                     Map<WorkTaskType, Integer> workTaskTypeIntegerMap = allAllocationsMap.computeIfAbsent(cs, k -> new HashMap<>());
                     Integer prevValue = workTaskTypeIntegerMap.computeIfAbsent(workTaskType, k -> 0);
                     workTaskTypeIntegerMap.put(workTaskType, integerFunction.apply(prevValue));
@@ -81,9 +87,9 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
                     long taskTypeIndex = classificationType.equals(ResourceClassificationType.ASSET) ? workTaskType.getAssetClassificationSetId() : workTaskType.getPartyClassificationSetId();
                     if (indexExceedsRange(taskTypeIndex)) throw new IllegalArgumentException("TaskTypeIndex out of range");
                     if (increment) {
-                        liveState.incrementAndGet(workerIndex, (short)taskTypeIndex);
+                        liveStateForClassification.incrementAndGet(workerIndex, (short)taskTypeIndex);
                     } else {
-                        liveState.decrementAndGet(workerIndex, (short) taskTypeIndex);
+                        liveStateForClassification.decrementAndGet(workerIndex, (short) taskTypeIndex);
                     }
                 }
         );
@@ -134,6 +140,7 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
 
     @Override
     public AuctionHouseStateChunked getStateChunked() {
-        return liveState.getChunkedCache();
+        return liveStateForClassification.getChunkedCache();
     }
+
 }

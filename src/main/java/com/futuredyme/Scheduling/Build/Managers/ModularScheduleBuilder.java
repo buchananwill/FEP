@@ -168,7 +168,16 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private Cycle getCycle(Long cycleId) {
         if (this.cycle == null || !this.cycle.getId().equals(cycleId)) this.cycle = cycleService.getEntityById(cycleId);
         initializeLiveState();
+        initializeLiveStateForIndividualWorkTaskTypes();
         return cycle;
+    }
+
+    private void initializeLiveStateForIndividualWorkTaskTypes() {
+        long individualTaskTypesCount = workTaskTypeRepository.count();
+        if (individualTaskTypesCount > 0xFFFFL) throw new IllegalArgumentException("Task type count exceeded permitted amount.");
+        int size = cycle.getCycleSubSpans().size();
+        if (size > 0xFFFFL) throw new IllegalArgumentException("CycleSubspan count exceeded permitted amount.");
+        workProjectSeriesCache.setLiveStateForIndividualWorkTaskTypes(new AuctionHouseStateShort((short) size,(short) individualTaskTypesCount));
     }
 
     private void initializeLiveState() {
@@ -179,7 +188,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         if (count > 0xFFFFL) throw new IllegalArgumentException("Task type count exceeded permitted amount.");
         int size = cycle.getCycleSubSpans().size();
         if (size > 0xFFFFL) throw new IllegalArgumentException("CycleSubspan count exceeded permitted amount.");
-        workProjectSeriesCache.setLiveState(new AuctionHouseStateShort((short) size,(short) count), classificationType);
+        workProjectSeriesCache.setLiveStateForClassification(new AuctionHouseStateShort((short) size,(short) count), classificationType);
     }
 
     @Override

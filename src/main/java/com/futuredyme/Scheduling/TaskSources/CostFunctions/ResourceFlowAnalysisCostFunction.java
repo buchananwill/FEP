@@ -45,6 +45,8 @@ public class ResourceFlowAnalysisCostFunction extends AllocationCostFunction{
     public Double apply(CycleSubspanGroup cycleSubspanGroup) {
         Map<WorkTaskType, Integer> currentWorkTaskLoad = workProjectSeriesCache.getCurrentWorkTaskLoad(cycleSubspanGroup);
 
+
+
         Set<WorkTaskType> combinedWorkTaskTypeSet = getCombinedWorkTaskTypeSet(currentWorkTaskLoad);
 
         Map<Long, Integer> combinedLoad = getCombinedWorkLoad(combinedWorkTaskTypeSet, currentWorkTaskLoad);

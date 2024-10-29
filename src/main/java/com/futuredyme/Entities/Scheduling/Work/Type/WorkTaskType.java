@@ -119,41 +119,57 @@ public class WorkTaskType implements
     @NotAudited
     @JoinColumn(name = "validation_type_id")
     private ValidationType validationType;
+
     @Formula("""
             (SELECT cwapc.classification_set_id FROM classification_with_available_parties_count cwapc
             where cwapc.work_task_type_id = id)
             """)
     @NotAudited
     private Long partyClassificationSetId;
+
     @Formula("""
             (SELECT cwaac.classification_set_id FROM classification_with_available_assets_count cwaac
             where cwaac.work_task_type_id = id)
             """)
     @NotAudited
     private Long assetClassificationSetId;
+
+    @Formula("""
+            (SELECT wttai.work_task_type_index FROM work_task_type_area_index wttai
+            where wttai.id = id)
+            """)
+    @NotAudited
+    private Long workTaskTypeIndex;
+
     @Getter
     @OneToMany(mappedBy = "workTaskType")
     private Collection<WorkProjectSeriesSchema> workProjectSeriesSchemas = new HashSet<>();
+
     @OneToMany(mappedBy = "workTaskType")
     private Collection<TaskSequenceSchemaItem> taskSequenceSchemaItems;
+
     @Getter
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<AssetRoleTypeWorkTaskTypeSuitability> assetRoleTypeWorkTaskTypeSuitabilities = new ArrayList<>();
+
     @Getter
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Collection<ProviderRoleTypeWorkTaskTypeSuitability> providerRoleTypeWorkTaskTypeSuitabilities = new ArrayList<>();
+
     @OneToMany(mappedBy = "type")
     private Collection<WorkTask> entities = new ArrayList<>();
+
     @Getter
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkTaskSeries> workTaskSeries = new LinkedHashSet<>();
+
     @Getter
     @OneToMany(mappedBy = "workTaskType", cascade = {CascadeType.MERGE, CascadeType.REMOVE, CascadeType.REFRESH, CascadeType.DETACH}, orphanRemoval = true)
     private List<WorkTaskTypeCycleLayerExclusion> workTaskTypeCycleLayerExclusions = new ArrayList<>();
+
     @Getter
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ResourceRequirementItem> resourceRequirementItems = new LinkedHashSet<>();
-
     /**
      * For <strong>Hibernate</strong>.
      */
@@ -176,6 +192,10 @@ public class WorkTaskType implements
                 .map(WorkTaskType::getResourceRequirementItems)
                 .flatMap(Collection::stream)
                 .collect(Collectors.toSet());
+    }
+
+    public Long getWorkTaskTypeIndex() {
+        return correctToZeroIndexing(workTaskTypeIndex);
     }
 
     public Long getPartyClassificationSetId() {
