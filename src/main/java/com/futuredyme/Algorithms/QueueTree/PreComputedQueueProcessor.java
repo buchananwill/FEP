@@ -151,6 +151,7 @@ public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends Work
             processForwards = true;
         } else {
             forwardsQueue.push(previousBatch);
+            if (previousBatch != null) previousBatch.blackListCurrentState();
         }
         workerPoolManager.notifyWorkerPoolSource(previousBatch);
         return processForwards;
