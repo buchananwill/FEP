@@ -21,6 +21,7 @@ public class TaskExecutorConfig {
         executor.setAwaitTerminationSeconds(7200);
         executor.setWaitForTasksToCompleteOnShutdown(true);
         executor.setAcceptTasksAfterContextClose(true);
+        executor.setTaskDecorator(new SchemaContextDecorator());
         executor.initialize();
         return executor;
     }

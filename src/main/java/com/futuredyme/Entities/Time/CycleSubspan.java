@@ -13,7 +13,9 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
+import org.hibernate.annotations.Formula;
 import org.hibernate.envers.Audited;
+import org.hibernate.envers.NotAudited;
 
 import java.time.DayOfWeek;
 import java.time.Duration;
@@ -87,6 +89,14 @@ public class CycleSubspan implements
     @OneToMany(cascade = CascadeType.REMOVE, fetch = FetchType.LAZY, mappedBy = "cycleSubspan")
     @Fetch(FetchMode.SUBSELECT)
     private List<CycleSubspanJoin> cycleSubspanJoins = new ArrayList<>();
+
+    @Formula("""
+            (select csi.cycle_subspan_index from cycle_subspan_index csi 
+            where csi.id = id)
+            """)
+    @Getter
+    @NotAudited
+    private Long cycleSubspanIndex;
 
     @Transient
     private CycleSubspanGroup singletonGroup = null;
@@ -201,9 +211,7 @@ public class CycleSubspan implements
 
     // TODO add a view to compute this in the database and a formula field to read it from the view.
     public short getIndex() {
-        List<CycleSubspan> cycleSubSpans = cycle.getCycleSubSpans();
-        cycleSubSpans.sort(CycleSubspan::compareTo);
-        int index = cycleSubSpans.indexOf(this);
+        long index = getCycleSubspanIndex()-1; // CONVERT TO ZERO-INDEX
         if (AuctionHouseStateShort.indexExceedsRange(index)) throw new IllegalArgumentException("CycleSubspan index exceeds short range. Cannot cast.");
         return (short) index;
     }
