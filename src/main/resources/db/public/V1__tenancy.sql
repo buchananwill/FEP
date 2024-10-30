@@ -1,21 +1,21 @@
 CREATE TABLE IF NOT EXISTS tenancy (
     id bigint not null primary key,
     created_at timestamptz,
-    user_id uuid not null constraint auth_user_id references auth.users(id),
+    email varchar not null,
     schema_name varchar(63),
     active boolean,
 
     -- Check no duplicate assignments
-    CONSTRAINT unique_user_schema UNIQUE (user_id, schema_name),
+    CONSTRAINT unique_user_schema UNIQUE (email, schema_name),
 
-    -- Check constraint to enforce "org_" prefix
+    -- Check constraint to enforce "org_" prefix, i.e. is a tenant data schema
     CONSTRAINT check_schema_prefix CHECK (schema_name LIKE 'org_%')
 );
 
 CREATE SEQUENCE tenancy_id_seq INCREMENT BY 50;
 
 CREATE UNIQUE INDEX unique_active_schema_per_user
-ON tenancy (user_id)
+ON tenancy (email)
 WHERE active = true;
 
 CREATE OR REPLACE FUNCTION check_schema_exists()

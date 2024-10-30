@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Tenancy;
 
-import com.futuredyme.Entities.Public.TenancyDto;
+import com.futuredyme.Dto.TenancyDto;
 import com.futuredyme.ServiceLayers.Utils.jwt.JwtUtil;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Services.TenancyService;
@@ -9,6 +9,7 @@ import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -56,7 +57,8 @@ public class TenancyController {
         if (authorization != null) {
             Claims claims = JwtUtil.extractClaims(authorization.split(" ")[1].trim());
             String email = claims.get("email", String.class);
-            return ResponseEntity.ok(tenancyService.createSchema(schemaName, email));
+            TenancyDto tenancyDto = tenancyService.createSchema(schemaName, email);
+            return ResponseEntity.status(HttpStatus.CREATED).body(tenancyDto);
         } else {
             log.info("Unauthenticated schema creation request: {}", schemaName);
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();

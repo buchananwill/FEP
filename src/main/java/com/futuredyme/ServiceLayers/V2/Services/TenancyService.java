@@ -1,6 +1,9 @@
 package com.futuredyme.ServiceLayers.V2.Services;
 
-import com.futuredyme.Entities.Public.TenancyDto;
+import com.futuredyme.Dto.mapping.TenancyMapperImpl;
+import com.futuredyme.Entities.Public.Tenancy;
+import com.futuredyme.Dto.TenancyDto;
+import com.futuredyme.ServiceLayers.Repositories.TenancyRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
@@ -16,6 +19,7 @@ public class TenancyService {
 
     // Define the regex pattern
     private static final Pattern SCHEMA_NAME_PATTERN = Pattern.compile("^org_[A-Za-z0-9_]*$");
+    private final TenancyMapperImpl tenancyMapperImpl;
 
     // Method to validate schema name
     public boolean isValidSchemaName(String schemaName) {
@@ -27,12 +31,16 @@ public class TenancyService {
     private final EntityManager entityManager;
 
     public static final String DATA_SCHEMA_PREFIX = "org_";
+    private final TenancyRepository tenancyRepository;
 
 
-    public TenancyService(EntityManager entityManager) {
+    public TenancyService(EntityManager entityManager,
+                          TenancyRepository tenancyRepository, TenancyMapperImpl tenancyMapperImpl) {
 
         this.entityManager = entityManager;
 
+        this.tenancyRepository = tenancyRepository;
+        this.tenancyMapperImpl = tenancyMapperImpl;
     }
 
     public Boolean checkSchemaNameAvailable(String schemaName) {
@@ -56,9 +64,16 @@ public class TenancyService {
 
         Query query = entityManager.createNativeQuery(sql);
 
-        Object singleResult = query.executeUpdate();
+        query.executeUpdate();
 
-        return null;
+            Tenancy tenancy = new Tenancy();
+            tenancy.setActive(true);
+            tenancy.setEmail(email);
+            tenancy.setSchemaName(schemaName);
+
+            Tenancy tenancySaved = tenancyRepository.saveAndFlush(tenancy);
+
+            return tenancyMapperImpl.toDto(tenancySaved);
 
         } else {
             throw new IllegalArgumentException("Schema name invalid");

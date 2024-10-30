@@ -21,7 +21,7 @@ public class Tenancy {
     private Long id;
 
     @Column(name = "created_at")
-    private OffsetDateTime createdAt;
+    private OffsetDateTime createdAt = OffsetDateTime.now();
 
     @Size(max = 63)
     @Column(name = "schema_name", length = 63)
@@ -31,8 +31,7 @@ public class Tenancy {
     private Boolean active;
 
     @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", nullable = false)
-    private User user;
+    @JoinColumn(name = "email", nullable = false)
+    private String email;
 
 }
