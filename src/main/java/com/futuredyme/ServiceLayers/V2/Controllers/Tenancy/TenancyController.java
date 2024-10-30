@@ -55,8 +55,8 @@ public class TenancyController {
         String authorization = request.getHeader("authorization");
         if (authorization != null) {
             Claims claims = JwtUtil.extractClaims(authorization.split(" ")[1].trim());
-            String userId = claims.get("userId", String.class);
-            return ResponseEntity.ok(tenancyService.createSchema(schemaName, userId));
+            String email = claims.get("email", String.class);
+            return ResponseEntity.ok(tenancyService.createSchema(schemaName, email));
         } else {
             log.info("Unauthenticated schema creation request: {}", schemaName);
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();

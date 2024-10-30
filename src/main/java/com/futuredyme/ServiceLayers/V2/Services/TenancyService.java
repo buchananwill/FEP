@@ -5,6 +5,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.regex.Matcher;
@@ -32,7 +33,6 @@ public class TenancyService {
 
         this.entityManager = entityManager;
 
-
     }
 
     public Boolean checkSchemaNameAvailable(String schemaName) {
@@ -49,9 +49,20 @@ public class TenancyService {
         return result.isEmpty();
     }
 
-    public TenancyDto createSchema(String schemaName, String userId) {
-        System.out.println(schemaName);
-        System.out.println(userId);
+    @Transactional
+    public TenancyDto createSchema(String schemaName, String email) {
+        if (isValidSchemaName(schemaName)) {
+        String sql = "CREATE SCHEMA " + schemaName;
+
+        Query query = entityManager.createNativeQuery(sql);
+
+        Object singleResult = query.executeUpdate();
+
         return null;
+
+        } else {
+            throw new IllegalArgumentException("Schema name invalid");
+        }
+
     }
 }
