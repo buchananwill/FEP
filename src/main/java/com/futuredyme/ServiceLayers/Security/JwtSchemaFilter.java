@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.Optional;
 
 @Component
 public class JwtSchemaFilter extends OncePerRequestFilter {
@@ -21,20 +22,20 @@ public class JwtSchemaFilter extends OncePerRequestFilter {
     protected void doFilterInternal(@NotNull HttpServletRequest request, @NotNull HttpServletResponse response, @NotNull FilterChain filterChain)
             throws ServletException, IOException {
 
-        Claims claims = extractClaimsFromRequest(request);
+        Optional<Claims> claims = Optional.ofNullable(extractClaimsFromRequest(request));
 
-        System.out.println(claims);
-        if (claims != null) {
+        claims.map(claims1 -> claims1.get(SCHEMA_NAME_CLAIM, String.class))
+                .ifPresentOrElse(
+                        (schemaName) -> {
+                            System.out.println(schemaName);
+                            SchemaContextHolder.setSchema(schemaName);
 
-            String schemaName = claims.get(SCHEMA_NAME_CLAIM, String.class);
-            System.out.println(schemaName);
-            // Store schema in ThreadLocal
-            SchemaContextHolder.setSchema(schemaName);
+                        },
+                        () -> {
+                            SchemaContextHolder.setSchema(PUBLIC_SCHEMA);
+                            logger.info(String.format("Using '%s' for unauthenticated access", PUBLIC_SCHEMA));
+                        });
 
-        } else {
-            SchemaContextHolder.setSchema(PUBLIC_SCHEMA);
-            logger.info(String.format("Using '%s' for unauthenticated access", PUBLIC_SCHEMA));
-        }
 
         try {
             filterChain.doFilter(request, response);

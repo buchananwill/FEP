@@ -1,6 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Services.Tenancy;
 
 import com.futuredyme.Dto.FlywayOperationRequest;
+import com.futuredyme.Dto.mapping.TenancyMapper;
 import com.futuredyme.Dto.mapping.TenancyMapperImpl;
 import com.futuredyme.Entities.Public.Tenancy;
 import com.futuredyme.Dto.TenancyDto;
@@ -43,10 +44,12 @@ public class TenancyService {
 
     public static final String DATA_SCHEMA_PREFIX = "org_";
     private final TenancyRepository tenancyRepository;
+    private final TenancyMapper tenancyMapper;
 
 
     public TenancyService(EntityManager entityManager,
-                          TenancyRepository tenancyRepository, TenancyMapperImpl tenancyMapperImpl, @Qualifier("flyway") Flyway flyway, FlywayConfig flywayConfig, SandboxFiller sandboxFiller) {
+                          TenancyRepository tenancyRepository, TenancyMapperImpl tenancyMapperImpl, @Qualifier("flyway") Flyway flyway, FlywayConfig flywayConfig, SandboxFiller sandboxFiller,
+                          TenancyMapper tenancyMapper) {
 
         this.entityManager = entityManager;
 
@@ -54,6 +57,7 @@ public class TenancyService {
         this.tenancyMapperImpl = tenancyMapperImpl;
         this.flywayConfig = flywayConfig;
         this.sandboxFiller = sandboxFiller;
+        this.tenancyMapper = tenancyMapper;
     }
 
     public Boolean checkSchemaNameAvailable(String schemaName) {
@@ -117,5 +121,9 @@ public class TenancyService {
     public String fillSandbox() {
         sandboxFiller.run();
         return "Sandbox filled";
+    }
+
+    public TenancyDto getTenancy(String email) {
+        return tenancyMapper.toDto(tenancyRepository.findByEmailAndActiveTrue(email));
     }
 }

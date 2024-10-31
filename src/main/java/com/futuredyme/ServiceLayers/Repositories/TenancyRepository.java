@@ -5,4 +5,5 @@ import com.futuredyme.Entities.Public.Tenancy;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 public interface TenancyRepository extends EntityGraphJpaRepository<Tenancy, Long>, JpaSpecificationExecutor<Tenancy> {
+    Tenancy findByEmailAndActiveTrue(String email);
 }

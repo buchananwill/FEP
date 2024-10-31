@@ -98,4 +98,19 @@ public class TenancyController {
 
     }
 
+    @GetMapping
+    public ResponseEntity<TenancyDto> getTenancy(HttpServletRequest request) {
+        String authorization = request.getHeader("authorization");
+        if (authorization != null) {
+            Claims claims = JwtUtil.extractClaims(authorization.split(" ")[1].trim());
+            String email = claims.get("email", String.class);
+            TenancyDto tenancyDto = tenancyService.getTenancy(email);
+            return ResponseEntity.status(HttpStatus.CREATED).body(tenancyDto);
+        } else {
+            log.info("Unauthorized tenancy request");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+    }
+
 }
