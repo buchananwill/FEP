@@ -15,6 +15,7 @@ import java.io.IOException;
 @Component
 public class JwtSchemaFilter extends OncePerRequestFilter {
     private static final String PUBLIC_SCHEMA = System.getenv("PUBLIC_SCHEMA");
+    public static final String SCHEMA_NAME_CLAIM = "schemaName";
 
     @Override
     protected void doFilterInternal(@NotNull HttpServletRequest request, @NotNull HttpServletResponse response, @NotNull FilterChain filterChain)
@@ -25,7 +26,7 @@ public class JwtSchemaFilter extends OncePerRequestFilter {
         System.out.println(claims);
         if (claims != null) {
 
-            String schemaName = claims.get("schemaName", String.class);
+            String schemaName = claims.get(SCHEMA_NAME_CLAIM, String.class);
             System.out.println(schemaName);
             // Store schema in ThreadLocal
             SchemaContextHolder.setSchema(schemaName);

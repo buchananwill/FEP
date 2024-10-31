@@ -3,17 +3,20 @@ package com.futuredyme.ServiceLayers.V2.Controllers.Tenancy;
 import com.futuredyme.Dto.TenancyDto;
 import com.futuredyme.ServiceLayers.Utils.jwt.JwtUtil;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
-import com.futuredyme.ServiceLayers.V2.Services.TenancyService;
+import com.futuredyme.Dto.FlywayOperationRequest;
+import com.futuredyme.ServiceLayers.V2.Services.Tenancy.TenancyService;
 import io.github.bucket4j.Bucket;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.file.AccessDeniedException;
 import java.time.Duration;
+
+import static com.futuredyme.ServiceLayers.Security.JwtSchemaFilter.SCHEMA_NAME_CLAIM;
 
 @Slf4j
 @RestController
@@ -63,7 +66,26 @@ public class TenancyController {
             log.info("Unauthenticated schema creation request: {}", schemaName);
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
+    }
 
+    @PostMapping("/migrate")
+    public ResponseEntity<String> migrateSchema(HttpServletRequest request, @RequestBody FlywayOperationRequest operationRequest) throws AccessDeniedException {
+        String schemaName = operationRequest.schemaName();
+        if (!bucket.tryConsume(1)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
+        } else {
+            String authorization = request.getHeader("authorization");
+            if (authorization != null) {
+                Claims claims = JwtUtil.extractClaims(authorization.split(" ")[1].trim());
+                String schemaNameFromClaim = claims.get(SCHEMA_NAME_CLAIM, String.class);
+                if (schemaNameFromClaim.equals(schemaName)) {
+                    tenancyService.performFlywayOperations(operationRequest);
+                    return ResponseEntity.status(HttpStatus.CREATED).body("Migrated schema to latest version.");
+                }
+            }
+        }
+        log.info("Unauthenticated schema migration request: {}", schemaName);
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(String.format("Claimant not authorized to migrate the requested schema: %s", schemaName));
     }
 
 }

@@ -30,6 +30,7 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
     private final Float dominanceFactor;
     @NotNull(message = "priority missing")
     private final Float priority;
+
     private final List<Long> workSchemaNodeAssignmentIds;
     @Nullable
     private final Long carouselOptionId;
