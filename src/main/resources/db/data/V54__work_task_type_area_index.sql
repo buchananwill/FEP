@@ -4,6 +4,6 @@ SELECT
             tabwtt.id,
             tabwtt.task_area
 FROM
-    org_1.task_area_per_work_task_type tabwtt
+    task_area_per_work_task_type tabwtt
 ORDER BY
     tabwtt.task_area;

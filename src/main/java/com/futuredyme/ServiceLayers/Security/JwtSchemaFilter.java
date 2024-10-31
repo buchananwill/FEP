@@ -35,8 +35,6 @@ public class JwtSchemaFilter extends OncePerRequestFilter {
                             SchemaContextHolder.setSchema(PUBLIC_SCHEMA);
                             logger.info(String.format("Using '%s' for unauthenticated access", PUBLIC_SCHEMA));
                         });
-
-
         try {
             filterChain.doFilter(request, response);
         } finally {
