@@ -4,6 +4,7 @@ import com.futuredyme.Dto.FlywayOperationRequest;
 import com.futuredyme.Dto.mapping.TenancyMapperImpl;
 import com.futuredyme.Entities.Public.Tenancy;
 import com.futuredyme.Dto.TenancyDto;
+import com.futuredyme.Sandbox.JuddGenerators.SandboxFiller;
 import com.futuredyme.ServiceLayers.Flyway.FlywayConfig;
 import com.futuredyme.ServiceLayers.Repositories.TenancyRepository;
 import jakarta.persistence.EntityManager;
@@ -28,6 +29,7 @@ public class TenancyService {
     private static final String DATA_MIGRATIONS = System.getenv("MIGRATIONS");
     private final TenancyMapperImpl tenancyMapperImpl;
     private final FlywayConfig flywayConfig;
+    private final SandboxFiller sandboxFiller;
 
 
     // Method to validate schema name
@@ -44,13 +46,14 @@ public class TenancyService {
 
 
     public TenancyService(EntityManager entityManager,
-                          TenancyRepository tenancyRepository, TenancyMapperImpl tenancyMapperImpl, @Qualifier("flyway") Flyway flyway, FlywayConfig flywayConfig) {
+                          TenancyRepository tenancyRepository, TenancyMapperImpl tenancyMapperImpl, @Qualifier("flyway") Flyway flyway, FlywayConfig flywayConfig, SandboxFiller sandboxFiller) {
 
         this.entityManager = entityManager;
 
         this.tenancyRepository = tenancyRepository;
         this.tenancyMapperImpl = tenancyMapperImpl;
         this.flywayConfig = flywayConfig;
+        this.sandboxFiller = sandboxFiller;
     }
 
     public Boolean checkSchemaNameAvailable(String schemaName) {
@@ -109,5 +112,10 @@ public class TenancyService {
             operations.get(i).run();
         }
 
+    }
+
+    public String fillSandbox() {
+        sandboxFiller.run();
+        return "Sandbox filled";
     }
 }

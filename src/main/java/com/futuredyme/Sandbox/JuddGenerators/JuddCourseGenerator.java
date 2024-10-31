@@ -28,7 +28,6 @@ import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.*;
 
 
 @Component
-@Profile("init")
 public class JuddCourseGenerator {
 
     public static final String OPTIONS_SHORT_CODE_CONVERTOR = System.getenv("OPTIONS_SHORT_CODE_CONVERTOR");

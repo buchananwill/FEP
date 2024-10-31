@@ -41,7 +41,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Component
-@Profile("init")
 public class JuddStudentsGenerator {
 
     private static final Logger logger = LoggerFactory.getLogger(JuddStudentsGenerator.class);
@@ -194,6 +193,8 @@ public class JuddStudentsGenerator {
                     .flatMap(Collection::stream)
                     .map(WorkTaskType::getWorkProjectSeriesSchemas)
                     .flatMap(Collection::stream)
+                    .filter(workProjectSeriesSchema -> !workProjectSeriesSchema.getDeliveryAllocations().isEmpty())
+                    .map(WorkProjectSeriesSchema::constructSchemaName)
                     .collect(Collectors.groupingBy(WorkProjectSeriesSchema::getKnowledgeLevel));
             CourseSummaryXlsxWriter courseSummaryXlsxWriter = new CourseSummaryXlsxWriter(collect, xssfReadWrite);
             courseSummaryXlsxWriter.write();

@@ -133,7 +133,7 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     private List<CarouselGroupOption> carouselGroupOptions = new ArrayList<>();
 
     @OneToMany(mappedBy = "workProjectSeriesSchema", fetch = FetchType.LAZY)
-    private Collection<CarouselOption> carouselOptions;
+    private Collection<CarouselOption> carouselOptions = new ArrayList<>();
 
 
     @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.REMOVE, orphanRemoval = true)
@@ -263,11 +263,9 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     }
 
 
-    public void constructSchemaName() {
-        String wttName = getWorkTaskType().getNameSpaceIdentifier();
-
-        String constructedName = wttName + " " + getDeliveryAllocationsPerCycle() + " periods per cycle as: " + getDeliveryAllocations();
-        setName(constructedName);
+    public WorkProjectSeriesSchema constructSchemaName() {
+        setName(this.toString());
+        return this;
     }
 
     public int getDeliveryAllocationsPerCycle() {

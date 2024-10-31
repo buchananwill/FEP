@@ -88,4 +88,14 @@ public class TenancyController {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(String.format("Claimant not authorized to migrate the requested schema: %s", schemaName));
     }
 
+    @PostMapping("/sandbox")
+    public ResponseEntity<String> sandbox() throws AccessDeniedException {
+        if (!bucket.tryConsume(1)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
+        } else {
+            return ResponseEntity.ok(tenancyService.fillSandbox());
+        }
+
+    }
+
 }

@@ -19,7 +19,6 @@ import java.util.List;
 import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.*;
 
 @Component
-@Profile("init")
 public class InitializeKnowledgeLabels implements Runnable {
 
     private final KnowledgeLevelSeriesRepository knowledgeLevelSeriesRepository;
