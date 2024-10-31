@@ -29,7 +29,6 @@ public class JwtSchemaFilter extends OncePerRequestFilter {
                         (schemaName) -> {
                             System.out.println(schemaName);
                             SchemaContextHolder.setSchema(schemaName);
-
                         },
                         () -> {
                             SchemaContextHolder.setSchema(PUBLIC_SCHEMA);
