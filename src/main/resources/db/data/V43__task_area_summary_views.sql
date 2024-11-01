@@ -32,7 +32,7 @@ from work_schema_node_leaf_view wsnlv
          join sum_of_allocations soa on wsnlv.work_project_series_schema_id = soa.work_project_series_schema_id;
 
 create view work_schema_node_roots as
-SELECT wsn.id, wsn.priority, wsn.allow_bundle, wsn.name, wsn.prefer_carousel, wsn.dominance_factor, wsn.work_project_series_schema_id
+SELECT wsn.id, wsn.priority, wsn.name, wsn.children_as, wsn.dominance_factor, wsn.work_project_series_schema_id
 FROM work_schema_node wsn
 WHERE wsn.id IN (SELECT wsc.child_id
                  FROM work_schema_closure wsc

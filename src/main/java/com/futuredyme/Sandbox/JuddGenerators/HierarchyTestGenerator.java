@@ -95,15 +95,7 @@ public class HierarchyTestGenerator implements Runnable {
                     Organization parent = organizationMap.get(parentOrg);
                     organization.attachToParent(parent);
                 }
-
-
-
-
-
-
             }
-
-//            organizationMap.values().stream().map(Organization::getAllClosures).flatMap(List::stream).forEach(session::persist);
 
             List<List<String>> allRowsAsStringsForSchemas = workbookReader.getAllRowsAsStrings(year*2+1);
             List<String> schemaNameList = allRowsAsStringsForSchemas.stream().map(l -> l.get(0)).toList();

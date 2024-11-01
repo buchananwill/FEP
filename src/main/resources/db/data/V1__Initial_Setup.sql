@@ -398,6 +398,8 @@ create sequence work_task_seq
 
 alter sequence work_task_seq owner to postgres;
 
+CREATE TYPE children_collection_type as ENUM ('BUNDLE', 'CAROUSEL', 'SERIAL');
+
 create table asset_role_type
 (
     id   bigint not null
@@ -2363,10 +2365,9 @@ create table work_schema_node_aud
         constraint fkcxse1lkfcuikkaj7nqdp9vpsd
             references revinfo,
     revtype                       smallint,
-    allow_bundle                  boolean,
+    children_as                  children_collection_type,
     dominance_factor              real,
     name                          varchar(50),
-    prefer_carousel               boolean,
     priority                      real,
     carousel_id                   uuid,
     carousel_group_id             uuid,
@@ -2777,12 +2778,11 @@ create table work_schema_node
 (
     id                            bigint  not null
         primary key,
-    allow_bundle                  boolean not null,
+    children_as                  children_collection_type not null,
     dominance_factor              real    not null,
     name                          varchar(50)
         constraint uk_87m69e9940hc4hqcr39cyf3la
             unique,
-    prefer_carousel               boolean not null,
     priority                      real    not null,
     carousel_id                   uuid
         constraint uk_6mknhwbxh0k33q8l7s0hlvdry

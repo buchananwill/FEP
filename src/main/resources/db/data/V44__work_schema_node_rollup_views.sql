@@ -9,11 +9,10 @@ group by rea.rank, car.work_schema_node_id
 order by car.work_schema_node_id, delivery_allocation_rank;
 
 create view custom_carousels as
-select wsn.id, wsn.priority, wsn.allow_bundle, wsn.name, wsn.prefer_carousel, wsn.dominance_factor, wsn.work_project_series_schema_id
+select wsn.id, wsn.priority, wsn.name, wsn.children_as, wsn.dominance_factor, wsn.work_project_series_schema_id
 from work_schema_node wsn
 where wsn.id not in (select carousel.work_schema_node_id from carousel)
-  and wsn.allow_bundle = false
-  and wsn.prefer_carousel = true;
+  and wsn.children_as = 'CAROUSEL';
 
 create view carousel_aggregated_allocations_custom as
 with aggregated_carousel_delivery_allocations as (select cc.id,
