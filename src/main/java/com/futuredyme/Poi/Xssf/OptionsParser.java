@@ -18,6 +18,7 @@ public class OptionsParser {
     private final AtomicInteger currentSheetIndex = new AtomicInteger(0);
     private final AtomicInteger currentRowIndex = new AtomicInteger(0);
     private final AtomicInteger currentCellIndex = new AtomicInteger(0);
+    private List<Integer> cleanRowsPerSheet = new ArrayList<>();
 
     private boolean hasSeenFirst = false;
 
@@ -59,6 +60,7 @@ public class OptionsParser {
         for (int j = 0; j < numberOfSheets; j++) {
             List<List<String>> nextSheet = new ArrayList<>();
             List<List<String>> rows = optionsWorkbook.getAllRowsAsStrings(j);
+
             for (int k = 0; k < rows.size(); k++) {
             List<String> rowOfCell = rows.get(k);
             boolean reject = false;
@@ -80,7 +82,10 @@ public class OptionsParser {
                     nextSheet.add(rowOfCell.stream().filter(Objects::nonNull).toList());
                 }
             }
-            if (!nextSheet.isEmpty()) allSheetsWithOptionData.add(nextSheet);
+            if (!nextSheet.isEmpty()) {
+                allSheetsWithOptionData.add(nextSheet);
+                cleanRowsPerSheet.add(nextSheet.size());
+            };
         }
     }
 
@@ -91,6 +96,10 @@ public class OptionsParser {
     public boolean hasNextRow() {
         List<List<String>> currentWorkSheet = getCurrentSheet();
         return currentWorkSheet.size() > currentRowIndex.get() + 1;
+    }
+
+    public int getNumRowsInSheet(int sheet) {
+        return cleanRowsPerSheet.get(sheet);
     }
 
 

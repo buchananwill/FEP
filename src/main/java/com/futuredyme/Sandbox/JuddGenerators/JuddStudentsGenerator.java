@@ -43,6 +43,7 @@ public class JuddStudentsGenerator {
     private static final String optionsClassPath = System.getenv("OPTIONS_FILE_PATH");
     /** If it's Sep-Dec, add 7, otherwise add 6, to determine the graduation reference point. */
     public static final int FURTHEST_GRADUATION_YEAR = LocalDateTime.now().getMonth().getValue() > 8 ? LocalDateTime.now().getYear() + 7 : LocalDateTime.now().getYear() + 6;
+    public static final int PERSON_COUNT_SIXTH_FORM_PER_YEAR = 200;
 
     private final Map<Integer, KnowledgeLevel> yearGroupKnowledgeLevelMap = new HashMap<>();
 
@@ -132,10 +133,9 @@ public class JuddStudentsGenerator {
                 organizationRepository.save(studentYearGroupCohort);
                 yearGroupCohortMap.put(i, studentYearGroupCohort);
 
-                List<Person> studentPersons = new ArrayList<>();//Utils.generatePersons(studentCount, randomNameGenerator);
-                for (int j = 0; j < studentCount; j++) {
-                    studentPersons.add(personGenerator.get());
-                }
+                List<Person> studentPersons = personGenerator.generate(studentCount);
+
+
                 allStudentPersons.addAll(studentPersons);
                 yearGroupPersonCohortMap.put(i, studentPersons);
             }
@@ -239,14 +239,16 @@ public class JuddStudentsGenerator {
 
         Set<String> allParsedShortCodes = new HashSet<>();
 
-        List<Person> studentPersons = new ArrayList<>();
         List<List<String>> shortCodesList = new ArrayList<>();
         int personCounter = 0;
-        while (optionsParser.hasNextCellWithWrapping() && personCounter < 200) {
+        List<Person> studentPersons = personGenerator.generate(PERSON_COUNT_SIXTH_FORM_PER_YEAR);
+        while (optionsParser.hasNextCellWithWrapping() && personCounter < studentPersons.size()) {
             List<String> nameList = new ArrayList<>();
             for (int j = 0; j < 2; j++) {
                 nameList.add(optionsParser.getNextCellWithWrapping());
             }
+            Person person = studentPersons.get(personCounter);
+            person.setName(String.join(",", nameList));
             List<String> shortCodeList = new ArrayList<>();
             for (int j = 0; j < 4; j++) {
                 if (optionsParser.hasNextCell()) {
@@ -260,9 +262,6 @@ public class JuddStudentsGenerator {
             if (!shortCodeList.isEmpty()) {
                 shortCodesList.add(shortCodeList);
             }
-            Person person = personGenerator.get();
-            studentPersons.add(person);
-            personCounter++;
         }
 
         studentPersons.forEach(this::addStudentToCohort);

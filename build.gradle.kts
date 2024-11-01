@@ -99,6 +99,13 @@ tasks.withType<JavaCompile> {
     options.annotationProcessorPath = configurations["annotationProcessor"]
 }
 
+tasks.register("refreshDatabaseSchema") {
+    dependsOn("flywayClean", "flywayMigrate")
+    doLast{
+        println("Database refreshed.")
+    }
+}
+
 
 buildscript {
     dependencies {
