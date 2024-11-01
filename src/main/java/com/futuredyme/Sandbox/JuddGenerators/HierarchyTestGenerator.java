@@ -8,17 +8,17 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Poi.Xssf.XssfReadWrite;
+import com.futuredyme.Poi.Xssf.XssfRead;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
@@ -34,7 +34,7 @@ public class HierarchyTestGenerator implements Runnable {
     private final OrganizationTypeRepository organizationTypeRepository;
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
 
-    private XssfReadWrite workbookReader;
+    private XssfRead workbookReader;
     private final OrganizationRepository organizationRepository;
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
     private final WorkSchemaNodeAssignmentRepository workSchemaNodeAssignmentRepository;
@@ -54,8 +54,8 @@ public class HierarchyTestGenerator implements Runnable {
     @Override
     @Transactional
     public void run() {
-        try {
-            workbookReader = XssfReadWrite.openWorkBook(workbookPath);
+        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(workbookPath)){
+            workbookReader = XssfRead.openWorkBook(inputStream);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

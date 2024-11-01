@@ -9,47 +9,26 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.jetbrains.annotations.NotNull;
 
 
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
-import java.io.IOException;
+import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class XssfReadWrite {
+public final class XssfRead {
 
     private final XSSFWorkbook workbook;
 
-    private final String filePath;
-
-    private XssfReadWrite(XSSFWorkbook workbook, String filePath) {
+    private XssfRead(XSSFWorkbook workbook) {
         this.workbook = workbook;
-        this.filePath = filePath;
     }
 
-    public static void main(String[] args) {
-        String testPath = "D:\\Coding\\FEP\\Other Resources\\Book1.xlsx";
-        XssfReadWrite parser = null;
-        try {
-            parser = XssfReadWrite.openWorkBook(testPath);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-        parser.getAllRowsAsStrings(0)
-                .forEach(list -> {
-                    StringBuilder stringBuilder = new StringBuilder();
-                    list.forEach(stringBuilder::append);
-                    System.out.println(stringBuilder);
-                });
-    }
 
-    public static XssfReadWrite openWorkBook(String filePath) throws IOException {
-        try (FileInputStream fis = new FileInputStream(filePath)) {
+    public static XssfRead openWorkBook(InputStream stream) throws IOException {
 
-            XSSFWorkbook xssfWorkbook = new XSSFWorkbook(fis);
+
+            XSSFWorkbook xssfWorkbook = new XSSFWorkbook(stream);
             xssfWorkbook.setMissingCellPolicy(Row.MissingCellPolicy.CREATE_NULL_AS_BLANK);
-            return new XssfReadWrite(xssfWorkbook, filePath);
-        }
+            return new XssfRead(xssfWorkbook);
+
     }
 
     public List<List<String>> getAllRowsAsStrings(Integer sheetIndex) {
@@ -98,18 +77,6 @@ public final class XssfReadWrite {
             workbook.createSheet();
         }
         return workbook.getSheetAt(sheetIndex);
-    }
-
-    public void saveWorkbook() {
-        try (FileOutputStream fis = new FileOutputStream(filePath)) {
-
-            workbook.write(fis);
-
-        } catch (FileNotFoundException e) {
-            throw new RuntimeException(e);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
     }
 
     public int countSheets() {

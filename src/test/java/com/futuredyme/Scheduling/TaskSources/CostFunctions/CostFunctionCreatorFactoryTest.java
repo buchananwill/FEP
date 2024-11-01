@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class CostFunctionCreatorFactoryTest {
 
 
-    public static final int CURRENT_NUMBER_OF_COST_FUNCTIONS = 6;
+    public static final int CURRENT_NUMBER_OF_COST_FUNCTIONS = 5; // PARTY_CYCLE_SUBSPAN_CONCURRENCY INACTIVE CURRENTLY
 
     @BeforeEach
     void setUp() {

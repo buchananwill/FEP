@@ -7,20 +7,16 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
-import com.futuredyme.Poi.Xssf.CourseSummaryXlsxWriter;
 import com.futuredyme.Poi.Xssf.ShortCodeParser;
-import com.futuredyme.Poi.Xssf.XssfReadWrite;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.JuddPartyConstants;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeDomainRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSeriesService;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -48,9 +44,9 @@ public class JuddCourseGenerator {
     private final KnowledgeLevelSeriesService knowledgeLevelSeriesService;
     private final KnowledgeDomainRepository knowledgeDomainRepository;
     private final WorkTaskTypeRepository workTaskTypeRepository;
-    private Map<Integer, List<WorkTaskType>> workTaskTypeListHashMap = new HashMap<>();
     private final AddGamesStaticAllocationHelper addGamesStaticAllocationHelper;
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
+    private Map<Integer, List<WorkTaskType>> workTaskTypeListHashMap = new HashMap<>();
     private KnowledgeLevelSeries secondaryEducationKnowledgeLevelSeries;
 
 
@@ -100,7 +96,7 @@ public class JuddCourseGenerator {
                         }
                     }
                 }
-                Optional<ShortCodeParser> shortCodeParser = ShortCodeParser.getInstance(OPTIONS_SHORT_CODE_CONVERTOR);
+        Optional<ShortCodeParser> shortCodeParser = new ShortCodeParser.Factory(OPTIONS_SHORT_CODE_CONVERTOR).get();
 
                 if (shortCodeParser.isPresent()) {
                     Map<String, String> shortCodeMap = shortCodeParser.get().getShortCodeMap();
@@ -133,20 +129,17 @@ public class JuddCourseGenerator {
 
         addGamesStaticAllocationHelper.addGamesStaticAllocations(workProjectSeriesSchemaDtos);
 
-        try {
-            XssfReadWrite xssfReadWrite = XssfReadWrite.openWorkBook(HierarchyTestGenerator.workbookPath);
-            List<WorkProjectSeriesSchema> actuallyAllCourses = new ArrayList<>(allCourses);
-            Map<KnowledgeLevel, List<WorkProjectSeriesSchema>> collect = actuallyAllCourses.stream().collect(Collectors.groupingBy(WorkProjectSeriesSchema::getKnowledgeLevel));
-            CourseSummaryXlsxWriter courseSummaryXlsxWriter = new CourseSummaryXlsxWriter(collect, xssfReadWrite);
-            courseSummaryXlsxWriter.write();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        // XLSX RESOURCES ARE NOW FROZEN
+//        try {
+//            XssfReadWrite xssfReadWrite = XssfReadWrite.openWorkBook(HierarchyTestGenerator.workbookPathNew);
+//            List<WorkProjectSeriesSchema> actuallyAllCourses = new ArrayList<>(allCourses);
+//            Map<KnowledgeLevel, List<WorkProjectSeriesSchema>> collect = actuallyAllCourses.stream().collect(Collectors.groupingBy(WorkProjectSeriesSchema::getKnowledgeLevel));
+//            CourseSummaryXlsxWriter courseSummaryXlsxWriter = new CourseSummaryXlsxWriter(collect, xssfReadWrite);
+//            courseSummaryXlsxWriter.write();
+//        } catch (IOException e) {
+//            throw new RuntimeException(e);
+//        }
 
-    }
-
-    public static String getShortCodeWithSuffix(Integer levelOrdinal, String shortCode) {
-        return levelOrdinal < 10 ? String.format("%s0%s", shortCode, levelOrdinal) : String.format("%s%s", shortCode, levelOrdinal);
     }
 
     private void compileAllocationMaps() {
@@ -158,82 +151,6 @@ public class JuddCourseGenerator {
         inputYear11Allocations();
         inputALevelAllocations();
         inputRegistrationAllocation();
-    }
-
-    private void inputYear7and8CommonAllocations() {
-        year7And8CommonLessonAllocations.put(AcademicConstants.ART, List.of(2, 1));
-        year7And8CommonLessonAllocations.put(AcademicConstants.COMPUTING, List.of(1));
-        year7And8CommonLessonAllocations.put(AcademicConstants.DESIGN_AND_T, List.of(2, 1));
-        year7And8CommonLessonAllocations.put(AcademicConstants.DRAMA, List.of(1));
-        year7And8CommonLessonAllocations.put(AcademicConstants.ENGLISH, List.of(1, 1, 1, 1, 1, 1));
-        year7And8CommonLessonAllocations.put(AcademicConstants.FRENCH, List.of(1, 1, 1, 1));
-        year7And8CommonLessonAllocations.put(AcademicConstants.GAMES, List.of(2, 2));
-        year7And8CommonLessonAllocations.put(AcademicConstants.GEOGRAPHY, List.of(1, 1, 1));
-        year7And8CommonLessonAllocations.put(AcademicConstants.GERMAN, List.of(1, 1, 1, 1));
-        year7And8CommonLessonAllocations.put(AcademicConstants.HISTORY, List.of(1, 1, 1));
-        year7And8CommonLessonAllocations.put(AcademicConstants.LATIN, List.of(1, 1, 1));
-        year7And8CommonLessonAllocations.put(AcademicConstants.MATHS, List.of(1, 1, 1, 1, 1, 1));
-        year7And8CommonLessonAllocations.put(AcademicConstants.MUSIC, List.of(1, 1, 1));
-        year7And8CommonLessonAllocations.put(AcademicConstants.RS, List.of(1, 1, 1));
-    }
-
-    private void inputYear7Allocations() {
-        year7LessonAllocations.put(AcademicConstants.BIOLOGY, List.of(1, 1));
-        year7LessonAllocations.put(AcademicConstants.CHEMISTRY, List.of(1, 1));
-        year7LessonAllocations.put(AcademicConstants.LEARNING_DEVELOPMENT, List.of(1));
-        year7LessonAllocations.put(AcademicConstants.PE, List.of(1, 1, 1, 1));
-        year7LessonAllocations.put(AcademicConstants.PHYSICS, List.of(1, 1));
-    }
-
-    private void inputYear8Allocations() {
-        year8LessonAllocations.put(AcademicConstants.BIOLOGY, List.of(1, 1, 1));
-        year8LessonAllocations.put(AcademicConstants.CHEMISTRY, List.of(1, 1, 1));
-        year8LessonAllocations.put(AcademicConstants.PE, List.of(1, 1));
-        year8LessonAllocations.put(AcademicConstants.PHYSICS, List.of(1, 1, 1));
-    }
-
-    private void inputYear9Allocations() {
-        year9LessonAllocations.put(GcseSubjectCategories.ENGLISH, List.of(1, 1, 1, 1, 1, 1));
-        year9LessonAllocations.put(GcseSubjectCategories.GAMES, List.of(2, 2));
-        year9LessonAllocations.put(GcseSubjectCategories.MATHS, List.of(1, 1, 1, 1, 1, 1, 1));
-        year9LessonAllocations.put(GcseSubjectCategories.OPTION, List.of(1, 1, 1, 1, 1));
-        year9LessonAllocations.put(GcseSubjectCategories.PE, List.of(1, 1));
-        year9LessonAllocations.put(GcseSubjectCategories.SCIENCE, List.of(1, 1, 1, 1));
-    }
-
-    private void inputYear10Allocations() {
-        year10LessonAllocations.put(GcseSubjectCategories.ENGLISH, List.of(2, 1, 1, 1, 1, 1, 1));
-        year10LessonAllocations.put(GcseSubjectCategories.GAMES, List.of(2));
-        year10LessonAllocations.put(GcseSubjectCategories.MATHS, List.of(1, 1, 1, 1, 1, 1));
-        year10LessonAllocations.put(GcseSubjectCategories.OPTION, List.of(1, 1, 1, 1, 1));
-        year10LessonAllocations.put(GcseSubjectCategories.PE, List.of(1, 1));
-        year10LessonAllocations.put(GcseSubjectCategories.SCIENCE, List.of(1, 1, 1, 1, 1));
-    }
-    private void inputYear11Allocations() {
-        year11LessonAllocations.put(GcseSubjectCategories.ENGLISH, List.of(2, 1, 1, 1, 1, 1, 1));
-        year11LessonAllocations.put(GcseSubjectCategories.GAMES, List.of(2));
-        year11LessonAllocations.put(GcseSubjectCategories.MATHS, List.of(1, 1, 1, 1, 1, 1));
-        year11LessonAllocations.put(GcseSubjectCategories.OPTION, List.of(1, 1, 1, 1, 1));
-        year11LessonAllocations.put(GcseSubjectCategories.PE, List.of(1, 1));
-        year11LessonAllocations.put(GcseSubjectCategories.PRIVATE_STUDY, List.of(1));
-        year11LessonAllocations.put(GcseSubjectCategories.RS, List.of(1, 1, 1, 1));
-        year11LessonAllocations.put(GcseSubjectCategories.SCIENCE, List.of(1, 1, 1, 1, 1));
-    }
-
-    private void inputALevelAllocations() {
-        ALevelLessonAllocations.put(ALevelSubjectCategories.FORM_PERIOD, List.of(1));
-        ALevelLessonAllocations.put(ALevelSubjectCategories.GAMES, List.of(2));
-        ALevelLessonAllocations.put(ALevelSubjectCategories.STANDARD_OPTION, List.of(2, 2, 2, 1, 1, 1, 1, 1));
-        ALevelLessonAllocations.put(ALevelSubjectCategories.DT_AND_ART, List.of(2, 2, 2, 2, 1, 1));
-        ALevelLessonAllocations.put(ALevelSubjectCategories.FLEXIBLE_CAROUSEL, List.of(2, 2, 2, 2, 1, 1, 1, 1, 1));
-    }
-
-    private void inputRegistrationAllocation() {
-        year7LessonAllocations.put(AcademicConstants.REGISTRATION, List.of(1, 1));
-        year8LessonAllocations.put(AcademicConstants.REGISTRATION, List.of(1, 1));
-        year9LessonAllocations.put(GcseSubjectCategories.REGISTRATION, List.of(1, 1));
-        year10LessonAllocations.put(GcseSubjectCategories.REGISTRATION, List.of(1, 1));
-        ALevelLessonAllocations.put(ALevelSubjectCategories.REGISTRATION, List.of(1, 1));
     }
 
     private void compileLevelMap() {
@@ -285,8 +202,94 @@ public class JuddCourseGenerator {
         allCourses.addAll(workProjectSeriesSchemaList);
     }
 
-    public KnowledgeDomain getKnowledgeDomain(String subjectName) {
-        return nameToSubjectMap.get(subjectName);
+    public Set<WorkProjectSeriesSchema> getOptionalCourses(KnowledgeLevel knowledgeLevel) {
+        Integer levelOrdinal = knowledgeLevel.getLevelOrdinal();
+        Map<String, WorkProjectSeriesSchema> stringWorkProjectSeriesSchemaMap = yearSubjectCourseMap.get(levelOrdinal);
+
+
+        HashSet<WorkProjectSeriesSchema> optionalCourses = stringWorkProjectSeriesSchemaMap == null ? new HashSet<>() : new HashSet<>(stringWorkProjectSeriesSchemaMap.values());
+        Set<WorkProjectSeriesSchema> obligatoryCourses = getObligatoryCourses(knowledgeLevel);
+        if (obligatoryCourses != null) optionalCourses.removeAll(obligatoryCourses);
+        Set<KnowledgeDomain> neverOptional = Set.of(nameToSubjectMap.get(AcademicConstants.GAMES), nameToSubjectMap.get(AcademicConstants.REGISTRATION), nameToSubjectMap.get(AcademicConstants.FORM_PERIOD), nameToSubjectMap.get(AcademicConstants.PE), nameToSubjectMap.get(AcademicConstants.PRIVATE_STUDY));
+        optionalCourses.removeIf(course -> neverOptional.contains(course.getWorkTaskType().getKnowledgeDomain()));
+        return optionalCourses;
+    }
+
+    private void inputYear7and8CommonAllocations() {
+        year7And8CommonLessonAllocations.put(AcademicConstants.ART, List.of(2, 1));
+        year7And8CommonLessonAllocations.put(AcademicConstants.COMPUTING, List.of(1));
+        year7And8CommonLessonAllocations.put(AcademicConstants.DESIGN_AND_T, List.of(2, 1));
+        year7And8CommonLessonAllocations.put(AcademicConstants.DRAMA, List.of(1));
+        year7And8CommonLessonAllocations.put(AcademicConstants.ENGLISH, List.of(1, 1, 1, 1, 1, 1));
+        year7And8CommonLessonAllocations.put(AcademicConstants.FRENCH, List.of(1, 1, 1, 1));
+        year7And8CommonLessonAllocations.put(AcademicConstants.GAMES, List.of(2, 2));
+        year7And8CommonLessonAllocations.put(AcademicConstants.GEOGRAPHY, List.of(1, 1, 1));
+        year7And8CommonLessonAllocations.put(AcademicConstants.GERMAN, List.of(1, 1, 1, 1));
+        year7And8CommonLessonAllocations.put(AcademicConstants.HISTORY, List.of(1, 1, 1));
+        year7And8CommonLessonAllocations.put(AcademicConstants.LATIN, List.of(1, 1, 1));
+        year7And8CommonLessonAllocations.put(AcademicConstants.MATHS, List.of(1, 1, 1, 1, 1, 1));
+        year7And8CommonLessonAllocations.put(AcademicConstants.MUSIC, List.of(1, 1, 1));
+        year7And8CommonLessonAllocations.put(AcademicConstants.RS, List.of(1, 1, 1));
+    }
+
+    private void inputYear7Allocations() {
+        year7LessonAllocations.put(AcademicConstants.BIOLOGY, List.of(1, 1));
+        year7LessonAllocations.put(AcademicConstants.CHEMISTRY, List.of(1, 1));
+        year7LessonAllocations.put(AcademicConstants.LEARNING_DEVELOPMENT, List.of(1));
+        year7LessonAllocations.put(AcademicConstants.PE, List.of(1, 1, 1, 1));
+        year7LessonAllocations.put(AcademicConstants.PHYSICS, List.of(1, 1));
+    }
+
+    private void inputYear8Allocations() {
+        year8LessonAllocations.put(AcademicConstants.BIOLOGY, List.of(1, 1, 1));
+        year8LessonAllocations.put(AcademicConstants.CHEMISTRY, List.of(1, 1, 1));
+        year8LessonAllocations.put(AcademicConstants.PE, List.of(1, 1));
+        year8LessonAllocations.put(AcademicConstants.PHYSICS, List.of(1, 1, 1));
+    }
+
+    private void inputYear9Allocations() {
+        year9LessonAllocations.put(GcseSubjectCategories.ENGLISH, List.of(1, 1, 1, 1, 1, 1));
+        year9LessonAllocations.put(GcseSubjectCategories.GAMES, List.of(2, 2));
+        year9LessonAllocations.put(GcseSubjectCategories.MATHS, List.of(1, 1, 1, 1, 1, 1, 1));
+        year9LessonAllocations.put(GcseSubjectCategories.OPTION, List.of(1, 1, 1, 1, 1));
+        year9LessonAllocations.put(GcseSubjectCategories.PE, List.of(1, 1));
+        year9LessonAllocations.put(GcseSubjectCategories.SCIENCE, List.of(1, 1, 1, 1));
+    }
+
+    private void inputYear10Allocations() {
+        year10LessonAllocations.put(GcseSubjectCategories.ENGLISH, List.of(2, 1, 1, 1, 1, 1, 1));
+        year10LessonAllocations.put(GcseSubjectCategories.GAMES, List.of(2));
+        year10LessonAllocations.put(GcseSubjectCategories.MATHS, List.of(1, 1, 1, 1, 1, 1));
+        year10LessonAllocations.put(GcseSubjectCategories.OPTION, List.of(1, 1, 1, 1, 1));
+        year10LessonAllocations.put(GcseSubjectCategories.PE, List.of(1, 1));
+        year10LessonAllocations.put(GcseSubjectCategories.SCIENCE, List.of(1, 1, 1, 1, 1));
+    }
+
+    private void inputYear11Allocations() {
+        year11LessonAllocations.put(GcseSubjectCategories.ENGLISH, List.of(2, 1, 1, 1, 1, 1, 1));
+        year11LessonAllocations.put(GcseSubjectCategories.GAMES, List.of(2));
+        year11LessonAllocations.put(GcseSubjectCategories.MATHS, List.of(1, 1, 1, 1, 1, 1));
+        year11LessonAllocations.put(GcseSubjectCategories.OPTION, List.of(1, 1, 1, 1, 1));
+        year11LessonAllocations.put(GcseSubjectCategories.PE, List.of(1, 1));
+        year11LessonAllocations.put(GcseSubjectCategories.PRIVATE_STUDY, List.of(1));
+        year11LessonAllocations.put(GcseSubjectCategories.RS, List.of(1, 1, 1, 1));
+        year11LessonAllocations.put(GcseSubjectCategories.SCIENCE, List.of(1, 1, 1, 1, 1));
+    }
+
+    private void inputALevelAllocations() {
+        ALevelLessonAllocations.put(ALevelSubjectCategories.FORM_PERIOD, List.of(1));
+        ALevelLessonAllocations.put(ALevelSubjectCategories.GAMES, List.of(2));
+        ALevelLessonAllocations.put(ALevelSubjectCategories.STANDARD_OPTION, List.of(2, 2, 2, 1, 1, 1, 1, 1));
+        ALevelLessonAllocations.put(ALevelSubjectCategories.DT_AND_ART, List.of(2, 2, 2, 2, 1, 1));
+        ALevelLessonAllocations.put(ALevelSubjectCategories.FLEXIBLE_CAROUSEL, List.of(2, 2, 2, 2, 1, 1, 1, 1, 1));
+    }
+
+    private void inputRegistrationAllocation() {
+        year7LessonAllocations.put(AcademicConstants.REGISTRATION, List.of(1, 1));
+        year8LessonAllocations.put(AcademicConstants.REGISTRATION, List.of(1, 1));
+        year9LessonAllocations.put(GcseSubjectCategories.REGISTRATION, List.of(1, 1));
+        year10LessonAllocations.put(GcseSubjectCategories.REGISTRATION, List.of(1, 1));
+        ALevelLessonAllocations.put(ALevelSubjectCategories.REGISTRATION, List.of(1, 1));
     }
 
     private boolean specificLessonAllocation(WorkProjectSeriesSchema workProjectSeriesSchema) {
@@ -319,14 +322,17 @@ public class JuddCourseGenerator {
         return true;
     }
 
-    private void setLessonBandwidth(WorkProjectSeriesSchema builder) {
-        WorkTaskType workTaskType = builder.getWorkTaskType();
-        int level = workTaskType.getKnowledgeLevel().getLevelOrdinal();
+    public Set<WorkProjectSeriesSchema> getObligatoryCourses(KnowledgeLevel knowledgeLevel) {
+        Integer levelOrdinal = knowledgeLevel.getLevelOrdinal();
 
-        String academicSubject = workTaskType.getName();
-
+        return switch (levelOrdinal) {
+            case 7, 8 -> obligatoryLowerSchoolCourses(levelOrdinal);
+            case 9, 10, 11 -> obligatoryGCSECourses(levelOrdinal);
+            case 12 -> obligatoryYear12Courses();
+            case 13 -> obligatoryYear13Courses();
+            default -> throw new IllegalArgumentException("No courses for year group " + levelOrdinal);
+        };
     }
-
 
     private List<Integer> getYear9Allocation(String name) {
         return switch (name) {
@@ -386,41 +392,6 @@ public class JuddCourseGenerator {
         };
     }
 
-
-    public WorkProjectSeriesSchema getCourse(KnowledgeLevel knowledgeLevel, String subjectName) {
-        Integer levelOrdinal = knowledgeLevel.getLevelOrdinal();
-
-        return yearSubjectCourseMap.get(levelOrdinal).get(subjectName);
-
-    }
-
-
-    public Set<WorkProjectSeriesSchema> getObligatoryCourses(KnowledgeLevel knowledgeLevel) {
-        Integer levelOrdinal = knowledgeLevel.getLevelOrdinal();
-
-        return switch (levelOrdinal) {
-            case 7, 8 -> obligatoryLowerSchoolCourses(levelOrdinal);
-            case 9, 10, 11 -> obligatoryGCSECourses(levelOrdinal);
-            case 12 -> obligatoryYear12Courses();
-            case 13 -> obligatoryYear13Courses();
-            default -> throw new IllegalArgumentException("No courses for year group " + levelOrdinal);
-        };
-    }
-
-
-    public Set<WorkProjectSeriesSchema> getOptionalCourses(KnowledgeLevel knowledgeLevel) {
-        Integer levelOrdinal = knowledgeLevel.getLevelOrdinal();
-        Map<String, WorkProjectSeriesSchema> stringWorkProjectSeriesSchemaMap = yearSubjectCourseMap.get(levelOrdinal);
-
-
-        HashSet<WorkProjectSeriesSchema> optionalCourses = stringWorkProjectSeriesSchemaMap == null ? new HashSet<>() : new HashSet<>(stringWorkProjectSeriesSchemaMap.values());
-        Set<WorkProjectSeriesSchema> obligatoryCourses = getObligatoryCourses(knowledgeLevel);
-        if (obligatoryCourses != null) optionalCourses.removeAll(obligatoryCourses);
-        Set<KnowledgeDomain> neverOptional = Set.of(nameToSubjectMap.get(AcademicConstants.GAMES), nameToSubjectMap.get(AcademicConstants.REGISTRATION), nameToSubjectMap.get(AcademicConstants.FORM_PERIOD), nameToSubjectMap.get(AcademicConstants.PE), nameToSubjectMap.get(AcademicConstants.PRIVATE_STUDY));
-        optionalCourses.removeIf(course -> neverOptional.contains(course.getWorkTaskType().getKnowledgeDomain()));
-        return optionalCourses;
-    }
-
     private Set<WorkProjectSeriesSchema> obligatoryLowerSchoolCourses(Integer levelOrdinal) {
         Set<WorkProjectSeriesSchema> obligatoryCours = new HashSet<>(yearSubjectCourseMap.get(levelOrdinal).values());
         obligatoryCours.removeIf(course -> course.getWorkTaskType().getKnowledgeDomain().equals(nameToSubjectMap.get(AcademicConstants.GAMES)));
@@ -445,6 +416,24 @@ public class JuddCourseGenerator {
         return yearSubjectCourseMap.get(AcademicConstants.YEAR_13).values().stream().filter(serviceProductSeriesSchema -> serviceProductSeriesSchema.getName().contains(AcademicConstants.FORM_PERIOD)).collect(Collectors.toSet());
     }
 
+    public KnowledgeDomain getKnowledgeDomain(String subjectName) {
+        return nameToSubjectMap.get(subjectName);
+    }
+
+    private void setLessonBandwidth(WorkProjectSeriesSchema builder) {
+        WorkTaskType workTaskType = builder.getWorkTaskType();
+        int level = workTaskType.getKnowledgeLevel().getLevelOrdinal();
+
+        String academicSubject = workTaskType.getName();
+
+    }
+
+    public WorkProjectSeriesSchema getCourse(KnowledgeLevel knowledgeLevel, String subjectName) {
+        Integer levelOrdinal = knowledgeLevel.getLevelOrdinal();
+
+        return yearSubjectCourseMap.get(levelOrdinal).get(subjectName);
+
+    }
 
     public KnowledgeLevel getKnowledgeLevel(int academicLevelValue) {
         return integerToAcademicYearMap.get(academicLevelValue);

@@ -18,9 +18,7 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Factory;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Poi.Xssf.CourseSummaryXlsxWriter;
 import com.futuredyme.Poi.Xssf.OptionsParser;
-import com.futuredyme.Poi.Xssf.XssfReadWrite;
 import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
 import com.futuredyme.Sandbox.GeneratorsV2.PersonGenerator;
 import com.futuredyme.Sandbox.JuddCourseCacheFromDatabase;
@@ -30,11 +28,9 @@ import com.futuredyme.ServiceLayers.Repositories.*;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.Function;
@@ -44,7 +40,7 @@ import java.util.stream.Collectors;
 public class JuddStudentsGenerator {
 
     private static final Logger logger = LoggerFactory.getLogger(JuddStudentsGenerator.class);
-    private static final String optionsFilePath = System.getenv("OPTIONS_FILE_PATH");
+    private static final String optionsClassPath = System.getenv("OPTIONS_FILE_PATH");
     /** If it's Sep-Dec, add 7, otherwise add 6, to determine the graduation reference point. */
     public static final int FURTHEST_GRADUATION_YEAR = LocalDateTime.now().getMonth().getValue() > 8 ? LocalDateTime.now().getYear() + 7 : LocalDateTime.now().getYear() + 6;
 
@@ -185,22 +181,23 @@ public class JuddStudentsGenerator {
 
         workTaskTypeRepository.deleteAll(superfluousWtt);
 
-        try {
-            XssfReadWrite xssfReadWrite = XssfReadWrite.openWorkBook(HierarchyTestGenerator.workbookPath);
-            Map<KnowledgeLevel, List<WorkProjectSeriesSchema>> collect = yearGroupKnowledgeLevelMap.values()
-                    .stream()
-                    .map(KnowledgeLevel::getWorkTaskTypes)
-                    .flatMap(Collection::stream)
-                    .map(WorkTaskType::getWorkProjectSeriesSchemas)
-                    .flatMap(Collection::stream)
-                    .filter(workProjectSeriesSchema -> !workProjectSeriesSchema.getDeliveryAllocations().isEmpty())
-                    .map(WorkProjectSeriesSchema::constructSchemaName)
-                    .collect(Collectors.groupingBy(WorkProjectSeriesSchema::getKnowledgeLevel));
-            CourseSummaryXlsxWriter courseSummaryXlsxWriter = new CourseSummaryXlsxWriter(collect, xssfReadWrite);
-            courseSummaryXlsxWriter.write();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        // XLSX resources are now frozen
+//        try {
+//            XssfReadWrite xssfReadWrite = XssfReadWrite.openWorkBook(HierarchyTestGenerator.workbookPathNew);
+//            Map<KnowledgeLevel, List<WorkProjectSeriesSchema>> collect = yearGroupKnowledgeLevelMap.values()
+//                    .stream()
+//                    .map(KnowledgeLevel::getWorkTaskTypes)
+//                    .flatMap(Collection::stream)
+//                    .map(WorkTaskType::getWorkProjectSeriesSchemas)
+//                    .flatMap(Collection::stream)
+//                    .filter(workProjectSeriesSchema -> !workProjectSeriesSchema.getDeliveryAllocations().isEmpty())
+//                    .map(WorkProjectSeriesSchema::constructSchemaName)
+//                    .collect(Collectors.groupingBy(WorkProjectSeriesSchema::getKnowledgeLevel));
+//            CourseSummaryXlsxWriter courseSummaryXlsxWriter = new CourseSummaryXlsxWriter(collect, xssfReadWrite);
+//            courseSummaryXlsxWriter.write();
+//        } catch (IOException e) {
+//            throw new RuntimeException(e);
+//        }
 
 
     }
@@ -229,7 +226,7 @@ public class JuddStudentsGenerator {
 
     private void getStudentsFromOptionsFile(int i) {
         this.currentYearGroupInit = i;
-        Optional<OptionsParser> optionsParserOptional = OptionsParser.getOptionsParser(optionsFilePath);
+        Optional<OptionsParser> optionsParserOptional = new OptionsParser.OptionsParserFactory(optionsClassPath).get();
         if (optionsParserOptional.isEmpty())
             return;
         OptionsParser optionsParser = optionsParserOptional.get();

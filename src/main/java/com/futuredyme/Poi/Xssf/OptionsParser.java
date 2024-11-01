@@ -4,7 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
-import java.nio.file.Path;
+import java.io.InputStream;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -12,7 +12,7 @@ public class OptionsParser {
 
     private static final Logger logger = LoggerFactory.getLogger(OptionsParser.class);
 
-    private final XssfReadWrite optionsWorkbook;
+    private final XssfRead optionsWorkbook;
 
     private final List<List<List<String>>> allSheetsWithOptionData = new ArrayList<>();
     private final AtomicInteger currentSheetIndex = new AtomicInteger(0);
@@ -21,19 +21,31 @@ public class OptionsParser {
 
     private boolean hasSeenFirst = false;
 
-    private OptionsParser(XssfReadWrite optionsWorkbook) {
+    private OptionsParser(XssfRead optionsWorkbook) {
         this.optionsWorkbook = optionsWorkbook;
-        cleanWorkBook();
+        cleanDataInWorkBook();
     }
 
-    public static Optional<OptionsParser> getOptionsParser(String optionsFilePath) {
-        try {
-            XssfReadWrite xssfReadWrite = XssfReadWrite.openWorkBook(optionsFilePath);
+    public static class OptionsParserFactory {
+
+        private final String classPath;
+
+        public OptionsParserFactory(String classPath) {
+
+            this.classPath = classPath;
+        }
+
+        public Optional<OptionsParser> get() {
+        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(classPath)){
+            XssfRead xssfReadWrite = XssfRead.openWorkBook(inputStream);
             return Optional.of(new OptionsParser(xssfReadWrite));
         } catch (IOException e) {
             logger.error("Error reading option parser file", e);
         }
         return Optional.empty();
+
+        }
+
     }
 
     public void shuffleEachSheet() {
@@ -42,7 +54,7 @@ public class OptionsParser {
         }
     }
 
-    private void cleanWorkBook() {
+    private void cleanDataInWorkBook() {
         int numberOfSheets = optionsWorkbook.countSheets();
         for (int j = 0; j < numberOfSheets; j++) {
             List<List<String>> nextSheet = new ArrayList<>();

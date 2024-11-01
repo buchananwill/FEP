@@ -12,7 +12,7 @@ public class CostFunctionCreatorFactory {
     private static final Map<String, CostFunctionCreator> costFunctionCreatorMap = new HashMap<>();
     public static final String DELTA_OVERLAPS = "DELTA_OVERLAPS";
     public static final String PHASE_DIFFERENCE_FROM_IDEAL = "PHASE_DIFFERENCE_FROM_IDEAL";
-    public static final String PARTY_CYCLE_SUBSPAN_CONCURRENCY = "PARTY_CYCLE_SUBSPAN_CONCURRENCY";
+    public static final String PARTY_CYCLE_SUBSPAN_CONCURRENCY = "PARTY_CYCLE_SUBSPAN_CONCURRENCY"; // TODO RE-IMPLEMENT
     public static final String CAPTIVE_TIME = "CAPTIVE_TIME";
     public static final String RESOURCE_FLOW_PARTIES = "RESOURCE_FLOW_PARTIES";
     public static final String RESOURCE_FLOW_ASSETS = "RESOURCE_FLOW_ASSETS";
@@ -31,12 +31,12 @@ public class CostFunctionCreatorFactory {
         costFunctionCreatorMap.put(RESOURCE_FLOW_PARTIES, resourceFlowCostFunction);
 
         CostFunctionCreator resourceFlowCostFunctionAssets = new ResourceFlowAnalysisCostFunction.Creator(ResourceType.ASSET);
-        costFunctionCreatorMap.put(RESOURCE_FLOW_PARTIES, resourceFlowCostFunctionAssets);
+        costFunctionCreatorMap.put(RESOURCE_FLOW_ASSETS, resourceFlowCostFunctionAssets);
     }
 
     public static List<String> getDefaultList() {
         return List.of(
-                PARTY_CYCLE_SUBSPAN_CONCURRENCY,
+//                PARTY_CYCLE_SUBSPAN_CONCURRENCY,
                 CAPTIVE_TIME,
                 DELTA_OVERLAPS,
                 PHASE_DIFFERENCE_FROM_IDEAL,

@@ -17,9 +17,9 @@ public class CourseSummaryXlsxWriter {
 
     private final Map<KnowledgeLevel, List<WorkProjectSeriesSchema>> levelToSchemaMap;
 
-    private final XssfReadWrite xslxWriter;
+    private final XssfRead xslxWriter;
 
-    public CourseSummaryXlsxWriter(Map<KnowledgeLevel, List<WorkProjectSeriesSchema>> levelToSchemaMap, XssfReadWrite xslxWriter) {
+    public CourseSummaryXlsxWriter(Map<KnowledgeLevel, List<WorkProjectSeriesSchema>> levelToSchemaMap, XssfRead xslxWriter) {
 
         this.levelToSchemaMap = levelToSchemaMap;
         this.xslxWriter = xslxWriter;
@@ -35,14 +35,17 @@ public class CourseSummaryXlsxWriter {
             for (WorkProjectSeriesSchema workProjectSeriesSchema : schemaList) {
                 int currentRow = rowIndex;
                 XSSFRow xssfRow = Optional.ofNullable(sheet.getRow(rowIndex)).orElseGet(() -> sheet.createRow(currentRow));
-                XSSFCell cell = xssfRow.getCell(0, Row.MissingCellPolicy.CREATE_NULL_AS_BLANK);
+                for (int i = 0; i < WorkProjectSeriesSchemaViewColumns.values().length; i++) {
+                    XSSFCell cell = xssfRow.getCell(i, Row.MissingCellPolicy.CREATE_NULL_AS_BLANK);
                 cell.setCellType(CellType.STRING);
-                cell.setCellValue(workProjectSeriesSchema.getName());
+                    cell.setCellValue(WorkProjectSeriesSchemaViewColumns.COLUMN_MAPPINGS.get(i).apply(workProjectSeriesSchema));
+                }
                 rowIndex++;
             }
+            // Move up two sheets to leave space for Class Hierarchy
             sheetIndex++;
             sheetIndex++;
         }
-        xslxWriter.saveWorkbook();
+//        xslxWriter.saveWorkbook();
     }
 }
