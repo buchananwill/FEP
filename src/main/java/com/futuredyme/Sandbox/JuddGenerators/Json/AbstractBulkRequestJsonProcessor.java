@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.List;
 
 @Component
@@ -20,9 +21,9 @@ public abstract class AbstractBulkRequestJsonProcessor<RequestType, OutputType> 
     protected abstract TypeReference<List<BulkRepeatPostRequest<RequestType>>> getTypeReference();
 
     @Override
-    protected void processJsonFile(File jsonFile) throws IOException {
+    protected void processJsonFile(InputStream jsonStream) throws IOException {
         // Parse JSON file to an object of MyClass
-        List<BulkRepeatPostRequest<RequestType>> requestList = objectMapper.readValue(jsonFile, getTypeReference());
+        List<BulkRepeatPostRequest<RequestType>> requestList = objectMapper.readValue(jsonStream, getTypeReference());
 
 
         List<List<OutputType>> list = requestList.stream().map(getProcessor()::handleBulkRequest).toList();

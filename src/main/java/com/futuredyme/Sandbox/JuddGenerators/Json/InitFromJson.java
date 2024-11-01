@@ -4,5 +4,5 @@ import org.springframework.transaction.annotation.Transactional;
 
 public interface InitFromJson<T, U> {
     @Transactional
-    void initEntitiesFromJson(String jsonFilePath);
+    void initEntitiesFromJson(String jsonClassPath);
 }
