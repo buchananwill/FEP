@@ -36,6 +36,10 @@ public class PersonGenerator implements Supplier<Person> {
         return personService.getOrCreateEntity(personDto);
     }
 
+    /**
+     * Too slow for batch initialization!
+     * */
+    @Deprecated
     @Override
     public Person get() {
         return convertToPerson(creationCounter.getAndIncrement());

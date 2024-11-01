@@ -40,7 +40,6 @@ public class UserRoleGenerator {
     private final CarouselOrderRepository carouselOrderRepository;
 
     private final CarouselOrderService carouselOrderService;
-    private final CarouselOptionRepository carouselOptionRepository;
     private final UserRoleRepository userRoleRepository;
     private final PersonGenerator personGenerator;
     private final UserRoleTypeService userRoleTypeService;
@@ -53,7 +52,6 @@ public class UserRoleGenerator {
         this.userRoleRepository = userRoleRepository;
         this.userRoleTypeService = userRoleTypeService;
         this.carouselOrderService = carouselOrderService;
-        this.carouselOptionRepository = carouselOptionRepository;
     }
 
     public List<UserRoleDto> generateUserRolesWithCarouselOrders(String userRoleTypeName, Long knowledgeLevelSeries, int howMany, Map<String, Integer> orderItemFrequencyMap, List<Predicate<CarouselOrder>> orderValidationPredicates, Integer knowledgeLevelOrdinal) {
