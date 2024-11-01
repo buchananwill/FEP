@@ -2,6 +2,7 @@ package com.futuredyme.Dto.Generic.Tertiary;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.ChildrenCollectionType;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeTypes;
 import jakarta.validation.constraints.NotNull;
@@ -22,10 +23,7 @@ import java.util.Objects;
 @GenerateZodSchema
 @Builder
 public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNode, WorkSchemaNodeDto, Long>, LongIdentifiable {
-    @NotNull(message = "allowBundle missing")
-    private final Boolean allowBundle;
-    @NotNull(message = "preferCarousel missing")
-    private final Boolean preferCarousel;
+
     @NotNull(message = "dominanceFactor missing")
     private final Float dominanceFactor;
     @NotNull(message = "priority missing")
@@ -51,12 +49,27 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
 
     private final WorkSchemaNodeTypes resolutionMode;
 
+    private final ChildrenCollectionType childrenAs;
+
     /**
      * Needed for Jackson
      * */
-    public WorkSchemaNodeDto(Boolean allowBundle, Boolean preferCarousel, Float dominanceFactor, Float priority, List<Long> workSchemaNodeAssignmentIds, @Nullable Long carouselOptionId, Long id, @Nullable Long knowledgeDomainId, @Nullable Long knowledgeLevelId, String name, @Nullable Long carouselGroupId, @Nullable Long carouselId, @Nullable Long workProjectSeriesSchemaId, WorkSchemaNodeTypes resolutionMode) {
-        this.allowBundle = allowBundle;
-        this.preferCarousel = preferCarousel;
+    public WorkSchemaNodeDto(
+            Float dominanceFactor,
+            Float priority,
+            List<Long> workSchemaNodeAssignmentIds,
+            @Nullable Long carouselOptionId,
+            Long id,
+            @Nullable Long knowledgeDomainId,
+            @Nullable Long knowledgeLevelId,
+            String name,
+            @Nullable Long carouselGroupId,
+            @Nullable Long carouselId,
+            @Nullable Long workProjectSeriesSchemaId,
+            WorkSchemaNodeTypes resolutionMode,
+            ChildrenCollectionType childrenAs
+    ) {
+
         this.dominanceFactor = dominanceFactor;
         this.priority = priority;
         this.workSchemaNodeAssignmentIds = workSchemaNodeAssignmentIds;
@@ -69,6 +82,7 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
         this.carouselId = carouselId;
         this.workProjectSeriesSchemaId = workProjectSeriesSchemaId;
         this.resolutionMode = resolutionMode;
+        this.childrenAs = childrenAs;
     }
 
     @Override

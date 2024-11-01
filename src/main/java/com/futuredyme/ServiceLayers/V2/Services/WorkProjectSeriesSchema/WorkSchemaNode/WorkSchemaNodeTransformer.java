@@ -17,6 +17,7 @@ import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItem;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.ChildrenCollectionType;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
@@ -200,7 +201,7 @@ public class WorkSchemaNodeTransformer {
                 }
                 if (workSchemaNodeList.size() > 1) {
                     WorkSchemaNode carouselNode = workSchemaNodeRepository.save(new WorkSchemaNode(knowledgeDomainGroup.getKnowledgeDomains().stream().map(KnowledgeDomainDto::getName).collect(Collectors.joining(","))));
-                    carouselNode.setAllowBundle(false);
+                    carouselNode.setChildrenAs(ChildrenCollectionType.CAROUSEL);
                     workSchemaNodeList.forEach(wsn -> wsn.getClosureManager().attachToParent(carouselNode));
                     carouselNode.getClosureManager().attachToParent(bundleWorkSchemaNode);
                 } else {

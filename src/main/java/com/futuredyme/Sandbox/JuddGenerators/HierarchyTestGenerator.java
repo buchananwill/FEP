@@ -4,6 +4,7 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGr
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.ChildrenCollectionType;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
@@ -210,8 +211,7 @@ public class HierarchyTestGenerator implements Runnable {
         int depth = depthMap.getOrDefault(levelOrdinal, 1);
         String subjectName = workProjectSeriesSchema.getWorkTaskType().getKnowledgeDomain().getName();
         WorkSchemaNode intermediateNode = workSchemaNodeRepository.save(new WorkSchemaNode(String.format("%s Sets Year %d:%d", subjectName, levelOrdinal, (setCounter.get() / depth) + 1)));
-        intermediateNode.setPreferCarousel(true);
-        intermediateNode.setAllowBundle(false);
+        intermediateNode.setChildrenAs(ChildrenCollectionType.CAROUSEL);
         for (int setNum = 0; setNum < depth; setNum++) {
             WorkSchemaNode workSchemaNode = workSchemaNodeRepository.save(new WorkSchemaNode(workProjectSeriesSchema));
             workSchemaNode.setName(String.format("Year %s %s Set %s", levelOrdinal, subjectName, setCounter.getAndIncrement()));

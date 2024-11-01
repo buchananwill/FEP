@@ -2,14 +2,14 @@ package com.futuredyme.Entities.Scheduling.Series.SchemaGraph;
 
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Dto.mapping.WorkSchemaNodeMapper;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
@@ -17,9 +17,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.Check;
-import org.hibernate.annotations.Fetch;
-import org.hibernate.annotations.FetchMode;
-import org.hibernate.annotations.Formula;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
 
@@ -38,11 +35,10 @@ import static com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNo
                 @NamedAttributeNode(value = "carousel"),
                 @NamedAttributeNode(value = "carouselGroup"),
                 @NamedAttributeNode(value = "carouselOption"),
-                @NamedAttributeNode(value = "preferCarousel"),
                 @NamedAttributeNode(value = "dominanceFactor"),
                 @NamedAttributeNode(value = "priority"),
-                @NamedAttributeNode(value = "allowBundle"),
-                @NamedAttributeNode(value = "closuresAsChild")
+                @NamedAttributeNode(value = "closuresAsChild"),
+                @NamedAttributeNode(value = "childrenAs")
         }
 )
 @Entity
@@ -102,14 +98,6 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     @OneToOne(mappedBy = "workSchemaNode")
     private CarouselOption carouselOption = null;
 
-
-    @Setter
-    @Column(name = "allow_bundle", nullable = false)
-    private Boolean allowBundle = true;
-    @Setter
-    @Getter
-    @Column(name = "prefer_carousel", nullable = false)
-    private Boolean preferCarousel = false;
     @Setter
     @Getter
     @Column(name = "priority", nullable = false)
@@ -128,6 +116,11 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     @OneToMany(mappedBy = "sourceNode", orphanRemoval = true)
     private List<WorkProjectSeriesAssignment> workProjectSeriesAssignments = new ArrayList<>();
 
+    @Getter
+    @Setter
+    @Column(name = "children_as", columnDefinition = "children_collection_type not null")
+    private ChildrenCollectionType childrenAs = ChildrenCollectionType.BUNDLE;
+
     /**
      * For HIBERNATE
      * */
@@ -143,7 +136,6 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     }
 
     public WorkSchemaNode(Boolean allowBundle) {
-        this.allowBundle = allowBundle;
         closureManager.addRecursiveRelationship();
     }
 
@@ -153,7 +145,6 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     public WorkSchemaNode(CarouselOption carouselOption) {
         this.carouselOption = carouselOption;
         closureManager.addRecursiveRelationship();
-        setAllowBundle(false);
     }
 
     /**
@@ -162,7 +153,6 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     public WorkSchemaNode(WorkProjectSeriesSchema workProjectSeriesSchema) {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
         closureManager.addRecursiveRelationship();
-        setAllowBundle(false);
     }
 
     /**
@@ -233,7 +223,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     }
 
     public boolean isPreferCarousel() {
-        return carousel != null || preferCarousel || getClosureManager().getParents(1).stream().anyMatch(workSchemaNode -> workSchemaNode.getResolutionMode().equals(CAROUSEL_GROUP));
+        return carousel != null || childrenAs.equals(ChildrenCollectionType.CAROUSEL) || getClosureManager().getParents(1).stream().anyMatch(workSchemaNode -> workSchemaNode.getResolutionMode().equals(CAROUSEL_GROUP));
     }
 
     private void validateProposedResolutionPath(WorkSchemaNodeTypes proposedType) {
@@ -300,7 +290,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     }
 
     public Boolean getAllowBundle() {
-        return allowBundle && getSingletonCoercionReferences().stream().allMatch(Objects::isNull);
+        return getChildrenAs().equals(ChildrenCollectionType.BUNDLE) && getSingletonCoercionReferences().stream().allMatch(Objects::isNull);
     }
 
     public boolean resolveAllowBundleRollup() {
