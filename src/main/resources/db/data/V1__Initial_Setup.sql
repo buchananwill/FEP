@@ -2776,13 +2776,13 @@ alter table static_delivery_allocation_item
 
 create table work_schema_node
 (
-    id                            bigint  not null
+    id                           bigserial  not null
         primary key,
     children_as                  children_collection_type not null,
     dominance_factor              real    not null,
-    name                          varchar(50)
+    name                          varchar(63)
         constraint uk_87m69e9940hc4hqcr39cyf3la
-            unique,
+            unique not null,
     priority                      real    not null,
     carousel_id                   uuid
         constraint uk_6mknhwbxh0k33q8l7s0hlvdry

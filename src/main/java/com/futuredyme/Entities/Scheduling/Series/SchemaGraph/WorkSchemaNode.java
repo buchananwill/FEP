@@ -17,8 +17,12 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.Check;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.annotations.Type;
+import org.hibernate.dialect.PostgreSQLEnumJdbcType;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
+import org.hibernate.type.SqlTypes;
 
 import java.util.*;
 import java.util.function.BiFunction;
@@ -58,14 +62,14 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
 
     @Getter
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Long id;
 
     @Setter
     @Getter
-    @Column(name = "name", unique = true, length = 50)
-    private String name;
+    @Column(name = "name", unique = true, length = 63, nullable = false)
+    private String name = "work_schema_node_" + UUID.randomUUID().hashCode();
 
     @Setter
     @Getter
@@ -118,7 +122,9 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
 
     @Getter
     @Setter
-    @Column(name = "children_as", columnDefinition = "children_collection_type not null")
+    @Column(name = "children_as", columnDefinition = "children_collection_type")
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     private ChildrenCollectionType childrenAs = ChildrenCollectionType.BUNDLE;
 
     /**
@@ -135,7 +141,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         closureManager.addRecursiveRelationship();
     }
 
-    public WorkSchemaNode(Boolean allowBundle) {
+    public WorkSchemaNode(Boolean isNewNode) {
         closureManager.addRecursiveRelationship();
     }
 
@@ -312,6 +318,5 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     public WorkSchemaNode getRoot() {
         return getClosureManager().findFurthestAncestor();
     }
-
 
 }
