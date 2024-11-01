@@ -124,6 +124,6 @@ public class TenancyService {
     }
 
     public TenancyDto getTenancy(String email) {
-        return tenancyMapper.toDto(tenancyRepository.findByEmailAndActiveTrue(email));
+        return tenancyRepository.findByActiveTrueAndEmail(email).map(tenancyMapper::toDto).orElse(TenancyDto.builder().email(email).build());
     }
 }
