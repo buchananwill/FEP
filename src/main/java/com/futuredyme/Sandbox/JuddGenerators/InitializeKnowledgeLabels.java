@@ -23,13 +23,11 @@ public class InitializeKnowledgeLabels implements Runnable {
 
     private final KnowledgeLevelSeriesRepository knowledgeLevelSeriesRepository;
     private final KnowledgeLevelRepository knowledgeLevelRepository;
-//    private final KnowledgeDomainRepository knowledgeDomainRepository;
     private final InteractionBasedValidationRepository interactionBasedValidationRepository;
 
     public InitializeKnowledgeLabels(KnowledgeLevelSeriesRepository knowledgeLevelSeriesRepository, KnowledgeLevelRepository knowledgeLevelRepository, KnowledgeDomainRepository knowledgeDomainRepository, InteractionBasedValidationRepository interactionBasedValidationRepository) {
         this.knowledgeLevelSeriesRepository = knowledgeLevelSeriesRepository;
         this.knowledgeLevelRepository = knowledgeLevelRepository;
-//        this.knowledgeDomainRepository = knowledgeDomainRepository;
         this.interactionBasedValidationRepository = interactionBasedValidationRepository;
     }
 
@@ -47,9 +45,6 @@ public class InitializeKnowledgeLabels implements Runnable {
                 .build();
 
         knowledgeLevelSeriesRepository.save(primary);
-
-//        List<KnowledgeDomain> knowledgeDomains = new ArrayList<>();
-
 
         List<KnowledgeLevel> knowledgeLevels = new ArrayList<>();
         int stageOrdinal = -1;
@@ -73,16 +68,10 @@ public class InitializeKnowledgeLabels implements Runnable {
                 .build();
         knowledgeLevelSeriesRepository.save(secondaryEducation);
 
-        // Work Task Types
-//        KnowledgeDomain generalKnowledge = new KnowledgeDomain(GENERAL);
-//        knowledgeDomainRepository.save(generalKnowledge);
-
 
 
         knowledgeLevels.clear();
-//        for (String subject : SUBJECTS) {
-//            knowledgeDomains.add(new KnowledgeDomain(subject));
-//        }
+
 
         int yearOrdinal = 7;
         for (String academicYear : ACADEMIC_YEARS) {
@@ -92,8 +81,6 @@ public class InitializeKnowledgeLabels implements Runnable {
 
         }
 
-
-//        knowledgeDomainRepository.saveAll(knowledgeDomains);
         knowledgeLevelRepository.saveAll(knowledgeLevels);
 
 
