@@ -1,7 +1,6 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.InteractionBasedValidation;
 import com.futuredyme.Sandbox.CoreTypes.ServiceConstants;
@@ -9,7 +8,6 @@ import com.futuredyme.ServiceLayers.Repositories.InteractionBasedValidationRepos
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeDomainRepository;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeLevelRepository;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeLevelSeriesRepository;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,13 +17,13 @@ import java.util.List;
 import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.*;
 
 @Component
-public class InitializeKnowledgeLabels implements Runnable {
+public class InitializeKnowledgeLevels implements Runnable {
 
     private final KnowledgeLevelSeriesRepository knowledgeLevelSeriesRepository;
     private final KnowledgeLevelRepository knowledgeLevelRepository;
     private final InteractionBasedValidationRepository interactionBasedValidationRepository;
 
-    public InitializeKnowledgeLabels(KnowledgeLevelSeriesRepository knowledgeLevelSeriesRepository, KnowledgeLevelRepository knowledgeLevelRepository, KnowledgeDomainRepository knowledgeDomainRepository, InteractionBasedValidationRepository interactionBasedValidationRepository) {
+    public InitializeKnowledgeLevels(KnowledgeLevelSeriesRepository knowledgeLevelSeriesRepository, KnowledgeLevelRepository knowledgeLevelRepository, KnowledgeDomainRepository knowledgeDomainRepository, InteractionBasedValidationRepository interactionBasedValidationRepository) {
         this.knowledgeLevelSeriesRepository = knowledgeLevelSeriesRepository;
         this.knowledgeLevelRepository = knowledgeLevelRepository;
         this.interactionBasedValidationRepository = interactionBasedValidationRepository;
