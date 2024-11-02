@@ -15,22 +15,31 @@ from work_project_series_schema wpss
          left outer join delivery_allocation_lists dal on wpss.id = dal.work_project_series_schema_id;
 
 create view work_schema_node_manual_definitions as
-select wsn.name,
-       wsn.children_as,
+SELECT wsn.name,
+       CASE
+           WHEN wsn.id IN (SELECT car.work_schema_node_id FROM carousel car)
+               THEN 'CAROUSEL'
+           ELSE wsn.children_as
+        END AS children_as,
        wsn.dominance_factor,
        wsn.priority,
        wpss.task_type_name,
        wpss.knowledge_domain_name,
        wpss.knowledge_level_name,
        wpss.allocation_list,
-       wsn_parent.name as parent_node_name
-from work_schema_node wsn
-         left outer join work_project_series_schema_summary wpss on wsn.work_project_series_schema_id = wpss.id
-         left outer join work_schema_closure wsc on (wsn.id = wsc.child_id and wsc.depth = 1)
-         left outer join work_schema_node wsn_parent on wsc.parent_id = wsn_parent.id
-where wsn.id not in (select car.work_schema_node_id
-                     from carousel car)
-  and wsn.id not in (select co.work_schema_node_id from carousel_option co);
+       wsn_parent.name AS parent_node_name,
+       CASE
+           WHEN wsn.id IN (SELECT car.work_schema_node_id FROM carousel car)
+               THEN 'CAROUSEL'
+           WHEN wsn.id IN (SELECT cg.work_schema_node_id FROM carousel_group cg)
+               THEN 'CAROUSEL_GROUP'
+           ELSE 'NONE'
+           END AS auto
+FROM work_schema_node wsn
+         LEFT OUTER JOIN work_project_series_schema_summary wpss ON wsn.work_project_series_schema_id = wpss.id
+         LEFT OUTER JOIN work_schema_closure wsc ON (wsn.id = wsc.child_id AND wsc.depth = 1)
+         LEFT OUTER JOIN work_schema_node wsn_parent ON wsc.parent_id = wsn_parent.id
+WHERE wsn.id NOT IN (SELECT co.work_schema_node_id FROM carousel_option co);
 
 create view auto_carousel_group_options as
 select cg.name as carousel_group_name,

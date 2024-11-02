@@ -74,8 +74,8 @@ public class WorkSchemaNodeController extends AbstractCrudBatchController<WorkSc
     }
 
     @PostMapping("/autoCarouselGroupOptions")
-    public ResponseEntity<List<AutoCarouselGroupOptionDto>> postAutoCarouselGroupOptions() {
-        return null; //ResponseEntity.ok(workSchemaNodeService.getAutoCarouselGroupOptions());
+    public ResponseEntity<List<AutoCarouselGroupOptionDto>> postAutoCarouselGroupOptions(@RequestBody List<AutoCarouselGroupOptionDto> autoCarouselGroupOptionDtos) {
+        return ResponseEntity.ok(workSchemaNodeService.postAutoCarouselGroupOptions(autoCarouselGroupOptionDtos));
     }
 
 }

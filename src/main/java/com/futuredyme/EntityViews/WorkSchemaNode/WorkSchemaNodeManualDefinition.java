@@ -42,4 +42,8 @@ public class WorkSchemaNodeManualDefinition {
     @Column(name = "parent_node_name", length = 63)
     private String parentNodeName;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "auto")
+    private AutoNodeType auto;
+
 }

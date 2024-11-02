@@ -82,6 +82,8 @@ public class CarouselGroup implements
 
     public CarouselGroup(WorkSchemaNode workSchemaNode) {
         this.workSchemaNode = workSchemaNode;
+        setName(workSchemaNode.getName());
+        workSchemaNode.setCarouselGroup(this);
     }
 
     /**
@@ -130,7 +132,6 @@ public class CarouselGroup implements
         carousel.setCarouselOrdinal(carousels.size());
         workSchemaNode.getClosureManager().attachToParent(this.workSchemaNode);
         return carousel;
-
     }
 
     @Override

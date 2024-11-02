@@ -7,14 +7,14 @@ import com.futuredyme.Dto.mapping.WorkSchemaNodeManualDefinitionMapper;
 import com.futuredyme.Dto.mapping.WorkSchemaNodeRootTotalDeliveryAllocationRollupMapper;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Dto.DataSummaries.WorkSchemaNodeRootTotalDeliveryAllocationRollupDto;
 import com.futuredyme.Dto.WorkSchemaNodeManualDefinitionDto;
+import com.futuredyme.EntityViews.WorkSchemaNode.AutoNodeType;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository;
-import com.futuredyme.ServiceLayers.Repositories.AutoCarouselGroupOptionRepository;
-import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
-import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeManualDefinitionRepository;
-import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeRepository;
+import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselGroupService;
 import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselOptionService;
@@ -57,6 +57,8 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
     private final WorkSchemaNodeManualDefinitionMapper workSchemaNodeManualDefinitionMapper;
     private final AutoCarouselGroupOptionRepository autoCarouselGroupOptionRepository;
     private final AutoCarouselGroupOptionMapper autoCarouselGroupOptionMapper;
+    private final CarouselGroupRepository carouselGroupRepository;
+    private final CarouselRepository carouselRepository;
 
     public WorkSchemaNodeService(WorkProjectSeriesSchemaService workProjectSeriesSchemaService, CarouselGroupService carouselGroupService, CarouselOptionService carouselOptionService, KnowledgeDomainService knowledgeDomainService, KnowledgeLevelService knowledgeLevelService, CarouselService carouselService, WorkSchemaNodeRepository workSchemaNodeRepository,
                                  WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository workSchemaNodeRootTotalDeliveryAllocationRollupRepository,
@@ -64,7 +66,9 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
                                  WorkSchemaNodeManualDefinitionRepository workSchemaNodeManualDefinitionRepository,
                                  WorkSchemaNodeManualDefinitionMapper workSchemaNodeManualDefinitionMapper,
                                  AutoCarouselGroupOptionRepository autoCarouselGroupOptionRepository,
-                                 AutoCarouselGroupOptionMapper autoCarouselGroupOptionMapper) {
+                                 AutoCarouselGroupOptionMapper autoCarouselGroupOptionMapper,
+                                 CarouselGroupRepository carouselGroupRepository,
+                                 CarouselRepository carouselRepository) {
         this.workProjectSeriesSchemaService = workProjectSeriesSchemaService;
         this.carouselGroupService = carouselGroupService;
         this.carouselOptionService = carouselOptionService;
@@ -78,6 +82,8 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
         this.workSchemaNodeManualDefinitionMapper = workSchemaNodeManualDefinitionMapper;
         this.autoCarouselGroupOptionRepository = autoCarouselGroupOptionRepository;
         this.autoCarouselGroupOptionMapper = autoCarouselGroupOptionMapper;
+        this.carouselGroupRepository = carouselGroupRepository;
+        this.carouselRepository = carouselRepository;
     }
 
     @Transactional(readOnly = true)
@@ -167,9 +173,31 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
         }
         workProjectSeriesSchemaService.assignSchemasToNodes(manualDefinitionDtoList, nameToSavedNodeMap);
 
+        List<CarouselGroup> carouselGroups = manualDefinitionDtoList.stream()
+                .filter(dto -> dto.auto().equals(AutoNodeType.CAROUSEL_GROUP))
+                .map(dto -> nameToSavedNodeMap.get(dto.name()))
+                .map(CarouselGroup::new)
+                .toList();
+        carouselGroupRepository.saveAllAndFlush(carouselGroups);
+
+        List<Carousel> carousels = manualDefinitionDtoList.stream()
+                .filter(dto -> dto.auto().equals(AutoNodeType.CAROUSEL))
+                .map(dto -> {
+                    WorkSchemaNode workSchemaNode = nameToSavedNodeMap.get(dto.name());
+                    WorkSchemaNode carouselGroupParent = nameToSavedNodeMap.get(dto.parentNodeName());
+                    return carouselGroupParent.getCarouselGroup().addCarousel(workSchemaNode);
+                })
+                .toList();
+        carouselRepository.saveAllAndFlush(carousels);
+
+
         workSchemaNodeRepository.flush();
 
         return true;
+    }
+
+    public List<AutoCarouselGroupOptionDto> postAutoCarouselGroupOptions(List<AutoCarouselGroupOptionDto> autoCarouselGroupOptionDtos) {
+        return null;
     }
 
 
