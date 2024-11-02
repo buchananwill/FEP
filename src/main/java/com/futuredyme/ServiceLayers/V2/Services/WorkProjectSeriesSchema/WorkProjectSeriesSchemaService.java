@@ -4,9 +4,10 @@ import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
-import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaNodeManualDefinitionDto;
 import com.futuredyme.ServiceLayers.Repositories.DeliveryAllocationRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
@@ -19,13 +20,15 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
-import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 @Service
 public class WorkProjectSeriesSchemaService extends AbstractBaseService<
@@ -152,5 +155,14 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
         return getSpecificationExecutor().findAll(specificationInWorkTaskTypeIdList).stream().map(WorkProjectSeriesSchema::convertToDto).toList();
     }
 
+    @Transactional
+    public void assignSchemasToNodes(List<WorkSchemaNodeManualDefinitionDto> manualDefinitionDtoList, Map<String, WorkSchemaNode> nameToSavedNodeMap) {
+        List<WorkSchemaNodeManualDefinitionDto> dtosWithSchemaDefinitions = manualDefinitionDtoList.stream()
+                .filter(dto ->
+                        Stream.of(dto.knowledgeDomainName(), dto.knowledgeLevelName(), dto.taskTypeName(), dto.allocationList())
+                                .noneMatch(Objects::isNull)
+                ).toList();
+        
 
+    }
 }

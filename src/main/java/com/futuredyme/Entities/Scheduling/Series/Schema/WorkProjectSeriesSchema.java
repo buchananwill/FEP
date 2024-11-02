@@ -24,6 +24,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.Formula;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
 
@@ -123,6 +124,12 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = {CascadeType.ALL}, fetch = FetchType.LAZY, orphanRemoval = true)
 //    @Fetch(FetchMode.SUBSELECT)
     private List<DeliveryAllocation> deliveryAllocations = new ArrayList<>();
+
+    @Formula("""
+            (SELECT dal.allocation_list from delivery_allocation_lists dal where dal.work_project_series_schema_id = id)
+            """)
+    @NotAudited
+    private String deliveryAllocationList = "";
 
 
     @Setter

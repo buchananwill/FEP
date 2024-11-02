@@ -1,6 +1,8 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode;
 
+import com.futuredyme.Dto.AutoCarouselGroupOptionDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
+import com.futuredyme.Dto.mapping.AutoCarouselGroupOptionMapper;
 import com.futuredyme.Dto.mapping.WorkSchemaNodeManualDefinitionMapper;
 import com.futuredyme.Dto.mapping.WorkSchemaNodeRootTotalDeliveryAllocationRollupMapper;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
@@ -9,6 +11,7 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Dto.DataSummaries.WorkSchemaNodeRootTotalDeliveryAllocationRollupDto;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaNodeManualDefinitionDto;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository;
+import com.futuredyme.ServiceLayers.Repositories.AutoCarouselGroupOptionRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeManualDefinitionRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeRepository;
@@ -21,14 +24,14 @@ import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSe
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
 
 import org.jetbrains.annotations.NotNull;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -52,12 +55,16 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
     private final WorkSchemaNodeRootTotalDeliveryAllocationRollupMapper workSchemaNodeRootTotalDeliveryAllocationRollupMapper;
     private final WorkSchemaNodeManualDefinitionRepository workSchemaNodeManualDefinitionRepository;
     private final WorkSchemaNodeManualDefinitionMapper workSchemaNodeManualDefinitionMapper;
+    private final AutoCarouselGroupOptionRepository autoCarouselGroupOptionRepository;
+    private final AutoCarouselGroupOptionMapper autoCarouselGroupOptionMapper;
 
     public WorkSchemaNodeService(WorkProjectSeriesSchemaService workProjectSeriesSchemaService, CarouselGroupService carouselGroupService, CarouselOptionService carouselOptionService, KnowledgeDomainService knowledgeDomainService, KnowledgeLevelService knowledgeLevelService, CarouselService carouselService, WorkSchemaNodeRepository workSchemaNodeRepository,
                                  WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository workSchemaNodeRootTotalDeliveryAllocationRollupRepository,
                                  WorkSchemaNodeRootTotalDeliveryAllocationRollupMapper workSchemaNodeRootTotalDeliveryAllocationRollupMapper,
                                  WorkSchemaNodeManualDefinitionRepository workSchemaNodeManualDefinitionRepository,
-                                 WorkSchemaNodeManualDefinitionMapper workSchemaNodeManualDefinitionMapper) {
+                                 WorkSchemaNodeManualDefinitionMapper workSchemaNodeManualDefinitionMapper,
+                                 AutoCarouselGroupOptionRepository autoCarouselGroupOptionRepository,
+                                 AutoCarouselGroupOptionMapper autoCarouselGroupOptionMapper) {
         this.workProjectSeriesSchemaService = workProjectSeriesSchemaService;
         this.carouselGroupService = carouselGroupService;
         this.carouselOptionService = carouselOptionService;
@@ -69,6 +76,8 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
         this.workSchemaNodeRootTotalDeliveryAllocationRollupMapper = workSchemaNodeRootTotalDeliveryAllocationRollupMapper;
         this.workSchemaNodeManualDefinitionRepository = workSchemaNodeManualDefinitionRepository;
         this.workSchemaNodeManualDefinitionMapper = workSchemaNodeManualDefinitionMapper;
+        this.autoCarouselGroupOptionRepository = autoCarouselGroupOptionRepository;
+        this.autoCarouselGroupOptionMapper = autoCarouselGroupOptionMapper;
     }
 
     @Transactional(readOnly = true)
@@ -124,6 +133,41 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
                 .stream()
                 .map(workSchemaNodeManualDefinitionMapper::toDto)
                 .collect(Collectors.toList());
+    }
+
+    public List<AutoCarouselGroupOptionDto> getAutoCarouselGroupOptions() {
+        return autoCarouselGroupOptionRepository.findAll()
+                .stream()
+                .map(autoCarouselGroupOptionMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    @Transactional
+    public List<WorkSchemaNodeManualDefinitionDto> postManualDefinitions(List<WorkSchemaNodeManualDefinitionDto> manualDefinitionDtoList) {
+        Map<String, WorkSchemaNodeManualDefinitionDto> nameToNodeMap = new HashMap<>();
+        List<WorkSchemaNode> workSchemaNodes = new ArrayList<>();
+        for (WorkSchemaNodeManualDefinitionDto workSchemaNodeManualDefinitionDto : manualDefinitionDtoList) {
+            WorkSchemaNodeManualDefinitionDto dto = nameToNodeMap.put(workSchemaNodeManualDefinitionDto.name(), workSchemaNodeManualDefinitionDto);
+            if (dto != null) throw new DuplicateKeyException("Duplicate name provided from WorkSchemaNodeManualDefinition list");
+            WorkSchemaNode workSchemaNode = new WorkSchemaNode(workSchemaNodeManualDefinitionDto.name());
+            workSchemaNode.setChildrenAs(workSchemaNodeManualDefinitionDto.childrenAs());
+            workSchemaNode.setPriority(workSchemaNodeManualDefinitionDto.priority());
+            workSchemaNode.setDominanceFactor(workSchemaNodeManualDefinitionDto.dominanceFactor());
+            workSchemaNodes.add(workSchemaNode);
+        }
+        Map<String, WorkSchemaNode> nameToSavedNodeMap = workSchemaNodeRepository.saveAllAndFlush(workSchemaNodes).stream().collect(Collectors.toMap(
+                WorkSchemaNode::getName,
+                Function.identity()
+        ));
+        for (WorkSchemaNodeManualDefinitionDto workSchemaNodeManualDefinitionDto : manualDefinitionDtoList) {
+            WorkSchemaNode workSchemaNode = nameToSavedNodeMap.get(workSchemaNodeManualDefinitionDto.name());
+            Optional.ofNullable(workSchemaNodeManualDefinitionDto.parentNodeName())
+                    .map(nameToSavedNodeMap::get)
+                    .ifPresent(parentNode -> workSchemaNode.getClosureManager().attachToParent(parentNode));
+        }
+        workProjectSeriesSchemaService.assignSchemasToNodes(manualDefinitionDtoList, nameToSavedNodeMap);
+
+        return null;
     }
 
 
