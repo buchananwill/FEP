@@ -15,4 +15,6 @@ public interface ColorMapper {
     @Mapping(source = "colorEmbeddable.alpha", target = "a")
     ColorDto toDto(Color color);
 
+
+
 }

@@ -16,6 +16,8 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Knowl
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeName;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
 
@@ -23,6 +25,7 @@ import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
 
+@Getter
 @Entity
 @Table(name = "color")
 @Audited
@@ -31,40 +34,52 @@ public class Color implements SelfSerializing<Color, ColorDto, Long>, HasColor, 
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
     private Long id;
+    @Setter
     @Embedded
     private ColorEmbeddable colorEmbeddable = new ColorEmbeddable();
     @Column(name = "name", length = 63)
     private String name;
+    @Setter
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     @NotAudited
     private Set<KnowledgeDomain> knowledgeDomains = new LinkedHashSet<>();
+    @Setter
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     @NotAudited
     private Set<ProviderRole> providerRoles = new LinkedHashSet<>();
+    @Setter
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     @NotAudited
     private Set<AssetRole> assetRoles = new LinkedHashSet<>();
+    @Setter
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     @NotAudited
     private Set<UserRole> userRoles = new LinkedHashSet<>();
+    @Setter
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     @NotAudited
     private Set<UserRoleType> userRoleTypes = new LinkedHashSet<>();
+    @Setter
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     @NotAudited
     private Set<ProviderRoleType> providerRoleTypes = new LinkedHashSet<>();
+    @Setter
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     @NotAudited
     private Set<Party> parties = new LinkedHashSet<>();
+    @Setter
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     @NotAudited
     private Set<OrganizationType> organizationTypes = new LinkedHashSet<>();
+    @Setter
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     @NotAudited
     private Set<KnowledgeLevel> knowledgeLevels = new LinkedHashSet<>();
+    @Setter
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     @NotAudited
     private Set<KnowledgeLevelSeries> knowledgeLevelSeries = new LinkedHashSet<>();
+    @Setter
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     @NotAudited
     private Set<WorkTaskTypeName> workTaskTypeNames = new LinkedHashSet<>();
@@ -80,98 +95,6 @@ public class Color implements SelfSerializing<Color, ColorDto, Long>, HasColor, 
 
     public Color(HasColor colorDto) {
         setAll(colorDto);
-    }
-
-    public Set<WorkTaskTypeName> getWorkTaskTypeNames() {
-        return workTaskTypeNames;
-    }
-
-    public void setWorkTaskTypeNames(Set<WorkTaskTypeName> workTaskTypeNames) {
-        this.workTaskTypeNames = workTaskTypeNames;
-    }
-
-    public Set<KnowledgeLevelSeries> getKnowledgeLevelSeries() {
-        return knowledgeLevelSeries;
-    }
-
-    public void setKnowledgeLevelSeries(Set<KnowledgeLevelSeries> knowledgeLevelSeries) {
-        this.knowledgeLevelSeries = knowledgeLevelSeries;
-    }
-
-    public Set<KnowledgeLevel> getKnowledgeLevels() {
-        return knowledgeLevels;
-    }
-
-    public void setKnowledgeLevels(Set<KnowledgeLevel> knowledgeLevels) {
-        this.knowledgeLevels = knowledgeLevels;
-    }
-
-    public Set<OrganizationType> getOrganizationTypes() {
-        return organizationTypes;
-    }
-
-    public void setOrganizationTypes(Set<OrganizationType> organizationTypes) {
-        this.organizationTypes = organizationTypes;
-    }
-
-    public Set<Party> getParties() {
-        return parties;
-    }
-
-    public void setParties(Set<Party> parties) {
-        this.parties = parties;
-    }
-
-    public Set<ProviderRoleType> getProviderRoleTypes() {
-        return providerRoleTypes;
-    }
-
-    public void setProviderRoleTypes(Set<ProviderRoleType> providerRoleTypes) {
-        this.providerRoleTypes = providerRoleTypes;
-    }
-
-    public Set<UserRoleType> getUserRoleTypes() {
-        return userRoleTypes;
-    }
-
-    public void setUserRoleTypes(Set<UserRoleType> userRoleTypes) {
-        this.userRoleTypes = userRoleTypes;
-    }
-
-    public Set<UserRole> getUserRoles() {
-        return userRoles;
-    }
-
-    public void setUserRoles(Set<UserRole> userRoles) {
-        this.userRoles = userRoles;
-    }
-
-    public Set<AssetRole> getAssetRoles() {
-        return assetRoles;
-    }
-
-    public void setAssetRoles(Set<AssetRole> assetRoles) {
-        this.assetRoles = assetRoles;
-    }
-
-    public Set<ProviderRole> getProviderRoles() {
-        return providerRoles;
-    }
-
-    public void setProviderRoles(Set<ProviderRole> providerRoles) {
-        this.providerRoles = providerRoles;
-    }
-
-    public Set<KnowledgeDomain> getKnowledgeDomains() {
-        return knowledgeDomains;
-    }
-
-    public void setKnowledgeDomains(Set<KnowledgeDomain> knowledgeDomains) {
-        this.knowledgeDomains = knowledgeDomains;
-    }
-
-    public String getName() {
-        return name;
     }
 
     public Color setName(String name) {
@@ -191,18 +114,6 @@ public class Color implements SelfSerializing<Color, ColorDto, Long>, HasColor, 
         if (!(o instanceof Color color)) return false;
         if (color.getId() != null && this.getId() != null) return getId().equals(color.getId());
         else return Objects.equals(getColorEmbeddable(), color.getColorEmbeddable());
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public ColorEmbeddable getColorEmbeddable() {
-        return colorEmbeddable;
-    }
-
-    public void setColorEmbeddable(ColorEmbeddable colorEmbeddable) {
-        this.colorEmbeddable = colorEmbeddable;
     }
 
     @Override

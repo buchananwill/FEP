@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes;
 
+import com.futuredyme.Dto.Generic.Primary.ColorDto;
 import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
 import com.futuredyme.Dto.mapping.KnowledgeDomainMapper;
 import com.futuredyme.Entities.Closures.ClosureManager;
@@ -15,6 +16,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.lang.NonNull;
 
 import java.util.*;
 
@@ -82,12 +84,26 @@ public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<Knowle
     protected KnowledgeDomain() {
     }
 
+    public KnowledgeDomain(String name, String shortCode) {
+        setName(name);
+        setShortCode(shortCode);
+    }
+
     @Override
-    public KnowledgeDomain setColor(HasColor hasColor) {
+    public KnowledgeDomain setColor(@NonNull HasColor hasColor) {
         if (color != null) {
             color.setAll(hasColor);
         } else {
             color = (new Color(hasColor));
+        }
+        return this;
+    }
+
+
+    public KnowledgeDomain setColorFromDto(@NonNull ColorDto hasColor) {
+        setColor(hasColor);
+        if (hasColor.getName() != null) {
+            getColor().setName(hasColor.getName());
         }
         return this;
     }
