@@ -24,6 +24,7 @@ import java.util.stream.Collectors;
 
 import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.GAMES;
 
+// TODO re-incorporate this somewhere into the init-flow.
 @Component
 public class AddGamesStaticAllocationHelper {
 

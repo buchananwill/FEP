@@ -9,12 +9,12 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Component
-public class JuddCarouselOptimizer implements Runnable {
+public class CarouselOptimizer implements Runnable {
 
     private final CarouselGroupRepository carouselGroupRepository;
     private final ElectiveCarouselOptimisation electiveCarouselOptimisation;
 
-    public JuddCarouselOptimizer(CarouselGroupRepository carouselGroupRepository, ElectiveCarouselOptimisation electiveCarouselOptimisation) {
+    public CarouselOptimizer(CarouselGroupRepository carouselGroupRepository, ElectiveCarouselOptimisation electiveCarouselOptimisation) {
         this.carouselGroupRepository = carouselGroupRepository;
         this.electiveCarouselOptimisation = electiveCarouselOptimisation;
     }

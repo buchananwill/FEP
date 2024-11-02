@@ -14,8 +14,6 @@ import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Factory;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Poi.Xssf.OptionsParser;
@@ -64,7 +62,6 @@ public class JuddStudentsGenerator {
     private final PersonGenerator personGenerator;
     private final OrganizationRepository organizationRepository;
     private final UserRoleRepository userRoleRepository;
-    private final WorkSchemaNodeRepository workSchemaNodeRepository;
     private final WorkTaskTypeRepository workTaskTypeRepository;
     private int currentYearGroupInit = 0;
 
@@ -77,11 +74,10 @@ public class JuddStudentsGenerator {
     private final CarouselGroupRepository carouselGroupRepository;
     private final CarouselOrderRepository carouselOrderRepository;
     private final PartyRoleRelationshipRepository partyRoleRelationshipRepository;
-    private final Map<Integer, CarouselGroup> integerCarouselGroupMap = new HashMap<>();
 
 
     public JuddStudentsGenerator(UserRoleTypeRepository userRoleTypeRepository, OrganizationTypeRepository organizationTypeRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, PersonGenerator personGenerator, OrganizationRepository organizationRepository, UserRoleRepository userRoleRepository,
-                                 PartyNodeRepository partyNodeRepository, WorkSchemaNodeRepository workSchemaNodeRepository,
+                                 PartyNodeRepository partyNodeRepository,
                                  CarouselGroupRepository carouselGroupRepository,
                                  CarouselOrderRepository carouselOrderRepository,
                                  PartyRoleRelationshipRepository partyRoleRelationshipRepository,
@@ -93,7 +89,6 @@ public class JuddStudentsGenerator {
         this.organizationRepository = organizationRepository;
         this.userRoleRepository = userRoleRepository;
         this.partyNodeRepository = partyNodeRepository;
-        this.workSchemaNodeRepository = workSchemaNodeRepository;
         this.carouselGroupRepository = carouselGroupRepository;
         this.carouselOrderRepository = carouselOrderRepository;
         this.partyRoleRelationshipRepository = partyRoleRelationshipRepository;
@@ -181,44 +176,10 @@ public class JuddStudentsGenerator {
 
         workTaskTypeRepository.deleteAll(superfluousWtt);
 
-        // XLSX resources are now frozen
-//        try {
-//            XssfReadWrite xssfReadWrite = XssfReadWrite.openWorkBook(HierarchyTestGenerator.workbookPathNew);
-//            Map<KnowledgeLevel, List<WorkProjectSeriesSchema>> collect = yearGroupKnowledgeLevelMap.values()
-//                    .stream()
-//                    .map(KnowledgeLevel::getWorkTaskTypes)
-//                    .flatMap(Collection::stream)
-//                    .map(WorkTaskType::getWorkProjectSeriesSchemas)
-//                    .flatMap(Collection::stream)
-//                    .filter(workProjectSeriesSchema -> !workProjectSeriesSchema.getDeliveryAllocations().isEmpty())
-//                    .map(WorkProjectSeriesSchema::constructSchemaName)
-//                    .collect(Collectors.groupingBy(WorkProjectSeriesSchema::getKnowledgeLevel));
-//            CourseSummaryXlsxWriter courseSummaryXlsxWriter = new CourseSummaryXlsxWriter(collect, xssfReadWrite);
-//            courseSummaryXlsxWriter.write();
-//        } catch (IOException e) {
-//            throw new RuntimeException(e);
-//        }
+
 
 
     }
-
-//    private @NotNull CarouselGroup initializeCarouselGroup(int i, int howMany) {
-//        KnowledgeLevel knowledgeLevel = juddCourses.getKnowledgeLevel(i);
-//        Set<WorkProjectSeriesSchema> optionalCourses = juddCourses.getOptionalCourses(knowledgeLevel);
-//        String carouseGroupName = getCarouseGroupName(i);
-//        CarouselGroup carouselGroup = Factory.create((name) -> Factory.getWorkSchemaNode(workSchemaNodeRepository, name), carouseGroupName);
-//        carouselGroup.setKnowledgeLevel(knowledgeLevel);
-//        integerCarouselGroupMap.put(i, carouselGroup);
-//        carouselGroup.setName(carouseGroupName);
-//        for (int j = 0; j < howMany; j++) {
-//            WorkSchemaNode workSchemaNodeForCarousel = new WorkSchemaNode(String.format("%d.%d", i, j));
-//            workSchemaNodeRepository.save(workSchemaNodeForCarousel);
-//            carouselGroup.addCarousel(workSchemaNodeForCarousel);
-//        }
-//        optionalCourses
-//                .forEach(carouselGroup::addItem);
-//        return carouselGroupRepository.saveAndFlush(carouselGroup);
-//    }
 
     private static String getCarouseGroupName(int i) {
         return String.format("Year %s", i);

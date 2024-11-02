@@ -42,14 +42,6 @@ public class JuddTimetableConstants {
         Set<CycleSubspanGroup> validCycleSubspanGroups = new HashSet<>(cycle.getValidCycleSubspanGroups());
         List<CycleSubspan> cycleSubspanList = validCycleSubspanGroups.stream().map(CycleSubspanGroup::getCycleSubSpans).flatMap(Collection::stream).distinct().toList();
 
-        /*
-         * I think these are all redundant, having moved to a "save CSG before adding joins" policy.
-         * */
-//        List<TimeSpan> timeSpanList = cycleSubspanList.stream().map(CycleSubspan::getTimeSpan).distinct().toList();
-//        timeSpanRepository.saveAll(timeSpanList);
-//        cycleSubspanRepository.saveAll(cycleSubspanList);
-//        validCycleSubspanGroups.forEach(CycleSubspanGroup::onJoinsChange);
-//        cycleSubspanGroupRepository.saveAllAndFlush(validCycleSubspanGroups);
     }
 
     private static final int NUMBER_OF_PERIODS = 6;

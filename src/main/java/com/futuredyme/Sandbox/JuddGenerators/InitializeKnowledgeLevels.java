@@ -34,8 +34,6 @@ public class InitializeKnowledgeLevels implements Runnable {
 
         KnowledgeLevelSeries.Builder levelSeriesBuilder = new KnowledgeLevelSeries.Builder();
 
-
-
         // UK Education in General
         KnowledgeLevelSeries primary = levelSeriesBuilder
                 .setKnowledgeLevelDescriptor(ACADEMIC_YEAR)

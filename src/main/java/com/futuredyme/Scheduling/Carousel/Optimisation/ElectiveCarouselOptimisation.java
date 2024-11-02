@@ -23,15 +23,13 @@ public class ElectiveCarouselOptimisation {
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
     private final CarouselRepository carouselRepository;
     private final CarouselOptionRepository carouselOptionRepository;
-    private final CarouselOrderItemRepository carouselOrderItemRepository;
 
     public ElectiveCarouselOptimisation(WorkSchemaNodeRepository workSchemaNodeRepository,
                                         CarouselRepository carouselRepository,
-                                        CarouselOptionRepository carouselOptionRepository, CarouselOrderItemRepository carouselOrderItemRepository, CarouselOrderItemRepository carouselOrderItemRepository1) {
+                                        CarouselOptionRepository carouselOptionRepository) {
         this.workSchemaNodeRepository = workSchemaNodeRepository;
         this.carouselRepository = carouselRepository;
         this.carouselOptionRepository = carouselOptionRepository;
-        this.carouselOrderItemRepository = carouselOrderItemRepository1;
     }
 
     public static CarouselMatrix<WorkProjectSeriesSchema> convertElectiveRankingsToMatrix(List<CarouselOrder> carouselOrderList, CarouselGroup carouselGroup) {
@@ -137,15 +135,12 @@ public class ElectiveCarouselOptimisation {
                 .filter(CarouselOrderItem::isActive)
                 .toList();
 
-//        carouselOrderItemRepository.saveAll(activeItems);
-
         balanceCarouselOptions(activeItems);
     }
 
     public void balanceCarouselOptions(List<CarouselOrderItem> activeItems) {
 
         Map<CarouselOption, List<CarouselOrderItem>> activeItemsGroupedByCarouselOption = activeItems.stream().collect(Collectors.groupingBy(CarouselOrderItem::getCarouselOption));
-//        activeItems.stream().collect(Collectors.groupingBy(CarouselOrderItem::getWorkProjectSeriesSchema));
 
         CarouselManipulation carouselManipulation = new CarouselManipulation(new ArrayList<>(activeItemsGroupedByCarouselOption.keySet()), activeItems);
 

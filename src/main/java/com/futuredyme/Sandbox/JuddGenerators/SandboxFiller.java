@@ -39,7 +39,7 @@ public class SandboxFiller implements Runnable {
     private final InitFromJson<ProviderRolePostRequest, ProviderRole> initFromJsonProviderRole;
     private final InitFromJson<AssetRolePostRequest, AssetRole> assetRoleInitFromJson;
     private final InitFromJson<KnowledgeDomainsWithParentAndRgbDto, KnowledgeDomain> knowledgeDomainInitFromJson;
-    private final JuddCarouselOptimizer juddCarouselOptimizer;
+    private final CarouselOptimizer carouselOptimizer;
     private final AddRandomProviderSuitabilities addRandomProviderSuitabilities;
     private final InitFromJson<WorkSchemaNodeManualDefinitionDto, WorkSchemaNode> initWorkSchemaNodesFromJson;
     private final InitFromJson<AutoCarouselGroupOptionDto, CarouselGroupOption> initAutoCarouselGroupOptionsFromJson;
@@ -53,7 +53,7 @@ public class SandboxFiller implements Runnable {
             HierarchyTestGenerator hierarchyTestGenerator,
             ProviderRoleInitProcessor initFromJsonProviderRole,
             InitFromJson<AssetRolePostRequest, AssetRole> assetRoleInitFromJson, InitFromJson<KnowledgeDomainsWithParentAndRgbDto, KnowledgeDomain> knowledgeDomainInitFromJson,
-            JuddCarouselOptimizer juddCarouselOptimizer,
+            CarouselOptimizer carouselOptimizer,
             AddRandomProviderSuitabilities addRandomProviderSuitabilities, InitWorkSchemaNodesFromJson initWorkSchemaNodesFromJson, InitAutoCarouselGroupOptionsFromJson initAutoCarouselGroupOptionsFromJson) {
         this.initializeTypes = initializeTypes;
         this.juddTimetableConstants = juddTimetableConstants;
@@ -64,7 +64,7 @@ public class SandboxFiller implements Runnable {
         this.initFromJsonProviderRole = initFromJsonProviderRole;
         this.assetRoleInitFromJson = assetRoleInitFromJson;
         this.knowledgeDomainInitFromJson = knowledgeDomainInitFromJson;
-        this.juddCarouselOptimizer = juddCarouselOptimizer;
+        this.carouselOptimizer = carouselOptimizer;
         this.addRandomProviderSuitabilities = addRandomProviderSuitabilities;
         this.initWorkSchemaNodesFromJson = initWorkSchemaNodesFromJson;
         this.initAutoCarouselGroupOptionsFromJson = initAutoCarouselGroupOptionsFromJson;
@@ -80,7 +80,7 @@ public class SandboxFiller implements Runnable {
         initWorkSchemaNodesFromJson.initEntitiesFromJson(WORK_SCHEMA_NODES_INIT);
         initAutoCarouselGroupOptionsFromJson.initEntitiesFromJson(AUTO_CAROUSEL_GROUP_OPTIONS_INIT);
         this.juddStudentsGenerator.run(); // 6
-        juddCarouselOptimizer.run(); // 6.5
+        carouselOptimizer.run(); // 6.5
           this.hierarchyTestGenerator.run(); // 7
         initFromJsonProviderRole.initEntitiesFromJson(PROVIDER_ROLE_INIT_JSON); // 8
         assetRoleInitFromJson.initEntitiesFromJson(ASSET_ROLE_INIT_JSON); // 9
