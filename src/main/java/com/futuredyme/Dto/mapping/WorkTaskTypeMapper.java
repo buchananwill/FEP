@@ -2,6 +2,7 @@ package com.futuredyme.Dto.mapping;
 
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkTaskTypeViewId;
 import org.mapstruct.*;
 
 @Mapper(
@@ -24,4 +25,5 @@ public interface WorkTaskTypeMapper {
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     WorkTaskType partialUpdate(WorkTaskTypeDto workTaskTypeDto, @MappingTarget WorkTaskType workTaskType);
+
 }

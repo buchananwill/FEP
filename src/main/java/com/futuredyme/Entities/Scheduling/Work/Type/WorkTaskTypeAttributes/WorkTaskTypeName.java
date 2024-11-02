@@ -1,6 +1,7 @@
 package com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes;
 
 import com.futuredyme.Dto.mapping.WorkTaskTypeNameMapper;
+import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.ui.Color;
 import com.futuredyme.ServiceLayers.Config.MapperProvider;
@@ -17,7 +18,7 @@ import org.hibernate.envers.Audited;
 @Entity
 @Table(name = "work_task_type_name")
 @Audited
-public class WorkTaskTypeName implements SelfSerializing<WorkTaskTypeName, WorkTaskTypeNameDto, Long> {
+public class WorkTaskTypeName implements SelfSerializing<WorkTaskTypeName, WorkTaskTypeNameDto, Long>, Nameable {
     @Id
     @Column(name = "id", nullable = false)
     @GeneratedValue

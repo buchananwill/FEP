@@ -4,7 +4,7 @@ import com.futuredyme.Dto.AutoCarouselGroupOptionDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Dto.DataSummaries.WorkSchemaNodeRootTotalDeliveryAllocationRollupDto;
-import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaNodeManualDefinitionDto;
+import com.futuredyme.Dto.WorkSchemaNodeManualDefinitionDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchController;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;
@@ -69,13 +69,13 @@ public class WorkSchemaNodeController extends AbstractCrudBatchController<WorkSc
     }
 
     @PostMapping("/manualDefinitions")
-    public ResponseEntity<List<WorkSchemaNodeManualDefinitionDto>> postManualDefinitions(@RequestBody List<WorkSchemaNodeManualDefinitionDto> manualDefinitionDtoList) {
+    public ResponseEntity<Boolean> postManualDefinitions(@RequestBody List<WorkSchemaNodeManualDefinitionDto> manualDefinitionDtoList) {
         return ResponseEntity.ok(workSchemaNodeService.postManualDefinitions(manualDefinitionDtoList));
     }
 
     @PostMapping("/autoCarouselGroupOptions")
     public ResponseEntity<List<AutoCarouselGroupOptionDto>> postAutoCarouselGroupOptions() {
-        return ResponseEntity.ok(workSchemaNodeService.getAutoCarouselGroupOptions());
+        return null; //ResponseEntity.ok(workSchemaNodeService.getAutoCarouselGroupOptions());
     }
 
 }

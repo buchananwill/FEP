@@ -312,4 +312,9 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     public int getProviderRequirementCount() {
         return (int) getWorkTaskType().getResourceRequirementItems().stream().filter(rri -> rri.getProviderRoleType() != null).count();
     }
+
+    public void addDeliveryAllocations(String allocationList) {
+        List<Integer> integerList = Arrays.stream(allocationList.split(",")).map(Integer::parseInt).toList();
+        addDeliveryAllocations(integerList);
+    }
 }

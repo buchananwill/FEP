@@ -35,20 +35,8 @@ public class WorkSchemaNodeManualDefinition {
     @Column(name = "priority")
     private Float priority;
 
-    @Size(max = 255)
-    @Column(name = "task_type_name")
-    private String taskTypeName;
-
-    @Size(max = 255)
-    @Column(name = "knowledge_domain_name")
-    private String knowledgeDomainName;
-
-    @Size(max = 255)
-    @Column(name = "knowledge_level_name")
-    private String knowledgeLevelName;
-
-    @Column(name = "allocation_list", length = Integer.MAX_VALUE)
-    private String allocationList;
+    @Embedded
+    private WorkProjectSeriesSchemaSummaryId workProjectSeriesSchemaSummary;
 
     @Size(max = 63)
     @Column(name = "parent_node_name", length = 63)

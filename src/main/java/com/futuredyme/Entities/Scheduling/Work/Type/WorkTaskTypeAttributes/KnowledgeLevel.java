@@ -2,6 +2,8 @@ package com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes;
 
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.mapping.KnowledgeLevelMapper;
+import com.futuredyme.Entities.Interfaces.HasName;
+import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
@@ -42,7 +44,7 @@ import java.util.Objects;
         @UniqueConstraint(name = "uc_knowledge_level", columnNames = {"level_ordinal", "knowledge_level_series_id"})
 })
 @Audited
-public class KnowledgeLevel implements LongIdentifiable, SelfSerializing<KnowledgeLevel, KnowledgeLevelDto, Long> {
+public class KnowledgeLevel implements LongIdentifiable, SelfSerializing<KnowledgeLevel, KnowledgeLevelDto, Long>, Nameable {
     @Basic(fetch = FetchType.EAGER)
     String name;
     @Id

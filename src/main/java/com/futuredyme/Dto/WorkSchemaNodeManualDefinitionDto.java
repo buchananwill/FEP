@@ -1,6 +1,7 @@
-package com.futuredyme.EntityViews.WorkSchemaNode;
+package com.futuredyme.Dto;
 
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.ChildrenCollectionType;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaNodeManualDefinition;
 import jakarta.validation.constraints.Size;
 
 import java.io.Serializable;

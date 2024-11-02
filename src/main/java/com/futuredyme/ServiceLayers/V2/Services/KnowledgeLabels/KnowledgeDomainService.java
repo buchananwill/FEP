@@ -6,6 +6,7 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Knowl
 import com.futuredyme.Entities.ui.Color;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeDomainRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.Utils.Patch;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.ui.ColorService;
@@ -14,7 +15,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 
 @Service
@@ -84,4 +88,10 @@ public class KnowledgeDomainService extends AbstractBaseService<KnowledgeDomain,
     protected JpaSpecificationExecutor<KnowledgeDomain> getSpecificationExecutor() {
         return knowledgeDomainRepository;
     }
+
+    public Map<String, KnowledgeDomain> getEntitiesByName(Set<String> knowledgeDomainNames) {
+        List<KnowledgeDomain> byNameIn = knowledgeDomainRepository.findByNameIn(knowledgeDomainNames);
+                return MappingFunctions.getNameToEntityMap(byNameIn);
+    }
+
 }

@@ -9,7 +9,7 @@ import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Dto.DataSummaries.WorkSchemaNodeRootTotalDeliveryAllocationRollupDto;
-import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaNodeManualDefinitionDto;
+import com.futuredyme.Dto.WorkSchemaNodeManualDefinitionDto;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository;
 import com.futuredyme.ServiceLayers.Repositories.AutoCarouselGroupOptionRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
@@ -143,7 +143,7 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
     }
 
     @Transactional
-    public List<WorkSchemaNodeManualDefinitionDto> postManualDefinitions(List<WorkSchemaNodeManualDefinitionDto> manualDefinitionDtoList) {
+    public boolean postManualDefinitions(List<WorkSchemaNodeManualDefinitionDto> manualDefinitionDtoList) {
         Map<String, WorkSchemaNodeManualDefinitionDto> nameToNodeMap = new HashMap<>();
         List<WorkSchemaNode> workSchemaNodes = new ArrayList<>();
         for (WorkSchemaNodeManualDefinitionDto workSchemaNodeManualDefinitionDto : manualDefinitionDtoList) {
@@ -167,7 +167,9 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
         }
         workProjectSeriesSchemaService.assignSchemasToNodes(manualDefinitionDtoList, nameToSavedNodeMap);
 
-        return null;
+        workSchemaNodeRepository.flush();
+
+        return true;
     }
 
 

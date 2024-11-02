@@ -1,6 +1,7 @@
 package com.futuredyme.ServiceLayers.Utils;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Entities.Interfaces.HasName;
 import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
@@ -133,4 +134,10 @@ public class MappingFunctions {
         Optional.ofNullable(tSupplier.get()).map(transformer).ifPresentOrElse(tConsumer, () -> tConsumer.accept(fallback));
     }
 
+    public static <T extends HasName> @NotNull Map<String, T> getNameToEntityMap(List<T> byNameIn) {
+        return byNameIn.stream().collect(Collectors.toMap(
+                T::getName,
+                Function.identity()
+        ));
+    }
 }

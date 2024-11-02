@@ -6,6 +6,7 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Knowl
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeLevelRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
@@ -13,6 +14,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 
 @Service
@@ -78,5 +81,9 @@ public class KnowledgeLevelService extends AbstractBaseService<KnowledgeLevel, K
         Specification<KnowledgeLevel> specification = SpecificationUtils.createSpecification(root -> root.get("levelOrdinal"), levelOrdinal);
         Specification<KnowledgeLevel> and = SpecificationUtils.createSpecification(root -> root.get("knowledgeLevelSeries").get("id"), knowledgeLevelSeriesId);
         return specification.and(and);
+    }
+
+    public Map<String, KnowledgeLevel> getEntitiesByName(Set<String> knowledgeLevelNames) {
+        return MappingFunctions.getNameToEntityMap(knowledgeLevelRepository.findByNameIn(knowledgeLevelNames));
     }
 }

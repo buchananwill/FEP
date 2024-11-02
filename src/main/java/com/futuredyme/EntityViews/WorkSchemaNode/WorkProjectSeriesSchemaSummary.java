@@ -1,5 +1,6 @@
 package com.futuredyme.EntityViews.WorkSchemaNode;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -19,5 +20,14 @@ public class WorkProjectSeriesSchemaSummary {
     @EmbeddedId
     private WorkProjectSeriesSchemaSummaryId id;
 
+    @Column(name = "id")
+    private Long workProjectSeriesSchemaId;
 
+
+    public WorkProjectSeriesSchemaSummary() {
+    }
+
+    public WorkProjectSeriesSchemaSummary(WorkProjectSeriesSchemaSummaryId id) {
+        this.id = id;
+    }
 }

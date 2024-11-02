@@ -3,16 +3,23 @@ package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema;
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
+import com.futuredyme.Dto.WorkSchemaNodeManualDefinitionDto;
+import com.futuredyme.Dto.mapping.WorkProjectSeriesSchemaSummaryMapper;
+import com.futuredyme.Dto.mapping.WorkSchemaNodeManualDefinitionMapper;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaNodeManualDefinitionDto;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkProjectSeriesSchemaSummary;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkProjectSeriesSchemaSummaryId;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkProjectSeriesSchemaSummaryRepository;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkTaskTypeViewId;
 import com.futuredyme.ServiceLayers.Repositories.DeliveryAllocationRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.Utils.FieldMapper;
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.Utils.SelectiveCloner;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
@@ -22,12 +29,10 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Service
@@ -41,12 +46,21 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
 
     private final WorkTaskTypeService workTaskTypeService;
     private final DeliveryAllocationService deliveryAllocationService;
+    private final WorkSchemaNodeManualDefinitionMapper workSchemaNodeManualDefinitionMapper;
+    private final WorkProjectSeriesSchemaSummaryRepository workProjectSeriesSchemaSummaryRepository;
+    private final WorkProjectSeriesSchemaSummaryMapper workProjectSeriesSchemaSummaryMapper;
 
 
-    public WorkProjectSeriesSchemaService(WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, DeliveryAllocationRepository deliveryAllocationRepository, WorkTaskTypeRepository workTaskTypeRepository, WorkTaskTypeService workTaskTypeService, DeliveryAllocationService deliveryAllocationService) {
+    public WorkProjectSeriesSchemaService(WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, DeliveryAllocationRepository deliveryAllocationRepository, WorkTaskTypeRepository workTaskTypeRepository, WorkTaskTypeService workTaskTypeService, DeliveryAllocationService deliveryAllocationService,
+                                          WorkSchemaNodeManualDefinitionMapper workSchemaNodeManualDefinitionMapper,
+                                          WorkProjectSeriesSchemaSummaryRepository workProjectSeriesSchemaSummaryRepository,
+                                          WorkProjectSeriesSchemaSummaryMapper workProjectSeriesSchemaSummaryMapper) {
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.workTaskTypeService = workTaskTypeService;
         this.deliveryAllocationService = deliveryAllocationService;
+        this.workSchemaNodeManualDefinitionMapper = workSchemaNodeManualDefinitionMapper;
+        this.workProjectSeriesSchemaSummaryRepository = workProjectSeriesSchemaSummaryRepository;
+        this.workProjectSeriesSchemaSummaryMapper = workProjectSeriesSchemaSummaryMapper;
     }
 
     private WorkProjectSeriesSchema createWithoutItems(WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto) {
@@ -162,7 +176,61 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
                         Stream.of(dto.knowledgeDomainName(), dto.knowledgeLevelName(), dto.taskTypeName(), dto.allocationList())
                                 .noneMatch(Objects::isNull)
                 ).toList();
-        
+
+        Map<WorkSchemaNodeManualDefinitionDto, WorkProjectSeriesSchemaSummaryId> dtoToSummaryIdMap = dtosWithSchemaDefinitions
+                .stream()
+                .collect(Collectors.toMap(
+                        Function.identity(),
+                        workSchemaNodeManualDefinitionMapper::dtoToWorkProjectSeriesSchemaSummaryId
+                ));
+
+        List<WorkProjectSeriesSchemaSummary> summariesThatExist = workProjectSeriesSchemaSummaryRepository.findAllById(dtoToSummaryIdMap.values());
+        Map<WorkProjectSeriesSchemaSummaryId, Long> summaryIdToRealIdMap = summariesThatExist.stream().collect(Collectors.toMap(
+                WorkProjectSeriesSchemaSummary::getId,
+                WorkProjectSeriesSchemaSummary::getWorkProjectSeriesSchemaId
+        ));
+        Map<Long, WorkProjectSeriesSchema> idToWpssMap = MappingFunctions.mapIdsToEntities(workProjectSeriesSchemaRepository.findAllById(summaryIdToRealIdMap.values()));
+        Set<WorkSchemaNodeManualDefinitionDto> notDone = new HashSet<>();
+
+
+        // Assign the wpss that already existed:
+        dtoToSummaryIdMap.forEach((key, value) -> Optional.ofNullable(summaryIdToRealIdMap.get(value))
+                .map(idToWpssMap::get)
+                .ifPresentOrElse(
+                        workProjectSeriesSchema -> nameToSavedNodeMap.get(key.name()).setWorkProjectSeriesSchema(workProjectSeriesSchema),
+                        () -> notDone.add(key)
+                ));
+        Set<WorkProjectSeriesSchemaSummaryId> collect = notDone.stream().map(dtoToSummaryIdMap::get).collect(Collectors.toSet());
+
+        // Make new schemas and assign those too.
+        Map<WorkProjectSeriesSchemaSummaryId, WorkProjectSeriesSchema> newWorkProjectSeriesSchemas = createFromSummaryIdCollection(collect);
+        notDone.forEach(dto -> {
+            WorkProjectSeriesSchema workProjectSeriesSchema = newWorkProjectSeriesSchemas.get(dtoToSummaryIdMap.get(dto));
+            nameToSavedNodeMap.get(dto.name()).setWorkProjectSeriesSchema(workProjectSeriesSchema);
+        });
+    }
+
+    private Map<WorkProjectSeriesSchemaSummaryId, WorkProjectSeriesSchema> createFromSummaryIdCollection(Set<WorkProjectSeriesSchemaSummaryId> schemaSummaryIds) {
+        Set<WorkTaskTypeViewId> collect = schemaSummaryIds.stream()
+                .map(WorkProjectSeriesSchemaSummary::new)
+                .map(workProjectSeriesSchemaSummaryMapper::toWorkTaskTypeViewId)
+                .collect(Collectors.toSet());
+        Map<WorkTaskTypeViewId, WorkTaskType> viewIdToTaskType = workTaskTypeService.getOrCreateFromViewId(collect);
+        Map<WorkProjectSeriesSchemaSummaryId, WorkProjectSeriesSchema> responseMap = schemaSummaryIds.stream().collect(Collectors.toMap(
+
+                        Function.identity(),
+                        id -> {
+                            WorkTaskType workTaskType = viewIdToTaskType.get(workProjectSeriesSchemaSummaryMapper.toWorkTaskTypeViewId(new WorkProjectSeriesSchemaSummary(id)));
+                            return new WorkProjectSeriesSchema(workTaskType);
+                        }
+                )
+        );
+        workProjectSeriesSchemaRepository.saveAllAndFlush(responseMap.values());
+
+        responseMap.forEach((schemaSummaryId, newSchema) -> {
+            newSchema.addDeliveryAllocations(schemaSummaryId.getAllocationList());
+        });
+        return responseMap;
 
     }
 }
