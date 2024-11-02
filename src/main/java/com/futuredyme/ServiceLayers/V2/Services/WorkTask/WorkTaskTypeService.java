@@ -185,6 +185,7 @@ public class WorkTaskTypeService extends AbstractBaseService<
     }
 
 
+    // TODO include delivery validation within this process.
     public Map<WorkTaskTypeViewId, WorkTaskType> getOrCreateFromViewId(Set<WorkTaskTypeViewId> collect) {
 
         List<WorkTaskTypeView> allById = workTaskTypeViewRepository.findAllById(collect);
