@@ -136,6 +136,9 @@ public class CarouselGroup implements
 
     @Override
     public CarouselGroupOption addItem(WorkProjectSeriesSchema workProjectSeriesSchema) {
+        if (knowledgeLevel == null) {
+            setKnowledgeLevel(workProjectSeriesSchema.getKnowledgeLevel());
+        }
         CarouselGroupOption carouselGroupOption = new CarouselGroupOption(this, workProjectSeriesSchema);
         carouselGroupOptions.add(carouselGroupOption);
         return carouselGroupOption;
