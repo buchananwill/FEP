@@ -3,6 +3,7 @@ package com.futuredyme.ServiceLayers.V2.Controllers.WorkSeriesProjectSchema;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Dto.DataSummaries.WorkSchemaNodeRootTotalDeliveryAllocationRollupDto;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaNodeManualDefinitionDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchController;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;
@@ -56,6 +57,11 @@ public class WorkSchemaNodeController extends AbstractCrudBatchController<WorkSc
     @GetMapping("/rootRodesWithRollUps")
     public ResponseEntity<List<WorkSchemaNodeRootTotalDeliveryAllocationRollupDto>> getRootNodesWithRollUps() {
         return ResponseEntity.ok(workSchemaNodeService.getRootNodesWithRollUps());
+    }
+
+    @GetMapping("/manualDefinitions")
+    public ResponseEntity<List<WorkSchemaNodeManualDefinitionDto>> getManualDefinitions() {
+        return ResponseEntity.ok(workSchemaNodeService.getManualDefinitions());
     }
 
 

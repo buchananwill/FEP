@@ -1,13 +1,16 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode;
 
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
+import com.futuredyme.Dto.mapping.WorkSchemaNodeManualDefinitionMapper;
 import com.futuredyme.Dto.mapping.WorkSchemaNodeRootTotalDeliveryAllocationRollupMapper;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Dto.DataSummaries.WorkSchemaNodeRootTotalDeliveryAllocationRollupDto;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaNodeManualDefinitionDto;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
+import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeManualDefinitionRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselGroupService;
@@ -47,10 +50,14 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
     private final WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository workSchemaNodeRootTotalDeliveryAllocationRollupRepository;
     private final WorkSchemaNodeRootTotalDeliveryAllocationRollupMapper workSchemaNodeRootTotalDeliveryAllocationRollupMapper;
+    private final WorkSchemaNodeManualDefinitionRepository workSchemaNodeManualDefinitionRepository;
+    private final WorkSchemaNodeManualDefinitionMapper workSchemaNodeManualDefinitionMapper;
 
     public WorkSchemaNodeService(WorkProjectSeriesSchemaService workProjectSeriesSchemaService, CarouselGroupService carouselGroupService, CarouselOptionService carouselOptionService, KnowledgeDomainService knowledgeDomainService, KnowledgeLevelService knowledgeLevelService, CarouselService carouselService, WorkSchemaNodeRepository workSchemaNodeRepository,
                                  WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository workSchemaNodeRootTotalDeliveryAllocationRollupRepository,
-                                 WorkSchemaNodeRootTotalDeliveryAllocationRollupMapper workSchemaNodeRootTotalDeliveryAllocationRollupMapper) {
+                                 WorkSchemaNodeRootTotalDeliveryAllocationRollupMapper workSchemaNodeRootTotalDeliveryAllocationRollupMapper,
+                                 WorkSchemaNodeManualDefinitionRepository workSchemaNodeManualDefinitionRepository,
+                                 WorkSchemaNodeManualDefinitionMapper workSchemaNodeManualDefinitionMapper) {
         this.workProjectSeriesSchemaService = workProjectSeriesSchemaService;
         this.carouselGroupService = carouselGroupService;
         this.carouselOptionService = carouselOptionService;
@@ -60,6 +67,8 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
         this.workSchemaNodeRepository = workSchemaNodeRepository;
         this.workSchemaNodeRootTotalDeliveryAllocationRollupRepository = workSchemaNodeRootTotalDeliveryAllocationRollupRepository;
         this.workSchemaNodeRootTotalDeliveryAllocationRollupMapper = workSchemaNodeRootTotalDeliveryAllocationRollupMapper;
+        this.workSchemaNodeManualDefinitionRepository = workSchemaNodeManualDefinitionRepository;
+        this.workSchemaNodeManualDefinitionMapper = workSchemaNodeManualDefinitionMapper;
     }
 
     @Transactional(readOnly = true)
@@ -107,6 +116,13 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
         return workSchemaNodeRootTotalDeliveryAllocationRollupRepository.findAll()
                 .stream()
                 .map(workSchemaNodeRootTotalDeliveryAllocationRollupMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    public List<WorkSchemaNodeManualDefinitionDto> getManualDefinitions() {
+        return workSchemaNodeManualDefinitionRepository.findAll()
+                .stream()
+                .map(workSchemaNodeManualDefinitionMapper::toDto)
                 .collect(Collectors.toList());
     }
 
