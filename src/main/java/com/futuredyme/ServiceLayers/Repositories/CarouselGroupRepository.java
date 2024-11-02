@@ -20,5 +20,6 @@ public interface CarouselGroupRepository extends JpaRepository<CarouselGroup, Lo
     @NotNull
     Optional<CarouselGroup> findById(@NotNull Long id);
 
+    List<CarouselGroup> findByNameIn(Collection<String> names);
 
 }

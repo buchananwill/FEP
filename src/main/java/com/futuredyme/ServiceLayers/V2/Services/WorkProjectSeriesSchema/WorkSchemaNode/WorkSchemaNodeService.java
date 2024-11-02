@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSch
 
 import com.futuredyme.Dto.AutoCarouselGroupOptionDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
+import com.futuredyme.Dto.mapping.AutoCarouselGroupOptionDtoMapper;
 import com.futuredyme.Dto.mapping.AutoCarouselGroupOptionMapper;
 import com.futuredyme.Dto.mapping.WorkSchemaNodeManualDefinitionMapper;
 import com.futuredyme.Dto.mapping.WorkSchemaNodeRootTotalDeliveryAllocationRollupMapper;
@@ -13,8 +14,10 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Dto.DataSummaries.WorkSchemaNodeRootTotalDeliveryAllocationRollupDto;
 import com.futuredyme.Dto.WorkSchemaNodeManualDefinitionDto;
 import com.futuredyme.EntityViews.WorkSchemaNode.AutoNodeType;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkProjectSeriesSchemaSummaryId;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository;
 import com.futuredyme.ServiceLayers.Repositories.*;
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselGroupService;
 import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselOptionService;
@@ -23,6 +26,7 @@ import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainS
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
 
+import org.apache.logging.log4j.spi.LoggerRegistry;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.jpa.domain.Specification;
@@ -59,6 +63,7 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
     private final AutoCarouselGroupOptionMapper autoCarouselGroupOptionMapper;
     private final CarouselGroupRepository carouselGroupRepository;
     private final CarouselRepository carouselRepository;
+    private final AutoCarouselGroupOptionDtoMapper autoCarouselGroupOptionDtoMapper;
 
     public WorkSchemaNodeService(WorkProjectSeriesSchemaService workProjectSeriesSchemaService, CarouselGroupService carouselGroupService, CarouselOptionService carouselOptionService, KnowledgeDomainService knowledgeDomainService, KnowledgeLevelService knowledgeLevelService, CarouselService carouselService, WorkSchemaNodeRepository workSchemaNodeRepository,
                                  WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository workSchemaNodeRootTotalDeliveryAllocationRollupRepository,
@@ -68,7 +73,8 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
                                  AutoCarouselGroupOptionRepository autoCarouselGroupOptionRepository,
                                  AutoCarouselGroupOptionMapper autoCarouselGroupOptionMapper,
                                  CarouselGroupRepository carouselGroupRepository,
-                                 CarouselRepository carouselRepository) {
+                                 CarouselRepository carouselRepository,
+                                 AutoCarouselGroupOptionDtoMapper autoCarouselGroupOptionDtoMapper) {
         this.workProjectSeriesSchemaService = workProjectSeriesSchemaService;
         this.carouselGroupService = carouselGroupService;
         this.carouselOptionService = carouselOptionService;
@@ -84,6 +90,7 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
         this.autoCarouselGroupOptionMapper = autoCarouselGroupOptionMapper;
         this.carouselGroupRepository = carouselGroupRepository;
         this.carouselRepository = carouselRepository;
+        this.autoCarouselGroupOptionDtoMapper = autoCarouselGroupOptionDtoMapper;
     }
 
     @Transactional(readOnly = true)
@@ -196,8 +203,33 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
         return true;
     }
 
-    public List<AutoCarouselGroupOptionDto> postAutoCarouselGroupOptions(List<AutoCarouselGroupOptionDto> autoCarouselGroupOptionDtos) {
-        return null;
+    @Transactional
+    public Boolean postAutoCarouselGroupOptions(List<AutoCarouselGroupOptionDto> autoCarouselGroupOptionDtos) {
+        Set<String> carouselGroupNames = autoCarouselGroupOptionDtos.stream()
+                .map(AutoCarouselGroupOptionDto::carouselGroupName)
+                .collect(Collectors.toSet());
+        Map<String, CarouselGroup> carouselGroupMap = MappingFunctions.getNameToEntityMap(carouselGroupRepository.findByNameIn(carouselGroupNames));
+        Map<AutoCarouselGroupOptionDto, WorkProjectSeriesSchemaSummaryId> optionToWpssSummaryId = autoCarouselGroupOptionDtos.stream().collect(Collectors.toMap(
+                Function.identity(),
+                autoCarouselGroupOptionDtoMapper::toWorkProjectSchemaSeriesSummaryId
+        ));
+        Map<WorkProjectSeriesSchemaSummaryId, WorkProjectSeriesSchema> summaryIdToWpssMap = workProjectSeriesSchemaService.getSummaryIdToWpssMap(new HashSet<>(optionToWpssSummaryId.values()));
+        Map<AutoCarouselGroupOptionDto, WorkProjectSeriesSchema> autoDtoToSchemaMap = MappingFunctions.joinMapsOnValueGoesToKey(optionToWpssSummaryId, summaryIdToWpssMap);
+        Set<AutoCarouselGroupOptionDto> notDone = new HashSet<>();
+        autoCarouselGroupOptionDtos.forEach(dto -> {
+            Optional.ofNullable(autoDtoToSchemaMap.get(dto)).ifPresentOrElse(
+                    schema -> carouselGroupMap.get(dto.carouselGroupName()).addItem(schema),
+                    () -> notDone.add(dto)
+            );
+        });
+        Map<WorkProjectSeriesSchemaSummaryId, WorkProjectSeriesSchema> fromSummaryIdCollection = workProjectSeriesSchemaService.createFromSummaryIdCollection(notDone.stream().map(optionToWpssSummaryId::get).collect(Collectors.toSet()));
+        notDone.forEach(dto -> {
+            CarouselGroup carouselGroup = carouselGroupMap.get(dto.carouselGroupName());
+            WorkProjectSeriesSchema schema = fromSummaryIdCollection.get(optionToWpssSummaryId.get(dto));
+            carouselGroup.addItem(schema);
+        });
+        carouselGroupRepository.flush();
+        return true;
     }
 
 

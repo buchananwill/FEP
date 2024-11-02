@@ -23,6 +23,7 @@ import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.Utils.SelectiveCloner;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -184,18 +185,13 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
                         workSchemaNodeManualDefinitionMapper::dtoToWorkProjectSeriesSchemaSummaryId
                 ));
 
-        List<WorkProjectSeriesSchemaSummary> summariesThatExist = workProjectSeriesSchemaSummaryRepository.findAllById(dtoToSummaryIdMap.values());
-        Map<WorkProjectSeriesSchemaSummaryId, Long> summaryIdToRealIdMap = summariesThatExist.stream().collect(Collectors.toMap(
-                WorkProjectSeriesSchemaSummary::getId,
-                WorkProjectSeriesSchemaSummary::getWorkProjectSeriesSchemaId
-        ));
-        Map<Long, WorkProjectSeriesSchema> idToWpssMap = MappingFunctions.mapIdsToEntities(workProjectSeriesSchemaRepository.findAllById(summaryIdToRealIdMap.values()));
+        Map<WorkProjectSeriesSchemaSummaryId, WorkProjectSeriesSchema> summaryIdToWpssMap = getSummaryIdToWpssMap(dtoToSummaryIdMap.values());
+
         Set<WorkSchemaNodeManualDefinitionDto> notDone = new HashSet<>();
 
 
         // Assign the wpss that already existed:
-        dtoToSummaryIdMap.forEach((key, value) -> Optional.ofNullable(summaryIdToRealIdMap.get(value))
-                .map(idToWpssMap::get)
+        dtoToSummaryIdMap.forEach((key, value) -> Optional.ofNullable(summaryIdToWpssMap.get(value))
                 .ifPresentOrElse(
                         workProjectSeriesSchema -> nameToSavedNodeMap.get(key.name()).setWorkProjectSeriesSchema(workProjectSeriesSchema),
                         () -> notDone.add(key)
@@ -210,7 +206,18 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
         });
     }
 
-    private Map<WorkProjectSeriesSchemaSummaryId, WorkProjectSeriesSchema> createFromSummaryIdCollection(Set<WorkProjectSeriesSchemaSummaryId> schemaSummaryIds) {
+    public @NotNull Map<WorkProjectSeriesSchemaSummaryId, WorkProjectSeriesSchema> getSummaryIdToWpssMap(Collection<WorkProjectSeriesSchemaSummaryId> workProjectSeriesSchemaSummaryIds) {
+        List<WorkProjectSeriesSchemaSummary> summariesThatExist = workProjectSeriesSchemaSummaryRepository.findAllById(workProjectSeriesSchemaSummaryIds);
+        Map<WorkProjectSeriesSchemaSummaryId, Long> summaryIdToRealIdMap = summariesThatExist.stream().collect(Collectors.toMap(
+                WorkProjectSeriesSchemaSummary::getId,
+                WorkProjectSeriesSchemaSummary::getWorkProjectSeriesSchemaId
+        ));
+        Map<Long, WorkProjectSeriesSchema> idToWpssMap = MappingFunctions.mapIdsToEntities(workProjectSeriesSchemaRepository.findAllById(summaryIdToRealIdMap.values()));
+        return MappingFunctions.joinMapsOnValueGoesToKey(summaryIdToRealIdMap, idToWpssMap);
+    }
+
+    @Transactional
+    public Map<WorkProjectSeriesSchemaSummaryId, WorkProjectSeriesSchema> createFromSummaryIdCollection(Set<WorkProjectSeriesSchemaSummaryId> schemaSummaryIds) {
         Set<WorkTaskTypeViewId> collect = schemaSummaryIds.stream()
                 .map(WorkProjectSeriesSchemaSummary::new)
                 .map(workProjectSeriesSchemaSummaryMapper::toWorkTaskTypeViewId)

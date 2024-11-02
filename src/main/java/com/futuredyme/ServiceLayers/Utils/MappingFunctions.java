@@ -55,6 +55,18 @@ public class MappingFunctions {
     }
 
     @NotNull
+    public static <A, B, C> Map<A, C> joinMapsOnValueGoesToKey(Map<A, B> mapAtoB, Map<B, C> mapBtoC) {
+        Map<A, C> layerToListMap = new HashMap<>();
+        for (Map.Entry<A, B> entryOuter : mapAtoB.entrySet()) {
+            B middleKey = entryOuter.getValue();
+            A outerKey = entryOuter.getKey();
+            C innerValue = mapBtoC.get(middleKey);
+            layerToListMap.put(outerKey, innerValue);
+        }
+        return layerToListMap;
+    }
+
+    @NotNull
     public static <E extends SelfSerializing<E,D,I>, D extends DtoWrapper<E,D,I>, I> List<E> getEntityListFromDtoListPreserveOrder(List<D> dtoList, Function<Collection<I>, List<E>> idTo) {
         @NotNull Map<I, D> ids = mapIdsToEntities(dtoList);
         List<E> entityList = idTo.apply(ids.keySet());
