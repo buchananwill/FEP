@@ -23,13 +23,13 @@ public class InitializeKnowledgeLabels implements Runnable {
 
     private final KnowledgeLevelSeriesRepository knowledgeLevelSeriesRepository;
     private final KnowledgeLevelRepository knowledgeLevelRepository;
-    private final KnowledgeDomainRepository knowledgeDomainRepository;
+//    private final KnowledgeDomainRepository knowledgeDomainRepository;
     private final InteractionBasedValidationRepository interactionBasedValidationRepository;
 
     public InitializeKnowledgeLabels(KnowledgeLevelSeriesRepository knowledgeLevelSeriesRepository, KnowledgeLevelRepository knowledgeLevelRepository, KnowledgeDomainRepository knowledgeDomainRepository, InteractionBasedValidationRepository interactionBasedValidationRepository) {
         this.knowledgeLevelSeriesRepository = knowledgeLevelSeriesRepository;
         this.knowledgeLevelRepository = knowledgeLevelRepository;
-        this.knowledgeDomainRepository = knowledgeDomainRepository;
+//        this.knowledgeDomainRepository = knowledgeDomainRepository;
         this.interactionBasedValidationRepository = interactionBasedValidationRepository;
     }
 
@@ -48,7 +48,7 @@ public class InitializeKnowledgeLabels implements Runnable {
 
         knowledgeLevelSeriesRepository.save(primary);
 
-        List<KnowledgeDomain> knowledgeDomains = new ArrayList<>();
+//        List<KnowledgeDomain> knowledgeDomains = new ArrayList<>();
 
 
         List<KnowledgeLevel> knowledgeLevels = new ArrayList<>();
@@ -74,15 +74,15 @@ public class InitializeKnowledgeLabels implements Runnable {
         knowledgeLevelSeriesRepository.save(secondaryEducation);
 
         // Work Task Types
-        KnowledgeDomain generalKnowledge = new KnowledgeDomain(GENERAL);
-        knowledgeDomainRepository.save(generalKnowledge);
+//        KnowledgeDomain generalKnowledge = new KnowledgeDomain(GENERAL);
+//        knowledgeDomainRepository.save(generalKnowledge);
 
 
 
         knowledgeLevels.clear();
-        for (String subject : SUBJECTS) {
-            knowledgeDomains.add(new KnowledgeDomain(subject));
-        }
+//        for (String subject : SUBJECTS) {
+//            knowledgeDomains.add(new KnowledgeDomain(subject));
+//        }
 
         int yearOrdinal = 7;
         for (String academicYear : ACADEMIC_YEARS) {
@@ -93,7 +93,7 @@ public class InitializeKnowledgeLabels implements Runnable {
         }
 
 
-        knowledgeDomainRepository.saveAll(knowledgeDomains);
+//        knowledgeDomainRepository.saveAll(knowledgeDomains);
         knowledgeLevelRepository.saveAll(knowledgeLevels);
 
 
