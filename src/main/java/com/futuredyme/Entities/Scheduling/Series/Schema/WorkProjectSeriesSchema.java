@@ -122,7 +122,6 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     private WorkTaskType workTaskType;
 
     @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = {CascadeType.ALL}, fetch = FetchType.LAZY, orphanRemoval = true)
-//    @Fetch(FetchMode.SUBSELECT)
     private List<DeliveryAllocation> deliveryAllocations = new ArrayList<>();
 
     @Formula("""
