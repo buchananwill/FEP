@@ -4,6 +4,7 @@ import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Dto.mapping.WorkSchemaNodeMapper;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
+import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
@@ -54,7 +55,7 @@ import static com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNo
         "(work_project_series_schema_id IS NOT NULL)::int ")
 @Audited
 @Table(name = "work_schema_node")
-public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClosure>, WorkSchemaNodeTaskSourceResolver, SelfSerializing<WorkSchemaNode, WorkSchemaNodeDto, Long> {
+public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClosure>, WorkSchemaNodeTaskSourceResolver, SelfSerializing<WorkSchemaNode, WorkSchemaNodeDto, Long>, Nameable {
 
     public static final String WORK_SCHEMA_NODE_GRAPH = "workSchemaNode.graph";
     @Transient

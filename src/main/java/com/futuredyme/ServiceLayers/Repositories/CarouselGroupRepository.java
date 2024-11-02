@@ -22,4 +22,5 @@ public interface CarouselGroupRepository extends JpaRepository<CarouselGroup, Lo
 
     List<CarouselGroup> findByNameIn(Collection<String> names);
 
+    CarouselGroup findByName(String name);
 }

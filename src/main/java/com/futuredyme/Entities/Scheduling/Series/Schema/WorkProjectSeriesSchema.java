@@ -218,6 +218,7 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     public void addDeliveryAllocations(List<Integer> lessonsTokens) {
         List<DeliveryAllocation> deliveryAllocationList = DeliveryAllocation.convertIntegerListToDeliveryAllocations(lessonsTokens);
         deliveryAllocationList.forEach(deliveryAllocation -> deliveryAllocation.setWorkProjectSeriesSchema(this));
+        constructSchemaName();
     }
 
     public List<CycleSubspanGroup> getStaticDeliveryAllocations(Cycle cycle) {

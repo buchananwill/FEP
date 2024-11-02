@@ -1,17 +1,13 @@
 package com.futuredyme.Sandbox.JuddGenerators;
 
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.ChildrenCollectionType;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Poi.Xssf.XssfRead;
-import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.ServiceLayers.Repositories.*;
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,8 +18,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Component
 public class HierarchyTestGenerator implements Runnable {
@@ -33,7 +27,6 @@ public class HierarchyTestGenerator implements Runnable {
 
     private final Logger logger = LoggerFactory.getLogger(HierarchyTestGenerator.class);
     private final OrganizationTypeRepository organizationTypeRepository;
-    private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
 
     private XssfRead workbookReader;
     private final OrganizationRepository organizationRepository;
@@ -42,12 +35,11 @@ public class HierarchyTestGenerator implements Runnable {
 
 
     public HierarchyTestGenerator(OrganizationTypeRepository organizationTypeRepository,
-                                  OrganizationRepository organizationRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository,
+                                  OrganizationRepository organizationRepository,
                                   WorkSchemaNodeRepository workSchemaNodeRepository,
                                   WorkSchemaNodeAssignmentRepository workSchemaNodeAssignmentRepository) {
         this.organizationTypeRepository = organizationTypeRepository;
         this.organizationRepository = organizationRepository;
-        this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.workSchemaNodeRepository = workSchemaNodeRepository;
         this.workSchemaNodeAssignmentRepository = workSchemaNodeAssignmentRepository;
     }
@@ -98,71 +90,9 @@ public class HierarchyTestGenerator implements Runnable {
                 }
             }
 
-            List<List<String>> allRowsAsStringsForSchemas = workbookReader.getAllRowsAsStrings(year*2+1);
-            List<String> schemaNameList = allRowsAsStringsForSchemas.stream().map(l -> l.get(0)).toList();
 
-            Map<String, WorkProjectSeriesSchema> nameToSchemaMap = workProjectSeriesSchemaRepository.findByNameIn(schemaNameList)// Find.findWorkProjectSchemasByName(session, new HashSet<>(schemaNameList))
-                    .stream().collect(Collectors.toMap(
-                    WorkProjectSeriesSchema::getName,
-                    workProjectSeriesSchema -> workProjectSeriesSchema
-            ));
+            Map<String, WorkSchemaNode> rootSchemaNodeMap = MappingFunctions.getNameToEntityMap(workSchemaNodeRepository.findAll());
 
-            Map<Integer, KnowledgeLevel> fromKnowledgeLevelKl = nameToSchemaMap.values()
-                    .stream()
-                    .map(WorkProjectSeriesSchema::getKnowledgeLevel)
-                    .distinct()
-                    .collect(Collectors.toMap(
-                            KnowledgeLevel::getLevelOrdinal,
-                            Function.identity()
-                    ));
-
-
-            Map<String, WorkSchemaNode> rootSchemaNodeMap = new HashMap<>();
-            for (int i = 0; i < schemaNameList.size(); i++) {
-                WorkProjectSeriesSchema workProjectSeriesSchema = nameToSchemaMap.get(schemaNameList.get(i));
-                if (Optional.ofNullable(workProjectSeriesSchema)
-                        .map(WorkProjectSeriesSchema::getWorkTaskType)
-                        .map(WorkTaskType::getName)
-                        .map(String::toLowerCase)
-                        .filter(name -> name.contains("carousel"))
-                        .isPresent() || workProjectSeriesSchema == null) {
-                    continue;
-                }
-                List<String> schemaBundleAssignmentList = allRowsAsStringsForSchemas.get(i);
-                String optionalBundleKey = null;
-                if (schemaBundleAssignmentList.size() >= 2) {
-                    for (int bundleAssignment = 1; bundleAssignment < schemaBundleAssignmentList.size() - 1; bundleAssignment++) {
-                        optionalBundleKey = schemaBundleAssignmentList.get(bundleAssignment);
-                        if (optionalBundleKey == null) continue;
-                        String bundleKey = optionalBundleKey;
-                        WorkSchemaNode workSchemaRootNode = rootSchemaNodeMap.computeIfAbsent(bundleKey, k -> {
-                            WorkSchemaNode computedRootNode = workSchemaNodeRepository.save(new WorkSchemaNode(String.format("Year %s: Bundle %s", currentYear, bundleKey)));
-                            Optional.ofNullable(fromKnowledgeLevelKl.get(currentYear)).ifPresent(computedRootNode::setKnowledgeLevel);
-                            return computedRootNode;
-                        });
-                        addToBundle(workProjectSeriesSchema, workSchemaRootNode);
-                    }
-                }
-
-
-            }
-
-
-
-
-
-//            rootSchemaNodeMap.values()
-//                    .stream()
-//                    .map(WorkSchemaNode::getClosureManager)
-//                    .map(cm -> cm.getChildren(1))
-//                    .flatMap(Set::stream)
-//                    .forEach(session::persist);
-
-            for (CarouselGroup cg : fromKnowledgeLevelKl.get(currentYear)
-                    .getCarouselGroups()) {
-                WorkSchemaNode workSchemaNode = rootSchemaNodeMap.get("1");
-                cg.getWorkSchemaNode().getClosureManager().attachToParent(workSchemaNode);
-            }
 
 
             List<WorkSchemaNodeAssignment> bundleDeliveries = new ArrayList<>();
@@ -172,7 +102,7 @@ public class HierarchyTestGenerator implements Runnable {
                 Organization organization = organizationMap.get(s);
                 String bundleStringKey = organizationSheet.get(i+1).get(2);
                 if (bundleStringKey == null) continue;
-                WorkSchemaNode workSchemaNode = rootSchemaNodeMap.get(bundleStringKey);
+                WorkSchemaNode workSchemaNode = rootSchemaNodeMap.get(String.format("Year %d: Bundle %s",currentYear, bundleStringKey));
                 if (workSchemaNode == null) {
                     System.out.printf("Unexpected null: Year: %s, bundleStringKey: %s, organization: %s%n", currentYear, bundleStringKey, s);
                 } else {
@@ -186,38 +116,6 @@ public class HierarchyTestGenerator implements Runnable {
 
         schemaToNodeCounterMap.clear();
 
-    }
-
-    private void addToBundle(WorkProjectSeriesSchema workProjectSeriesSchema, WorkSchemaNode workSchemaRootNode) {
-        if (workProjectSeriesSchema == null) {
-            throw new IllegalArgumentException("Schema is null");
-        }
-        if (workProjectSeriesSchema.getId() == null) {
-            throw new IllegalArgumentException(("schema ID is null"));
-        }
-        Integer levelOrdinal = workProjectSeriesSchema.getWorkTaskType().getKnowledgeLevel().getLevelOrdinal();
-        if (workProjectSeriesSchema.getWorkTaskType().getKnowledgeDomain().getName().equals(AcademicConstants.MATHS) && Set.of(8, 9, 10, 11).contains(levelOrdinal)) {
-            createParallelSets(workProjectSeriesSchema, workSchemaRootNode, levelOrdinal, Map.of(8, 3, 9, 7, 10, 6, 11, 6));
-        } else if (workProjectSeriesSchema.getWorkTaskType().getKnowledgeDomain().getName().equals(AcademicConstants.DESIGN_AND_T) && Set.of(7, 8).contains(levelOrdinal)) {
-            createParallelSets(workProjectSeriesSchema, workSchemaRootNode, levelOrdinal, Map.of(8, 2, 7, 2));
-        } else {
-            WorkSchemaNode workSchemaNode = workSchemaNodeRepository.save(new WorkSchemaNode(workProjectSeriesSchema));
-            workSchemaNode.getClosureManager().attachToParent(workSchemaRootNode);
-        }
-    }
-
-    private void createParallelSets(WorkProjectSeriesSchema workProjectSeriesSchema, WorkSchemaNode workSchemaRootNode, Integer levelOrdinal, Map<Integer, Integer> depthMap) {
-        AtomicInteger setCounter = schemaToNodeCounterMap.computeIfAbsent(workProjectSeriesSchema, k -> new AtomicInteger(1));
-        int depth = depthMap.getOrDefault(levelOrdinal, 1);
-        String subjectName = workProjectSeriesSchema.getWorkTaskType().getKnowledgeDomain().getName();
-        WorkSchemaNode intermediateNode = workSchemaNodeRepository.save(new WorkSchemaNode(String.format("%s Sets Year %d:%d", subjectName, levelOrdinal, (setCounter.get() / depth) + 1)));
-        intermediateNode.setChildrenAs(ChildrenCollectionType.CAROUSEL);
-        for (int setNum = 0; setNum < depth; setNum++) {
-            WorkSchemaNode workSchemaNode = workSchemaNodeRepository.save(new WorkSchemaNode(workProjectSeriesSchema));
-            workSchemaNode.setName(String.format("Year %s %s Set %s", levelOrdinal, subjectName, setCounter.getAndIncrement()));
-            workSchemaNode.getClosureManager().attachToParent(intermediateNode);
-        }
-        intermediateNode.getClosureManager().attachToParent(workSchemaRootNode);
     }
 
     @NotNull

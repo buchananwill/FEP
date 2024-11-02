@@ -228,7 +228,7 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
                         Function.identity(),
                         id -> {
                             WorkTaskType workTaskType = viewIdToTaskType.get(workProjectSeriesSchemaSummaryMapper.toWorkTaskTypeViewId(new WorkProjectSeriesSchemaSummary(id)));
-                            return new WorkProjectSeriesSchema(workTaskType);
+                            return new WorkProjectSeriesSchema(workTaskType).constructSchemaName();
                         }
                 )
         );

@@ -160,7 +160,7 @@ public class JuddStudentsGenerator {
             for (int i = 9; i < 14; i++) {
                 if (i == 12) continue;
                 int howMany = i < 11 ? 5 : 4;
-                CarouselGroup carouselGroup = initializeCarouselGroup(i, howMany);
+                CarouselGroup carouselGroup = carouselGroupRepository.findByName(getCarouseGroupName(i));
 
                 List<UserRole> userRoleList = new ArrayList<>(this.getStudentsInCohort(i));
                 Map<UserRole, List<WorkProjectSeriesSchema>> nextElectives = Utils.randomiseElectives(userRoleList, randomElectiveSubjects, this.yearGroupKnowledgeLevelMap.get(i), howMany, personElectiveRankingMap, carouselGroup);
@@ -202,23 +202,23 @@ public class JuddStudentsGenerator {
 
     }
 
-    private @NotNull CarouselGroup initializeCarouselGroup(int i, int howMany) {
-        KnowledgeLevel knowledgeLevel = juddCourses.getKnowledgeLevel(i);
-        Set<WorkProjectSeriesSchema> optionalCourses = juddCourses.getOptionalCourses(knowledgeLevel);
-        String carouseGroupName = getCarouseGroupName(i);
-        CarouselGroup carouselGroup = Factory.create((name) -> Factory.getWorkSchemaNode(workSchemaNodeRepository, name), carouseGroupName);
-        carouselGroup.setKnowledgeLevel(knowledgeLevel);
-        integerCarouselGroupMap.put(i, carouselGroup);
-        carouselGroup.setName(carouseGroupName);
-        for (int j = 0; j < howMany; j++) {
-            WorkSchemaNode workSchemaNodeForCarousel = new WorkSchemaNode(String.format("%d.%d", i, j));
-            workSchemaNodeRepository.save(workSchemaNodeForCarousel);
-            carouselGroup.addCarousel(workSchemaNodeForCarousel);
-        }
-        optionalCourses
-                .forEach(carouselGroup::addItem);
-        return carouselGroupRepository.saveAndFlush(carouselGroup);
-    }
+//    private @NotNull CarouselGroup initializeCarouselGroup(int i, int howMany) {
+//        KnowledgeLevel knowledgeLevel = juddCourses.getKnowledgeLevel(i);
+//        Set<WorkProjectSeriesSchema> optionalCourses = juddCourses.getOptionalCourses(knowledgeLevel);
+//        String carouseGroupName = getCarouseGroupName(i);
+//        CarouselGroup carouselGroup = Factory.create((name) -> Factory.getWorkSchemaNode(workSchemaNodeRepository, name), carouseGroupName);
+//        carouselGroup.setKnowledgeLevel(knowledgeLevel);
+//        integerCarouselGroupMap.put(i, carouselGroup);
+//        carouselGroup.setName(carouseGroupName);
+//        for (int j = 0; j < howMany; j++) {
+//            WorkSchemaNode workSchemaNodeForCarousel = new WorkSchemaNode(String.format("%d.%d", i, j));
+//            workSchemaNodeRepository.save(workSchemaNodeForCarousel);
+//            carouselGroup.addCarousel(workSchemaNodeForCarousel);
+//        }
+//        optionalCourses
+//                .forEach(carouselGroup::addItem);
+//        return carouselGroupRepository.saveAndFlush(carouselGroup);
+//    }
 
     private static String getCarouseGroupName(int i) {
         return String.format("Year %s", i);
@@ -235,7 +235,7 @@ public class JuddStudentsGenerator {
         Organization organization = new Organization(PartyAndRoleTypes.ENTRY_YEAR_COHORT_GROUP_NAME_PREFIX + " " + entryYear, yearGroupCohort);
         organizationRepository.save(organization);
         yearGroupCohortMap.put(i, organization);
-        CarouselGroup carouselGroup = initializeCarouselGroup(i, 4);
+        CarouselGroup carouselGroup = carouselGroupRepository.findByName(getCarouseGroupName(i));
 
         Set<String> allParsedShortCodes = new HashSet<>();
 
