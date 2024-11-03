@@ -7,6 +7,7 @@ import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Dto.Interfaces.HasWorkTaskTypeViewId;
 import com.futuredyme.Dto.ResourceRequirementItemRequest;
+import com.futuredyme.Dto.SuitabilitySummaryDto;
 import com.futuredyme.Dto.WorkTaskTypeMatrix;
 import com.futuredyme.Dto.WorkTaskTypeResourceRequirementPostRequest;
 import com.futuredyme.Dto.mapping.WorkTaskTypeMapper;
@@ -237,11 +238,11 @@ public class WorkTaskTypeService extends AbstractBaseService<
         return responseMap;
     }
 
-    public WorkTaskType getWorkTaskType(HasWorkTaskTypeViewId viewId) {
+    public WorkTaskType getWorkTaskType(SuitabilitySummaryDto viewId) {
         return getOrCreateFromViewId(Set.of(getWorkTaskTypeViewId(viewId))).values().stream().findFirst().orElseThrow();
     }
 
-    public WorkTaskTypeViewId getWorkTaskTypeViewId(HasWorkTaskTypeViewId viewId) {
+    public WorkTaskTypeViewId getWorkTaskTypeViewId(SuitabilitySummaryDto viewId) {
         return workTaskTypeMapper.toWorkTaskTypeViewId(viewId);
     }
 }

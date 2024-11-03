@@ -37,6 +37,6 @@ public interface WorkTaskTypeMapper {
     @Mapping(target = "knowledgeLevelName", source = "knowledgeLevelName")
     @Mapping(target = "knowledgeDomainName", source = "knowledgeDomainName")
     @Mapping(target = "taskTypeName", source = "taskTypeName")
-    WorkTaskTypeViewId toWorkTaskTypeViewId(HasWorkTaskTypeViewId suitabilitySummaryDto);
+    WorkTaskTypeViewId toWorkTaskTypeViewId(SuitabilitySummaryDto suitabilitySummaryDto);
 
 }

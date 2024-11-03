@@ -45,7 +45,7 @@ public abstract class RolePostRequestHandler<BaseEntityDto extends HasName, Base
 
     protected abstract Function<BaseEntityDto, BaseEntity> baseEntityDtoPersister();
 
-    private List<Suitability> createSuitabilities(List<SuitabilitySummaryDto> suitabilities, BaseEntity baseEntity, Function<HasWorkTaskTypeViewId, WorkTaskType> viewIdToWttFunction) {
+    private List<Suitability> createSuitabilities(List<SuitabilitySummaryDto> suitabilities, BaseEntity baseEntity, Function<SuitabilitySummaryDto, WorkTaskType> viewIdToWttFunction) {
         List<Suitability> suitabilityList = new ArrayList<>();
         for (SuitabilitySummaryDto suitability : suitabilities) {
             WorkTaskType workTaskType = viewIdToWttFunction.apply(suitability);
@@ -54,7 +54,6 @@ public abstract class RolePostRequestHandler<BaseEntityDto extends HasName, Base
             suitabilityList.add(suitabilityEntity);
         }
         return suitabilityList;
-
     }
 
     protected abstract WorkTaskTypeService workTaskTypeService();
