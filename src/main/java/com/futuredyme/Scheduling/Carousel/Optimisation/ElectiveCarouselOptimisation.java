@@ -69,7 +69,7 @@ public class ElectiveCarouselOptimisation {
 
     }
 
-    public void assignOrderItemsToCarousels(CarouselMatrix<WorkProjectSeriesSchema> matrix, List<CarouselOrder> carouselOrderList, List<Carousel> carousels, Function<String, WorkSchemaNode> stringToNode) {
+    public void assignOrderItemsToCarousels(CarouselMatrix<WorkProjectSeriesSchema> matrix, List<CarouselOrder> carouselOrderList, List<Carousel> carousels) {
         ArrayDeque<Carousel> carouselArrayDeque = new ArrayDeque<>(carousels);
         List<CarouselOption> allOptions = new ArrayList<>();
         int numberOfNodesNeeded = matrix.getSize();
@@ -128,18 +128,13 @@ public class ElectiveCarouselOptimisation {
         return workSchemaNodeRepository.saveAllAndFlush(workSchemaNodes);
     }
 
-    protected static @NotNull Function<String, WorkSchemaNode> getStringWorkSchemaNodeFunction(WorkSchemaNodeRepository workSchemaNodeRepository) {
-        return (String string) -> Factory.getWorkSchemaNode(workSchemaNodeRepository, string);
-    }
-
     @Transactional
     public void initialiseAndPersistCarouselOptions(CarouselGroup carouselGroup) {
         List<CarouselOrder> carouselOrders = carouselGroup.getCarouselOrders();
 
         CarouselMatrix<WorkProjectSeriesSchema> carouselMatrix = convertElectiveRankingsToMatrix(carouselOrders, carouselGroup);
         List<Carousel> carousels = carouselGroup.getCarousels();
-        Function<String, WorkSchemaNode> stringToNode = getStringWorkSchemaNodeFunction(workSchemaNodeRepository);
-        assignOrderItemsToCarousels(carouselMatrix, carouselOrders, carousels, stringToNode);
+        assignOrderItemsToCarousels(carouselMatrix, carouselOrders, carousels);
 
         carouselRepository.saveAll(carousels);
 

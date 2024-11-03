@@ -241,7 +241,7 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
         carouselOptionService.deleteEntitiesInList(carouselOptions);
 
         // Set up new ones.
-        electiveCarouselOptimisation.assignOrderItemsToCarousels(workProjectSeriesSchemaCarouselMatrix, carouselOrderList, carouselGroup.getCarousels(), name -> Factory.getWorkSchemaNode(workSchemaNodeRepository, name));
+        electiveCarouselOptimisation.assignOrderItemsToCarousels(workProjectSeriesSchemaCarouselMatrix, carouselOrderList, carouselGroup.getCarousels());
         List<CarouselOrderItem> orderItemList = carouselOrderList.stream()
                 .map(CarouselOrder::getOrderItems)
                 .flatMap(List::stream)
