@@ -72,6 +72,9 @@ public class ElectiveCarouselOptimisation {
     public void assignOrderItemsToCarousels(CarouselMatrix<WorkProjectSeriesSchema> matrix, List<CarouselOrder> carouselOrderList, List<Carousel> carousels, Function<String, WorkSchemaNode> stringToNode) {
         ArrayDeque<Carousel> carouselArrayDeque = new ArrayDeque<>(carousels);
         List<CarouselOption> allOptions = new ArrayList<>();
+        int numberOfNodesNeeded = matrix.getSize();
+        List<WorkSchemaNode> nodes = createNodes(numberOfNodesNeeded);
+        Deque<WorkSchemaNode> workSchemaNodes = new ArrayDeque<>(nodes);
 
         List<List<CarouselElement<WorkProjectSeriesSchema>>> fullGroupingsList = matrix.getFullGroupingsList();
         if (fullGroupingsList.size() != carouselArrayDeque.size()) throw new IllegalArgumentException(String.format("Carousel number and grouping number not matching: %s, %s", carouselArrayDeque, fullGroupingsList));
@@ -84,7 +87,9 @@ public class ElectiveCarouselOptimisation {
                     Carousel carousel = carouselArrayDeque.pollFirst();
                     if (carousel != null) {
                         list.forEach(schema -> {
-                            CarouselOption carouselOption = Factory.create(stringToNode, carousel, schema);
+                            WorkSchemaNode workSchemaNode = workSchemaNodes.poll();
+                            if (workSchemaNode == null) {throw new IllegalStateException("Insufficient matrix nodes to create options");}
+                            CarouselOption carouselOption = carousel.addItem(schema).setWorkSchemaNode(workSchemaNode);
                             allOptions.add(carouselOption);
                         });
                     }
@@ -113,6 +118,14 @@ public class ElectiveCarouselOptimisation {
         });
 
 
+    }
+
+    private List<WorkSchemaNode> createNodes(int numberOfNodesNeeded) {
+        List<WorkSchemaNode> workSchemaNodes = new ArrayList<>();
+        for (int i = 0; i < numberOfNodesNeeded; i++) {
+            workSchemaNodes.add(new WorkSchemaNode(true));
+        }
+        return workSchemaNodeRepository.saveAllAndFlush(workSchemaNodes);
     }
 
     protected static @NotNull Function<String, WorkSchemaNode> getStringWorkSchemaNodeFunction(WorkSchemaNodeRepository workSchemaNodeRepository) {

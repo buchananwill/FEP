@@ -254,6 +254,11 @@ public abstract class AbstractCarouselMatrix<T> implements CarouselMatrix<T> {
         return listOfGroupings;
     }
 
+    @Override
+    public int getSize() {
+        return carouselPlacementMatrix.length * carouselColumns;
+    }
+
     public BiMap<CarouselElement<T>, CarouselElement<T>, AtomicInteger> getCoAppearanceCountMap() {
         if (coAppearanceCountMap.isReallyEmpty()) {
             for (Set<CarouselElement<T>> electivePreference : electivePreferences) {

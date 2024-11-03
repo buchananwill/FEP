@@ -90,10 +90,11 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
     }
 
 
-    public void setWorkSchemaNode(WorkSchemaNode workSchemaNode) {
+    public CarouselOption setWorkSchemaNode(WorkSchemaNode workSchemaNode) {
         this.workSchemaNode = workSchemaNode;
         workSchemaNode.setCarouselOption(this);
         workSchemaNode.getClosureManager().attachToParent(getCarousel().getWorkSchemaNode());
+        return this;
     }
 
     @Override
