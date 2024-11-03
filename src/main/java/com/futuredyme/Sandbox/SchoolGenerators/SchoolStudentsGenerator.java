@@ -53,8 +53,6 @@ public class SchoolStudentsGenerator {
     private final Map<Integer, List<UserRole>> yearGroupUserRoleCohortMap = new HashMap<>();
     private final List<PartyRoleRelationship> relationshipList = new ArrayList<>();
 
-    private final List<UserRole> allStudents = new ArrayList<>();
-
     private final Map<Party, PartyNode> organizationPartyNodeMap = new HashMap<>();
     private final UserRoleTypeRepository userRoleTypeRepository;
     private final OrganizationTypeRepository organizationTypeRepository;
@@ -63,7 +61,6 @@ public class SchoolStudentsGenerator {
     private final OrganizationRepository organizationRepository;
     private final UserRoleRepository userRoleRepository;
     private final WorkTaskTypeRepository workTaskTypeRepository;
-    private int currentYearGroupInit = 0;
 
     private OrganizationType yearGroupCohort;
     private final Map<UserRole, CarouselOrder> personElectiveRankingMap = new HashMap<>();
@@ -115,7 +112,7 @@ public class SchoolStudentsGenerator {
 
         // Random Year Subject choices.
         RandomElectiveSubjects randomElectiveSubjects = new RandomElectiveSubjects();
-//        userRoleRepository.saveAll(allStudents);
+
         partyNodeRepository.saveAll(partyNodeList);
         partyNodeRepository.saveAll(organizationPartyNodeMap.values());
         partyRoleRelationshipRepository.saveAll(this.relationshipList);
@@ -164,18 +161,20 @@ public class SchoolStudentsGenerator {
         userRoleRepository.saveAllAndFlush(userRoleList);
 
         yearGroupUserRoleCohortMap.put(i, userRoleList);
-        allStudents.addAll(userRoleList);
-        addStudentsToCohort(studentPersons);
+
+        addStudentsToCohort(studentPersons, i);
 
     }
 
-    private void addStudentsToCohort(List<Person> studentPersons) {
-        partyNodeRepository.saveAllAndFlush(studentPersons.stream().map(this::addStudentToCohort).toList());
+    private void addStudentsToCohort(List<Person> studentPersons, int i) {
+        Organization organization = yearGroupCohortMap.get(i);
+        PartyNode partyNodeParent = organizationPartyNodeMap.get(organization);
+        partyNodeRepository.saveAllAndFlush(studentPersons.stream().map(person -> addStudentToCohort(person, partyNodeParent)).toList());
     }
 
     private void createYearGroupCohorts() {
         for (int i = 7; i < 14; i++) {
-            int entryYear = FURTHEST_GRADUATION_YEAR - i;
+            int entryYear = getEntryYear(i);
             Organization studentYearGroupCohort = new Organization(PartyAndRoleTypes.ENTRY_YEAR_COHORT_GROUP_NAME_PREFIX + " " + entryYear, yearGroupCohort);
             yearGroupCohortMap.put(i, studentYearGroupCohort);
         }
@@ -189,16 +188,12 @@ public class SchoolStudentsGenerator {
     }
 
     private void getStudentsFromOptionsFile(int i) {
-        this.currentYearGroupInit = i;
+        KnowledgeLevelSeries knowledgeLevelSeries = yearGroupKnowledgeLevelMap.get(i).getKnowledgeLevelSeries();
         Optional<OptionsParser> optionsParserOptional = new OptionsParser.OptionsParserFactory(optionsClassPath).get();
         if (optionsParserOptional.isEmpty())
             return;
         OptionsParser optionsParser = optionsParserOptional.get();
         optionsParser.shuffleEachSheet();
-        int entryYear = getEntryYear(i);
-        Organization organization = new Organization(PartyAndRoleTypes.ENTRY_YEAR_COHORT_GROUP_NAME_PREFIX + " " + entryYear, yearGroupCohort);
-        organizationRepository.save(organization);
-        yearGroupCohortMap.put(i, organization);
         CarouselGroup carouselGroup = carouselGroupRepository.findByName(getCarouseGroupName(i));
 
         Set<String> allParsedShortCodes = new HashSet<>();
@@ -228,16 +223,17 @@ public class SchoolStudentsGenerator {
             }
         }
 
-        studentPersons.forEach(this::addStudentToCohort);
-        List<UserRole> userRoleList = studentPersons.stream().map(this::registerStudent).toList();
+        addStudentsToCohort(studentPersons, i);
+
+
+        List<UserRole> userRoleList = studentPersons.stream().map(person -> createUserRole(person, knowledgeLevelSeries)).toList();
         userRoleRepository.saveAll(userRoleList);
         yearGroupUserRoleCohortMap.put(i, userRoleList);
 
-        Map<String, WorkProjectSeriesSchema> shortCodeToSchemaMap = knowledgeLevelListMap.values()
+        Map<String, WorkProjectSeriesSchema> shortCodeToSchemaMap = carouselGroup.getOptionSchemas()
                 .stream()
-                .flatMap(Collection::stream)
-                .filter(schema -> schema.getWorkTaskType().getKnowledgeLevel().getLevelOrdinal() == i)
-                .filter(s -> s.getShortCode() != null).collect(Collectors.toMap(
+                .filter(s -> s.getShortCode() != null)
+                .collect(Collectors.toMap(
                 WorkProjectSeriesSchema::getShortCode,
                 Function.identity()
         ));
@@ -250,22 +246,13 @@ public class SchoolStudentsGenerator {
         return FURTHEST_GRADUATION_YEAR - i;
     }
 
-    private PartyNode addStudentToCohort(Person person) {
+    private PartyNode addStudentToCohort(Person person, PartyNode partyNodeParent) {
         PartyNode partyNode = new PartyNode(person);
-        Organization organization = this.yearGroupCohortMap.get(this.currentYearGroupInit);
-        PartyNode partyNodeParent = organizationPartyNodeMap.get(organization);
         partyNode.attachToParent(partyNodeParent);
         partyNodeList.add(partyNode);
         return partyNode;
     }
 
-    private UserRole registerStudent(Person person) {
-        KnowledgeLevel knowledgeLevel = this.yearGroupKnowledgeLevelMap.get(this.currentYearGroupInit);
-        KnowledgeLevelSeries knowledgeLevelSeries = knowledgeLevel.getKnowledgeLevelSeries();
-
-        return createUserRole(person, knowledgeLevelSeries);
-
-    }
 
     private @NotNull UserRole createUserRole(Person person, KnowledgeLevelSeries knowledgeLevelSeries) {
         UserRole userRole = new UserRole(knowledgeLevelSeries, person);
@@ -274,24 +261,5 @@ public class SchoolStudentsGenerator {
         return userRole;
     }
 
-
-    private List<UserRole> getStudentsInCohort(int cohortInt) {
-        Set<Party> personsInCohort = new HashSet<>(getPersonsInCohort(cohortInt));
-        return allStudents.stream().filter(userRole -> personsInCohort.contains(userRole.getParty())).toList();
-    }
-
-
-    private Set<Person> getPersonsInCohort(int cohortYearGroupInt) {
-        Organization organization = yearGroupCohortMap.get(cohortYearGroupInt);
-        return organizationPartyNodeMap.get(organization).getClosuresAsParent().stream().map(Closure::getChild).map(PartyNode::getParty).map(SchoolStudentsGenerator.convertPartyToPersonOrNull()).collect(Collectors.toSet());
-    }
-
-    @NotNull
-    private static Function<Party, Person> convertPartyToPersonOrNull() {
-        return party -> {
-            if (party instanceof Person person) return person;
-            else return null;
-        };
-    }
 
 }
