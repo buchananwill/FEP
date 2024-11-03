@@ -1,10 +1,7 @@
 package com.futuredyme.Sandbox.SchoolGenerators;
 
-import com.futuredyme.Entities.Party.Graph.PartyNode;
-import com.futuredyme.Entities.Party.Graph.PartyNodeRepository;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
-import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Party.Person.Person;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
@@ -66,7 +63,6 @@ public class SchoolStudentsGenerator {
 
 
     public SchoolStudentsGenerator(UserRoleTypeRepository userRoleTypeRepository, OrganizationTypeRepository organizationTypeRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, PersonGenerator personGenerator, OrganizationRepository organizationRepository, UserRoleRepository userRoleRepository,
-                                   PartyNodeRepository partyNodeRepository,
                                    CarouselGroupRepository carouselGroupRepository,
                                    CarouselOrderRepository carouselOrderRepository,
                                    WorkTaskTypeRepository workTaskTypeRepository) {
@@ -76,7 +72,6 @@ public class SchoolStudentsGenerator {
         this.personGenerator = personGenerator;
         this.organizationRepository = organizationRepository;
         this.userRoleRepository = userRoleRepository;
-        this.partyNodeRepository = partyNodeRepository;
         this.carouselGroupRepository = carouselGroupRepository;
         this.carouselOrderRepository = carouselOrderRepository;
         this.workTaskTypeRepository = workTaskTypeRepository;
