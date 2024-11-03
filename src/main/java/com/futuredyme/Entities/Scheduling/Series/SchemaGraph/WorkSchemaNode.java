@@ -119,6 +119,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     private List<WorkSchemaClosure> closuresAsChild = new ArrayList<>();
     @Getter
     @OneToMany(mappedBy = "sourceNode", orphanRemoval = true)
+    @NotAudited
     private List<WorkProjectSeriesAssignment> workProjectSeriesAssignments = new ArrayList<>();
 
     @Getter

@@ -18,6 +18,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
 
 @Component
 public class SandboxFiller implements Runnable {
@@ -72,20 +79,24 @@ public class SandboxFiller implements Runnable {
 
 
     public void run() {
-        this.initializeTypes.run(); // 1
-        this.juddTimetableConstants.run(); // 2
-        this.knowledgeDomainInitFromJson.initEntitiesFromJson(KNOWLEDGE_DOMAINS_INIT);
-        this.initializeKnowledgeLevels.run(); // 3
-        this.initializeWorkTaskTypes.run(); // 4
-        initWorkSchemaNodesFromJson.initEntitiesFromJson(WORK_SCHEMA_NODES_INIT);
-        initAutoCarouselGroupOptionsFromJson.initEntitiesFromJson(AUTO_CAROUSEL_GROUP_OPTIONS_INIT);
-        this.schoolStudentsGenerator.run(); // 6
-        carouselOptimizer.run(); // 6.5
-          this.hierarchyTestGenerator.run(); // 7
-        initFromJsonProviderRole.initEntitiesFromJson(PROVIDER_ROLE_INIT_JSON); // 8
-        assetRoleInitFromJson.initEntitiesFromJson(ASSET_ROLE_INIT_JSON); // 9
+        this.initializeTypes.run(); // 1: 247
+        this.juddTimetableConstants.run(); // 2: 172
+        this.knowledgeDomainInitFromJson.initEntitiesFromJson(KNOWLEDGE_DOMAINS_INIT); // 3: 45
+        this.initializeKnowledgeLevels.run(); // 4: 20
+        this.initializeWorkTaskTypes.run(); // 5: 194
+        initWorkSchemaNodesFromJson.initEntitiesFromJson(WORK_SCHEMA_NODES_INIT); // 6: 379
+        initAutoCarouselGroupOptionsFromJson.initEntitiesFromJson(AUTO_CAROUSEL_GROUP_OPTIONS_INIT); // 7: 182
+        this.schoolStudentsGenerator.run(); // 8: 681
+        carouselOptimizer.run(); // 9: 524
+          this.hierarchyTestGenerator.run(); // 10: 485
+        initFromJsonProviderRole.initEntitiesFromJson(PROVIDER_ROLE_INIT_JSON); // 11: 381
+        assetRoleInitFromJson.initEntitiesFromJson(ASSET_ROLE_INIT_JSON); // 12: 64
+
+
+
 //        addRandomProviderSuitabilities.accept(0.02F);
     }
+
 
 
 }

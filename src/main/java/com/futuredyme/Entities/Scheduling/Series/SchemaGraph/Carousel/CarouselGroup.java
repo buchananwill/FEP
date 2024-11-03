@@ -12,6 +12,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.envers.Audited;
+import org.hibernate.envers.NotAudited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
 import java.util.*;
@@ -65,6 +66,7 @@ public class CarouselGroup implements
 
     @Getter
     @OneToMany(mappedBy = "carouselGroup", cascade = {CascadeType.REMOVE, CascadeType.PERSIST}, orphanRemoval = true, fetch = FetchType.LAZY)
+    @NotAudited
     private List<Carousel> carousels = new ArrayList<>();
 
     @Getter
@@ -73,6 +75,7 @@ public class CarouselGroup implements
 
     @Getter
     @OneToMany(mappedBy = "carouselGroup", cascade = {CascadeType.REMOVE}, orphanRemoval = true, fetch = FetchType.LAZY)
+    @NotAudited
     private List<CarouselOrder> carouselOrders = new ArrayList<>();
 
     @Getter

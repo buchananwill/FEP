@@ -10,6 +10,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.envers.Audited;
+import org.hibernate.envers.NotAudited;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -65,6 +66,7 @@ public class CarouselOrder implements CollectionEntity<CarouselOrder, CarouselOr
     private CarouselGroup carouselGroup;
 
     @OneToMany(mappedBy = "carouselOrder", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @NotAudited
     private List<CarouselOrderItem> carouselOrderItems = new ArrayList<>();
 
     @Setter

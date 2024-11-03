@@ -1,14 +1,11 @@
 package com.futuredyme.Sandbox.SchoolGenerators;
 
-import com.futuredyme.Entities.Closures.Closure;
 import com.futuredyme.Entities.Party.Graph.PartyNode;
 import com.futuredyme.Entities.Party.Graph.PartyNodeRepository;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Party.Person.Person;
-import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
-import com.futuredyme.Entities.Roles.Party.PartyRoleRelationshipRepository;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
@@ -47,13 +44,10 @@ public class SchoolStudentsGenerator {
 
     private Map<Integer, KnowledgeLevel> yearGroupKnowledgeLevelMap = new HashMap<>();
 
-    private final List<PartyNode> partyNodeList = new ArrayList<>();
-
     private final Map<Integer, Organization> yearGroupCohortMap = new HashMap<>();
     private final Map<Integer, List<UserRole>> yearGroupUserRoleCohortMap = new HashMap<>();
-    private final List<PartyRoleRelationship> relationshipList = new ArrayList<>();
 
-    private final Map<Party, PartyNode> organizationPartyNodeMap = new HashMap<>();
+
     private final UserRoleTypeRepository userRoleTypeRepository;
     private final OrganizationTypeRepository organizationTypeRepository;
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
@@ -66,10 +60,8 @@ public class SchoolStudentsGenerator {
     private final Map<UserRole, CarouselOrder> personElectiveRankingMap = new HashMap<>();
 
     private UserRoleType studentUserRoleType;
-    private final PartyNodeRepository partyNodeRepository;
     private final CarouselGroupRepository carouselGroupRepository;
     private final CarouselOrderRepository carouselOrderRepository;
-    private final PartyRoleRelationshipRepository partyRoleRelationshipRepository;
     private Map<KnowledgeLevel, List<WorkProjectSeriesSchema>> knowledgeLevelListMap;
 
 
@@ -77,7 +69,6 @@ public class SchoolStudentsGenerator {
                                    PartyNodeRepository partyNodeRepository,
                                    CarouselGroupRepository carouselGroupRepository,
                                    CarouselOrderRepository carouselOrderRepository,
-                                   PartyRoleRelationshipRepository partyRoleRelationshipRepository,
                                    WorkTaskTypeRepository workTaskTypeRepository) {
         this.userRoleTypeRepository = userRoleTypeRepository;
         this.organizationTypeRepository = organizationTypeRepository;
@@ -88,7 +79,6 @@ public class SchoolStudentsGenerator {
         this.partyNodeRepository = partyNodeRepository;
         this.carouselGroupRepository = carouselGroupRepository;
         this.carouselOrderRepository = carouselOrderRepository;
-        this.partyRoleRelationshipRepository = partyRoleRelationshipRepository;
         this.workTaskTypeRepository = workTaskTypeRepository;
     }
 
@@ -112,10 +102,6 @@ public class SchoolStudentsGenerator {
 
         // Random Year Subject choices.
         RandomElectiveSubjects randomElectiveSubjects = new RandomElectiveSubjects();
-
-        partyNodeRepository.saveAll(partyNodeList);
-        partyNodeRepository.saveAll(organizationPartyNodeMap.values());
-        partyRoleRelationshipRepository.saveAll(this.relationshipList);
 
         // Returning this to 4 subjects for everyone but year 9. A-Level no longer 5 blocks.
         for (int i = 9; i < 14; i++) {
@@ -143,8 +129,6 @@ public class SchoolStudentsGenerator {
         workTaskTypeRepository.deleteAll(superfluousWtt);
 
 
-
-
     }
 
     private void createStudents(int i) {
@@ -162,14 +146,8 @@ public class SchoolStudentsGenerator {
 
         yearGroupUserRoleCohortMap.put(i, userRoleList);
 
-        addStudentsToCohort(studentPersons, i);
+//        addStudentsToCohort(studentPersons, i);
 
-    }
-
-    private void addStudentsToCohort(List<Person> studentPersons, int i) {
-        Organization organization = yearGroupCohortMap.get(i);
-        PartyNode partyNodeParent = organizationPartyNodeMap.get(organization);
-        partyNodeRepository.saveAllAndFlush(studentPersons.stream().map(person -> addStudentToCohort(person, partyNodeParent)).toList());
     }
 
     private void createYearGroupCohorts() {
@@ -179,8 +157,6 @@ public class SchoolStudentsGenerator {
             yearGroupCohortMap.put(i, studentYearGroupCohort);
         }
         organizationRepository.saveAllAndFlush(yearGroupCohortMap.values());
-        List<PartyNode> organizationPartyNodes = yearGroupCohortMap.values().stream().map(organization -> organizationPartyNodeMap.computeIfAbsent(organization, k -> new PartyNode(organization))).toList();
-        partyNodeRepository.saveAllAndFlush(organizationPartyNodes);
     }
 
     private static String getCarouseGroupName(int i) {
@@ -223,8 +199,6 @@ public class SchoolStudentsGenerator {
             }
         }
 
-        addStudentsToCohort(studentPersons, i);
-
 
         List<UserRole> userRoleList = studentPersons.stream().map(person -> createUserRole(person, knowledgeLevelSeries)).toList();
         userRoleRepository.saveAll(userRoleList);
@@ -244,13 +218,6 @@ public class SchoolStudentsGenerator {
 
     private static int getEntryYear(int i) {
         return FURTHEST_GRADUATION_YEAR - i;
-    }
-
-    private PartyNode addStudentToCohort(Person person, PartyNode partyNodeParent) {
-        PartyNode partyNode = new PartyNode(person);
-        partyNode.attachToParent(partyNodeParent);
-        partyNodeList.add(partyNode);
-        return partyNode;
     }
 
 

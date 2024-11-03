@@ -136,9 +136,11 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     private float userToProviderRatio = 30;
 
     @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.REMOVE, orphanRemoval = true, fetch = FetchType.LAZY)
+    @NotAudited
     private List<CarouselGroupOption> carouselGroupOptions = new ArrayList<>();
 
     @OneToMany(mappedBy = "workProjectSeriesSchema", fetch = FetchType.LAZY)
+    @NotAudited
     private Collection<CarouselOption> carouselOptions = new ArrayList<>();
 
 

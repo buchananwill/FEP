@@ -10,6 +10,7 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import jakarta.persistence.*;
 import lombok.Getter;
 import org.hibernate.envers.Audited;
+import org.hibernate.envers.NotAudited;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -71,6 +72,7 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
     private WorkProjectSeriesSchema workProjectSeriesSchema;
 
     @OneToMany(mappedBy = "carouselOption")
+    @NotAudited
     private List<CarouselOrderItem> assignedCarouselOptions = new ArrayList<>();
 
     @Getter
