@@ -1,4 +1,4 @@
-package com.futuredyme.Sandbox.JuddGenerators;
+package com.futuredyme.Sandbox.SchoolGenerators;
 
 import com.futuredyme.Entities.Time.*;
 import com.futuredyme.ServiceLayers.Repositories.CycleRepository;
@@ -6,7 +6,6 @@ import com.futuredyme.ServiceLayers.Repositories.CycleSubspanGroupRepository;
 import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;
 import com.futuredyme.ServiceLayers.Repositories.TimeSpanRepository;
 import com.futuredyme.Sandbox.GeneratorsV2.CycleSubspanGroupGenerator;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 

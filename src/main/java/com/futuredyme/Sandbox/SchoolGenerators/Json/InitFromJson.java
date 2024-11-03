@@ -1,4 +1,4 @@
-package com.futuredyme.Sandbox.JuddGenerators.Json;
+package com.futuredyme.Sandbox.SchoolGenerators.Json;
 
 import org.springframework.transaction.annotation.Transactional;
 

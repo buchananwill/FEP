@@ -1,4 +1,4 @@
-package com.futuredyme.Sandbox.JuddGenerators;
+package com.futuredyme.Sandbox.SchoolGenerators;
 
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
@@ -14,7 +14,6 @@ import com.futuredyme.Sandbox.CoreTypes.PartyAndRoleTypes;
 import com.futuredyme.Sandbox.CoreTypes.ServiceConstants;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 

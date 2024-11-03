@@ -1,4 +1,4 @@
-package com.futuredyme.Sandbox.JuddGenerators;
+package com.futuredyme.Sandbox.SchoolGenerators;
 
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
@@ -18,7 +18,6 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 

@@ -1,4 +1,4 @@
-package com.futuredyme.Sandbox.JuddGenerators.Json;
+package com.futuredyme.Sandbox.SchoolGenerators.Json;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -6,7 +6,6 @@ import com.futuredyme.Dto.InitRequests.BulkRepeatPostRequest;
 import com.futuredyme.Sandbox.GeneratorsV2.BulkRequestProcessors.BulkRequestProcessorList;
 import org.springframework.stereotype.Component;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;

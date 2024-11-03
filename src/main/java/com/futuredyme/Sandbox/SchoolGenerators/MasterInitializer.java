@@ -1,4 +1,4 @@
-package com.futuredyme.Sandbox.JuddGenerators;
+package com.futuredyme.Sandbox.SchoolGenerators;
 
 import com.futuredyme.ServiceLayers.Security.SchemaContextHolder;
 import org.jetbrains.annotations.NotNull;

@@ -1,4 +1,4 @@
-package com.futuredyme.Sandbox.JuddGenerators;
+package com.futuredyme.Sandbox.SchoolGenerators;
 
 import com.futuredyme.Dto.AutoCarouselGroupOptionDto;
 import com.futuredyme.Dto.InitRequests.AssetRolePostRequest;
@@ -10,10 +10,10 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGr
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.EntityViews.WorkSchemaNode.KnowledgeDomainsWithParentAndRgbDto;
-import com.futuredyme.Sandbox.JuddGenerators.Json.InitAutoCarouselGroupOptionsFromJson;
-import com.futuredyme.Sandbox.JuddGenerators.Json.InitFromJson;
-import com.futuredyme.Sandbox.JuddGenerators.Json.InitWorkSchemaNodesFromJson;
-import com.futuredyme.Sandbox.JuddGenerators.Json.ProviderRoleInitProcessor;
+import com.futuredyme.Sandbox.SchoolGenerators.Json.InitAutoCarouselGroupOptionsFromJson;
+import com.futuredyme.Sandbox.SchoolGenerators.Json.InitFromJson;
+import com.futuredyme.Sandbox.SchoolGenerators.Json.InitWorkSchemaNodesFromJson;
+import com.futuredyme.Sandbox.SchoolGenerators.Json.ProviderRoleInitProcessor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -32,7 +32,7 @@ public class SandboxFiller implements Runnable {
 
     private final InitializeTypes initializeTypes;
     private final JuddTimetableConstants juddTimetableConstants;
-    private final JuddStudentsGenerator juddStudentsGenerator;
+    private final SchoolStudentsGenerator schoolStudentsGenerator;
     private final HierarchyTestGenerator hierarchyTestGenerator;
     private final InitializeKnowledgeLevels initializeKnowledgeLevels;
     private final InitializeWorkTaskTypes initializeWorkTaskTypes;
@@ -49,7 +49,7 @@ public class SandboxFiller implements Runnable {
             JuddTimetableConstants juddTimetableConstants,
             InitializeKnowledgeLevels initializeKnowledgeLevels,
             InitializeWorkTaskTypes initializeWorkTaskTypes,
-            JuddStudentsGenerator juddStudentsGenerator,
+            SchoolStudentsGenerator schoolStudentsGenerator,
             HierarchyTestGenerator hierarchyTestGenerator,
             ProviderRoleInitProcessor initFromJsonProviderRole,
             InitFromJson<AssetRolePostRequest, AssetRole> assetRoleInitFromJson, InitFromJson<KnowledgeDomainsWithParentAndRgbDto, KnowledgeDomain> knowledgeDomainInitFromJson,
@@ -59,7 +59,7 @@ public class SandboxFiller implements Runnable {
         this.juddTimetableConstants = juddTimetableConstants;
         this.initializeKnowledgeLevels = initializeKnowledgeLevels;
         this.initializeWorkTaskTypes = initializeWorkTaskTypes;
-        this.juddStudentsGenerator = juddStudentsGenerator;
+        this.schoolStudentsGenerator = schoolStudentsGenerator;
         this.hierarchyTestGenerator = hierarchyTestGenerator;
         this.initFromJsonProviderRole = initFromJsonProviderRole;
         this.assetRoleInitFromJson = assetRoleInitFromJson;
@@ -79,7 +79,7 @@ public class SandboxFiller implements Runnable {
         this.initializeWorkTaskTypes.run(); // 4
         initWorkSchemaNodesFromJson.initEntitiesFromJson(WORK_SCHEMA_NODES_INIT);
         initAutoCarouselGroupOptionsFromJson.initEntitiesFromJson(AUTO_CAROUSEL_GROUP_OPTIONS_INIT);
-        this.juddStudentsGenerator.run(); // 6
+        this.schoolStudentsGenerator.run(); // 6
         carouselOptimizer.run(); // 6.5
           this.hierarchyTestGenerator.run(); // 7
         initFromJsonProviderRole.initEntitiesFromJson(PROVIDER_ROLE_INIT_JSON); // 8

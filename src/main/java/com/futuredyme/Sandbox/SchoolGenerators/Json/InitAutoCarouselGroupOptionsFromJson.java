@@ -1,11 +1,9 @@
-package com.futuredyme.Sandbox.JuddGenerators.Json;
+package com.futuredyme.Sandbox.SchoolGenerators.Json;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.futuredyme.Dto.AutoCarouselGroupOptionDto;
-import com.futuredyme.Dto.WorkSchemaNodeManualDefinitionDto;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroupOption;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeService;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;

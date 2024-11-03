@@ -151,4 +151,8 @@ public class CarouselGroup implements
         carouselOrders.add(carouselOrder);
         return carouselOrder;
     }
+
+    public List<WorkProjectSeriesSchema> getOptionSchemas() {
+        return carouselGroupOptions.stream().map(CarouselGroupOption::getWorkProjectSeriesSchema).toList();
+    }
 }

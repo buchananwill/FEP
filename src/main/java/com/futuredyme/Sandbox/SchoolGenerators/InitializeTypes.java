@@ -1,4 +1,4 @@
-package com.futuredyme.Sandbox.JuddGenerators;
+package com.futuredyme.Sandbox.SchoolGenerators;
 
 import com.futuredyme.Dto.Generic.Types.*;
 import com.futuredyme.Entities.Asset.AssetType;

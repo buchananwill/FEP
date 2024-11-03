@@ -5,7 +5,7 @@ import com.futuredyme.Dto.mapping.TenancyMapper;
 import com.futuredyme.Dto.mapping.TenancyMapperImpl;
 import com.futuredyme.Entities.Public.Tenancy;
 import com.futuredyme.Dto.TenancyDto;
-import com.futuredyme.Sandbox.JuddGenerators.SandboxFiller;
+import com.futuredyme.Sandbox.SchoolGenerators.SandboxFiller;
 import com.futuredyme.ServiceLayers.Flyway.FlywayConfig;
 import com.futuredyme.ServiceLayers.Repositories.TenancyRepository;
 import jakarta.persistence.EntityManager;

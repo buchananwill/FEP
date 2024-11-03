@@ -1,4 +1,4 @@
-package com.futuredyme.Sandbox.JuddGenerators.Json;
+package com.futuredyme.Sandbox.SchoolGenerators.Json;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;

@@ -1,6 +1,5 @@
-package com.futuredyme.Sandbox.JuddGenerators.Json;
+package com.futuredyme.Sandbox.SchoolGenerators.Json;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 
