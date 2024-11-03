@@ -2,6 +2,7 @@ package com.futuredyme.Entities.Asset;
 
 import com.futuredyme.Dto.Generic.Types.AssetTypeDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
+import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
@@ -38,7 +39,8 @@ public class Asset implements
         ClosureNode<Asset, AssetClosure>,
         SelfSerializing<Asset, AssetDto, Long>,
         EntityWithType<Asset, AssetType, AssetTypeDto>,
-        ResourceWithAvailability<AssetRole>
+        ResourceWithAvailability<AssetRole>,
+        Nameable
 
 {
 

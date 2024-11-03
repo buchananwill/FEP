@@ -5,9 +5,11 @@ import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Generic.Types.AssetRoleTypeDto;
 import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
+import com.futuredyme.Dto.Interfaces.HasWorkTaskTypeViewId;
 import com.futuredyme.Dto.ResourceRequirementItemRequest;
 import com.futuredyme.Dto.WorkTaskTypeMatrix;
 import com.futuredyme.Dto.WorkTaskTypeResourceRequirementPostRequest;
+import com.futuredyme.Dto.mapping.WorkTaskTypeMapper;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
@@ -56,10 +58,11 @@ public class WorkTaskTypeService extends AbstractBaseService<
     private final AssetRoleTypeService assetRoleTypeService;
     private final ProviderRoleTypeService providerRoleTypeService;
     private final WorkTaskTypeViewRepository workTaskTypeViewRepository;
+    private final WorkTaskTypeMapper workTaskTypeMapper;
 
     public WorkTaskTypeService(WorkTaskTypeRepository workTaskTypeRepository, KnowledgeDomainService knowledgeDomainService, KnowledgeLevelService knowledgeLevelService, ValidationTypeRepository validationTypeRepository,
                                WorkTaskTypeNameRepository workTaskTypeNameRepository, WorkTaskTypeMatrixHandler workTaskTypeMatrixHandler, AssetRoleTypeService assetRoleTypeService, ProviderRoleTypeService providerRoleTypeService,
-                               WorkTaskTypeViewRepository workTaskTypeViewRepository) {
+                               WorkTaskTypeViewRepository workTaskTypeViewRepository, WorkTaskTypeMapper workTaskTypeMapper) {
         this.workTaskTypeRepository = workTaskTypeRepository;
         this.knowledgeDomainService = knowledgeDomainService;
         this.knowledgeLevelService = knowledgeLevelService;
@@ -69,6 +72,7 @@ public class WorkTaskTypeService extends AbstractBaseService<
         this.assetRoleTypeService = assetRoleTypeService;
         this.providerRoleTypeService = providerRoleTypeService;
         this.workTaskTypeViewRepository = workTaskTypeViewRepository;
+        this.workTaskTypeMapper = workTaskTypeMapper;
     }
 
 
@@ -231,5 +235,13 @@ public class WorkTaskTypeService extends AbstractBaseService<
         responseMap.putAll(viewIdsToNewWorkTaskType);
         responseMap.putAll(workTaskTypeMap);
         return responseMap;
+    }
+
+    public WorkTaskType getWorkTaskType(HasWorkTaskTypeViewId viewId) {
+        return getOrCreateFromViewId(Set.of(getWorkTaskTypeViewId(viewId))).values().stream().findFirst().orElseThrow();
+    }
+
+    public WorkTaskTypeViewId getWorkTaskTypeViewId(HasWorkTaskTypeViewId viewId) {
+        return workTaskTypeMapper.toWorkTaskTypeViewId(viewId);
     }
 }

@@ -49,7 +49,6 @@ import static com.futuredyme.Utils.Maths.correctToZeroIndexing;
                 )
         }
 )
-
 @Entity
 @Table(name = "cycle_subspan", uniqueConstraints = {
         @UniqueConstraint(name = "uc_cycle_subspan_time_span_id", columnNames = {"time_span_id", "zero_indexed_cycle_day", "cycle_id"})

@@ -10,6 +10,7 @@ import lombok.Setter;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
+import org.springframework.lang.NonNull;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -41,6 +42,13 @@ public class Person extends Party implements SelfSerializing<Person, PersonDto, 
 
 
     public Person() {
+    }
+
+
+    public Person(@NonNull PersonDto personDto) {
+        setFamilyName(personDto.lName());
+        setPersonalName(personDto.fName());
+        setDateOfBirth(personDto.dateOfBirth());
     }
 
 

@@ -11,6 +11,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
 
 @Service
@@ -41,5 +43,9 @@ public class AssetRoleTypeService extends AbstractTypeService<AssetRole, AssetRo
     @Override
     protected JpaSpecificationExecutor<AssetRoleType> getSpecificationExecutor() {
         return assetRoleTypeRepository;
+    }
+
+    public List<AssetRoleType> findByName(Set<String> roleTypeNameSet) {
+        return assetRoleTypeRepository.findByNameIn(roleTypeNameSet);
     }
 }

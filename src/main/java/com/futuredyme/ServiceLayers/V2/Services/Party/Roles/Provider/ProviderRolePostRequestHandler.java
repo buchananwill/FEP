@@ -1,14 +1,22 @@
 package com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider;
 
+import com.futuredyme.Dto.AvailabilitySummaryDto;
+import com.futuredyme.Dto.Generic.Secondary.AssetDto;
 import com.futuredyme.Dto.PersonDto;
 import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleDto;
 import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
+import com.futuredyme.Dto.RolePostRequest;
+import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Party.Person.Person;
+import com.futuredyme.Entities.Roles.Asset.AssetRole;
+import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.AvailabilityCode;
 import com.futuredyme.Entities.Roles.Party.Provider.*;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspan;
+import com.futuredyme.ServiceLayers.Repositories.PersonRepository;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleAvailabilityRepository;
+import com.futuredyme.ServiceLayers.Repositories.ProviderRoleRepository;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleTypeWorkTaskTypeSuitabilityRepository;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Person.PersonService;
@@ -18,9 +26,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -36,6 +42,8 @@ public class ProviderRolePostRequestHandler extends RolePostRequestHandler<Perso
     private final ProviderRoleService providerRoleService;
     private final ProviderRoleAvailabilityRepository providerRoleAvailabilityRepository;
     private final CycleSubspanService cycleSubspanService;
+    private final PersonRepository personRepository;
+    private final ProviderRoleRepository providerRoleRepository;
 
 
     @Override
@@ -52,7 +60,8 @@ public class ProviderRolePostRequestHandler extends RolePostRequestHandler<Perso
     }
 
     public ProviderRolePostRequestHandler(PersonService personService, WorkTaskTypeService workTaskTypeService, ProviderRoleTypeWorkTaskTypeSuitabilityRepository providerRoleTypeWorkTaskTypeSuitabilityRepository, ProviderRoleTypeService providerRoleTypeService, ProviderRoleService providerRoleService,
-                                          ProviderRoleAvailabilityRepository providerRoleAvailabilityRepository, CycleSubspanService cycleSubspanService) {
+                                          ProviderRoleAvailabilityRepository providerRoleAvailabilityRepository, CycleSubspanService cycleSubspanService,
+                                          PersonRepository personRepository, ProviderRoleRepository providerRoleRepository) {
         this.personService = personService;
         this.workTaskTypeService = workTaskTypeService;
         this.providerRoleTypeWorkTaskTypeSuitabilityRepository = providerRoleTypeWorkTaskTypeSuitabilityRepository;
@@ -60,6 +69,8 @@ public class ProviderRolePostRequestHandler extends RolePostRequestHandler<Perso
         this.providerRoleService = providerRoleService;
         this.providerRoleAvailabilityRepository = providerRoleAvailabilityRepository;
         this.cycleSubspanService = cycleSubspanService;
+        this.personRepository = personRepository;
+        this.providerRoleRepository = providerRoleRepository;
     }
 
     @Override
@@ -72,6 +83,11 @@ public class ProviderRolePostRequestHandler extends RolePostRequestHandler<Perso
         return personService::getOrCreateEntity;
     }
 
+    @Override
+    protected Function<List<PersonDto>, List<Person>> baseEntityDtoListPersister() {
+        return list -> personRepository.saveAllAndFlush(list.stream().map(Person::new).toList());
+    }
+
 
     @Override
     protected ProviderRoleTypeWorkTaskTypeSuitability suitabilityPipelineWithoutSave(Person person, String roleTypeName, WorkTaskType workTaskType) {
@@ -82,6 +98,30 @@ public class ProviderRolePostRequestHandler extends RolePostRequestHandler<Perso
     @Override
     protected WorkTaskTypeService workTaskTypeService() {
         return workTaskTypeService;
+    }
+
+    @Override
+    protected Map<Person, Map<String, ProviderRole>> getBaseEntityToStringToRoleEntityMap(Map<PersonDto, Person> personDtoPersonMap, List<RolePostRequest<PersonDto>> rolePostRequests) {
+        Set<String> roleTypeNameSet = rolePostRequests.stream().map(RolePostRequest::getAvailabilities)
+                .flatMap(Collection::stream)
+                .map(AvailabilitySummaryDto::roleTypeName)
+                .collect(Collectors.toSet());
+        Map<String, ProviderRoleType> nameToEntityMap = MappingFunctions.getNameToEntityMap(providerRoleTypeService.findByName(roleTypeNameSet));
+        Map<Person, Map<String, ProviderRole>> personMapHashMap = new HashMap<>();
+
+        for (RolePostRequest<PersonDto> rolePostRequest : rolePostRequests) {
+            Person person = personDtoPersonMap.get(rolePostRequest.getBaseEntity());
+            Map<String, ProviderRole> stringAssetRoleMap = personMapHashMap.computeIfAbsent(person, k -> new HashMap<>());
+            for (AvailabilitySummaryDto availability : rolePostRequest.getAvailabilities()) {
+                stringAssetRoleMap.computeIfAbsent(availability.roleTypeName(), k -> new ProviderRole(person, nameToEntityMap.get(k)));
+            }
+        }
+
+        List<ProviderRole> list = personMapHashMap.values().stream().map(Map::values).flatMap(Collection::stream)
+                .toList();
+        providerRoleRepository.saveAllAndFlush(list);
+
+        return personMapHashMap;
     }
 
     @Override

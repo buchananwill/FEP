@@ -16,8 +16,5 @@ public interface WorkProjectSeriesSchemaSummaryMapper {
     @InheritInverseConfiguration(name = "toEntity")
     WorkProjectSeriesSchemaSummaryDto toDto(WorkProjectSeriesSchemaSummary workProjectSeriesSchemaSummary);
 
-    @Mapping(target = "knowledgeLevelName", source = "id.knowledgeLevelName")
-    @Mapping(target = "knowledgeDomainName", source = "id.knowledgeDomainName")
-    @Mapping(target = "taskTypeName", source = "id.taskTypeName")
-    WorkTaskTypeViewId toWorkTaskTypeViewId(WorkProjectSeriesSchemaSummary workProjectSeriesSchemaSummary);
+
 }
