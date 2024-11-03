@@ -1,15 +1,11 @@
 package com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider;
 
 import com.futuredyme.Dto.AvailabilitySummaryDto;
-import com.futuredyme.Dto.Generic.Secondary.AssetDto;
 import com.futuredyme.Dto.PersonDto;
 import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleDto;
 import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
 import com.futuredyme.Dto.RolePostRequest;
-import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Party.Person.Person;
-import com.futuredyme.Entities.Roles.Asset.AssetRole;
-import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.AvailabilityCode;
 import com.futuredyme.Entities.Roles.Party.Provider.*;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
@@ -32,7 +28,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
-public class ProviderRolePostRequestHandler extends RolePostRequestHandler<PersonDto, Person, ProviderRole, ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleAvailability, ProviderRoleDto> {
+public class ProviderRolePostRequestHandler extends RolePostRequestHandler<PersonDto, Person, ProviderRole, ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleAvailability, ProviderRoleDto, ProviderRoleType> {
 
     public static final int SECONDS_PER_HOUR = 3600;
     private final PersonService personService;
@@ -88,6 +84,24 @@ public class ProviderRolePostRequestHandler extends RolePostRequestHandler<Perso
         return list -> personRepository.saveAllAndFlush(list.stream().map(Person::new).toList());
     }
 
+    @Override
+    protected Map<String, ProviderRoleType> getStringToRoleTypeMap(RolePostRequest<PersonDto> request) {
+        return getStringToRoleTypeMap(List.of(request));
+    }
+
+    @Override
+    protected Map<String, ProviderRoleType> getStringToRoleTypeMap(List<RolePostRequest<PersonDto>> rolePostRequests) {
+        Set<String> roleTypeNameSet = rolePostRequests.stream().map(RolePostRequest::getRoleDataMap)
+                .map(Map::keySet)
+                .flatMap(Collection::stream)
+                .collect(Collectors.toSet());
+        return MappingFunctions.getNameToEntityMap(providerRoleTypeService.findByName(roleTypeNameSet));
+    }
+
+    @Override
+    protected ProviderRoleTypeWorkTaskTypeSuitability createSuitability(Person person, ProviderRoleType providerRoleType, WorkTaskType workTaskType) {
+        return new ProviderRoleTypeWorkTaskTypeSuitability(person, providerRoleType, workTaskType);
+    }
 
     @Override
     protected ProviderRoleTypeWorkTaskTypeSuitability suitabilityPipelineWithoutSave(Person person, String roleTypeName, WorkTaskType workTaskType) {
@@ -101,19 +115,18 @@ public class ProviderRolePostRequestHandler extends RolePostRequestHandler<Perso
     }
 
     @Override
-    protected Map<Person, Map<String, ProviderRole>> getBaseEntityToStringToRoleEntityMap(Map<PersonDto, Person> personDtoPersonMap, List<RolePostRequest<PersonDto>> rolePostRequests) {
-        Set<String> roleTypeNameSet = rolePostRequests.stream().map(RolePostRequest::getAvailabilities)
-                .flatMap(Collection::stream)
-                .map(AvailabilitySummaryDto::roleTypeName)
-                .collect(Collectors.toSet());
-        Map<String, ProviderRoleType> nameToEntityMap = MappingFunctions.getNameToEntityMap(providerRoleTypeService.findByName(roleTypeNameSet));
+    protected Map<Person, Map<String, ProviderRole>> getBaseEntityToStringToRoleEntityMap(Map<PersonDto, Person> personDtoPersonMap, List<RolePostRequest<PersonDto>> rolePostRequests, Map<String, ProviderRoleType> stringToRoleTypeMap) {
         Map<Person, Map<String, ProviderRole>> personMapHashMap = new HashMap<>();
 
         for (RolePostRequest<PersonDto> rolePostRequest : rolePostRequests) {
             Person person = personDtoPersonMap.get(rolePostRequest.getBaseEntity());
             Map<String, ProviderRole> stringAssetRoleMap = personMapHashMap.computeIfAbsent(person, k -> new HashMap<>());
-            for (AvailabilitySummaryDto availability : rolePostRequest.getAvailabilities()) {
-                stringAssetRoleMap.computeIfAbsent(availability.roleTypeName(), k -> new ProviderRole(person, nameToEntityMap.get(k)));
+            List<AvailabilitySummaryDto> availabilitySummaryDtos = rolePostRequest.getRoleDataMap().values().stream()
+                    .map(RolePostRequest.RoleData::availabilities)
+                    .flatMap(Collection::stream)
+                    .toList();
+            for (AvailabilitySummaryDto availability : availabilitySummaryDtos) {
+                stringAssetRoleMap.computeIfAbsent(availability.roleTypeName(), k -> new ProviderRole(person, stringToRoleTypeMap.get(k)));
             }
         }
 

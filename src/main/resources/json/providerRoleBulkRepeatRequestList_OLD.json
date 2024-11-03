@@ -1,0 +1,6165 @@
+[
+  {
+    "repeatPostRequestMap": {
+      "English": {
+        "postRequest": {
+          "roleTypeExample": {
+            "name": "Teacher"
+          },
+          "rating": 1,
+          "workTaskTypeExampleList": [
+            {
+              "knowledgeDomain": {
+                "name": "English"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "English"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "English"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "English"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "English"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "English"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "English"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            }
+          ]
+        },
+        "count": 8
+      },
+      "Drama": {
+        "postRequest": {
+          "roleTypeExample": {
+            "name": "Teacher"
+          },
+          "rating": 1,
+          "workTaskTypeExampleList": [
+            {
+              "knowledgeDomain": {
+                "name": "Drama"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Drama"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Drama"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Drama"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Drama"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Drama"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Drama"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            }
+          ]
+        },
+        "count": 5
+      }
+    }
+  },
+  {
+    "repeatPostRequestMap": {
+      "Economics": {
+        "postRequest": {
+          "roleTypeExample": {
+            "name": "Teacher"
+          },
+          "rating": 1,
+          "workTaskTypeExampleList": [
+            {
+              "knowledgeDomain": {
+                "name": "Economics"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Economics"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            }
+          ]
+        },
+        "count": 3
+      },
+      "GP": {
+        "postRequest": {
+          "roleTypeExample": {
+            "name": "Teacher"
+          },
+          "rating": 1,
+          "workTaskTypeExampleList": [
+            {
+              "knowledgeDomain": {
+                "name": "GP"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "GP"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            }
+          ]
+        },
+        "count": 2
+      }
+    }
+  },
+  {
+    "repeatPostRequestMap": {
+      "PE Department": {
+        "postRequest": {
+          "roleTypeExample": {
+            "name": "Teacher"
+          },
+          "rating": 1,
+          "workTaskTypeExampleList": [
+            {
+              "knowledgeDomain": {
+                "name": "PE"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "PE"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "PE"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "PE"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "PE"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "PE as an Option"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "PE as an Option"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "PE as an Option"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "PE as an Option"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "PE as an Option"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Games"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Games"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Games"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Games"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Games"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "PE"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "PE"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "PE as an Option"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "PE as an Option"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Games"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Games"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            }
+          ]
+        },
+        "count": 3
+      }
+    }
+  },
+  {
+    "repeatPostRequestMap": {
+      "RS": {
+        "postRequest": {
+          "roleTypeExample": {
+            "name": "Teacher"
+          },
+          "rating": 1,
+          "workTaskTypeExampleList": [
+            {
+              "knowledgeDomain": {
+                "name": "RS"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "RS"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "RS"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "RS"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "RS"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "RS"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "RS"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            }
+          ]
+        },
+        "count": 5
+      },
+      "Philosophy": {
+        "postRequest": {
+          "roleTypeExample": {
+            "name": "Teacher"
+          },
+          "rating": 1,
+          "workTaskTypeExampleList": [
+            {
+              "knowledgeDomain": {
+                "name": "Philosophy"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Philosophy"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            }
+          ]
+        },
+        "count": 2
+      }
+    }
+  },
+  {
+    "repeatPostRequestMap": {
+      "Classics Department": {
+        "postRequest": {
+          "roleTypeExample": {
+            "name": "Teacher"
+          },
+          "rating": 1,
+          "workTaskTypeExampleList": [
+            {
+              "knowledgeDomain": {
+                "name": "Classical Civ"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Classical Civ"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Latin"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Latin"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Latin"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Latin"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Latin"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Latin"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Latin"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            }
+          ]
+        },
+        "count": 3
+      }
+    }
+  },
+  {
+    "repeatPostRequestMap": {
+      "Maths": {
+        "postRequest": {
+          "roleTypeExample": {
+            "name": "Teacher"
+          },
+          "rating": 1,
+          "workTaskTypeExampleList": [
+            {
+              "knowledgeDomain": {
+                "name": "Maths"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Maths"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Maths"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Maths"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Maths"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Maths"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Maths"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            }
+          ]
+        },
+        "count": 15
+      },
+      "Further Maths": {
+        "postRequest": {
+          "roleTypeExample": {
+            "name": "Teacher"
+          },
+          "rating": 1,
+          "workTaskTypeExampleList": [
+            {
+              "knowledgeDomain": {
+                "name": "Further Maths 1"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Further Maths 1"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Further Maths 2"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Further Maths 2"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            }
+          ]
+        },
+        "count": 5
+      }
+    }
+  },
+  {
+    "repeatPostRequestMap": {
+      "Art Department": {
+        "postRequest": {
+          "roleTypeExample": {
+            "name": "Teacher"
+          },
+          "rating": 1,
+          "workTaskTypeExampleList": [
+            {
+              "knowledgeDomain": {
+                "name": "Art"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Art"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Art"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Art"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Art"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Art"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Art"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            }
+          ]
+        },
+        "count": 2
+      }
+    }
+  },
+  {
+    "repeatPostRequestMap": {
+      "Biology Department": {
+        "postRequest": {
+          "roleTypeExample": {
+            "name": "Teacher"
+          },
+          "rating": 1,
+          "workTaskTypeExampleList": [
+            {
+              "knowledgeDomain": {
+                "name": "Biology"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Biology"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Biology"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Biology"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Biology"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Biology"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Biology"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            }
+          ]
+        },
+        "count": 8
+      }
+    }
+  },
+  {
+    "repeatPostRequestMap": {
+      "Chemistry Department": {
+        "postRequest": {
+          "roleTypeExample": {
+            "name": "Teacher"
+          },
+          "rating": 1,
+          "workTaskTypeExampleList": [
+            {
+              "knowledgeDomain": {
+                "name": "Chemistry"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Chemistry"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Chemistry"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Chemistry"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Chemistry"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Chemistry"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Chemistry"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            }
+          ]
+        },
+        "count": 7
+      }
+    }
+  },
+  {
+    "repeatPostRequestMap": {
+      "Computing Department": {
+        "postRequest": {
+          "roleTypeExample": {
+            "name": "Teacher"
+          },
+          "rating": 1,
+          "workTaskTypeExampleList": [
+            {
+              "knowledgeDomain": {
+                "name": "Computing"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Computing"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Computing"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Computing"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Computing"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Computing"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Computing"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            }
+          ]
+        },
+        "count": 3
+      }
+    }
+  },
+  {
+    "repeatPostRequestMap": {
+      "Design and T Department": {
+        "postRequest": {
+          "roleTypeExample": {
+            "name": "Teacher"
+          },
+          "rating": 1,
+          "workTaskTypeExampleList": [
+            {
+              "knowledgeDomain": {
+                "name": "Design and T"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Design and T"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Design and T"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Design and T"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Design and T"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Design and T"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Design and T"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            }
+          ]
+        },
+        "count": 4
+      }
+    }
+  },
+  {
+    "repeatPostRequestMap": {
+      "French Department": {
+        "postRequest": {
+          "roleTypeExample": {
+            "name": "Teacher"
+          },
+          "rating": 1,
+          "workTaskTypeExampleList": [
+            {
+              "knowledgeDomain": {
+                "name": "French"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "French"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "French"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "French"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "French"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "French"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "French"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            }
+          ]
+        },
+        "count": 3
+      }
+    }
+  },
+  {
+    "repeatPostRequestMap": {
+      "Geography Department": {
+        "postRequest": {
+          "roleTypeExample": {
+            "name": "Teacher"
+          },
+          "rating": 1,
+          "workTaskTypeExampleList": [
+            {
+              "knowledgeDomain": {
+                "name": "Geography"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Geography"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Geography"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Geography"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Geography"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Geography"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Geography"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            }
+          ]
+        },
+        "count": 5
+      }
+    }
+  },
+  {
+    "repeatPostRequestMap": {
+      "German Department": {
+        "postRequest": {
+          "roleTypeExample": {
+            "name": "Teacher"
+          },
+          "rating": 1,
+          "workTaskTypeExampleList": [
+            {
+              "knowledgeDomain": {
+                "name": "German"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "German"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "German"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "German"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "German"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "German"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "German"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            }
+          ]
+        },
+        "count": 6
+      }
+    }
+  },
+  {
+    "repeatPostRequestMap": {
+      "History Department": {
+        "postRequest": {
+          "roleTypeExample": {
+            "name": "Teacher"
+          },
+          "rating": 1,
+          "workTaskTypeExampleList": [
+            {
+              "knowledgeDomain": {
+                "name": "History"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "History"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "History"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "History"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "History"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "History"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "History"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            }
+          ]
+        },
+        "count": 5
+      }
+    }
+  },
+  {
+    "repeatPostRequestMap": {
+      "Music Department": {
+        "postRequest": {
+          "roleTypeExample": {
+            "name": "Teacher"
+          },
+          "rating": 1,
+          "workTaskTypeExampleList": [
+            {
+              "knowledgeDomain": {
+                "name": "Music"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Music"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Music"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Music"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Music"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Music"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Music"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            }
+          ]
+        },
+        "count": 3
+      }
+    }
+  },
+  {
+    "repeatPostRequestMap": {
+      "Physics Department": {
+        "postRequest": {
+          "roleTypeExample": {
+            "name": "Teacher"
+          },
+          "rating": 1,
+          "workTaskTypeExampleList": [
+            {
+              "knowledgeDomain": {
+                "name": "Physics"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Physics"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Physics"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Physics"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Physics"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Physics"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Physics"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 7
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 8
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 9
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 10
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 11
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Form Period"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Registration"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Private Study"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 12
+              }
+            },
+            {
+              "knowledgeDomain": {
+                "name": "Learning Development"
+              },
+              "knowledgeLevel": {
+                "levelOrdinal": 13
+              }
+            }
+          ]
+        },
+        "count": 8
+      }
+    }
+  }
+]

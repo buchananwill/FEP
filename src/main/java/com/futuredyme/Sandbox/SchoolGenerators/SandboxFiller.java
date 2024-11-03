@@ -2,7 +2,8 @@ package com.futuredyme.Sandbox.SchoolGenerators;
 
 import com.futuredyme.Dto.AutoCarouselGroupOptionDto;
 import com.futuredyme.Dto.InitRequests.AssetRolePostRequest;
-import com.futuredyme.Dto.InitRequests.ProviderRolePostRequest;
+import com.futuredyme.Dto.PersonDto;
+import com.futuredyme.Dto.RolePostRequest;
 import com.futuredyme.Dto.WorkSchemaNodeManualDefinitionDto;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
@@ -13,17 +14,9 @@ import com.futuredyme.EntityViews.WorkSchemaNode.KnowledgeDomainsWithParentAndRg
 import com.futuredyme.Sandbox.SchoolGenerators.Json.InitAutoCarouselGroupOptionsFromJson;
 import com.futuredyme.Sandbox.SchoolGenerators.Json.InitFromJson;
 import com.futuredyme.Sandbox.SchoolGenerators.Json.InitWorkSchemaNodesFromJson;
-import com.futuredyme.Sandbox.SchoolGenerators.Json.ProviderRoleInitProcessor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
-
-import java.time.Duration;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 
 @Component
@@ -43,7 +36,8 @@ public class SandboxFiller implements Runnable {
     private final HierarchyTestGenerator hierarchyTestGenerator;
     private final InitializeKnowledgeLevels initializeKnowledgeLevels;
     private final InitializeWorkTaskTypes initializeWorkTaskTypes;
-    private final InitFromJson<ProviderRolePostRequest, ProviderRole> initFromJsonProviderRole;
+//    private final InitFromJson<ProviderRolePostRequest, ProviderRole> initFromJsonProviderRole;
+    private final InitFromJson<RolePostRequest<PersonDto>, ProviderRole> initFromJsonProviderRole;
     private final InitFromJson<AssetRolePostRequest, AssetRole> assetRoleInitFromJson;
     private final InitFromJson<KnowledgeDomainsWithParentAndRgbDto, KnowledgeDomain> knowledgeDomainInitFromJson;
     private final CarouselOptimizer carouselOptimizer;
@@ -58,7 +52,7 @@ public class SandboxFiller implements Runnable {
             InitializeWorkTaskTypes initializeWorkTaskTypes,
             SchoolStudentsGenerator schoolStudentsGenerator,
             HierarchyTestGenerator hierarchyTestGenerator,
-            ProviderRoleInitProcessor initFromJsonProviderRole,
+            InitFromJson<RolePostRequest<PersonDto>, ProviderRole> initFromJsonProviderRole,
             InitFromJson<AssetRolePostRequest, AssetRole> assetRoleInitFromJson, InitFromJson<KnowledgeDomainsWithParentAndRgbDto, KnowledgeDomain> knowledgeDomainInitFromJson,
             CarouselOptimizer carouselOptimizer,
             AddRandomProviderSuitabilities addRandomProviderSuitabilities, InitWorkSchemaNodesFromJson initWorkSchemaNodesFromJson, InitAutoCarouselGroupOptionsFromJson initAutoCarouselGroupOptionsFromJson) {

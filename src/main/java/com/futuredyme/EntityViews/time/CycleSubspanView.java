@@ -69,7 +69,7 @@ public class CycleSubspanView implements LongIdentifiable {
     }
 
     public DayOfWeek getDayOfWeek() {
-        return DayOfWeek.of((getCycleDayZero()+getZeroIndexedCycleDay()) % 7);
+        return DayOfWeek.of(1+(getCycleDayZero()+getZeroIndexedCycleDay()) % 7);
     }
 
 }
