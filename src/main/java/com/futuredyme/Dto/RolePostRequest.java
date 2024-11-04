@@ -16,7 +16,7 @@ public class RolePostRequest<T> {
         this.roleDataMap = roleDataMap;
     }
 
-    public static record RoleData(List<SuitabilitySummaryDto> suitabilities, List<AvailabilitySummaryDto> availabilities) {
+    public record RoleData(List<SuitabilitySummaryDto> suitabilities, List<AvailabilitySummaryDto> availabilities) {
     }
 
 }

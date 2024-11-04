@@ -1,7 +1,7 @@
 package com.futuredyme.Sandbox.SchoolGenerators;
 
 import com.futuredyme.Dto.AutoCarouselGroupOptionDto;
-import com.futuredyme.Dto.InitRequests.AssetRolePostRequest;
+import com.futuredyme.Dto.Generic.Secondary.AssetDto;
 import com.futuredyme.Dto.PersonDto;
 import com.futuredyme.Dto.RolePostRequest;
 import com.futuredyme.Dto.WorkSchemaNodeManualDefinitionDto;
@@ -38,7 +38,7 @@ public class SandboxFiller implements Runnable {
     private final InitializeWorkTaskTypes initializeWorkTaskTypes;
 //    private final InitFromJson<ProviderRolePostRequest, ProviderRole> initFromJsonProviderRole;
     private final InitFromJson<RolePostRequest<PersonDto>, ProviderRole> initFromJsonProviderRole;
-    private final InitFromJson<AssetRolePostRequest, AssetRole> assetRoleInitFromJson;
+    private final InitFromJson<RolePostRequest<AssetDto>, AssetRole> assetRoleInitFromJson;
     private final InitFromJson<KnowledgeDomainsWithParentAndRgbDto, KnowledgeDomain> knowledgeDomainInitFromJson;
     private final CarouselOptimizer carouselOptimizer;
     private final AddRandomProviderSuitabilities addRandomProviderSuitabilities;
@@ -53,7 +53,7 @@ public class SandboxFiller implements Runnable {
             SchoolStudentsGenerator schoolStudentsGenerator,
             HierarchyTestGenerator hierarchyTestGenerator,
             InitFromJson<RolePostRequest<PersonDto>, ProviderRole> initFromJsonProviderRole,
-            InitFromJson<AssetRolePostRequest, AssetRole> assetRoleInitFromJson, InitFromJson<KnowledgeDomainsWithParentAndRgbDto, KnowledgeDomain> knowledgeDomainInitFromJson,
+            InitFromJson<RolePostRequest<AssetDto>, AssetRole> assetRoleInitFromJson, InitFromJson<KnowledgeDomainsWithParentAndRgbDto, KnowledgeDomain> knowledgeDomainInitFromJson,
             CarouselOptimizer carouselOptimizer,
             AddRandomProviderSuitabilities addRandomProviderSuitabilities, InitWorkSchemaNodesFromJson initWorkSchemaNodesFromJson, InitAutoCarouselGroupOptionsFromJson initAutoCarouselGroupOptionsFromJson) {
         this.initializeTypes = initializeTypes;

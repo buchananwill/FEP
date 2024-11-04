@@ -39,46 +39,57 @@ public class Color implements SelfSerializing<Color, ColorDto, Long>, HasColor, 
     private ColorEmbeddable colorEmbeddable = new ColorEmbeddable();
     @Column(name = "name", length = 63)
     private String name;
+
     @Setter
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     @NotAudited
     private Set<KnowledgeDomain> knowledgeDomains = new LinkedHashSet<>();
+
     @Setter
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     @NotAudited
     private Set<ProviderRole> providerRoles = new LinkedHashSet<>();
+
     @Setter
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     @NotAudited
     private Set<AssetRole> assetRoles = new LinkedHashSet<>();
+
     @Setter
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     @NotAudited
     private Set<UserRole> userRoles = new LinkedHashSet<>();
+
     @Setter
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     @NotAudited
     private Set<UserRoleType> userRoleTypes = new LinkedHashSet<>();
+
     @Setter
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     @NotAudited
     private Set<ProviderRoleType> providerRoleTypes = new LinkedHashSet<>();
+
     @Setter
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     @NotAudited
     private Set<Party> parties = new LinkedHashSet<>();
+
     @Setter
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     @NotAudited
     private Set<OrganizationType> organizationTypes = new LinkedHashSet<>();
+
     @Setter
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     @NotAudited
     private Set<KnowledgeLevel> knowledgeLevels = new LinkedHashSet<>();
+
     @Setter
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     @NotAudited
     private Set<KnowledgeLevelSeries> knowledgeLevelSeries = new LinkedHashSet<>();
+
     @Setter
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     @NotAudited

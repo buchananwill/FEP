@@ -58,7 +58,6 @@ public record AssetDto(
         return this;
     }
 
-    @JsonIgnore
     @Override
     public String getName() {
         return name();
