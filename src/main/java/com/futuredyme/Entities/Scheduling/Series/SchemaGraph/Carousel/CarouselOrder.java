@@ -90,6 +90,18 @@ public class CarouselOrder implements CollectionEntity<CarouselOrder, CarouselOr
         this.userRole.getCarouselOrders().add(this);
     }
 
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getId());
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof CarouselOrder that)) return false;
+        return Objects.equals(getId(), that.getId());
+    }
+
     public List<CarouselOrderItem> getListOfActiveElectives() {
         return carouselOrderItems.stream().filter(CarouselOrderItem::isActive).toList();
     }

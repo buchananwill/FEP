@@ -11,7 +11,6 @@ import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.function.Function;
@@ -23,13 +22,17 @@ public class ElectiveCarouselOptimisation {
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
     private final CarouselRepository carouselRepository;
     private final CarouselOptionRepository carouselOptionRepository;
+    private final CarouselOrderItemRepository carouselOrderItemRepository;
+    private final CarouselOrderRepository carouselOrderRepository;
 
     public ElectiveCarouselOptimisation(WorkSchemaNodeRepository workSchemaNodeRepository,
                                         CarouselRepository carouselRepository,
-                                        CarouselOptionRepository carouselOptionRepository) {
+                                        CarouselOptionRepository carouselOptionRepository, CarouselOrderItemRepository carouselOrderItemRepository, CarouselOrderRepository carouselOrderRepository) {
         this.workSchemaNodeRepository = workSchemaNodeRepository;
         this.carouselRepository = carouselRepository;
         this.carouselOptionRepository = carouselOptionRepository;
+        this.carouselOrderItemRepository = carouselOrderItemRepository;
+        this.carouselOrderRepository = carouselOrderRepository;
     }
 
     public static CarouselMatrix<WorkProjectSeriesSchema> convertElectiveRankingsToMatrix(List<CarouselOrder> carouselOrderList, CarouselGroup carouselGroup) {
@@ -68,6 +71,7 @@ public class ElectiveCarouselOptimisation {
                 .map(CarouselOrderItem::getWorkProjectSeriesSchema).toList();
 
     }
+
 
     public void assignOrderItemsToCarousels(CarouselMatrix<WorkProjectSeriesSchema> matrix, List<CarouselOrder> carouselOrderList, List<Carousel> carousels) {
         ArrayDeque<Carousel> carouselArrayDeque = new ArrayDeque<>(carousels);
@@ -128,24 +132,21 @@ public class ElectiveCarouselOptimisation {
         return workSchemaNodeRepository.saveAllAndFlush(workSchemaNodes);
     }
 
-    @Transactional
-    public void initialiseAndPersistCarouselOptions(CarouselGroup carouselGroup) {
+    public List<CarouselOrderItem> initialiseAndPersistCarouselOptions(CarouselGroup carouselGroup) {
         List<CarouselOrder> carouselOrders = carouselGroup.getCarouselOrders();
 
         CarouselMatrix<WorkProjectSeriesSchema> carouselMatrix = convertElectiveRankingsToMatrix(carouselOrders, carouselGroup);
         List<Carousel> carousels = carouselGroup.getCarousels();
         assignOrderItemsToCarousels(carouselMatrix, carouselOrders, carousels);
+        carouselOptionRepository.saveAllAndFlush(carouselGroup.getCarouselOptions());
 
-        carouselRepository.saveAllAndFlush(carousels);
-
-        List<CarouselOrderItem> activeItems = carouselOrders.stream().map(CarouselOrder::getOrderItems)
+        return carouselOrders.stream().map(CarouselOrder::getOrderItems)
                 .flatMap(List::stream)
                 .filter(CarouselOrderItem::isActive)
                 .toList();
 
-        balanceCarouselOptions(activeItems);
-        carouselOptionRepository.flush();
     }
+
 
     public void balanceCarouselOptions(List<CarouselOrderItem> activeItems) {
 

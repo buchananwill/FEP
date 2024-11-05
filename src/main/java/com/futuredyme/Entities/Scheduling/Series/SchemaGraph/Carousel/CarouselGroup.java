@@ -65,7 +65,7 @@ public class CarouselGroup implements
     private String name;
 
     @Getter
-    @OneToMany(mappedBy = "carouselGroup", cascade = {CascadeType.REMOVE, CascadeType.PERSIST}, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "carouselGroup", cascade = {CascadeType.ALL}, orphanRemoval = true, fetch = FetchType.LAZY)
     @NotAudited
     private List<Carousel> carousels = new ArrayList<>();
 

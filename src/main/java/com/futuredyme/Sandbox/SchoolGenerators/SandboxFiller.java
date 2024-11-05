@@ -73,18 +73,18 @@ public class SandboxFiller implements Runnable {
 
 
     public void run() {
-        this.initializeTypes.run(); // 1: 247
-        this.juddTimetableConstants.run(); // 2: 172
-        this.knowledgeDomainInitFromJson.initEntitiesFromJson(KNOWLEDGE_DOMAINS_INIT); // 3: 45
-        this.initializeKnowledgeLevels.run(); // 4: 20
-        this.initializeWorkTaskTypes.run(); // 5: 194
-        initWorkSchemaNodesFromJson.initEntitiesFromJson(WORK_SCHEMA_NODES_INIT); // 6: 379
-        initAutoCarouselGroupOptionsFromJson.initEntitiesFromJson(AUTO_CAROUSEL_GROUP_OPTIONS_INIT); // 7: 182
-        this.schoolStudentsGenerator.run(); // 8: 681
-        carouselOptimizer.run(); // 9: 524
-          this.hierarchyTestGenerator.run(); // 10: 485
-        initFromJsonProviderRole.initEntitiesFromJson(PROVIDER_ROLE_INIT_JSON); // 11: 381
-        assetRoleInitFromJson.initEntitiesFromJson(ASSET_ROLE_INIT_JSON); // 12: 64
+        this.initializeTypes.run(); // 1
+        this.juddTimetableConstants.run(); // 2
+        this.knowledgeDomainInitFromJson.initEntitiesFromJson(KNOWLEDGE_DOMAINS_INIT); // 3
+        this.initializeKnowledgeLevels.run(); // 4
+        this.initializeWorkTaskTypes.run(); // 5
+        initWorkSchemaNodesFromJson.initEntitiesFromJson(WORK_SCHEMA_NODES_INIT); // 6
+        initAutoCarouselGroupOptionsFromJson.initEntitiesFromJson(AUTO_CAROUSEL_GROUP_OPTIONS_INIT); // 7
+        this.schoolStudentsGenerator.run(); // 8
+        carouselOptimizer.run(); // 9
+          this.hierarchyTestGenerator.run(); // 10
+        initFromJsonProviderRole.initEntitiesFromJson(PROVIDER_ROLE_INIT_JSON); // 11
+        assetRoleInitFromJson.initEntitiesFromJson(ASSET_ROLE_INIT_JSON); // 12
 
 
 

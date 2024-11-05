@@ -189,6 +189,12 @@ public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<
         return getCarouselOptions();
     }
 
+    public CarouselOption addItem(WorkProjectSeriesSchema workProjectSeriesSchema) {
+        CarouselOption carouselOption = new CarouselOption(this, workProjectSeriesSchema);
+        carouselOptions.add(carouselOption);
+        return carouselOption;
+    }
+
     @Override
     public CarouselDto convertToDto() {
         return new CarouselDto(
@@ -208,11 +214,5 @@ public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<
     @Override
     public void setName(String name) {
         this.name = name;
-    }
-
-    public CarouselOption addItem(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        CarouselOption carouselOption = new CarouselOption(this, workProjectSeriesSchema);
-        carouselOptions.add(carouselOption);
-        return carouselOption;
     }
 }
