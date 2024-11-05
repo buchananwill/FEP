@@ -136,7 +136,7 @@ public class ElectiveCarouselOptimisation {
         List<Carousel> carousels = carouselGroup.getCarousels();
         assignOrderItemsToCarousels(carouselMatrix, carouselOrders, carousels);
 
-        carouselRepository.saveAll(carousels);
+        carouselRepository.saveAllAndFlush(carousels);
 
         List<CarouselOrderItem> activeItems = carouselOrders.stream().map(CarouselOrder::getOrderItems)
                 .flatMap(List::stream)
@@ -144,6 +144,7 @@ public class ElectiveCarouselOptimisation {
                 .toList();
 
         balanceCarouselOptions(activeItems);
+        carouselOptionRepository.flush();
     }
 
     public void balanceCarouselOptions(List<CarouselOrderItem> activeItems) {
