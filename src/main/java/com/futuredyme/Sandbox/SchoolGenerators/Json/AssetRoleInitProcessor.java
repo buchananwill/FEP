@@ -2,33 +2,34 @@ package com.futuredyme.Sandbox.SchoolGenerators.Json;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.futuredyme.Dto.InitRequests.AssetRolePostRequest;
-import com.futuredyme.Dto.InitRequests.BulkRepeatPostRequest;
+import com.futuredyme.Dto.Generic.Secondary.AssetDto;
+import com.futuredyme.Dto.RolePostRequest;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
-import com.futuredyme.Sandbox.GeneratorsV2.BulkRequestProcessors.AssetRoleBulkRequestProcessor;
-import com.futuredyme.Sandbox.GeneratorsV2.BulkRequestProcessors.BulkRequestProcessorList;
+import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetRolePostRequestHandler;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.List;
 
 @Component
-public class AssetRoleInitProcessor extends AbstractBulkRequestJsonProcessor<AssetRolePostRequest, AssetRole> implements InitFromJson<AssetRolePostRequest, AssetRole> {
+public class AssetRoleInitProcessor extends AbstractInitFromJson<RolePostRequest<AssetDto>, AssetRole> {
 
-    private final AssetRoleBulkRequestProcessor assetRoleBulkRequestProcessor;
+    private final ObjectMapper objectMapper;
+    private final AssetRolePostRequestHandler assetRolePostRequestHandler;
 
-    public AssetRoleInitProcessor(ObjectMapper objectMapper, AssetRoleBulkRequestProcessor assetRoleBulkRequestProcessor) {
-        super(objectMapper);
-        this.assetRoleBulkRequestProcessor = assetRoleBulkRequestProcessor;
+    public AssetRoleInitProcessor(@Qualifier("objectMapper") ObjectMapper objectMapper, AssetRolePostRequestHandler assetRolePostRequestHandler) {
+        super();
+        this.objectMapper = objectMapper;
+        this.assetRolePostRequestHandler = assetRolePostRequestHandler;
     }
 
     @Override
-    protected BulkRequestProcessorList<AssetRolePostRequest, AssetRole> getProcessor() {
-        return assetRoleBulkRequestProcessor;
-    }
-
-    @Override
-    protected TypeReference<List<BulkRepeatPostRequest<AssetRolePostRequest>>> getTypeReference() {
-        return new TypeReference<>() {
+    protected void processJsonFile(InputStream jsonStream) throws IOException {
+        TypeReference<List<RolePostRequest<AssetDto>>> typeReference = new TypeReference<>() {
         };
+        List<RolePostRequest<AssetDto>> rolePostRequests = objectMapper.readValue(jsonStream, typeReference);
+        assetRolePostRequestHandler.handleBatchPostRequest(rolePostRequests);
     }
 }

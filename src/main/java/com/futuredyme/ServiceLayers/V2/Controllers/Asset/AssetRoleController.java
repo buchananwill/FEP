@@ -78,9 +78,9 @@ public class AssetRoleController extends AbstractCrudBatchWithTypeController<Ass
 
 
     }
-    @PostMapping("/createFromRolePostRequestBulk")
+    @PostMapping("/createFromRolePostRequestBatch")
     public ResponseEntity<List<AssetRoleDto>> createFromPostRequest(@RequestBody List<RolePostRequest<AssetDto>> requests) {
-                    requests.forEach(assetRolePostRequestHandler::handleSinglePostRequest);
+                    assetRolePostRequestHandler.handleBatchPostRequest(requests);
                     return ResponseEntity.ok().build();
 
     }

@@ -1,12 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Demo;
 
-import com.futuredyme.Dto.InitRequests.AssetRolePostRequest;
-import com.futuredyme.Dto.InitRequests.BulkRepeatPostRequest;
-import com.futuredyme.Dto.InitRequests.ProviderRolePostRequest;
-import com.futuredyme.Dto.Generic.Secondary.AssetRoleDto;
-import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleDto;
 import com.futuredyme.Dto.Generic.Tertiary.UserRoleDto;
-import com.futuredyme.Sandbox.GeneratorsV2.GeneratorService;
 import com.futuredyme.Sandbox.GeneratorsV2.JuddStudentsGeneratorV2;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import org.slf4j.Logger;
@@ -24,12 +18,9 @@ public class GeneratorController {
 
     private final JuddStudentsGeneratorV2 juddStudentsGeneratorV2;
 
-    private final GeneratorService generatorService;
-
     private static final Logger logger = LoggerFactory.getLogger(GeneratorController.class);
-    public GeneratorController(JuddStudentsGeneratorV2 juddStudentsGeneratorV2, GeneratorService generatorService) {
+    public GeneratorController(JuddStudentsGeneratorV2 juddStudentsGeneratorV2) {
         this.juddStudentsGeneratorV2 = juddStudentsGeneratorV2;
-        this.generatorService = generatorService;
     }
 
     @PostMapping("/studentsWithCarouselOrders")
@@ -46,28 +37,6 @@ public class GeneratorController {
             return ResponseEntity.internalServerError().build();
         }
     }
-
-    @PostMapping("/providerRoles")
-    public ResponseEntity<List<ProviderRoleDto>> generateProviderRoles(@RequestBody BulkRepeatPostRequest<ProviderRolePostRequest> request) {
-        try {
-            return ResponseEntity.ok(generatorService.generateProviderRoles(request));
-        } catch (Exception e) {
-            logger.error(e.getMessage() + Arrays.toString(e.getStackTrace()));
-            return ResponseEntity.internalServerError().build();
-        }
-    }
-
-    @PostMapping("/assetRoles")
-    public ResponseEntity<List<AssetRoleDto>> generateAssetRoles(@RequestBody BulkRepeatPostRequest<AssetRolePostRequest> request) {
-        try {
-            return ResponseEntity.ok(generatorService.generateAssetRoles(request));
-        } catch (Exception e) {
-            logger.error(e.getMessage() + Arrays.toString(e.getStackTrace()));
-            return ResponseEntity.internalServerError().build();
-        }
-    }
-
-
 
 
 }
