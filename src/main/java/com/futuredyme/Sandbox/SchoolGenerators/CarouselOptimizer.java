@@ -16,14 +16,10 @@ import java.util.List;
 public class CarouselOptimizer implements Runnable {
 
     private final CarouselGroupRepository carouselGroupRepository;
-    private final ElectiveCarouselOptimisation electiveCarouselOptimisation;
-    private final CarouselOrderItemRepository carouselOrderItemRepository;
     private final CarouselOrderService carouselOrderService;
 
     public CarouselOptimizer(CarouselGroupRepository carouselGroupRepository, ElectiveCarouselOptimisation electiveCarouselOptimisation, CarouselOrderItemRepository carouselOrderItemRepository, CarouselOrderService carouselOrderService) {
         this.carouselGroupRepository = carouselGroupRepository;
-        this.electiveCarouselOptimisation = electiveCarouselOptimisation;
-        this.carouselOrderItemRepository = carouselOrderItemRepository;
         this.carouselOrderService = carouselOrderService;
     }
 
@@ -38,9 +34,4 @@ public class CarouselOptimizer implements Runnable {
 
     }
 
-    private void optimizeGroup(CarouselGroup carouselGroup) {
-        List<CarouselOrderItem> activeItems = electiveCarouselOptimisation.initialiseAndPersistCarouselOptions(carouselGroup);
-        electiveCarouselOptimisation.balanceCarouselOptions(activeItems);
-        carouselOrderItemRepository.flush();
-    }
 }

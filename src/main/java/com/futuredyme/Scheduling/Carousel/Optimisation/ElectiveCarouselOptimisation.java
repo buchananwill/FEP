@@ -20,19 +20,12 @@ import java.util.stream.Collectors;
 public class ElectiveCarouselOptimisation {
     private static final Logger log = LoggerFactory.getLogger(ElectiveCarouselOptimisation.class);
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
-    private final CarouselRepository carouselRepository;
     private final CarouselOptionRepository carouselOptionRepository;
-    private final CarouselOrderItemRepository carouselOrderItemRepository;
-    private final CarouselOrderRepository carouselOrderRepository;
 
     public ElectiveCarouselOptimisation(WorkSchemaNodeRepository workSchemaNodeRepository,
-                                        CarouselRepository carouselRepository,
-                                        CarouselOptionRepository carouselOptionRepository, CarouselOrderItemRepository carouselOrderItemRepository, CarouselOrderRepository carouselOrderRepository) {
+                                        CarouselOptionRepository carouselOptionRepository) {
         this.workSchemaNodeRepository = workSchemaNodeRepository;
-        this.carouselRepository = carouselRepository;
         this.carouselOptionRepository = carouselOptionRepository;
-        this.carouselOrderItemRepository = carouselOrderItemRepository;
-        this.carouselOrderRepository = carouselOrderRepository;
     }
 
     public static CarouselMatrix<WorkProjectSeriesSchema> convertElectiveRankingsToMatrix(List<CarouselOrder> carouselOrderList, CarouselGroup carouselGroup) {
@@ -130,21 +123,6 @@ public class ElectiveCarouselOptimisation {
             workSchemaNodes.add(new WorkSchemaNode(true));
         }
         return workSchemaNodeRepository.saveAllAndFlush(workSchemaNodes);
-    }
-
-    public List<CarouselOrderItem> initialiseAndPersistCarouselOptions(CarouselGroup carouselGroup) {
-        List<CarouselOrder> carouselOrders = carouselGroup.getCarouselOrders();
-
-        CarouselMatrix<WorkProjectSeriesSchema> carouselMatrix = convertElectiveRankingsToMatrix(carouselOrders, carouselGroup);
-        List<Carousel> carousels = carouselGroup.getCarousels();
-        assignOrderItemsToCarousels(carouselMatrix, carouselOrders, carousels);
-        carouselOptionRepository.saveAllAndFlush(carouselGroup.getCarouselOptions());
-
-        return carouselOrders.stream().map(CarouselOrder::getOrderItems)
-                .flatMap(List::stream)
-                .filter(CarouselOrderItem::isActive)
-                .toList();
-
     }
 
 

@@ -41,7 +41,6 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
     private final UserRoleRepository userRoleRepository;
 
     private final CarouselOptionService carouselOptionService;
-    private final WorkSchemaNodeRepository workSchemaNodeRepository;
     private final CarouselGroupRepository carouselGroupRepository;
     private final ElectiveCarouselOptimisation electiveCarouselOptimisation;
 
@@ -51,7 +50,6 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.userRoleRepository = userRoleRepository;
         this.carouselOptionService = carouselOptionService;
-        this.workSchemaNodeRepository = workSchemaNodeRepository;
         this.carouselGroupRepository = carouselGroupRepository;
         this.electiveCarouselOptimisation = electiveCarouselOptimisation;
     }
