@@ -6,7 +6,7 @@ import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import java.io.Serializable;
 
 
-public record DataNodeDto<T extends Identifiable<?>>(T data, Long id, Integer distanceFromRoot) implements NodeDto, Serializable, LongIdentifiable {
+public record DataNodeDto<T extends Identifiable<?>>(T data, Long id) implements NodeDto, Serializable, LongIdentifiable {
     @Override
     public Long getId() {
         return id();
@@ -17,7 +17,7 @@ public record DataNodeDto<T extends Identifiable<?>>(T data, Long id, Integer di
         return "DataNodeDto[" +
                 "data=" + data + ", " +
                 "id=" + id + ", " +
-                "distanceFromRoot=" + distanceFromRoot + ']';
+                ']';
     }
 
 

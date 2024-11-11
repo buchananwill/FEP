@@ -41,10 +41,9 @@ public class GraphDtoBuilder<
     public GraphDto<W> getGraphDto(Set<C> allClosures, Set<N> allNodes) {
         List<ClosureDto> closureDtoList = allClosures.stream().map(ClosureDto::extractWithLongId).toList();
         List<W> nodeDtoWrapperList = allNodes.stream().map(N::convertToDto).toList();
-        Map<Long, Integer> depthFromRootMap = getDepthFromRootMap(allClosures);
         Map<Long, Integer> numberOfChildrenMap = getNumberOfChildrenMap(allClosures);
 
-        Function<W, DataNodeDto<W>> nodeMappingFunction = getNodeMappingFunction(depthFromRootMap);
+        Function<W, DataNodeDto<W>> nodeMappingFunction = getNodeMappingFunction();
         List<DataNodeDto<W>> dataNodeDtoList = nodeDtoWrapperList.stream().map(nodeMappingFunction).sorted((n1, n2) -> {
             int childrenComparison = numberOfChildrenMap.get(n2.data().getId()) - numberOfChildrenMap.get(n1.data().getId());
             return childrenComparison != 0 ? childrenComparison : n1.hashCode() - n2.hashCode();
@@ -52,8 +51,8 @@ public class GraphDtoBuilder<
         return new GraphDto<>(dataNodeDtoList, closureDtoList);
     }
 
-    private Function<W, DataNodeDto<W>> getNodeMappingFunction(Map<Long, Integer> depthFromRootMap) {
-        return (W data) -> new DataNodeDto<>(data, data.getId(), depthFromRootMap.get(data.getId()));
+    private Function<W, DataNodeDto<W>> getNodeMappingFunction() {
+        return (W data) -> new DataNodeDto<>(data, data.getId());
     }
 
     private Map<Long, Integer> getNumberOfChildrenMap(Set<C> allClosures) {
@@ -64,18 +63,6 @@ public class GraphDtoBuilder<
                 }
         );
         return numberOfChildrenMap;
-    }
-
-    @NotNull
-    private Map<Long, Integer> getDepthFromRootMap(Set<C> allClosures) {
-        Map<Long, Integer> depthFromRootMap = new HashMap<>();
-        allClosures.forEach(closure -> {
-                    Integer depth = closure.getDepth();
-                    N child = closure.getChild();
-                    depthFromRootMap.compute(child.getId(), (k, v) -> v == null || depth > v ? depth : v );
-                }
-        );
-        return depthFromRootMap;
     }
 
     public Stream<C> getClosureStream(N parent, Integer depth, String depthOp){
