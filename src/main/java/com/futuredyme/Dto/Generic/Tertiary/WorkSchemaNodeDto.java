@@ -13,7 +13,6 @@ import org.javatozod.GenerateZodSchema;
 
 import javax.annotation.Nullable;
 import java.io.Serializable;
-import java.util.List;
 import java.util.Objects;
 
 /**
@@ -29,7 +28,6 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
     @NotNull(message = "priority missing")
     private final Float priority;
 
-    private final List<Long> workSchemaNodeAssignmentIds;
     @Nullable
     private final Long carouselOptionId;
     private final Long id;
@@ -37,7 +35,7 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
     private final Long knowledgeDomainId;
     @Nullable
     private final Long knowledgeLevelId;
-    @Nullable
+
     @Size(min = 1, max = 50)
     private final String name;
     @Nullable
@@ -57,7 +55,6 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
     public WorkSchemaNodeDto(
             Float dominanceFactor,
             Float priority,
-            List<Long> workSchemaNodeAssignmentIds,
             @Nullable Long carouselOptionId,
             Long id,
             @Nullable Long knowledgeDomainId,
@@ -72,7 +69,6 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
 
         this.dominanceFactor = dominanceFactor;
         this.priority = priority;
-        this.workSchemaNodeAssignmentIds = workSchemaNodeAssignmentIds;
         this.carouselOptionId = carouselOptionId;
         this.id = id;
         this.knowledgeDomainId = knowledgeDomainId;
@@ -87,7 +83,7 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
 
     @Override
     public int hashCode() {
-        return Objects.hash(workProjectSeriesSchemaId, id, name, knowledgeLevelId, knowledgeDomainId, carouselId, carouselGroupId, workSchemaNodeAssignmentIds);
+        return Objects.hash(workProjectSeriesSchemaId, id, name, knowledgeLevelId, knowledgeDomainId, carouselId, carouselGroupId);
     }
 
     @Override
@@ -101,8 +97,7 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
                 Objects.equals(this.knowledgeLevelId, entity.knowledgeLevelId) &&
                 Objects.equals(this.knowledgeDomainId, entity.knowledgeDomainId) &&
                 Objects.equals(this.carouselId, entity.carouselId) &&
-                Objects.equals(this.carouselGroupId, entity.carouselGroupId) &&
-                Objects.equals(this.workSchemaNodeAssignmentIds, entity.workSchemaNodeAssignmentIds);
+                Objects.equals(this.carouselGroupId, entity.carouselGroupId);
     }
 
     @Override
@@ -115,7 +110,7 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
                 "knowledgeDomainId = " + knowledgeDomainId + ", " +
                 "carouselId = " + carouselId + ", " +
                 "carouselGroupId = " + carouselGroupId + ", " +
-                "workSchemaNodeAssignmentIds = " + workSchemaNodeAssignmentIds + ")";
+                ")";
     }
 
     @Override
