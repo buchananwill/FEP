@@ -1,12 +1,16 @@
 package com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes;
 
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
+import com.futuredyme.Dto.mapping.KnowledgeLevelMapper;
+import com.futuredyme.Entities.Interfaces.HasName;
+import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ui.Color;
+import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
@@ -40,7 +44,7 @@ import java.util.Objects;
         @UniqueConstraint(name = "uc_knowledge_level", columnNames = {"level_ordinal", "knowledge_level_series_id"})
 })
 @Audited
-public class KnowledgeLevel implements LongIdentifiable, SelfSerializing<KnowledgeLevel, KnowledgeLevelDto, Long> {
+public class KnowledgeLevel implements LongIdentifiable, SelfSerializing<KnowledgeLevel, KnowledgeLevelDto, Long>, Nameable {
     @Basic(fetch = FetchType.EAGER)
     String name;
     @Id
@@ -145,12 +149,7 @@ public class KnowledgeLevel implements LongIdentifiable, SelfSerializing<Knowled
 
     @Override
     public KnowledgeLevelDto convertToDto() {
-        return new KnowledgeLevelDto(
-                getId(),
-                getName(),
-                getLevelOrdinal(),
-                getKnowledgeLevelSeries().getId()
-        );
+        return MapperProvider.getMapper(KnowledgeLevelMapper.class).toDto(this);
     }
 
     public Long getId() {

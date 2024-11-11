@@ -3,8 +3,8 @@ package com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.DeliveryAllocationLeaf;
 import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.DeliveryAllocationList;
-import com.futuredyme.Dto.Generic.Secondary.CarouselDto;
 import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
+import com.futuredyme.Dto.Generic.Secondary.CarouselDto;
 import com.futuredyme.Entities.Interfaces.CollectionEntity;
 import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Interfaces.Nameable;
@@ -18,12 +18,12 @@ import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.Carousel.AggregatingEntryTokenManager;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import jakarta.persistence.*;
+import lombok.Getter;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 
 import java.util.*;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 
@@ -61,15 +61,18 @@ public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<
 
     private String name;
 
+    @Getter
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "carousel", orphanRemoval = true)
     @Fetch(FetchMode.SUBSELECT)
     private List<CarouselOption> carouselOptions = new ArrayList<>();
 
     /** Carousel Ordinal is one-indexed
      * */
+    @Getter
     @Column(name = "carousel_ordinal")
     private Integer carouselOrdinal;
 
+    @Getter
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "carousel_group_id", nullable = false)
     private CarouselGroup carouselGroup;
@@ -77,13 +80,21 @@ public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<
     /**
      *
      * */
+
+    @Getter
     @OneToOne(orphanRemoval = true, fetch = FetchType.LAZY)
     @MapsId
+    @JoinColumn(name = "work_schema_node_id")
     private WorkSchemaNode workSchemaNode;
 
     protected Carousel(CarouselGroup carouselGroup, WorkSchemaNode workSchemaNode) {
         this.carouselGroup = carouselGroup;
+        setWorkSchemaNode(workSchemaNode);
+    }
+
+    public void setWorkSchemaNode(WorkSchemaNode workSchemaNode) {
         this.workSchemaNode = workSchemaNode;
+        workSchemaNode.setCarousel(this);
     }
 
     protected Carousel() {
@@ -117,28 +128,20 @@ public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<
                 .toList();
     }
 
-    public WorkSchemaNode getWorkSchemaNode() {
-        return workSchemaNode;
-    }
-
-    public void setWorkSchemaNode(WorkSchemaNode workSchemaNode) {
-        this.workSchemaNode = workSchemaNode;
-    }
-
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(getId());
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof Carousel carousel)) return false;
-        return Objects.equals(id, carousel.getId());
+        return Objects.equals(getId(), carousel.getId());
     }
 
     public Long getId() {
-        return id;
+        return id != null ? id : workSchemaNode.getId();
     }
 
     public Set<WorkProjectSeriesSchema> getWorkProjectSeriesSchemas() {
@@ -146,13 +149,13 @@ public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<
     }
 
     public Set<CarouselOrderItem> getSubscribers() {
-        return carouselOptions.stream().map(CarouselOption::getAssignedCarouselOrderItems).flatMap(Set::stream).collect(Collectors.toSet());
+        return carouselOptions.stream().map(CarouselOption::getAssignedCarouselOrderItems).flatMap(Collection::stream).collect(Collectors.toSet());
     }
 
     public CarouselOption getOption(WorkTaskType workTaskType) {
         for (CarouselOption carouselOption : carouselOptions) {
             WorkProjectSeriesSchema workProjectSeriesSchema = carouselOption.getWorkProjectSeriesSchema();
-            if (workProjectSeriesSchema== null) {
+            if (workProjectSeriesSchema == null) {
                     System.out.println("about to error");
                     throw new NullPointerException();
             }
@@ -163,19 +166,6 @@ public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<
         return Optional.<CarouselOption>empty().orElseThrow();
     }
 
-    public void copyToCarouselGroup(CarouselGroup carouselGroup, Function<String, WorkSchemaNode> schemaNodeFunction) {
-        Carousel copiedCarousel = Factory.create(schemaNodeFunction, carouselGroup, getCarouselOrdinal());
-        copiedCarousel.setName(buildName(carouselOrdinal, carouselGroup));
-
-        this.getCarouselOptions().forEach(carouselOption -> carouselOption.copyToCarousel(copiedCarousel, schemaNodeFunction));
-
-
-    }
-
-    public Integer getCarouselOrdinal() {
-        return carouselOrdinal;
-    }
-
     public void setCarouselOrdinal(Integer carouselOrdinal) {
         this.carouselOrdinal = carouselOrdinal;
         setName(buildName(carouselOrdinal, getCarouselGroup()));
@@ -183,14 +173,6 @@ public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<
 
     private String buildName(Integer carouselOrdinal, CarouselGroup carouselGroup1) {
         return String.format("%s - %s", carouselGroup1.getName(), carouselOrdinal);
-    }
-
-    public List<CarouselOption> getCarouselOptions() {
-        return carouselOptions;
-    }
-
-    public CarouselGroup getCarouselGroup() {
-        return carouselGroup;
     }
 
     public void setCarouselGroup(CarouselGroup carouselGroup) {
@@ -205,6 +187,12 @@ public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<
     @Override
     public List<CarouselOption> getIntersectionItems() {
         return getCarouselOptions();
+    }
+
+    public CarouselOption addItem(WorkProjectSeriesSchema workProjectSeriesSchema) {
+        CarouselOption carouselOption = new CarouselOption(this, workProjectSeriesSchema);
+        carouselOptions.add(carouselOption);
+        return carouselOption;
     }
 
     @Override
@@ -226,11 +214,5 @@ public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<
     @Override
     public void setName(String name) {
         this.name = name;
-    }
-
-    public CarouselOption addOption(WorkProjectSeriesSchema workProjectSeriesSchema, WorkSchemaNode workSchemaNode) {
-        CarouselOption carouselOption = new CarouselOption(workSchemaNode, this, workProjectSeriesSchema);
-        carouselOptions.add(carouselOption);
-        return carouselOption;
     }
 }

@@ -1,23 +1,28 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkTask;
 
-import com.futuredyme.Dto.Bespoke.IntersectionGeneratorMatrix;
 import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Generic.Types.AssetRoleTypeDto;
 import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
+import com.futuredyme.Dto.Interfaces.HasWorkTaskTypeViewId;
 import com.futuredyme.Dto.ResourceRequirementItemRequest;
+import com.futuredyme.Dto.SuitabilitySummaryDto;
 import com.futuredyme.Dto.WorkTaskTypeMatrix;
 import com.futuredyme.Dto.WorkTaskTypeResourceRequirementPostRequest;
+import com.futuredyme.Dto.mapping.WorkTaskTypeMapper;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.*;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.ValidationType;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkTaskTypeView;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkTaskTypeViewId;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkTaskTypeViewRepository;
 import com.futuredyme.ServiceLayers.Repositories.ValidationTypeRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
-import com.futuredyme.ServiceLayers.Utils.IntersectionGenerator;
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.Utils.Specifications.WorkTaskTypeSpec;
 import com.futuredyme.ServiceLayers.V2.Interfaces.NamedEntitySearch;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
@@ -34,7 +39,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.function.Function;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 @Service
@@ -54,9 +58,12 @@ public class WorkTaskTypeService extends AbstractBaseService<
     private final WorkTaskTypeMatrixHandler workTaskTypeMatrixHandler;
     private final AssetRoleTypeService assetRoleTypeService;
     private final ProviderRoleTypeService providerRoleTypeService;
+    private final WorkTaskTypeViewRepository workTaskTypeViewRepository;
+    private final WorkTaskTypeMapper workTaskTypeMapper;
 
     public WorkTaskTypeService(WorkTaskTypeRepository workTaskTypeRepository, KnowledgeDomainService knowledgeDomainService, KnowledgeLevelService knowledgeLevelService, ValidationTypeRepository validationTypeRepository,
-                               WorkTaskTypeNameRepository workTaskTypeNameRepository, WorkTaskTypeMatrixHandler workTaskTypeMatrixHandler, AssetRoleTypeService assetRoleTypeService, ProviderRoleTypeService providerRoleTypeService) {
+                               WorkTaskTypeNameRepository workTaskTypeNameRepository, WorkTaskTypeMatrixHandler workTaskTypeMatrixHandler, AssetRoleTypeService assetRoleTypeService, ProviderRoleTypeService providerRoleTypeService,
+                               WorkTaskTypeViewRepository workTaskTypeViewRepository, WorkTaskTypeMapper workTaskTypeMapper) {
         this.workTaskTypeRepository = workTaskTypeRepository;
         this.knowledgeDomainService = knowledgeDomainService;
         this.knowledgeLevelService = knowledgeLevelService;
@@ -65,6 +72,8 @@ public class WorkTaskTypeService extends AbstractBaseService<
         this.workTaskTypeMatrixHandler = workTaskTypeMatrixHandler;
         this.assetRoleTypeService = assetRoleTypeService;
         this.providerRoleTypeService = providerRoleTypeService;
+        this.workTaskTypeViewRepository = workTaskTypeViewRepository;
+        this.workTaskTypeMapper = workTaskTypeMapper;
     }
 
 
@@ -98,7 +107,7 @@ public class WorkTaskTypeService extends AbstractBaseService<
     }
 
 
-    protected @NotNull WorkTaskTypeName findOrCreateName(@NotNull String name) {
+    public @NotNull WorkTaskTypeName findOrCreateName(@NotNull String name) {
         return workTaskTypeNameRepository.findByName(name).orElseGet(() -> workTaskTypeNameRepository.save(new WorkTaskTypeName(name)));
     }
 
@@ -122,72 +131,6 @@ public class WorkTaskTypeService extends AbstractBaseService<
     @Override
     public List<WorkTaskTypeDto> getDtoListByNameLike(String typeNameLike) {
         return getEntitiesByNameLike(typeNameLike).stream().map(WorkTaskType::convertToDto).toList();
-    }
-
-    @Transactional
-    public List<WorkTaskTypeDto> generateWorkTaskTypeDtoListFromMatrix(IntersectionGeneratorMatrix<KnowledgeDomainDto, KnowledgeLevelDto> intersectionGeneratorMatrix, Long validationTypeId) {
-        ValidationType validationType = validationTypeRepository.findById(validationTypeId).orElseThrow();
-        List<WorkTaskTypeDto> list = generateWorkTaskTypesFromMatrix(intersectionGeneratorMatrix, validationType).stream().map(WorkTaskType::convertToDto).toList();
-        workTaskTypeRepository.flush();
-        return list;
-    }
-
-    @Transactional
-    public List<WorkTaskType> generateWorkTaskTypesFromMatrix(IntersectionGeneratorMatrix<KnowledgeDomainDto, KnowledgeLevelDto> generatorMatrix, ValidationType validationType) {
-        Predicate<String> nameExists = workTaskTypeRepository::existsByName_Name;
-        Predicate<WorkTaskType> workTaskTypeNameExists = (WorkTaskType wtt) -> nameExists.test(wtt.getName());
-        List<List<Integer>> matrix = generatorMatrix.getGeneratorMatrix();
-        List<KnowledgeLevelDto> columnReferenceList = generatorMatrix.getColumnReferenceList();
-        List<KnowledgeDomainDto> rowReferenceList = generatorMatrix.getRowReferenceList();
-        List<KnowledgeLevel> knowledgeLevelList = knowledgeLevelService.getEntitiesByDtosWithIdList(columnReferenceList);
-        List<KnowledgeDomain> knowledgeDomainList = knowledgeDomainService.getEntitiesByDtosWithIdList(rowReferenceList);
-        IntersectionGeneratorMatrix<KnowledgeDomain, KnowledgeLevel> knowledgeDomainKnowledgeLevelIntersectionGeneratorMatrix = new IntersectionGeneratorMatrix<>(knowledgeDomainList, knowledgeLevelList, matrix);
-        IntersectionGenerator<KnowledgeDomain, KnowledgeLevel, WorkTaskType> intersectionGenerator = new IntersectionGenerator<>(
-                (knowledgeDomain ->
-                        (knowledgeLevel ->
-                                (counter) -> {
-                                    String name = String.format("%s: %s (%s)", knowledgeDomain.getName(), knowledgeLevel.getName(), counter);
-                                    return new WorkTaskType(findOrCreateName(name), knowledgeDomain, knowledgeLevel, validationType);
-                                }))
-        );
-        List<WorkTaskType> workTaskTypes = intersectionGenerator.generateFromMatrix(knowledgeDomainKnowledgeLevelIntersectionGeneratorMatrix);
-        Map<Boolean, List<WorkTaskType>> collect = workTaskTypes.stream().collect(Collectors.groupingBy(workTaskTypeNameExists::test));
-        List<WorkTaskType> responseTypes;
-        if (collect.containsKey(false)) {
-            responseTypes = workTaskTypeRepository.saveAll(collect.get(false));
-        } else {
-            responseTypes = new ArrayList<>();
-        }
-        if (collect.containsKey(true)) {
-
-            List<String> nameList = collect.get(true).stream().map(WorkTaskType::getName).toList();
-            Map<String, WorkTaskType> nameToExistingTaskMap = workTaskTypeRepository.findByName_NameIn(nameList).stream().collect(Collectors.toMap(
-                    WorkTaskType::getName,
-                    Function.identity()
-            ));
-            List<WorkTaskType> stillNeedSaving = new ArrayList<>();
-            for (WorkTaskType workTaskType : collect.get(true)) {
-                WorkTaskType workTaskTypePrior = nameToExistingTaskMap.get(workTaskType.getName());
-                if (workTaskTypePrior.getValidationType().equals(workTaskType.getValidationType())) {
-                    responseTypes.add(workTaskTypePrior);
-                } else {
-                    String duplicateName = workTaskType.getName();
-                    addUuidSuffix(workTaskType, duplicateName);
-                    while (workTaskTypeNameExists.test(workTaskType)) {
-                        addUuidSuffix(workTaskType, duplicateName);
-                    }
-                    stillNeedSaving.add(workTaskType);
-                }
-            }
-            List<WorkTaskType> workTaskTypesSavedWithSuffixedNames = workTaskTypeRepository.saveAll(stillNeedSaving);
-            responseTypes.addAll(workTaskTypesSavedWithSuffixedNames);
-        }
-        return responseTypes;
-
-    }
-
-    private static void addUuidSuffix(WorkTaskType workTaskType, String duplicateName) {
-        workTaskType.setName(duplicateName + UUID.randomUUID());
     }
 
     public List<WorkTaskTypeNameDto> getNames() {
@@ -247,4 +190,59 @@ public class WorkTaskTypeService extends AbstractBaseService<
     }
 
 
+    // TODO include delivery validation within this process.
+    public Map<WorkTaskTypeViewId, WorkTaskType> getOrCreateFromViewId(Set<WorkTaskTypeViewId> collect) {
+
+        List<WorkTaskTypeView> allById = workTaskTypeViewRepository.findAllById(collect);
+        Map<WorkTaskTypeViewId, WorkTaskTypeView> existingWttMap = allById.stream().collect(Collectors.toMap(
+                        WorkTaskTypeView::getId,
+                        Function.identity()
+                )
+        );
+        List<WorkTaskType> workTaskTypes = workTaskTypeRepository.findAllById(existingWttMap.values().stream().map(WorkTaskTypeView::getWorkTypeTypeId).collect(Collectors.toSet()));
+        Map<Long, WorkTaskType> longWorkTaskTypeMap = MappingFunctions.mapIdsToEntities(workTaskTypes);
+
+        // Pair up existing WTTs
+        Map<WorkTaskTypeViewId, WorkTaskType> workTaskTypeMap = MappingFunctions.replaceValuesKeepKeys(
+                existingWttMap,
+                value -> longWorkTaskTypeMap.get(value.getWorkTypeTypeId())
+        );
+
+        // Filter and create new WTTs
+        List<WorkTaskTypeViewId> newWorkTaskTypesNeeded = collect.stream()
+                .filter(id -> !workTaskTypeMap.containsKey(id))
+                .toList();
+        Set<String> knowledgeDomainNames = newWorkTaskTypesNeeded.stream().map(WorkTaskTypeViewId::getKnowledgeDomainName).collect(Collectors.toSet());
+        Set<String> knowledgeLevelNames = newWorkTaskTypesNeeded.stream().map(WorkTaskTypeViewId::getKnowledgeLevelName).collect(Collectors.toSet());
+        Set<String> workTaskTypeNames = newWorkTaskTypesNeeded.stream().map(WorkTaskTypeViewId::getTaskTypeName).collect(Collectors.toSet());
+        Map<String, KnowledgeDomain> nameToKdMap = knowledgeDomainService.getEntitiesByName(knowledgeDomainNames);
+        Map<String, KnowledgeLevel> nameToKlMap = knowledgeLevelService.getEntitiesByName(knowledgeLevelNames);
+        Map<String, WorkTaskTypeName> nameToWttnMap = MappingFunctions.getNameToEntityMap(workTaskTypeNameRepository.findByNameIn(workTaskTypeNames));
+        Function<WorkTaskTypeViewId, WorkTaskType> viewIdToWttFunction = viewId -> {
+            KnowledgeDomain knowledgeDomain = nameToKdMap.get(viewId.getKnowledgeDomainName());
+            KnowledgeLevel knowledgeLevel = nameToKlMap.get(viewId.getKnowledgeLevelName());
+            WorkTaskTypeName workTaskTypeName = nameToWttnMap.get(viewId.getTaskTypeName());
+            return new WorkTaskType(workTaskTypeName, knowledgeDomain, knowledgeLevel, null);
+        };
+
+        Map<WorkTaskTypeViewId, WorkTaskType> viewIdsToNewWorkTaskType = newWorkTaskTypesNeeded.stream().collect(Collectors.toMap(
+                Function.identity(),
+                viewIdToWttFunction
+        ));
+        workTaskTypeRepository.saveAllAndFlush(viewIdsToNewWorkTaskType.values());
+
+        // Collect together
+        Map<WorkTaskTypeViewId, WorkTaskType> responseMap = new HashMap<>();
+        responseMap.putAll(viewIdsToNewWorkTaskType);
+        responseMap.putAll(workTaskTypeMap);
+        return responseMap;
+    }
+
+    public WorkTaskType getWorkTaskType(SuitabilitySummaryDto viewId) {
+        return getOrCreateFromViewId(Set.of(getWorkTaskTypeViewId(viewId))).values().stream().findFirst().orElseThrow();
+    }
+
+    public WorkTaskTypeViewId getWorkTaskTypeViewId(SuitabilitySummaryDto viewId) {
+        return workTaskTypeMapper.toWorkTaskTypeViewId(viewId);
+    }
 }

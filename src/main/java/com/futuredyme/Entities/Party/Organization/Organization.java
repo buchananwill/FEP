@@ -14,13 +14,38 @@ import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
+import org.springframework.data.jpa.repository.EntityGraph;
 
 import java.util.*;
 
+@NamedEntityGraph(
+        name = Organization.PASCAL_CASE,
+        attributeNodes = {
+                @NamedAttributeNode("name"),
+                @NamedAttributeNode(value = "workSchemaNodeAssignment", subgraph = "workSchemaNodeAssignmentSubgraph"),
+                @NamedAttributeNode(value = "type", subgraph = "organizationTypeSubgraph")
+        },
+        subgraphs = {
+                @NamedSubgraph(
+                        name = "workSchemaNodeAssignmentSubgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode("workSchemaNodeId")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "organizationTypeSubgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode("name")
+                        }
+                )
+        }
+)
 @Entity
 @Table(name = "organization")
 @Inheritance(strategy = InheritanceType.JOINED)
@@ -31,28 +56,39 @@ public class Organization extends Party implements ClosureNode<Organization, Org
     public static final String CAMEL_CASE = "organization";
     @Transient
     private final ClosureManager<Organization, OrganizationRelationship> closureManager = new ClosureManager<>(this, OrganizationRelationship::new).setShortestPath(false);
+
+    @Setter
+    @Getter
     @Basic
     @Column(unique = true)
     private String name;
 
+    @Setter
+    @Getter
     @OneToOne(mappedBy = "organization", cascade = CascadeType.ALL, orphanRemoval = true)
     private WorkSchemaNodeAssignment workSchemaNodeAssignment;
 
+    @Getter
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")
     @Fetch(FetchMode.SUBSELECT)
     private List<OrganizationRelationship> closuresAsParent = new ArrayList<>();
+
+    @Getter
     @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")
     @Fetch(FetchMode.SUBSELECT)
     private List<OrganizationRelationship> closuresAsChild = new ArrayList<>();
 
     // Todo: replace this with a OneToMany "PartyGroupCharacteristics" collection, with the intersection entity providing a common table, or table_per_class for various characteristics of groups.
+    @Setter
+    @Getter
     @ManyToOne(fetch = FetchType.LAZY)
     @NotAudited
     private OrganizationType type;
 
-    @OneToMany(mappedBy = "organization", orphanRemoval = true)
+    @Getter
+    @OneToMany(mappedBy = "organization", orphanRemoval = true, fetch = FetchType.LAZY)
     private List<WorkProjectSeriesAssignment> workProjectSeriesAssignments = new ArrayList<>();
 
     /**
@@ -76,42 +112,14 @@ public class Organization extends Party implements ClosureNode<Organization, Org
         closureManager.addRecursiveRelationship();
     }
 
-    public List<WorkProjectSeriesAssignment> getWorkProjectSeriesAssignments() {
-        return workProjectSeriesAssignments;
-    }
-
-    public WorkSchemaNodeAssignment getWorkSchemaNodeAssignment() {
-        return workSchemaNodeAssignment;
-    }
-
-    public void setWorkSchemaNodeAssignment(WorkSchemaNodeAssignment workSchemaNodeAssignment) {
-        this.workSchemaNodeAssignment = workSchemaNodeAssignment;
-    }
-
     @Override
     public PartyType getPartyType() {
         return PartyType.ORGANIZATION;
     }
 
-    public List<OrganizationRelationship> getClosuresAsParent() {
-        return closuresAsParent;
-    }
-
-    public List<OrganizationRelationship> getClosuresAsChild() {
-        return closuresAsChild;
-    }
-
     @Override
     public ClosureManager<Organization, OrganizationRelationship> getClosureManager() {
         return closureManager;
-    }
-
-    public void setClosuresAsChild(List<OrganizationRelationship> closuresAsChild) {
-        this.closuresAsChild = closuresAsChild;
-    }
-
-    public void setClosuresAsParent(List<OrganizationRelationship> closuresAsParent) {
-        this.closuresAsParent = closuresAsParent;
     }
 
     public List<OrganizationRelationship> getAllClosures() {
@@ -134,33 +142,9 @@ public class Organization extends Party implements ClosureNode<Organization, Org
         return closureManager.getAllNodes();
     }
 
-    public OrganizationType getType() {
-        return type;
-    }
-
-    public void setType(OrganizationType type) {
-        this.type = type;
-    }
-    
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
     @Override
     public OrganizationDto convertToDto() {
         return OrganizationDto.extract(this);
-    }
-
-    public List<WorkProjectSeries> getWorkProjectSeriesList(Schedule schedule) {
-        return getWorkProjectSeriesAssignments()
-                .stream()
-                .map(WorkProjectSeriesAssignment::getWorkProjectSeries)
-                .filter(workProjectSeries -> workProjectSeries.getSchedule().equals(schedule))
-                .toList();
     }
 
     public List<WorkProjectSeries> getWorkProjectSeriesHierarchyList(Schedule schedule) {
@@ -171,4 +155,13 @@ public class Organization extends Party implements ClosureNode<Organization, Org
                 .distinct()
                 .toList();
     }
+
+    public List<WorkProjectSeries> getWorkProjectSeriesList(Schedule schedule) {
+        return getWorkProjectSeriesAssignments()
+                .stream()
+                .map(WorkProjectSeriesAssignment::getWorkProjectSeries)
+                .filter(workProjectSeries -> workProjectSeries.getSchedule().equals(schedule))
+                .toList();
+    }
+
 }

@@ -7,64 +7,42 @@ import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import jakarta.annotation.Nullable;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.envers.Audited;
 
+@Setter
 @Entity
 @Table(name = "work_schema_node_assignment")
 @Audited
-public class WorkSchemaNodeAssignment implements IntersectionEntityRead<Organization, WorkSchemaNode>, SelfSerializing<WorkSchemaNodeAssignment, WorkSchemaNodeAssignmentDto, Long>, IdSettable<Long> {
+public class WorkSchemaNodeAssignment implements IntersectionEntityRead<Organization, Long>, SelfSerializing<WorkSchemaNodeAssignment, WorkSchemaNodeAssignmentDto, Long>, IdSettable<Long> {
+    @Getter
     @Id
     @Column(name = "organization_id", nullable = false)
     private Long id;
 
+    @Getter
     @OneToOne(optional = false)
     @JoinColumn(name = "organization_id")
     @MapsId
     private Organization organization;
 
-    @ManyToOne(optional = true)
-    @JoinColumn(name = "work_schema_node_id", nullable = true)
-    private WorkSchemaNode workSchemaNode;
+    @Column(name = "work_schema_node_id", nullable = true)
+    private Long workSchemaNodeId;
 
     @Nullable
-    public WorkSchemaNode getWorkSchemaNode() {
-        return workSchemaNode;
+    public Long getWorkSchemaNodeId() {
+        return workSchemaNodeId;
     }
 
-    public void setWorkSchemaNode(@Nullable WorkSchemaNode workSchemaNode) {
-        if (workSchemaNode == null) {
-            this.workSchemaNode = null;
-            return;
-        }
-        if (workSchemaNode.isUniqueRoot())
-            this.workSchemaNode = workSchemaNode;
-        else throw new IllegalArgumentException("WorkSchemaNode must be root node.");
-    }
 
-    public WorkSchemaNodeAssignment(Organization organization, WorkSchemaNode workSchemaNode) {
+    public WorkSchemaNodeAssignment(Organization organization, Long workSchemaNode) {
         this.organization = organization;
-        this.workSchemaNode = workSchemaNode;
+        this.workSchemaNodeId = workSchemaNode;
         organization.setWorkSchemaNodeAssignment(this);
-        if (workSchemaNode != null) workSchemaNode.getWorkSchemaNodeAssignments().add(this);
     }
 
     protected WorkSchemaNodeAssignment() {
-    }
-
-    public Organization getOrganization() {
-        return organization;
-    }
-
-    public void setOrganization(Organization organization) {
-        this.organization = organization;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
     }
 
     @Override
@@ -73,8 +51,8 @@ public class WorkSchemaNodeAssignment implements IntersectionEntityRead<Organiza
     }
 
     @Override
-    public WorkSchemaNode getEntityB() {
-        return getWorkSchemaNode();
+    public Long getEntityB() {
+        return getWorkSchemaNodeId();
     }
 
     @Override

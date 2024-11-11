@@ -4,21 +4,27 @@ package com.futuredyme.Entities.Scheduling.Series.Schema;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
-import com.futuredyme.Entities.Interfaces.*;
-import com.futuredyme.Entities.Time.Cycle;
-import com.futuredyme.Entities.Time.CycleSubspanGroup;
-import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Dto.mapping.WorkProjectSeriesSchemaMapper;
+import com.futuredyme.Entities.Interfaces.LongIdentifiable;
+import com.futuredyme.Entities.Interfaces.Nameable;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroupOption;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.ValidationType;
+import com.futuredyme.Entities.Time.Cycle;
+import com.futuredyme.Entities.Time.CycleSubspanGroup;
+import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
-import org.hibernate.annotations.Fetch;
-import org.hibernate.annotations.FetchMode;
+import lombok.Getter;
+import lombok.Setter;
+import org.hibernate.annotations.Formula;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
 
@@ -28,10 +34,10 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+@Getter
 @NamedEntityGraph(
         name = WorkProjectSeriesSchema.CAMEL_CASE,
         attributeNodes = {
-                @NamedAttributeNode(value = "workProjectBandwidth"),
                 @NamedAttributeNode(value = "userToProviderRatio"),
                 @NamedAttributeNode(value = "workTaskType", subgraph = "workTaskType.subgraph"),
                 @NamedAttributeNode(value = "deliveryAllocations", subgraph = "subgraph.deliveryAllocations")
@@ -46,10 +52,46 @@ import java.util.stream.Stream;
                 @NamedSubgraph(
                         name = "workTaskType.subgraph",
                         attributeNodes = {
+                                @NamedAttributeNode(value = "name", subgraph = "workTaskType.name"),
+                                @NamedAttributeNode(value = "knowledgeDomain", subgraph = "knowledgeDomain.subgraph"),
+                                @NamedAttributeNode(value = "knowledgeLevel", subgraph = "knowledgeLevel.subgraph"),
+                                @NamedAttributeNode(value = "validationType", subgraph = "deliveryValidationType.subgraph")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "workTaskType.name",
+                        attributeNodes = {
                                 @NamedAttributeNode(value = "name"),
+                                @NamedAttributeNode(value = "color")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "knowledgeDomain.subgraph",
+                        type = KnowledgeDomain.class,
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "name"),
+                                @NamedAttributeNode(value = "color")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "knowledgeLevel.subgraph",
+                        type = KnowledgeLevel.class,
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "id"),
+                                @NamedAttributeNode(value = "name"),
+                                @NamedAttributeNode(value = "levelOrdinal"),
+                                @NamedAttributeNode(value = "knowledgeLevelSeries"),
+                                @NamedAttributeNode(value = "color")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "deliveryValidationType.subgraph",
+                        type = ValidationType.class,
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "name")
                         }
                 )
-
         }
 )
 @Entity
@@ -64,52 +106,59 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     public static final String CAMEL_CASE = "workProjectSeriesSchema";
     public static final String WORK_PROJECT_SERIES_SCHEMA_FIND_BY_SERVICE_PRODUCT_TYPE = "WorkProjectSeriesSchema.findByWorkTaskType";
     public static final String WORK_PROJECT_SERIES_SCHEMA_FIND_BY_ID_SET = "WorkProjectSeriesSchema.findByIdSet";
+
     @Id
     @GeneratedValue
     private Long id;
+    @Setter
     private String name;
 
+    /**
+     * -- GETTER --
+     *  Returns the immediate type of the ServiceProductCycleSchema, which corresponds to teaching a specific subject type (e.g. Pure Maths, or Orgnanic Chemistry, distinct from Maths or Chemistry) to a specific year group.
+     */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "work_task_type_id", nullable = false)
     private WorkTaskType workTaskType;
 
     @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = {CascadeType.ALL}, fetch = FetchType.LAZY, orphanRemoval = true)
-    @Fetch(FetchMode.SUBSELECT)
     private List<DeliveryAllocation> deliveryAllocations = new ArrayList<>();
 
-    @Column(name = "work_project_bandwidth")
-    private int workProjectBandwidth = 1;
+    @Formula("""
+            (SELECT dal.allocation_list from delivery_allocation_lists dal where dal.work_project_series_schema_id = id)
+            """)
+    @NotAudited
+    private String deliveryAllocationList = "";
 
+
+    @Setter
     @Column(name = "user_to_provider_ratio")
     private float userToProviderRatio = 30;
 
     @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.REMOVE, orphanRemoval = true, fetch = FetchType.LAZY)
+    @NotAudited
     private List<CarouselGroupOption> carouselGroupOptions = new ArrayList<>();
 
     @OneToMany(mappedBy = "workProjectSeriesSchema", fetch = FetchType.LAZY)
-    private Collection<CarouselOption> carouselOptions;
+    @NotAudited
+    private Collection<CarouselOption> carouselOptions = new ArrayList<>();
 
 
     @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.REMOVE, orphanRemoval = true)
     @NotAudited
     private Collection<WorkSchemaNode> workSchemaNodes = new ArrayList<>();
 
-    public WorkProjectSeriesSchema(String name, WorkTaskType workTaskType, int workProjectBandwidth, float userToProviderRatio) {
+    public WorkProjectSeriesSchema(String name, WorkTaskType workTaskType, float userToProviderRatio) {
 
         this.name = name;
         this.workTaskType = workTaskType;
-        this.workProjectBandwidth = workProjectBandwidth;
         this.userToProviderRatio = userToProviderRatio;
         workTaskType.getWorkProjectSeriesSchemas().add(this);
     }
 
 
 
-    /**
-     * Constructor for use by application logic, via Builder.
-     */
     public WorkProjectSeriesSchema(@NotNull WorkTaskType workTaskType) {
-
         setWorkTaskType(workTaskType);
         workTaskType.getWorkProjectSeriesSchemas().add(this);
     }
@@ -138,28 +187,13 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
                 .findFirst();
     }
 
-    public List<DeliveryAllocation> getDeliveryAllocations() {
-        return deliveryAllocations;
-    }
-
     protected void setDeliveryAllocations(List<DeliveryAllocation> deliveryAllocations) {
         this.deliveryAllocations.clear();
         this.deliveryAllocations.addAll(deliveryAllocations);
     }
 
-    public List<CarouselGroupOption> getCarouselGroupOptions() {
-        return carouselGroupOptions;
-    }
-
     public String getShortCode() {
         return getWorkTaskType().getShortCode();
-    }
-
-    /**
-     * Returns the immediate type of the ServiceProductCycleSchema, which corresponds to teaching a specific subject type (e.g. Pure Maths, or Orgnanic Chemistry, distinct from Maths or Chemistry) to a specific year group.
-     */
-    public WorkTaskType getWorkTaskType() {
-        return workTaskType;
     }
 
     protected void setWorkTaskType(WorkTaskType serviceType) {
@@ -185,6 +219,7 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     public void addDeliveryAllocations(List<Integer> lessonsTokens) {
         List<DeliveryAllocation> deliveryAllocationList = DeliveryAllocation.convertIntegerListToDeliveryAllocations(lessonsTokens);
         deliveryAllocationList.forEach(deliveryAllocation -> deliveryAllocation.setWorkProjectSeriesSchema(this));
+        constructSchemaName();
     }
 
     public List<CycleSubspanGroup> getStaticDeliveryAllocations(Cycle cycle) {
@@ -215,10 +250,6 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
         return Objects.equals(id, workProjectSeriesSchema.getId());
     }
 
-    public Long getId() {
-        return id;
-    }
-
 
     @Override
     public String toString() {
@@ -232,7 +263,6 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     public WorkProjectSeriesSchema shallowCopy() {
         WorkProjectSeriesSchema schema = new WorkProjectSeriesSchema();
         schema.setName(this.getName() + "(Copy)");
-        schema.setWorkProjectBandwidth(getWorkProjectBandwidth());
 
         List<DeliveryAllocation> list = deliveryAllocations.stream().map(devAl -> devAl.copyTo(schema)).toList();
         schema.getDeliveryAllocations().addAll(list);
@@ -241,40 +271,10 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
         return schema;
     }
 
-    public String getName() {
-        return name;
-    }
 
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public int getWorkProjectBandwidth() {
-        return this.workProjectBandwidth;
-    }
-
-    public void setWorkProjectBandwidth(int projectBandwidth) {
-        this.workProjectBandwidth = projectBandwidth;
-    }
-
-    public float getUserToProviderRatio() {
-        return userToProviderRatio;
-    }
-
-    public void setUserToProviderRatio(float personToTeacherRatio) {
-        this.userToProviderRatio = personToTeacherRatio;
-    }
-
-
-    public List<DeliveryAllocation> getIntersectionItems() {
-        return getDeliveryAllocations();
-    }
-
-    public void constructSchemaName() {
-        String wttName = getWorkTaskType().getNameSpaceIdentifier();
-
-        String constructedName = wttName + " " + getDeliveryAllocationsPerCycle() + " periods per cycle as: " + getDeliveryAllocations();
-        setName(constructedName);
+    public WorkProjectSeriesSchema constructSchemaName() {
+        setName(this.toString());
+        return this;
     }
 
     public int getDeliveryAllocationsPerCycle() {
@@ -283,15 +283,7 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
 
     @Override
     public WorkProjectSeriesSchemaDto convertToDto() {
-        return WorkProjectSeriesSchemaDto.extract(this);
-    }
-
-    public Collection<CarouselOption> getCarouselOptions() {
-        return carouselOptions;
-    }
-
-    public void setCarouselOptions(Collection<CarouselOption> carouselOptions) {
-        this.carouselOptions = carouselOptions;
+        return MapperProvider.getMapper(WorkProjectSeriesSchemaMapper.class).toDto(this);
     }
 
     public String getSubjectNamePrefix() {
@@ -300,13 +292,6 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
         return colonIndex > 0 ? wttName.substring(0, colonIndex) : wttName;
     }
 
-    public Collection<WorkSchemaNode> getWorkSchemaNodes() {
-        return workSchemaNodes;
-    }
-
-    protected void setWorkSchemaNodes(Collection<WorkSchemaNode> workSchemaNodes) {
-        this.workSchemaNodes = workSchemaNodes;
-    }
 
     public DeliveryAllocation addDeliveryAllocation(DeliveryAllocationDto deliveryAllocationDto) {
         DeliveryAllocation deliveryAllocation = new DeliveryAllocation(this, new IntegerScalarProduct(deliveryAllocationDto.count(), deliveryAllocationDto.deliveryAllocationSize()));
@@ -324,5 +309,14 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     public DeliveryAllocation removeDeliveryAllocation(@NotNull DeliveryAllocation deliveryAllocation) {
         deliveryAllocations.remove(deliveryAllocation);
         return deliveryAllocation;
+    }
+
+    public int getProviderRequirementCount() {
+        return (int) getWorkTaskType().getResourceRequirementItems().stream().filter(rri -> rri.getProviderRoleType() != null).count();
+    }
+
+    public void addDeliveryAllocations(String allocationList) {
+        List<Integer> integerList = Arrays.stream(allocationList.split(",")).map(Integer::parseInt).toList();
+        addDeliveryAllocations(integerList);
     }
 }

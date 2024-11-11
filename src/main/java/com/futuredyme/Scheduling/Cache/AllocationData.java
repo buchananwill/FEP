@@ -36,18 +36,25 @@ package com.futuredyme.Scheduling.Cache;
  */
 
 
+import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
+import com.futuredyme.Scheduling.TaskSources.CostFunctions.ResourceType;
+import lombok.Setter;
+
+import java.util.Map;
+
 public class AllocationData implements AllocationContext {
 
-    private SchedulingWorkProjectSeriesCache lessonCycles;
+    @Setter
+    private SchedulingWorkProjectSeriesCache masterAllocationStateTracker;
+    @Setter
     private TimetableQuery timetableQuery;
 
-    public AllocationData(SchedulingWorkProjectSeriesCache lessonCycles, TimetableQuery timetableQuery) {
-        setLessonCycles(lessonCycles);
-        setTimetableQuery(timetableQuery);
-    }
+    private Map<ResourceType, ResourceFlowQueryHandler> resourceFlowQueryHandlerMap;
 
-    public void setLessonCycles(SchedulingWorkProjectSeriesCache lessonCycles) {
-        this.lessonCycles = lessonCycles;
+    public AllocationData(SchedulingWorkProjectSeriesCache masterAllocationStateTracker, TimetableQuery timetableQuery, Map<ResourceType, ResourceFlowQueryHandler> resourceFlowQueryHandlerMap) {
+        this.resourceFlowQueryHandlerMap = resourceFlowQueryHandlerMap;
+        setMasterAllocationStateTracker(masterAllocationStateTracker);
+        setTimetableQuery(timetableQuery);
     }
 
     @Override
@@ -55,13 +62,14 @@ public class AllocationData implements AllocationContext {
         return timetableQuery;
     }
 
-    public void setTimetableQuery(TimetableQuery timetableQuery) {
-        this.timetableQuery = timetableQuery;
+    @Override
+    public ResourceFlowQueryHandler getResourceFlowQueryHandler(ResourceType resourceType) {
+        return resourceFlowQueryHandlerMap.get(resourceType);
     }
 
     @Override
     public SchedulingWorkProjectSeriesCache getWorkProjectSeriesCache() {
-        return lessonCycles;
+        return masterAllocationStateTracker;
     }
 
 

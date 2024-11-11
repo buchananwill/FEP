@@ -3,6 +3,7 @@ package com.futuredyme.ServiceLayers.V2.Controllers;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.InvalidDataAccessResourceUsageException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -36,6 +37,12 @@ public class GlobalExceptionHandler {
             errors.put(fieldName, errorMessage);
         });
         return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(InvalidDataAccessResourceUsageException.class)
+    public ResponseEntity<Object> handleInvalidDataAccessResourceUsageExceptions(InvalidDataAccessResourceUsageException ex, WebRequest request) {
+        logger.error("Invalid data access error.");
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Resource not found for given authorization.");
     }
 
     // Handle generic Exception (500 Internal Server Error)

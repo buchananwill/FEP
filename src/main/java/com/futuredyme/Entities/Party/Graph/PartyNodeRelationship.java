@@ -21,15 +21,19 @@ public class PartyNodeRelationship implements Closure<PartyNode, PartyNodeRelati
     @GeneratedValue
     @Column(name = "id")
     private Long id;
+
     private String name;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "party_relationship_type")
     @NotAudited
     private PartyNodeRelationshipType type;
-    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "child_id")
     private PartyNode child;
-    @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
+
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_id")
     private PartyNode parent;
 

@@ -28,6 +28,7 @@ public class KnowledgeLevelBatchService extends AbstractBatchService<KnowledgeLe
     @Transactional
     @Override
     public List<KnowledgeLevelDto> updateEntitiesFromDtoListAndSave(List<KnowledgeLevelDto> knowledgeLevelDtos) {
+        if (knowledgeLevelDtos.isEmpty()) return List.of();
         KnowledgeLevelDto knowledgeLevelDto = knowledgeLevelDtos.get(0);
         KnowledgeLevel knowledgeLevel = this.getAbstractBaseService().getEntityById(knowledgeLevelDto.getId());
         Integer currentLevelOrdinal = knowledgeLevel.getLevelOrdinal();

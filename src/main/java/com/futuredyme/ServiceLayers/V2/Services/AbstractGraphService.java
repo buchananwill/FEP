@@ -9,19 +9,17 @@ import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.ServiceLayers.Utils.Graph.GenericClosureService;
-import com.futuredyme.ServiceLayers.V2.Interfaces.GraphService;
 import com.futuredyme.ServiceLayers.Utils.Graph.GraphDtoBuilder;
 import com.futuredyme.ServiceLayers.Utils.Graph.GraphDtoUpdater;
+import com.futuredyme.ServiceLayers.V2.Interfaces.GraphService;
 import jakarta.persistence.EntityNotFoundException;
 import org.jetbrains.annotations.Nullable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public abstract class AbstractGraphService<
@@ -71,25 +69,34 @@ public abstract class AbstractGraphService<
 
     @Override
     public List<Dto> getDtoListOfRootNodes() {
-        return getGenericClosureService().findNodesWithOneParent(getEntityClass(), getEntityClosureClass())
+        List<Long> idList = getGenericClosureService().findNodesWithOneParent(getEntityClass(), getEntityClosureClass())
                 .stream()
-                .map(Entity::convertToDto)
+                .map(Entity::getId)
                 .toList();
+        return getBaseService().getDtosFromIdList(idList);
     }
 
-    protected abstract GenericClosureService<Entity> getGenericClosureService();
+    @Override
+    public GraphDto<Dto> getGraphByRootId(Long id) {
+//        Optional<Entity> byId = getBaseService().getRepository().findById(id);
+        List<Long> descendants = getGenericClosureService().findDescendantsOf(getEntityClass(), getEntityClosureClass(), id);
+        if (descendants.isEmpty()) return null;
+//        Entity entity = byId.get();
+//        return getGraphDtoBuilder().getGraphFromRoot(entity);
+        List<Entity> entitiesByIdList = getBaseService().getEntitiesByIdList(descendants);
+        Set<Long> includedNodeIdSet = new HashSet<>(descendants);
+        Set<EntityClosure> entityClosures = entitiesByIdList.stream().map(Entity::getClosuresAsChild)
+                .flatMap(Collection::stream)
+                .filter(closure -> includedNodeIdSet.contains(closure.getParent().getId()))
+                .collect(Collectors.toSet());
+        return getGraphDtoBuilder().getGraphDto(entityClosures, new HashSet<>(entitiesByIdList));
+    }
 
     protected abstract Class<Entity> getEntityClass();
 
     protected abstract Class<EntityClosure> getEntityClosureClass();
 
-    @Override
-    public GraphDto<Dto> getGraphByRootId(Long id) {
-        Optional<Entity> byId = getBaseService().getRepository().findById(id);
-        if (byId.isEmpty()) return null;
-        Entity entity = byId.get();
-        return getGraphDtoBuilder().getGraphFromRoot(entity);
-    }
+    protected abstract GenericClosureService<Entity, EntityClosure> getGenericClosureService();
 
     abstract protected AbstractBaseService<Entity, Dto, Long> getBaseService();
 

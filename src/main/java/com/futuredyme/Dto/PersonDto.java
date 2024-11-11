@@ -1,6 +1,7 @@
 package com.futuredyme.Dto;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Entities.Interfaces.HasName;
 import com.futuredyme.Entities.Party.Person.Person;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -24,7 +25,7 @@ public record PersonDto (
         @NotBlank(message = "Must not be blank")
         @Size(min = 1, message = "Please supply a name.")
         String lName
-) implements Serializable, DtoWrapper<Person, PersonDto, Long> {
+) implements Serializable, DtoWrapper<Person, PersonDto, Long>, HasName {
 
     @Override
     public String toString() {
@@ -43,5 +44,10 @@ public record PersonDto (
     @Override
     public Long getId() {
         return id();
+    }
+
+    @Override
+    public String getName() {
+        return fName + " " + lName;
     }
 }

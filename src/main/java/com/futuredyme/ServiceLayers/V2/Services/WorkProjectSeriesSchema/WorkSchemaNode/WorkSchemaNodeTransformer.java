@@ -17,6 +17,7 @@ import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItem;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.ChildrenCollectionType;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
@@ -144,12 +145,11 @@ public class WorkSchemaNodeTransformer {
     private List<WorkSchemaNode> resolve(Bundle<DeliveryAllocationList> bundle, KnowledgeLevel knowledgeLevel, WorkTaskTypeName workTaskTypeName) {
         String bundleName = bundle.getName() != null ? bundle.getName() : bundle.getType() + bundle.getPath();
         Function<KnowledgeDomainDto, WorkTaskTypeDto> workTaskTypeDtoFunction = (knowledgeDomainDto) -> new WorkTaskTypeDto(
-                null,
-                workTaskTypeName.getName(),
+                null, workTaskTypeName.getName(),
                 knowledgeDomainDto,
                 knowledgeLevel.convertToDto(),
-                null);
-        WorkSchemaNode bundleWorkSchemaNode = getOrCreateTWithCustomKey(() -> WorkSchemaNodeDto.buildWithName(bundleName), workSchemaNodeMap, workSchemaNodeService::getOrCreateEntity, bundleName);
+                null, null, null);
+        WorkSchemaNode bundleWorkSchemaNode = getOrCreateTWithCustomKey(() -> WorkSchemaNodeDto.builder().name(bundleName).build(), workSchemaNodeMap, workSchemaNodeService::getOrCreateEntity, bundleName);
         clearPreviousChildren(bundleWorkSchemaNode);
         bundleWorkSchemaNode.setKnowledgeLevel(knowledgeLevel);
         for (KnowledgeDomainGroup<DeliveryAllocationList> knowledgeDomainGroup : bundle.getChildren()) {
@@ -191,7 +191,6 @@ public class WorkSchemaNodeTransformer {
                             null,
                             null,
                             localMap,
-                            1,
                             30,
                             workTaskType.convertToDto()
                     ));
@@ -202,7 +201,7 @@ public class WorkSchemaNodeTransformer {
                 }
                 if (workSchemaNodeList.size() > 1) {
                     WorkSchemaNode carouselNode = workSchemaNodeRepository.save(new WorkSchemaNode(knowledgeDomainGroup.getKnowledgeDomains().stream().map(KnowledgeDomainDto::getName).collect(Collectors.joining(","))));
-                    carouselNode.setAllowBundle(false);
+                    carouselNode.setChildrenAs(ChildrenCollectionType.CAROUSEL);
                     workSchemaNodeList.forEach(wsn -> wsn.getClosureManager().attachToParent(carouselNode));
                     carouselNode.getClosureManager().attachToParent(bundleWorkSchemaNode);
                 } else {

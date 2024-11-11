@@ -1,6 +1,5 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.WorkSeriesProjectSchema;
 
-import com.futuredyme.Dto.Bespoke.SchoolYearPlanInitDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
@@ -39,11 +38,6 @@ public class WorkProjectSeriesSchemaController extends AbstractCrudBatchControll
     @GetMapping("/listByWorkTaskTypeId")
     public ResponseEntity<List<WorkProjectSeriesSchemaDto>> getWorkProjectSeriesSchemaByWorkTypeIdList(@RequestParam List<Long> id) {
         return ResponseEntity.ok(workProjectSeriesSchemaService.getWorkProjectSeriesSchemasByWorkTaskTypeIdList(id));
-    }
-
-    @PostMapping("/createFromSchoolYearPlans")
-    public ResponseEntity<List<WorkProjectSeriesSchemaDto>> createFromSchoolYearPlans(@RequestBody SchoolYearPlanInitDto schoolYearPlans) {
-        return ResponseEntity.ok(workProjectSeriesSchemaService.createFromSchoolYearPlans(schoolYearPlans));
     }
 
 

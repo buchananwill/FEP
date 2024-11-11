@@ -8,11 +8,12 @@ import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import jakarta.persistence.*;
+import lombok.Getter;
 import org.hibernate.envers.Audited;
+import org.hibernate.envers.NotAudited;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
-import java.util.function.Function;
 
 
 @NamedQueries({
@@ -61,6 +62,7 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
     @Column(name = "work_schema_node_id")
     private Long id;
 
+    @Getter
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "carousel_id", nullable = false)
     private Carousel carousel;
@@ -69,32 +71,30 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
     @JoinColumn(name = "work_project_series_schema_id", nullable = false)
     private WorkProjectSeriesSchema workProjectSeriesSchema;
 
-    @OneToMany(mappedBy = "assignedCarouselOption")
-    private Set<CarouselOrderItem> assignedCarouselOptions = new HashSet<>();
+    @OneToMany(mappedBy = "carouselOption")
+    @NotAudited
+    private List<CarouselOrderItem> assignedCarouselOptions = new ArrayList<>();
 
-    @OneToOne(orphanRemoval = true, fetch = FetchType.LAZY)
+    @Getter
+    @OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
     @MapsId
     private WorkSchemaNode workSchemaNode;
 
     protected CarouselOption() {
     }
 
-    public CarouselOption(WorkSchemaNode newWorkSchemaNode, Carousel carousel, WorkProjectSeriesSchema workProjectSeriesSchema) {
-        this.workSchemaNode = newWorkSchemaNode;
+    public CarouselOption(Carousel carousel, WorkProjectSeriesSchema workProjectSeriesSchema) {
         this.carousel = carousel;
         this.workProjectSeriesSchema = workProjectSeriesSchema;
-        workSchemaNode.setWorkProjectSeriesSchema(workProjectSeriesSchema);
         workProjectSeriesSchema.getCarouselOptions().add(this);
     }
 
 
-
-    public WorkSchemaNode getWorkSchemaNode() {
-        return workSchemaNode;
-    }
-
-    public void setWorkSchemaNode(WorkSchemaNode workSchemaNode) {
+    public CarouselOption setWorkSchemaNode(WorkSchemaNode workSchemaNode) {
         this.workSchemaNode = workSchemaNode;
+        workSchemaNode.setCarouselOption(this);
+        workSchemaNode.getClosureManager().attachToParent(getCarousel().getWorkSchemaNode());
+        return this;
     }
 
     @Override
@@ -112,15 +112,7 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
 
     @Override
     public Long getId() {
-        return id;
-    }
-
-    public Carousel getCarousel() {
-        return carousel;
-    }
-
-    public void setCarousel(Carousel carousel) {
-        this.carousel = carousel;
+        return id != null ? id : workSchemaNode.getId();
     }
 
     @NotNull
@@ -131,10 +123,6 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
     @Override
     public void setId(Long idValue) {
         this.id = idValue;
-    }
-
-    public void copyToCarousel(Carousel copiedCarousel, Function<String, WorkSchemaNode> schemaNodeFunction) {
-        Factory.create(schemaNodeFunction, copiedCarousel, getWorkProjectSeriesSchema());
     }
 
     @Override
@@ -161,7 +149,7 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
         getWorkProjectSeriesSchema().getCarouselOptions().remove(this);
     }
 
-    public Set<CarouselOrderItem> getAssignedCarouselOrderItems() {
+    public List<CarouselOrderItem> getAssignedCarouselOrderItems() {
         return assignedCarouselOptions;
     }
 }

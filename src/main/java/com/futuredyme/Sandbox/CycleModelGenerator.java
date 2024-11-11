@@ -106,24 +106,24 @@ public class CycleModelGenerator {
                 .flatMap(size -> IntStream.range(0, filteredList.size() - size + 1)
                         .mapToObj(i -> new ArrayList<>(filteredList.subList(i, i + size)))
                         .filter(continuousGroupCalculator::apply)
-                        .map(list -> CycleSubspanGroup.createCycleSubspanGroup(list.stream().map(CycleSubspan::getId).toList(), cycleSubspanGroupService, cycleSubspanRepository)))
+                        .map(list -> CycleSubspanGroup.createCycleSubspanGroup(list, cycleSubspanGroupService)))
                 .collect(Collectors.toSet());
 
     }
 
     public static Function<List<CycleSubspan>, Boolean> getContinuousLessonCalculator(Cycle cycle, Set<LocalTime> exceptionExclusions){
         BiFunction<CycleSubspan, CycleSubspan, Duration> shortestDurationCalculator = getShortestDurationCalculator(cycle);
-        return (cycleTimeSpanList -> {
+        return (cycleSubspanList -> {
             Duration epsilon = Duration.ofSeconds(1);
-            Collections.sort(cycleTimeSpanList);
-            for (int period = 0; period < cycleTimeSpanList.size() - 1; period++) {
-                CycleSubspan period1 = cycleTimeSpanList.get(period);
-                CycleSubspan period2 = cycleTimeSpanList.get(period + 1);
+            Collections.sort(cycleSubspanList);
+            for (int period = 0; period < cycleSubspanList.size() - 1; period++) {
+                CycleSubspan period1 = cycleSubspanList.get(period);
+                CycleSubspan period2 = cycleSubspanList.get(period + 1);
                 if (!(period1.getZeroIndexedCycleDay().equals(period2.getZeroIndexedCycleDay())) ||
                         (epsilon.minus(shortestDurationCalculator.apply(period1, period2)).isNegative()
                         )
                 ) return false;
-                if (cycleTimeSpanList.size()>1) {
+                if (cycleSubspanList.size()>1) {
                     if (exceptionExclusions.contains(period1.getStartTime())) return false;
                 }
             }

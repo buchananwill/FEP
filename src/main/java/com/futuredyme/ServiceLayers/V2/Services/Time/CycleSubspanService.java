@@ -179,4 +179,8 @@ public class CycleSubspanService extends AbstractBaseWithTypeService<
                 .filter(cs -> cs.getDayOfWeek().equals(day))
                 .toList();
     }
+
+    public List<CycleSubspanView> getCycleSubspanViews() {
+        return cycleSubspanViewRepository.findAll();
+    }
 }

@@ -22,7 +22,6 @@ import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
 import com.futuredyme.Scheduling.Cache.TimetableQuery;
-import com.futuredyme.Scheduling.TaskSources.CostFunctions.AllocationCostFunction;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleTessellatable;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.CycleSubspanGroupCostFunction;
@@ -128,7 +127,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         return Optional.ofNullable(getTaskRequestToWorkTaskTypeBandwidthMap(taskRequest))
                 .map(map -> map.get(workProjectSeriesSchema.getWorkTaskType()))
                 .orElse(
-                        workProjectSeriesSchema.getWorkProjectBandwidth()
+                        workProjectSeriesSchema.getProviderRequirementCount()
                 );
     }
 
@@ -137,7 +136,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         return Optional.ofNullable(getTaskRequestToWorkTaskTypeBandwidthMap(taskRequest))
                 .map(map -> map.get(workProjectSeriesSchema.getWorkTaskType()))
                 .orElse(
-                        workProjectSeriesSchema.getWorkProjectBandwidth()
+                        workProjectSeriesSchema.getProviderRequirementCount()
                 );
     }
 
@@ -324,7 +323,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
 
 
     public int getBaselineBandwidth() {
-        return getWorkProjectSeriesSchema().getWorkProjectBandwidth();
+        return getWorkProjectSeriesSchema().getProviderRequirementCount();
     }
 
     @Override

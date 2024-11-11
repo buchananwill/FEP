@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.HasColor;
 import com.futuredyme.Entities.ui.Color;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
@@ -14,10 +16,14 @@ import java.io.Serializable;
 @GenerateZodSchema
 public record ColorDto(
         Long id,
+        @Max(255) @Min(0)
         short r,
+        @Max(255) @Min(0)
         short g,
+        @Max(255) @Min(0)
         short b,
-        float a,
+        @Max(255) @Min(0)
+        short a,
         String name
 ) implements Serializable, DtoWrapper<Color, ColorDto, Long>, HasColor {
 
@@ -70,7 +76,7 @@ public record ColorDto(
 
   @Override
   @JsonIgnore
-  public float getAlpha() {
+  public short getAlpha() {
     return a();
   }
 }

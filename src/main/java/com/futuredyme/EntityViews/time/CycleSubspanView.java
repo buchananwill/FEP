@@ -5,6 +5,7 @@ import com.futuredyme.Entities.Time.CycleSubspan;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Immutable;
 
+import java.time.DayOfWeek;
 import java.time.LocalTime;
 
 @Table(name = "cycle_subspan_start_end_time_view")
@@ -31,6 +32,13 @@ public class CycleSubspanView implements LongIdentifiable {
     @Column(name = "zero_indexed_cycle_day")
     private Integer zeroIndexedCycleDay;
 
+    @Column(name = "cycle_day_zero")
+    private Short cycleDayZero;
+
+    public Short getCycleDayZero() {
+        return cycleDayZero;
+    }
+
     public Long getCycleId() {
         return cycleId;
     }
@@ -55,7 +63,13 @@ public class CycleSubspanView implements LongIdentifiable {
         return zeroIndexedCycleDay;
     }
 
+    // TODO implement this???
     public Integer getDayOrdinal() {
         return -1;
     }
+
+    public DayOfWeek getDayOfWeek() {
+        return DayOfWeek.of(1+(getCycleDayZero()+getZeroIndexedCycleDay()) % 7);
+    }
+
 }

@@ -1,7 +1,6 @@
 package com.futuredyme.Entities.Interfaces;
 
 import java.util.List;
-import java.util.UUID;
 
 public interface CollectionEntity<
         CollectionE extends CollectionEntity<CollectionE, Item, EntityReferencedByItem, CollectionIdClass>,
@@ -12,4 +11,6 @@ public interface CollectionEntity<
         extends Identifiable<CollectionIdClass> {
 
     List<Item> getIntersectionItems();
+
+    Item addItem(EntityReferencedByItem referencedEntity);
 }

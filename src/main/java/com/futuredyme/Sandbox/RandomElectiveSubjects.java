@@ -1,6 +1,6 @@
 package com.futuredyme.Sandbox;
 
-import com.futuredyme.Scheduling.Build.Jank.CourseCache;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrderItem;
@@ -13,7 +13,6 @@ import java.util.*;
 import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.MATHS;
 
 public class RandomElectiveSubjects {
-    private final CourseCache courseCache;
 
 
     private final Map<String, Integer> GCSEpools = new HashMap<>();
@@ -67,27 +66,23 @@ public class RandomElectiveSubjects {
             AcademicConstants.ART, 8
     );
 
-    public RandomElectiveSubjects(CourseCache courseCache) {
-        this.courseCache = courseCache;
+    public RandomElectiveSubjects() {
         this.GCSEpools.putAll(GCSEpools1);
         this.GCSEpools.putAll(GCSEpools2);
 
     }
 
-    public CarouselOrder getControlledRandomElectives(int howMany, KnowledgeLevel knowledgeLevel, UserRole userRole) {
+    public CarouselOrder getControlledRandomElectives(int howMany, KnowledgeLevel knowledgeLevel, UserRole userRole, CarouselGroup carouselGroup) {
 
-        CarouselOrder carouselOrder = new CarouselOrder(userRole);
-        List<CarouselOrderItem> carouselOrderItems = carouselOrder.getOrderItems();
+        CarouselOrder carouselOrder = carouselGroup.addOrder(userRole);
 
-        Set<WorkProjectSeriesSchema> optionalCourse = courseCache.getOptionalCourses(knowledgeLevel);
+        List<WorkProjectSeriesSchema> optionalCourse = carouselGroup.getOptionSchemas();
 
         int yearGroupInt = knowledgeLevel.getLevelOrdinal();
 
         switch (yearGroupInt) {
-            case 9 -> {
+            case 9, 10, 11 -> {
                 List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = new ArrayList<>();
-//                ServiceProductCycleSchema englishCourse = courseCache.getCourse(knowledgeLevel, AcademicConstants.ENGLISH);
-//                addToOrder(howMany + 1, carouselOrder, englishCourse);
                 for (WorkProjectSeriesSchema course : optionalCourse) {
                     String subjectName = course.getWorkTaskType().getKnowledgeDomain().getName();
                     if (!GCSEpools.containsKey(subjectName))
@@ -109,28 +104,6 @@ public class RandomElectiveSubjects {
                 return carouselOrder;
             }
 
-            case 10, 11 -> {
-                List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = new ArrayList<>();
-                for (WorkProjectSeriesSchema course : optionalCourse) {
-                    String subjectName = course.getWorkTaskType().getKnowledgeDomain().getName();
-                    if (!GCSEpools.containsKey(subjectName))
-                        continue;
-                    for (int i = 0; i < GCSEpools.get(subjectName); i++) {
-                        workProjectSeriesSchemaList.add(course);
-                    }
-                }
-                Set<WorkProjectSeriesSchema> coursesToReturn = new HashSet<>();
-                Collections.shuffle(workProjectSeriesSchemaList);
-                while (coursesToReturn.size() < optionalCourse.size() && !workProjectSeriesSchemaList.isEmpty()) {
-                    WorkProjectSeriesSchema nextWorkProjectSeriesSchema = workProjectSeriesSchemaList.remove(0);
-                    if (!coursesToReturn.contains(nextWorkProjectSeriesSchema)) {
-                        coursesToReturn.add(nextWorkProjectSeriesSchema);
-                        addToOrder(howMany, carouselOrder, nextWorkProjectSeriesSchema);
-                    }
-                }
-
-                return carouselOrder;
-            }
             case 12, 13 -> {
                 // Build a weighted list of every course;
                 List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = new ArrayList<>();
@@ -212,7 +185,7 @@ public class RandomElectiveSubjects {
     }
 
     private static void addToOrder(int howMany, CarouselOrder carouselOrder, WorkProjectSeriesSchema nextWorkProjectSeriesSchema) {
-        CarouselOrderItem carouselOrderItem = new CarouselOrderItem(carouselOrder, nextWorkProjectSeriesSchema);
+        CarouselOrderItem carouselOrderItem = carouselOrder.addItem(nextWorkProjectSeriesSchema);
 
         if (carouselOrder.getOrderItems().size() > howMany) {
             carouselOrderItem.setActive(false);

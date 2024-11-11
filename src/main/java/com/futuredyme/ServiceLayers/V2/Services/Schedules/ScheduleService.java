@@ -4,7 +4,7 @@ import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.Dto.ScheduleParametersDto;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.ReportStatus;
+import com.futuredyme.Entities.Scheduling.Series.ReportStatus;
 import com.futuredyme.Scheduling.Build.Managers.SingletonBuildManager;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.CostFunctionCreatorFactory;
 import com.futuredyme.ServiceLayers.Repositories.ScheduleRepository;

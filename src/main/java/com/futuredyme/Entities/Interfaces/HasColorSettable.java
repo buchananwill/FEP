@@ -10,7 +10,7 @@ public interface HasColorSettable extends HasColor {
 
     Color setBlue(short blue);
 
-    Color setAlpha(float alpha);
+    Color setAlpha(short alpha);
 
     // New methods for copying values from another Color
     HasColorSettable setAll(HasColor otherColor);

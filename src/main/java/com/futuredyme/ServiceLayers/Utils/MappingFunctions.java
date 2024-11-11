@@ -1,6 +1,7 @@
 package com.futuredyme.ServiceLayers.Utils;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Entities.Interfaces.HasName;
 import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
@@ -49,6 +50,18 @@ public class MappingFunctions {
             A layer = mapCtoA.get(layerIdClass);
             if (layer == null || ws == null) throw new IllegalArgumentException(String.format("Null matching: %s, %s", layer, ws));
             layerToListMap.put(layer, ws);
+        }
+        return layerToListMap;
+    }
+
+    @NotNull
+    public static <A, B, C> Map<A, C> joinMapsOnValueGoesToKey(Map<A, B> mapAtoB, Map<B, C> mapBtoC) {
+        Map<A, C> layerToListMap = new HashMap<>();
+        for (Map.Entry<A, B> entryOuter : mapAtoB.entrySet()) {
+            B middleKey = entryOuter.getValue();
+            A outerKey = entryOuter.getKey();
+            C innerValue = mapBtoC.get(middleKey);
+            layerToListMap.put(outerKey, innerValue);
         }
         return layerToListMap;
     }
@@ -133,4 +146,10 @@ public class MappingFunctions {
         Optional.ofNullable(tSupplier.get()).map(transformer).ifPresentOrElse(tConsumer, () -> tConsumer.accept(fallback));
     }
 
+    public static <T extends HasName> @NotNull Map<String, T> getNameToEntityMap(List<T> byNameIn) {
+        return byNameIn.stream().collect(Collectors.toMap(
+                T::getName,
+                Function.identity()
+        ));
+    }
 }

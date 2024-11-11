@@ -1,6 +1,8 @@
 package com.futuredyme.Dto.Generic.Secondary;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.futuredyme.Dto.Generic.Types.AssetTypeDto;
+import com.futuredyme.Entities.Interfaces.HasName;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Asset.Asset;
@@ -23,7 +25,7 @@ public record AssetDto(
         String name,
         @Nullable Long ownerId,
         AssetTypeDto type
-) implements Serializable, DtoWrapper<Asset, AssetDto, Long>, LongIdentifiable {
+) implements Serializable, DtoWrapper<Asset, AssetDto, Long>, LongIdentifiable, HasName {
 
     @Override
     public String toString() {
@@ -54,5 +56,10 @@ public record AssetDto(
     @Override
     public AssetDto unWrapDto() {
         return this;
+    }
+
+    @Override
+    public String getName() {
+        return name();
     }
 }

@@ -1,28 +1,22 @@
 package com.futuredyme.Dto;
 
-import java.util.List;
+import lombok.Getter;
 
+import java.util.List;
+import java.util.Map;
+
+@Getter
 public class RolePostRequest<T> {
 
     private final T baseEntity;
-    private final List<SuitabilityPostRequest> suitabilities;
-    private final List<AvailabilityPostRequest> availabilities;
+    private final Map<String, RoleData> roleDataMap;
 
-    public RolePostRequest(T baseEntity, List<SuitabilityPostRequest> suitabilities, List<AvailabilityPostRequest> availabilities) {
+    public RolePostRequest(T baseEntity, Map<String, RoleData> roleDataMap) {
         this.baseEntity = baseEntity;
-        this.suitabilities = suitabilities;
-        this.availabilities = availabilities;
+        this.roleDataMap = roleDataMap;
     }
 
-    public List<AvailabilityPostRequest> getAvailabilities() {
-        return availabilities;
+    public record RoleData(List<SuitabilitySummaryDto> suitabilities, List<AvailabilitySummaryDto> availabilities) {
     }
 
-    public List<SuitabilityPostRequest> getSuitabilities() {
-        return suitabilities;
-    }
-
-    public T getBaseEntity() {
-        return baseEntity;
-    }
 }

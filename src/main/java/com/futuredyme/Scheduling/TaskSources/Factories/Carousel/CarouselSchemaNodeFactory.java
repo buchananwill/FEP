@@ -8,10 +8,13 @@ import com.futuredyme.Algorithms.QueueTree.QueueProcessObserver;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.Algorithms.Tessellation.Observer;
 import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
+import com.futuredyme.Entities.Metrics.QueueTreeNode;
+import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.WorkSchemaNodeFeasibility;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.FlexibleEntryToken;
@@ -20,11 +23,6 @@ import com.futuredyme.Scheduling.TaskSources.Factories.Managers.AggregateCycleTe
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
-import com.futuredyme.Entities.Metrics.QueueTreeNode;
-import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -167,11 +165,23 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
 
     @Override
     public int getMaxTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        return outerTaskToMiddleWareTaskMap.get(taskRequest)
-                .entrySet().stream()
-                .map(entry -> entry.getKey().getMaxTaskBandwidth(entry.getValue()))
-                .reduce(Integer::sum)
-                .orElse(0);
+        int maxAssetClassBandwidth = Math.toIntExact(getWorkTaskTypesForRequest(taskRequest)
+                .stream()
+                .filter(wtt -> Objects.nonNull(wtt.getAssetClassificationSetId()))
+                .collect(Collectors.groupingBy(WorkTaskType::getAssetClassificationSetId, Collectors.counting()))
+                .values().stream()
+                .reduce(Math::max)
+                .orElse(0L));
+
+        int maxPartyClassBandwidth = Math.toIntExact(getWorkTaskTypesForRequest(taskRequest)
+                .stream()
+                .filter(wtt -> Objects.nonNull(wtt.getPartyClassificationSetId()))
+                .collect(Collectors.groupingBy(WorkTaskType::getPartyClassificationSetId, Collectors.counting()))
+                .values().stream()
+                .reduce(Math::max)
+                .orElse(0L));
+
+        return Math.max(maxAssetClassBandwidth, maxPartyClassBandwidth);
     }
 
 
@@ -322,7 +332,8 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         * 3. To get the original request, we need the flexible token.
         * */
 
-        TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryTaskBatch = new TaskBatch<>(completeTaskRequestMap.values(), getBoxConstrainingCycle().getDegreeOfNesting(), sizeOfThisToken);
+        // TODO is this a code leak? I had to use null for the stateChunkedSupplier arg, since I can't access that from within a CarouselSchemaNodeFactory. Should this class not be using TaskBatch here?
+        TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryTaskBatch = new TaskBatch<>(completeTaskRequestMap.values(), getBoxConstrainingCycle().getDegreeOfNesting(), sizeOfThisToken, null);
         taskBatchTreeSet.add(cycleFactoryTaskBatch);
 
         Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskSourceTaskRequestMap = completeTaskRequestMap.entrySet().stream().collect(Collectors.toMap(
@@ -406,13 +417,6 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         }
     }
 
-    @Override
-    public WorkSchemaNodeFeasibility joinFeasibilityReport(FeasibilityReport feasibilityReport) {
-        List<WorkSchemaNodeFeasibility> list = taskSources.stream()
-                .map(source -> source.joinFeasibilityReport(feasibilityReport))
-                .toList();
-        return super.joinFeasibilityReport(feasibilityReport);
-    }
 
     @Override
     public int getTotalExpectedAllocationVolume() {

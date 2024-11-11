@@ -98,7 +98,7 @@ public class CarouselOrderItemService extends AbstractBiIntersectionService<
     }
     @Override
     protected BiFunction<WorkProjectSeriesSchema, CarouselOrder, CarouselOrderItem> getIntersectionMapper() {
-        return (workProjectSeriesSchema, carouselOrder) -> new CarouselOrderItem(carouselOrder, workProjectSeriesSchema);
+        return (workProjectSeriesSchema, carouselOrder) -> carouselOrder.addItem(workProjectSeriesSchema);
     }
 
     @Override

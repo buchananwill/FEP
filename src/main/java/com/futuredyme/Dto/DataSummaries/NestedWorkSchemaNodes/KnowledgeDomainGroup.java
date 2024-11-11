@@ -66,7 +66,7 @@ public final class KnowledgeDomainGroup<T extends KnowledgeTreeNode> implements 
     public boolean equals(Object obj) {
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
-        var that = (KnowledgeDomainGroup) obj;
+        KnowledgeDomainGroup<?> that = (KnowledgeDomainGroup<?>) obj;
         return Objects.equals(this.path, that.path) &&
                 Objects.equals(this.knowledgeDomains, that.knowledgeDomains) &&
                 Objects.equals(this.children, that.children);
@@ -80,10 +80,5 @@ public final class KnowledgeDomainGroup<T extends KnowledgeTreeNode> implements 
                 "children=" + children + ']';
     }
 
-    public String getName() {
-        String joinedKdomainNames = knowledgeDomains.stream().map(KnowledgeDomainDto::getName)
-                .collect(Collectors.joining(","));
-        return joinedKdomainNames + path;
-    }
 }
 

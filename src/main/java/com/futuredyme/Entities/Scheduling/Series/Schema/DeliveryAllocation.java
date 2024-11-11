@@ -11,7 +11,6 @@ import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.Managers.DeliveryAllocationTokenManager;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import jakarta.persistence.*;
-import jakarta.persistence.criteria.CriteriaBuilder;
 import org.hibernate.envers.Audited;
 
 import java.util.*;
@@ -69,10 +68,6 @@ public class DeliveryAllocation implements SelfSerializing<DeliveryAllocation, D
 
     public List<StaticDeliveryAllocation> getStaticDeliveryAllocations() {
         return staticDeliveryAllocations;
-    }
-
-    public void setStaticDeliveryAllocations(List<StaticDeliveryAllocation> staticDeliveryAllocations) {
-        this.staticDeliveryAllocations = staticDeliveryAllocations;
     }
 
     /**
@@ -175,7 +170,7 @@ public class DeliveryAllocation implements SelfSerializing<DeliveryAllocation, D
     }
 
     public Integer getVolume() {
-        return getAllocationArea().getArea() * getWorkProjectSeriesSchema().getWorkProjectBandwidth();
+        return getAllocationArea().getArea() * getWorkProjectSeriesSchema().getProviderRequirementCount();
     }
 
     public StaticDeliveryAllocationItem addStaticAllocation(CycleSubspanGroup cycleSubspanGroup) {

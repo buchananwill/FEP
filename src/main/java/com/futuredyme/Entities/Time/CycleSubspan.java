@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Time;
 
+import com.futuredyme.DataStructures.AuctionHouseStateShort;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
 import com.futuredyme.Dto.Generic.Tertiary.TimeSpanDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
@@ -8,14 +9,20 @@ import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
+import org.hibernate.annotations.Formula;
 import org.hibernate.envers.Audited;
+import org.hibernate.envers.NotAudited;
 
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalTime;
 import java.util.*;
+
+import static com.futuredyme.Utils.Maths.correctToZeroIndexing;
 
 @NamedEntityGraph(
         name = CycleSubspan.GRAPH,
@@ -42,7 +49,6 @@ import java.util.*;
                 )
         }
 )
-
 @Entity
 @Table(name = "cycle_subspan", uniqueConstraints = {
         @UniqueConstraint(name = "uc_cycle_subspan_time_span_id", columnNames = {"time_span_id", "zero_indexed_cycle_day", "cycle_id"})
@@ -58,29 +64,44 @@ public class CycleSubspan implements
     public static final String GRAPH = "cycleSubspansAndTimeSpansAndCycle";
     public static final String CAMEL_CASE = "cycleSubspan";
 
+    @Getter
     @Basic
     @Id
     @GeneratedValue
     private Long id;
 
+    @Setter
+    @Getter
     @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST})
     @NotNull
     private TimeSpan timeSpan;
 
+    @Getter
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_id")
     private Cycle cycle;
 
+    @Getter
+    @Setter
     @Basic
     private String name;
 
+    @Getter
     @OneToMany(cascade = CascadeType.REMOVE, fetch = FetchType.LAZY, mappedBy = "cycleSubspan")
     @Fetch(FetchMode.SUBSELECT)
     private List<CycleSubspanJoin> cycleSubspanJoins = new ArrayList<>();
 
+    @Formula("""
+            (select csi.cycle_subspan_index from cycle_subspan_index csi 
+            where csi.id = id)
+            """)
+    @NotAudited
+    private Long cycleSubspanIndex;
+
     @Transient
     private CycleSubspanGroup singletonGroup = null;
 
+    @Getter
     @Basic
     @Column(name = "zero_indexed_cycle_day")
     @NotNull
@@ -95,14 +116,6 @@ public class CycleSubspan implements
     public CycleSubspan() {
     }
 
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
     @Override
     public int compareTo(@NotNull @org.jetbrains.annotations.NotNull CycleSubspan other) {
         if (this.equals(other)) return 0;
@@ -111,26 +124,6 @@ public class CycleSubspan implements
             return this.getZeroIndexedCycleDay() - other.getZeroIndexedCycleDay();
         else return this.getTimeSpan().compareTo(other.getTimeSpan());
 
-    }
-
-    public Integer getZeroIndexedCycleDay() {
-        return zeroIndexedCycleDay;
-    }
-
-    public TimeSpan getTimeSpan() {
-        return timeSpan;
-    }
-
-    public void setTimeSpan(TimeSpan timeSpan) {
-        this.timeSpan = timeSpan;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public Cycle getCycle() {
-        return cycle;
     }
 
     private void setCycle(Cycle cycle) {
@@ -183,10 +176,6 @@ public class CycleSubspan implements
         return timeSpan.getEndTime();
     }
 
-    public List<CycleSubspanJoin> getCycleSubspanJoins() {
-        return cycleSubspanJoins;
-    }
-
     public CycleSubspanGroup getSingletonGroup() {
         if (singletonGroup == null)
                 singletonGroup = cycleSubspanJoins.stream().filter(cycleSubspanJoin -> cycleSubspanJoin.getCycleSubspanGroup().getSize()==1).findFirst().orElseThrow().getCycleSubspanGroup();
@@ -218,6 +207,16 @@ public class CycleSubspan implements
 
     public boolean overlapsWith(LocalTime startTime, LocalTime endTime, Integer zeroIndexedCycleDay) {
         return zeroIndexedCycleDay.equals(getZeroIndexedCycleDay()) && startTime.isBefore(getEndTime()) && endTime.isAfter(getStartTime());
+    }
+
+    public short getIndex() {
+        long index = getCycleSubspanIndex(); // CONVERT TO ZERO-INDEX
+        if (AuctionHouseStateShort.indexExceedsRange(index)) throw new IllegalArgumentException("CycleSubspan index exceeds short range. Cannot cast.");
+        return (short) index;
+    }
+
+    public long getCycleSubspanIndex() {
+        return correctToZeroIndexing(cycleSubspanIndex);
     }
 
 }

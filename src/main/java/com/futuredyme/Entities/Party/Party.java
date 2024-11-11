@@ -3,13 +3,14 @@ package com.futuredyme.Entities.Party;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Party.Graph.PartyNode;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
+import com.futuredyme.Entities.Roles.Party.Provider.*;
+import com.futuredyme.Entities.Roles.ResourceWithAvailability;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.ui.Color;
+import com.futuredyme.EntityViews.ResourceRequirementItemWithClassification;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.envers.Audited;
 
 import java.time.LocalDate;
@@ -22,36 +23,34 @@ import java.util.stream.Collectors;
 @Table(name = "party")
 @Inheritance(strategy = InheritanceType.JOINED)
 @Audited
-public abstract class Party implements Nameable, LongIdentifiable {
+public abstract class Party implements Nameable, LongIdentifiable, ResourceWithAvailability<ProviderRole> {
     public static final String CAMEL_CASE = "party";
     @Id
     @GeneratedValue
     protected Long id;
+    @Setter
+    @Getter
     @ManyToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "color_id")
     private Color color;
+    @Setter
+    @Getter
     @Column
     private LocalDate dateOfBirth;
 
-    @OneToMany(mappedBy = "party", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "party", orphanRemoval = true, fetch = FetchType.LAZY)
     private List<PartyNode> partyNodes = new ArrayList<>();
 
+    @Getter
     @OneToMany(mappedBy = "party", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private Collection<ProviderRole> providerRoles = new ArrayList<>();
 
     @OneToMany(mappedBy = "party", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private Collection<ProviderRoleAvailability> providerRoleAvailability = new ArrayList<>();
 
+    @Getter
     @OneToMany(mappedBy = "party", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<ProviderRoleTypeWorkTaskTypeSuitability> workTaskTypeProviderRoleTypeSuitabilities = new ArrayList<>();
-
-    public Color getColor() {
-        return color;
-    }
-
-    public void setColor(Color color) {
-        this.color = color;
-    }
 
     public List<ProviderRoleAvailability> getProviderRoleAvailabilities(ProviderRoleType providerRoleType) {
         Predicate<ProviderRoleAvailability> predicate = ProviderRoleAvailability.getProviderRoleTypePredicate(providerRoleType);
@@ -69,8 +68,19 @@ public abstract class Party implements Nameable, LongIdentifiable {
         return providerRoleAvailability;
     }
 
-    public List<ProviderRoleTypeWorkTaskTypeSuitability> getWorkTaskTypeProviderRoleTypeSuitabilities() {
-        return workTaskTypeProviderRoleTypeSuitabilities;
+    @Override
+    public List<RoleAvailability<ProviderRole>> getRoleAvailabilities() {
+        return new ArrayList<>(providerRoleAvailability);
+    }
+
+    @Override
+    public List<RoleAvailability<ProviderRole>> getRoleAvailabilities(ResourceRequirementItemWithClassification<ProviderRole> requirementItemWithClassification) {
+        Long resourceRoleTypeId = requirementItemWithClassification.getResourceRoleTypeId();
+        List<ProviderRoleAvailability> list = getProviderRoleAvailabilities()
+                .stream()
+                .filter(pra -> pra.getProviderRole().getType().getId().equals(resourceRoleTypeId))
+                .toList();
+        return new ArrayList<>(list);
     }
 
     protected void setWorkTaskTypeProviderRoleTypeSuitabilities(List<ProviderRoleTypeWorkTaskTypeSuitability> workTaskTypeProviderRoleTypeSuitabilities) {
@@ -79,14 +89,6 @@ public abstract class Party implements Nameable, LongIdentifiable {
 
     public List<PartyNode> getPartyGraphNodes() {
         return partyNodes;
-    }
-
-    public LocalDate getDateOfBirth() {
-        return dateOfBirth;
-    }
-
-    public void setDateOfBirth(LocalDate dateOfBirth) {
-        this.dateOfBirth = dateOfBirth;
     }
 
     @Override
@@ -112,10 +114,6 @@ public abstract class Party implements Nameable, LongIdentifiable {
         return getProviderRoles().stream()
                 .filter(pr -> pr.getType().equals(providerRoleType))
                 .findFirst();
-    }
-
-    public Collection<ProviderRole> getProviderRoles() {
-        return providerRoles;
     }
 
     /**

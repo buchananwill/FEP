@@ -17,7 +17,6 @@ import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleService
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSeriesService;
 import jakarta.persistence.EntityNotFoundException;
-import org.hibernate.SessionFactory;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
@@ -41,12 +40,11 @@ public class UserRoleGenerator {
     private final CarouselOrderRepository carouselOrderRepository;
 
     private final CarouselOrderService carouselOrderService;
-    private final CarouselOptionRepository carouselOptionRepository;
     private final UserRoleRepository userRoleRepository;
     private final PersonGenerator personGenerator;
     private final UserRoleTypeService userRoleTypeService;
 
-    public UserRoleGenerator(CarouselGroupRepository carouselGroupRepository, PersonGenerator personGenerator, KnowledgeLevelSeriesService knowledgeLevelSeriesService, CarouselOrderRepository carouselOrderRepository, UserRoleService userRoleService, UserRoleRepository userRoleRepository, UserRoleTypeService userRoleTypeService, SessionFactory sessionFactory, CarouselOrderService carouselOrderService, CarouselOptionRepository carouselOptionRepository) {
+    public UserRoleGenerator(CarouselGroupRepository carouselGroupRepository, PersonGenerator personGenerator, KnowledgeLevelSeriesService knowledgeLevelSeriesService, CarouselOrderRepository carouselOrderRepository, UserRoleService userRoleService, UserRoleRepository userRoleRepository, UserRoleTypeService userRoleTypeService, CarouselOrderService carouselOrderService, CarouselOptionRepository carouselOptionRepository) {
         this.carouselGroupRepository = carouselGroupRepository;
         this.personGenerator = personGenerator;
         this.knowledgeLevelSeriesService = knowledgeLevelSeriesService;
@@ -54,7 +52,6 @@ public class UserRoleGenerator {
         this.userRoleRepository = userRoleRepository;
         this.userRoleTypeService = userRoleTypeService;
         this.carouselOrderService = carouselOrderService;
-        this.carouselOptionRepository = carouselOptionRepository;
     }
 
     public List<UserRoleDto> generateUserRolesWithCarouselOrders(String userRoleTypeName, Long knowledgeLevelSeries, int howMany, Map<String, Integer> orderItemFrequencyMap, List<Predicate<CarouselOrder>> orderValidationPredicates, Integer knowledgeLevelOrdinal) {

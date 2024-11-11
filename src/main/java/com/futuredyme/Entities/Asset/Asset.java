@@ -2,6 +2,7 @@ package com.futuredyme.Entities.Asset;
 
 import com.futuredyme.Dto.Generic.Types.AssetTypeDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
+import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
@@ -11,8 +12,13 @@ import com.futuredyme.Entities.Roles.Asset.AssetRoleAvailability;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Dto.Generic.Secondary.AssetDto;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
+import com.futuredyme.Entities.Roles.Party.Provider.RoleAvailability;
+import com.futuredyme.Entities.Roles.ResourceWithAvailability;
+import com.futuredyme.EntityViews.ResourceRequirementItemWithClassification;
 import jakarta.persistence.*;
+import lombok.Getter;
 import org.hibernate.annotations.NaturalId;
 import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
@@ -32,7 +38,11 @@ import java.util.*;
 public class Asset implements
         ClosureNode<Asset, AssetClosure>,
         SelfSerializing<Asset, AssetDto, Long>,
-        EntityWithType<Asset, AssetType, AssetTypeDto> {
+        EntityWithType<Asset, AssetType, AssetTypeDto>,
+        ResourceWithAvailability<AssetRole>,
+        Nameable
+
+{
 
     public static final String CAMEL_CASE = "asset";
     @Transient
@@ -61,8 +71,10 @@ public class Asset implements
 
     @OneToMany(mappedBy = "asset", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<AssetRoleTypeWorkTaskTypeSuitability> assetRoleTypeWorkTaskTypeSuitabilities = new ArrayList<>();
+    @Getter
     @OneToMany(mappedBy = "asset")
     private Collection<AssetRole> assetRoles = new ArrayList<>();
+    @Getter
     @OneToMany(mappedBy = "asset")
     private Collection<AssetRoleAvailability> assetRoleAvailabilities = new ArrayList<>();
 
@@ -209,15 +221,18 @@ public class Asset implements
                 .findFirst();
     }
 
-    public Collection<AssetRole> getAssetRoles() {
-        return assetRoles;
+
+    @Override
+    public List<RoleAvailability<AssetRole>> getRoleAvailabilities(ResourceRequirementItemWithClassification<AssetRole> requirementItemWithClassification) {
+        Long resourceRoleTypeId = requirementItemWithClassification.getResourceRoleTypeId();
+        return getRoleAvailabilities()
+                .stream()
+                .filter(pra -> pra.getEntityA().getType().getId().equals(resourceRoleTypeId))
+                .toList();
     }
 
-    public Collection<AssetRoleAvailability> getAssetRoleAvailabilities() {
-        return assetRoleAvailabilities;
-    }
-
-    public void setAssetRoleAvailabilities(Collection<AssetRoleAvailability> assetRoleAvailabilities) {
-        this.assetRoleAvailabilities = assetRoleAvailabilities;
+    @Override
+    public List<RoleAvailability<AssetRole>> getRoleAvailabilities() {
+        return new ArrayList<>(assetRoleAvailabilities);
     }
 }

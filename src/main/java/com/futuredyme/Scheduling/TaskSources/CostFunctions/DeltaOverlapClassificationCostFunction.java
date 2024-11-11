@@ -25,6 +25,9 @@ import java.util.function.Function;
  * */
 public class DeltaOverlapClassificationCostFunction<T extends LongIdentifiable> extends AllocationCostFunction {
 
+    /**
+     * TODO: Make this not static as it is a memory leak!
+     * */
     private static final ConcurrentHashMap<Integer, Double> exponentialLookUpTable = new ConcurrentHashMap<>();
 
     @SchedulingLogic.Assumption("All Knowledge domains use the same scale factor.")

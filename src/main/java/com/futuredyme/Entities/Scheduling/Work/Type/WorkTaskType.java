@@ -1,6 +1,8 @@
 package com.futuredyme.Entities.Scheduling.Work.Type;
 
+import com.futuredyme.DataStructures.AuctionHouseStateShort;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
+import com.futuredyme.Dto.mapping.WorkTaskTypeMapper;
 import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.TypeFor;
@@ -14,15 +16,19 @@ import com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchemaItem;
 import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.*;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.ValidationType;
+import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.*;
+import lombok.Getter;
+import org.hibernate.annotations.Formula;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
-import java.util.function.Function;
 import java.util.stream.Collectors;
+
+import static com.futuredyme.Utils.Maths.correctToZeroIndexing;
 
 /**
  * To allow flexibility in structuring and categorizing WorkTaskTypes, the ID field alone is used for identity.<br>
@@ -93,9 +99,6 @@ public class WorkTaskType implements
     @Transient
     Integer cachedHashcode = null;
 
-    @Transient
-    private final Map<ProviderRoleType, Long> providerRoleTypeCountMapCache = new HashMap<>();
-
     @JoinColumn(name = "name")
     @ManyToOne(cascade = CascadeType.PERSIST, optional = false)
     private WorkTaskTypeName name;
@@ -108,6 +111,7 @@ public class WorkTaskType implements
     @JoinColumn(name = "knowledge_domain_id", nullable = false)
     private KnowledgeDomain knowledgeDomain;
 
+    @Getter
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "knowledge_level_id")
     private KnowledgeLevel knowledgeLevel;
@@ -117,36 +121,56 @@ public class WorkTaskType implements
     @JoinColumn(name = "validation_type_id")
     private ValidationType validationType;
 
+    @Formula("""
+            (SELECT cwapc.classification_set_id FROM classification_with_available_parties_count cwapc
+            where cwapc.work_task_type_id = id)
+            """)
+    @NotAudited
+    private Long partyClassificationSetId;
+
+    @Formula("""
+            (SELECT cwaac.classification_set_id FROM classification_with_available_assets_count cwaac
+            where cwaac.work_task_type_id = id)
+            """)
+    @NotAudited
+    private Long assetClassificationSetId;
+
+    @Formula("""
+            (SELECT wttai.work_task_type_index FROM work_task_type_area_index wttai
+            where wttai.id = id)
+            """)
+    @NotAudited
+    private Long workTaskTypeIndex;
+
+    @Getter
     @OneToMany(mappedBy = "workTaskType")
     private Collection<WorkProjectSeriesSchema> workProjectSeriesSchemas = new HashSet<>();
+
     @OneToMany(mappedBy = "workTaskType")
     private Collection<TaskSequenceSchemaItem> taskSequenceSchemaItems;
 
+    @Getter
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<AssetRoleTypeWorkTaskTypeSuitability> assetRoleTypeWorkTaskTypeSuitabilities = new ArrayList<>();
+
+    @Getter
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Collection<ProviderRoleTypeWorkTaskTypeSuitability> providerRoleTypeWorkTaskTypeSuitabilities = new ArrayList<>();
 
     @OneToMany(mappedBy = "type")
     private Collection<WorkTask> entities = new ArrayList<>();
 
+    @Getter
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkTaskSeries> workTaskSeries = new LinkedHashSet<>();
 
+    @Getter
     @OneToMany(mappedBy = "workTaskType", cascade = {CascadeType.MERGE, CascadeType.REMOVE, CascadeType.REFRESH, CascadeType.DETACH}, orphanRemoval = true)
     private List<WorkTaskTypeCycleLayerExclusion> workTaskTypeCycleLayerExclusions = new ArrayList<>();
 
+    @Getter
     @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ResourceRequirementItem> resourceRequirementItems = new LinkedHashSet<>();
-
-    public Set<ResourceRequirementItem> getResourceRequirementItems() {
-        return resourceRequirementItems;
-    }
-
-    public void setResourceRequirementItems(Set<ResourceRequirementItem> resourceRequirementItems) {
-        this.resourceRequirementItems = resourceRequirementItems;
-    }
-
     /**
      * For <strong>Hibernate</strong>.
      */
@@ -171,12 +195,22 @@ public class WorkTaskType implements
                 .collect(Collectors.toSet());
     }
 
-    public List<WorkTaskTypeCycleLayerExclusion> getWorkTaskTypeCycleLayerPermissions() {
-        return workTaskTypeCycleLayerExclusions;
+    public Long getWorkTaskTypeIndex() {
+        return correctToZeroIndexing(workTaskTypeIndex);
+    }
+    public short getWorkTaskTypeIndexShort() {
+        Long longIndex = getWorkTaskTypeIndex();
+        if (AuctionHouseStateShort.indexExceedsRange(longIndex))
+            throw new IllegalArgumentException("Index for WorkTaskType exceeds permitted range.");
+        return longIndex.shortValue();
     }
 
-    public void setWorkTaskTypeCycleLayerPermissions(List<WorkTaskTypeCycleLayerExclusion> workTaskTypeCycleLayerExclusions) {
-        this.workTaskTypeCycleLayerExclusions = workTaskTypeCycleLayerExclusions;
+    public Long getPartyClassificationSetId() {
+        return correctToZeroIndexing(partyClassificationSetId);
+    }
+
+    public Long getAssetClassificationSetId() {
+        return correctToZeroIndexing(assetClassificationSetId);
     }
 
     public String getShortCode() {
@@ -187,24 +221,8 @@ public class WorkTaskType implements
         this.getKnowledgeDomain().setShortCode(shortCode);
     }
 
-    public Set<WorkTaskSeries> getWorkTaskSeries() {
-        return workTaskSeries;
-    }
-
-    public void setWorkTaskSeries(Set<WorkTaskSeries> workTaskSeries) {
-        this.workTaskSeries = workTaskSeries;
-    }
-
-
-    public List<AssetRoleTypeWorkTaskTypeSuitability> getAssetRoleTypeWorkTaskTypeSuitabilities() {
-        return assetRoleTypeWorkTaskTypeSuitabilities;
-    }
-
-
-
-
-    public Collection<TaskSequenceSchemaItem> getWorkProjectSchemaItems() {
-        return taskSequenceSchemaItems;
+    public KnowledgeDomain getKnowledgeDomain() {
+        return knowledgeDomain;
     }
 
     @Override
@@ -251,39 +269,14 @@ public class WorkTaskType implements
         return Optional.ofNullable(getKnowledgeLevel()).map(KnowledgeLevel::getKnowledgeLevelSeries).orElse(null);
     }
 
-    public KnowledgeLevel getKnowledgeLevel() {
-        return knowledgeLevel;
-    }
-
-    public KnowledgeDomain getKnowledgeDomain() {
-        return knowledgeDomain;
-    }
-
     public ValidationType getValidationType() {
         return validationType;
     }
 
 
-
-
-
-
-
-    public Collection<WorkProjectSeriesSchema> getWorkProjectSeriesSchemas() {
-        return workProjectSeriesSchemas;
-    }
-
-    public void setServiceProductCycleSchemas(Collection<WorkProjectSeriesSchema> workProjectSeriesSchemas) {
-        this.workProjectSeriesSchemas = workProjectSeriesSchemas;
-    }
-
     @Override
     public WorkTaskTypeDto convertToDto() {
-        return WorkTaskTypeDto.extract(this);
-    }
-
-    public Collection<ProviderRoleTypeWorkTaskTypeSuitability> getProviderRoleTypeWorkTaskTypeSuitabilities() {
-        return providerRoleTypeWorkTaskTypeSuitabilities;
+        return MapperProvider.getMapper(WorkTaskTypeMapper.class).toDto(this);
     }
 
     @Override
@@ -312,16 +305,7 @@ public class WorkTaskType implements
     public ResourceRequirementItem addResourceRequirementItem(ProviderRoleType providerRoleType, AssetRoleType assetRoleType) {
         ResourceRequirementItem resourceRequirementItem = new ResourceRequirementItem(this, providerRoleType, assetRoleType);
         resourceRequirementItems.add(resourceRequirementItem);
-        providerRoleTypeCountMapCache.clear();
         return resourceRequirementItem;
-    }
-
-    public Map<ProviderRoleType, Long> getProviderRoleTypeCountMap() {
-        if (providerRoleTypeCountMapCache.isEmpty()) {
-            Map<ProviderRoleType, Long> collect = resourceRequirementItems.stream().map(ResourceRequirementItem::getProviderRoleType).filter(Objects::nonNull).collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
-            providerRoleTypeCountMapCache.putAll(collect);
-        }
-        return Map.copyOf(providerRoleTypeCountMapCache);
     }
 
 }

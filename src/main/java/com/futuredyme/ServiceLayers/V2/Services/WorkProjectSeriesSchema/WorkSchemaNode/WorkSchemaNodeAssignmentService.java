@@ -4,15 +4,14 @@ import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeAssignmentDto;
 import com.futuredyme.Dto.Generic.Utility.LongLongTuple;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
-
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
-import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeRepository;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationRepository;
-
 import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeAssignmentRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeRepository;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
-import com.futuredyme.ServiceLayers.V2.Services.AbstractBiIntersectionService;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -20,17 +19,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
-import java.util.function.BiFunction;
 import java.util.function.Function;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 @Service
-public class WorkSchemaNodeAssignmentService extends AbstractBiIntersectionService<
-        WorkSchemaNodeAssignment, WorkSchemaNodeAssignmentDto, Organization,
-        Long,
-        WorkSchemaNode,
-        Long> {
+public class WorkSchemaNodeAssignmentService extends AbstractBaseService<
+        WorkSchemaNodeAssignment, WorkSchemaNodeAssignmentDto, Long
+        > {
 
 
     private final WorkSchemaNodeAssignmentRepository workSchemaNodeAssignmentRepository;
@@ -38,28 +33,37 @@ public class WorkSchemaNodeAssignmentService extends AbstractBiIntersectionServi
     private final OrganizationRepository organizationRepository;
 
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
+    private final WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository workSchemaNodeRootTotalDeliveryAllocationRollupRepository;
 
-    public WorkSchemaNodeAssignmentService(WorkSchemaNodeAssignmentRepository workSchemaNodeAssignmentRepository, OrganizationRepository organizationRepository, WorkSchemaNodeRepository workSchemaNodeRepository) {
+    public WorkSchemaNodeAssignmentService(WorkSchemaNodeAssignmentRepository workSchemaNodeAssignmentRepository, OrganizationRepository organizationRepository, WorkSchemaNodeRepository workSchemaNodeRepository, WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository workSchemaNodeRootTotalDeliveryAllocationRollupRepository) {
         this.workSchemaNodeAssignmentRepository = workSchemaNodeAssignmentRepository;
 
         this.organizationRepository = organizationRepository;
 
         this.workSchemaNodeRepository = workSchemaNodeRepository;
+        this.workSchemaNodeRootTotalDeliveryAllocationRollupRepository = workSchemaNodeRootTotalDeliveryAllocationRollupRepository;
+    }
+
+    @Override
+    protected Function<WorkSchemaNodeAssignmentDto, WorkSchemaNodeAssignment> getEntityCreationFunction() {
+        return workSchemaNodeAssignmentDto -> organizationRepository.findById(workSchemaNodeAssignmentDto.getId())
+                .map(org -> new WorkSchemaNodeAssignment(org, workSchemaNodeAssignmentDto.getWorkSchemaNodeId()))
+                .orElseThrow();
     }
 
     @Override
     protected PatchFromDto<WorkSchemaNodeAssignment, WorkSchemaNodeAssignmentDto> getPatchingFunction() {
         return ((workSeriesBundleAssignment, workSchemaNodeBundleAssignment) -> {
-            WorkSchemaNode currentAssignment = workSeriesBundleAssignment.getWorkSchemaNode();
+            Long currentAssignment = workSeriesBundleAssignment.getWorkSchemaNodeId();
             WorkSchemaNode assignmentReferencedByDto;
             Long workSchemaNodeId = workSchemaNodeBundleAssignment.getWorkSchemaNodeId();
             if (workSchemaNodeId != null) {
-                if (currentAssignment == null || !currentAssignment.getId().equals(workSchemaNodeId)) {
-                    assignmentReferencedByDto = workSchemaNodeRepository.findById(workSchemaNodeId).orElseThrow();
-                    workSeriesBundleAssignment.setWorkSchemaNode(assignmentReferencedByDto);
+                if (currentAssignment == null || !currentAssignment.equals(workSchemaNodeId)) {
+                    boolean assignmentIsValid = workSchemaNodeRootTotalDeliveryAllocationRollupRepository.existsById(workSchemaNodeId);
+                    if (assignmentIsValid) workSeriesBundleAssignment.setWorkSchemaNodeId(workSchemaNodeId);
                 }
             } else {
-                workSeriesBundleAssignment.setWorkSchemaNode(null);
+                workSeriesBundleAssignment.setWorkSchemaNodeId(null);
             }
             return workSeriesBundleAssignment;
         });
@@ -81,35 +85,6 @@ public class WorkSchemaNodeAssignmentService extends AbstractBiIntersectionServi
     }
 
 
-    @Override
-    protected BiFunction<WorkSchemaNode, Organization, WorkSchemaNodeAssignment> getIntersectionMapper() {
-        return ((workSeriesSchemaBundle, organization) -> new WorkSchemaNodeAssignment(organization, workSeriesSchemaBundle));
-    }
-
-    @Override
-    protected JpaRepository<Organization, Long> getRowEntityUJpaRepository() {
-        return organizationRepository;
-    }
-
-    @Override
-    protected JpaRepository<WorkSchemaNode, Long> getColumnEntityJpaRepository() {
-        return workSchemaNodeRepository;
-    }
-
-    @Override
-    protected Predicate<WorkSchemaNodeAssignmentDto> getSaveTransientEntityPredicate() {
-        return workSeriesBundleAssignmentDto -> workSeriesBundleAssignmentDto.getWorkSchemaNodeId() != null;
-    }
-
-    @Override
-    protected String getEntityBFieldName() {
-        return "workSchemaNode";
-    }
-
-    @Override
-    protected String getEntityAFieldName() {
-        return Organization.CAMEL_CASE;
-    }
 
     /**
      * This is a generalizable logic pattern. Write a type-generic method taking functional parameters if necessary.
@@ -130,10 +105,10 @@ public class WorkSchemaNodeAssignmentService extends AbstractBiIntersectionServi
         for (LongLongTuple workSchemaNodeIdOrganizationIdTuple : assignmentList) {
             Long workSchemaNodeId = workSchemaNodeIdOrganizationIdTuple.longOne();
             Long organizationId = workSchemaNodeIdOrganizationIdTuple.longTwo();
-            WorkSchemaNode workSeriesSchemaBundle = nodeIdToNodeMap.get(workSchemaNodeId);
+            WorkSchemaNode workSchemaNode = nodeIdToNodeMap.get(workSchemaNodeId);
             Optional.ofNullable(organizationIdToAssignmentMap.get(organizationId))
                     .ifPresent(assignment -> {
-                        assignment.setWorkSchemaNode(workSeriesSchemaBundle);
+                        assignment.setWorkSchemaNodeId(workSchemaNode.getId());
                         organizationIdSet.remove(organizationId);
                         postedAssignments.add(assignment);
                     });
@@ -148,8 +123,8 @@ public class WorkSchemaNodeAssignmentService extends AbstractBiIntersectionServi
             Long organizationId = tuple.longTwo();
             if (!organizationIdSet.contains(organizationId)) continue;
             Organization organization = partyMap.get(organizationId);
-            WorkSchemaNode schemaBundle = nodeIdToNodeMap.get(workSchemaNodeId);
-            WorkSchemaNodeAssignment workSchemaNodeAssignment = new WorkSchemaNodeAssignment(organization, schemaBundle);
+            WorkSchemaNode workSchemaNode = nodeIdToNodeMap.get(workSchemaNodeId);
+            WorkSchemaNodeAssignment workSchemaNodeAssignment = new WorkSchemaNodeAssignment(organization, workSchemaNode.getId());
             postedAssignments.add(workSchemaNodeAssignment);
         }
         List<WorkSchemaNodeAssignment> bundleAssignments = workSchemaNodeAssignmentRepository.saveAllAndFlush(postedAssignments);

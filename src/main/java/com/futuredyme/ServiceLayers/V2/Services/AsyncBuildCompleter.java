@@ -1,15 +1,12 @@
 package com.futuredyme.ServiceLayers.V2.Services;
 
-import com.futuredyme.Dto.DataSummaries.Feasibility.FeasibilityReportDto;
-import com.futuredyme.Dto.DataSummaries.Feasibility.FullReportDto;
 import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.Entities.Schedule.Schedule;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.FeasibilityReport;
-import com.futuredyme.Entities.Scheduling.WorkSchemaFeasibility.ReportStatus;
+import com.futuredyme.Entities.Scheduling.Series.ReportStatus;
+import com.futuredyme.ServiceLayers.Security.SchemaContextHolder;
+import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowGraphService;
 import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
-import com.futuredyme.ServiceLayers.Repositories.FeasibilityReportRepository;
 import com.futuredyme.ServiceLayers.Repositories.ScheduleRepository;
-import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.FeasibilityReportFulfillment;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,27 +22,21 @@ import java.util.function.Supplier;
 public class AsyncBuildCompleter {
 
     private static final Logger log = LoggerFactory.getLogger(AsyncBuildCompleter.class);
-    private final FeasibilityReportRepository feasibilityReportRepository;
-
-    private final FeasibilityReportFulfillment feasibilityReportFulfillment;
 
     private final ScheduleRepository scheduleRepository;
+    private final ResourceFlowGraphService resourceFlowGraphService;
 
-    public AsyncBuildCompleter(FeasibilityReportRepository feasibilityReportRepository, FeasibilityReportFulfillment feasibilityReportFulfillment, ScheduleRepository scheduleRepository) {
-        this.feasibilityReportRepository = feasibilityReportRepository;
-        this.feasibilityReportFulfillment = feasibilityReportFulfillment;
+    public AsyncBuildCompleter(ScheduleRepository scheduleRepository, ResourceFlowGraphService resourceFlowGraphService) {
         this.scheduleRepository = scheduleRepository;
+        this.resourceFlowGraphService = resourceFlowGraphService;
     }
 
     @Async
     @Transactional
     public void completeBuild(Supplier<ScheduleBuilderBean> scheduleBuilderBeanSupplier, ScheduleDto scheduleDto) {
-        FeasibilityReport feasibilityReport = scheduleBuilderBeanSupplier.get().getFeasibilityReport(scheduleDto.cycleId());
-        FeasibilityReportDto feasibilityReportDto = feasibilityReportRepository.saveAndFlush(feasibilityReport).convertToDto();
-        CompletableFuture<FeasibilityReport> feasibilityReportCompletableFuture = completeReport(feasibilityReportDto, scheduleBuilderBeanSupplier);
+        CompletableFuture<Boolean> feasibilityReportCompletableFuture = completeReport();
         feasibilityReportCompletableFuture.thenAccept(feasibilityReportFuture -> {
-            FullReportDto fullReportDto = feasibilityReportFuture.convertToFullDto();
-            if (!fullReportDto.getPasses()) {
+            if (!feasibilityReportFuture) {
             Schedule schedule = scheduleRepository.findById(scheduleDto.id()).orElseThrow();
             schedule.setStatus(ReportStatus.FAIL);
             scheduleRepository.saveAndFlush(schedule);
@@ -65,9 +56,9 @@ public class AsyncBuildCompleter {
 
     @Async
     @Transactional
-    public CompletableFuture<FeasibilityReport> completeReport(FeasibilityReportDto feasibilityReport, Supplier<ScheduleBuilderBean> scheduleBuilderBeanSupplier) {
+    public CompletableFuture<Boolean> completeReport() {
         try {
-            return CompletableFuture.completedFuture( feasibilityReportFulfillment.fulfillReport(scheduleBuilderBeanSupplier.get(), feasibilityReport));
+            return CompletableFuture.completedFuture(resourceFlowGraphService.flowTestFullPlan().outcome()); // TODO add other feasibilities checks
         } catch (Exception e) {
             log.error(e.getMessage());
             throw new RuntimeException(e);

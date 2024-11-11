@@ -1,12 +1,15 @@
 package com.futuredyme.ServiceLayers.Repositories;
 
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
+import org.jetbrains.annotations.NotNull;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface WorkSchemaNodeRepository extends JpaRepository<WorkSchemaNode, Long>, JpaSpecificationExecutor<WorkSchemaNode> {
 
@@ -18,16 +21,20 @@ public interface WorkSchemaNodeRepository extends JpaRepository<WorkSchemaNode, 
             ") " +
             "AND wsn.id NOT IN (" +
             "  SELECT wsn2.id FROM WorkSchemaNode wsn2 " +
-            "  LEFT JOIN WorkSchemaNodeAssignment wsna ON wsn2.id = wsna.workSchemaNode.id " +
+            "  LEFT JOIN WorkSchemaNodeAssignment wsna ON wsn2.id = wsna.workSchemaNodeId " +
             "  GROUP BY wsn2.id " +
-            "  HAVING COUNT(wsna.workSchemaNode.id) <> :assignmentCount" +
+            "  HAVING COUNT(wsna.workSchemaNodeId) <> :assignmentCount" +
             ")")
     List<WorkSchemaNode> findNodesWithOneParentAndExactAssignmentCount(@Param("assignmentCount") long assignmentCount);
 
+    @EntityGraph(value = WorkSchemaNode.WORK_SCHEMA_NODE_GRAPH)
+    @Override
+    @NotNull List<WorkSchemaNode> findAllById(@NotNull Iterable<Long> longs);
 
-    List<WorkSchemaNode> findByWorkProjectSeriesSchema_WorkTaskType_KnowledgeLevel_KnowledgeLevelSeries_Id(Long id);
-
-    List<WorkSchemaNode> findByKnowledgeLevel_KnowledgeLevelSeries_IdAndWorkProjectSeriesSchema_WorkTaskType_Name_Name(Long id, String name);
+    @EntityGraph(value = WorkSchemaNode.WORK_SCHEMA_NODE_GRAPH)
+    @Override
+    @NotNull
+    Optional<WorkSchemaNode> findById(@NotNull Long workSchemaNodeId);
 
     List<WorkSchemaNode> findByWorkProjectSeriesSchema_WorkTaskType_KnowledgeLevel_KnowledgeLevelSeries_IdAndWorkProjectSeriesSchema_WorkTaskType_Name_Name(Long id, String name);
 }

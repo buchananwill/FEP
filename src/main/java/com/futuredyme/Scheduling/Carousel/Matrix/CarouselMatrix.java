@@ -9,4 +9,6 @@ public interface CarouselMatrix<T> {
     Map<Set<T>, List<T>> getElementSequenceMap();
 
     List<List<CarouselElement<T>>> getFullGroupingsList();
+
+    int getSize();
 }

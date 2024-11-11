@@ -14,16 +14,16 @@ import java.util.List;
 
 @Repository
 @Transactional(readOnly = true)
-public class GenericClosureRepositoryCustomImpl<T> implements GenericClosureRepositoryCustom<T> {
+public class GenericClosureRepositoryCustomImpl<N, C> implements GenericClosureRepositoryCustom<N, C> {
 
     @PersistenceContext
     private EntityManager entityManager;
 
     @Override
-    public List<T> findNodesWithParentChild(Class<T> entityType, Class<?> closureEntityType) {
+    public List<N> findNodesWithParentChild(Class<N> entityType, Class<?> closureEntityType) {
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
-        CriteriaQuery<T> query = cb.createQuery(entityType);
-        Root<T> root = query.from(entityType);
+        CriteriaQuery<N> query = cb.createQuery(entityType);
+        Root<N> root = query.from(entityType);
 
         // Subquery for nodes with exactly one parent
         Subquery<Long> subquery = query.subquery(Long.class);
@@ -38,5 +38,21 @@ public class GenericClosureRepositoryCustomImpl<T> implements GenericClosureRepo
 
         return entityManager.createQuery(query).getResultList();
     }
+
+
+
+    @Override
+    public List<Long> findDescendantsOf(Class<N> entityType, Class<C> closureEntityType, Long parentId) {
+        CriteriaBuilder cb = entityManager.getCriteriaBuilder();
+        CriteriaQuery<Long> query = cb.createQuery(Long.class);
+        Root<C> root = query.from(closureEntityType); // This represents the closure table
+
+        CriteriaQuery<Long> whereParentIdIs = query.select(root.get("child").get("id"))
+                .where(cb.equal(root.get("parent").get("id"), parentId));
+
+        return entityManager.createQuery(whereParentIdIs).getResultList();
+    }
+
+
 
 }

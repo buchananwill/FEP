@@ -79,7 +79,7 @@ public class CarouselGroupService extends AbstractBaseService<
                 Factory.create(stringToNode, carouselGroup, carouselLeanDto.getCarouselOrdinal());
             });
             List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = workProjectSeriesSchemaRepository.findAllById(dto.getElementIdSet());
-            workProjectSeriesSchemaList.forEach(carouselGroup::addOption);
+            workProjectSeriesSchemaList.forEach(carouselGroup::addItem);
 
             return carouselGroup;
         };

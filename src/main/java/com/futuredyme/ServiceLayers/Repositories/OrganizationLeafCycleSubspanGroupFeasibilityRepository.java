@@ -1,0 +1,12 @@
+package com.futuredyme.ServiceLayers.Repositories;
+
+import com.cosium.spring.data.jpa.entity.graph.repository.EntityGraphJpaRepository;
+import com.futuredyme.EntityViews.Party.OrganizationLeafCycleSubspanGroupFeasibility;
+import com.futuredyme.EntityViews.Party.OrganizationLeafCycleSubspanGroupFeasibilityId;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+
+import java.util.List;
+
+public interface OrganizationLeafCycleSubspanGroupFeasibilityRepository extends EntityGraphJpaRepository<OrganizationLeafCycleSubspanGroupFeasibility, OrganizationLeafCycleSubspanGroupFeasibilityId>, JpaSpecificationExecutor<OrganizationLeafCycleSubspanGroupFeasibility> {
+  List<OrganizationLeafCycleSubspanGroupFeasibility> findById_CycleIdAndId_OrganizationId(Long cycleId, Long organizationId);
+}

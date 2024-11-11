@@ -1,21 +1,22 @@
 package com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes;
 
+import com.futuredyme.Dto.ResourceRequirementItemDto;
+import com.futuredyme.Dto.mapping.ResourceRequirementItemMapper;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.envers.Audited;
 
 import java.util.Optional;
 
+@Getter
 @Entity
-//@Check(constraints = "((provider_role_type_id IS NOT NULL)::int + " +
-//        "(asset_role_type_id IS NOT NULL)::int) " +
-//        " = 1") TODO: I don't think this constraint is actually necessary? It actually seems perfectly valid if you need 1 AssetRoleType X and 1 ProviderRoleType Y that they can be stored on the same RequirementItem.
-@Table(name = "resource_requirement_item", uniqueConstraints = {
-
-})
+@Table(name = "resource_requirement_item")
 @Audited
 public class ResourceRequirementItem implements SelfSerializing<ResourceRequirementItem, ResourceRequirementItemDto, Long> {
 
@@ -23,10 +24,12 @@ public class ResourceRequirementItem implements SelfSerializing<ResourceRequirem
     @JoinColumn(name = "work_task_type_id", nullable = false)
     private WorkTaskType workTaskType;
 
+    @Setter
     @ManyToOne
     @JoinColumn(name = "provider_role_type_id")
     private ProviderRoleType providerRoleType;
 
+    @Setter
     @ManyToOne
     @JoinColumn(name = "asset_role_type_id")
     private AssetRoleType assetRoleType;
@@ -36,11 +39,10 @@ public class ResourceRequirementItem implements SelfSerializing<ResourceRequirem
     @Column(name = "id", nullable = false)
     private Long id;
 
-    public WorkTaskType getWorkTaskType() {
-        return workTaskType;
-    }
-
-    public void setWorkTaskType(WorkTaskType workTaskType) {
+    /**
+     *  For Hibernate
+     * */
+    protected void setWorkTaskType(WorkTaskType workTaskType) {
         this.workTaskType = workTaskType;
     }
 
@@ -63,42 +65,16 @@ public class ResourceRequirementItem implements SelfSerializing<ResourceRequirem
     protected ResourceRequirementItem() {
     }
 
-
-
-
-    public AssetRoleType getAssetRoleType() {
-        return assetRoleType;
-    }
-
-    public void setAssetRoleType(AssetRoleType assetRoleType) {
-        this.assetRoleType = assetRoleType;
-    }
-
-    public ProviderRoleType getProviderRoleType() {
-        return providerRoleType;
-    }
-
-    public void setProviderRoleType(ProviderRoleType providerRoleType) {
-        this.providerRoleType = providerRoleType;
-    }
-
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
+    /**
+     *  For Hibernate
+     * */
+    protected void setId(Long id) {
         this.id = id;
     }
 
     @Override
     public ResourceRequirementItemDto convertToDto() {
-        return new ResourceRequirementItemDto(
-                this.workTaskType.getId(),
-                this.providerRoleType.convertToDto(),
-                this.assetRoleType.convertToDto(),
-                this.getId()
-        );
+        return MapperProvider.getMapper(ResourceRequirementItemMapper.class).toDto(this);
     }
 
     public boolean matchAssetRoleType(AssetRoleType type) {

@@ -20,9 +20,9 @@ public class AssetGraphService extends AbstractGraphService<Asset, AssetDto, Ass
 
     private final AssetClosureRepository assetClosureRepository;
 
-    private final GenericClosureService<Asset> assetGenericClosureService;
+    private final GenericClosureService<Asset, AssetClosure> assetGenericClosureService;
 
-    public AssetGraphService(AssetService assetService, AssetBatchService assetBatchService, AssetClosureRepository assetClosureRepository, GenericClosureService<Asset> assetGenericClosureService) {
+    public AssetGraphService(AssetService assetService, AssetBatchService assetBatchService, AssetClosureRepository assetClosureRepository, GenericClosureService<Asset, AssetClosure> assetGenericClosureService) {
         this.assetService = assetService;
         this.assetBatchService = assetBatchService;
         this.assetClosureRepository = assetClosureRepository;
@@ -30,7 +30,7 @@ public class AssetGraphService extends AbstractGraphService<Asset, AssetDto, Ass
     }
 
     @Override
-    protected GenericClosureService<Asset> getGenericClosureService() {
+    protected GenericClosureService<Asset, AssetClosure> getGenericClosureService() {
         return assetGenericClosureService;
     }
 

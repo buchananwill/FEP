@@ -4,6 +4,8 @@ import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Entities.Party.Party;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.envers.Audited;
 
 import java.util.ArrayList;
@@ -19,16 +21,22 @@ public class PartyNode implements ClosureNode<PartyNode, PartyNodeRelationship> 
     protected final ClosureManager<PartyNode, PartyNodeRelationship> closureManager = new ClosureManager<>(this, PartyNodeRelationship::new);
 
 
+    @Getter
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
     private Long id;
+
+    @Setter
+    @Getter
     @ManyToOne(optional = false)
     @JoinColumn(name = "party_id", nullable = false)
     private Party party;
+
     @OneToMany(mappedBy = "child", cascade = {CascadeType.ALL})
     @OrderBy("depth ASC ")
     private List<PartyNodeRelationship> closuresAsChild = new ArrayList<>();
+
     @OneToMany(mappedBy = "parent", cascade = {CascadeType.ALL})
     @OrderBy("depth ASC ")
     private List<PartyNodeRelationship> closuresAsParent = new ArrayList<>();
@@ -40,22 +48,6 @@ public class PartyNode implements ClosureNode<PartyNode, PartyNodeRelationship> 
         this.party = party;
         closureManager.addRecursiveRelationship();
         party.getPartyGraphNodes().add(this);
-    }
-
-    public Party getParty() {
-        return party;
-    }
-
-    public void setParty(Party party) {
-        this.party = party;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
     }
 
 
@@ -102,14 +94,6 @@ public class PartyNode implements ClosureNode<PartyNode, PartyNodeRelationship> 
 
     public Set<PartyNode> getAllNodes() {
         return closureManager.getAllNodes();
-    }
-
-    public void setClosuresAsChild(List<PartyNodeRelationship> closuresAsChild) {
-        this.closuresAsChild = closuresAsChild;
-    }
-
-    public void setClosuresAsParent(List<PartyNodeRelationship> closuresAsParent) {
-        this.closuresAsParent = closuresAsParent;
     }
 
 }

@@ -1,19 +1,22 @@
 package com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes;
 
+import com.futuredyme.Dto.Generic.Primary.ColorDto;
 import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
+import com.futuredyme.Dto.mapping.KnowledgeDomainMapper;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
-import com.futuredyme.Entities.Interfaces.HasColor;
-import com.futuredyme.Entities.Interfaces.HasColorRelation;
-import com.futuredyme.Entities.Interfaces.LongIdentifiable;
-import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.Entities.Interfaces.*;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.ui.Color;
+import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.lang.NonNull;
 
 import java.util.*;
 
@@ -28,7 +31,7 @@ import java.util.*;
         }
 )
 @Audited
-public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<KnowledgeDomain, KnowledgeDomainDto, Long>, ClosureNode<KnowledgeDomain, KnowledgeDomainClosure>, HasColorRelation {
+public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<KnowledgeDomain, KnowledgeDomainDto, Long>, ClosureNode<KnowledgeDomain, KnowledgeDomainClosure>, HasColorRelation, Nameable {
 
     @Transient
     private final ClosureManager<KnowledgeDomain, KnowledgeDomainClosure> closureManager = new ClosureManager<>(this, KnowledgeDomainClosure::new);
@@ -36,31 +39,39 @@ public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<Knowle
     @Basic(fetch = FetchType.EAGER)
     String name;
 
+    @Getter
     @ManyToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "color_id")
     private Color color;
 
+    @Getter
     @Id
     @GeneratedValue
     @Column(name = "id")
     private Long id;
 
+    @Setter
+    @Getter
     @Column(name = "short_code", length = 3, unique = true)
     private String shortCode;
 
     @OneToMany(mappedBy = "knowledgeDomain", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Set<ProviderRole> providerRoles = new LinkedHashSet<>();
 
+    @Getter
     @OneToMany(mappedBy = "knowledgeDomain", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Collection<WorkTaskType> workTaskTypes = new ArrayList<>();
 
+    @Getter
     @OneToMany(mappedBy = "knowledgeDomain", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<WorkSchemaNode> workSchemaNodes = new ArrayList<>();
 
+    @Getter
     @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth asc")
     private List<KnowledgeDomainClosure> closuresAsChild = new ArrayList<>();
 
+    @Getter
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth asc")
     private List<KnowledgeDomainClosure> closuresAsParent = new ArrayList<>();
@@ -73,52 +84,37 @@ public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<Knowle
     protected KnowledgeDomain() {
     }
 
-    public Color getColor() {
-        return color;
+    public KnowledgeDomain(String name, String shortCode) {
+        setName(name);
+        setShortCode(shortCode);
     }
 
     @Override
-    public KnowledgeDomain setColor(HasColor hasColor) {
+    public KnowledgeDomain setColor(@NonNull HasColor hasColor) {
         if (color != null) {
             color.setAll(hasColor);
         } else {
-            setColor(new Color(hasColor));
+            color = (new Color(hasColor));
         }
         return this;
     }
 
-    public void setColor(Color color) {
-        this.color = color;
+
+    public KnowledgeDomain setColorFromDto(@NonNull ColorDto hasColor) {
+        setColor(hasColor);
+        if (hasColor.getName() != null) {
+            getColor().setName(hasColor.getName());
+        }
+        return this;
     }
 
-    public List<KnowledgeDomainClosure> getClosuresAsParent() {
-        return closuresAsParent;
-    }
-
-    public void setClosuresAsParent(List<KnowledgeDomainClosure> closuresAsParent) {
-        this.closuresAsParent = closuresAsParent;
-    }
-
-    public List<KnowledgeDomainClosure> getClosuresAsChild() {
-        return closuresAsChild;
-    }
 
     @Override
     public ClosureManager<KnowledgeDomain, KnowledgeDomainClosure> getClosureManager() {
         return closureManager;
     }
 
-    public void setClosuresAsChild(List<KnowledgeDomainClosure> closuresAsChild) {
-        this.closuresAsChild = closuresAsChild;
-    }
 
-    public List<WorkSchemaNode> getWorkSchemaNodes() {
-        return workSchemaNodes;
-    }
-
-    public void setWorkSchemaNodes(List<WorkSchemaNode> workSchemaNodes) {
-        this.workSchemaNodes = workSchemaNodes;
-    }
 
     @Override
     public int hashCode() {
@@ -155,28 +151,10 @@ public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<Knowle
     }
 
 
-    public Collection<WorkTaskType> getWorkTaskTypes() {
-        return workTaskTypes;
-    }
-
     @Override
     public KnowledgeDomainDto convertToDto() {
-        return KnowledgeDomainDto.extract(this);
+        return MapperProvider.getMapper(KnowledgeDomainMapper.class).toDto(this);
     }
 
-    public Long getId() {
-        return id;
-    }
 
-    public void setId(Long subjectId) {
-        this.id = subjectId;
-    }
-
-    public String getShortCode() {
-        return shortCode;
-    }
-
-    public void setShortCode(String shortCode) {
-        this.shortCode = shortCode;
-    }
 }

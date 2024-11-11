@@ -1,37 +1,41 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema;
 
-import com.futuredyme.Dto.Bespoke.LessonAllocationInit;
-import com.futuredyme.Dto.Bespoke.SchoolYearPlanInitDto;
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
+import com.futuredyme.Dto.WorkSchemaNodeManualDefinitionDto;
+import com.futuredyme.Dto.mapping.WorkProjectSeriesSchemaSummaryMapper;
+import com.futuredyme.Dto.mapping.WorkSchemaNodeManualDefinitionMapper;
+import com.futuredyme.Dto.mapping.WorkTaskTypeMapper;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
-import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
-import com.futuredyme.Entities.Scheduling.Series.Schema.IntegerScalarProduct;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkProjectSeriesSchemaSummary;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkProjectSeriesSchemaSummaryId;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkProjectSeriesSchemaSummaryRepository;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkTaskTypeViewId;
 import com.futuredyme.ServiceLayers.Repositories.DeliveryAllocationRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.Utils.FieldMapper;
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.Utils.SelectiveCloner;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
-import com.futuredyme.Utils.StringUtils;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.function.BiConsumer;
+import java.util.*;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 public class WorkProjectSeriesSchemaService extends AbstractBaseService<
@@ -42,22 +46,26 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
 
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
 
-    private final WorkTaskTypeRepository workTaskTypeRepository;
-
     private final WorkTaskTypeService workTaskTypeService;
     private final DeliveryAllocationService deliveryAllocationService;
+    private final WorkSchemaNodeManualDefinitionMapper workSchemaNodeManualDefinitionMapper;
+    private final WorkProjectSeriesSchemaSummaryRepository workProjectSeriesSchemaSummaryRepository;
+    private final WorkProjectSeriesSchemaSummaryMapper workProjectSeriesSchemaSummaryMapper;
+    private final WorkTaskTypeMapper workTaskTypeMapper;
 
 
-    public WorkProjectSeriesSchemaService(WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, DeliveryAllocationRepository deliveryAllocationRepository, WorkTaskTypeRepository workTaskTypeRepository, WorkTaskTypeService workTaskTypeService, DeliveryAllocationService deliveryAllocationService) {
+    public WorkProjectSeriesSchemaService(WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, DeliveryAllocationRepository deliveryAllocationRepository, WorkTaskTypeRepository workTaskTypeRepository, WorkTaskTypeService workTaskTypeService, DeliveryAllocationService deliveryAllocationService,
+                                          WorkSchemaNodeManualDefinitionMapper workSchemaNodeManualDefinitionMapper,
+                                          WorkProjectSeriesSchemaSummaryRepository workProjectSeriesSchemaSummaryRepository,
+                                          WorkProjectSeriesSchemaSummaryMapper workProjectSeriesSchemaSummaryMapper, WorkTaskTypeMapper workTaskTypeMapper) {
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
-        this.workTaskTypeRepository = workTaskTypeRepository;
         this.workTaskTypeService = workTaskTypeService;
         this.deliveryAllocationService = deliveryAllocationService;
+        this.workSchemaNodeManualDefinitionMapper = workSchemaNodeManualDefinitionMapper;
+        this.workProjectSeriesSchemaSummaryRepository = workProjectSeriesSchemaSummaryRepository;
+        this.workProjectSeriesSchemaSummaryMapper = workProjectSeriesSchemaSummaryMapper;
+        this.workTaskTypeMapper = workTaskTypeMapper;
     }
-
-
-
-
 
     private WorkProjectSeriesSchema createWithoutItems(WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto) {
 
@@ -67,18 +75,10 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
                 return new WorkProjectSeriesSchema(
                         workProjectSeriesSchemaDto.name(),
                         workTaskType,
-                        workProjectSeriesSchemaDto.workProjectBandwidth(),
                         workProjectSeriesSchemaDto.userToProviderRatio()
                         );
 
 
-    }
-
-
-    protected BiConsumer<DeliveryAllocation, DeliveryAllocationDto> getMetaDataPatcher() {
-        return ((deliveryAllocation, deliveryAllocationDto) -> {
-
-        });
     }
 
     @Override
@@ -108,8 +108,7 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
                      workProjectSeriesSchemaDto.id(),
                      workProjectSeriesSchemaDto.name(),
                      workProjectSeriesSchemaDto.deliveryAllocations(),
-                     workProjectSeriesSchemaDto.workProjectBandwidth(),
-                     workProjectSeriesSchemaDto.userToProviderRatio(),
+                    workProjectSeriesSchemaDto.userToProviderRatio(),
                      workTaskType.convertToDto()
              ));
             entity = workProjectSeriesSchema.orElseGet(schemaSupplier);
@@ -137,7 +136,6 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
     @Override
     protected PatchFromDto<WorkProjectSeriesSchema, WorkProjectSeriesSchemaDto> getPatchingFunction() {
         return ((workProjectSeriesSchema, workProjectSeriesSchemaDto) -> {
-            workProjectSeriesSchema.setWorkProjectBandwidth(workProjectSeriesSchemaDto.workProjectBandwidth());
             workProjectSeriesSchema.setName(workProjectSeriesSchemaDto.name());
             workProjectSeriesSchema.setUserToProviderRatio(workProjectSeriesSchemaDto.userToProviderRatio());
             Map<Integer, DeliveryAllocationDto> integerDeliveryAllocationDtoMap = workProjectSeriesSchemaDto.deliveryAllocations();
@@ -175,41 +173,75 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
         return getSpecificationExecutor().findAll(specificationInWorkTaskTypeIdList).stream().map(WorkProjectSeriesSchema::convertToDto).toList();
     }
 
-
-
     @Transactional
-    public List<WorkProjectSeriesSchemaDto> createFromSchoolYearPlans(SchoolYearPlanInitDto schoolYearPlanInitDto) {
-        Map<Integer, Map<String, LessonAllocationInit>> schoolYearPlans = schoolYearPlanInitDto.getYearLessonAllocationPlans();
-        List<WorkProjectSeriesSchema> allSavedSchemas = new ArrayList<>();
-        for (Integer schoolYearInt : schoolYearPlans.keySet()) {
-            List<WorkProjectSeriesSchema> newSchemas = new ArrayList<>();
-            Map<String, LessonAllocationInit> stringLessonAllocationInitMap = schoolYearPlans.get(schoolYearInt);
-            Specification<WorkTaskType> wttSpec = SpecificationUtils.createSpecification(root -> root.get("knowledgeLevel").get("levelOrdinal"), schoolYearInt);
-            List<WorkTaskType> workTaskTypes = workTaskTypeRepository.findAll(wttSpec);
-            for (WorkTaskType workTaskType : workTaskTypes) {
-                LessonAllocationInit lessonAllocationInit = stringLessonAllocationInitMap.get(StringUtils.toPascalCase(workTaskType.getKnowledgeDomain().getName()));
-                if (lessonAllocationInit == null) continue;
-                WorkProjectSeriesSchema workProjectSeriesSchema = new WorkProjectSeriesSchema(workTaskType);
-                int remainingForSinglePeriods = addDoubleAllocation(lessonAllocationInit, workProjectSeriesSchema);
-                workProjectSeriesSchema.addDeliveryAllocation(new DeliveryAllocationDto(null, 1, remainingForSinglePeriods, workProjectSeriesSchema.getId()));
-                workProjectSeriesSchema.constructSchemaName();
-                newSchemas.add(workProjectSeriesSchema);
-            }
-            allSavedSchemas.addAll(workProjectSeriesSchemaRepository.saveAll(newSchemas));
-        }
-        workProjectSeriesSchemaRepository.flush();
+    public void assignSchemasToNodes(List<WorkSchemaNodeManualDefinitionDto> manualDefinitionDtoList, Map<String, WorkSchemaNode> nameToSavedNodeMap) {
+        List<WorkSchemaNodeManualDefinitionDto> dtosWithSchemaDefinitions = manualDefinitionDtoList.stream()
+                .filter(dto ->
+                        Stream.of(dto.knowledgeDomainName(), dto.knowledgeLevelName(), dto.taskTypeName(), dto.allocationList())
+                                .noneMatch(Objects::isNull)
+                ).toList();
 
-        return allSavedSchemas.stream().map(WorkProjectSeriesSchema::convertToDto).toList();
+        Map<WorkSchemaNodeManualDefinitionDto, WorkProjectSeriesSchemaSummaryId> dtoToSummaryIdMap = dtosWithSchemaDefinitions
+                .stream()
+                .collect(Collectors.toMap(
+                        Function.identity(),
+                        workSchemaNodeManualDefinitionMapper::dtoToWorkProjectSeriesSchemaSummaryId
+                ));
+
+        Map<WorkProjectSeriesSchemaSummaryId, WorkProjectSeriesSchema> summaryIdToWpssMap = getSummaryIdToWpssMap(dtoToSummaryIdMap.values());
+
+        Set<WorkSchemaNodeManualDefinitionDto> notDone = new HashSet<>();
+
+
+        // Assign the wpss that already existed:
+        dtoToSummaryIdMap.forEach((key, value) -> Optional.ofNullable(summaryIdToWpssMap.get(value))
+                .ifPresentOrElse(
+                        workProjectSeriesSchema -> nameToSavedNodeMap.get(key.name()).setWorkProjectSeriesSchema(workProjectSeriesSchema),
+                        () -> notDone.add(key)
+                ));
+        Set<WorkProjectSeriesSchemaSummaryId> collect = notDone.stream().map(dtoToSummaryIdMap::get).collect(Collectors.toSet());
+
+        // Make new schemas and assign those too.
+        Map<WorkProjectSeriesSchemaSummaryId, WorkProjectSeriesSchema> newWorkProjectSeriesSchemas = createFromSummaryIdCollection(collect);
+        notDone.forEach(dto -> {
+            WorkProjectSeriesSchema workProjectSeriesSchema = newWorkProjectSeriesSchemas.get(dtoToSummaryIdMap.get(dto));
+            nameToSavedNodeMap.get(dto.name()).setWorkProjectSeriesSchema(workProjectSeriesSchema);
+        });
     }
 
-    private static int addDoubleAllocation(LessonAllocationInit lessonAllocationInit, WorkProjectSeriesSchema workProjectSeriesSchema) {
-        int totalPeriods = lessonAllocationInit.totalPeriods();
-        if (lessonAllocationInit.doubleLessons() > 0) {
-            DeliveryAllocationDto deliveryAllocationDto = new DeliveryAllocationDto(null, 2, lessonAllocationInit.doubleLessons(), workProjectSeriesSchema.getId());
-            DeliveryAllocation deliveryAllocation = workProjectSeriesSchema.addDeliveryAllocation(deliveryAllocationDto);
-            totalPeriods = totalPeriods - deliveryAllocation.getAllocationArea().getArea();
-            if (totalPeriods < 0) throw new IllegalArgumentException("Number of double lessons exceeds total number of periods!");
-        }
-        return totalPeriods;
+    public @NotNull Map<WorkProjectSeriesSchemaSummaryId, WorkProjectSeriesSchema> getSummaryIdToWpssMap(Collection<WorkProjectSeriesSchemaSummaryId> workProjectSeriesSchemaSummaryIds) {
+        List<WorkProjectSeriesSchemaSummary> summariesThatExist = workProjectSeriesSchemaSummaryRepository.findAllById(workProjectSeriesSchemaSummaryIds);
+        Map<WorkProjectSeriesSchemaSummaryId, Long> summaryIdToRealIdMap = summariesThatExist.stream().collect(Collectors.toMap(
+                WorkProjectSeriesSchemaSummary::getId,
+                WorkProjectSeriesSchemaSummary::getWorkProjectSeriesSchemaId
+        ));
+        Map<Long, WorkProjectSeriesSchema> idToWpssMap = MappingFunctions.mapIdsToEntities(workProjectSeriesSchemaRepository.findAllById(summaryIdToRealIdMap.values()));
+        return MappingFunctions.joinMapsOnValueGoesToKey(summaryIdToRealIdMap, idToWpssMap);
+    }
+
+    @Transactional
+    public Map<WorkProjectSeriesSchemaSummaryId, WorkProjectSeriesSchema> createFromSummaryIdCollection(Set<WorkProjectSeriesSchemaSummaryId> schemaSummaryIds) {
+
+        Set<WorkTaskTypeViewId> collect = schemaSummaryIds.stream()
+                .map(WorkProjectSeriesSchemaSummary::new)
+                .map(workTaskTypeMapper::toWorkTaskTypeViewId)
+                .collect(Collectors.toSet());
+        Map<WorkTaskTypeViewId, WorkTaskType> viewIdToTaskType = workTaskTypeService.getOrCreateFromViewId(collect);
+        Map<WorkProjectSeriesSchemaSummaryId, WorkProjectSeriesSchema> responseMap = schemaSummaryIds.stream().collect(Collectors.toMap(
+
+                        Function.identity(),
+                        id -> {
+                            WorkTaskType workTaskType = viewIdToTaskType.get(workTaskTypeMapper.toWorkTaskTypeViewId(new WorkProjectSeriesSchemaSummary(id)));
+                            return new WorkProjectSeriesSchema(workTaskType).constructSchemaName();
+                        }
+                )
+        );
+        workProjectSeriesSchemaRepository.saveAllAndFlush(responseMap.values());
+
+        responseMap.forEach((schemaSummaryId, newSchema) -> {
+            newSchema.addDeliveryAllocations(schemaSummaryId.getAllocationList());
+        });
+        return responseMap;
+
     }
 }

@@ -7,13 +7,12 @@ import com.futuredyme.Dto.Generic.Tertiary.CarouselOrderItemDto;
 import com.futuredyme.Dto.Generic.Utility.ChordMapWithMetaData;
 import com.futuredyme.Dto.Generic.Utility.HeatMapDatumWithLabel;
 import com.futuredyme.Dto.Generic.Utility.HeatMapSeries;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.*;
-import com.futuredyme.Scheduling.Carousel.Matrix.CarouselMatrix;
-import com.futuredyme.Scheduling.Carousel.Optimisation.CarouselManipulation;
-import com.futuredyme.Scheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.*;
+import com.futuredyme.Scheduling.Carousel.Matrix.CarouselMatrix;
+import com.futuredyme.Scheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.ServiceLayers.Utils.DataViz.CoAppearanceTupleMapper;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
@@ -42,15 +41,17 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
     private final UserRoleRepository userRoleRepository;
 
     private final CarouselOptionService carouselOptionService;
-    private final WorkSchemaNodeRepository workSchemaNodeRepository;
+    private final CarouselGroupRepository carouselGroupRepository;
+    private final ElectiveCarouselOptimisation electiveCarouselOptimisation;
 
-    public CarouselOrderService(CarouselOrderRepository carouselOrderRepository, CarouselOrderItemRepository carouselOrderItemRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, UserRoleRepository userRoleRepository, CarouselOptionService carouselOptionService, WorkSchemaNodeRepository workSchemaNodeRepository) {
+    public CarouselOrderService(CarouselOrderRepository carouselOrderRepository, CarouselOrderItemRepository carouselOrderItemRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, UserRoleRepository userRoleRepository, CarouselOptionService carouselOptionService, WorkSchemaNodeRepository workSchemaNodeRepository, CarouselGroupRepository carouselGroupRepository, ElectiveCarouselOptimisation electiveCarouselOptimisation) {
         this.carouselOrderRepository = carouselOrderRepository;
         this.carouselOrderItemRepository = carouselOrderItemRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.userRoleRepository = userRoleRepository;
         this.carouselOptionService = carouselOptionService;
-        this.workSchemaNodeRepository = workSchemaNodeRepository;
+        this.carouselGroupRepository = carouselGroupRepository;
+        this.electiveCarouselOptimisation = electiveCarouselOptimisation;
     }
 
     @Transactional(readOnly = true)
@@ -110,7 +111,7 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
         CarouselGroup carouselGroup = carouselOrderList.get(0).getCarouselGroup();
         List<CarouselOrder> carouselOrders = this.resetCarouselAssignments(carouselGroup, carouselOrderList);
         carouselOrderRepository.flush();
-                return carouselOrders.stream()
+        return carouselOrders.stream()
                 .map(CarouselOrder::convertToDto)
                 .toList();
     }
@@ -139,8 +140,10 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
         return carouselOrderDto -> {
             Long userRoleId = carouselOrderDto.getUserRoleId();
             if (userRoleId == null) throw new IllegalArgumentException("Must supply userRoleId for Carousel Order");
-            UserRole referenceById = userRoleRepository.getReferenceById(userRoleId);
-            return new CarouselOrder(referenceById);
+
+            CarouselGroup carouselGroup = carouselGroupRepository.findById(carouselOrderDto.getCarouselGroupId()).orElseThrow();
+            UserRole userRole = userRoleRepository.findById(userRoleId).orElseThrow();
+            return carouselGroup.addOrder(userRole);
         };
     }
 
@@ -181,7 +184,7 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
 
     @Override
     protected BiFunction<CarouselOrder, WorkProjectSeriesSchema, CarouselOrderItem> getCollectionElementItemMapper() {
-        return (CarouselOrderItem::new);
+        return CarouselOrder::addItem;
     }
 
     @Override
@@ -236,7 +239,7 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
         carouselOptionService.deleteEntitiesInList(carouselOptions);
 
         // Set up new ones.
-        ElectiveCarouselOptimisation.assignElectivesToCarousels(workProjectSeriesSchemaCarouselMatrix, carouselOrderList, carouselGroup.getCarousels(), name -> Factory.getWorkSchemaNode(workSchemaNodeRepository, name));
+        electiveCarouselOptimisation.assignOrderItemsToCarousels(workProjectSeriesSchemaCarouselMatrix, carouselOrderList, carouselGroup.getCarousels());
         List<CarouselOrderItem> orderItemList = carouselOrderList.stream()
                 .map(CarouselOrder::getOrderItems)
                 .flatMap(List::stream)
@@ -246,10 +249,7 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
         carouselOptionService.saveAll(carouselOptionList);
 
         // Optimise.
-        Map<CarouselOption, List<CarouselOrderItem>> activeItemsGroupedByCarouselOption = orderItemList.stream().collect(Collectors.groupingBy(CarouselOrderItem::getCarouselOption));
-        Map<WorkProjectSeriesSchema, List<CarouselOrderItem>> activeItemsGroupedBySchema = orderItemList.stream().collect(Collectors.groupingBy(CarouselOrderItem::getWorkProjectSeriesSchema));
-        CarouselManipulation carouselManipulation = new CarouselManipulation(new ArrayList<>(activeItemsGroupedByCarouselOption.keySet()), orderItemList);
-        carouselManipulation.balanceCarousels();
+        electiveCarouselOptimisation.balanceCarouselOptions(orderItemList);
         return carouselOrderList;
     }
 

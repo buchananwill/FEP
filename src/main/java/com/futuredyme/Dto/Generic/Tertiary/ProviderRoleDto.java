@@ -7,6 +7,8 @@ import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import org.javatozod.GenerateZodSchema;
 
+import javax.annotation.Nullable;
+
 /**
  * A type of Provider Role
  * Dto for {@link ProviderRole}
@@ -17,7 +19,9 @@ public record ProviderRoleDto(
         Long id,
         String partyName,
         Long partyId,
+        @Nullable
         Long knowledgeDomainId,
+        @Nullable
         String knowledgeDomainName,
         ProviderRoleTypeDto type) implements DtoWrapper<ProviderRole, ProviderRoleDto, Long>, LongIdentifiable {
 

@@ -1,15 +1,16 @@
 package com.futuredyme.Scheduling.Carousel.Optimisation;
 
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.*;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrderItem;
 import com.futuredyme.Utils.CartesianProduct;
-import org.hibernate.Session;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
-import java.util.function.Function;
 import java.util.stream.Collectors;
+
 
 public class CarouselManipulation {
 
@@ -62,71 +63,10 @@ public class CarouselManipulation {
         updateCarouselOptionAssignments();
     }
 
-    public void splitCarousels(Session session, int howMany) {
-        compileSplitFungibleSets(howMany, session);
 
-        fungibleOptionSetMap.values().stream()
-                .flatMap(Set::stream)
-                .flatMap(Set::stream)
-                .forEach(session::persist);
 
-        Comparator<CarouselOrder> carouselSplittingComparator = getCarouselSplittingComparator();
 
-        List<CarouselOrder> carouselOrders = new ArrayList<>(serviceProductSeriesOrderListMap.keySet());
-        carouselOrders.sort(carouselSplittingComparator);
 
-        inputAndBalanceOrders(carouselOrders);
-        updateCarouselOptionAssignments();
-
-        carouselOptionHashMap.keySet().stream().map(Carousel::getCarouselGroup).distinct().forEach(session::remove);
-    }
-
-    private Comparator<CarouselOrder> getCarouselSplittingComparator() {
-        return (order1, order2) -> {
-            Comparator<CarouselOrder> carouselBalancingComparator = getCarouselBalancingComparator();
-            Set<WorkProjectSeriesSchema> schemaSet1 = orderToSchemaSetMap.get(order1);
-            Set<WorkProjectSeriesSchema> schemaSet2 = orderToSchemaSetMap.get(order2);
-
-            Comparator<Set<WorkProjectSeriesSchema>> comparatorOnLowestPopularitySchema = getComparatorOnLowestPopularitySchema();
-            int compare = comparatorOnLowestPopularitySchema.compare(schemaSet1, schemaSet2);
-            if (compare != 0) return compare;
-            else return carouselBalancingComparator.compare(order1, order2);
-
-        };
-    }
-
-    private Comparator<Set<WorkProjectSeriesSchema>> getComparatorOnLowestPopularitySchema() {
-        return (schemaSet1, schemaSet2) -> {
-            int lowestPopularity1 = schemaSet1.stream().mapToInt(individualSchemaPopularityMap::get).min().orElse(0);
-            int lowestPopularity2 = schemaSet2.stream().mapToInt(individualSchemaPopularityMap::get).min().orElse(0);
-            return lowestPopularity1 - lowestPopularity2;
-        };
-    }
-
-    private void compileSplitFungibleSets(int howMany, Session session) {
-        Function<String, WorkSchemaNode> schemaNodeFunction = ElectiveCarouselOptimisation.getStringWorkSchemaNodeFunction(session);
-        CarouselGroup carouselGroupOriginal = carouselOptionHashMap.keySet().stream().findFirst().orElseThrow().getCarouselGroup();
-        String currentName = carouselGroupOriginal.getName();
-        List<CarouselGroup> carouselGroups = new ArrayList<>();
-        for (int i = 0; i < howMany; i++) {
-            String newName = currentName + "." + i;
-            CarouselGroup carouselGroup = Factory.create(schemaNodeFunction, newName);
-            carouselGroups.add(carouselGroup);
-            carouselGroup.setName(newName);
-            carouselGroup.setKnowledgeLevel(carouselGroupOriginal.getKnowledgeLevel());
-        }
-        for (Carousel carousel : carouselOptionHashMap.keySet()) {
-            carouselGroups.forEach(carouselGroup -> carousel.copyToCarouselGroup(carouselGroup, schemaNodeFunction));
-        }
-        Map<CarouselGroup, Map<Carousel, List<CarouselOption>>> carouselGroupMapMap = carouselGroups.stream().collect(Collectors.toMap(
-                carouselGroup -> carouselGroup,
-                carouselGroup -> carouselGroup.getCarousels().stream().collect(Collectors.toMap(
-                        carousel -> carousel,
-                        Carousel::getCarouselOptions
-                ))
-        ));
-        carouselGroupMapMap.values().forEach(this::compileFungibleOptionSetMap);
-    }
 
 
     private void updateCarouselOptionAssignments() {
@@ -136,7 +76,6 @@ public class CarouselManipulation {
             Set<CarouselOrderItem> orderItemSet = entry.getValue();
             for (CarouselOrderItem carouselOrderItem : orderItemSet) {
                 carouselOrderItem.setCarouselOption(option);
-                carouselOrderItem.getCarouselOrder().setCarouselGroup(option.getCarousel().getCarouselGroup()); // TODO Replace with more detailed code connected an order with a CarouselGroup
             }
         }
     }

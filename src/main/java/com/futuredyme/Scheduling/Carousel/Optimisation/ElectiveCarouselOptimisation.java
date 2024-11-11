@@ -1,29 +1,33 @@
 package com.futuredyme.Scheduling.Carousel.Optimisation;
 
-import com.futuredyme.Entities.Party.Graph.PartyNode;
-import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.*;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Scheduling.Carousel.Matrix.CarouselElement;
 import com.futuredyme.Scheduling.Carousel.Matrix.CarouselMatrix;
 import com.futuredyme.Scheduling.Carousel.Matrix.GraphAffinityCarouselMatrix;
-import com.futuredyme.ServiceLayers.Hibernate.Find;
-import org.hibernate.Session;
-import org.hibernate.query.SelectionQuery;
+import com.futuredyme.ServiceLayers.Repositories.*;
 import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
 
 import java.util.*;
-import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static com.futuredyme.ServiceLayers.Hibernate.Create.persistEntityList;
-import static com.futuredyme.ServiceLayers.V1.Utils.getUserRoleEntityGraph;
-
+@Component
 public class ElectiveCarouselOptimisation {
+    private static final Logger log = LoggerFactory.getLogger(ElectiveCarouselOptimisation.class);
+    private final WorkSchemaNodeRepository workSchemaNodeRepository;
+    private final CarouselOptionRepository carouselOptionRepository;
+
+    public ElectiveCarouselOptimisation(WorkSchemaNodeRepository workSchemaNodeRepository,
+                                        CarouselOptionRepository carouselOptionRepository) {
+        this.workSchemaNodeRepository = workSchemaNodeRepository;
+        this.carouselOptionRepository = carouselOptionRepository;
+    }
+
     public static CarouselMatrix<WorkProjectSeriesSchema> convertElectiveRankingsToMatrix(List<CarouselOrder> carouselOrderList, CarouselGroup carouselGroup) {
         List<List<WorkProjectSeriesSchema>> courseElectiveList = carouselOrderList.stream()
                 .map(ElectiveCarouselOptimisation::convertElectiveRankingToCourseList)
@@ -61,8 +65,13 @@ public class ElectiveCarouselOptimisation {
 
     }
 
-    public static void assignElectivesToCarousels(CarouselMatrix<WorkProjectSeriesSchema> matrix, List<CarouselOrder> carouselOrderList, List<Carousel> carousels, Function<String, WorkSchemaNode> stringToNode) {
+
+    public void assignOrderItemsToCarousels(CarouselMatrix<WorkProjectSeriesSchema> matrix, List<CarouselOrder> carouselOrderList, List<Carousel> carousels) {
         ArrayDeque<Carousel> carouselArrayDeque = new ArrayDeque<>(carousels);
+        List<CarouselOption> allOptions = new ArrayList<>();
+        int numberOfNodesNeeded = matrix.getSize();
+        List<WorkSchemaNode> nodes = createNodes(numberOfNodesNeeded);
+        Deque<WorkSchemaNode> workSchemaNodes = new ArrayDeque<>(nodes);
 
         List<List<CarouselElement<WorkProjectSeriesSchema>>> fullGroupingsList = matrix.getFullGroupingsList();
         if (fullGroupingsList.size() != carouselArrayDeque.size()) throw new IllegalArgumentException(String.format("Carousel number and grouping number not matching: %s, %s", carouselArrayDeque, fullGroupingsList));
@@ -74,13 +83,17 @@ public class ElectiveCarouselOptimisation {
                 .forEach(list -> {
                     Carousel carousel = carouselArrayDeque.pollFirst();
                     if (carousel != null) {
-                        List<CarouselOption> carouselOptions = carousel.getCarouselOptions();
-                        carouselOptions.clear();
                         list.forEach(schema -> {
-                            Factory.create(stringToNode, carousel, schema);
+                            WorkSchemaNode workSchemaNode = workSchemaNodes.poll();
+                            if (workSchemaNode == null) {throw new IllegalStateException("Insufficient matrix nodes to create options");}
+                            CarouselOption carouselOption = carousel.addItem(schema).setWorkSchemaNode(workSchemaNode);
+                            allOptions.add(carouselOption);
                         });
                     }
                 });
+
+        carouselOptionRepository.saveAllAndFlush(allOptions);
+
 
         Map<Set<WorkProjectSeriesSchema>, List<WorkProjectSeriesSchema>> carouselElementSequenceMap = matrix.getElementSequenceMap();
 
@@ -104,68 +117,22 @@ public class ElectiveCarouselOptimisation {
 
     }
 
-    protected static @NotNull Function<String, WorkSchemaNode> getStringWorkSchemaNodeFunction(Session session) {
-        return (String string) -> {
-            WorkSchemaNode workSchemaNode = new WorkSchemaNode(string);
-            session.persist(workSchemaNode);
-            return workSchemaNode;
-        };
+    private List<WorkSchemaNode> createNodes(int numberOfNodesNeeded) {
+        List<WorkSchemaNode> workSchemaNodes = new ArrayList<>();
+        for (int i = 0; i < numberOfNodesNeeded; i++) {
+            workSchemaNodes.add(new WorkSchemaNode(true));
+        }
+        return workSchemaNodeRepository.saveAllAndFlush(workSchemaNodes);
     }
 
-    public static void initialiseAndPersistCarousels(Session session, Integer yearGroupCohortInt, int knowledgeLevelOrdinal, CarouselGroup carouselGroup) {
-        List<KnowledgeLevel> knowledgeLevelByKnowledgeLevelSeriesName = Find.findKnowledgeLevelByKnowledgeLevelSeriesName(session, AcademicConstants.SECONDARY);
 
-        Optional<KnowledgeLevel> first = knowledgeLevelByKnowledgeLevelSeriesName.stream().filter(kl -> kl.getLevelOrdinal().equals(knowledgeLevelOrdinal)).findFirst();
-        if (first.isEmpty()) return;
-        KnowledgeLevel knowledgeLevel = first.get();
-
-        List<UserRole> yearGroupsByServiceProductTypeSet = ElectiveCarouselOptimisation.getUserRolesByYearGroupCohort(session, yearGroupCohortInt);
-
-        Set<Long> idSet = yearGroupsByServiceProductTypeSet.stream().map(UserRole::getId).collect(Collectors.toSet());
-
-        List<CarouselOrder> carouselOrders = Find.findCarouselOrdersFromUserRoleIds(session, idSet);
-        CarouselMatrix<WorkProjectSeriesSchema> carouselMatrix = convertElectiveRankingsToMatrix(carouselOrders, carouselGroup);
-        List<Carousel> carousels = carouselGroup.getCarousels();
-        Function<String, WorkSchemaNode> stringToNode = getStringWorkSchemaNodeFunction(session);
-        assignElectivesToCarousels(carouselMatrix, carouselOrders, carousels, stringToNode);
-
-        List<CarouselOption> carouselOptionList = carousels.stream()
-                .map(Carousel::getCarouselOptions)
-                .flatMap(List::stream)
-                .toList();
-        persistEntityList(session, carousels);
-        persistEntityList(session, carouselOptionList);
-
-        List<CarouselOrderItem> activeItems = carouselOrders.stream().map(CarouselOrder::getOrderItems)
-                .flatMap(List::stream)
-                .filter(CarouselOrderItem::isActive)
-                .toList();
+    public void balanceCarouselOptions(List<CarouselOrderItem> activeItems) {
 
         Map<CarouselOption, List<CarouselOrderItem>> activeItemsGroupedByCarouselOption = activeItems.stream().collect(Collectors.groupingBy(CarouselOrderItem::getCarouselOption));
 
-        Map<WorkProjectSeriesSchema, List<CarouselOrderItem>> activeItemsGroupedBySchema = activeItems.stream().collect(Collectors.groupingBy(CarouselOrderItem::getWorkProjectSeriesSchema));
-
         CarouselManipulation carouselManipulation = new CarouselManipulation(new ArrayList<>(activeItemsGroupedByCarouselOption.keySet()), activeItems);
 
-            carouselManipulation.balanceCarousels();
-
-    }
-
-    public static List<UserRole> getUserRolesByYearGroupCohort(Session session, Integer yearGroupCohortInt) {
-        PartyNode organizationNode = session.createSelectionQuery("from PartyNode pn join " +
-                        "Organization o on pn.party = o " +
-                        "where o.name = :yearGroupCohort", PartyNode.class)
-                .setParameter("yearGroupCohort", String.format("Entry Year %s", yearGroupCohortInt))
-                .uniqueResult();
-
-        SelectionQuery<UserRole> userRoles = session.createSelectionQuery("from UserRole ur " +
-                        "join Person p on ur.party = p " +
-                        "join PartyNode pn on pn.party = p " +
-                        "join PartyNodeRelationship pr on pr.child = pn " +
-                        "where pr.parent = :parentNode", UserRole.class)
-                .setParameter("parentNode", organizationNode);
-
-        return getUserRoleEntityGraph(userRoles, session).getResultList();
+        carouselManipulation.balanceCarousels();
     }
 
 

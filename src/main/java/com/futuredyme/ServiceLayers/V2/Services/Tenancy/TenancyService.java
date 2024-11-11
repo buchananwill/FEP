@@ -1,0 +1,129 @@
+package com.futuredyme.ServiceLayers.V2.Services.Tenancy;
+
+import com.futuredyme.Dto.FlywayOperationRequest;
+import com.futuredyme.Dto.mapping.TenancyMapper;
+import com.futuredyme.Dto.mapping.TenancyMapperImpl;
+import com.futuredyme.Entities.Public.Tenancy;
+import com.futuredyme.Dto.TenancyDto;
+import com.futuredyme.Sandbox.SchoolGenerators.SandboxFiller;
+import com.futuredyme.ServiceLayers.Flyway.FlywayConfig;
+import com.futuredyme.ServiceLayers.Repositories.TenancyRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.Query;
+import org.flywaydb.core.Flyway;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.nio.file.AccessDeniedException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+@Service
+public class TenancyService {
+
+    // Define the regex pattern
+    private static final Pattern SCHEMA_NAME_PATTERN = Pattern.compile("^org_[A-Za-z0-9_]*$");
+    private static final String DATA_MIGRATIONS = System.getenv("MIGRATIONS");
+    private final TenancyMapperImpl tenancyMapperImpl;
+    private final FlywayConfig flywayConfig;
+    private final SandboxFiller sandboxFiller;
+
+
+    // Method to validate schema name
+    public boolean isValidDataSchemaName(String schemaName) {
+        Matcher matcher = SCHEMA_NAME_PATTERN.matcher(schemaName);
+        return matcher.matches();
+    }
+
+    @PersistenceContext
+    private final EntityManager entityManager;
+
+    public static final String DATA_SCHEMA_PREFIX = "org_";
+    private final TenancyRepository tenancyRepository;
+    private final TenancyMapper tenancyMapper;
+
+
+    public TenancyService(EntityManager entityManager,
+                          TenancyRepository tenancyRepository, TenancyMapperImpl tenancyMapperImpl, @Qualifier("flyway") Flyway flyway, FlywayConfig flywayConfig, SandboxFiller sandboxFiller,
+                          TenancyMapper tenancyMapper) {
+
+        this.entityManager = entityManager;
+
+        this.tenancyRepository = tenancyRepository;
+        this.tenancyMapperImpl = tenancyMapperImpl;
+        this.flywayConfig = flywayConfig;
+        this.sandboxFiller = sandboxFiller;
+        this.tenancyMapper = tenancyMapper;
+    }
+
+    public Boolean checkSchemaNameAvailable(String schemaName) {
+        if (!isValidDataSchemaName(schemaName)) {
+            return false;
+        }
+
+        String sql = "SELECT schema_name FROM information_schema.schemata WHERE schema_name = :schemaName";
+        Query query = entityManager.createNativeQuery(sql);
+        query.setParameter("schemaName", schemaName);
+
+        List<?> result = query.getResultList();
+
+        return result.isEmpty();
+    }
+
+    @Transactional
+    public TenancyDto createSchema(String schemaName, String email) {
+        if (isValidDataSchemaName(schemaName)) {
+        String sql = "CREATE SCHEMA " + schemaName;
+
+        Query query = entityManager.createNativeQuery(sql);
+
+        query.executeUpdate();
+
+            Tenancy tenancy = new Tenancy();
+            tenancy.setActive(true);
+            tenancy.setEmail(email);
+            tenancy.setSchemaName(schemaName);
+
+            Tenancy tenancySaved = tenancyRepository.saveAndFlush(tenancy);
+
+            return tenancyMapperImpl.toDto(tenancySaved);
+
+        } else {
+            throw new IllegalArgumentException("Schema name invalid");
+        }
+
+    }
+
+    @Transactional
+    public void performFlywayOperations(FlywayOperationRequest operationRequest) throws AccessDeniedException {
+        String schemaName = operationRequest.schemaName();
+        if (!isValidDataSchemaName(schemaName)) throw new AccessDeniedException("API only permitted to migrate user-data schemas.");
+        FlywayOperation beginWith = operationRequest.beginWith();
+        FlywayOperation finishWith = operationRequest.finishWith();
+        if (beginWith.ordinal() > finishWith.ordinal()) throw new IllegalArgumentException("Operations not in order");
+        List<Runnable> operations = new ArrayList<>();
+        Flyway flyway = flywayConfig.flyway(DATA_MIGRATIONS);
+
+        operations.add(flyway::baseline);
+        operations.add(flyway::clean);
+        operations.add(flyway::migrate);
+
+        for (int i = beginWith.ordinal(); i <= finishWith.ordinal(); i++) {
+            operations.get(i).run();
+        }
+
+    }
+
+    public String fillSandbox() {
+        sandboxFiller.run();
+        return "Sandbox filled";
+    }
+
+    public TenancyDto getTenancy(String email) {
+        return tenancyRepository.findByActiveTrueAndEmail(email).map(tenancyMapper::toDto).orElse(TenancyDto.builder().email(email).build());
+    }
+}

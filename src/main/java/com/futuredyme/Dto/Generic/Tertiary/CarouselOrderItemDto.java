@@ -95,7 +95,7 @@ public class CarouselOrderItemDto implements Serializable, LongIdentifiable, Dto
                 "workProjectSeriesSchemaId = " + workProjectSeriesSchemaId + ", " +
                 "preferencePosition = " + preferencePosition + ", " +
                 "active = " + active + ", " +
-                "assignedCarouselOptionId = " + carouselOptionId + ")";
+                "carouselOptionId = " + carouselOptionId + ")";
     }
 
     @Override

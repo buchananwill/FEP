@@ -32,7 +32,6 @@ public class AssetRoleGenerator {
     private final AssetRoleRepository assetRoleRepository;
     private final AssetRoleWorkTaskSuitabilityRepository assetRoleTypeWorkTaskTypeSuitabilityRepository;
     private final AssetRoleTypeService assetRoleTypeService;
-    private final AssetRepository assetRepository;
     private final AssetTypeService assetTypeService;
     private final KnowledgeDomainService knowledgeDomainService;
     private final WorkTaskTypeService workTaskTypeService;
@@ -43,7 +42,6 @@ public class AssetRoleGenerator {
         this.knowledgeDomainService = knowledgeDomainService;
         this.assetRoleRepository = assetRoleRepository;
         this.assetRoleTypeWorkTaskTypeSuitabilityRepository = assetRoleTypeWorkTaskTypeSuitabilityRepository1;
-        this.assetRepository = assetRepository;
         this.assetTypeService = assetTypeService;
         this.workTaskTypeService = workTaskTypeService;
         this.assetService = assetService;

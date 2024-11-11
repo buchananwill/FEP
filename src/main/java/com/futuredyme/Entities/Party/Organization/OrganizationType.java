@@ -22,16 +22,21 @@ public class OrganizationType implements
 
     @Transient
     private final ClosureManager<OrganizationType, OrganizationTypeClosure> closureManager = new ClosureManager<>(this, OrganizationTypeClosure::new);
+
     @Id
     @GeneratedValue
     private Long id;
+
     @Column(unique = true)
-    String name = "";
+    private String name = "";
+
     @OneToMany(mappedBy = "type", fetch = FetchType.LAZY)
     Set<Organization> entities = new HashSet<>();
+
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")
     private List<OrganizationTypeClosure> closuresAsParent = new ArrayList<>();
+
     @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth ASC")
     private List<OrganizationTypeClosure> closuresAsChild = new ArrayList<>();

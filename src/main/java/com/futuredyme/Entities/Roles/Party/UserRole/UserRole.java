@@ -3,44 +3,64 @@ package com.futuredyme.Entities.Roles.Party.UserRole;
 import com.futuredyme.Dto.Generic.Tertiary.UserRoleDto;
 import com.futuredyme.Dto.Generic.Types.UserRoleTypeDto;
 import com.futuredyme.Entities.Calendar.Calendar;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Organization.Organization;
-import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Party.PartyRole;
+import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
 import com.futuredyme.Entities.Roles.Party.Role;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesEnrollment;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.ui.Color;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
 import java.time.LocalDateTime;
 import java.util.*;
 
-
-@NamedEntityGraph(
-        name = UserRole.USER_ROLE,
-        attributeNodes = {
-                @NamedAttributeNode(value = "knowledgeLevelSeries", subgraph = "knowledgeLevelSeries.subgraph"),
-                @NamedAttributeNode(value = "party"),
-        },
-        subgraphs = {
-                @NamedSubgraph(
-                        name = "knowledgeLevelSeries.subgraph",
+@NamedEntityGraphs(
+        value = {
+                @NamedEntityGraph(
+                        name = UserRole.USER_ROLE,
                         attributeNodes = {
-                                @NamedAttributeNode(value = "name"),
+                                @NamedAttributeNode(value = "knowledgeLevelSeries", subgraph = "knowledgeLevelSeries.subgraph"),
+                        },
+                        subgraphs = {
+                                @NamedSubgraph(
+                                        name = "knowledgeLevelSeries.subgraph",
+                                        attributeNodes = {
+                                                @NamedAttributeNode(value = "name"),
+                                        }
+                                ),
+                        }
+                ),
+                @NamedEntityGraph(
+                        name = UserRole.USER_ROLE + "withPartyDetails",
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "knowledgeLevelSeries", subgraph = "knowledgeLevelSeries.subgraph"),
+                                @NamedAttributeNode(value = "party"),
+                        },
+                        subgraphs = {
+                                @NamedSubgraph(
+                                        name = "knowledgeLevelSeries.subgraph",
+                                        attributeNodes = {
+                                                @NamedAttributeNode(value = "name"),
+                                        }
+                                ),
                         }
                 ),
 
         }
+
 )
 @Entity
 @Table(name = "user_role")
@@ -49,6 +69,8 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
 
     public static final String USER_ROLE = "userRole";
 
+    @Getter
+    @Setter
     @ManyToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "color_id")
     private Color color;
@@ -76,14 +98,6 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
     @OneToMany(mappedBy = "userRole")
     private Collection<WorkProjectSeriesEnrollment> workProjectSeriesEnrollment;
 
-    public Color getColor() {
-        return color;
-    }
-
-    public void setColor(Color color) {
-        this.color = color;
-    }
-
     public UserRole(KnowledgeLevelSeries knowledgeLevelSeries, Party party) {
         setKnowledgeLevelSeries(knowledgeLevelSeries);
         setParty(party);
@@ -96,7 +110,7 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
 
     /**
      * Ignores WorkProjectSeries that have any overlaps within this hierarchy.
-     * */
+     */
     public List<WorkProjectSeriesEnrollment> enrollInNonOverlappingHierarchy(Organization organization, Schedule schedule) {
         List<WorkProjectSeries> workProjectSeriesList = organization.getWorkProjectSeriesHierarchyList(schedule);
         List<WorkProjectSeries> nonOverlappingList = new ArrayList<>();
@@ -106,7 +120,7 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
             WorkProjectSeries workProjectSeriesOuter = workProjectSeriesList.get(outerLoop);
             Set<CycleSubspan> cycleSubspanSetView = workProjectSeriesOuter.getCycleSubspanSetView();
             boolean overlapFound = false;
-            for (int innerLoop = outerLoop+1; innerLoop < workProjectSeriesList.size(); innerLoop++) {
+            for (int innerLoop = outerLoop + 1; innerLoop < workProjectSeriesList.size(); innerLoop++) {
                 WorkProjectSeries workProjectSeriesInner = workProjectSeriesList.get(innerLoop);
                 if (workProjectSeriesInner.getCycleSubspanSetView().stream().anyMatch(cycleSubspanSetView::contains)) {
                     overlapFound = true;

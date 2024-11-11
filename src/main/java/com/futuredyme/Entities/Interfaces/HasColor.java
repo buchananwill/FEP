@@ -1,13 +1,16 @@
 package com.futuredyme.Entities.Interfaces;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 public interface HasColor {
 
+    @JsonIgnore
     short getRed();
-
+    @JsonIgnore
     short getGreen();
-
+    @JsonIgnore
     short getBlue();
-
-    float getAlpha();
+    @JsonIgnore
+    short getAlpha();
 
 }

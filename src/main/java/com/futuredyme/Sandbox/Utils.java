@@ -2,21 +2,20 @@ package com.futuredyme.Sandbox;
 
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Entities.Party.Person.Person;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrderItem;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
 
 import java.util.*;
-import java.util.stream.Stream;
 
 public class Utils {
-    public static Map<UserRole, List<WorkProjectSeriesSchema>> randomiseElectives(List<UserRole> userRoleList, RandomElectiveSubjects randomElectiveSubjects, KnowledgeLevel knowledgeLevel, int howMany, Map<UserRole, CarouselOrder> personElectiveRankingMap) {
+    public static Map<UserRole, List<WorkProjectSeriesSchema>> randomiseElectives(List<UserRole> userRoleList, RandomElectiveSubjects randomElectiveSubjects, KnowledgeLevel knowledgeLevel, int howMany, Map<UserRole, CarouselOrder> personElectiveRankingMap, CarouselGroup carouselGroup) {
         Map<UserRole, List<WorkProjectSeriesSchema>> map = new HashMap<>();
 
         for (UserRole userRole : userRoleList) {
-            CarouselOrder carouselOrder = randomElectiveSubjects.getControlledRandomElectives(howMany, knowledgeLevel, userRole);
-            carouselOrder.setUserRole(userRole);
+            CarouselOrder carouselOrder = randomElectiveSubjects.getControlledRandomElectives(howMany, knowledgeLevel, userRole, carouselGroup);
+
             personElectiveRankingMap.put(userRole, carouselOrder);
             List<WorkProjectSeriesSchema> cycleSchemas = carouselOrder.getListOfActiveElectives().stream().map(CarouselOrderItem::getWorkProjectSeriesSchema).toList();
 
@@ -26,12 +25,12 @@ public class Utils {
         return map;
 
     }
-    public static Map<UserRole, List<WorkProjectSeriesSchema>> parseElectives(List<UserRole> userRoleList, List<List<String>> optionShortCodes, KnowledgeLevel knowledgeLevel, Map<UserRole, CarouselOrder> personElectiveRankingMap, Map<String, WorkProjectSeriesSchema> shortCodeShemaMap) {
+    public static Map<UserRole, List<WorkProjectSeriesSchema>> parseElectives(List<UserRole> userRoleList, List<List<String>> optionShortCodes, Map<UserRole, CarouselOrder> personElectiveRankingMap, Map<String, WorkProjectSeriesSchema> shortCodeShemaMap, CarouselGroup carouselGroup) {
         Map<UserRole, List<WorkProjectSeriesSchema>> map = new HashMap<>();
         int roleCounter = 0;
         for (UserRole userRole : userRoleList) {
-            CarouselOrder carouselOrder = new CarouselOrder(userRole);
-            optionShortCodes.get(roleCounter).stream().map(shortCodeShemaMap::get).forEach(schema -> new CarouselOrderItem(carouselOrder, schema));
+            CarouselOrder carouselOrder = carouselGroup.addOrder(userRole);
+            optionShortCodes.get(roleCounter).stream().map(shortCodeShemaMap::get).forEach(carouselOrder::addItem);
             personElectiveRankingMap.put(userRole, carouselOrder);
             List<WorkProjectSeriesSchema> cycleSchemas = carouselOrder.getListOfActiveElectives().stream().map(CarouselOrderItem::getWorkProjectSeriesSchema).toList();
             map.put(userRole, cycleSchemas);
@@ -39,24 +38,6 @@ public class Utils {
         }
 
         return map;
-
-    }
-
-    public static List<Person> generatePersons(int numberOfPersons, RandomNameGenerator randomNameGenerator) {
-        if (!randomNameGenerator.isUseEntityMap()) {
-            return Stream.generate(randomNameGenerator::getNextName)
-                    .limit(numberOfPersons)
-                    .map(Utils::splitNames)
-                    .map(array -> new Person(array[0], array[1]))
-                    .toList();
-        } else return Stream.generate(randomNameGenerator::getNextPersonName)
-                .limit(numberOfPersons)
-                .map(list -> new Person(list.get(0), list.get(1)))
-                .toList();
-    }
-
-    public static String[] splitNames(String fullName) {
-        return fullName.split(" ");
 
     }
 

@@ -21,7 +21,7 @@ public class OrganizationGraphService extends AbstractGraphService<Organization,
 
     private final OrganizationService organizationService;
 
-    private final GenericClosureService<Organization> genericClosureService;
+    private final GenericClosureService<Organization, OrganizationRelationship> genericClosureService;
 
     private final OrganizationBatchService organizationBatchService;
 
@@ -38,11 +38,11 @@ public class OrganizationGraphService extends AbstractGraphService<Organization,
     }
 
     @Override
-    protected GenericClosureService<Organization> getGenericClosureService() {
+    protected GenericClosureService<Organization, OrganizationRelationship> getGenericClosureService() {
         return genericClosureService;
     }
 
-    public OrganizationGraphService(OrganizationService organizationService, OrganizationBatchService organizationBatchService, OrganizationTypeRepository organizationTypeRepository, GenericClosureService<Organization> genericClosureService, OrganizationRelationshipRepository organizationRelationshipRepository) {
+    public OrganizationGraphService(OrganizationService organizationService, OrganizationBatchService organizationBatchService, OrganizationTypeRepository organizationTypeRepository, GenericClosureService<Organization, OrganizationRelationship> genericClosureService, OrganizationRelationshipRepository organizationRelationshipRepository) {
         this.organizationService = organizationService;
         this.organizationBatchService = organizationBatchService;
         this.genericClosureService = genericClosureService;

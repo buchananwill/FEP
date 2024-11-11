@@ -6,6 +6,7 @@ import com.futuredyme.Dto.Generic.Tertiary.CarouselOrderItemDto;
 import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
+import lombok.Getter;
 import org.javatozod.GenerateZodSchema;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -24,11 +25,12 @@ public class CarouselOrderDto implements Serializable, DtoWrapper<CarouselOrder,
     private final Map<Long, CarouselOrderItemDto> carouselOrderItems;
     @Nullable
     private final Long userRoleId;
-    @Nullable
+
+    @Getter
     private final Long carouselGroupId;
 
     public CarouselOrderDto(@Nullable UUID id, @Nullable Map<Long, CarouselOrderItemDto> carouselOrderItems, @Nullable Long userRoleId,
-                            @Nullable Long carouselGroupId) {
+                            Long carouselGroupId) {
         this.id = id;
         this.carouselOrderItems = Optional.ofNullable(carouselOrderItems).orElse(new HashMap<>());
         this.userRoleId = userRoleId;
@@ -96,7 +98,4 @@ public class CarouselOrderDto implements Serializable, DtoWrapper<CarouselOrder,
         return carouselOrderItems.keySet();
     }
 
-    public @Nullable Long getCarouselGroupId() {
-        return carouselGroupId;
-    }
 }

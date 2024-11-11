@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
 import static com.futuredyme.AcademicServer.UPDATE_ACADEMIC;
 
 @Component
-@Profile(value = {"init-judd", UPDATE_ACADEMIC})
+@Profile(value = {"init", UPDATE_ACADEMIC})
 public class DtoParser {
 
     public static void main(String[] args) {

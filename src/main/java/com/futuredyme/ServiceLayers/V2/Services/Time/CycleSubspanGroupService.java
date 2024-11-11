@@ -69,8 +69,8 @@ public class CycleSubspanGroupService extends AbstractBaseService<CycleSubspanGr
                     .stream()
                     .map(CycleSubspanJoinDto::getCycleSubspanId)
                     .toList();
-            CycleSubspanGroup cycleSubspanGroup = CycleSubspanGroup.createCycleSubspanGroup(cycleSubspanIdList, cycleSubspanGroupRepository, cycleSubspanRepository);
-            return cycleSubspanGroup;
+            List<CycleSubspan> cycleSubspanList = cycleSubspanRepository.findAllById(cycleSubspanIdList);
+            return CycleSubspanGroup.createCycleSubspanGroup(cycleSubspanList, cycleSubspanGroupRepository);
         };
     }
 
@@ -174,7 +174,7 @@ public class CycleSubspanGroupService extends AbstractBaseService<CycleSubspanGr
                         cycleSubspansForNewGroup.add(cycleSubspans.get(safeIndex));
                     }
                     CycleSubspanGroup cycleSubspanGroup = cycleSubspanGroupRepository.save(new CycleSubspanGroup());
-                    cycleSubspansForNewGroup.forEach(cycleSubspanGroup::addCycleSubspanJoin);
+                    cycleSubspansForNewGroup.forEach(cycleSubspanGroup::addItem);
                     creationSet.add(cycleSubspanGroup);
                 }
             }
@@ -207,7 +207,7 @@ public class CycleSubspanGroupService extends AbstractBaseService<CycleSubspanGr
 
     @Transactional
     public List<CycleSubspanGroupDto> generateDefaultContiguousCycleSubspanGroups(Long cycleId) {
-        return cycleRepository.findById(cycleId).map(cycle -> CycleSubspanGroupGenerator.generateContiguousCycleSubspanGroups(cycle, new HashSet<>(), cycleSubspanGroupRepository, cycleSubspanRepository)).map(list -> {
+        return cycleRepository.findById(cycleId).map(cycle -> CycleSubspanGroupGenerator.generateContiguousCycleSubspanGroups(cycle, new HashSet<>(), cycleSubspanGroupRepository, cycleSubspanRepository, cycle.getValidCycleSubspanGroupSizes())).map(list -> {
             return list.stream().map(CycleSubspanGroup::convertToDto).toList();
         }).orElse(new ArrayList<>());
     }

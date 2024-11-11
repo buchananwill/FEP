@@ -2,6 +2,7 @@ package com.futuredyme.Dto.Generic.Types;
 
 import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
+import lombok.Builder;
 import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
@@ -11,9 +12,10 @@ import java.util.Objects;
  * DTO for {@link AssetRoleType}
  */
 @GenerateZodSchema
+@Builder
 public class AssetRoleTypeDto implements Serializable, TypeDto<AssetRoleType, AssetRoleTypeDto> {
-    private final String name;
     private final Long id;
+    private final String name;
 
     public AssetRoleTypeDto(Long id, String name) {
         this.name = name;
