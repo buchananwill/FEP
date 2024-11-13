@@ -1,5 +1,6 @@
 package com.futuredyme.Dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.HasName;
 import com.futuredyme.Entities.Party.Person.Person;
@@ -46,6 +47,7 @@ public record PersonDto (
         return id();
     }
 
+    @JsonIgnore
     @Override
     public String getName() {
         return fName + " " + lName;
