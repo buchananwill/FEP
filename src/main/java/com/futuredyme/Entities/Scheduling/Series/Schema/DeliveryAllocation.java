@@ -11,11 +11,14 @@ import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.Managers.DeliveryAllocationTokenManager;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.envers.Audited;
 
 import java.util.*;
 import java.util.function.Predicate;
 
+@Getter
 @NamedEntityGraphs(value = {
         @NamedEntityGraph(
                 name = DeliveryAllocation.CAMEL_CASE,
@@ -52,6 +55,7 @@ public class DeliveryAllocation implements SelfSerializing<DeliveryAllocation, D
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private WorkProjectSeriesSchema workProjectSeriesSchema;
 
+    @Setter
     @Embedded
     @AttributeOverrides({
             @AttributeOverride(name = "dimensionX", column = @Column(name = "count")),
@@ -64,10 +68,6 @@ public class DeliveryAllocation implements SelfSerializing<DeliveryAllocation, D
 
     public static Predicate<DeliveryAllocation> getSizePredicate(Integer size) {
         return deliveryAllocation -> deliveryAllocation.getSize().equals(size);
-    }
-
-    public List<StaticDeliveryAllocation> getStaticDeliveryAllocations() {
-        return staticDeliveryAllocations;
     }
 
     /**
@@ -96,18 +96,6 @@ public class DeliveryAllocation implements SelfSerializing<DeliveryAllocation, D
             deliveryAllocation.setSize(integer);
             return deliveryAllocation;
         }).toList();
-    }
-
-    public IntegerScalarProduct getAllocationArea() {
-        return allocationArea;
-    }
-
-    public void setAllocationArea(IntegerScalarProduct allocationArea) {
-        this.allocationArea = allocationArea;
-    }
-
-    public Long getId() {
-        return id;
     }
 
     @Override
@@ -147,13 +135,6 @@ public class DeliveryAllocation implements SelfSerializing<DeliveryAllocation, D
         workProjectSeriesSchema.getDeliveryAllocations().add(this);
         return this;
     }
-
-
-
-    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
-        return workProjectSeriesSchema;
-    }
-
 
 
     public WorkTaskType getWorkTaskType() {
