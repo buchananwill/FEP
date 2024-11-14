@@ -88,7 +88,7 @@ public class SchoolStudentsGenerator {
         knowledgeLevelListMap = workProjectSeriesSchemaList.stream().collect(Collectors.groupingBy(WorkProjectSeriesSchema::getKnowledgeLevel));
         yearGroupKnowledgeLevelMap = knowledgeLevelListMap.keySet().stream().collect(Collectors.toMap(KnowledgeLevel::getLevelOrdinal, Function.identity()));
 
-        createYearGroupCohorts();
+//        createYearGroupCohorts();
 
         for (int i = 7; i < 14; i++) {
             createStudents(i);
@@ -145,14 +145,14 @@ public class SchoolStudentsGenerator {
 
     }
 
-    private void createYearGroupCohorts() {
-        for (int i = 7; i < 14; i++) {
-            int entryYear = getEntryYear(i);
-            Organization studentYearGroupCohort = new Organization(PartyAndRoleTypes.ENTRY_YEAR_COHORT_GROUP_NAME_PREFIX + " " + entryYear, yearGroupCohort);
-            yearGroupCohortMap.put(i, studentYearGroupCohort);
-        }
-        organizationRepository.saveAllAndFlush(yearGroupCohortMap.values());
-    }
+//    private void createYearGroupCohorts() {
+//        for (int i = 7; i < 14; i++) {
+//            int entryYear = getEntryYear(i);
+//            Organization studentYearGroupCohort = new Organization(PartyAndRoleTypes.ENTRY_YEAR_COHORT_GROUP_NAME_PREFIX + " " + entryYear, yearGroupCohort);
+//            yearGroupCohortMap.put(i, studentYearGroupCohort);
+//        }
+//        organizationRepository.saveAllAndFlush(yearGroupCohortMap.values());
+//    }
 
     private static String getCarouseGroupName(int i) {
         return String.format("Year %s", i);

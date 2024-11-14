@@ -1,10 +1,8 @@
 package com.futuredyme.Sandbox.SchoolGenerators;
 
-import com.futuredyme.Dto.AutoCarouselGroupOptionDto;
+import com.futuredyme.Dto.*;
 import com.futuredyme.Dto.Generic.Secondary.AssetDto;
-import com.futuredyme.Dto.PersonDto;
-import com.futuredyme.Dto.RolePostRequest;
-import com.futuredyme.Dto.WorkSchemaNodeManualDefinitionDto;
+import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroupOption;
@@ -29,14 +27,14 @@ public class SandboxFiller implements Runnable {
     private final static String AUTO_CAROUSEL_GROUP_OPTIONS_INIT = System.getenv("auto_carousel_group_options");
 
     private static final Logger logger = LoggerFactory.getLogger(SandboxFiller.class);
+    private static final String ORGANIZATION_WORK_HIERARCHY = System.getenv("organization_work_hierarchy");
 
     private final InitializeTypes initializeTypes;
     private final JuddTimetableConstants juddTimetableConstants;
     private final SchoolStudentsGenerator schoolStudentsGenerator;
-    private final HierarchyTestGenerator hierarchyTestGenerator;
+    private final InitFromJson<OrganizationWorkHierarchyDto, Organization> initWorkHierarchy;
     private final InitializeKnowledgeLevels initializeKnowledgeLevels;
     private final InitializeWorkTaskTypes initializeWorkTaskTypes;
-//    private final InitFromJson<ProviderRolePostRequest, ProviderRole> initFromJsonProviderRole;
     private final InitFromJson<RolePostRequest<PersonDto>, ProviderRole> initFromJsonProviderRole;
     private final InitFromJson<RolePostRequest<AssetDto>, AssetRole> assetRoleInitFromJson;
     private final InitFromJson<KnowledgeDomainsWithParentAndRgbDto, KnowledgeDomain> knowledgeDomainInitFromJson;
@@ -47,21 +45,20 @@ public class SandboxFiller implements Runnable {
 
     public SandboxFiller(
             InitializeTypes initializeTypes,
-            JuddTimetableConstants juddTimetableConstants,
+            JuddTimetableConstants juddTimetableConstants, InitFromJson<OrganizationWorkHierarchyDto, Organization> initWorkHierarchy,
             InitializeKnowledgeLevels initializeKnowledgeLevels,
             InitializeWorkTaskTypes initializeWorkTaskTypes,
             SchoolStudentsGenerator schoolStudentsGenerator,
-            HierarchyTestGenerator hierarchyTestGenerator,
             InitFromJson<RolePostRequest<PersonDto>, ProviderRole> initFromJsonProviderRole,
             InitFromJson<RolePostRequest<AssetDto>, AssetRole> assetRoleInitFromJson, InitFromJson<KnowledgeDomainsWithParentAndRgbDto, KnowledgeDomain> knowledgeDomainInitFromJson,
             CarouselOptimizer carouselOptimizer,
             AddRandomProviderSuitabilities addRandomProviderSuitabilities, InitWorkSchemaNodesFromJson initWorkSchemaNodesFromJson, InitAutoCarouselGroupOptionsFromJson initAutoCarouselGroupOptionsFromJson) {
         this.initializeTypes = initializeTypes;
         this.juddTimetableConstants = juddTimetableConstants;
+        this.initWorkHierarchy = initWorkHierarchy;
         this.initializeKnowledgeLevels = initializeKnowledgeLevels;
         this.initializeWorkTaskTypes = initializeWorkTaskTypes;
         this.schoolStudentsGenerator = schoolStudentsGenerator;
-        this.hierarchyTestGenerator = hierarchyTestGenerator;
         this.initFromJsonProviderRole = initFromJsonProviderRole;
         this.assetRoleInitFromJson = assetRoleInitFromJson;
         this.knowledgeDomainInitFromJson = knowledgeDomainInitFromJson;
@@ -79,10 +76,10 @@ public class SandboxFiller implements Runnable {
         this.initializeKnowledgeLevels.run(); // 4
         this.initializeWorkTaskTypes.run(); // 5
         initWorkSchemaNodesFromJson.initEntitiesFromJson(WORK_SCHEMA_NODES_INIT); // 6
+        initWorkHierarchy.initEntitiesFromJson(ORGANIZATION_WORK_HIERARCHY);
         initAutoCarouselGroupOptionsFromJson.initEntitiesFromJson(AUTO_CAROUSEL_GROUP_OPTIONS_INIT); // 7
         this.schoolStudentsGenerator.run(); // 8
         carouselOptimizer.run(); // 9
-          this.hierarchyTestGenerator.run(); // 10
         initFromJsonProviderRole.initEntitiesFromJson(PROVIDER_ROLE_INIT_JSON); // 11
         assetRoleInitFromJson.initEntitiesFromJson(ASSET_ROLE_INIT_JSON); // 12
 
