@@ -4,6 +4,7 @@ import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkProjectSeriesSchemaSummaryId;
 import org.mapstruct.*;
 
 import java.util.List;
@@ -21,6 +22,9 @@ public interface WorkProjectSeriesSchemaMapper {
 
     @Mapping(target = "deliveryAllocations", source = "deliveryAllocations", qualifiedByName = "mapDeliveryAllocations")
     WorkProjectSeriesSchemaDto toDto(WorkProjectSeriesSchema entity);
+
+
+    WorkProjectSeriesSchemaSummaryId toSummaryId(WorkProjectSeriesSchema workProjectSeriesSchema);
 
     // Custom method to map delivery allocations
     @Named("mapDeliveryAllocations")

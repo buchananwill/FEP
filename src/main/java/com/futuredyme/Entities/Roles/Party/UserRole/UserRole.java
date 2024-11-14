@@ -75,8 +75,8 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
     @JoinColumn(name = "color_id")
     private Color color;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "knowledge_level_series_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "knowledge_level_series_id")
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private KnowledgeLevelSeries knowledgeLevelSeries;
 
@@ -103,6 +103,10 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
         setParty(party);
         setStartDate(LocalDateTime.now());
         getCalendars().add(new Calendar(this));
+    }
+
+    public UserRole(Party party) {
+        this.party = party;
     }
 
     protected UserRole() {

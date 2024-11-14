@@ -122,4 +122,8 @@ public abstract class Party implements Nameable, LongIdentifiable, ResourceWithA
     public boolean isAvailable(Set<CycleSubspan> cycleSubspans) {
         return providerRoleAvailability.stream().map(ProviderRoleAvailability::getCycleSubspan).collect(Collectors.toSet()).containsAll(cycleSubspans);
     }
+
+    public String getNameDateOfBirthString() {
+        return getName() + getDateOfBirth().toString();
+    }
 }

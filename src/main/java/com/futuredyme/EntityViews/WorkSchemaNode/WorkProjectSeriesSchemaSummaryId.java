@@ -30,6 +30,16 @@ public class WorkProjectSeriesSchemaSummaryId implements Serializable {
     @Column(name = "allocation_list")
     private String allocationList;
 
+    public WorkProjectSeriesSchemaSummaryId(String taskTypeName, String knowledgeDomainName, String knowledgeLevelName, String allocationList) {
+        this.taskTypeName = taskTypeName;
+        this.knowledgeDomainName = knowledgeDomainName;
+        this.knowledgeLevelName = knowledgeLevelName;
+        this.allocationList = allocationList;
+    }
+
+    public WorkProjectSeriesSchemaSummaryId() {
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

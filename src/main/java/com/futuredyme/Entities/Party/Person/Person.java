@@ -141,4 +141,6 @@ public class Person extends Party implements SelfSerializing<Person, PersonDto, 
                 getFamilyName()
         );
     }
+
+
 }

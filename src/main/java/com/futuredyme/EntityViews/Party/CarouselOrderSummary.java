@@ -9,6 +9,8 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.Immutable;
 
+import java.time.LocalDate;
+
 /**
  * Mapping for DB view
  */
@@ -32,5 +34,12 @@ public class CarouselOrderSummary {
 
     @Column(name = "order_items", length = Integer.MAX_VALUE)
     private String orderItems;
+
+    @Column(name = "date_of_birth")
+    private LocalDate dateOfBirth;
+
+    @Size(max = 255)
+    @Column(name = "carousel_group_name")
+    private String carouselGroupName;
 
 }

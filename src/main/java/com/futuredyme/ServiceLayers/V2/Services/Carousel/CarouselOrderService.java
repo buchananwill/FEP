@@ -1,22 +1,30 @@
 package com.futuredyme.ServiceLayers.V2.Services.Carousel;
 
 import com.futuredyme.DataStructures.BiMap;
+import com.futuredyme.Dto.CarouselOrderSummaryDto;
 import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
 import com.futuredyme.Dto.Generic.Secondary.CarouselOrderDto;
 import com.futuredyme.Dto.Generic.Tertiary.CarouselOrderItemDto;
 import com.futuredyme.Dto.Generic.Utility.ChordMapWithMetaData;
 import com.futuredyme.Dto.Generic.Utility.HeatMapDatumWithLabel;
 import com.futuredyme.Dto.Generic.Utility.HeatMapSeries;
+import com.futuredyme.Dto.mapping.WorkProjectSeriesSchemaMapper;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.*;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrderItem;
 import com.futuredyme.Scheduling.Carousel.Matrix.CarouselMatrix;
 import com.futuredyme.Scheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.ServiceLayers.Utils.DataViz.CoAppearanceTupleMapper;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
 import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -35,6 +43,7 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
 
     public static final String KEYS = "keys";
     public static final String ENTITY_IDS = "entityIds";
+    private static final Logger log = LoggerFactory.getLogger(CarouselOrderService.class);
     private final CarouselOrderRepository carouselOrderRepository;
     private final CarouselOrderItemRepository carouselOrderItemRepository;
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
@@ -43,8 +52,13 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
     private final CarouselOptionService carouselOptionService;
     private final CarouselGroupRepository carouselGroupRepository;
     private final ElectiveCarouselOptimisation electiveCarouselOptimisation;
+    private final PersonRepository personRepository;
+    private final WorkProjectSeriesSchemaMapper workProjectSeriesSchemaMapper;
+    private final WorkProjectSeriesSchemaService workProjectSeriesSchemaService;
+    private final CarouselOrderSummaryService carouselOrderSummaryService;
 
-    public CarouselOrderService(CarouselOrderRepository carouselOrderRepository, CarouselOrderItemRepository carouselOrderItemRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, UserRoleRepository userRoleRepository, CarouselOptionService carouselOptionService, WorkSchemaNodeRepository workSchemaNodeRepository, CarouselGroupRepository carouselGroupRepository, ElectiveCarouselOptimisation electiveCarouselOptimisation) {
+    public CarouselOrderService(CarouselOrderRepository carouselOrderRepository, CarouselOrderItemRepository carouselOrderItemRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, UserRoleRepository userRoleRepository, CarouselOptionService carouselOptionService, WorkSchemaNodeRepository workSchemaNodeRepository, CarouselGroupRepository carouselGroupRepository, ElectiveCarouselOptimisation electiveCarouselOptimisation,
+                                PersonRepository personRepository, WorkProjectSeriesSchemaMapper workProjectSeriesSchemaMapper, WorkProjectSeriesSchemaService workProjectSeriesSchemaService, CarouselOrderSummaryService carouselOrderSummaryService) {
         this.carouselOrderRepository = carouselOrderRepository;
         this.carouselOrderItemRepository = carouselOrderItemRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
@@ -52,6 +66,10 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
         this.carouselOptionService = carouselOptionService;
         this.carouselGroupRepository = carouselGroupRepository;
         this.electiveCarouselOptimisation = electiveCarouselOptimisation;
+        this.personRepository = personRepository;
+        this.workProjectSeriesSchemaMapper = workProjectSeriesSchemaMapper;
+        this.workProjectSeriesSchemaService = workProjectSeriesSchemaService;
+        this.carouselOrderSummaryService = carouselOrderSummaryService;
     }
 
     @Transactional(readOnly = true)
@@ -251,6 +269,19 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
         // Optimise.
         electiveCarouselOptimisation.balanceCarouselOptions(orderItemList);
         return carouselOrderList;
+    }
+
+
+    public List<CarouselOrderDto> postCarouselOrdersForNewUsers(List<CarouselOrderSummaryDto> carouselOrderSummaryDtoList) {
+        Map<String, List<CarouselOrderSummaryDto>> carouselGroupToOrderMap = carouselOrderSummaryDtoList.stream().collect(Collectors.groupingBy(CarouselOrderSummaryDto::getCarouselGroupName));
+        List<CarouselOrderDto> responseList = new ArrayList<>();
+        for (Map.Entry<String, List<CarouselOrderSummaryDto>> stringListEntry : carouselGroupToOrderMap.entrySet()) {
+            List<CarouselOrderDto> carouselOrderDtos = carouselOrderSummaryService.postCarouselOrdersForNewUsers(stringListEntry.getKey(), stringListEntry.getValue());
+            responseList.addAll(carouselOrderDtos);
+        }
+
+        return responseList;
+
     }
 
 
