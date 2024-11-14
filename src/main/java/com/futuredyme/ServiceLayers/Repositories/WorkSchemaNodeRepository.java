@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -37,4 +38,6 @@ public interface WorkSchemaNodeRepository extends JpaRepository<WorkSchemaNode, 
     Optional<WorkSchemaNode> findById(@NotNull Long workSchemaNodeId);
 
     List<WorkSchemaNode> findByWorkProjectSeriesSchema_WorkTaskType_KnowledgeLevel_KnowledgeLevelSeries_IdAndWorkProjectSeriesSchema_WorkTaskType_Name_Name(Long id, String name);
+
+    List<WorkSchemaNode> findByNameIn(Collection<String> names);
 }

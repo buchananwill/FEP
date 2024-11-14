@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.Utils;
 
+import com.futuredyme.Dto.HasParentNameStringList;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.HasName;
 import com.futuredyme.Entities.Interfaces.Identifiable;
@@ -11,6 +12,7 @@ import com.futuredyme.Dto.Generic.Secondary.OrganizationDto;
 import com.futuredyme.ServiceLayers.Utils.Graph.GraphDtoBuilder;
 import org.jetbrains.annotations.NotNull;
 
+import javax.annotation.Nullable;
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -150,6 +152,19 @@ public class MappingFunctions {
         return byNameIn.stream().collect(Collectors.toMap(
                 T::getName,
                 Function.identity()
+        ));
+    }
+
+    public static List<String> parseCsvToStringList(@Nullable String csv) {
+        if (csv == null) return List.of();
+        return Arrays.stream(csv.split(",")).map(String::trim).toList();
+    }
+
+    public static <T extends HasParentNameStringList> @NotNull Map<T, Set<T>> getChildToParentSetsMap(List<T> tList) {
+        Map<String, T> nameToDtoMap = getNameToEntityMap(tList);
+        return tList.stream().collect(Collectors.toMap(
+                Function.identity(),
+                t -> t.getParentNames().stream().map(nameToDtoMap::get).filter(Objects::nonNull).collect(Collectors.toSet())
         ));
     }
 }

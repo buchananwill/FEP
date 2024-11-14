@@ -12,6 +12,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
 
 @Service
@@ -54,4 +56,7 @@ public class OrganizationTypeService extends AbstractTypeService<Organization, O
     }
 
 
+    public List<OrganizationType> findByNameIn(Set<String> typeNameSet) {
+        return organizationTypeRepository.findByNameIn(typeNameSet);
+    }
 }

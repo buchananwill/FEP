@@ -3,14 +3,20 @@ package com.futuredyme.ServiceLayers.V2.Services.Party.Organization;
 import com.futuredyme.Dto.Generic.Secondary.OrganizationDto;
 import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
 import com.futuredyme.Dto.Generic.Utility.LongLongTuple;
+import com.futuredyme.Dto.OrganizationWorkHierarchyDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository;
+import com.futuredyme.Sandbox.RecordInputSource;
+import com.futuredyme.Sandbox.SchoolGenerators.UpwardsRecursingHierarchyCreator;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
+import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeAssignmentRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeRepository;
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeAssignmentService;
@@ -18,11 +24,12 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class OrganizationService extends AbstractBaseWithTypeService<
@@ -37,15 +44,18 @@ public class OrganizationService extends AbstractBaseWithTypeService<
     private final OrganizationTypeService organizationTypeService;
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
     private final WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository workSchemaNodeRootTotalDeliveryAllocationRollupRepository;
+    private final WorkSchemaNodeAssignmentRepository workSchemaNodeAssignmentRepository;
 
     public OrganizationService(OrganizationRepository organizationRepository, WorkSchemaNodeAssignmentService workSchemaNodeAssignmentService, OrganizationTypeService organizationTypeService,
-                               WorkSchemaNodeRepository workSchemaNodeRepository, WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository workSchemaNodeRootTotalDeliveryAllocationRollupRepository) {
+                               WorkSchemaNodeRepository workSchemaNodeRepository, WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository workSchemaNodeRootTotalDeliveryAllocationRollupRepository,
+                               WorkSchemaNodeAssignmentRepository workSchemaNodeAssignmentRepository) {
         this.organizationRepository = organizationRepository;
 
         this.workSchemaNodeAssignmentService = workSchemaNodeAssignmentService;
         this.organizationTypeService = organizationTypeService;
         this.workSchemaNodeRepository = workSchemaNodeRepository;
         this.workSchemaNodeRootTotalDeliveryAllocationRollupRepository = workSchemaNodeRootTotalDeliveryAllocationRollupRepository;
+        this.workSchemaNodeAssignmentRepository = workSchemaNodeAssignmentRepository;
     }
 
     @Override
@@ -136,4 +146,33 @@ public class OrganizationService extends AbstractBaseWithTypeService<
         return organizationRepository.findRootOrganizations();
     }
 
+    @Transactional
+    public void postOrganizationWorkHierarchy(List<OrganizationWorkHierarchyDto> organizationWorkHierarchyDtos) {
+        Set<String> typeNameSet = organizationWorkHierarchyDtos.stream().map(OrganizationWorkHierarchyDto::typeName)
+                .collect(Collectors.toSet());
+        List<OrganizationType> organizationTypes = organizationTypeService.findByNameIn(typeNameSet);
+        Map<String, OrganizationType> nameToTypeMap = MappingFunctions.getNameToEntityMap(organizationTypes);
+        Map<OrganizationWorkHierarchyDto, Set<OrganizationWorkHierarchyDto>> childToParentSetsMap = MappingFunctions.getChildToParentSetsMap(organizationWorkHierarchyDtos);
+        Map<OrganizationWorkHierarchyDto, Organization> hierarchy = getDtoOrganizationMap(organizationWorkHierarchyDtos, nameToTypeMap, childToParentSetsMap);
+        assignWorkSchemaNodes(hierarchy);
+    }
+
+    private void assignWorkSchemaNodes(Map<OrganizationWorkHierarchyDto, Organization> hierarchy) {
+        Set<String> workSchemaNodeNameSet = hierarchy.keySet().stream().map(OrganizationWorkHierarchyDto::workSchemaNodeName)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        List<WorkSchemaNode> workSchemaNodesForAssigning = workSchemaNodeRepository.findByNameIn(workSchemaNodeNameSet);
+        Map<String, WorkSchemaNode> nameToWorkSchemaNodeMap = MappingFunctions.getNameToEntityMap(workSchemaNodesForAssigning);
+        List<WorkSchemaNodeAssignment> assignmentsList = hierarchy.entrySet().stream().map((entry) -> Optional.ofNullable(entry.getKey().workSchemaNodeName())
+                .map(nameToWorkSchemaNodeMap::get)
+                .map(wsn -> new WorkSchemaNodeAssignment(entry.getValue(), wsn.getId()))
+                .orElse(null)).filter(Objects::nonNull).toList();
+        workSchemaNodeAssignmentRepository.saveAllAndFlush(assignmentsList);
+    }
+
+    private Map<OrganizationWorkHierarchyDto, Organization> getDtoOrganizationMap(List<OrganizationWorkHierarchyDto> organizationWorkHierarchyDtos, Map<String, OrganizationType> nameToEntityMap, Map<OrganizationWorkHierarchyDto, Set<OrganizationWorkHierarchyDto>> childToParentSetsMap) {
+        Function<OrganizationWorkHierarchyDto, Organization> organizationFunction = dto -> new Organization(dto.name(), nameToEntityMap.get(dto.typeName()));
+        UpwardsRecursingHierarchyCreator<OrganizationWorkHierarchyDto, Organization> hierarchyCreator = new UpwardsRecursingHierarchyCreator<>(organizationFunction, organizationRepository::saveAllAndFlush);
+        return hierarchyCreator.createHierarchy(new RecordInputSource<>(new HashSet<>(organizationWorkHierarchyDtos), childToParentSetsMap));
+    }
 }

@@ -1,0 +1,434 @@
+[
+  {
+    "name": "8: ClassGroup 5",
+    "type_name": "Year 8",
+    "parent_names": "8: All Classes",
+    "work_schema_node_name": "Year 8: Bundle 3"
+  },
+  {
+    "name": "Entry Year 2020",
+    "type_name": "Year Group Cohort",
+    "parent_names": null,
+    "work_schema_node_name": null
+  },
+  {
+    "name": "11: Class 2",
+    "type_name": "Year 11",
+    "parent_names": "11: Options Reg Games",
+    "work_schema_node_name": "Year 11: Bundle 2"
+  },
+  {
+    "name": "8: ClassGroup 4",
+    "type_name": "Year 8",
+    "parent_names": "8: All Classes",
+    "work_schema_node_name": "Year 8: Bundle 3"
+  },
+  {
+    "name": "10: Class 5",
+    "type_name": "Year 10",
+    "parent_names": "10: Options Reg Games",
+    "work_schema_node_name": "Year 10: Bundle 2"
+  },
+  {
+    "name": "7: Class 2",
+    "type_name": "Year 7",
+    "parent_names": "7: ClassGroup 1",
+    "work_schema_node_name": "Year 7: Bundle 3"
+  },
+  {
+    "name": "11: Class 1",
+    "type_name": "Year 11",
+    "parent_names": "11: Options Reg Games",
+    "work_schema_node_name": "Year 11: Bundle 2"
+  },
+  {
+    "name": "7: Class 5",
+    "type_name": "Year 7",
+    "parent_names": "7: ClassGroup 3",
+    "work_schema_node_name": "Year 7: Bundle 3"
+  },
+  {
+    "name": "11: Class 4",
+    "type_name": "Year 11",
+    "parent_names": "11: Options Reg Games",
+    "work_schema_node_name": "Year 11: Bundle 2"
+  },
+  {
+    "name": "13: Class 2",
+    "type_name": "Year 13",
+    "parent_names": "13: All Classes",
+    "work_schema_node_name": "Year 13: Bundle 2"
+  },
+  {
+    "name": "8: ClassGroup 2",
+    "type_name": "Year 8",
+    "parent_names": "8: All Classes",
+    "work_schema_node_name": "Year 8: Bundle 2"
+  },
+  {
+    "name": "Entry Year 2021",
+    "type_name": "Year Group Cohort",
+    "parent_names": null,
+    "work_schema_node_name": null
+  },
+  {
+    "name": "12: Class 7",
+    "type_name": "Year 12",
+    "parent_names": "12: All Classes",
+    "work_schema_node_name": "Year 12: Bundle 2"
+  },
+  {
+    "name": "7: ClassGroup 1",
+    "type_name": "Year 7",
+    "parent_names": "7: All Classes",
+    "work_schema_node_name": "Year 7: Bundle 2"
+  },
+  {
+    "name": "7: ClassGroup 2",
+    "type_name": "Year 7",
+    "parent_names": "7: All Classes",
+    "work_schema_node_name": "Year 7: Bundle 2"
+  },
+  {
+    "name": "12: Class 2",
+    "type_name": "Year 12",
+    "parent_names": "12: All Classes",
+    "work_schema_node_name": "Year 12: Bundle 2"
+  },
+  {
+    "name": "8: Class 1",
+    "type_name": "Year 8",
+    "parent_names": "8: ClassGroup 1, 8: ClassGroup 3",
+    "work_schema_node_name": "Year 8: Bundle 4"
+  },
+  {
+    "name": "13: Class 6",
+    "type_name": "Year 13",
+    "parent_names": "13: All Classes",
+    "work_schema_node_name": "Year 13: Bundle 2"
+  },
+  {
+    "name": "8: ClassGroup 3",
+    "type_name": "Year 8",
+    "parent_names": "8: All Classes",
+    "work_schema_node_name": "Year 8: Bundle 3"
+  },
+  {
+    "name": "13: All Classes",
+    "type_name": "Year 13",
+    "parent_names": null,
+    "work_schema_node_name": "Year 13: Bundle 1"
+  },
+  {
+    "name": "9: Class 2",
+    "type_name": "Year 9",
+    "parent_names": "9: Maths or Option",
+    "work_schema_node_name": "Year 9: Bundle 4"
+  },
+  {
+    "name": "8: All Classes",
+    "type_name": "Year 8",
+    "parent_names": null,
+    "work_schema_node_name": "Year 8: Bundle 1"
+  },
+  {
+    "name": "Entry Year 2023",
+    "type_name": "Year Group Cohort",
+    "parent_names": null,
+    "work_schema_node_name": null
+  },
+  {
+    "name": "11: Class 3",
+    "type_name": "Year 11",
+    "parent_names": "11: Options Reg Games",
+    "work_schema_node_name": "Year 11: Bundle 2"
+  },
+  {
+    "name": "13: Class 3",
+    "type_name": "Year 13",
+    "parent_names": "13: All Classes",
+    "work_schema_node_name": "Year 13: Bundle 2"
+  },
+  {
+    "name": "Entry Year 2019",
+    "type_name": "Year Group Cohort",
+    "parent_names": null,
+    "work_schema_node_name": null
+  },
+  {
+    "name": "9: Class 7",
+    "type_name": "Year 9",
+    "parent_names": "9: Maths or Option",
+    "work_schema_node_name": "Year 9: Bundle 4"
+  },
+  {
+    "name": "9: Class 1",
+    "type_name": "Year 9",
+    "parent_names": "9: Maths or Option",
+    "work_schema_node_name": "Year 9: Bundle 4"
+  },
+  {
+    "name": "7: ClassGroup 3",
+    "type_name": "Year 7",
+    "parent_names": "7: All Classes",
+    "work_schema_node_name": "Year 7: Bundle 2"
+  },
+  {
+    "name": "8: Class 4",
+    "type_name": "Year 8",
+    "parent_names": "8: ClassGroup 2, 8: ClassGroup 4",
+    "work_schema_node_name": "Year 8: Bundle 4"
+  },
+  {
+    "name": "8: Class 2",
+    "type_name": "Year 8",
+    "parent_names": "8: ClassGroup 1, 8: ClassGroup 3",
+    "work_schema_node_name": "Year 8: Bundle 4"
+  },
+  {
+    "name": "7: All Classes",
+    "type_name": "Year 7",
+    "parent_names": null,
+    "work_schema_node_name": "Year 7: Bundle 1"
+  },
+  {
+    "name": "7: Class 1",
+    "type_name": "Year 7",
+    "parent_names": "7: ClassGroup 1",
+    "work_schema_node_name": "Year 7: Bundle 3"
+  },
+  {
+    "name": "11: Class 5",
+    "type_name": "Year 11",
+    "parent_names": "11: Options Reg Games",
+    "work_schema_node_name": "Year 11: Bundle 2"
+  },
+  {
+    "name": "10: Class 7",
+    "type_name": "Year 10",
+    "parent_names": "10: Options Reg Games",
+    "work_schema_node_name": "Year 10: Bundle 2"
+  },
+  {
+    "name": "10: Class 1",
+    "type_name": "Year 10",
+    "parent_names": "10: Options Reg Games",
+    "work_schema_node_name": "Year 10: Bundle 2"
+  },
+  {
+    "name": "12: Class 3",
+    "type_name": "Year 12",
+    "parent_names": "12: All Classes",
+    "work_schema_node_name": "Year 12: Bundle 2"
+  },
+  {
+    "name": "9: Class 5",
+    "type_name": "Year 9",
+    "parent_names": "9: Maths or Option",
+    "work_schema_node_name": "Year 9: Bundle 4"
+  },
+  {
+    "name": "Entry Year 2022",
+    "type_name": "Year Group Cohort",
+    "parent_names": null,
+    "work_schema_node_name": null
+  },
+  {
+    "name": "11: Class 7",
+    "type_name": "Year 11",
+    "parent_names": "11: Options Reg Games",
+    "work_schema_node_name": "Year 11: Bundle 2"
+  },
+  {
+    "name": "10: Class 3",
+    "type_name": "Year 10",
+    "parent_names": "10: Options Reg Games",
+    "work_schema_node_name": "Year 10: Bundle 2"
+  },
+  {
+    "name": "10: Class 6",
+    "type_name": "Year 10",
+    "parent_names": "10: Options Reg Games",
+    "work_schema_node_name": "Year 10: Bundle 2"
+  },
+  {
+    "name": "9: Class 4",
+    "type_name": "Year 9",
+    "parent_names": "9: Maths or Option",
+    "work_schema_node_name": "Year 9: Bundle 4"
+  },
+  {
+    "name": "8: Class 6",
+    "type_name": "Year 8",
+    "parent_names": "8: ClassGroup 2, 8: ClassGroup 5",
+    "work_schema_node_name": "Year 8: Bundle 4"
+  },
+  {
+    "name": "12: Class 1",
+    "type_name": "Year 12",
+    "parent_names": "12: All Classes",
+    "work_schema_node_name": "Year 12: Bundle 2"
+  },
+  {
+    "name": "7: Class 6",
+    "type_name": "Year 7",
+    "parent_names": "7: ClassGroup 3",
+    "work_schema_node_name": "Year 7: Bundle 3"
+  },
+  {
+    "name": "12: All Classes",
+    "type_name": "Year 12",
+    "parent_names": null,
+    "work_schema_node_name": "Year 12: Bundle 1"
+  },
+  {
+    "name": "9: Class 6",
+    "type_name": "Year 9",
+    "parent_names": "9: Maths or Option",
+    "work_schema_node_name": "Year 9: Bundle 4"
+  },
+  {
+    "name": "Entry Year 2024",
+    "type_name": "Year Group Cohort",
+    "parent_names": null,
+    "work_schema_node_name": null
+  },
+  {
+    "name": "12: Class 8",
+    "type_name": "Year 12",
+    "parent_names": "12: All Classes",
+    "work_schema_node_name": "Year 12: Bundle 2"
+  },
+  {
+    "name": "8: Class 5",
+    "type_name": "Year 8",
+    "parent_names": "8: ClassGroup 2, 8: ClassGroup 5",
+    "work_schema_node_name": "Year 8: Bundle 4"
+  },
+  {
+    "name": "9: Class 3",
+    "type_name": "Year 9",
+    "parent_names": "9: Maths or Option",
+    "work_schema_node_name": "Year 9: Bundle 4"
+  },
+  {
+    "name": "12: Class 5",
+    "type_name": "Year 12",
+    "parent_names": "12: All Classes",
+    "work_schema_node_name": "Year 12: Bundle 2"
+  },
+  {
+    "name": "13: Class 1",
+    "type_name": "Year 13",
+    "parent_names": "13: All Classes",
+    "work_schema_node_name": "Year 13: Bundle 2"
+  },
+  {
+    "name": "7: Class 4",
+    "type_name": "Year 7",
+    "parent_names": "7: ClassGroup 2",
+    "work_schema_node_name": "Year 7: Bundle 3"
+  },
+  {
+    "name": "13: Class 8",
+    "type_name": "Year 13",
+    "parent_names": "13: All Classes",
+    "work_schema_node_name": "Year 13: Bundle 2"
+  },
+  {
+    "name": "12: Class 4",
+    "type_name": "Year 12",
+    "parent_names": "12: All Classes",
+    "work_schema_node_name": "Year 12: Bundle 2"
+  },
+  {
+    "name": "8: ClassGroup 1",
+    "type_name": "Year 8",
+    "parent_names": "8: All Classes",
+    "work_schema_node_name": "Year 8: Bundle 2"
+  },
+  {
+    "name": "9: Reg Games",
+    "type_name": "Year 9",
+    "parent_names": null,
+    "work_schema_node_name": "Year 9: Bundle 1"
+  },
+  {
+    "name": "13: Class 5",
+    "type_name": "Year 13",
+    "parent_names": "13: All Classes",
+    "work_schema_node_name": "Year 13: Bundle 2"
+  },
+  {
+    "name": "7: Class 3",
+    "type_name": "Year 7",
+    "parent_names": "7: ClassGroup 2",
+    "work_schema_node_name": "Year 7: Bundle 3"
+  },
+  {
+    "name": "11: Options Reg Games",
+    "type_name": "Year 11",
+    "parent_names": null,
+    "work_schema_node_name": "Year 11: Bundle 1"
+  },
+  {
+    "name": "10: Class 4",
+    "type_name": "Year 10",
+    "parent_names": "10: Options Reg Games",
+    "work_schema_node_name": "Year 10: Bundle 2"
+  },
+  {
+    "name": "12: Class 6",
+    "type_name": "Year 12",
+    "parent_names": "12: All Classes",
+    "work_schema_node_name": "Year 12: Bundle 2"
+  },
+  {
+    "name": "13: Class 4",
+    "type_name": "Year 13",
+    "parent_names": "13: All Classes",
+    "work_schema_node_name": "Year 13: Bundle 2"
+  },
+  {
+    "name": "8: Class 3",
+    "type_name": "Year 8",
+    "parent_names": "8: ClassGroup 4, 8: ClassGroup 1",
+    "work_schema_node_name": "Year 8: Bundle 4"
+  },
+  {
+    "name": "Entry Year 2018",
+    "type_name": "Year Group Cohort",
+    "parent_names": null,
+    "work_schema_node_name": null
+  },
+  {
+    "name": "11: Class 6",
+    "type_name": "Year 11",
+    "parent_names": "11: Options Reg Games",
+    "work_schema_node_name": "Year 11: Bundle 2"
+  },
+  {
+    "name": "10: Class 2",
+    "type_name": "Year 10",
+    "parent_names": "10: Options Reg Games",
+    "work_schema_node_name": "Year 10: Bundle 2"
+  },
+  {
+    "name": "9: Maths or Option",
+    "type_name": "Year 9",
+    "parent_names": "9: Reg Games",
+    "work_schema_node_name": "Year 9: Bundle 2"
+  },
+  {
+    "name": "13: Class 7",
+    "type_name": "Year 13",
+    "parent_names": "13: All Classes",
+    "work_schema_node_name": "Year 13: Bundle 2"
+  },
+  {
+    "name": "10: Options Reg Games",
+    "type_name": "Year 10",
+    "parent_names": null,
+    "work_schema_node_name": "Year 10: Bundle 1"
+  }
+]
