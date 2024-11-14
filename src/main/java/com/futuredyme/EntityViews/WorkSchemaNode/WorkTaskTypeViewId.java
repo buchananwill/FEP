@@ -27,6 +27,15 @@ public class WorkTaskTypeViewId implements Serializable {
     @Column(name = "knowledge_level_name")
     private String knowledgeLevelName;
 
+    public WorkTaskTypeViewId(String taskTypeName, String knowledgeDomainName, String knowledgeLevelName) {
+        this.taskTypeName = taskTypeName;
+        this.knowledgeDomainName = knowledgeDomainName;
+        this.knowledgeLevelName = knowledgeLevelName;
+    }
+
+    public WorkTaskTypeViewId() {
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
