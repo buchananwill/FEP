@@ -1,5 +1,6 @@
 package com.futuredyme.Dto;
 
+import com.futuredyme.Entities.Interfaces.HasName;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.ChildrenCollectionType;
 import com.futuredyme.EntityViews.WorkSchemaNode.AutoNodeType;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaNodeManualDefinition;
@@ -21,5 +22,9 @@ public record WorkSchemaNodeManualDefinitionDto(
         String allocationList,
         @Size(max = 63) String parentNodeName,
         AutoNodeType auto
-) implements Serializable {
+) implements Serializable, HasName {
+    @Override
+    public String getName() {
+        return name;
+    }
 }

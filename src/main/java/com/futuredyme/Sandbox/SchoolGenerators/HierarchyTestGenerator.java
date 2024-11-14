@@ -69,21 +69,26 @@ public class HierarchyTestGenerator implements Runnable {
 
             for (int i = 1; i < size; i++) {
                 String s = addYearPrefix(organizationSheet.get(i).get(0), currentYear);
-                organizationMap.put(s, new Organization(s, yearBlock));
-                organizationNames.add(s);
+                // 1. Creation
+                addNewOrganizationToMapAndNameToList(organizationMap, s, yearBlock, organizationNames);
             }
+
+            // 2. Baseline persistence
             organizationRepository.saveAll(organizationMap.values());
 
+            // 3. Loop to assign parents
             for (int i = 1; i < size ; i++) {
 
                 String orgName = organizationNames.get(i-1);
-                String membershipList = organizationSheet.get(i).get(1);
+                String parentList = organizationSheet.get(i).get(1);
 
-                if (membershipList == null || membershipList.isEmpty()) continue;
-                List<String> parentOrgList = getList(membershipList).stream().map(s -> addYearPrefix(s, currentYear)).toList();
+                if (parentList == null || parentList.isEmpty()) continue;
+                // 3.1. Add namespace to data to avoid clashes.
+                List<String> parentOrgList = convertRawNamesToNamespacedVersions(parentList, currentYear);
 
                 Organization organization = organizationMap.get(orgName);
 
+                // 3.2. Actual looping through parent names to fetch and attach.
                 for (String parentOrg : parentOrgList) {
                     Organization parent = organizationMap.get(parentOrg);
                     organization.attachToParent(parent);
@@ -91,17 +96,20 @@ public class HierarchyTestGenerator implements Runnable {
             }
 
 
+            // Low-effort blanket retrieval
             Map<String, WorkSchemaNode> rootSchemaNodeMap = MappingFunctions.getNameToEntityMap(workSchemaNodeRepository.findAll());
 
 
 
             List<WorkSchemaNodeAssignment> bundleDeliveries = new ArrayList<>();
 
+            // 4. Loop to assign work to organizations
             for (int i = 0; i < organizationNames.size(); i++) {
                 String s = organizationNames.get(i);
                 Organization organization = organizationMap.get(s);
                 String bundleStringKey = organizationSheet.get(i+1).get(2);
                 if (bundleStringKey == null) continue;
+                // 4.1 composing the WorkSchemaNode name on the assumption of a shared syntax/format!! BAD!
                 WorkSchemaNode workSchemaNode = rootSchemaNodeMap.get(String.format("Year %d: Bundle %s",currentYear, bundleStringKey));
                 if (workSchemaNode == null) {
                     System.out.printf("Unexpected null: Year: %s, bundleStringKey: %s, organization: %s%n", currentYear, bundleStringKey, s);
@@ -116,6 +124,16 @@ public class HierarchyTestGenerator implements Runnable {
 
         schemaToNodeCounterMap.clear();
 
+    }
+
+    private static @NotNull List<String> convertRawNamesToNamespacedVersions(String parentList, int currentYear) {
+        List<String> parentOrgList = getList(parentList).stream().map(s -> addYearPrefix(s, currentYear)).toList();
+        return parentOrgList;
+    }
+
+    private static void addNewOrganizationToMapAndNameToList(Map<String, Organization> organizationMap, String s, OrganizationType yearBlock, List<String> organizationNames) {
+        organizationMap.put(s, new Organization(s, yearBlock));
+        organizationNames.add(s);
     }
 
     @NotNull

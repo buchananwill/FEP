@@ -16,6 +16,8 @@ import com.futuredyme.Dto.WorkSchemaNodeManualDefinitionDto;
 import com.futuredyme.EntityViews.WorkSchemaNode.AutoNodeType;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkProjectSeriesSchemaSummaryId;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository;
+import com.futuredyme.Sandbox.RecordInputSource;
+import com.futuredyme.Sandbox.SchoolGenerators.UpwardsRecursingHierarchyCreator;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
@@ -26,9 +28,7 @@ import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainS
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
 
-import org.apache.logging.log4j.spi.LoggerRegistry;
 import org.jetbrains.annotations.NotNull;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -157,32 +157,22 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
 
     @Transactional
     public boolean postManualDefinitions(List<WorkSchemaNodeManualDefinitionDto> manualDefinitionDtoList) {
-        Map<String, WorkSchemaNodeManualDefinitionDto> nameToNodeMap = new HashMap<>();
-        List<WorkSchemaNode> workSchemaNodes = new ArrayList<>();
-        for (WorkSchemaNodeManualDefinitionDto workSchemaNodeManualDefinitionDto : manualDefinitionDtoList) {
-            WorkSchemaNodeManualDefinitionDto dto = nameToNodeMap.put(workSchemaNodeManualDefinitionDto.name(), workSchemaNodeManualDefinitionDto);
-            if (dto != null) throw new DuplicateKeyException("Duplicate name provided from WorkSchemaNodeManualDefinition list");
-            WorkSchemaNode workSchemaNode = new WorkSchemaNode(workSchemaNodeManualDefinitionDto.name());
-            workSchemaNode.setChildrenAs(workSchemaNodeManualDefinitionDto.childrenAs());
-            workSchemaNode.setPriority(workSchemaNodeManualDefinitionDto.priority());
-            workSchemaNode.setDominanceFactor(workSchemaNodeManualDefinitionDto.dominanceFactor());
-            workSchemaNodes.add(workSchemaNode);
-        }
-        Map<String, WorkSchemaNode> nameToSavedNodeMap = workSchemaNodeRepository.saveAllAndFlush(workSchemaNodes).stream().collect(Collectors.toMap(
-                WorkSchemaNode::getName,
-                Function.identity()
+        Set<WorkSchemaNodeManualDefinitionDto> dtoSet = new HashSet<>(manualDefinitionDtoList);
+        Map<String, WorkSchemaNodeManualDefinitionDto> nameToDtoMap = MappingFunctions.getNameToEntityMap(manualDefinitionDtoList);
+        Map<WorkSchemaNodeManualDefinitionDto, Set<WorkSchemaNodeManualDefinitionDto>> dtoToParentSetMap = dtoSet.stream().collect(Collectors.toMap(
+                Function.identity(),
+                dto -> nameToDtoMap.containsKey(dto.parentNodeName()) ? Set.of(nameToDtoMap.get(dto.parentNodeName())) : new HashSet<>()
         ));
-        for (WorkSchemaNodeManualDefinitionDto workSchemaNodeManualDefinitionDto : manualDefinitionDtoList) {
-            WorkSchemaNode workSchemaNode = nameToSavedNodeMap.get(workSchemaNodeManualDefinitionDto.name());
-            Optional.ofNullable(workSchemaNodeManualDefinitionDto.parentNodeName())
-                    .map(nameToSavedNodeMap::get)
-                    .ifPresent(parentNode -> workSchemaNode.getClosureManager().attachToParent(parentNode));
-        }
-        workProjectSeriesSchemaService.assignSchemasToNodes(manualDefinitionDtoList, nameToSavedNodeMap);
+
+        UpwardsRecursingHierarchyCreator<WorkSchemaNodeManualDefinitionDto, WorkSchemaNode> hierarchyCreator = new UpwardsRecursingHierarchyCreator<>(WorkSchemaNodeService::createWorkSchemaNodeFromManualDefinition, workSchemaNodeRepository::saveAllAndFlush);
+        Map<WorkSchemaNodeManualDefinitionDto, WorkSchemaNode> dtoToEntityMap = hierarchyCreator.createHierarchy(new RecordInputSource<>(dtoSet, dtoToParentSetMap));
+        Map<String, WorkSchemaNode> nameToWorkSchemaNodeMap = MappingFunctions.replaceKeysKeepValues(dtoToEntityMap, WorkSchemaNodeManualDefinitionDto::name);
+
+        workProjectSeriesSchemaService.assignSchemasToNodes(manualDefinitionDtoList, nameToWorkSchemaNodeMap);
 
         List<CarouselGroup> carouselGroups = manualDefinitionDtoList.stream()
                 .filter(dto -> dto.auto().equals(AutoNodeType.CAROUSEL_GROUP))
-                .map(dto -> nameToSavedNodeMap.get(dto.name()))
+                .map(dto -> nameToWorkSchemaNodeMap.get(dto.name()))
                 .map(CarouselGroup::new)
                 .toList();
         carouselGroupRepository.saveAllAndFlush(carouselGroups);
@@ -190,17 +180,24 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
         List<Carousel> carousels = manualDefinitionDtoList.stream()
                 .filter(dto -> dto.auto().equals(AutoNodeType.CAROUSEL))
                 .map(dto -> {
-                    WorkSchemaNode workSchemaNode = nameToSavedNodeMap.get(dto.name());
-                    WorkSchemaNode carouselGroupParent = nameToSavedNodeMap.get(dto.parentNodeName());
+                    WorkSchemaNode workSchemaNode = nameToWorkSchemaNodeMap.get(dto.name());
+                    WorkSchemaNode carouselGroupParent = nameToWorkSchemaNodeMap.get(dto.parentNodeName());
                     return carouselGroupParent.getCarouselGroup().addCarousel(workSchemaNode);
                 })
                 .toList();
         carouselRepository.saveAllAndFlush(carousels);
 
-
         workSchemaNodeRepository.flush();
 
         return true;
+    }
+
+    private static @NotNull WorkSchemaNode createWorkSchemaNodeFromManualDefinition(WorkSchemaNodeManualDefinitionDto workSchemaNodeManualDefinitionDto) {
+        WorkSchemaNode workSchemaNode = new WorkSchemaNode(workSchemaNodeManualDefinitionDto.name());
+        workSchemaNode.setChildrenAs(workSchemaNodeManualDefinitionDto.childrenAs());
+        workSchemaNode.setPriority(workSchemaNodeManualDefinitionDto.priority());
+        workSchemaNode.setDominanceFactor(workSchemaNodeManualDefinitionDto.dominanceFactor());
+        return workSchemaNode;
     }
 
     @Transactional
