@@ -33,7 +33,6 @@ public class SandboxFiller implements Runnable {
 
     private final InitializeTypes initializeTypes;
     private final JuddTimetableConstants juddTimetableConstants;
-    private final SchoolStudentsGenerator schoolStudentsGenerator;
     private final InitFromJson<OrganizationWorkHierarchyDto, Organization> initWorkHierarchy;
     private final InitializeKnowledgeLevels initializeKnowledgeLevels;
     private final InitializeWorkTaskTypes initializeWorkTaskTypes;
@@ -51,7 +50,6 @@ public class SandboxFiller implements Runnable {
             JuddTimetableConstants juddTimetableConstants, InitFromJson<OrganizationWorkHierarchyDto, Organization> initWorkHierarchy,
             InitializeKnowledgeLevels initializeKnowledgeLevels,
             InitializeWorkTaskTypes initializeWorkTaskTypes,
-            SchoolStudentsGenerator schoolStudentsGenerator,
             InitFromJson<RolePostRequest<PersonDto>, ProviderRole> initFromJsonProviderRole,
             InitFromJson<RolePostRequest<AssetDto>, AssetRole> assetRoleInitFromJson, InitFromJson<KnowledgeDomainsWithParentAndRgbDto, KnowledgeDomain> knowledgeDomainInitFromJson, InitFromJson<CarouselOrderSummaryDto, CarouselOrder> carouselOrderSummaryDtoCarouselOrderInitFromJson,
             CarouselOptimizer carouselOptimizer,
@@ -61,7 +59,6 @@ public class SandboxFiller implements Runnable {
         this.initWorkHierarchy = initWorkHierarchy;
         this.initializeKnowledgeLevels = initializeKnowledgeLevels;
         this.initializeWorkTaskTypes = initializeWorkTaskTypes;
-        this.schoolStudentsGenerator = schoolStudentsGenerator;
         this.initFromJsonProviderRole = initFromJsonProviderRole;
         this.assetRoleInitFromJson = assetRoleInitFromJson;
         this.knowledgeDomainInitFromJson = knowledgeDomainInitFromJson;
@@ -82,7 +79,6 @@ public class SandboxFiller implements Runnable {
         initWorkSchemaNodesFromJson.initEntitiesFromJson(WORK_SCHEMA_NODES_INIT); // 6
         initWorkHierarchy.initEntitiesFromJson(ORGANIZATION_WORK_HIERARCHY);
         initAutoCarouselGroupOptionsFromJson.initEntitiesFromJson(AUTO_CAROUSEL_GROUP_OPTIONS_INIT); // 7
-//        this.schoolStudentsGenerator.run(); // 8
         carouselOrderSummaryDtoCarouselOrderInitFromJson.initEntitiesFromJson(CAROUSEL_ORDER_JSON_INIT);
         carouselOptimizer.run(); // 9
         initFromJsonProviderRole.initEntitiesFromJson(PROVIDER_ROLE_INIT_JSON); // 11
