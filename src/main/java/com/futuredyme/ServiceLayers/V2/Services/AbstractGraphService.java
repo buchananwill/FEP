@@ -62,9 +62,18 @@ public abstract class AbstractGraphService<
     @Override
     @Transactional
     public GraphDto<Dto> postNestedEntityTree(NestedDto<Dto> nestedDto) {
-        Entity orCreateEntity = createNextRoot(nestedDto);
+        List<Dto> flattened = new ArrayList<>();
+        flattenToList(nestedDto, flattened);
+        Map<Dto, Entity> dtoToEntityMap = getBaseService().createEntitiesAndReturnMap(flattened);
+        Entity entity = dtoToEntityMap.get(nestedDto.getData());
+
 //        getBaseService().getRepository().saveAndFlush(orCreateEntity);
-        return getGraphDtoBuilder().getGraphFromRoot(orCreateEntity);
+        return getGraphDtoBuilder().getGraphFromRoot(entity);
+    }
+
+    private void flattenToList(NestedDto<Dto> nestedDto, List<Dto> flattened) {
+        flattened.add(nestedDto.getData());
+        nestedDto.getChildren().forEach(child -> flattenToList(child, flattened));
     }
 
     @Override

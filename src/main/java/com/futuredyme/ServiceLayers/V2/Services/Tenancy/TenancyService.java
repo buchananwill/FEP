@@ -118,7 +118,7 @@ public class TenancyService {
 
     }
 
-    public String fillSandbox() {
+    public String initializeDatabase() {
         sandboxFiller.run();
         return "Sandbox filled";
     }

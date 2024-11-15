@@ -4,6 +4,7 @@ import com.futuredyme.Dto.TenancyDto;
 import com.futuredyme.ServiceLayers.Utils.jwt.JwtUtil;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.Dto.FlywayOperationRequest;
+import com.futuredyme.ServiceLayers.V2.Services.Tenancy.Init.InitDataPipelineService;
 import com.futuredyme.ServiceLayers.V2.Services.Tenancy.TenancyService;
 import io.github.bucket4j.Bucket;
 import io.jsonwebtoken.Claims;
@@ -26,14 +27,16 @@ public class TenancyController {
     private final Bucket bucket;
 
     private final TenancyService tenancyService;
+    private final InitDataPipelineService initDataPipelineService;
 
 
-    public TenancyController(TenancyService tenancyService) {
+    public TenancyController(TenancyService tenancyService, InitDataPipelineService initDataPipelineService) {
         this.tenancyService = tenancyService;
 
         this.bucket = Bucket.builder()
                 .addLimit(limit -> limit.capacity(60).refillGreedy(1, Duration.ofSeconds(1)))
                 .build();
+        this.initDataPipelineService = initDataPipelineService;
     }
 
     @GetMapping("/checkSchemaNameAvailable/{schemaName}")
@@ -93,9 +96,15 @@ public class TenancyController {
         if (!bucket.tryConsume(1)) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
         } else {
-            return ResponseEntity.ok(tenancyService.fillSandbox());
+            return ResponseEntity.ok(tenancyService.initializeDatabase());
         }
 
+    }
+
+    @PostMapping("/initializeFromTemplate/{targetTemplateId}")
+    public ResponseEntity<String> initializeFromTemplates(@PathVariable Long targetTemplateId) {
+        initDataPipelineService.processInitialization(targetTemplateId);
+        return ResponseEntity.status(HttpStatus.CREATED).body("Initializing");
     }
 
     @GetMapping

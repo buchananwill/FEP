@@ -181,6 +181,13 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
         return getRepository().findAll();
     }
 
+    protected Map<Dto, Entity> createEntitiesAndReturnMap(List<Dto> dtos) {
+        return dtos.stream().collect(Collectors.toMap(
+                Function.identity(),
+                this::getOrCreateEntity
+        ));
+    }
+
 
     @org.jetbrains.annotations.NotNull
     protected List<Entity> getEntitiesWithSpecification(Specification<Entity> combinedSpec) {
