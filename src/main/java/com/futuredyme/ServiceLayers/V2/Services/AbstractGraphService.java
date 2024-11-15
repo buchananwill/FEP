@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.V2.Services;
 
 import com.futuredyme.Dto.Generic.Graph.GraphDto;
 import com.futuredyme.Dto.Generic.Graph.GraphDtoPutRequestBody;
+import com.futuredyme.Dto.GenericNestedDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Interfaces.NestedDto;
 import com.futuredyme.Entities.Closures.Closure;
@@ -13,6 +14,7 @@ import com.futuredyme.ServiceLayers.Utils.Graph.GraphDtoBuilder;
 import com.futuredyme.ServiceLayers.Utils.Graph.GraphDtoUpdater;
 import com.futuredyme.ServiceLayers.V2.Interfaces.GraphService;
 import jakarta.persistence.EntityNotFoundException;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,19 +29,12 @@ public abstract class AbstractGraphService<
         Dto extends DtoWrapper<Entity, Dto, Long> & LongIdentifiable,
         EntityClosure extends Closure<Entity, EntityClosure>> implements GraphService<Entity, Dto, EntityClosure> {
 
-    private Entity createNextRoot(NestedDto<Dto> nestedDto) {
-        Entity orCreateEntity = getOrCreateFromNestedEntity(nestedDto);
-        List<Entity> entities = new ArrayList<>();
+    private void attachEntitiesToParents(@NotNull NestedDto<Dto> nestedDto, @NotNull Map<Dto, Entity> dtoEntityMap) {
+        Entity orCreateEntity = dtoEntityMap.get(nestedDto.getData());
         for (NestedDto<Dto> child : nestedDto.getChildren()) {
-            Entity childEntity = createNextRoot(child);
+            Entity childEntity = dtoEntityMap.get(child.getData());
             childEntity.getClosureManager().attachToParent(orCreateEntity);
-            entities.add(childEntity);
         }
-        return orCreateEntity;
-    }
-
-    private Entity getOrCreateFromNestedEntity(NestedDto<Dto> dto) {
-        return getBaseService().getOrCreateEntity(dto.getData());
     }
 
     @Transactional(readOnly = true)
@@ -61,13 +56,13 @@ public abstract class AbstractGraphService<
 
     @Override
     @Transactional
-    public GraphDto<Dto> postNestedEntityTree(NestedDto<Dto> nestedDto) {
+    public GraphDto<Dto> postNestedEntityTree(GenericNestedDto<Dto> nestedDto) {
         List<Dto> flattened = new ArrayList<>();
         flattenToList(nestedDto, flattened);
         Map<Dto, Entity> dtoToEntityMap = getBaseService().createEntitiesAndReturnMap(flattened);
+        attachEntitiesToParents(nestedDto, dtoToEntityMap);
         Entity entity = dtoToEntityMap.get(nestedDto.getData());
-
-//        getBaseService().getRepository().saveAndFlush(orCreateEntity);
+        getBaseService().getRepository().flush();
         return getGraphDtoBuilder().getGraphFromRoot(entity);
     }
 

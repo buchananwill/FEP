@@ -12,7 +12,7 @@ public record GenericNestedDto<T>(T data, List<GenericNestedDto<T>> children) im
     }
 
     @Override
-    public List<NestedDto<T>> getChildren() {
+    public List<GenericNestedDto<T>> getChildren() {
         return new ArrayList<>(children());
     }
 

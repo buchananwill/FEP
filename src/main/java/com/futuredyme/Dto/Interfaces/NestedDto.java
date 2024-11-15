@@ -6,6 +6,6 @@ public interface NestedDto<T> {
 
     T getData();
 
-    List<NestedDto<T>> getChildren();
+    List<? extends NestedDto<T>> getChildren();
 
 }
