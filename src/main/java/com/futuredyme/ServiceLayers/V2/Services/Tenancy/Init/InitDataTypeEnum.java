@@ -1,8 +1,11 @@
 package com.futuredyme.ServiceLayers.V2.Services.Tenancy.Init;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetRoleTypeGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetTypeGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainService;
+import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationTypeGraphService;
+import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleTypeGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeService;
 
 import java.util.Arrays;
@@ -31,7 +34,32 @@ public enum InitDataTypeEnum {
                     AssetTypeGraphService.class,
                     AssetTypeGraphService::postNestedEntityTree
             )
-    );
+    ),
+
+    ORGANIZATION_TYPE_LIST(
+            new InitDataContext<>(
+                    () -> new TypeReference<>() {},
+                    OrganizationTypeGraphService.class,
+                    OrganizationTypeGraphService::postNestedEntityTreeList
+            )
+    ),
+
+    USER_ROLE_TYPE_LIST(
+            new InitDataContext<>(
+                    () -> new TypeReference<>() {},
+                    UserRoleTypeGraphService.class,
+                    UserRoleTypeGraphService::postNestedEntityTreeList
+            )
+    ),
+    ASSET_ROLE_TYPE_LIST(
+            new InitDataContext<>(
+                    () -> new TypeReference<>() {},
+                    AssetRoleTypeGraphService.class,
+                    AssetRoleTypeGraphService::postNestedEntityTreeList
+            )
+    )
+    ;
+
 
     private final InitDataContext<?, ?> handler;
 

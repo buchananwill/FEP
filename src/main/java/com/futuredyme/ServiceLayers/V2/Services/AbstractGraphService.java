@@ -66,6 +66,14 @@ public abstract class AbstractGraphService<
         return getGraphDtoBuilder().getGraphFromRoot(entity);
     }
 
+    @Override
+    @Transactional
+    public List<GraphDto<Dto>> postNestedEntityTreeList(List<GenericNestedDto<Dto>> nestedDtoList) {
+        return nestedDtoList.stream()
+                .map(this::postNestedEntityTree)
+                .toList();
+    }
+
     private void flattenToList(NestedDto<Dto> nestedDto, List<Dto> flattened) {
         flattened.add(nestedDto.getData());
         nestedDto.getChildren().forEach(child -> flattenToList(child, flattened));

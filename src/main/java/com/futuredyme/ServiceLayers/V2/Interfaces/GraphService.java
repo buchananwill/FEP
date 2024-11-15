@@ -25,6 +25,9 @@ public interface GraphService<Entity extends SelfSerializing<Entity, Dto, Long> 
     @Transactional
     GraphDto<Dto> postNestedEntityTree(GenericNestedDto<Dto> nestedDto);
 
+    @Transactional
+    List<GraphDto<Dto>> postNestedEntityTreeList(List<GenericNestedDto<Dto>> nestedDto);
+
     List<Dto> getDtoListOfRootNodes();
 
     @Transactional(readOnly = true)

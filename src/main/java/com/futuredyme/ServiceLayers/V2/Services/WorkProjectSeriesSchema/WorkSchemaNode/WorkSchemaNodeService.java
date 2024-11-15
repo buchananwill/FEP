@@ -1,7 +1,9 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode;
 
 import com.futuredyme.Dto.AutoCarouselGroupOptionDto;
+import com.futuredyme.Dto.DataSummaries.WorkSchemaNodeRootTotalDeliveryAllocationRollupDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
+import com.futuredyme.Dto.WorkSchemaNodeManualDefinitionDto;
 import com.futuredyme.Dto.mapping.AutoCarouselGroupOptionDtoMapper;
 import com.futuredyme.Dto.mapping.AutoCarouselGroupOptionMapper;
 import com.futuredyme.Dto.mapping.WorkSchemaNodeManualDefinitionMapper;
@@ -11,8 +13,6 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
-import com.futuredyme.Dto.DataSummaries.WorkSchemaNodeRootTotalDeliveryAllocationRollupDto;
-import com.futuredyme.Dto.WorkSchemaNodeManualDefinitionDto;
 import com.futuredyme.EntityViews.WorkSchemaNode.AutoNodeType;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkProjectSeriesSchemaSummaryId;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository;
@@ -27,7 +27,6 @@ import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
-
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -164,7 +163,10 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
                 dto -> nameToDtoMap.containsKey(dto.parentNodeName()) ? Set.of(nameToDtoMap.get(dto.parentNodeName())) : new HashSet<>()
         ));
 
-        UpwardsRecursingHierarchyCreator<WorkSchemaNodeManualDefinitionDto, WorkSchemaNode> hierarchyCreator = new UpwardsRecursingHierarchyCreator<>(WorkSchemaNodeService::createWorkSchemaNodeFromManualDefinition, workSchemaNodeRepository::saveAllAndFlush);
+        UpwardsRecursingHierarchyCreator<WorkSchemaNodeManualDefinitionDto, WorkSchemaNode> hierarchyCreator = new UpwardsRecursingHierarchyCreator<>(
+                WorkSchemaNodeService::createWorkSchemaNodeFromManualDefinition,
+                workSchemaNodeRepository::saveAllAndFlush
+        );
         Map<WorkSchemaNodeManualDefinitionDto, WorkSchemaNode> dtoToEntityMap = hierarchyCreator.createHierarchy(new RecordInputSource<>(dtoSet, dtoToParentSetMap));
         Map<String, WorkSchemaNode> nameToWorkSchemaNodeMap = MappingFunctions.replaceKeysKeepValues(dtoToEntityMap, WorkSchemaNodeManualDefinitionDto::name);
 

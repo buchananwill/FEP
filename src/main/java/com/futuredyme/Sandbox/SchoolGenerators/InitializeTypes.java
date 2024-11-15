@@ -38,7 +38,7 @@ public class InitializeTypes {
     private final OrganizationTypeService organizationTypeService;
 
 
-    // Party Types
+    // Party Types DONE
     private  final OrganizationTypeDto DIVISION_DTO = OrganizationTypeDto.builder().name(PartyAndRoleTypes.ORGANISATION_DIVISION_GROUP_TYPE_NAME).build(); //();
     private  final OrganizationTypeDto DEPARTMENT_DTO = OrganizationTypeDto.builder().name(PartyAndRoleTypes.DEPARTMENT_TYPE_NAME).build();
     private  final OrganizationTypeDto STUDENT_GROUP_DTO = OrganizationTypeDto.builder().name(PartyAndRoleTypes.STUDENT_USER_ROLE_TYPE_NAME).build();
@@ -57,9 +57,11 @@ public class InitializeTypes {
     );
 
     // Role Types
-
+    // DONE
     private final UserRoleTypeDto STUDENT_USER_ROLE_TYPE = UserRoleTypeDto.builder().name(PartyAndRoleTypes.STUDENT_USER_ROLE_TYPE_NAME).build();
+
     private final AssetRoleTypeDto CLASSROOM_ROLE_TYPE = AssetRoleTypeDto.builder().name(AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME).build();
+
     private final ProviderRoleTypeDto TEACHER_ROLE_TYPE = ProviderRoleTypeDto.builder().name(PartyAndRoleTypes.TEACHER_PROVIDER_ROLE_TYPE_NAME).build();
     private final ProviderRoleTypeDto ASSISTANT_ROLE_TYPE = ProviderRoleTypeDto.builder().name(PartyAndRoleTypes.ASSISTANT).build();
     private final ProviderRoleTypeDto TECHNICIAN_ROLE_TYPE = ProviderRoleTypeDto.builder().name(PartyAndRoleTypes.TECHNICIAN).build();
@@ -67,12 +69,12 @@ public class InitializeTypes {
 
 
 
-    // Relationship Types
+    // Relationship Types - IGNORED
     private final PartyNodeRelationshipTypeDto MEMBERSHIP = PartyNodeRelationshipTypeDto.builder().name(PartyAndRoleTypes.MEMBERSHIP_RELATIONSHIP_TYPE_NAME).build();
     private final PartyNodeRelationshipTypeDto YEAR_GROUP_MEMBERSHIP = PartyNodeRelationshipTypeDto.builder().name(PartyAndRoleTypes.YEAR_GROUP_MEMBERSHIP_TYPE_NAME).build();
 
-    // Asset Type
 
+    // Asset Type DONE
     private final AssetTypeDto PREMISES = AssetTypeDto.builder().name(AssetTypes.PREMISES_ASSET_TYPE_NAME).isMoveable(false).build();
     private final AssetTypeDto LEARNING_SPACE = AssetTypeDto.builder().name(AssetTypes.LEARNING_SPACE_ASSET_TYPE_NAME).isMoveable(false).build();
     private final AssetTypeDto CLASS_ROOM = AssetTypeDto.builder().name(AssetTypes.CLASS_ROOM_ASSET_TYPE_NAME).isMoveable(false).build();
@@ -80,6 +82,9 @@ public class InitializeTypes {
     private final AssetTypeDto FLOOR = AssetTypeDto.builder().name(AssetTypes.FLOOR_OF_BUILDING_ASSET_TYPE_NAME).isMoveable(false).build();
     private final AssetTypeDto CAMPUS = AssetTypeDto.builder().name(AssetTypes.CAMPUS_ASSET_TYPE_NAME).isMoveable(false).build();
     private final List<AssetTypeDto> assetTypeDtos = List.of(PREMISES, LEARNING_SPACE, CLASS_ROOM, BUILDING, FLOOR, CAMPUS);
+
+
+
     private final AssetTypeService assetTypeService;
     private final PartyNodeRelationshipTypeRepository partyNodeRelationshipTypeRepository;
     private final OrganizationTypeRepository organizationTypeRepository;
