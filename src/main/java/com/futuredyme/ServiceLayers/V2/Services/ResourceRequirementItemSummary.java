@@ -14,7 +14,7 @@ import org.hibernate.annotations.Immutable;
 @Setter
 @Entity
 @Immutable
-@Table(name = "resource_requirement_item_summary", schema = "org_example")
+@Table(name = "resource_requirement_item_summary")
 public class ResourceRequirementItemSummary {
     @Id
     @Column(name = "id")

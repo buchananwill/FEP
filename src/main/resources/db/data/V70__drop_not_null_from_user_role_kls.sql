@@ -1,0 +1,1 @@
+ALTER TABLE user_role ALTER COLUMN knowledge_level_series_id DROP NOT NULL;

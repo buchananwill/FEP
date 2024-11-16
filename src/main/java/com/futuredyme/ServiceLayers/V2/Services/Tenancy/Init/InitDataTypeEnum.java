@@ -1,14 +1,17 @@
 package com.futuredyme.ServiceLayers.V2.Services.Tenancy.Init;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetRolePostRequestHandler;
 import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetRoleTypeGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetTypeGraphService;
+import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselOrderService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSeriesBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSeriesService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationTypeGraphService;
+import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRolePostRequestHandler;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleTypeGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleTypeGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleService;
@@ -111,6 +114,40 @@ public enum InitDataTypeEnum {
                     () -> new TypeReference<>() {},
                     OrganizationService.class,
                     OrganizationService::postOrganizationWorkHierarchy
+            )
+    ),
+
+    AUTO_CAROUSEL_OPTIONS(
+            new InitDataContext<>(
+                    () -> new TypeReference<>() {},
+                    WorkSchemaNodeService.class,
+                    WorkSchemaNodeService::postAutoCarouselGroupOptions
+            )
+    ),
+
+    CAROUSEL_ORDERS(
+            new InitDataContext<>(
+                    () -> new TypeReference<>() {
+                    },
+                    CarouselOrderService.class,
+                    CarouselOrderService::postCarouselOrdersForNewUsers
+            )
+    ),
+
+    PROVIDER_ROLES(
+            new InitDataContext<>(
+            () -> new TypeReference<>() {
+            },
+            ProviderRolePostRequestHandler.class,
+            ProviderRolePostRequestHandler::handleBatchPostRequest
+    )),
+
+    ASSET_ROLES(
+            new InitDataContext<>(
+                    () -> new TypeReference<>() {
+                    },
+                    AssetRolePostRequestHandler.class,
+                    AssetRolePostRequestHandler::handleBatchPostRequest
             )
     )
     ;

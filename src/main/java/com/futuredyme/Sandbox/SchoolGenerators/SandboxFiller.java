@@ -80,7 +80,7 @@ public class SandboxFiller implements Runnable {
         initWorkHierarchy.initEntitiesFromJson(ORGANIZATION_WORK_HIERARCHY); // DONE but cache is stale if the user immediately resets again.
         initAutoCarouselGroupOptionsFromJson.initEntitiesFromJson(AUTO_CAROUSEL_GROUP_OPTIONS_INIT); // 7
         carouselOrderSummaryDtoCarouselOrderInitFromJson.initEntitiesFromJson(CAROUSEL_ORDER_JSON_INIT);
-        carouselOptimizer.run(); // 9
+//        carouselOptimizer.run(); // 9 HOW DO WE GET THIS RE-INTEGRATED??
         initFromJsonProviderRole.initEntitiesFromJson(PROVIDER_ROLE_INIT_JSON); // 11
         assetRoleInitFromJson.initEntitiesFromJson(ASSET_ROLE_INIT_JSON); // 12
 

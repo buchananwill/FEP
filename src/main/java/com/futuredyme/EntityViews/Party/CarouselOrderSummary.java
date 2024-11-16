@@ -18,7 +18,7 @@ import java.time.LocalDate;
 @Setter
 @Entity
 @Immutable
-@Table(name = "carousel_order_summaries", schema = "org_example")
+@Table(name = "carousel_order_summaries")
 public class CarouselOrderSummary {
     @Id
     @Column(name = "id")

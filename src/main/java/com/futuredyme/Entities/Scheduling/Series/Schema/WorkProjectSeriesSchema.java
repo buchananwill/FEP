@@ -99,8 +99,9 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     public static final String WORK_PROJECT_SERIES_SCHEMA_FIND_BY_ID_SET = "WorkProjectSeriesSchema.findByIdSet";
 
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private Long id;
+
     @Setter
     private String name;
 

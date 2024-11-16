@@ -13,7 +13,7 @@ import org.hibernate.annotations.Immutable;
 @Setter
 @Entity
 @Immutable
-@Table(name = "auto_carousel_group_options", schema = "org_example")
+@Table(name = "auto_carousel_group_options")
 public class AutoCarouselGroupOption {
 
     @EmbeddedId

@@ -19,4 +19,6 @@ public interface CarouselOrderRepository extends EntityGraphJpaRepository<Carous
     List<CarouselOrder> findAll(@NotNull Specification<CarouselOrder> spec);
 
     List<CarouselOrder> findByUserRole_IdIn(Collection<Long> ids);
+
+    List<CarouselOrder> findByCarouselGroup_Name(String name);
 }

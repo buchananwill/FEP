@@ -15,7 +15,7 @@ import org.hibernate.annotations.Immutable;
 @Setter
 @Entity
 @Immutable
-@Table(name = "work_project_series_schema_summary", schema = "org_example")
+@Table(name = "work_project_series_schema_summary")
 public class WorkProjectSeriesSchemaSummary {
     @EmbeddedId
     private WorkProjectSeriesSchemaSummaryId id;

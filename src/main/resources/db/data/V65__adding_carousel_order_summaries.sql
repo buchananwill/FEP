@@ -19,5 +19,5 @@ group by (p.id, f_name.value, l_name.value, ur.id, par.date_of_birth, cg.name);
 
 
 
-alter table org_example.user_role
+alter table user_role
     alter column knowledge_level_series_id drop not null;

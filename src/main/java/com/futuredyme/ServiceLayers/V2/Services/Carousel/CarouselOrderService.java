@@ -16,7 +16,7 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGr
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrderItem;
-import com.futuredyme.Scheduling.Carousel.Matrix.CarouselMatrix;
+import com.futuredyme.Sandbox.SchoolGenerators.CarouselOptimizer;
 import com.futuredyme.Scheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.ServiceLayers.Utils.DataViz.CoAppearanceTupleMapper;
@@ -56,9 +56,10 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
     private final WorkProjectSeriesSchemaMapper workProjectSeriesSchemaMapper;
     private final WorkProjectSeriesSchemaService workProjectSeriesSchemaService;
     private final CarouselOrderSummaryService carouselOrderSummaryService;
+    private final CarouselOptimizer carouselOptimizer;
 
     public CarouselOrderService(CarouselOrderRepository carouselOrderRepository, CarouselOrderItemRepository carouselOrderItemRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, UserRoleRepository userRoleRepository, CarouselOptionService carouselOptionService, WorkSchemaNodeRepository workSchemaNodeRepository, CarouselGroupRepository carouselGroupRepository, ElectiveCarouselOptimisation electiveCarouselOptimisation,
-                                PersonRepository personRepository, WorkProjectSeriesSchemaMapper workProjectSeriesSchemaMapper, WorkProjectSeriesSchemaService workProjectSeriesSchemaService, CarouselOrderSummaryService carouselOrderSummaryService) {
+                                PersonRepository personRepository, WorkProjectSeriesSchemaMapper workProjectSeriesSchemaMapper, WorkProjectSeriesSchemaService workProjectSeriesSchemaService, CarouselOrderSummaryService carouselOrderSummaryService, CarouselOptimizer carouselOptimizer) {
         this.carouselOrderRepository = carouselOrderRepository;
         this.carouselOrderItemRepository = carouselOrderItemRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
@@ -70,6 +71,7 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
         this.workProjectSeriesSchemaMapper = workProjectSeriesSchemaMapper;
         this.workProjectSeriesSchemaService = workProjectSeriesSchemaService;
         this.carouselOrderSummaryService = carouselOrderSummaryService;
+        this.carouselOptimizer = carouselOptimizer;
     }
 
     @Transactional(readOnly = true)
@@ -251,36 +253,20 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
     }
 
     public List<CarouselOrder> resetCarouselAssignments(CarouselGroup carouselGroup, List<CarouselOrder> carouselOrderList) {
-        // Remove old options.
-        CarouselMatrix<WorkProjectSeriesSchema> workProjectSeriesSchemaCarouselMatrix = ElectiveCarouselOptimisation.convertElectiveRankingsToMatrix(carouselOrderList, carouselGroup);
-        List<CarouselOption> carouselOptions = carouselGroup.getCarouselOptions();
-        carouselOptionService.deleteEntitiesInList(carouselOptions);
-
-        // Set up new ones.
-        electiveCarouselOptimisation.assignOrderItemsToCarousels(workProjectSeriesSchemaCarouselMatrix, carouselOrderList, carouselGroup.getCarousels());
-        List<CarouselOrderItem> orderItemList = carouselOrderList.stream()
-                .map(CarouselOrder::getOrderItems)
-                .flatMap(List::stream)
-                .filter(CarouselOrderItem::isActive)
-                .toList();
-        List<CarouselOption> carouselOptionList = carouselGroup.getCarouselOptions();
-        carouselOptionService.saveAll(carouselOptionList);
-
-        // Optimise.
-        electiveCarouselOptimisation.balanceCarouselOptions(orderItemList);
-        return carouselOrderList;
+        return null;
     }
 
 
     public List<CarouselOrderDto> postCarouselOrdersForNewUsers(List<CarouselOrderSummaryDto> carouselOrderSummaryDtoList) {
         Map<String, List<CarouselOrderSummaryDto>> carouselGroupToOrderMap = carouselOrderSummaryDtoList.stream().collect(Collectors.groupingBy(CarouselOrderSummaryDto::getCarouselGroupName));
-        List<CarouselOrderDto> responseList = new ArrayList<>();
+
         for (Map.Entry<String, List<CarouselOrderSummaryDto>> stringListEntry : carouselGroupToOrderMap.entrySet()) {
             List<CarouselOrderDto> carouselOrderDtos = carouselOrderSummaryService.postCarouselOrdersForNewUsers(stringListEntry.getKey(), stringListEntry.getValue());
-            responseList.addAll(carouselOrderDtos);
+
         }
 
-        return responseList;
+        return carouselGroupToOrderMap.keySet().stream().map(carouselOptimizer::optimizeCarouselAssignments).flatMap(Collection::stream).toList();
+
 
     }
 

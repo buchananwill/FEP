@@ -16,7 +16,7 @@ import org.hibernate.annotations.Immutable;
 @Setter
 @Entity
 @Immutable
-@Table(name = "knowledge_domains_with_parent_and_rgb", schema = "org_example")
+@Table(name = "knowledge_domains_with_parent_and_rgb")
 public class KnowledgeDomainsWithParentAndRgb {
     @Id
     @Size(max = 255)

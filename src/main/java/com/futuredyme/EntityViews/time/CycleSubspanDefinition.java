@@ -18,7 +18,7 @@ import java.time.LocalTime;
 @Setter
 @Entity
 @Immutable
-@Table(name = "cycle_subspan_definitions", schema = "org_example")
+@Table(name = "cycle_subspan_definitions")
 public class CycleSubspanDefinition {
     @EmbeddedId
     private CycleSubspanDefinitionId id;
