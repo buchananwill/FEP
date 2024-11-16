@@ -77,7 +77,7 @@ public class SandboxFiller implements Runnable {
         this.initializeKnowledgeLevels.run(); // 4 DONE
         this.initializeWorkTaskTypes.run(); // 5 DONE
         initWorkSchemaNodesFromJson.initEntitiesFromJson(WORK_SCHEMA_NODES_INIT); // 6 DONE
-        initWorkHierarchy.initEntitiesFromJson(ORGANIZATION_WORK_HIERARCHY);
+        initWorkHierarchy.initEntitiesFromJson(ORGANIZATION_WORK_HIERARCHY); // DONE but cache is stale if the user immediately resets again.
         initAutoCarouselGroupOptionsFromJson.initEntitiesFromJson(AUTO_CAROUSEL_GROUP_OPTIONS_INIT); // 7
         carouselOrderSummaryDtoCarouselOrderInitFromJson.initEntitiesFromJson(CAROUSEL_ORDER_JSON_INIT);
         carouselOptimizer.run(); // 9
