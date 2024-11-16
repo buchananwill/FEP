@@ -4,6 +4,8 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Knowl
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.WorkValidationType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.WorkValidationTypeRepository;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeName;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeNameRepository;
 import com.futuredyme.Sandbox.CoreTypes.ServiceConstants;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeLevelRepository;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeLevelSeriesRepository;
@@ -21,12 +23,14 @@ public class InitializeKnowledgeLevels implements Runnable {
     private final KnowledgeLevelSeriesRepository knowledgeLevelSeriesRepository;
     private final KnowledgeLevelRepository knowledgeLevelRepository;
     private final WorkValidationTypeRepository workValidationTypeRepository;
+    private final WorkTaskTypeNameRepository workTaskTypeNameRepository;
 
     public InitializeKnowledgeLevels(KnowledgeLevelSeriesRepository knowledgeLevelSeriesRepository, KnowledgeLevelRepository knowledgeLevelRepository,
-                                     WorkValidationTypeRepository workValidationTypeRepository) {
+                                     WorkValidationTypeRepository workValidationTypeRepository, WorkTaskTypeNameRepository workTaskTypeNameRepository) {
         this.knowledgeLevelSeriesRepository = knowledgeLevelSeriesRepository;
         this.knowledgeLevelRepository = knowledgeLevelRepository;
         this.workValidationTypeRepository = workValidationTypeRepository;
+        this.workTaskTypeNameRepository = workTaskTypeNameRepository;
     }
 
     @Transactional
@@ -54,6 +58,8 @@ public class InitializeKnowledgeLevels implements Runnable {
         WorkValidationType attendance = new WorkValidationType(ServiceConstants.ATTENDANCE);
 
         workValidationTypeRepository.save(attendance);
+
+//        workTaskTypeNameRepository.saveAndFlush(new WorkTaskTypeName(TEACHING));
 
 
 
