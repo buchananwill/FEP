@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Time;
 
+import com.futuredyme.Dto.CycleSubspanDefinitionDto;
 import com.futuredyme.Dto.Generic.Primary.CycleDto;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
@@ -189,4 +190,6 @@ public class Cycle implements CycleModel, SelfSerializing<Cycle, CycleDto, Long>
     private void voidOrdinalCacheMap(int dayNumber) {
         dayOrdinalCacheMap.remove(dayNumber);
     }
+
+
 }

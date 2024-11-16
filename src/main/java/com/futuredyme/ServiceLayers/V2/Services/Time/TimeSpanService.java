@@ -13,8 +13,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
+import java.time.LocalTime;
+import java.util.*;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class TimeSpanService extends AbstractTypeService<CycleSubspan, TimeSpan, TimeSpanDto> {
@@ -67,5 +69,9 @@ public class TimeSpanService extends AbstractTypeService<CycleSubspan, TimeSpan,
         Specification<TimeSpan> specificationEnd = SpecificationUtils.createSpecification(timeSpanRoot -> timeSpanRoot.get("endTimeDivision").get("instant"), dto.getEndTimeDivisionInstant());
         Optional<TimeSpan> existingTypeByName = getSpecificationExecutor().findOne(specificationStart.and(specificationEnd));
         return existingTypeByName.orElseGet(() -> getEntityCreateAndSaveFunction().apply(dto));
+    }
+
+    public Map<LocalTime, List<TimeSpan>> findByStartTimeDivision(Collection<TimeDivision> values) {
+        return timeSpanRepository.findByStartTimeDivisionIn(values).stream().collect(Collectors.groupingBy(TimeSpan::getStartTime));
     }
 }

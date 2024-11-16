@@ -8,8 +8,13 @@ import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalTime;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 
 @Service
@@ -59,5 +64,17 @@ public class TimeDivisionService extends AbstractBaseService<TimeDivision, TimeD
     @Override
     protected JpaSpecificationExecutor<TimeDivision> getSpecificationExecutor() {
         return timeDivisionRepository;
+    }
+
+    @Transactional
+    public Map<LocalTime, TimeDivision> findOrCreate(Set<LocalTime> collect) {
+        Map<LocalTime, TimeDivision> timeToDivisionMap = new HashMap<>();
+        List<TimeDivision> timeDivisionList = timeDivisionRepository.findByInstantIn(collect);
+        timeDivisionList.forEach(td -> timeToDivisionMap.put(td.getInstant(), td));
+        timeDivisionRepository.saveAllAndFlush(
+                collect.stream().filter(lt -> !timeToDivisionMap.containsKey(lt)).map(TimeDivision::new).toList()
+        ).forEach(td -> timeToDivisionMap.put(td.getInstant(), td));
+
+        return timeToDivisionMap;
     }
 }

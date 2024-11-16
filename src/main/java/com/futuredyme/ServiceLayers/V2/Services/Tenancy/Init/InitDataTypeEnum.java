@@ -6,6 +6,7 @@ import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetTypeGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationTypeGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleTypeGraphService;
+import com.futuredyme.ServiceLayers.V2.Services.Time.CycleService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeService;
 
 import java.util.Arrays;
@@ -56,6 +57,14 @@ public enum InitDataTypeEnum {
                     () -> new TypeReference<>() {},
                     AssetRoleTypeGraphService.class,
                     AssetRoleTypeGraphService::postNestedEntityTreeList
+            )
+    ),
+
+    CYCLE_DEFINITION(
+            new InitDataContext<>(
+                    () -> new TypeReference<>() {},
+                    CycleService.class,
+                    CycleService::createFromCycleSubspanDefinitions
             )
     )
     ;

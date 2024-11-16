@@ -1,0 +1,425 @@
+{
+  "cycleDayZero": "MONDAY",
+  "cycleSubspanDefinitions": [
+    {
+      "startTime": "10:10:00",
+      "endTime": "10:25:00",
+      "beginsGroupsOfSize": "",
+      "zeroIndexedCycleDay": 0,
+      "name": "Registration"
+    },
+    {
+      "startTime": "10:25:00",
+      "endTime": "11:15:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 0,
+      "name": "Period 2 Monday"
+    },
+    {
+      "startTime": "11:15:00",
+      "endTime": "12:10:00",
+      "beginsGroupsOfSize": "1,2",
+      "zeroIndexedCycleDay": 0,
+      "name": "Period 3 Monday"
+    },
+    {
+      "startTime": "12:10:00",
+      "endTime": "13:05:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 0,
+      "name": "Period 4"
+    },
+    {
+      "startTime": "14:00:00",
+      "endTime": "14:50:00",
+      "beginsGroupsOfSize": "1,2",
+      "zeroIndexedCycleDay": 0,
+      "name": "Period 5"
+    },
+    {
+      "startTime": "14:50:00",
+      "endTime": "15:45:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 0,
+      "name": "Period 6"
+    },
+    {
+      "startTime": "09:10:00",
+      "endTime": "10:00:00",
+      "beginsGroupsOfSize": "1,2",
+      "zeroIndexedCycleDay": 1,
+      "name": "Period 1"
+    },
+    {
+      "startTime": "10:00:00",
+      "endTime": "10:55:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 1,
+      "name": "Period 2"
+    },
+    {
+      "startTime": "11:20:00",
+      "endTime": "12:10:00",
+      "beginsGroupsOfSize": "1,2",
+      "zeroIndexedCycleDay": 1,
+      "name": "Period 3"
+    },
+    {
+      "startTime": "12:10:00",
+      "endTime": "13:05:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 1,
+      "name": "Period 4"
+    },
+    {
+      "startTime": "14:00:00",
+      "endTime": "14:50:00",
+      "beginsGroupsOfSize": "1,2",
+      "zeroIndexedCycleDay": 1,
+      "name": "Period 5"
+    },
+    {
+      "startTime": "14:50:00",
+      "endTime": "15:45:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 1,
+      "name": "Period 6"
+    },
+    {
+      "startTime": "09:10:00",
+      "endTime": "10:00:00",
+      "beginsGroupsOfSize": "1,2",
+      "zeroIndexedCycleDay": 2,
+      "name": "Period 1"
+    },
+    {
+      "startTime": "10:00:00",
+      "endTime": "10:55:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 2,
+      "name": "Period 2"
+    },
+    {
+      "startTime": "11:20:00",
+      "endTime": "12:10:00",
+      "beginsGroupsOfSize": "1,2",
+      "zeroIndexedCycleDay": 2,
+      "name": "Period 3"
+    },
+    {
+      "startTime": "12:10:00",
+      "endTime": "13:05:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 2,
+      "name": "Period 4"
+    },
+    {
+      "startTime": "14:00:00",
+      "endTime": "14:50:00",
+      "beginsGroupsOfSize": "1,2",
+      "zeroIndexedCycleDay": 2,
+      "name": "Period 5"
+    },
+    {
+      "startTime": "14:50:00",
+      "endTime": "15:45:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 2,
+      "name": "Period 6"
+    },
+    {
+      "startTime": "09:10:00",
+      "endTime": "10:00:00",
+      "beginsGroupsOfSize": "1,2",
+      "zeroIndexedCycleDay": 3,
+      "name": "Period 1"
+    },
+    {
+      "startTime": "10:00:00",
+      "endTime": "10:55:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 3,
+      "name": "Period 2"
+    },
+    {
+      "startTime": "11:20:00",
+      "endTime": "12:10:00",
+      "beginsGroupsOfSize": "1,2",
+      "zeroIndexedCycleDay": 3,
+      "name": "Period 3"
+    },
+    {
+      "startTime": "12:10:00",
+      "endTime": "13:05:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 3,
+      "name": "Period 4"
+    },
+    {
+      "startTime": "14:00:00",
+      "endTime": "14:50:00",
+      "beginsGroupsOfSize": "1,2",
+      "zeroIndexedCycleDay": 3,
+      "name": "Period 5"
+    },
+    {
+      "startTime": "14:50:00",
+      "endTime": "15:45:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 3,
+      "name": "Period 6"
+    },
+    {
+      "startTime": "09:10:00",
+      "endTime": "10:00:00",
+      "beginsGroupsOfSize": "1,2",
+      "zeroIndexedCycleDay": 4,
+      "name": "Period 1"
+    },
+    {
+      "startTime": "10:00:00",
+      "endTime": "10:55:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 4,
+      "name": "Period 2"
+    },
+    {
+      "startTime": "11:20:00",
+      "endTime": "12:10:00",
+      "beginsGroupsOfSize": "1,2",
+      "zeroIndexedCycleDay": 4,
+      "name": "Period 3"
+    },
+    {
+      "startTime": "12:10:00",
+      "endTime": "13:05:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 4,
+      "name": "Period 4"
+    },
+    {
+      "startTime": "14:00:00",
+      "endTime": "14:50:00",
+      "beginsGroupsOfSize": "1,2",
+      "zeroIndexedCycleDay": 4,
+      "name": "Period 5"
+    },
+    {
+      "startTime": "14:50:00",
+      "endTime": "15:45:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 4,
+      "name": "Period 6"
+    },
+    {
+      "startTime": "10:10:00",
+      "endTime": "10:25:00",
+      "beginsGroupsOfSize": "",
+      "zeroIndexedCycleDay": 7,
+      "name": "Registration"
+    },
+    {
+      "startTime": "10:25:00",
+      "endTime": "11:15:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 7,
+      "name": "Period 2 Monday"
+    },
+    {
+      "startTime": "11:15:00",
+      "endTime": "12:10:00",
+      "beginsGroupsOfSize": "1,2",
+      "zeroIndexedCycleDay": 7,
+      "name": "Period 3 Monday"
+    },
+    {
+      "startTime": "12:10:00",
+      "endTime": "13:05:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 7,
+      "name": "Period 4"
+    },
+    {
+      "startTime": "14:00:00",
+      "endTime": "14:50:00",
+      "beginsGroupsOfSize": "1,2",
+      "zeroIndexedCycleDay": 7,
+      "name": "Period 5"
+    },
+    {
+      "startTime": "14:50:00",
+      "endTime": "15:45:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 7,
+      "name": "Period 6"
+    },
+    {
+      "startTime": "09:10:00",
+      "endTime": "10:00:00",
+      "beginsGroupsOfSize": "1,2",
+      "zeroIndexedCycleDay": 8,
+      "name": "Period 1"
+    },
+    {
+      "startTime": "10:00:00",
+      "endTime": "10:55:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 8,
+      "name": "Period 2"
+    },
+    {
+      "startTime": "11:20:00",
+      "endTime": "12:10:00",
+      "beginsGroupsOfSize": "1,2",
+      "zeroIndexedCycleDay": 8,
+      "name": "Period 3"
+    },
+    {
+      "startTime": "12:10:00",
+      "endTime": "13:05:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 8,
+      "name": "Period 4"
+    },
+    {
+      "startTime": "14:00:00",
+      "endTime": "14:50:00",
+      "beginsGroupsOfSize": "1,2",
+      "zeroIndexedCycleDay": 8,
+      "name": "Period 5"
+    },
+    {
+      "startTime": "14:50:00",
+      "endTime": "15:45:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 8,
+      "name": "Period 6"
+    },
+    {
+      "startTime": "09:10:00",
+      "endTime": "10:00:00",
+      "beginsGroupsOfSize": "1,2",
+      "zeroIndexedCycleDay": 9,
+      "name": "Period 1"
+    },
+    {
+      "startTime": "10:00:00",
+      "endTime": "10:55:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 9,
+      "name": "Period 2"
+    },
+    {
+      "startTime": "11:20:00",
+      "endTime": "12:10:00",
+      "beginsGroupsOfSize": "1,2",
+      "zeroIndexedCycleDay": 9,
+      "name": "Period 3"
+    },
+    {
+      "startTime": "12:10:00",
+      "endTime": "13:05:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 9,
+      "name": "Period 4"
+    },
+    {
+      "startTime": "14:00:00",
+      "endTime": "14:50:00",
+      "beginsGroupsOfSize": "1,2",
+      "zeroIndexedCycleDay": 9,
+      "name": "Period 5"
+    },
+    {
+      "startTime": "14:50:00",
+      "endTime": "15:45:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 9,
+      "name": "Period 6"
+    },
+    {
+      "startTime": "09:10:00",
+      "endTime": "10:00:00",
+      "beginsGroupsOfSize": "1,2",
+      "zeroIndexedCycleDay": 10,
+      "name": "Period 1"
+    },
+    {
+      "startTime": "10:00:00",
+      "endTime": "10:55:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 10,
+      "name": "Period 2"
+    },
+    {
+      "startTime": "11:20:00",
+      "endTime": "12:10:00",
+      "beginsGroupsOfSize": "1,2",
+      "zeroIndexedCycleDay": 10,
+      "name": "Period 3"
+    },
+    {
+      "startTime": "12:10:00",
+      "endTime": "13:05:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 10,
+      "name": "Period 4"
+    },
+    {
+      "startTime": "14:00:00",
+      "endTime": "14:50:00",
+      "beginsGroupsOfSize": "1,2",
+      "zeroIndexedCycleDay": 10,
+      "name": "Period 5"
+    },
+    {
+      "startTime": "14:50:00",
+      "endTime": "15:45:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 10,
+      "name": "Period 6"
+    },
+    {
+      "startTime": "09:10:00",
+      "endTime": "10:00:00",
+      "beginsGroupsOfSize": "1,2",
+      "zeroIndexedCycleDay": 11,
+      "name": "Period 1"
+    },
+    {
+      "startTime": "10:00:00",
+      "endTime": "10:55:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 11,
+      "name": "Period 2"
+    },
+    {
+      "startTime": "11:20:00",
+      "endTime": "12:10:00",
+      "beginsGroupsOfSize": "1,2",
+      "zeroIndexedCycleDay": 11,
+      "name": "Period 3"
+    },
+    {
+      "startTime": "12:10:00",
+      "endTime": "13:05:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 11,
+      "name": "Period 4"
+    },
+    {
+      "startTime": "14:00:00",
+      "endTime": "14:50:00",
+      "beginsGroupsOfSize": "1,2",
+      "zeroIndexedCycleDay": 11,
+      "name": "Period 5"
+    },
+    {
+      "startTime": "14:50:00",
+      "endTime": "15:45:00",
+      "beginsGroupsOfSize": "1",
+      "zeroIndexedCycleDay": 11,
+      "name": "Period 6"
+    }
+  ]
+}
