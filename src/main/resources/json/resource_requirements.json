@@ -1,0 +1,1626 @@
+[
+  {
+    "id": 1,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Geography",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 2,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "RS",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 3,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Art",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 4,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Private Study",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 5,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Biology",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 6,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "German",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 7,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Computing",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 8,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "History",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 9,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Further Maths 1",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 10,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Further Maths 2",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 11,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "French",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 12,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Registration",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 13,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Form Period",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 14,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "PE as an Option",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 15,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Economics",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 16,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Maths",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 17,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Classical Civ",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 18,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "GP",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 19,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Design and T",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 20,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Learning Development",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 21,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Physics",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 22,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "English",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 23,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Chemistry",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 24,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Drama",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 25,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "PE",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 26,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Music",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 27,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Games",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 28,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Latin",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 29,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Philosophy",
+    "knowledgeLevelName": "9: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 30,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Geography",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 31,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "RS",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 32,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Art",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 33,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Private Study",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 34,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Biology",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 35,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "German",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 36,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Computing",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 37,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "History",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 38,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Further Maths 1",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 39,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Further Maths 2",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 40,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "French",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 41,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Registration",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 42,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Form Period",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 43,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "PE as an Option",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 44,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Economics",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 45,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Maths",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 46,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Classical Civ",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 47,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "GP",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 48,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Design and T",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 49,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Learning Development",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 50,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Physics",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 51,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "English",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 52,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Chemistry",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 53,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Drama",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 54,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "PE",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 55,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Music",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 56,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Games",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 57,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Latin",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 58,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Philosophy",
+    "knowledgeLevelName": "10: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 59,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Geography",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 60,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "RS",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 61,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Art",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 62,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Private Study",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 63,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Biology",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 64,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "German",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 65,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Computing",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 66,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "History",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 67,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Further Maths 1",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 68,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Further Maths 2",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 69,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "French",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 70,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Registration",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 71,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Form Period",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 72,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "PE as an Option",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 73,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Economics",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 74,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Maths",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 75,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Classical Civ",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 76,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "GP",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 77,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Design and T",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 78,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Learning Development",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 79,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Physics",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 80,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "English",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 81,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Chemistry",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 82,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Drama",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 83,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "PE",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 84,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Music",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 85,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Games",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 86,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Latin",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 87,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Philosophy",
+    "knowledgeLevelName": "12: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 88,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Geography",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 89,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "RS",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 90,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Art",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 91,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Private Study",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 92,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Biology",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 93,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "German",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 94,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Computing",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 95,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "History",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 96,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Further Maths 1",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 97,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Further Maths 2",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 98,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "French",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 99,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Registration",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 100,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Form Period",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 101,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "PE as an Option",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 102,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Economics",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 103,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Maths",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 104,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Classical Civ",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 105,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "GP",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 106,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Design and T",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 107,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Learning Development",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 108,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Physics",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 109,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "English",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 110,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Chemistry",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 111,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Drama",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 112,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "PE",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 113,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Music",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 114,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Games",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 115,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Latin",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 116,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Philosophy",
+    "knowledgeLevelName": "7: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 117,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Geography",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 118,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "RS",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 119,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Art",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 120,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Private Study",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 121,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Biology",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 122,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "German",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 123,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Computing",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 124,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "History",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 125,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Further Maths 1",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 126,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Further Maths 2",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 127,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "French",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 128,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Registration",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 129,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Form Period",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 130,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "PE as an Option",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 131,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Economics",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 132,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Maths",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 133,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Classical Civ",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 134,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "GP",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 135,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Design and T",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 136,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Learning Development",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 137,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Physics",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 138,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "English",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 139,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Chemistry",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 140,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Drama",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 141,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "PE",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 142,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Music",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 143,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Games",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 144,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Latin",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 145,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Philosophy",
+    "knowledgeLevelName": "11: GCSE",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 146,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Geography",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 147,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "RS",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 148,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Art",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 149,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Private Study",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 150,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Biology",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 151,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "German",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 152,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Computing",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 153,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "History",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 154,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Further Maths 1",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 155,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Further Maths 2",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 156,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "French",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 157,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Registration",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 158,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Form Period",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 159,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "PE as an Option",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 160,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Economics",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 161,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Maths",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 162,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Classical Civ",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 163,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "GP",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 164,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Design and T",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 165,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Learning Development",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 166,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Physics",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 167,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "English",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 168,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Chemistry",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 169,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Drama",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 170,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "PE",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 171,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Music",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 172,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Games",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 173,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Latin",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 174,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Philosophy",
+    "knowledgeLevelName": "13: A-Level",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 175,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Geography",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 176,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "RS",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 177,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Art",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 178,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Private Study",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 179,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Biology",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 180,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "German",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 181,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Computing",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 182,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "History",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 183,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Further Maths 1",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 184,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Further Maths 2",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 185,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "French",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 186,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Registration",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 187,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Form Period",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 188,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "PE as an Option",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 189,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Economics",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 190,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Maths",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 191,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Classical Civ",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 192,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "GP",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 193,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Design and T",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 194,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Learning Development",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 195,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Physics",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 196,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "English",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 197,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Chemistry",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 198,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Drama",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 199,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "PE",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 200,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Music",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 201,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Games",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 202,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Latin",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  },
+  {
+    "id": 203,
+    "taskTypeName": "Teaching",
+    "knowledgeDomainName": "Philosophy",
+    "knowledgeLevelName": "8: KS3",
+    "providerRoleTypeName": "Teacher",
+    "assetRoleTypeName": "Class Room"
+  }
+]

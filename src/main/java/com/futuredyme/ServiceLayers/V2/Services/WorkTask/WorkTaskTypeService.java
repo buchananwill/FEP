@@ -1,21 +1,14 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkTask;
 
-import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
-import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
-import com.futuredyme.Dto.Generic.Types.AssetRoleTypeDto;
-import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
+import com.futuredyme.Dto.*;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
-import com.futuredyme.Dto.ResourceRequirementItemRequest;
-import com.futuredyme.Dto.SuitabilitySummaryDto;
-import com.futuredyme.Dto.WorkTaskTypeMatrix;
-import com.futuredyme.Dto.WorkTaskTypeResourceRequirementPostRequest;
+import com.futuredyme.Dto.mapping.ResourceRequirementItemSummaryMapper;
 import com.futuredyme.Dto.mapping.WorkTaskTypeMapper;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.*;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.WorkValidationType;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkTaskTypeView;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkTaskTypeViewId;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkTaskTypeViewRepository;
@@ -29,6 +22,7 @@ import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetRoleTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleTypeService;
+import com.futuredyme.ServiceLayers.V2.Services.ResourceRequirementItemSummary;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -59,10 +53,12 @@ public class WorkTaskTypeService extends AbstractBaseService<
     private final ProviderRoleTypeService providerRoleTypeService;
     private final WorkTaskTypeViewRepository workTaskTypeViewRepository;
     private final WorkTaskTypeMapper workTaskTypeMapper;
+    private final ResourceRequirementItemSummaryMapper resourceRequirementItemSummaryMapper;
 
     public WorkTaskTypeService(WorkTaskTypeRepository workTaskTypeRepository, KnowledgeDomainService knowledgeDomainService, KnowledgeLevelService knowledgeLevelService, ValidationTypeRepository validationTypeRepository,
                                WorkTaskTypeNameRepository workTaskTypeNameRepository, WorkTaskTypeMatrixHandler workTaskTypeMatrixHandler, AssetRoleTypeService assetRoleTypeService, ProviderRoleTypeService providerRoleTypeService,
-                               WorkTaskTypeViewRepository workTaskTypeViewRepository, WorkTaskTypeMapper workTaskTypeMapper) {
+                               WorkTaskTypeViewRepository workTaskTypeViewRepository, WorkTaskTypeMapper workTaskTypeMapper,
+                               ResourceRequirementItemSummaryMapper resourceRequirementItemSummaryMapper) {
         this.workTaskTypeRepository = workTaskTypeRepository;
         this.knowledgeDomainService = knowledgeDomainService;
         this.knowledgeLevelService = knowledgeLevelService;
@@ -73,6 +69,7 @@ public class WorkTaskTypeService extends AbstractBaseService<
         this.providerRoleTypeService = providerRoleTypeService;
         this.workTaskTypeViewRepository = workTaskTypeViewRepository;
         this.workTaskTypeMapper = workTaskTypeMapper;
+        this.resourceRequirementItemSummaryMapper = resourceRequirementItemSummaryMapper;
     }
 
 
@@ -145,60 +142,7 @@ public class WorkTaskTypeService extends AbstractBaseService<
         return workTaskTypeNameRepository.findAll().stream().map(WorkTaskTypeNameDto::extract).toList();
     }
 
-    public List<WorkTaskType> findWorkTaskTypes(WorkTaskTypeMatrix workTaskTypeMatrix) {
-        List<WorkTaskTypeDto> crossProduct = getWorkTaskTypeCrossProduct(workTaskTypeMatrix);
-        return getEntitiesFromDtoExampleList(crossProduct);
-    }
 
-    private @NotNull List<WorkTaskTypeDto> getWorkTaskTypeCrossProduct(WorkTaskTypeMatrix workTaskTypeMatrix) {
-        List<KnowledgeDomainDto> list = workTaskTypeMatrixHandler.getKnowledgeDomainList(workTaskTypeMatrix).stream().map(KnowledgeDomain::convertToDto).toList();
-        List<KnowledgeLevelDto> knowledgeLevelDtos = workTaskTypeMatrixHandler.getKnowledgeLevelDtos(workTaskTypeMatrix);
-        return WorkTaskTypeMatrixHandler.generateWorkTaskTypeCrossProduct(workTaskTypeMatrix.getWorkTaskTypeNames(), list, knowledgeLevelDtos);
-    }
-
-
-    public List<WorkTaskType> getOrCreateWorkTaskTypes(WorkTaskTypeMatrix workTaskTypeMatrix) {
-        List<KnowledgeDomainDto> knowledgeDomains = workTaskTypeMatrixHandler.getOrCreateKnowledgeDomains(workTaskTypeMatrix).stream().map(KnowledgeDomain::convertToDto).toList();
-        List<KnowledgeLevelDto> knowledgeLevels = workTaskTypeMatrixHandler.getOrCreateKnowledgeLevels(workTaskTypeMatrix.getKnowledgeLevelSeriesDtoSet()).stream().map(KnowledgeLevel::convertToDto).toList();
-        List<WorkTaskTypeDto> workTaskTypeDtos = WorkTaskTypeMatrixHandler.generateWorkTaskTypeCrossProduct(workTaskTypeMatrix.getWorkTaskTypeNames(), knowledgeDomains, knowledgeLevels);
-        return workTaskTypeDtos.stream()
-                .map(this::getOrCreateEntity)
-                .toList();
-    }
-
-
-    /**
-     * TODO: Reimplement this method without the WorkTaskTypeResourceRequirement intermediary.
-     * */
-    @Transactional
-    public List<WorkTaskTypeDto> createResourceRequirements(WorkTaskTypeResourceRequirementPostRequest request) {
-        List<WorkTaskType> workTaskTypes = getOrCreateWorkTaskTypes(request.workTaskTypeMatrix().getSetMatrix());
-
-        List<ResourceRequirementItemRequest> resourceRequirementItemRequests = request.resourceRequirementItemRequests();
-        for (ResourceRequirementItemRequest resourceRequirementItemRequest : resourceRequirementItemRequests) {
-            Integer requiredNumber = resourceRequirementItemRequest.requiredNumber();
-            AssetRoleType assetRoleType = Optional.ofNullable(resourceRequirementItemRequest.assetRoleTypeName()).map(name -> new AssetRoleTypeDto(null, name)).map(assetRoleTypeService::getOrCreateEntity).orElse(null);
-            ProviderRoleType providerRoleType = Optional.ofNullable(resourceRequirementItemRequest.providerRoleTypeName()).map(name -> new ProviderRoleTypeDto(null, name)).map(providerRoleTypeService::getOrCreateEntity).orElse(null);
-            for (WorkTaskType workTaskType : workTaskTypes) {
-                List<ResourceRequirementItem> matchingItems = workTaskType.getResourceRequirementItems().stream()
-                        .filter(rri -> rri.matchAssetRoleType(assetRoleType) && rri.matchProviderRoleType(providerRoleType))
-                        .toList();
-                if (matchingItems.size() < requiredNumber) {
-                    for (int i = 0; i < requiredNumber; i++) {
-                        workTaskType.addResourceRequirementItem(providerRoleType, assetRoleType);
-                    }
-                }
-                // TODO: REMOVE ITEMS IF CURRENTLY TOO MANY!
-            }
-        }
-
-
-        return toDtoList(workTaskTypes);
-
-    }
-
-
-    // TODO include delivery validation within this process.
     public Map<WorkTaskTypeViewId, WorkTaskType> getOrCreateFromViewId(Set<WorkTaskTypeViewId> collect) {
 
         List<WorkTaskTypeView> allById = workTaskTypeViewRepository.findAllById(collect);
@@ -210,11 +154,15 @@ public class WorkTaskTypeService extends AbstractBaseService<
         List<WorkTaskType> workTaskTypes = workTaskTypeRepository.findAllById(existingWttMap.values().stream().map(WorkTaskTypeView::getWorkTypeTypeId).collect(Collectors.toSet()));
         Map<Long, WorkTaskType> longWorkTaskTypeMap = MappingFunctions.mapIdsToEntities(workTaskTypes);
 
+
         // Pair up existing WTTs
-        Map<WorkTaskTypeViewId, WorkTaskType> workTaskTypeMap = MappingFunctions.replaceValuesKeepKeys(
-                existingWttMap,
-                value -> longWorkTaskTypeMap.get(value.getWorkTypeTypeId())
-        );
+        Map<WorkTaskTypeViewId, WorkTaskType> workTaskTypeMap = existingWttMap.entrySet()
+                .stream()
+                .filter(entry -> longWorkTaskTypeMap.containsKey(entry.getValue().getWorkTypeTypeId()))
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> ((Function<WorkTaskTypeView, WorkTaskType>) value -> longWorkTaskTypeMap.get(value.getWorkTypeTypeId())).apply(entry.getValue())
+                ));
 
         // Filter and create new WTTs
         List<WorkTaskTypeViewId> newWorkTaskTypesNeeded = collect.stream()
@@ -244,6 +192,22 @@ public class WorkTaskTypeService extends AbstractBaseService<
         responseMap.putAll(viewIdsToNewWorkTaskType);
         responseMap.putAll(workTaskTypeMap);
         return responseMap;
+    }
+
+    @Transactional
+    public List<WorkTaskTypeDto> createWithResourceRequirementItemSummaries(List<ResourceRequirementItemSummaryDto> dtoList) {
+        Set<String> providerRoleTypeNameSet = dtoList.stream().map(ResourceRequirementItemSummaryDto::providerRoleTypeName).collect(Collectors.toSet());
+        Set<String> assetRoleTypeNameSet = dtoList.stream().map(ResourceRequirementItemSummaryDto::assetRoleTypeName).collect(Collectors.toSet());
+        Map<String, ProviderRoleType> providerRoleTypeMap = MappingFunctions.getNameToEntityMap(providerRoleTypeService.findByName(providerRoleTypeNameSet));
+        Map<String, AssetRoleType> assetRoleTypeMap = MappingFunctions.getNameToEntityMap(assetRoleTypeService.findByName(assetRoleTypeNameSet));
+        Map<WorkTaskTypeViewId, List<ResourceRequirementItemSummary>> taskTypeViewIdListMap = dtoList.stream().map(resourceRequirementItemSummaryMapper::toEntity).collect(Collectors.groupingBy(ResourceRequirementItemSummary::getWorkTaskTypeViewId));
+        Map<WorkTaskTypeViewId, WorkTaskType> viewIdToWorkTaskType = getOrCreateFromViewId(taskTypeViewIdListMap.keySet());
+        Map<WorkTaskType, List<ResourceRequirementItemSummary>> workTaskTypeListMap = MappingFunctions.joinMapsOnCommonKey(viewIdToWorkTaskType, taskTypeViewIdListMap);
+        workTaskTypeListMap.forEach((wtt, rriList) -> {
+            rriList.forEach(rri -> wtt.addResourceRequirementItem(providerRoleTypeMap.get(rri.getProviderRoleTypeName()), assetRoleTypeMap.get(rri.getAssetRoleTypeName())));
+        });
+        workTaskTypeRepository.flush();
+        return workTaskTypeListMap.keySet().stream().map(workTaskTypeMapper::toDto).toList();
     }
 
     public WorkTaskType getWorkTaskType(SuitabilitySummaryDto viewId) {

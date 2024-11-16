@@ -7,6 +7,7 @@ import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainS
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSeriesBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSeriesService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationTypeGraphService;
+import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleTypeGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleTypeGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeService;
@@ -63,6 +64,14 @@ public enum InitDataTypeEnum {
             )
     ),
 
+    PROVIDER_ROLE_TYPE_LIST(
+            new InitDataContext<>(
+                    () -> new TypeReference<>() {},
+                    ProviderRoleTypeGraphService.class,
+                    ProviderRoleTypeGraphService::postNestedEntityTreeList
+            )
+    ),
+
     CYCLE_DEFINITION(
             new InitDataContext<>(
                     () -> new TypeReference<>() {},
@@ -84,6 +93,14 @@ public enum InitDataTypeEnum {
                     () -> new TypeReference<>() {},
                     KnowledgeLevelSeriesBatchService.class,
                     KnowledgeLevelSeriesBatchService::createSaveAndFlushEntitiesFromDtoList
+            )
+    ),
+
+    RESOURCE_REQUIREMENT_SUMMARY_LIST(
+            new InitDataContext<>(
+                    () -> new TypeReference<>() {},
+                    WorkTaskTypeService.class,
+                    WorkTaskTypeService::createWithResourceRequirementItemSummaries
             )
     )
     ;

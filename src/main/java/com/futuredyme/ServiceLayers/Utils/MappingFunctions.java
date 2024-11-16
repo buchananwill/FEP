@@ -80,8 +80,8 @@ public class MappingFunctions {
         return tList.stream().map(convertToDto).collect(Collectors.toCollection(ArrayList::new));
     }
 
-    public static <K, V1, V2> Map<K,V2> replaceValuesKeepKeys(Map<K,V1> longCellEntityMap, Function<V1, V2> valueMapper) {
-        return longCellEntityMap.entrySet()
+    public static <K, V1, V2> Map<K,V2> replaceValuesKeepKeys(Map<K,V1> originalMap, Function<V1, V2> valueMapper) {
+        return originalMap.entrySet()
                 .stream()
                 .collect(Collectors.toMap(
                         Map.Entry::getKey,
