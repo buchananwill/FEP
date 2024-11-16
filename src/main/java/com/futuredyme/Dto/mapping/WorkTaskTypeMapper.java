@@ -1,7 +1,6 @@
 package com.futuredyme.Dto.mapping;
 
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
-import com.futuredyme.Dto.Interfaces.HasWorkTaskTypeViewId;
 import com.futuredyme.Dto.SuitabilitySummaryDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkProjectSeriesSchemaSummary;
@@ -23,7 +22,7 @@ public interface WorkTaskTypeMapper {
     @Mapping(target = "id", source = "id")
     @Mapping(target = "knowledgeDomain", source = "knowledgeDomain")
     @Mapping(target = "knowledgeLevel", source = "knowledgeLevel")
-    @Mapping(target = "validationType", source = "validationType")
+    @Mapping(target = "validationType", source = "workValidationType")
     WorkTaskTypeDto toDto(WorkTaskType workTaskType);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)

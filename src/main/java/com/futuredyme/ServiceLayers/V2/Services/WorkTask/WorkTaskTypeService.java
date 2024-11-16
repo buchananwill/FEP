@@ -5,7 +5,6 @@ import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Generic.Types.AssetRoleTypeDto;
 import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
-import com.futuredyme.Dto.Interfaces.HasWorkTaskTypeViewId;
 import com.futuredyme.Dto.ResourceRequirementItemRequest;
 import com.futuredyme.Dto.SuitabilitySummaryDto;
 import com.futuredyme.Dto.WorkTaskTypeMatrix;
@@ -16,7 +15,7 @@ import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.*;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.ValidationType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.WorkValidationType;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkTaskTypeView;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkTaskTypeViewId;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkTaskTypeViewRepository;
@@ -85,9 +84,9 @@ public class WorkTaskTypeService extends AbstractBaseService<
             WorkTaskTypeName workTaskTypeName = findOrCreateName(name);
             KnowledgeDomain knowledgeDomain = Optional.ofNullable(dto.getKnowledgeDomain()).map(knowledgeDomainService::getOrCreateEntity).orElseThrow();
             KnowledgeLevel knowledgeLevel = Optional.ofNullable(dto.getKnowledgeLevel()).map(knowledgeLevelService::getOrCreateEntity).orElse(null);
-            ValidationType validationType = Optional.ofNullable(dto.getDeliveryValidationTypeId()).flatMap(validationTypeRepository::findById).orElse(null);
+            WorkValidationType workValidationType = Optional.ofNullable(dto.getDeliveryValidationTypeId()).flatMap(validationTypeRepository::findById).orElse(null);
 
-            return new WorkTaskType(workTaskTypeName, knowledgeDomain, knowledgeLevel, validationType);
+            return new WorkTaskType(workTaskTypeName, knowledgeDomain, knowledgeLevel, workValidationType);
         });
     }
 

@@ -1,11 +1,10 @@
 package com.futuredyme.Sandbox.SchoolGenerators;
 
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.InteractionBasedValidation;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.WorkValidationType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.WorkValidationTypeRepository;
 import com.futuredyme.Sandbox.CoreTypes.ServiceConstants;
-import com.futuredyme.ServiceLayers.Repositories.InteractionBasedValidationRepository;
-import com.futuredyme.ServiceLayers.Repositories.KnowledgeDomainRepository;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeLevelRepository;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeLevelSeriesRepository;
 import org.springframework.stereotype.Component;
@@ -21,12 +20,13 @@ public class InitializeKnowledgeLevels implements Runnable {
 
     private final KnowledgeLevelSeriesRepository knowledgeLevelSeriesRepository;
     private final KnowledgeLevelRepository knowledgeLevelRepository;
-    private final InteractionBasedValidationRepository interactionBasedValidationRepository;
+    private final WorkValidationTypeRepository workValidationTypeRepository;
 
-    public InitializeKnowledgeLevels(KnowledgeLevelSeriesRepository knowledgeLevelSeriesRepository, KnowledgeLevelRepository knowledgeLevelRepository, KnowledgeDomainRepository knowledgeDomainRepository, InteractionBasedValidationRepository interactionBasedValidationRepository) {
+    public InitializeKnowledgeLevels(KnowledgeLevelSeriesRepository knowledgeLevelSeriesRepository, KnowledgeLevelRepository knowledgeLevelRepository,
+                                     WorkValidationTypeRepository workValidationTypeRepository) {
         this.knowledgeLevelSeriesRepository = knowledgeLevelSeriesRepository;
         this.knowledgeLevelRepository = knowledgeLevelRepository;
-        this.interactionBasedValidationRepository = interactionBasedValidationRepository;
+        this.workValidationTypeRepository = workValidationTypeRepository;
     }
 
     @Transactional
@@ -51,9 +51,9 @@ public class InitializeKnowledgeLevels implements Runnable {
         }
         knowledgeLevelRepository.saveAll(knowledgeLevels);
 
-        InteractionBasedValidation attendance = new InteractionBasedValidation(ServiceConstants.ATTENDANCE);
+        WorkValidationType attendance = new WorkValidationType(ServiceConstants.ATTENDANCE);
 
-        interactionBasedValidationRepository.save(attendance);
+        workValidationTypeRepository.save(attendance);
 
 
 

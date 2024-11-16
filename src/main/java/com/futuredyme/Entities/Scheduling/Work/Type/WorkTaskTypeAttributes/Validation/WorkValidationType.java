@@ -13,9 +13,9 @@ import java.util.*;
 
 @Getter
 @Entity
-@Table(name = "delivery_validation_type")
+@Table(name = "work_validation_type")
 @Inheritance(strategy = InheritanceType.JOINED)
-public abstract class ValidationType implements LongIdentifiable {
+public class WorkValidationType implements LongIdentifiable {
 
     @Setter
     @Basic
@@ -26,13 +26,20 @@ public abstract class ValidationType implements LongIdentifiable {
     @Column(name = "id", nullable = false)
     private Long id;
 
-    @OneToMany(mappedBy = "validationType", orphanRemoval = true, cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "workValidationType", orphanRemoval = true, cascade = CascadeType.ALL)
     private List<WorkTaskType> workTaskTypes = new ArrayList<>();
+
+    public WorkValidationType(String name) {
+        this.name = name;
+    }
+
+    public WorkValidationType() {
+    }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof ValidationType that)) return false;
+        if (!(o instanceof WorkValidationType that)) return false;
         return Objects.equals(name, that.getName());
     }
 

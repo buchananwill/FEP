@@ -15,7 +15,7 @@ import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchemaItem;
 import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.*;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.ValidationType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.WorkValidationType;
 import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -40,7 +40,7 @@ import static com.futuredyme.Utils.Maths.correctToZeroIndexing;
                 @NamedAttributeNode(value = "name", subgraph = "workTaskType.name"),
                 @NamedAttributeNode(value = "knowledgeDomain", subgraph = "knowledgeDomain.subgraph"),
                 @NamedAttributeNode(value = "knowledgeLevel", subgraph = "knowledgeLevel.subgraph"),
-                @NamedAttributeNode(value = "validationType", subgraph = "deliveryValidationType.subgraph")
+                @NamedAttributeNode(value = "workValidationType", subgraph = "deliveryValidationType.subgraph")
         },
         subgraphs = {
                 @NamedSubgraph(
@@ -69,7 +69,7 @@ import static com.futuredyme.Utils.Maths.correctToZeroIndexing;
                 ),
                 @NamedSubgraph(
                         name = "deliveryValidationType.subgraph",
-                        type = ValidationType.class,
+                        type = WorkValidationType.class,
                         attributeNodes = {
                                 @NamedAttributeNode(value = "name")
                         }
@@ -119,7 +119,7 @@ public class WorkTaskType implements
     @ManyToOne(fetch = FetchType.LAZY)
     @NotAudited
     @JoinColumn(name = "validation_type_id")
-    private ValidationType validationType;
+    private WorkValidationType workValidationType;
 
     @Formula("""
             (SELECT cwapc.classification_set_id FROM classification_with_available_parties_count cwapc
@@ -177,14 +177,14 @@ public class WorkTaskType implements
     protected WorkTaskType() {
     }
 
-    public WorkTaskType(WorkTaskTypeName name, KnowledgeDomain knowledgeDomain, KnowledgeLevel knowledgeLevel, ValidationType validationType) {
+    public WorkTaskType(WorkTaskTypeName name, KnowledgeDomain knowledgeDomain, KnowledgeLevel knowledgeLevel, WorkValidationType workValidationType) {
         this.name = name;
         this.knowledgeDomain = knowledgeDomain;
         this.knowledgeLevel = knowledgeLevel;
-        this.validationType = validationType;
+        this.workValidationType = workValidationType;
         if (knowledgeDomain != null) knowledgeDomain.getWorkTaskTypes().add(this);
         if (knowledgeLevel != null) knowledgeLevel.getWorkTaskTypes().add(this);
-        if (validationType != null) validationType.getWorkTaskTypes().add(this);
+        if (workValidationType != null) workValidationType.getWorkTaskTypes().add(this);
     }
 
     public static @NotNull Set<ResourceRequirementItem> getResourceRequirementItems(Set<WorkTaskType> workTaskTypes) {
@@ -269,8 +269,8 @@ public class WorkTaskType implements
         return Optional.ofNullable(getKnowledgeLevel()).map(KnowledgeLevel::getKnowledgeLevelSeries).orElse(null);
     }
 
-    public ValidationType getValidationType() {
-        return validationType;
+    public WorkValidationType getWorkValidationType() {
+        return workValidationType;
     }
 
 

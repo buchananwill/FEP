@@ -6,7 +6,7 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.ValidationType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.WorkValidationType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeName;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Sandbox.CoreTypes.AssetTypes;
@@ -66,7 +66,7 @@ public class InitializeWorkTaskTypes implements Runnable {
                 Function.identity()
         ));
         KnowledgeLevelSeries secondaryKnowledgeLevelSeries = knowledgeLevelSeriesRepository.findByName(SECONDARY);
-        ValidationType attendance = validationTypeRepository.findByName(ServiceConstants.ATTENDANCE);
+        WorkValidationType attendance = validationTypeRepository.findByName(ServiceConstants.ATTENDANCE);
         ProviderRoleType teacherRoleType = providerRoleTypeRepository.findByName(PartyAndRoleTypes.TEACHER_PROVIDER_ROLE_TYPE_NAME).orElseThrow();
         ProviderRoleType assistantRoleType = providerRoleTypeRepository.findByName(PartyAndRoleTypes.ASSISTANT).orElseThrow();
         ProviderRoleType technicianRoleType = providerRoleTypeRepository.findByName(PartyAndRoleTypes.TECHNICIAN).orElseThrow();
