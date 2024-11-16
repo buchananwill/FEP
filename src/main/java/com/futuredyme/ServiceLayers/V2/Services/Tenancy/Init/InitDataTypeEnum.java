@@ -6,6 +6,8 @@ import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetTypeGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSeriesBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSeriesService;
+import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationGraphService;
+import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationTypeGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleTypeGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleTypeGraphService;
@@ -102,8 +104,18 @@ public enum InitDataTypeEnum {
                     WorkTaskTypeService.class,
                     WorkTaskTypeService::createWithResourceRequirementItemSummaries
             )
+    ),
+
+    ORGANIZATION_WORK_HIERARCHY(
+            new InitDataContext<>(
+                    () -> new TypeReference<>() {},
+                    OrganizationService.class,
+                    OrganizationService::postOrganizationWorkHierarchy
+            )
     )
     ;
+
+
 
 
     private final InitDataContext<?, ?> handler;

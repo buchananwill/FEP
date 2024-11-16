@@ -71,12 +71,12 @@ public class SandboxFiller implements Runnable {
 
 
     public void run() {
-        this.initializeTypes.run(); // 1
-        this.juddTimetableConstants.run(); // 2
-        this.knowledgeDomainInitFromJson.initEntitiesFromJson(KNOWLEDGE_DOMAINS_INIT); // 3
-        this.initializeKnowledgeLevels.run(); // 4
-        this.initializeWorkTaskTypes.run(); // 5
-        initWorkSchemaNodesFromJson.initEntitiesFromJson(WORK_SCHEMA_NODES_INIT); // 6
+        this.initializeTypes.run(); // 1 DONE
+        this.juddTimetableConstants.run(); // 2 DONE
+        this.knowledgeDomainInitFromJson.initEntitiesFromJson(KNOWLEDGE_DOMAINS_INIT); // 3 DONE
+        this.initializeKnowledgeLevels.run(); // 4 DONE
+        this.initializeWorkTaskTypes.run(); // 5 DONE
+        initWorkSchemaNodesFromJson.initEntitiesFromJson(WORK_SCHEMA_NODES_INIT); // 6 DONE
         initWorkHierarchy.initEntitiesFromJson(ORGANIZATION_WORK_HIERARCHY);
         initAutoCarouselGroupOptionsFromJson.initEntitiesFromJson(AUTO_CAROUSEL_GROUP_OPTIONS_INIT); // 7
         carouselOrderSummaryDtoCarouselOrderInitFromJson.initEntitiesFromJson(CAROUSEL_ORDER_JSON_INIT);
