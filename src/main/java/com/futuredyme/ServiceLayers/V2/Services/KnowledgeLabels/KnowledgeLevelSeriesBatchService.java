@@ -21,11 +21,7 @@ public class KnowledgeLevelSeriesBatchService extends AbstractBatchService<Knowl
     @Override
     public @NotNull List<KnowledgeLevelSeries> createAndSaveEntities(List<KnowledgeLevelSeriesDto> entityDto) {
         return entityDto.stream()
-                .map(dto -> {
-                    KnowledgeLevelSeries knowledgeLevelSeries = knowledgeLevelSeriesService.getOrCreateEntity(dto);
-                    knowledgeLevelSeriesService.createLevelsIfPresent(dto.getKnowledgeLevels(), knowledgeLevelSeries);
-                    return knowledgeLevelSeries;
-                })
+                .map(knowledgeLevelSeriesService::getOrCreateEntity)
                 .toList();
 
     }

@@ -4,6 +4,8 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetRoleTypeGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetTypeGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainService;
+import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSeriesBatchService;
+import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSeriesService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationTypeGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleTypeGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleService;
@@ -74,6 +76,14 @@ public enum InitDataTypeEnum {
                     () -> new TypeReference<>() {},
                     WorkTaskTypeService.class,
                     WorkTaskTypeService::findOrCreateNames
+            )
+    ),
+
+    KNOWLEDGE_LEVEL_SERIES_LIST(
+            new InitDataContext<>(
+                    () -> new TypeReference<>() {},
+                    KnowledgeLevelSeriesBatchService.class,
+                    KnowledgeLevelSeriesBatchService::createSaveAndFlushEntitiesFromDtoList
             )
     )
     ;

@@ -51,6 +51,11 @@ public class KnowledgeLevelSeriesDto implements Serializable, DtoWrapper<Knowled
     }
 
     @Override
+    public int hashCode() {
+        return Objects.hash(name, id, knowledgeLevelDescriptor);
+    }
+
+    @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
@@ -58,11 +63,6 @@ public class KnowledgeLevelSeriesDto implements Serializable, DtoWrapper<Knowled
         return Objects.equals(this.name, entity.name) &&
                 Objects.equals(this.id, entity.id) &&
                 Objects.equals(this.knowledgeLevelDescriptor, entity.knowledgeLevelDescriptor);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(name, id, knowledgeLevelDescriptor);
     }
 
     @Override

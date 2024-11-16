@@ -54,9 +54,13 @@ public class KnowledgeLevelSeriesService extends AbstractBaseService<KnowledgeLe
 
     @Override
     protected Function<KnowledgeLevelSeriesDto, KnowledgeLevelSeries> getEntityCreationFunction() {
-        return (knowledgeLevelSeriesDto -> new KnowledgeLevelSeries(
-                knowledgeLevelSeriesDto.getName()
-        ));
+        return (knowledgeLevelSeriesDto -> {
+            KnowledgeLevelSeries knowledgeLevelSeries = new KnowledgeLevelSeries(
+                    knowledgeLevelSeriesDto.getName()
+            );
+            knowledgeLevelSeries.setKnowledgeLevelDescriptor(knowledgeLevelSeriesDto.getKnowledgeLevelDescriptor());
+            return knowledgeLevelSeries;
+        });
     }
 
     @Override
