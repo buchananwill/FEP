@@ -1,4 +1,16 @@
 ALTER TABLE work_task_type_name ADD COLUMN work_validation_type_id BIGINT REFERENCES work_validation_type(id);
+ALTER TABLE work_task_type_name_aud ADD COLUMN work_validation_type_id BIGINT;
+
+ALTER SEQUENCE delivery_validation_type_seq RENAME TO work_validation_type_seq;
+
+CREATE TABLE work_validation_type_aud (
+                                          id BIGINT,
+                                          name VARCHAR,
+                                        revtype SMALLINT,
+                                          rev INTEGER NOT NULL REFERENCES revinfo(rev),
+                                          PRIMARY KEY (id, rev)
+);
+
 
 CREATE OR REPLACE VIEW work_task_type_view AS
 SELECT wtt.id,

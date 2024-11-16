@@ -14,7 +14,6 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.WorkValidationType;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
@@ -55,7 +54,6 @@ import java.util.stream.Stream;
                                 @NamedAttributeNode(value = "name", subgraph = "workTaskType.name"),
                                 @NamedAttributeNode(value = "knowledgeDomain", subgraph = "knowledgeDomain.subgraph"),
                                 @NamedAttributeNode(value = "knowledgeLevel", subgraph = "knowledgeLevel.subgraph"),
-                                @NamedAttributeNode(value = "validationType", subgraph = "deliveryValidationType.subgraph")
                         }
                 ),
                 @NamedSubgraph(
@@ -83,13 +81,6 @@ import java.util.stream.Stream;
                                 @NamedAttributeNode(value = "levelOrdinal"),
                                 @NamedAttributeNode(value = "knowledgeLevelSeries"),
                                 @NamedAttributeNode(value = "color")
-                        }
-                ),
-                @NamedSubgraph(
-                        name = "deliveryValidationType.subgraph",
-                        type = WorkValidationType.class,
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "name")
                         }
                 )
         }

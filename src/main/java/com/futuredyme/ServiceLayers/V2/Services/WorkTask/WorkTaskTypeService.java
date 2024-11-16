@@ -84,9 +84,8 @@ public class WorkTaskTypeService extends AbstractBaseService<
             WorkTaskTypeName workTaskTypeName = findOrCreateName(name);
             KnowledgeDomain knowledgeDomain = Optional.ofNullable(dto.getKnowledgeDomain()).map(knowledgeDomainService::getOrCreateEntity).orElseThrow();
             KnowledgeLevel knowledgeLevel = Optional.ofNullable(dto.getKnowledgeLevel()).map(knowledgeLevelService::getOrCreateEntity).orElse(null);
-            WorkValidationType workValidationType = Optional.ofNullable(dto.getDeliveryValidationTypeId()).flatMap(validationTypeRepository::findById).orElse(null);
 
-            return new WorkTaskType(workTaskTypeName, knowledgeDomain, knowledgeLevel, workValidationType);
+            return new WorkTaskType(workTaskTypeName, knowledgeDomain, knowledgeLevel);
         });
     }
 
@@ -108,6 +107,16 @@ public class WorkTaskTypeService extends AbstractBaseService<
 
     public @NotNull WorkTaskTypeName findOrCreateName(@NotNull String name) {
         return workTaskTypeNameRepository.findByName(name).orElseGet(() -> workTaskTypeNameRepository.save(new WorkTaskTypeName(name)));
+    }
+
+    @Transactional
+    public List<WorkTaskTypeName> findOrCreateNames(@NotNull List<String> stringList) {
+        List<WorkTaskTypeName> workTaskTypeNameList = workTaskTypeNameRepository.findByNameIn(stringList);
+        Set<String> existsSet = workTaskTypeNameList.stream().map(WorkTaskTypeName::getName).collect(Collectors.toSet());
+        List<WorkTaskTypeName> workTaskTypeNames = workTaskTypeNameRepository.saveAllAndFlush(stringList.stream().filter(str -> !existsSet.contains(str)).map(WorkTaskTypeName::new).toList());
+        ArrayList<WorkTaskTypeName> responseList = new ArrayList<>(workTaskTypeNameList);
+        responseList.addAll(workTaskTypeNames);
+        return responseList;
     }
 
 
@@ -221,7 +230,7 @@ public class WorkTaskTypeService extends AbstractBaseService<
             KnowledgeDomain knowledgeDomain = nameToKdMap.get(viewId.getKnowledgeDomainName());
             KnowledgeLevel knowledgeLevel = nameToKlMap.get(viewId.getKnowledgeLevelName());
             WorkTaskTypeName workTaskTypeName = nameToWttnMap.get(viewId.getTaskTypeName());
-            return new WorkTaskType(workTaskTypeName, knowledgeDomain, knowledgeLevel, null);
+            return new WorkTaskType(workTaskTypeName, knowledgeDomain, knowledgeLevel);
         };
 
         Map<WorkTaskTypeViewId, WorkTaskType> viewIdsToNewWorkTaskType = newWorkTaskTypesNeeded.stream().collect(Collectors.toMap(

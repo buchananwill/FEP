@@ -8,6 +8,7 @@ import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationT
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleTypeGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
 
 import java.util.Arrays;
 
@@ -65,6 +66,14 @@ public enum InitDataTypeEnum {
                     () -> new TypeReference<>() {},
                     CycleService.class,
                     CycleService::createFromCycleSubspanDefinitions
+            )
+    ),
+
+    WORK_TASK_TYPE_NAME_STRINGS(
+            new InitDataContext<>(
+                    () -> new TypeReference<>() {},
+                    WorkTaskTypeService.class,
+                    WorkTaskTypeService::findOrCreateNames
             )
     )
     ;

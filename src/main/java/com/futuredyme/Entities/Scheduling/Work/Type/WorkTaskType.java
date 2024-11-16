@@ -39,8 +39,7 @@ import static com.futuredyme.Utils.Maths.correctToZeroIndexing;
         attributeNodes = {
                 @NamedAttributeNode(value = "name", subgraph = "workTaskType.name"),
                 @NamedAttributeNode(value = "knowledgeDomain", subgraph = "knowledgeDomain.subgraph"),
-                @NamedAttributeNode(value = "knowledgeLevel", subgraph = "knowledgeLevel.subgraph"),
-                @NamedAttributeNode(value = "workValidationType", subgraph = "deliveryValidationType.subgraph")
+                @NamedAttributeNode(value = "knowledgeLevel", subgraph = "knowledgeLevel.subgraph")
         },
         subgraphs = {
                 @NamedSubgraph(
@@ -65,13 +64,6 @@ import static com.futuredyme.Utils.Maths.correctToZeroIndexing;
                                 @NamedAttributeNode(value = "name"),
                                 @NamedAttributeNode(value = "levelOrdinal"),
                                 @NamedAttributeNode(value = "knowledgeLevelSeries")
-                        }
-                ),
-                @NamedSubgraph(
-                        name = "deliveryValidationType.subgraph",
-                        type = WorkValidationType.class,
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "name")
                         }
                 )
         }
@@ -115,11 +107,6 @@ public class WorkTaskType implements
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "knowledge_level_id")
     private KnowledgeLevel knowledgeLevel;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @NotAudited
-    @JoinColumn(name = "validation_type_id")
-    private WorkValidationType workValidationType;
 
     @Formula("""
             (SELECT cwapc.classification_set_id FROM classification_with_available_parties_count cwapc
@@ -177,14 +164,12 @@ public class WorkTaskType implements
     protected WorkTaskType() {
     }
 
-    public WorkTaskType(WorkTaskTypeName name, KnowledgeDomain knowledgeDomain, KnowledgeLevel knowledgeLevel, WorkValidationType workValidationType) {
+    public WorkTaskType(WorkTaskTypeName name, KnowledgeDomain knowledgeDomain, KnowledgeLevel knowledgeLevel) {
         this.name = name;
         this.knowledgeDomain = knowledgeDomain;
         this.knowledgeLevel = knowledgeLevel;
-        this.workValidationType = workValidationType;
         if (knowledgeDomain != null) knowledgeDomain.getWorkTaskTypes().add(this);
         if (knowledgeLevel != null) knowledgeLevel.getWorkTaskTypes().add(this);
-        if (workValidationType != null) workValidationType.getWorkTaskTypes().add(this);
     }
 
     public static @NotNull Set<ResourceRequirementItem> getResourceRequirementItems(Set<WorkTaskType> workTaskTypes) {
@@ -270,7 +255,7 @@ public class WorkTaskType implements
     }
 
     public WorkValidationType getWorkValidationType() {
-        return workValidationType;
+        return getWorkTaskTypeName().getWorkValidationType();
     }
 
 

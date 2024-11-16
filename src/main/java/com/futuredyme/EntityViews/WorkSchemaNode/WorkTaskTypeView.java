@@ -35,7 +35,7 @@ public class WorkTaskTypeView {
     private String knowledgeLevelSeriesName;
 
     @Size(max = 255)
-    @Column(name = "delivery_validation_name")
-    private String deliveryValidationName;
+    @Column(name = "work_validation_type_name")
+    private String workValidationTypeName;
 
 }

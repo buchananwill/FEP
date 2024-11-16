@@ -8,13 +8,14 @@ import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.envers.Audited;
 
 import java.util.*;
 
 @Getter
 @Entity
 @Table(name = "work_validation_type")
-@Inheritance(strategy = InheritanceType.JOINED)
+@Audited
 public class WorkValidationType implements LongIdentifiable {
 
     @Setter
@@ -25,9 +26,6 @@ public class WorkValidationType implements LongIdentifiable {
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
     private Long id;
-
-    @OneToMany(mappedBy = "workValidationType", orphanRemoval = true, cascade = CascadeType.ALL)
-    private List<WorkTaskType> workTaskTypes = new ArrayList<>();
 
     public WorkValidationType(String name) {
         this.name = name;

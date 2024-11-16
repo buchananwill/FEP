@@ -13,8 +13,7 @@ import org.mapstruct.*;
         uses = {
                 WorkTaskTypeNameMapper.class,
                 KnowledgeDomainMapper.class,
-                KnowledgeLevelMapper.class,
-                ValidationTypeMapper.class
+                KnowledgeLevelMapper.class
         })
 public interface WorkTaskTypeMapper {
 

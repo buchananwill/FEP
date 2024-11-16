@@ -83,7 +83,7 @@ public class InitializeWorkTaskTypes implements Runnable {
             for (KnowledgeDomain knowledgeDomain : knowledgeDomainMap.values()) {
                 if (knowledgeDomain.getName().equals(AcademicConstants.GENERAL)) continue;
 
-                WorkTaskType workTaskType = new WorkTaskType(teaching, knowledgeDomain, knowledgeLevel, attendance);
+                WorkTaskType workTaskType = new WorkTaskType(teaching, knowledgeDomain, knowledgeLevel);
                 workTaskTypes.add(workTaskType);
             }
 

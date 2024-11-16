@@ -3,6 +3,7 @@ package com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes;
 import com.futuredyme.Dto.mapping.WorkTaskTypeNameMapper;
 import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.WorkValidationType;
 import com.futuredyme.Entities.ui.Color;
 import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.*;
@@ -32,6 +33,10 @@ public class WorkTaskTypeName implements SelfSerializing<WorkTaskTypeName, WorkT
     @ManyToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "color_id")
     private Color color;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "work_validation_type_id")
+    private WorkValidationType workValidationType;
 
     public WorkTaskTypeName() {
     }

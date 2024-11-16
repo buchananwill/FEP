@@ -39,13 +39,13 @@ public class KnowledgeLevelSeriesService extends AbstractBaseService<KnowledgeLe
         };
     }
 
-    protected void createLevelsIfPresent(List<KnowledgeLevelDto> knowledgeLevelDtos, KnowledgeLevelSeries save) {
+    protected void createLevelsIfPresent(List<KnowledgeLevelDto> knowledgeLevelDtos, KnowledgeLevelSeries savedKnowledgeLevelSeries) {
         if (knowledgeLevelDtos != null && !knowledgeLevelDtos.isEmpty()) {
             List<KnowledgeLevel> knowledgeLevels = knowledgeLevelDtos.stream()
                     .map(klDto -> new KnowledgeLevel(
                             klDto.getName(),
                             klDto.getLevelOrdinal(),
-                            save
+                            savedKnowledgeLevelSeries
                     ))
                     .toList();
             knowledgeLevelRepository.saveAll(knowledgeLevels);

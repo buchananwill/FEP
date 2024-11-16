@@ -56,8 +56,7 @@ public class WorkTaskTypeBatchService extends AbstractBatchService<
             WorkTaskType newWorkTaskType = new WorkTaskType(
                     workTaskTypeService.findOrCreateName(workTaskTypeDto.getName()),
                     idToKnowledgeDomainMap.get(workTaskTypeDto.getKnowledgeDomainId()),
-                    idToKnowledgeLevelMap.get(workTaskTypeDto.getKnowledgeLevelId()),
-                    idToValidationTypeMap.get(workTaskTypeDto.getDeliveryValidationTypeId())
+                    idToKnowledgeLevelMap.get(workTaskTypeDto.getKnowledgeLevelId())
             );
 
             newWorkTaskTypeMap.put(workTaskTypeDto.getId(), newWorkTaskType);
