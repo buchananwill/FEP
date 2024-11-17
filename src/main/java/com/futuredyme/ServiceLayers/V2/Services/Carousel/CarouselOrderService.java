@@ -8,7 +8,6 @@ import com.futuredyme.Dto.Generic.Tertiary.CarouselOrderItemDto;
 import com.futuredyme.Dto.Generic.Utility.ChordMapWithMetaData;
 import com.futuredyme.Dto.Generic.Utility.HeatMapDatumWithLabel;
 import com.futuredyme.Dto.Generic.Utility.HeatMapSeries;
-import com.futuredyme.Dto.mapping.WorkProjectSeriesSchemaMapper;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
@@ -17,11 +16,9 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOp
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrderItem;
 import com.futuredyme.Sandbox.SchoolGenerators.CarouselOptimizer;
-import com.futuredyme.Scheduling.Carousel.Optimisation.ElectiveCarouselOptimisation;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.ServiceLayers.Utils.DataViz.CoAppearanceTupleMapper;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractCollectionBatchService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -51,25 +48,17 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
 
     private final CarouselOptionService carouselOptionService;
     private final CarouselGroupRepository carouselGroupRepository;
-    private final ElectiveCarouselOptimisation electiveCarouselOptimisation;
-    private final PersonRepository personRepository;
-    private final WorkProjectSeriesSchemaMapper workProjectSeriesSchemaMapper;
-    private final WorkProjectSeriesSchemaService workProjectSeriesSchemaService;
     private final CarouselOrderSummaryService carouselOrderSummaryService;
     private final CarouselOptimizer carouselOptimizer;
 
-    public CarouselOrderService(CarouselOrderRepository carouselOrderRepository, CarouselOrderItemRepository carouselOrderItemRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, UserRoleRepository userRoleRepository, CarouselOptionService carouselOptionService, WorkSchemaNodeRepository workSchemaNodeRepository, CarouselGroupRepository carouselGroupRepository, ElectiveCarouselOptimisation electiveCarouselOptimisation,
-                                PersonRepository personRepository, WorkProjectSeriesSchemaMapper workProjectSeriesSchemaMapper, WorkProjectSeriesSchemaService workProjectSeriesSchemaService, CarouselOrderSummaryService carouselOrderSummaryService, CarouselOptimizer carouselOptimizer) {
+    public CarouselOrderService(CarouselOrderRepository carouselOrderRepository, CarouselOrderItemRepository carouselOrderItemRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, UserRoleRepository userRoleRepository, CarouselOptionService carouselOptionService, CarouselGroupRepository carouselGroupRepository,
+                                CarouselOrderSummaryService carouselOrderSummaryService, CarouselOptimizer carouselOptimizer) {
         this.carouselOrderRepository = carouselOrderRepository;
         this.carouselOrderItemRepository = carouselOrderItemRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.userRoleRepository = userRoleRepository;
         this.carouselOptionService = carouselOptionService;
         this.carouselGroupRepository = carouselGroupRepository;
-        this.electiveCarouselOptimisation = electiveCarouselOptimisation;
-        this.personRepository = personRepository;
-        this.workProjectSeriesSchemaMapper = workProjectSeriesSchemaMapper;
-        this.workProjectSeriesSchemaService = workProjectSeriesSchemaService;
         this.carouselOrderSummaryService = carouselOrderSummaryService;
         this.carouselOptimizer = carouselOptimizer;
     }
