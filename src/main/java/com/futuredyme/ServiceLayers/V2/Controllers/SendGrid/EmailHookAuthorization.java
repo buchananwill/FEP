@@ -13,7 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.io.IOException;
 
 @Component
-public class SendGridAuthorization extends OncePerRequestFilter {
+public class EmailHookAuthorization extends OncePerRequestFilter {
 
     private static final String expectedSecretKey = System.getenv("SEND_GRID_INCOMING_KEY");
 

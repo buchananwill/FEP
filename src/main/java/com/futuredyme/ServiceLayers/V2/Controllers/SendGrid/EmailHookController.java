@@ -4,8 +4,9 @@ import com.futuredyme.Dto.Supabase.PayloadType;
 import com.futuredyme.Dto.Supabase.SupabaseWebhookPayload;
 import com.futuredyme.Dto.TenancyDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
+import com.futuredyme.ServiceLayers.V2.Services.Resend.ResendService;
 import com.futuredyme.ServiceLayers.V2.Services.SendGrid.SendGridService;
-import jakarta.servlet.http.HttpServletRequest;
+import com.resend.core.exception.ResendException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpEntity;
@@ -18,20 +19,24 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping(ApiV2.API_V_2 +"/send")
-public class SendGridController {
+public class EmailHookController {
 
-    private static final Logger log = LoggerFactory.getLogger(SendGridController.class);
+    private static final Logger log = LoggerFactory.getLogger(EmailHookController.class);
     private final SendGridService sendGridService;
+    private final ResendService resendService;
 
-    public SendGridController(SendGridService sendGridService) {
+    public EmailHookController(SendGridService sendGridService, ResendService resendService) {
         this.sendGridService = sendGridService;
+        this.resendService = resendService;
     }
 
     @PostMapping("/tenancy-update")
-    public ResponseEntity<?> sendTenancyUpdate(HttpServletRequest request, @RequestBody SupabaseWebhookPayload<TenancyDto> payload) {
+    public ResponseEntity<?> sendTenancyUpdate(@RequestBody SupabaseWebhookPayload<TenancyDto> payload) throws ResendException {
         if (payload.type().equals(PayloadType.UPDATE)) {
-            if (!payload.oldRecord().initJsonTemplateBaseline().equals(payload.record().initJsonTemplateBaseline())) {
-                sendGridService.sendInitializationProgress(payload.record());
+            TenancyDto record = payload.record();
+            if (!payload.oldRecord().initJsonTemplateBaseline().equals(record.initJsonTemplateBaseline())) {
+//                sendGridService.sendInitializationProgress(record);
+                resendService.sendInitializationProgress(record);
                 return ResponseEntity.ok(HttpEntity.EMPTY);
             }
         } else {
