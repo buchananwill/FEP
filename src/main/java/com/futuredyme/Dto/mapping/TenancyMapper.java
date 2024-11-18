@@ -13,7 +13,7 @@ public interface TenancyMapper {
 
     @Named("mapToId")
     default Long mapToId(InitJsonTemplate initJsonTemplate) {
-        return initJsonTemplate.getId();
+        return initJsonTemplate != null ? initJsonTemplate.getId() : null;
     }
 
 }
