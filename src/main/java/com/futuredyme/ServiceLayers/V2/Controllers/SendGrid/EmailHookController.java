@@ -34,7 +34,9 @@ public class EmailHookController {
     public ResponseEntity<?> sendTenancyUpdate(@RequestBody SupabaseWebhookPayload<TenancyDto> payload) throws ResendException {
         if (payload.type().equals(PayloadType.UPDATE)) {
             TenancyDto record = payload.record();
-            if (!payload.oldRecord().initJsonTemplateBaseline().equals(record.initJsonTemplateBaseline())) {
+            Long jsonTemplateBaseline = record.initJsonTemplateBaseline();
+            Long oldJsonTemplateBaseline1 = payload.oldRecord().initJsonTemplateBaseline();
+            if (jsonTemplateBaseline != null && (oldJsonTemplateBaseline1 == null || !oldJsonTemplateBaseline1.equals(jsonTemplateBaseline))) {
 //                sendGridService.sendInitializationProgress(record);
                 resendService.sendInitializationProgress(record);
                 return ResponseEntity.ok(HttpEntity.EMPTY);
@@ -46,3 +48,4 @@ public class EmailHookController {
     }
 
 }
+
