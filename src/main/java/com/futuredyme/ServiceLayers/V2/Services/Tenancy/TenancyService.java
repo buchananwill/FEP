@@ -136,4 +136,6 @@ public class TenancyService {
         InitJsonTemplate byName = initJsonTemplateRepository.findByName(name);
         tenancyRepository.findBySchemaName(schema).forEach(tenancy -> tenancy.setInitJsonTemplateBaseline(byName));
     }
+
+
 }

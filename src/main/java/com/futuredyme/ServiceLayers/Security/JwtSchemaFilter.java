@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.Security;
 
 import com.futuredyme.ServiceLayers.Utils.jwt.JwtUtil;
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.MalformedJwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -48,8 +49,11 @@ public class JwtSchemaFilter extends OncePerRequestFilter {
             try {
                 return JwtUtil.extractClaims(authorization.split(" ")[1].trim());
             } catch (Exception e) {
+                if (e instanceof MalformedJwtException) {
                 logger.info(e);
+                } else {
                 throw new RuntimeException(e);
+                }
             }
         }
         return null;

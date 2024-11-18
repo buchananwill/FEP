@@ -21,4 +21,7 @@ ORDER BY ijtc.depth DESC
     List<InitJsonTemplate> findPathwayByTemplateId(Long templateId);
 
     InitJsonTemplate findByName(String name);
+
+    @Query("select i.name from InitJsonTemplate i where i.id = :id")
+    String findInitJsonTemplateNameById(Long id);
 }

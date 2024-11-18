@@ -1,7 +1,6 @@
 package com.futuredyme.Dto;
 
 import com.futuredyme.Entities.Public.Tenancy;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Builder;
 
@@ -18,10 +17,6 @@ public record TenancyDto(
         String schemaName,
         Boolean active,
         String email,
-        InitJsonTemplateDto initJsonTemplateBaseline) implements Serializable {
-    /**
-     * DTO for {@link com.futuredyme.Entities.Init.InitJsonTemplate}
-     */
-    public record InitJsonTemplateDto(Long id, @NotNull String name) implements Serializable {
-    }
+        Long initJsonTemplateBaseline) implements Serializable {
+
 }

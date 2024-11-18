@@ -75,6 +75,8 @@ dependencies {
     implementation("io.jsonwebtoken:jjwt-jackson:0.12.5")
     implementation("io.jsonwebtoken:jjwt:0.12.3")
     implementation("com.bucket4j:bucket4j-core:8.10.1")
+    implementation("com.sendgrid:sendgrid-java:4.10.3")
+
 
     annotationProcessor("org.projectlombok:lombok:1.18.34")
     annotationProcessor("org.mapstruct:mapstruct-processor:1.6.2")
