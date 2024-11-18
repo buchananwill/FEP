@@ -15,12 +15,14 @@ import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
 import org.flywaydb.core.Flyway;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.file.AccessDeniedException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -103,7 +105,8 @@ public class TenancyService {
     }
 
     @Transactional
-    public void performFlywayOperations(FlywayOperationRequest operationRequest) throws AccessDeniedException {
+    @Async
+    public CompletableFuture<Boolean> performFlywayOperations(FlywayOperationRequest operationRequest) throws AccessDeniedException {
         String schemaName = operationRequest.schemaName();
         if (!isValidDataSchemaName(schemaName)) throw new AccessDeniedException("API only permitted to migrate user-data schemas.");
         FlywayOperation beginWith = operationRequest.beginWith();
@@ -120,6 +123,7 @@ public class TenancyService {
             operations.get(i).run();
         }
 
+        return CompletableFuture.completedFuture(true);
     }
 
     public String initializeDatabase() {

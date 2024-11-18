@@ -4,6 +4,7 @@ import com.futuredyme.Dto.TenancyDto;
 import com.futuredyme.ServiceLayers.Utils.jwt.JwtUtil;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.Dto.FlywayOperationRequest;
+import com.futuredyme.ServiceLayers.V2.Services.Tenancy.FlywayOperation;
 import com.futuredyme.ServiceLayers.V2.Services.Tenancy.Init.InitDataPipelineService;
 import com.futuredyme.ServiceLayers.V2.Services.Tenancy.TenancyService;
 import io.github.bucket4j.Bucket;
@@ -16,6 +17,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.nio.file.AccessDeniedException;
 import java.time.Duration;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 
 import static com.futuredyme.ServiceLayers.Security.JwtSchemaFilter.SCHEMA_NAME_CLAIM;
 
@@ -82,8 +85,13 @@ public class TenancyController {
                 Claims claims = JwtUtil.extractClaims(authorization.split(" ")[1].trim());
                 String schemaNameFromClaim = claims.get(SCHEMA_NAME_CLAIM, String.class);
                 if (schemaNameFromClaim.equals(schemaName)) {
-                    tenancyService.performFlywayOperations(operationRequest);
-                    return ResponseEntity.status(HttpStatus.CREATED).body("Migrated schema to latest version.");
+                    CompletableFuture<Boolean> completableFuture = tenancyService.performFlywayOperations(operationRequest);
+                    completableFuture.thenAccept((outcome) -> {
+                        if (outcome && operationRequest.targetTemplateId() != null && Set.of(FlywayOperation.BASELINE, FlywayOperation.CLEAN).contains(operationRequest.beginWith())) {
+                            initDataPipelineService.processInitialization(operationRequest.targetTemplateId());
+                        }
+                    });
+                    return ResponseEntity.status(HttpStatus.CREATED).body("Migration begun to latest version.");
                 }
             }
         }

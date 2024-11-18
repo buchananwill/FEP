@@ -17,6 +17,7 @@ public record TenancyDto(
         String schemaName,
         Boolean active,
         String email,
+        @Nullable
         Long initJsonTemplateBaseline) implements Serializable {
 
 }
