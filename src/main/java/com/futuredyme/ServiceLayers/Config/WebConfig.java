@@ -30,16 +30,15 @@ public class WebConfig implements WebMvcConfigurer {
     }
 
 
-    @Bean
-    public OncePerRequestFilter jwtSchemaFilter() {
-        return new JwtSchemaFilter();
-    }
+//    @Bean
+//    public OncePerRequestFilter jwtSchemaFilter() {
+//        return new JwtSchemaFilter();
+//    }
 
     @Bean
-    public FilterRegistrationBean<OncePerRequestFilter> jwtSchemaFilterFilterRegistrationBean() {
-        System.out.println("getting bean for filter");
-        FilterRegistrationBean<OncePerRequestFilter> registrationBean = new FilterRegistrationBean<>();
-        registrationBean.setFilter(this.jwtSchemaFilter());
+    public FilterRegistrationBean<JwtSchemaFilter> jwtSchemaFilterFilterRegistrationBean() {
+        FilterRegistrationBean<JwtSchemaFilter> registrationBean = new FilterRegistrationBean<>();
+        registrationBean.setFilter(new JwtSchemaFilter());
         registrationBean.setOrder(1);  // Set the order if required
         return registrationBean;
     }
@@ -51,7 +50,7 @@ public class WebConfig implements WebMvcConfigurer {
         registrationBean.setOrder(2);
 
         // Specify the URL patterns for the controllers
-        registrationBean.addUrlPatterns(ApiV2.API_V_2 +"/send/**");
+        registrationBean.addUrlPatterns(ApiV2.API_V_2 +"/send/*");
 
         return registrationBean;
     }
