@@ -1,6 +1,7 @@
 package com.futuredyme.Entities.Public;
 
 import com.futuredyme.Entities.Auth.User;
+import com.futuredyme.Entities.Init.InitJsonTemplate;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -12,7 +13,7 @@ import java.time.OffsetDateTime;
 @Getter
 @Setter
 @Entity
-@Table(name = "tenancy")
+@Table(name = "tenancy", schema = "public")
 public class Tenancy {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "tenancy_id_gen")
@@ -33,5 +34,9 @@ public class Tenancy {
     @NotNull
     @JoinColumn(name = "email", nullable = false)
     private String email;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "init_json_template_baseline")
+    private InitJsonTemplate initJsonTemplateBaseline;
 
 }

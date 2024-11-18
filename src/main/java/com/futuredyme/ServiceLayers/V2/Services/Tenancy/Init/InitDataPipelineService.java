@@ -18,6 +18,7 @@ public class InitDataPipelineService {
     }
 
 
+    // TODO: Handle scenario of template not found (and other sad pathways).
     public void processInitialization(Long templateId) {
         // Retrieve the entire pathway (ancestor to descendant)
         List<InitJsonTemplate> templates = repository.findPathwayByTemplateId(templateId);

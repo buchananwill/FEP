@@ -19,4 +19,6 @@ WHERE ijtc.child.id = :templateId
 ORDER BY ijtc.depth DESC  
 """)
     List<InitJsonTemplate> findPathwayByTemplateId(Long templateId);
+
+    InitJsonTemplate findByName(String name);
 }

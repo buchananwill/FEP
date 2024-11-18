@@ -3,10 +3,12 @@ package com.futuredyme.ServiceLayers.V2.Services.Tenancy;
 import com.futuredyme.Dto.FlywayOperationRequest;
 import com.futuredyme.Dto.mapping.TenancyMapper;
 import com.futuredyme.Dto.mapping.TenancyMapperImpl;
+import com.futuredyme.Entities.Init.InitJsonTemplate;
 import com.futuredyme.Entities.Public.Tenancy;
 import com.futuredyme.Dto.TenancyDto;
 import com.futuredyme.Sandbox.SchoolGenerators.SandboxFiller;
 import com.futuredyme.ServiceLayers.Flyway.FlywayConfig;
+import com.futuredyme.ServiceLayers.Repositories.InitJsonTemplateRepository;
 import com.futuredyme.ServiceLayers.Repositories.TenancyRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -31,6 +33,7 @@ public class TenancyService {
     private final TenancyMapperImpl tenancyMapperImpl;
     private final FlywayConfig flywayConfig;
     private final SandboxFiller sandboxFiller;
+    private final InitJsonTemplateRepository initJsonTemplateRepository;
 
 
     // Method to validate schema name
@@ -49,7 +52,7 @@ public class TenancyService {
 
     public TenancyService(EntityManager entityManager,
                           TenancyRepository tenancyRepository, TenancyMapperImpl tenancyMapperImpl, @Qualifier("flyway") Flyway flyway, FlywayConfig flywayConfig, SandboxFiller sandboxFiller,
-                          TenancyMapper tenancyMapper) {
+                          TenancyMapper tenancyMapper, InitJsonTemplateRepository initJsonTemplateRepository) {
 
         this.entityManager = entityManager;
 
@@ -58,6 +61,7 @@ public class TenancyService {
         this.flywayConfig = flywayConfig;
         this.sandboxFiller = sandboxFiller;
         this.tenancyMapper = tenancyMapper;
+        this.initJsonTemplateRepository = initJsonTemplateRepository;
     }
 
     public Boolean checkSchemaNameAvailable(String schemaName) {
@@ -125,5 +129,11 @@ public class TenancyService {
 
     public TenancyDto getTenancy(String email) {
         return tenancyRepository.findByActiveTrueAndEmail(email).map(tenancyMapper::toDto).orElse(TenancyDto.builder().email(email).build());
+    }
+
+    @Transactional
+    public void setTenancyBaseline(String schema, String name) {
+        InitJsonTemplate byName = initJsonTemplateRepository.findByName(name);
+        tenancyRepository.findBySchemaName(schema).forEach(tenancy -> tenancy.setInitJsonTemplateBaseline(byName));
     }
 }

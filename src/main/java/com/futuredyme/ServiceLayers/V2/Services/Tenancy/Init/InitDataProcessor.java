@@ -3,6 +3,8 @@ package com.futuredyme.ServiceLayers.V2.Services.Tenancy.Init;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.futuredyme.Entities.Init.InitJsonTemplate;
+import com.futuredyme.ServiceLayers.Security.SchemaContextHolder;
+import com.futuredyme.ServiceLayers.V2.Services.Tenancy.TenancyService;
 import org.springframework.context.ApplicationContext;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
@@ -15,10 +17,13 @@ public class InitDataProcessor {
 
     private final ObjectMapper objectMapper;
     private final ApplicationContext applicationContext;
+    private final TenancyService tenancyService;
 
-    public InitDataProcessor(ObjectMapper objectMapper, ApplicationContext applicationContext) {
+
+    public InitDataProcessor(ObjectMapper objectMapper, ApplicationContext applicationContext, TenancyService tenancyService) {
         this.objectMapper = objectMapper;
         this.applicationContext = applicationContext;
+        this.tenancyService = tenancyService;
     }
 
 
@@ -28,6 +33,7 @@ public class InitDataProcessor {
         for (InitJsonTemplate template : templates) {
             InitDataTypeEnum dataType = template.getDataTypeEnum();
             processTemplate(dataType.getContext(), template.getContent());
+            tenancyService.setTenancyBaseline(SchemaContextHolder.getSchema(), template.getName());
         }
     }
 
