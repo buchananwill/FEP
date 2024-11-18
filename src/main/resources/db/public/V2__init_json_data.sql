@@ -23,27 +23,7 @@ CREATE TABLE init_json_template_closure (
                                                 )
 );
 
-CREATE OR REPLACE FUNCTION ensure_self_reference()
-    RETURNS TRIGGER AS $$
-BEGIN
-    -- Insert a self-relation if it does not already exist
-    IF NOT EXISTS (
-        SELECT 1
-        FROM init_json_template_closure
-        WHERE parent_id = NEW.id AND child_id = NEW.id
-    ) THEN
-        INSERT INTO init_json_template_closure (parent_id, child_id, depth)
-        VALUES (NEW.id, NEW.id, 0);
-    END IF;
 
-    RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
-
-CREATE TRIGGER add_self_reference
-    AFTER INSERT ON init_json_template
-    FOR EACH ROW
-EXECUTE FUNCTION ensure_self_reference();
 
 
 CREATE OR REPLACE FUNCTION check_cycle()

@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Init;
 
+import com.futuredyme.Dto.InitJsonTemplateDto;
 import com.futuredyme.Dto.mapping.InitJsonTemplateMapper;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
@@ -13,10 +14,8 @@ import lombok.Setter;
 import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
-import org.springframework.data.jpa.repository.EntityGraph;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 
 @NamedEntityGraph(
@@ -43,7 +42,7 @@ public class InitJsonTemplate implements ClosureNode<InitJsonTemplate, InitJsonT
 
     public static final String INIT_JSON_TEMPLATE_GRAPH = "InitJsonTemplate.graph";
     @Transient
-    private final ClosureManager<InitJsonTemplate, InitJsonTemplateClosure> closureManager = new ClosureManager<>(this, InitJsonTemplateClosure::new);
+    private final ClosureManager<InitJsonTemplate, InitJsonTemplateClosure> closureManager = new ClosureManager<>(this, InitJsonTemplateClosure::new).setShortestPath(false);
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -65,10 +64,10 @@ public class InitJsonTemplate implements ClosureNode<InitJsonTemplate, InitJsonT
     @JoinColumn(name = "data_type", nullable = false)
     private InitDataType dataType;
 
-    @OneToMany(mappedBy = "child", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "child", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<InitJsonTemplateClosure> closuresAsChild = new ArrayList<>();
 
-    @OneToMany(mappedBy = "parent", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "parent", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<InitJsonTemplateClosure> closuresAsParent = new ArrayList<>();
 
     /**
@@ -80,6 +79,7 @@ public class InitJsonTemplate implements ClosureNode<InitJsonTemplate, InitJsonT
     public InitJsonTemplate(String name, String content) {
         this.name = name;
         this.content = content;
+        closureManager.addRecursiveRelationship();
     }
 
     @Override

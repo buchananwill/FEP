@@ -124,7 +124,7 @@ public class GraphDtoUpdater<N extends ClosureNode<N, C> & SelfSerializing<N, W,
         List<N> allNodes = new ArrayList<>(updatedNodes);
         allNodes.addAll(newNodesMap.values());
 
-        // Make any new direct attachments.
+        // Make any new direct attachments. todo:  THIS IS PROCESSING ALL EDGES: EVEN EXISTING ONES. wrong?
         for (ClosureDto closureDto : closureDtos) {
             W source = dtoMap.get(closureDto.getTarget());
             W target = dtoMap.get(closureDto.getSource());

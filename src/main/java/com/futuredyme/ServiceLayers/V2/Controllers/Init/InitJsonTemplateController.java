@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Init;
 
 import com.futuredyme.Entities.Init.InitJsonTemplate;
-import com.futuredyme.Entities.Init.InitJsonTemplateDto;
+import com.futuredyme.Dto.InitJsonTemplateDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchController;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;

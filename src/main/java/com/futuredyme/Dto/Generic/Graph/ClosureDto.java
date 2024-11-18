@@ -2,6 +2,7 @@ package com.futuredyme.Dto.Generic.Graph;
 
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Closures.Closure;
+import lombok.Getter;
 import org.javatozod.GenerateZodSchema;
 
 import java.util.Objects;
@@ -16,6 +17,7 @@ import java.util.Objects;
  * <br>
  */
 
+@Getter
 @GenerateZodSchema
 public final class ClosureDto implements LongIdentifiable{
     private final Long id;
@@ -56,30 +58,6 @@ public final class ClosureDto implements LongIdentifiable{
         );
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public String getClosureType() {
-        return closureType;
-    }
-
-    public Long getSource() {
-        return source;
-    }
-
-    public Long getTarget() {
-        return target;
-    }
-
-    public Integer getValue() {
-        return value;
-    }
-
-    public Float getWeighting() {
-        return weighting;
-    }
-
     @Override
     public int hashCode() {
         return Objects.hash(source, target, value, closureType);
@@ -101,8 +79,8 @@ public final class ClosureDto implements LongIdentifiable{
         return "ClosureDto[" +
                 "id=" + id + ", " +
                 "closureType=" + closureType + ", " +
-                "target=" + source + ", " +
-                "source=" + target + ", " +
+                "source=" + source + ", " +
+                "target=" + target + ", " +
                 "value=" + value + ", " +
                 "weighting=" + weighting + ']';
     }

@@ -1,7 +1,7 @@
 package com.futuredyme.Dto.mapping;
 
 import com.futuredyme.Entities.Init.InitJsonTemplate;
-import com.futuredyme.Entities.Init.InitJsonTemplateDto;
+import com.futuredyme.Dto.InitJsonTemplateDto;
 import org.mapstruct.*;
 
 @Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE, componentModel = MappingConstants.ComponentModel.SPRING)

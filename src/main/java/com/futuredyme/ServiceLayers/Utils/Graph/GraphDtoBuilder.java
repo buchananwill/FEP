@@ -44,10 +44,12 @@ public class GraphDtoBuilder<
         Map<Long, Integer> numberOfChildrenMap = getNumberOfChildrenMap(allClosures);
 
         Function<W, DataNodeDto<W>> nodeMappingFunction = getNodeMappingFunction();
-        List<DataNodeDto<W>> dataNodeDtoList = nodeDtoWrapperList.stream().map(nodeMappingFunction).sorted((n1, n2) -> {
-            int childrenComparison = numberOfChildrenMap.get(n2.data().getId()) - numberOfChildrenMap.get(n1.data().getId());
-            return childrenComparison != 0 ? childrenComparison : n1.hashCode() - n2.hashCode();
-        }).toList();
+        List<DataNodeDto<W>> dataNodeDtoList = nodeDtoWrapperList.stream().map(nodeMappingFunction)
+//                .sorted((n1, n2) -> {
+//            int childrenComparison = numberOfChildrenMap.get(n2.data().getId()) - numberOfChildrenMap.get(n1.data().getId());
+//            return childrenComparison != 0 ? childrenComparison : n1.hashCode() - n2.hashCode();
+//        })
+                .toList();
         return new GraphDto<>(dataNodeDtoList, closureDtoList);
     }
 

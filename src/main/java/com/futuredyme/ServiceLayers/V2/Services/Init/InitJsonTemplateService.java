@@ -2,7 +2,7 @@ package com.futuredyme.ServiceLayers.V2.Services.Init;
 
 import com.futuredyme.Dto.mapping.InitJsonTemplateMapper;
 import com.futuredyme.Entities.Init.InitJsonTemplate;
-import com.futuredyme.Entities.Init.InitJsonTemplateDto;
+import com.futuredyme.Dto.InitJsonTemplateDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.ServiceLayers.Repositories.InitJsonTemplateRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
@@ -27,7 +27,9 @@ public class InitJsonTemplateService extends AbstractBaseService<InitJsonTemplat
 
     @Override
     protected Function<InitJsonTemplateDto, InitJsonTemplate> getEntityCreationFunction() {
-        return initJsonTemplateMapper::toEntity;
+        return dto -> {
+            return new InitJsonTemplate(dto.name(), dto.content());
+        };
     }
 
     @Override

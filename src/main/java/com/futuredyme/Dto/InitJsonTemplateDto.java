@@ -1,6 +1,7 @@
-package com.futuredyme.Entities.Init;
+package com.futuredyme.Dto;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Entities.Init.InitJsonTemplate;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import jakarta.validation.constraints.NotNull;
 

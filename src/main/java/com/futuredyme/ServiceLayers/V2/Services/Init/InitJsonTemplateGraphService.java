@@ -2,7 +2,7 @@ package com.futuredyme.ServiceLayers.V2.Services.Init;
 
 import com.futuredyme.Entities.Init.InitJsonTemplate;
 import com.futuredyme.Entities.Init.InitJsonTemplateClosure;
-import com.futuredyme.Entities.Init.InitJsonTemplateDto;
+import com.futuredyme.Dto.InitJsonTemplateDto;
 import com.futuredyme.ServiceLayers.Repositories.InitJsonTemplateClosureRepository;
 import com.futuredyme.ServiceLayers.Utils.Graph.GenericClosureService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;

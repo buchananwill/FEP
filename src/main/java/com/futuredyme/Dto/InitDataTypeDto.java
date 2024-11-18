@@ -1,5 +1,6 @@
-package com.futuredyme.Entities.Init;
+package com.futuredyme.Dto;
 
+import com.futuredyme.Entities.Init.InitDataType;
 import jakarta.validation.constraints.NotNull;
 
 import java.io.Serializable;
