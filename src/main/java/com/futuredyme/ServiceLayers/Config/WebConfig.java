@@ -1,5 +1,7 @@
 package com.futuredyme.ServiceLayers.Config;
 import com.futuredyme.ServiceLayers.Security.JwtSchemaFilter;
+import com.futuredyme.ServiceLayers.V2.ApiV2;
+import com.futuredyme.ServiceLayers.V2.Controllers.SendGrid.EmailHookAuthorization;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
@@ -42,16 +44,16 @@ public class WebConfig implements WebMvcConfigurer {
         return registrationBean;
     }
 
-//    @Bean
-//    public FilterRegistrationBean<SendGridAuthorization> sendGridAuthorizationFilterRegistrationBean() {
-//        FilterRegistrationBean<SendGridAuthorization> registrationBean = new FilterRegistrationBean<>();
-//        registrationBean.setFilter(new SendGridAuthorization());
-//        registrationBean.setOrder(2);
-//
-//        // Specify the URL patterns for the controllers
-//        registrationBean.addUrlPatterns(ApiV2.API_V_2 +"/send/**");
-//
-//        return registrationBean;
-//    }
+    @Bean
+    public FilterRegistrationBean<EmailHookAuthorization> sendGridAuthorizationFilterRegistrationBean() {
+        FilterRegistrationBean<EmailHookAuthorization> registrationBean = new FilterRegistrationBean<>();
+        registrationBean.setFilter(new EmailHookAuthorization());
+        registrationBean.setOrder(2);
+
+        // Specify the URL patterns for the controllers
+        registrationBean.addUrlPatterns(ApiV2.API_V_2 +"/send/**");
+
+        return registrationBean;
+    }
 
 }
