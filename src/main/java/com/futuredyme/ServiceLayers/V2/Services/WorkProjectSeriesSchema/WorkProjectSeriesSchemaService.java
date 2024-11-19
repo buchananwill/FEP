@@ -24,6 +24,7 @@ import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.Utils.SelectiveCloner;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
+import com.futuredyme.ServiceLayers.V3.BaseDtoService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -42,7 +43,7 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
         WorkProjectSeriesSchema,
         WorkProjectSeriesSchemaDto,
         Long
-        > {
+        > implements BaseDtoService<WorkProjectSeriesSchemaDto> {
 
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
 

@@ -1,6 +1,7 @@
 package com.futuredyme.ServiceLayers.V3;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
 
 public enum DtoDefinition {
@@ -10,6 +11,14 @@ public enum DtoDefinition {
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
                     WorkTaskTypeService.class
+            )
+    ),
+
+    WORK_PROJECT_SERIES_SCHEMA(
+            new DtoProcessingContext<>(
+                    () -> new TypeReference<>() {},
+                    () -> new TypeReference<>() {},
+                    WorkProjectSeriesSchemaService.class
             )
     )
     ;
