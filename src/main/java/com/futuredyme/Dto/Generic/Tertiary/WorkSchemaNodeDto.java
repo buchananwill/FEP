@@ -9,7 +9,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Builder;
 import lombok.Getter;
-import org.javatozod.GenerateZodSchema;
+
 
 import javax.annotation.Nullable;
 import java.io.Serializable;
@@ -19,7 +19,7 @@ import java.util.Objects;
  * DTO for {@link WorkSchemaNode}
  */
 @Getter
-@GenerateZodSchema
+
 @Builder
 public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNode, WorkSchemaNodeDto, Long>, LongIdentifiable {
 

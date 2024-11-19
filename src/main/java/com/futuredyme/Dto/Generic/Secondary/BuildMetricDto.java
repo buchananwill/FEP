@@ -2,7 +2,7 @@ package com.futuredyme.Dto.Generic.Secondary;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Metrics.BuildMetric;
-import org.javatozod.GenerateZodSchema;
+
 
 import java.io.Serializable;
 import java.util.List;
@@ -12,7 +12,7 @@ import java.util.UUID;
 /**
  * DTO for {@link com.futuredyme.Entities.Metrics.BuildMetric}
  */
-@GenerateZodSchema
+
 public class BuildMetricDto implements Serializable, DtoWrapper<BuildMetric, BuildMetricDto, Long> {
     private final Long id;
     private final String finalState;

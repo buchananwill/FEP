@@ -6,14 +6,14 @@ import com.futuredyme.Entities.Interfaces.HasColor;
 import com.futuredyme.Entities.ui.Color;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
-import org.javatozod.GenerateZodSchema;
+
 
 import java.io.Serializable;
 
 /**
  * DTO for {@link Color}
  */
-@GenerateZodSchema
+
 public record ColorDto(
         Long id,
         @Max(255) @Min(0)

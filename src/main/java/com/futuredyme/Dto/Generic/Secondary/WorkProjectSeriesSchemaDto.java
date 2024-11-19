@@ -4,7 +4,7 @@ import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import org.javatozod.GenerateZodSchema;
+
 
 import java.io.Serializable;
 import java.util.*;
@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
 /**
  * DTO for {@link WorkProjectSeriesSchema}
  */
-@GenerateZodSchema
+
 public record WorkProjectSeriesSchemaDto(
         Long id,
         String name,

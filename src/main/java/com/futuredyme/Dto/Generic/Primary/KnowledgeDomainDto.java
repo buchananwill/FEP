@@ -6,7 +6,7 @@ import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import org.javatozod.GenerateZodSchema;
+
 
 import javax.annotation.Nullable;
 import java.io.Serializable;
@@ -16,7 +16,7 @@ import java.util.Optional;
 /**
  * DTO for {@link KnowledgeDomain}
  */
-@GenerateZodSchema
+
 @EqualsAndHashCode(of = {"id", "name"})
 public class KnowledgeDomainDto implements Serializable, DtoWrapper<KnowledgeDomain, KnowledgeDomainDto, Long>, LongIdentifiable {
     @Getter

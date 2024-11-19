@@ -5,7 +5,7 @@ import com.futuredyme.Dto.Interfaces.TriIntersectionDto;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import jakarta.annotation.Nullable;
-import org.javatozod.GenerateZodSchema;
+
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -13,7 +13,7 @@ import java.util.Objects;
 /**
  * DTO for {@link AssetRoleTypeWorkTaskTypeSuitability}
  */
-@GenerateZodSchema
+
 public class AssetRoleTypeWorkTaskTypeSuitabilityDto implements
         Serializable,
         LongIdentifiable,

@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Entities.Time.TimeSpan;
 import io.swagger.v3.oas.annotations.media.Schema;
-import org.javatozod.GenerateZodSchema;
+
 
 import java.io.Serializable;
 import java.time.LocalTime;
@@ -16,7 +16,7 @@ import static com.futuredyme.Dto.AvailabilityPostRequest.HOURS_MINUTES_SECONDS;
  * DTO for {@link TimeSpan}
  */
 //@Schema
-@GenerateZodSchema
+
 public class TimeSpanDto implements Serializable, TypeDto<TimeSpan, TimeSpanDto> {
     @JsonFormat(pattern = HOURS_MINUTES_SECONDS)
     @Schema(type = "string", format = "time", example = "10:20:00")

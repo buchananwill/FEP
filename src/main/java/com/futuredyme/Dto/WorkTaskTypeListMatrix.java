@@ -4,11 +4,11 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.futuredyme.Dto.Generic.Primary.KnowledgeLevelSeriesDto;
 import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
 import jakarta.validation.constraints.Size;
-import org.javatozod.GenerateZodSchema;
+
 
 import java.util.List;
 
-@GenerateZodSchema
+
 public record WorkTaskTypeListMatrix(
         @Size(min = 1, message = ValidationErrorMessages.PLEASE_SUPPLY_AT_LEAST_ONE + "knowledgeLevelSeries")
         List<KnowledgeLevelSeriesDto> knowledgeLevelSeriesDtoList,

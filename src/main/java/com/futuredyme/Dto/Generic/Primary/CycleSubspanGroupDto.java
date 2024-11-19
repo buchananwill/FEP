@@ -5,7 +5,7 @@ import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;
-import org.javatozod.GenerateZodSchema;
+
 
 import java.io.Serializable;
 import java.util.List;
@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 /**
  * DTO for {@link CycleSubspanGroup}
  */
-@GenerateZodSchema
+
 public class CycleSubspanGroupDto implements Serializable, DtoWrapper<CycleSubspanGroup, CycleSubspanGroupDto, Long>, CollectionDto<CycleSubspanJoinDto, Long> {
     private final List<CycleSubspanJoinDto> cycleSubspanJoins;
     private final Long id;

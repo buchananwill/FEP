@@ -3,7 +3,7 @@ package com.futuredyme.Dto.Generic.Types;
 import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Entities.Party.Graph.PartyNodeRelationshipType;
 import lombok.Builder;
-import org.javatozod.GenerateZodSchema;
+
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -11,7 +11,7 @@ import java.util.Objects;
 /**
  * DTO for {@link PartyNodeRelationshipType}
  */
-@GenerateZodSchema
+
 @Builder
 public class PartyNodeRelationshipTypeDto implements Serializable, TypeDto<PartyNodeRelationshipType, PartyNodeRelationshipTypeDto> {
     private final Long id;

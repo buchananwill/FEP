@@ -5,7 +5,7 @@ import com.futuredyme.Dto.Interfaces.IntersectionDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import org.javatozod.GenerateZodSchema;
+
 
 import java.io.Serializable;
 import java.util.Optional;
@@ -14,7 +14,7 @@ import java.util.UUID;
 /**
  * DTO for {@link DeliveryAllocation}
  */
-@GenerateZodSchema
+
 public record DeliveryAllocationDto(
         Long id,
         Integer deliveryAllocationSize,

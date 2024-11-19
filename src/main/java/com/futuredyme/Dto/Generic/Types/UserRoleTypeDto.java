@@ -5,7 +5,7 @@ import com.futuredyme.Entities.Interfaces.HasName;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
 import lombok.Builder;
-import org.javatozod.GenerateZodSchema;
+
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -13,7 +13,7 @@ import java.util.Objects;
 /**
  * DTO for {@link UserRoleType}
  */
-@GenerateZodSchema
+
 @Builder
 public class UserRoleTypeDto implements Serializable, TypeDto<UserRoleType, UserRoleTypeDto> {
     private final Long id;

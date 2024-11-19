@@ -3,7 +3,7 @@ package com.futuredyme.Dto.Generic.Types;
 import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Entities.Asset.AssetType;
 import lombok.Builder;
-import org.javatozod.GenerateZodSchema;
+
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -11,7 +11,7 @@ import java.util.Objects;
 /**
  * DTO for {@link AssetType}
  */
-@GenerateZodSchema
+
 @Builder
 public class AssetTypeDto implements Serializable, TypeDto<AssetType, AssetTypeDto> {
     private final Long id;

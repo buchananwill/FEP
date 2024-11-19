@@ -7,7 +7,7 @@ import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
-import org.javatozod.GenerateZodSchema;
+
 
 import javax.annotation.Nullable;
 import java.io.Serializable;
@@ -17,7 +17,7 @@ import java.util.Optional;
 /**
  * DTO for {@link Organization}
  */
-@GenerateZodSchema
+
 public class OrganizationDto implements Serializable, DtoWrapper<Organization, OrganizationDto, Long>, LongIdentifiable {
     private final Long id;
     private final String name;

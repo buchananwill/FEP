@@ -3,7 +3,7 @@ package com.futuredyme.Dto.Generic.Tertiary;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import jakarta.validation.constraints.NotNull;
-import org.javatozod.GenerateZodSchema;
+
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -11,7 +11,7 @@ import java.util.Objects;
 /**
  * DTO for {@link CycleSubspan}
  */
-@GenerateZodSchema
+
 public class CycleSubspanDto implements Serializable, DtoWrapper<CycleSubspan, CycleSubspanDto, Long> {
     private final Long id;
     @NotNull

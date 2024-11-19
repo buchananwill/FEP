@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import lombok.Builder;
-import org.javatozod.GenerateZodSchema;
+
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -12,7 +12,7 @@ import java.util.Objects;
 /**
  * DTO for {@link ProviderRoleType}
  */
-@GenerateZodSchema
+
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Builder
 public class ProviderRoleTypeDto implements Serializable, TypeDto<ProviderRoleType, ProviderRoleTypeDto> {

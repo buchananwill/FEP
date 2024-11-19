@@ -2,11 +2,11 @@ package com.futuredyme.Dto;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
-import org.javatozod.GenerateZodSchema;
+
 
 import java.util.List;
 
-@GenerateZodSchema
+
 public record SuitabilityPostRequest(
         WorkTaskTypeListMatrix workTaskTypeMatrix,
         @Min(value = 1, message = "Please provide exactly one role type")

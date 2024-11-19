@@ -9,7 +9,7 @@ import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Asset.AssetType;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
-import org.javatozod.GenerateZodSchema;
+
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -19,7 +19,7 @@ import java.util.Optional;
 /**
  * DTO for {@link Asset}
  */
-@GenerateZodSchema
+
 public record AssetDto(
         Long id,
         String name,

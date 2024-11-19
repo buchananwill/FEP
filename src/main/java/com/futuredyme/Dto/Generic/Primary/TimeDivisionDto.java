@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Time.TimeDivision;
 import io.swagger.v3.oas.annotations.media.Schema;
-import org.javatozod.GenerateZodSchema;
+
 
 import java.io.Serializable;
 import java.time.LocalTime;
@@ -15,7 +15,7 @@ import static com.futuredyme.Dto.AvailabilityPostRequest.HOURS_MINUTES_SECONDS;
 /**
  * DTO for {@link TimeDivision}
  */
-@GenerateZodSchema
+
 public class TimeDivisionDto implements Serializable, DtoWrapper<TimeDivision, TimeDivisionDto, Long> {
     private final Long id;
     @JsonFormat(pattern = HOURS_MINUTES_SECONDS)

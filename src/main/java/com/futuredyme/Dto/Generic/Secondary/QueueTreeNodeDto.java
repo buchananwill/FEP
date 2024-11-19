@@ -3,7 +3,7 @@ package com.futuredyme.Dto.Generic.Secondary;
 import com.futuredyme.Dto.WorkProjectSeriesNodeLinkDto;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
-import org.javatozod.GenerateZodSchema;
+
 import org.jetbrains.annotations.NotNull;
 
 import java.io.Serializable;
@@ -12,7 +12,7 @@ import java.util.*;
 /**
  * DTO for {@link QueueTreeNode}
  */
-@GenerateZodSchema
+
 public record QueueTreeNodeDto(
         String id,
         Integer nodeNumber,

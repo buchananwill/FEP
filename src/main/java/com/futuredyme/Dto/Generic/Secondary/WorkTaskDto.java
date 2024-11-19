@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
-import org.javatozod.GenerateZodSchema;
+
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -15,7 +15,7 @@ import java.util.List;
  * DTO for {@link WorkTask}
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
-@GenerateZodSchema
+
 public record WorkTaskDto(Long id,
                           LocalDateTime dueDate,
                           Long serviceProductSeriesSchemaId,

@@ -6,7 +6,7 @@ import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.EntityViews.time.CycleSubspanGroupViewDto;
 import com.futuredyme.EntityViews.time.CycleSubspanView;
 import jakarta.validation.constraints.NotNull;
-import org.javatozod.GenerateZodSchema;
+
 import org.jetbrains.annotations.Nullable;
 
 import java.io.Serializable;
@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 /**
  * DTO for {@link CycleSubspan}
  */
-@GenerateZodSchema
+
 public record CycleSubspanWithJoinsListDto(
         Long id,
         @Nullable TimeSpanDto timeSpan,

@@ -2,7 +2,7 @@ package com.futuredyme.Dto.Generic.Primary;
 
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Party.PartyType;
-import org.javatozod.GenerateZodSchema;
+
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -10,7 +10,7 @@ import java.util.Objects;
 /**
  * DTO for {@link Party}
  */
-@GenerateZodSchema
+
 public class PartyDto implements Serializable {
     private final Long id;
     private final String name;

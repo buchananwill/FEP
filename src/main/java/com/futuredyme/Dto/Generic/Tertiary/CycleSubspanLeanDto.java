@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import jakarta.validation.constraints.PositiveOrZero;
-import org.javatozod.GenerateZodSchema;
+
 
 import java.io.Serializable;
 import java.time.LocalTime;
@@ -12,7 +12,7 @@ import java.time.LocalTime;
 /**
  * DTO for {@link CycleSubspan}
  */
-@GenerateZodSchema
+
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record CycleSubspanLeanDto(Long id,
                                   LocalTime start,

@@ -5,13 +5,13 @@ import com.futuredyme.Entities.Roles.AvailabilityCode;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
-import org.javatozod.GenerateZodSchema;
+
 
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.List;
 
-@GenerateZodSchema
+
 public record AvailabilityPostRequest(
         DayOfWeek day,
         @JsonFormat(pattern = HOURS_MINUTES_SECONDS)

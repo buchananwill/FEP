@@ -5,7 +5,7 @@ import com.futuredyme.Entities.Time.Cycle;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
-import org.javatozod.GenerateZodSchema;
+
 
 import java.io.Serializable;
 import java.time.DayOfWeek;
@@ -16,7 +16,7 @@ import java.util.Objects;
  * DTO for {@link Cycle}
  */
 @Getter
-@GenerateZodSchema
+
 public class CycleDto implements Serializable, DtoWrapper<Cycle, CycleDto, Long> {
 
     private final Long id;

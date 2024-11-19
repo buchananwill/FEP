@@ -3,7 +3,7 @@ package com.futuredyme.Dto.Generic.Graph;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Closures.Closure;
 import lombok.Getter;
-import org.javatozod.GenerateZodSchema;
+
 
 import java.util.Objects;
 
@@ -18,7 +18,7 @@ import java.util.Objects;
  */
 
 @Getter
-@GenerateZodSchema
+
 public final class ClosureDto implements LongIdentifiable{
     private final Long id;
     private final String closureType;

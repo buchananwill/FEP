@@ -5,7 +5,7 @@ import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
-import org.javatozod.GenerateZodSchema;
+
 
 import javax.annotation.Nullable;
 
@@ -13,7 +13,7 @@ import javax.annotation.Nullable;
  * A type of Provider Role
  * Dto for {@link ProviderRole}
  * */
-@GenerateZodSchema
+
 public record ProviderRoleDto(
         String name,
         Long id,

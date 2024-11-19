@@ -6,7 +6,7 @@ import com.fasterxml.jackson.annotation.Nulls;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import jakarta.validation.constraints.NotNull;
-import org.javatozod.GenerateZodSchema;
+
 import org.jetbrains.annotations.Nullable;
 
 import java.io.Serializable;
@@ -17,7 +17,7 @@ import java.util.Objects;
 /**
  * Edit wrapper for {@link CycleSubspan} / {@link com.futuredyme.Entities.Time.CycleSubspanGroup} / {@link com.futuredyme.Entities.Time.CycleSubspanJoin}
  */
-@GenerateZodSchema
+
 public class CycleSubspanGroupEditDto implements Serializable, LongIdentifiable {
     private final Long id;
     @NotNull

@@ -10,7 +10,7 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.Getter;
-import org.javatozod.GenerateZodSchema;
+
 
 import javax.annotation.Nullable;
 import java.io.Serializable;
@@ -21,7 +21,7 @@ import java.util.Optional;
  */
 @Getter
 @JsonIgnoreProperties(ignoreUnknown = true)
-@GenerateZodSchema
+
 public class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType, WorkTaskTypeDto> {
 
     @NotBlank

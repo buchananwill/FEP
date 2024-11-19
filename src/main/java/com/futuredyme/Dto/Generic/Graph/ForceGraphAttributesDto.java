@@ -1,8 +1,6 @@
 package com.futuredyme.Dto.Generic.Graph;
 
 import com.futuredyme.Entities.Closures.ForceGraphAttributes;
-import org.javatozod.GenerateSelectiveContextListener;
-import org.javatozod.GenerateZodSchema;
 
 import java.io.Serializable;
 

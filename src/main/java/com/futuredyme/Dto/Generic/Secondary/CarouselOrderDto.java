@@ -7,7 +7,7 @@ import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
 import lombok.Getter;
-import org.javatozod.GenerateZodSchema;
+
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -17,7 +17,7 @@ import java.util.*;
 /**
  * DTO for {@link CarouselOrder}
  */
-@GenerateZodSchema
+
 public class CarouselOrderDto implements Serializable, DtoWrapper<CarouselOrder, CarouselOrderDto, UUID>, CollectionDto<CarouselOrderItemDto, Long> {
     @Nullable
     private final UUID id;

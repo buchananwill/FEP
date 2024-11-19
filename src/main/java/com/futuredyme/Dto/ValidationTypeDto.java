@@ -1,7 +1,7 @@
 package com.futuredyme.Dto;
 
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.WorkValidationType;
-import org.javatozod.GenerateZodSchema;
+
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -10,7 +10,7 @@ import java.util.Objects;
 /**
  * DTO for {@link WorkValidationType}
  */
-@GenerateZodSchema
+
 public class ValidationTypeDto implements Serializable {
     @Serial
     private static final long serialVersionUID = 0L;

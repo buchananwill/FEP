@@ -1,7 +1,7 @@
 package com.futuredyme.Dto;
 
 import com.futuredyme.Entities.Time.CycleSubspanJoin;
-import org.javatozod.GenerateZodSchema;
+
 
 import java.io.Serializable;
 import java.util.UUID;
@@ -9,7 +9,7 @@ import java.util.UUID;
 /**
  * DTO for {@link CycleSubspanJoin}
  */
-@GenerateZodSchema
+
 public record CycleSubspanJoinNestedDto(
         Long id,
         Long cycleSubspanId,

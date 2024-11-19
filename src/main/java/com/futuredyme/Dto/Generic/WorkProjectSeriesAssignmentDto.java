@@ -2,14 +2,14 @@ package com.futuredyme.Dto.Generic;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
-import org.javatozod.GenerateZodSchema;
+
 
 import java.io.Serializable;
 
 /**
  * DTO for {@link WorkProjectSeriesAssignment}
  */
-@GenerateZodSchema
+
 public record WorkProjectSeriesAssignmentDto(
         Long id,
         Long sourceNodeId,

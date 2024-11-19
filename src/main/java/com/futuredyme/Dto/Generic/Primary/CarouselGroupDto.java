@@ -8,7 +8,7 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGr
 import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Entities.Interfaces.HasName;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
-import org.javatozod.GenerateZodSchema;
+
 
 import java.io.Serializable;
 import java.util.List;
@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 /**
  * DTO for {@link CarouselGroup}
  */
-@GenerateZodSchema
+
 public class CarouselGroupDto implements Serializable, DtoWrapper<CarouselGroup, CarouselGroupDto, Long>, CollectionDto<CarouselGroupOptionDto, Long>, HasName {
     private final Long id;
     private final String name;

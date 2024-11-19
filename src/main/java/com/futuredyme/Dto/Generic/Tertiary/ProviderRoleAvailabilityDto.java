@@ -5,7 +5,7 @@ import com.futuredyme.Dto.Interfaces.IntersectionDto;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
-import org.javatozod.GenerateZodSchema;
+
 import org.json.JSONPropertyIgnore;
 
 import java.io.Serializable;
@@ -14,7 +14,7 @@ import java.io.Serializable;
  * DTO for {@link ProviderRoleAvailability}
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
-@GenerateZodSchema
+
 public record ProviderRoleAvailabilityDto(
         Long id,
         Long providerRoleId,

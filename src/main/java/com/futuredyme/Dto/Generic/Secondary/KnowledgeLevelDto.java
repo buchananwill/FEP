@@ -2,7 +2,7 @@ package com.futuredyme.Dto.Generic.Secondary;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
-import org.javatozod.GenerateZodSchema;
+
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -10,7 +10,7 @@ import java.util.Objects;
 /**
  * DTO for {@link KnowledgeLevel}
  */
-@GenerateZodSchema
+
 public class KnowledgeLevelDto implements Serializable, DtoWrapper<KnowledgeLevel, KnowledgeLevelDto, Long> {
     private final String name;
     private final Long id;

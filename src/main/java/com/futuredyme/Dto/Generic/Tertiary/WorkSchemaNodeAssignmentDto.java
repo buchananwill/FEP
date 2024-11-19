@@ -5,7 +5,7 @@ import com.futuredyme.Dto.Interfaces.IntersectionDto;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
-import org.javatozod.GenerateZodSchema;
+
 
 import javax.annotation.Nullable;
 import java.io.Serializable;
@@ -15,7 +15,7 @@ import java.util.Optional;
 /**
  * DTO for {@link WorkSchemaNodeAssignment}
  */
-@GenerateZodSchema
+
 public class WorkSchemaNodeAssignmentDto implements Serializable, DtoWrapper<WorkSchemaNodeAssignment, WorkSchemaNodeAssignmentDto, Long>, IntersectionDto<Long, Long>, LongIdentifiable {
     private final Long id;
     private final Long organizationId;

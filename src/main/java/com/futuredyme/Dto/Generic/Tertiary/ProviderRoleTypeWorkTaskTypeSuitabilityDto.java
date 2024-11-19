@@ -6,7 +6,7 @@ import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskType
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.Min;
-import org.javatozod.GenerateZodSchema;
+
 import org.springframework.validation.annotation.Validated;
 
 import java.io.Serializable;
@@ -17,7 +17,7 @@ import java.io.Serializable;
  * Entity B: {@link com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType}
  * Entity C: {@link com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType}
  */
-@GenerateZodSchema
+
 public record ProviderRoleTypeWorkTaskTypeSuitabilityDto (
         Long id,
         @Min(value = 0, message = "Rating must be non-negative")

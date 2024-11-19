@@ -5,7 +5,7 @@ import com.futuredyme.Dto.Interfaces.IntersectionDto;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrderItem;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
-import org.javatozod.GenerateZodSchema;
+
 import javax.annotation.Nullable;
 
 import java.io.Serializable;
@@ -16,7 +16,7 @@ import java.util.UUID;
 /**
  * DTO for {@link CarouselOrderItem}
  */
-@GenerateZodSchema
+
 public class CarouselOrderItemDto implements Serializable, LongIdentifiable, DtoWrapper<CarouselOrderItem, CarouselOrderItemDto, Long>, IntersectionDto<UUID, Long> {
     private final Long id;
     private final UUID carouselOrderId;

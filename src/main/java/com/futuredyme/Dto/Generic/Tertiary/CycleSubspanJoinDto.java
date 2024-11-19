@@ -3,7 +3,7 @@ package com.futuredyme.Dto.Generic.Tertiary;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Interfaces.IntersectionDto;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;
-import org.javatozod.GenerateZodSchema;
+
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -11,7 +11,7 @@ import java.util.Objects;
 /**
  * DTO for {@link CycleSubspanJoin}
  */
-@GenerateZodSchema
+
 public class CycleSubspanJoinDto implements Serializable, DtoWrapper<CycleSubspanJoin, CycleSubspanJoinDto, Long>, IntersectionDto<Long, Long> {
     private final Long id;
     private final Long cycleSubspanGroupId;
