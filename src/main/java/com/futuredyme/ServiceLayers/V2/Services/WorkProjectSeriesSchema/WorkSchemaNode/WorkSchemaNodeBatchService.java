@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-public class WorkSchemaNodeBatchService extends AbstractBatchService<WorkSchemaNode, WorkSchemaNodeDto, Long> {
+public class WorkSchemaNodeBatchService extends AbstractBatchService<WorkSchemaNode, WorkSchemaNodeDto> {
 
     private final WorkSchemaNodeService workSchemaNodeService;
     private final WorkSchemaClosureRepository workSchemaClosureRepository;
@@ -27,7 +27,7 @@ public class WorkSchemaNodeBatchService extends AbstractBatchService<WorkSchemaN
     }
 
     @Override
-    protected AbstractBaseService<WorkSchemaNode, WorkSchemaNodeDto, Long> getAbstractBaseService() {
+    protected AbstractBaseService<WorkSchemaNode, WorkSchemaNodeDto> getAbstractBaseService() {
         return workSchemaNodeService;
     }
 

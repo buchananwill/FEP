@@ -110,7 +110,7 @@ public abstract class AbstractGraphService<
 
     protected abstract GenericClosureService<Entity, EntityClosure> getGenericClosureService();
 
-    abstract protected AbstractBaseService<Entity, Dto, Long> getBaseService();
+    abstract protected AbstractBaseService<Entity, Dto> getBaseService();
 
     protected GraphDtoBuilder<Entity, EntityClosure, Dto> getGraphDtoBuilder() {
         return new GraphDtoBuilder<>();
@@ -153,7 +153,7 @@ public abstract class AbstractGraphService<
         return new GraphDtoUpdater<>(getClosureRepository(), repository, dtoToNewEntityMapFunction, dtoToUpdatedEntityMapFunction);
     }
 
-    abstract protected AbstractBatchService<Entity, Dto, Long> getBatchingService();
+    abstract protected AbstractBatchService<Entity, Dto> getBatchingService();
 
     abstract protected JpaRepository<EntityClosure, Long> getClosureRepository();
 

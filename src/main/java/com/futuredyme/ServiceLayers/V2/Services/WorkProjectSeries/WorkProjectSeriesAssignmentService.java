@@ -34,7 +34,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
-public class WorkProjectSeriesAssignmentService extends AbstractBaseService<WorkProjectSeriesAssignment, WorkProjectSeriesAssignmentDto, Long> {
+public class WorkProjectSeriesAssignmentService extends AbstractBaseService<WorkProjectSeriesAssignment, WorkProjectSeriesAssignmentDto> {
 
     private final WorkProjectSeriesAssignmentRepository workProjectSeriesAssignmentRepository;
     private final WorkTaskSeriesRepository workTaskSeriesRepository;

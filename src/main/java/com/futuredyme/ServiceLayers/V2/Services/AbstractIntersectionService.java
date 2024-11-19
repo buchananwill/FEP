@@ -25,7 +25,7 @@ public abstract class AbstractIntersectionService<
         ColumnEntity extends Identifiable<ColumnIdClass>,
         ColumnIdClass
         >
-        extends AbstractBaseService<CellEntity, W, Long> implements IntersectionService<CellEntity, W, RowEntity, RowIdClass, ColumnEntity, ColumnIdClass> {
+        extends AbstractBaseService<CellEntity, W> implements IntersectionService<CellEntity, W, RowEntity, RowIdClass, ColumnEntity, ColumnIdClass> {
 
 
     protected abstract JpaRepository<RowEntity, RowIdClass> getRowEntityUJpaRepository();

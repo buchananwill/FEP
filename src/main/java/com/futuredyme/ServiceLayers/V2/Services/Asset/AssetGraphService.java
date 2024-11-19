@@ -45,12 +45,12 @@ public class AssetGraphService extends AbstractGraphService<Asset, AssetDto, Ass
     }
 
     @Override
-    protected AbstractBaseService<Asset, AssetDto, Long> getBaseService() {
+    protected AbstractBaseService<Asset, AssetDto> getBaseService() {
         return assetService;
     }
 
     @Override
-    protected AbstractBatchService<Asset, AssetDto, Long> getBatchingService() {
+    protected AbstractBatchService<Asset, AssetDto> getBatchingService() {
         return assetBatchService;
     }
 

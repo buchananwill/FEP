@@ -1,11 +1,11 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries;
 
 import com.futuredyme.Dto.Generic.WorkProjectSeriesDto;
+import com.futuredyme.Dto.WorkProjectSeriesWithSchemaLabelsDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.Dto.WorkProjectSeriesWithSchemaLabelsDto;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesRepository;
-import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
+import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseServiceUUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
@@ -15,7 +15,7 @@ import java.util.UUID;
 import java.util.function.Function;
 
 @Service
-public class WorkProjectSeriesService extends AbstractBaseService<WorkProjectSeries, WorkProjectSeriesDto, UUID> {
+public class WorkProjectSeriesService extends AbstractBaseServiceUUID<WorkProjectSeries, WorkProjectSeriesDto> {
 
     private final WorkProjectSeriesRepository workProjectSeriesRepository;
 

@@ -23,8 +23,8 @@ import java.util.UUID;
 @Service
 public class WorkTaskTypeBatchService extends AbstractBatchService<
         WorkTaskType,
-        WorkTaskTypeDto,
-        Long> {
+        WorkTaskTypeDto
+        > {
 
     private final WorkTaskTypeService workTaskTypeService;
 
@@ -114,7 +114,7 @@ public class WorkTaskTypeBatchService extends AbstractBatchService<
     }
 
     @Override
-    protected AbstractBaseService<WorkTaskType, WorkTaskTypeDto, Long> getAbstractBaseService() {
+    protected AbstractBaseService<WorkTaskType, WorkTaskTypeDto> getAbstractBaseService() {
         return workTaskTypeService;
     }
 

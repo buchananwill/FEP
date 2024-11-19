@@ -7,7 +7,7 @@ import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import org.springframework.stereotype.Service;
 
 @Service
-public class AssetTypeBatchService extends AbstractBatchService<AssetType, AssetTypeDto, Long> {
+public class AssetTypeBatchService extends AbstractBatchService<AssetType, AssetTypeDto> {
 
     private final AssetTypeService assetTypeService;
 
@@ -16,7 +16,7 @@ public class AssetTypeBatchService extends AbstractBatchService<AssetType, Asset
     }
 
     @Override
-    protected AbstractBaseService<AssetType, AssetTypeDto, Long> getAbstractBaseService() {
+    protected AbstractBaseService<AssetType, AssetTypeDto> getAbstractBaseService() {
         return assetTypeService;
     }
 }

@@ -16,10 +16,9 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public abstract class AbstractBatchService<
-        Entity extends SelfSerializing<Entity, Dto, IdClass>,
-        Dto extends DtoWrapper<Entity, Dto, IdClass>,
-        IdClass
-        > implements BaseBatchService<Entity, Dto, IdClass> {
+        Entity extends SelfSerializing<Entity, Dto, Long>,
+        Dto extends DtoWrapper<Entity, Dto, Long>
+        > implements BaseBatchService<Entity, Dto, Long> {
 
     @Transactional
     @Override
@@ -45,12 +44,12 @@ public abstract class AbstractBatchService<
                 ));
     }
 
-    protected abstract AbstractBaseService<Entity, Dto, IdClass> getAbstractBaseService();
+    protected abstract AbstractBaseService<Entity, Dto> getAbstractBaseService();
 
     @Transactional
     @Override
     public List<Dto> updateEntitiesFromDtoListAndSave(List<Dto> dtos) {
-        JpaRepository<Entity, IdClass> repository = getAbstractBaseService().getRepository();
+        JpaRepository<Entity, Long> repository = getAbstractBaseService().getRepository();
         List<Entity> updatedList = updateEntities(dtos);
         repository.flush();
         return updatedList.stream().map(Entity::convertToDto).toList();
@@ -58,11 +57,11 @@ public abstract class AbstractBatchService<
 
     @NotNull
     protected List<Entity> updateEntities(List<Dto> dtos) {
-        JpaRepository<Entity, IdClass> repository = getAbstractBaseService().getRepository();
-        @NotNull Map<IdClass, Dto> idToDtoMap = MappingFunctions.mapIdsToEntities(dtos);
+        JpaRepository<Entity, Long> repository = getAbstractBaseService().getRepository();
+        @NotNull Map<Long, Dto> idToDtoMap = MappingFunctions.mapIdsToEntities(dtos);
         List<Entity> allById = repository.findAllById(idToDtoMap.keySet());
         List<Entity> updatedList = new ArrayList<>();
-        AbstractBaseService<Entity, Dto, IdClass> entityDtoIdClassAbstractBaseService = getAbstractBaseService();
+        AbstractBaseService<Entity, Dto> entityDtoIdClassAbstractBaseService = getAbstractBaseService();
         PatchFromDto<Entity, Dto> patchingFunction = entityDtoIdClassAbstractBaseService.getPatchingFunction();
         for (Entity nextEntity : allById) {
             Dto dto = idToDtoMap.get(nextEntity.getId());
@@ -74,8 +73,8 @@ public abstract class AbstractBatchService<
 
     @Transactional
     @Override
-    public void deleteEntitiesFromIdList(List<IdClass> idList) {
-        JpaRepository<Entity, IdClass> repository = getAbstractBaseService().getRepository();
+    public void deleteEntitiesFromIdList(List<Long> idList) {
+        JpaRepository<Entity, Long> repository = getAbstractBaseService().getRepository();
         List<Entity> entities = repository.findAllById(idList);
         repository.deleteAll(entities);
 

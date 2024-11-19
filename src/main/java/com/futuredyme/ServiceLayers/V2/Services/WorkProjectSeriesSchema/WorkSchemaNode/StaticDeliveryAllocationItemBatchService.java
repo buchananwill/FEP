@@ -8,7 +8,7 @@ import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.StaticDe
 import org.springframework.stereotype.Service;
 
 @Service
-public class StaticDeliveryAllocationItemBatchService extends AbstractBatchService<StaticDeliveryAllocationItem, StaticDeliveryAllocationItemDto, Long> {
+public class StaticDeliveryAllocationItemBatchService extends AbstractBatchService<StaticDeliveryAllocationItem, StaticDeliveryAllocationItemDto> {
 
     private final StaticDeliveryAllocationItemService staticDeliveryAllocationItemService;
 
@@ -17,7 +17,7 @@ public class StaticDeliveryAllocationItemBatchService extends AbstractBatchServi
     }
 
     @Override
-    protected AbstractBaseService<StaticDeliveryAllocationItem, StaticDeliveryAllocationItemDto, Long> getAbstractBaseService() {
+    protected AbstractBaseService<StaticDeliveryAllocationItem, StaticDeliveryAllocationItemDto> getAbstractBaseService() {
         return staticDeliveryAllocationItemService;
     }
 }

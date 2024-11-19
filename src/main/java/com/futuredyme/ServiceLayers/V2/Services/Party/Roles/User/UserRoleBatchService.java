@@ -13,7 +13,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 @Service
-public class UserRoleBatchService extends AbstractBatchWithTypeService<UserRole, UserRoleDto, Long, UserRoleType, UserRoleTypeDto> {
+public class UserRoleBatchService extends AbstractBatchWithTypeService<UserRole, UserRoleDto, UserRoleType, UserRoleTypeDto> {
 
     private final UserRoleTypeBatchService userRoleTypeBatchService;
 
@@ -25,12 +25,12 @@ public class UserRoleBatchService extends AbstractBatchWithTypeService<UserRole,
     }
 
     @Override
-    protected AbstractBaseWithTypeService<UserRole, UserRoleDto, Long, UserRoleType, UserRoleTypeDto> getBaseWithTypeService() {
+    protected AbstractBaseWithTypeService<UserRole, UserRoleDto, UserRoleType, UserRoleTypeDto> getBaseWithTypeService() {
         return userRoleService;
     }
 
     @Override
-    protected AbstractBatchService<UserRoleType, UserRoleTypeDto, Long> getBatchServiceForType() {
+    protected AbstractBatchService<UserRoleType, UserRoleTypeDto> getBatchServiceForType() {
         return userRoleTypeBatchService;
     }
 

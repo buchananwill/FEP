@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-public class KnowledgeLevelSeriesBatchService extends AbstractBatchService<KnowledgeLevelSeries, KnowledgeLevelSeriesDto, Long> {
+public class KnowledgeLevelSeriesBatchService extends AbstractBatchService<KnowledgeLevelSeries, KnowledgeLevelSeriesDto> {
 
     private final KnowledgeLevelSeriesService knowledgeLevelSeriesService;
 
@@ -27,7 +27,7 @@ public class KnowledgeLevelSeriesBatchService extends AbstractBatchService<Knowl
     }
 
     @Override
-    protected AbstractBaseService<KnowledgeLevelSeries, KnowledgeLevelSeriesDto, Long> getAbstractBaseService() {
+    protected AbstractBaseService<KnowledgeLevelSeries, KnowledgeLevelSeriesDto> getAbstractBaseService() {
         return knowledgeLevelSeriesService;
     }
 }

@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedResourcesAssembler;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -83,7 +84,7 @@ public class GenericCrudController {
 
     // GET a page of entities
     @GetMapping()
-    public ResponseEntity<Page<?>> getDtoPage(@PathVariable String entity, @PageableDefault Pageable pageable) {
+    public ResponseEntity<Page<?>> getDtoPage(@PathVariable String entity, @PageableDefault Pageable pageable, PagedResourcesAssembler<?> assembler) {
         try {
             return ResponseEntity.ok(genericDtoProcessor.getDtoPage(getContext(entity), pageable));
         } catch (Exception e) {

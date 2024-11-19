@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-public class KnowledgeDomainBatchService extends AbstractBatchService<KnowledgeDomain, KnowledgeDomainDto, Long> {
+public class KnowledgeDomainBatchService extends AbstractBatchService<KnowledgeDomain, KnowledgeDomainDto> {
 
     private final KnowledgeDomainService knowledgeDomainService;
 
@@ -19,7 +19,7 @@ public class KnowledgeDomainBatchService extends AbstractBatchService<KnowledgeD
     }
 
     @Override
-    protected AbstractBaseService<KnowledgeDomain, KnowledgeDomainDto, Long> getAbstractBaseService() {
+    protected AbstractBaseService<KnowledgeDomain, KnowledgeDomainDto> getAbstractBaseService() {
         return knowledgeDomainService;
     }
 

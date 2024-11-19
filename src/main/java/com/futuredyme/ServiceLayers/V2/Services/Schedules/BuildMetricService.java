@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.function.Function;
 @Service
-public class BuildMetricService extends AbstractBaseService<BuildMetric, BuildMetricDto, Long> {
+public class BuildMetricService extends AbstractBaseService<BuildMetric, BuildMetricDto> {
 
     private final BuildMetricRepository buildMetricRepository;
 

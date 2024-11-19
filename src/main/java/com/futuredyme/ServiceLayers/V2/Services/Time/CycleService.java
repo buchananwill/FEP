@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
 
 
 @Service
-public class CycleService extends AbstractBaseService<Cycle, CycleDto, Long> {
+public class CycleService extends AbstractBaseService<Cycle, CycleDto> {
 
     private final CycleRepository cycleRepository;
 

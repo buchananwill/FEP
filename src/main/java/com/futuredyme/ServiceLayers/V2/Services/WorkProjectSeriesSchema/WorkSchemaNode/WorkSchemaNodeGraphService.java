@@ -64,12 +64,12 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
     }
 
     @Override
-    protected AbstractBaseService<WorkSchemaNode, WorkSchemaNodeDto, Long> getBaseService() {
+    protected AbstractBaseService<WorkSchemaNode, WorkSchemaNodeDto> getBaseService() {
         return workSchemaNodeService;
     }
 
     @Override
-    protected AbstractBatchService<WorkSchemaNode, WorkSchemaNodeDto, Long> getBatchingService() {
+    protected AbstractBatchService<WorkSchemaNode, WorkSchemaNodeDto> getBatchingService() {
         return workSchemaNodeBatchService;
     }
 

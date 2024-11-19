@@ -8,7 +8,6 @@ import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
 import com.futuredyme.Dto.CycleSubspanWithJoinsListDto;
 import com.futuredyme.Entities.Time.TimeSpan;
 import com.futuredyme.EntityViews.time.CycleSubspanGroupViewDto;
-import com.futuredyme.EntityViews.time.CycleSubspanJoinView;
 import com.futuredyme.EntityViews.time.CycleSubspanView;
 import com.futuredyme.EntityViews.time.CycleSubspanViewRepository;
 import com.futuredyme.ServiceLayers.Repositories.CycleRepository;
@@ -38,7 +37,6 @@ import java.util.stream.Collectors;
 public class CycleSubspanService extends AbstractBaseWithTypeService<
         CycleSubspan,
         CycleSubspanDto,
-        Long,
         TimeSpan,
         TimeSpanDto> {
 

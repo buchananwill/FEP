@@ -46,12 +46,12 @@ public class ProviderRoleTypeGraphService extends AbstractGraphService<
     }
 
     @Override
-    protected AbstractBaseService<ProviderRoleType, ProviderRoleTypeDto, Long> getBaseService() {
+    protected AbstractBaseService<ProviderRoleType, ProviderRoleTypeDto> getBaseService() {
         return providerRoleTypeService;
     }
 
     @Override
-    protected AbstractBatchService<ProviderRoleType, ProviderRoleTypeDto, Long> getBatchingService() {
+    protected AbstractBatchService<ProviderRoleType, ProviderRoleTypeDto> getBatchingService() {
         return providerRoleTypeBatchService;
     }
 

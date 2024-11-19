@@ -7,7 +7,7 @@ import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import org.springframework.stereotype.Service;
 
 @Service
-public class CycleBatchService extends AbstractBatchService<Cycle, CycleDto, Long> {
+public class CycleBatchService extends AbstractBatchService<Cycle, CycleDto> {
 
     private final CycleService cycleService;
 
@@ -16,7 +16,7 @@ public class CycleBatchService extends AbstractBatchService<Cycle, CycleDto, Lon
     }
 
     @Override
-    protected AbstractBaseService<Cycle, CycleDto, Long> getAbstractBaseService() {
+    protected AbstractBaseService<Cycle, CycleDto> getAbstractBaseService() {
         return cycleService;
     }
 }

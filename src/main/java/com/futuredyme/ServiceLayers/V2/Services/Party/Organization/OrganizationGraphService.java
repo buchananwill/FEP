@@ -50,12 +50,12 @@ public class OrganizationGraphService extends AbstractGraphService<Organization,
     }
 
     @Override
-    protected AbstractBaseService<Organization, OrganizationDto, Long> getBaseService() {
+    protected AbstractBaseService<Organization, OrganizationDto> getBaseService() {
         return organizationService;
     }
 
     @Override
-    protected AbstractBatchService<Organization, OrganizationDto, Long> getBatchingService() {
+    protected AbstractBatchService<Organization, OrganizationDto> getBatchingService() {
         return organizationBatchService;
     }
 

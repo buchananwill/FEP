@@ -35,7 +35,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
-public class UserRoleService extends AbstractBaseWithTypeService<UserRole, UserRoleDto, Long, UserRoleType, UserRoleTypeDto> {
+public class UserRoleService extends AbstractBaseWithTypeService<UserRole, UserRoleDto, UserRoleType, UserRoleTypeDto> {
 
     private final UserRoleRepository userRoleRepository;
 

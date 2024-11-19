@@ -7,7 +7,7 @@ import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import org.springframework.stereotype.Service;
 
 @Service
-public class OrganizationTypeBatchService extends AbstractBatchService<OrganizationType, OrganizationTypeDto, Long> {
+public class OrganizationTypeBatchService extends AbstractBatchService<OrganizationType, OrganizationTypeDto> {
 
     private final OrganizationTypeService organizationTypeService;
 
@@ -16,7 +16,7 @@ public class OrganizationTypeBatchService extends AbstractBatchService<Organizat
     }
 
     @Override
-    protected AbstractBaseService<OrganizationType, OrganizationTypeDto, Long> getAbstractBaseService() {
+    protected AbstractBaseService<OrganizationType, OrganizationTypeDto> getAbstractBaseService() {
         return organizationTypeService;
     }
 }

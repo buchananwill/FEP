@@ -47,12 +47,12 @@ public class KnowledgeDomainGraphService extends AbstractGraphService<
     }
 
     @Override
-    protected AbstractBaseService<KnowledgeDomain, KnowledgeDomainDto, Long> getBaseService() {
+    protected AbstractBaseService<KnowledgeDomain, KnowledgeDomainDto> getBaseService() {
         return knowledgeDomainService;
     }
 
     @Override
-    protected AbstractBatchService<KnowledgeDomain, KnowledgeDomainDto, Long> getBatchingService() {
+    protected AbstractBatchService<KnowledgeDomain, KnowledgeDomainDto> getBatchingService() {
         return knowledgeDomainBatchService;
     }
 

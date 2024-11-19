@@ -27,7 +27,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
-public class CycleSubspanGroupService extends AbstractBaseService<CycleSubspanGroup, CycleSubspanGroupDto, Long> {
+public class CycleSubspanGroupService extends AbstractBaseService<CycleSubspanGroup, CycleSubspanGroupDto> {
 
     private final CycleSubspanGroupRepository cycleSubspanGroupRepository;
 

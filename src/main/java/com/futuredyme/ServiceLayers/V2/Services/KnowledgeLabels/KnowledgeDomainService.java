@@ -28,7 +28,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
-public class KnowledgeDomainService extends AbstractBaseService<KnowledgeDomain, KnowledgeDomainDto, Long> {
+public class KnowledgeDomainService extends AbstractBaseService<KnowledgeDomain, KnowledgeDomainDto> {
 
     private final KnowledgeDomainRepository knowledgeDomainRepository;
 

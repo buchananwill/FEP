@@ -7,7 +7,7 @@ import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import org.springframework.stereotype.Service;
 
 @Service
-public class WorkProjectSeriesMetricBatchService extends AbstractBatchService<WorkProjectSeriesMetric, WorkProjectSeriesMetricDto, Long> {
+public class WorkProjectSeriesMetricBatchService extends AbstractBatchService<WorkProjectSeriesMetric, WorkProjectSeriesMetricDto> {
 
     private final WorkProjectSeriesMetricService workProjectSeriesMetricService;
 
@@ -16,7 +16,7 @@ public class WorkProjectSeriesMetricBatchService extends AbstractBatchService<Wo
     }
 
     @Override
-    protected AbstractBaseService<WorkProjectSeriesMetric, WorkProjectSeriesMetricDto, Long> getAbstractBaseService() {
+    protected AbstractBaseService<WorkProjectSeriesMetric, WorkProjectSeriesMetricDto> getAbstractBaseService() {
         return workProjectSeriesMetricService;
     }
 }

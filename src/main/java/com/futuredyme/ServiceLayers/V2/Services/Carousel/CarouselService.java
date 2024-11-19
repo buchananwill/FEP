@@ -20,8 +20,7 @@ import java.util.function.Function;
 @Service
 public class CarouselService extends AbstractBaseService<
         Carousel,
-        CarouselDto,
-        Long
+        CarouselDto
         > {
 
     private final WorkSchemaNodeRepository workSchemaNodeRepository;

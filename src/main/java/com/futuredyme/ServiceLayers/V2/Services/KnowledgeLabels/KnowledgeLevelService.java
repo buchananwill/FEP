@@ -19,7 +19,7 @@ import java.util.Set;
 import java.util.function.Function;
 
 @Service
-public class KnowledgeLevelService extends AbstractBaseService<KnowledgeLevel, KnowledgeLevelDto, Long> {
+public class KnowledgeLevelService extends AbstractBaseService<KnowledgeLevel, KnowledgeLevelDto> {
     
     private final KnowledgeLevelRepository knowledgeLevelRepository;
     

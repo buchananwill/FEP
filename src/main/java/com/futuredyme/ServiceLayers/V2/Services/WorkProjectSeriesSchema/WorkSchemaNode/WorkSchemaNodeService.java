@@ -39,7 +39,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
-public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, WorkSchemaNodeDto, Long> {
+public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, WorkSchemaNodeDto> {
 
     private final WorkProjectSeriesSchemaService workProjectSeriesSchemaService;
 

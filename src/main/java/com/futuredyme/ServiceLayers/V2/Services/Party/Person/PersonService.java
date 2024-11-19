@@ -14,8 +14,8 @@ import java.util.function.Function;
 
 @Service
 public class PersonService extends AbstractBaseService<Person,
-        PersonDto,
-        Long> {
+        PersonDto
+        > {
 
     private final PersonRepository personRepository;
 

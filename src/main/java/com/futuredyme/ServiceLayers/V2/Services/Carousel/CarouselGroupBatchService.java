@@ -5,13 +5,12 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGr
 import com.futuredyme.ServiceLayers.Repositories.CarouselGroupRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
-public class CarouselGroupBatchService extends AbstractBatchService<CarouselGroup, CarouselGroupDto, Long> {
+public class CarouselGroupBatchService extends AbstractBatchService<CarouselGroup, CarouselGroupDto> {
     private final CarouselGroupService carouselGroupService;
     private final CarouselGroupRepository carouselGroupRepository;
 
@@ -30,7 +29,7 @@ public class CarouselGroupBatchService extends AbstractBatchService<CarouselGrou
     }
 
     @Override
-    protected AbstractBaseService<CarouselGroup, CarouselGroupDto, Long> getAbstractBaseService() {
+    protected AbstractBaseService<CarouselGroup, CarouselGroupDto> getAbstractBaseService() {
         return carouselGroupService;
     }
 }

@@ -3,7 +3,6 @@ package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema;
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
-import com.futuredyme.Entities.Scheduling.Series.Schema.IntegerScalarProduct;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.Repositories.DeliveryAllocationRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
@@ -20,7 +19,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
-public class DeliveryAllocationService extends AbstractBaseService<DeliveryAllocation, DeliveryAllocationDto, Long> {
+public class DeliveryAllocationService extends AbstractBaseService<DeliveryAllocation, DeliveryAllocationDto> {
 
     private final DeliveryAllocationRepository deliveryAllocationRepository;
 

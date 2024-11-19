@@ -7,7 +7,7 @@ import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import org.springframework.stereotype.Service;
 
 @Service
-public class TimeDivisionBatchService extends AbstractBatchService<TimeDivision, TimeDivisionDto, Long> {
+public class TimeDivisionBatchService extends AbstractBatchService<TimeDivision, TimeDivisionDto> {
 
     private final TimeDivisionService timeDivisionService;
 
@@ -16,7 +16,7 @@ public class TimeDivisionBatchService extends AbstractBatchService<TimeDivision,
     }
 
     @Override
-    protected AbstractBaseService<TimeDivision, TimeDivisionDto, Long> getAbstractBaseService() {
+    protected AbstractBaseService<TimeDivision, TimeDivisionDto> getAbstractBaseService() {
         return timeDivisionService;
     }
 }

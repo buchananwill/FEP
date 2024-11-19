@@ -41,8 +41,7 @@ import java.util.stream.Stream;
 @Service
 public class WorkProjectSeriesSchemaService extends AbstractBaseService<
         WorkProjectSeriesSchema,
-        WorkProjectSeriesSchemaDto,
-        Long
+        WorkProjectSeriesSchemaDto
         > implements BaseDtoService<WorkProjectSeriesSchemaDto> {
 
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;

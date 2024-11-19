@@ -9,8 +9,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class ProviderRoleTypeBatchService extends AbstractBatchService<
         ProviderRoleType,
-        ProviderRoleTypeDto,
-        Long
+        ProviderRoleTypeDto
         > {
 
     private final ProviderRoleTypeService providerRoleTypeService;
@@ -20,7 +19,7 @@ public class ProviderRoleTypeBatchService extends AbstractBatchService<
     }
 
     @Override
-    protected AbstractBaseService<ProviderRoleType, ProviderRoleTypeDto, Long> getAbstractBaseService() {
+    protected AbstractBaseService<ProviderRoleType, ProviderRoleTypeDto> getAbstractBaseService() {
         return providerRoleTypeService;
     }
 }

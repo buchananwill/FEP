@@ -7,12 +7,12 @@ import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import org.springframework.stereotype.Service;
 
 @Service
-public class BuildMetricBatchService extends AbstractBatchService<BuildMetric, BuildMetricDto, Long> {
+public class BuildMetricBatchService extends AbstractBatchService<BuildMetric, BuildMetricDto> {
 
     private final BuildMetricService buildMetricService;
 
     @Override
-    protected AbstractBaseService<BuildMetric, BuildMetricDto, Long> getAbstractBaseService() {
+    protected AbstractBaseService<BuildMetric, BuildMetricDto> getAbstractBaseService() {
         return buildMetricService;
     }
 

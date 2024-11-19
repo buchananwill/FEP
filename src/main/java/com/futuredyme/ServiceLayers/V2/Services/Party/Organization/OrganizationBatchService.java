@@ -17,7 +17,6 @@ import java.util.function.Function;
 public class OrganizationBatchService extends AbstractBatchWithTypeService<
         Organization,
         OrganizationDto,
-        Long,
         OrganizationType,
         OrganizationTypeDto
         > {
@@ -32,12 +31,12 @@ public class OrganizationBatchService extends AbstractBatchWithTypeService<
     }
 
     @Override
-    protected AbstractBaseWithTypeService<Organization, OrganizationDto, Long, OrganizationType, OrganizationTypeDto> getBaseWithTypeService() {
+    protected AbstractBaseWithTypeService<Organization, OrganizationDto, OrganizationType, OrganizationTypeDto> getBaseWithTypeService() {
         return organizationService;
     }
 
     @Override
-    protected AbstractBatchService<OrganizationType, OrganizationTypeDto, Long> getBatchServiceForType() {
+    protected AbstractBatchService<OrganizationType, OrganizationTypeDto> getBatchServiceForType() {
         return organizationTypeBatchService;
     }
 
@@ -54,7 +53,7 @@ public class OrganizationBatchService extends AbstractBatchWithTypeService<
     }
 
     @Override
-    protected AbstractBaseService<Organization, OrganizationDto, Long> getAbstractBaseService() {
+    protected AbstractBaseService<Organization, OrganizationDto> getAbstractBaseService() {
         return organizationService;
     }
 

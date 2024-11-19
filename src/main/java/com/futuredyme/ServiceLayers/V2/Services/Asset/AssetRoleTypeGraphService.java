@@ -42,12 +42,12 @@ public class AssetRoleTypeGraphService extends AbstractGraphService<AssetRoleTyp
     }
 
     @Override
-    protected AbstractBaseService<AssetRoleType, AssetRoleTypeDto, Long> getBaseService() {
+    protected AbstractBaseService<AssetRoleType, AssetRoleTypeDto> getBaseService() {
         return assetRoleTypeService;
     }
 
     @Override
-    protected AbstractBatchService<AssetRoleType, AssetRoleTypeDto, Long> getBatchingService() {
+    protected AbstractBatchService<AssetRoleType, AssetRoleTypeDto> getBatchingService() {
         return assetRoleTypeBatchService;
     }
 

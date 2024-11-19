@@ -7,7 +7,7 @@ import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import org.springframework.stereotype.Service;
 
 @Service
-public class WorkSchemaNodeAssignmentBatchService extends AbstractBatchService<WorkSchemaNodeAssignment, WorkSchemaNodeAssignmentDto, Long> {
+public class WorkSchemaNodeAssignmentBatchService extends AbstractBatchService<WorkSchemaNodeAssignment, WorkSchemaNodeAssignmentDto> {
 
     private final WorkSchemaNodeAssignmentService workSchemaNodeAssignmentService;
 
@@ -17,7 +17,7 @@ public class WorkSchemaNodeAssignmentBatchService extends AbstractBatchService<W
     }
 
     @Override
-    protected AbstractBaseService<WorkSchemaNodeAssignment, WorkSchemaNodeAssignmentDto, Long> getAbstractBaseService() {
+    protected AbstractBaseService<WorkSchemaNodeAssignment, WorkSchemaNodeAssignmentDto> getAbstractBaseService() {
         return workSchemaNodeAssignmentService;
     }
 }

@@ -20,7 +20,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 
 @Service
-public class CycleSubspanBatchService extends AbstractBatchWithTypeService<CycleSubspan, CycleSubspanDto, Long, TimeSpan, TimeSpanDto> {
+public class CycleSubspanBatchService extends AbstractBatchWithTypeService<CycleSubspan, CycleSubspanDto, TimeSpan, TimeSpanDto> {
 
     private final CycleSubspanService cycleSubspanService;
 
@@ -32,7 +32,7 @@ public class CycleSubspanBatchService extends AbstractBatchWithTypeService<Cycle
     }
 
     @Override
-    protected AbstractBaseWithTypeService<CycleSubspan, CycleSubspanDto, Long, TimeSpan, TimeSpanDto> getBaseWithTypeService() {
+    protected AbstractBaseWithTypeService<CycleSubspan, CycleSubspanDto, TimeSpan, TimeSpanDto> getBaseWithTypeService() {
         return cycleSubspanService;
     }
 
@@ -58,7 +58,7 @@ public class CycleSubspanBatchService extends AbstractBatchWithTypeService<Cycle
     }
 
     @Override
-    protected AbstractBatchService<TimeSpan, TimeSpanDto, Long> getBatchServiceForType() {
+    protected AbstractBatchService<TimeSpan, TimeSpanDto> getBatchServiceForType() {
         return timeSpanBatchService;
     }
 

@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.function.Function;
 
 @Service
-public class ScheduleService extends AbstractBaseService<Schedule, ScheduleDto, Long> {
+public class ScheduleService extends AbstractBaseService<Schedule, ScheduleDto> {
 
     private static final Logger logger = LoggerFactory.getLogger(ScheduleService.class);
 

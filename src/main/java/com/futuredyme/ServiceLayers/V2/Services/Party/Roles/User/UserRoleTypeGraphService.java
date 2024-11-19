@@ -42,12 +42,12 @@ public class UserRoleTypeGraphService extends AbstractGraphService<UserRoleType,
     }
 
     @Override
-    protected AbstractBaseService<UserRoleType, UserRoleTypeDto, Long> getBaseService() {
+    protected AbstractBaseService<UserRoleType, UserRoleTypeDto> getBaseService() {
         return userRoleTypeService;
     }
 
     @Override
-    protected AbstractBatchService<UserRoleType, UserRoleTypeDto, Long> getBatchingService() {
+    protected AbstractBatchService<UserRoleType, UserRoleTypeDto> getBatchingService() {
         return userRoleTypeBatchService;
     }
 

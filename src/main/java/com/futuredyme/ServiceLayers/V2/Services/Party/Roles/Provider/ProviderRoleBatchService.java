@@ -16,7 +16,6 @@ import java.util.function.Function;
 public class ProviderRoleBatchService extends AbstractBatchWithTypeService<
         ProviderRole,
         ProviderRoleDto,
-        Long,
         ProviderRoleType,
         ProviderRoleTypeDto
         > {
@@ -32,12 +31,12 @@ public class ProviderRoleBatchService extends AbstractBatchWithTypeService<
 
 
     @Override
-    protected AbstractBaseWithTypeService<ProviderRole, ProviderRoleDto, Long, ProviderRoleType, ProviderRoleTypeDto> getBaseWithTypeService() {
+    protected AbstractBaseWithTypeService<ProviderRole, ProviderRoleDto, ProviderRoleType, ProviderRoleTypeDto> getBaseWithTypeService() {
         return providerRoleService;
     }
 
     @Override
-    protected AbstractBatchService<ProviderRoleType, ProviderRoleTypeDto, Long> getBatchServiceForType() {
+    protected AbstractBatchService<ProviderRoleType, ProviderRoleTypeDto> getBatchServiceForType() {
         return providerRoleTypeService;
     }
 

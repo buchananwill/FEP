@@ -18,7 +18,7 @@ import java.util.Set;
 import java.util.function.Function;
 
 @Service
-public class TimeDivisionService extends AbstractBaseService<TimeDivision, TimeDivisionDto, Long> {
+public class TimeDivisionService extends AbstractBaseService<TimeDivision, TimeDivisionDto> {
 
     private final TimeDivisionRepository timeDivisionRepository;
 

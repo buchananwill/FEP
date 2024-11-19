@@ -22,7 +22,7 @@ import java.util.Optional;
 import java.util.function.Function;
 
 @Service
-public class ResourceRequirementItemService extends AbstractBaseService<ResourceRequirementItem, ResourceRequirementItemDto, Long> {
+public class ResourceRequirementItemService extends AbstractBaseService<ResourceRequirementItem, ResourceRequirementItemDto> {
 
 
     private final ProviderRoleTypeService providerRoleTypeService;

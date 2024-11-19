@@ -33,7 +33,7 @@ import java.util.stream.Collectors;
 
 @Service
 public class OrganizationService extends AbstractBaseWithTypeService<
-        Organization, OrganizationDto, Long, OrganizationType, OrganizationTypeDto
+        Organization, OrganizationDto, OrganizationType, OrganizationTypeDto
         > {
 
     private final OrganizationRepository organizationRepository;

@@ -24,7 +24,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
-public class StaticDeliveryAllocationItemService extends AbstractBaseService<StaticDeliveryAllocationItem, StaticDeliveryAllocationItemDto, Long> {
+public class StaticDeliveryAllocationItemService extends AbstractBaseService<StaticDeliveryAllocationItem, StaticDeliveryAllocationItemDto> {
 
     private final WorkProjectSeriesSchemaService workProjectSeriesSchemaService;
 

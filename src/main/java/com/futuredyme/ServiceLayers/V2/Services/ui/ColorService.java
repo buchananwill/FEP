@@ -15,7 +15,7 @@ import java.util.Optional;
 import java.util.function.Function;
 
 @Service
-public class ColorService extends AbstractBaseService<Color, ColorDto, Long> {
+public class ColorService extends AbstractBaseService<Color, ColorDto> {
 
     private final ColorRepository colorRepository;
 

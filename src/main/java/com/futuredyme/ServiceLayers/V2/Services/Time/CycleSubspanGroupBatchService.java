@@ -7,7 +7,7 @@ import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import org.springframework.stereotype.Service;
 
 @Service
-public class CycleSubspanGroupBatchService extends AbstractBatchService<CycleSubspanGroup, CycleSubspanGroupDto, Long> {
+public class CycleSubspanGroupBatchService extends AbstractBatchService<CycleSubspanGroup, CycleSubspanGroupDto> {
     private final CycleSubspanGroupService cycleSubspanGroupService;
 
     public CycleSubspanGroupBatchService(CycleSubspanGroupService cycleSubspanGroupService) {
@@ -16,7 +16,7 @@ public class CycleSubspanGroupBatchService extends AbstractBatchService<CycleSub
     }
 
     @Override
-    protected AbstractBaseService<CycleSubspanGroup, CycleSubspanGroupDto, Long> getAbstractBaseService() {
+    protected AbstractBaseService<CycleSubspanGroup, CycleSubspanGroupDto> getAbstractBaseService() {
         return cycleSubspanGroupService;
     }
 }

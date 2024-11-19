@@ -31,7 +31,6 @@ import java.util.stream.Collectors;
 public class ProviderRoleService extends AbstractBaseWithTypeService<
         ProviderRole,
         ProviderRoleDto,
-        Long,
         ProviderRoleType,
         ProviderRoleTypeDto
         >{

@@ -25,7 +25,7 @@ public abstract class AbstractCollectionService<
         ReferencedIdType,
         ItemDto extends DtoWrapper<ItemEntity, ItemDto, Long> & IntersectionDto<UUID, ReferencedIdType>
         >
-        extends AbstractBaseService<CollectionE, DtoForCollection, UUID>
+        extends AbstractBaseServiceUUID<CollectionE, DtoForCollection>
         implements CollectionService<CollectionE, ItemEntity, EntityReferencedByItem, ReferencedIdType, DtoForCollection, ItemDto> {
 
     @Override

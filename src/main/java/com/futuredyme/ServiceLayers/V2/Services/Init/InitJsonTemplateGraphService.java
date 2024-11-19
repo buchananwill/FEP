@@ -43,12 +43,12 @@ public class InitJsonTemplateGraphService extends AbstractGraphService<InitJsonT
     }
 
     @Override
-    protected AbstractBaseService<InitJsonTemplate, InitJsonTemplateDto, Long> getBaseService() {
+    protected AbstractBaseService<InitJsonTemplate, InitJsonTemplateDto> getBaseService() {
         return initJsonTemplateService;
     }
 
     @Override
-    protected AbstractBatchService<InitJsonTemplate, InitJsonTemplateDto, Long> getBatchingService() {
+    protected AbstractBatchService<InitJsonTemplate, InitJsonTemplateDto> getBatchingService() {
         return initJsonTemplateBatchService;
     }
 

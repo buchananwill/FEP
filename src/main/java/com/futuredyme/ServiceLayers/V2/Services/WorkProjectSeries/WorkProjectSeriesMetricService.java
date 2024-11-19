@@ -2,7 +2,6 @@ package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries;
 
 import com.futuredyme.Dto.CycleSubspanWithJoinsListDto;
 import com.futuredyme.Dto.DataSummaries.GenericTableRecord;
-import com.futuredyme.Dto.Generic.WorkProjectSeriesDto;
 import com.futuredyme.Dto.WorkProjectSeriesWithSchemaLabelsDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric;
@@ -13,7 +12,6 @@ import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesMetricReposito
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import org.jetbrains.annotations.NotNull;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
@@ -24,7 +22,7 @@ import java.util.stream.Collectors;
 
 
 @Service
-public class WorkProjectSeriesMetricService extends AbstractBaseService<WorkProjectSeriesMetric, WorkProjectSeriesMetricDto, Long> {
+public class WorkProjectSeriesMetricService extends AbstractBaseService<WorkProjectSeriesMetric, WorkProjectSeriesMetricDto> {
 
     private final WorkProjectSeriesMetricRepository workProjectSeriesMetricRepository;
 

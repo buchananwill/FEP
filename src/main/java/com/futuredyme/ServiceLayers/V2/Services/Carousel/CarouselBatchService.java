@@ -7,7 +7,7 @@ import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import org.springframework.stereotype.Service;
 
 @Service
-public class CarouselBatchService extends AbstractBatchService<Carousel, CarouselDto, Long> {
+public class CarouselBatchService extends AbstractBatchService<Carousel, CarouselDto> {
     private final CarouselService carouselService;
 
     public CarouselBatchService(CarouselService carouselService) {
@@ -16,7 +16,7 @@ public class CarouselBatchService extends AbstractBatchService<Carousel, Carouse
     }
 
     @Override
-    protected AbstractBaseService<Carousel, CarouselDto, Long> getAbstractBaseService() {
+    protected AbstractBaseService<Carousel, CarouselDto> getAbstractBaseService() {
         return carouselService;
     }
 }

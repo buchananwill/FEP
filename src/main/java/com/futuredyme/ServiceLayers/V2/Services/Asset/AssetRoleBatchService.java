@@ -13,7 +13,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 @Service
-public class AssetRoleBatchService extends AbstractBatchWithTypeService<AssetRole, AssetRoleDto, Long, AssetRoleType, AssetRoleTypeDto> {
+public class AssetRoleBatchService extends AbstractBatchWithTypeService<AssetRole, AssetRoleDto, AssetRoleType, AssetRoleTypeDto> {
 
     private final AssetRoleService assetRoleService;
 
@@ -25,12 +25,12 @@ public class AssetRoleBatchService extends AbstractBatchWithTypeService<AssetRol
     }
 
     @Override
-    protected AbstractBaseWithTypeService<AssetRole, AssetRoleDto, Long, AssetRoleType, AssetRoleTypeDto> getBaseWithTypeService() {
+    protected AbstractBaseWithTypeService<AssetRole, AssetRoleDto, AssetRoleType, AssetRoleTypeDto> getBaseWithTypeService() {
         return assetRoleService;
     }
 
     @Override
-    protected AbstractBatchService<AssetRoleType, AssetRoleTypeDto, Long> getBatchServiceForType() {
+    protected AbstractBatchService<AssetRoleType, AssetRoleTypeDto> getBatchServiceForType() {
         return assetRoleTypeBatchService;
     }
 

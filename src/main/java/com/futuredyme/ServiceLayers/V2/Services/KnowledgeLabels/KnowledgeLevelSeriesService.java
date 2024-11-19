@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.function.Function;
 
 @Service
-public class KnowledgeLevelSeriesService extends AbstractBaseService<KnowledgeLevelSeries, KnowledgeLevelSeriesDto, Long> {
+public class KnowledgeLevelSeriesService extends AbstractBaseService<KnowledgeLevelSeries, KnowledgeLevelSeriesDto> {
 
     private final KnowledgeLevelSeriesRepository knowledgeLevelSeriesRepository;
     private final KnowledgeLevelRepository knowledgeLevelRepository;

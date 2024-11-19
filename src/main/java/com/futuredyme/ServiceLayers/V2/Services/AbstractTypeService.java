@@ -4,12 +4,9 @@ import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Interfaces.TypeFor;
-import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import jakarta.persistence.criteria.Path;
 import jakarta.persistence.criteria.Root;
-import org.slf4j.ILoggerFactory;
-import org.slf4j.Logger;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.util.Optional;
@@ -19,7 +16,7 @@ public abstract class AbstractTypeService<
         Entity extends EntityWithType<Entity, TypeForE, DtoForType>,
         TypeForE extends TypeFor<Entity, TypeForE, DtoForType>,
         DtoForType extends TypeDto<TypeForE, DtoForType>
-        > extends AbstractBaseService<TypeForE, DtoForType, Long> implements TypeService<Entity, TypeForE, DtoForType> {
+        > extends AbstractBaseService<TypeForE, DtoForType> implements TypeService<Entity, TypeForE, DtoForType> {
 
 
     protected Function<Root<Entity>, Path<Long>> TYPE_ID_PATH_FUNCTION = root -> root.get("type").get("id");

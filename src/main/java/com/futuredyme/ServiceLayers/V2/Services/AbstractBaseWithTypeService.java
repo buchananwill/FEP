@@ -17,12 +17,11 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 
 public abstract class AbstractBaseWithTypeService<
-        Entity extends SelfSerializing<Entity, Dto, IdClass> & EntityWithType<Entity, TypeForEntity, DtoForType>,
-        Dto extends DtoWrapper<Entity, Dto, IdClass>,
-        IdClass,
+        Entity extends SelfSerializing<Entity, Dto, Long> & EntityWithType<Entity, TypeForEntity, DtoForType>,
+        Dto extends DtoWrapper<Entity, Dto, Long>,
         TypeForEntity extends TypeFor<Entity, TypeForEntity, DtoForType>,
         DtoForType extends TypeDto<TypeForEntity, DtoForType>
-        > extends AbstractBaseService<Entity, Dto, IdClass> implements BaseWithTypeService<Entity, Dto, IdClass, TypeForEntity, DtoForType> {
+        > extends AbstractBaseService<Entity, Dto> implements BaseWithTypeService<Entity, Dto, Long, TypeForEntity, DtoForType> {
 
     protected abstract TypeService<Entity, TypeForEntity, DtoForType> getTypeService();
 

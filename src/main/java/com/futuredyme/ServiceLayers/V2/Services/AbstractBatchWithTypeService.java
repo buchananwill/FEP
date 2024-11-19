@@ -21,16 +21,15 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 public abstract class AbstractBatchWithTypeService<
-        Entity extends SelfSerializing<Entity, Dto, IdClass> & EntityWithType<Entity, TypeForEntity, DtoForType>,
-        Dto extends DtoWrapper<Entity, Dto, IdClass>,
-        IdClass,
+        Entity extends SelfSerializing<Entity, Dto, Long> & EntityWithType<Entity, TypeForEntity, DtoForType>,
+        Dto extends DtoWrapper<Entity, Dto, Long>,
         TypeForEntity extends TypeFor<Entity, TypeForEntity, DtoForType>,
         DtoForType extends TypeDto<TypeForEntity, DtoForType>
-        > extends AbstractBatchService<Entity, Dto, IdClass> implements BatchWithTypeService<Entity, Dto, IdClass, TypeForEntity, DtoForType> {
+        > extends AbstractBatchService<Entity, Dto> implements BatchWithTypeService<Entity, Dto, Long, TypeForEntity, DtoForType> {
 
-    protected abstract AbstractBaseWithTypeService<Entity, Dto, IdClass, TypeForEntity, DtoForType> getBaseWithTypeService();
+    protected abstract AbstractBaseWithTypeService<Entity, Dto, TypeForEntity, DtoForType> getBaseWithTypeService();
 
-    protected abstract AbstractBatchService<TypeForEntity, DtoForType, Long> getBatchServiceForType();
+    protected abstract AbstractBatchService<TypeForEntity, DtoForType> getBatchServiceForType();
 
     protected JpaRepository<TypeForEntity, Long> getTypeRepository() {
         return getBatchServiceForType().getAbstractBaseService().getRepository();
@@ -41,7 +40,7 @@ public abstract class AbstractBatchWithTypeService<
     protected abstract BiConsumer<Entity, TypeForEntity> getEntityTypeSetter();
 
     @Override
-    protected AbstractBaseService<Entity, Dto, IdClass> getAbstractBaseService() {
+    protected AbstractBaseService<Entity, Dto> getAbstractBaseService() {
         return getBaseWithTypeService();
     }
 
@@ -58,7 +57,7 @@ public abstract class AbstractBatchWithTypeService<
     @Override
     public @NotNull List<Entity> createAndSaveEntities(List<Dto> entityDtoList) {
         Function<Dto, Entity> entityCreationFunction = getAbstractBaseService().getEntityCreateAndSaveFunction();
-        Map<IdClass, Entity> entitiesWithType = CreateEntityFromDto.createEntitiesWithType(
+        Map<Long, Entity> entitiesWithType = CreateEntityFromDto.createEntitiesWithType(
                 entityDtoList,
                 getTypeRepository(),
                 getTypeDtoAccessor(),
@@ -100,7 +99,7 @@ public abstract class AbstractBatchWithTypeService<
         Map<Long, TypeForEntity> typeIdTypeEntityMap = MappingFunctions.mapIdsToEntities(allById);
         PatchFromDto<Entity, Dto> patchWithoutType = getBaseWithTypeService().getPatchWithoutType();
         BiConsumer<Entity, TypeForEntity> entityTypeSetter = getEntityTypeSetter();
-        Map<IdClass, Dto> idClassDtoMap = MappingFunctions.mapIdsToEntities(dtos);
+        Map<Long, Dto> idClassDtoMap = MappingFunctions.mapIdsToEntities(dtos);
         List<Entity> entityList = getAbstractBaseService().getRepository().findAllById(idClassDtoMap.keySet());
 
         return entityList.stream().map(entity -> {

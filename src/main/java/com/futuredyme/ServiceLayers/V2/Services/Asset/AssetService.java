@@ -18,7 +18,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 
 @Service
-public class AssetService extends AbstractBaseWithTypeService<Asset, AssetDto, Long, AssetType, AssetTypeDto> {
+public class AssetService extends AbstractBaseWithTypeService<Asset, AssetDto, AssetType, AssetTypeDto> {
 
     private final AssetTypeService assetTypeService;
 

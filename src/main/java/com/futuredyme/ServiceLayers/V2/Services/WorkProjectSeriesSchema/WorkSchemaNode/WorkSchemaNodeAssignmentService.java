@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
 
 @Service
 public class WorkSchemaNodeAssignmentService extends AbstractBaseService<
-        WorkSchemaNodeAssignment, WorkSchemaNodeAssignmentDto, Long
+        WorkSchemaNodeAssignment, WorkSchemaNodeAssignmentDto
         > {
 
 

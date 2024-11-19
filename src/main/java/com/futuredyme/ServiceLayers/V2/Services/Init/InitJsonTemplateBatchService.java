@@ -7,7 +7,7 @@ import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import org.springframework.stereotype.Service;
 
 @Service
-public class InitJsonTemplateBatchService extends AbstractBatchService<InitJsonTemplate, InitJsonTemplateDto, Long> {
+public class InitJsonTemplateBatchService extends AbstractBatchService<InitJsonTemplate, InitJsonTemplateDto> {
     private final InitJsonTemplateService initJsonTemplateService;
 
     public InitJsonTemplateBatchService(InitJsonTemplateService initJsonTemplateService) {
@@ -16,7 +16,7 @@ public class InitJsonTemplateBatchService extends AbstractBatchService<InitJsonT
     }
 
     @Override
-    protected AbstractBaseService<InitJsonTemplate, InitJsonTemplateDto, Long> getAbstractBaseService() {
+    protected AbstractBaseService<InitJsonTemplate, InitJsonTemplateDto> getAbstractBaseService() {
         return initJsonTemplateService;
     }
 }

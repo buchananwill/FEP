@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 import java.util.function.Function;
 
 @Service
-public class InitJsonTemplateService extends AbstractBaseService<InitJsonTemplate, InitJsonTemplateDto, Long> {
+public class InitJsonTemplateService extends AbstractBaseService<InitJsonTemplate, InitJsonTemplateDto> {
     private final InitJsonTemplateMapper initJsonTemplateMapper;
     private final InitJsonTemplateRepository initJsonTemplateRepository;
 

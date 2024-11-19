@@ -9,8 +9,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class PersonBatchService extends AbstractBatchService<
         Person,
-        PersonDto,
-        Long> {
+        PersonDto
+        > {
 
     private final PersonService personService;
 
@@ -19,7 +19,7 @@ public class PersonBatchService extends AbstractBatchService<
     }
 
     @Override
-    protected AbstractBaseService<Person, PersonDto, Long> getAbstractBaseService() {
+    protected AbstractBaseService<Person, PersonDto> getAbstractBaseService() {
         return personService;
     }
 }

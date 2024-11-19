@@ -25,7 +25,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
-public class AssetRoleService extends AbstractBaseWithTypeService<AssetRole, AssetRoleDto, Long, AssetRoleType, AssetRoleTypeDto> {
+public class AssetRoleService extends AbstractBaseWithTypeService<AssetRole, AssetRoleDto, AssetRoleType, AssetRoleTypeDto> {
 
     private final AssetRoleRepository assetRoleRepository;
 

@@ -23,12 +23,12 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
-public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity, Dto, IdClass>,
-        Dto extends DtoWrapper<Entity, Dto, IdClass>,
-        IdClass> implements BaseService<Entity, Dto, IdClass> {
+public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity, Dto, Long>,
+        Dto extends DtoWrapper<Entity, Dto, Long>
+        > implements BaseService<Entity, Dto, Long>, BaseDtoService<Dto> {
 
     public static final String NOT_IMPLEMENTED = "Not implemented";
-    protected Function<Root<Entity>, Path<IdClass>> ID_PATH_FUNCTION = root -> root.get("id");
+    protected Function<Root<Entity>, Path<Long>> ID_PATH_FUNCTION = root -> root.get("id");
 
     protected Function<Dto, Entity> getEntityCreateAndSaveFunction() {
         return getEntityCreationFunction().andThen(getRepository()::save);
@@ -41,7 +41,7 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
         return entity -> getPatchingFunction().apply(entity, dto);
     }
 
-    protected abstract JpaRepository<Entity, IdClass> getRepository();
+    protected abstract JpaRepository<Entity, Long> getRepository();
 
     protected abstract JpaSpecificationExecutor<Entity> getSpecificationExecutor();
 
@@ -50,24 +50,24 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
     };
 
     @Override
-    public List<IdClass> getEntityIdList() {
+    public List<Long> getEntityIdList() {
         return getRepository().findAll().stream().map(Entity::getId).toList();
     }
 
 
 
     @Override
-    public Dto getDtoById(IdClass id) {
+    public Dto getDtoById(Long id) {
         return getById(id).map(SelfSerializing::convertToDto).orElseThrow(NoSuchElementException::new);
 //        return getById(id).map(SelfSerializing::convertToDto).orElseThrow(IllegalArgumentException::new);
     }
 
-    private Optional<Entity> getById(IdClass id) {
+    private Optional<Entity> getById(Long id) {
         return Optional.ofNullable(id).flatMap(getRepository()::findById);
     }
 
     @Override
-    public Entity getEntityById(IdClass id) {
+    public Entity getEntityById(Long id) {
         return getById(id).orElse(null);
     }
 
@@ -132,7 +132,7 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
 
     @Transactional
     @Override
-    public Dto putEntity(IdClass id, Dto dto) {
+    public Dto putEntity(Long id, Dto dto) {
         Dto updatedDto = getRepository().findById(id).map(getCurriedPatchingFunction(dto)).map(Entity::convertToDto).orElseThrow();
         getRepository().flush();
         return updatedDto;
@@ -140,8 +140,8 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
 
     @Transactional
     @Override
-    public void deleteEntity(IdClass id) {
-        JpaRepository<Entity, IdClass> repository = getRepository();
+    public void deleteEntity(Long id) {
+        JpaRepository<Entity, Long> repository = getRepository();
         Optional<Entity> optionalEntity = repository.findById(id);
         optionalEntity.ifPresent(repository::delete);
     }
@@ -159,8 +159,8 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
     }
 
     @Override
-    public List<Dto> getDtosFromIdList(List<IdClass> idList) {
-        Set<IdClass> nonNullIdSet = idList.stream().filter(Objects::nonNull).collect(Collectors.toSet());
+    public List<Dto> getDtosFromIdList(List<Long> idList) {
+        Set<Long> nonNullIdSet = idList.stream().filter(Objects::nonNull).collect(Collectors.toSet());
         List<Entity> allById = getEntitiesByIdList(nonNullIdSet);
         if (allById.size() == nonNullIdSet.size()) {
             return allById.stream().map(Entity::convertToDto).toList();
@@ -170,7 +170,7 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
     }
 
     @NotNull
-    public List<Entity> getEntitiesByIdList(Collection<IdClass> idSet) {
+    public List<Entity> getEntitiesByIdList(Collection<Long> idSet) {
         return getRepository().findAllById(idSet);
     }
 

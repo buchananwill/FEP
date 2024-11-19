@@ -12,7 +12,7 @@ import java.util.Comparator;
 import java.util.List;
 
 @Service
-public class KnowledgeLevelBatchService extends AbstractBatchService<KnowledgeLevel, KnowledgeLevelDto, Long> {
+public class KnowledgeLevelBatchService extends AbstractBatchService<KnowledgeLevel, KnowledgeLevelDto> {
 
     private final KnowledgeLevelService knowledgeLevelService;
 
@@ -21,7 +21,7 @@ public class KnowledgeLevelBatchService extends AbstractBatchService<KnowledgeLe
     }
 
     @Override
-    protected AbstractBaseService<KnowledgeLevel, KnowledgeLevelDto, Long> getAbstractBaseService() {
+    protected AbstractBaseService<KnowledgeLevel, KnowledgeLevelDto> getAbstractBaseService() {
         return knowledgeLevelService;
     }
 

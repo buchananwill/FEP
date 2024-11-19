@@ -38,8 +38,7 @@ import java.util.stream.Collectors;
 @Service
 public class WorkTaskTypeService extends AbstractBaseService<
         WorkTaskType,
-        WorkTaskTypeDto,
-        Long
+        WorkTaskTypeDto
         > implements NamedEntitySearch<WorkTaskType, WorkTaskTypeDto, Long>, BaseDtoService<WorkTaskTypeDto> {
 
     private final WorkTaskTypeRepository workTaskTypeRepository;
