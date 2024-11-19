@@ -2,7 +2,6 @@ package com.futuredyme.Sandbox.SchoolGenerators;
 
 import com.futuredyme.ServiceLayers.Security.SchemaContextHolder;
 import com.futuredyme.ServiceLayers.V2.Services.Tenancy.Init.InitDataPipelineService;
-import com.futuredyme.ServiceLayers.V2.Services.Tenancy.TenancyService;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,15 +22,13 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
     private static final Logger logger = LoggerFactory.getLogger(MasterInitializer.class);
 
     private final ApplicationContext applicationContext;
-    private final TenancyService tenancyService;
     private final InitDataPipelineService initDataPipelineService;
 
 
     public MasterInitializer(
             ApplicationContext applicationContext,
-            TenancyService tenancyService, InitDataPipelineService initDataPipelineService) {
+            InitDataPipelineService initDataPipelineService) {
         this.applicationContext = applicationContext;
-        this.tenancyService = tenancyService;
         this.initDataPipelineService = initDataPipelineService;
     }
 
@@ -39,7 +36,7 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
         if (SCHEMA_NAME != null) {
             SchemaContextHolder.setSchema(SCHEMA_NAME);
         }
-        initDataPipelineService.processInitialization(17L);
+        initDataPipelineService.processInitialization(INIT_TEMPLATE_TARGET);
     }
 
     @Override
