@@ -30,19 +30,19 @@ public class GenericCrudController {
     // GET a single entity by ID
     @GetMapping("/{id}")
     public ResponseEntity<?> getDto(@PathVariable String entity, @PathVariable Long id) {
-        DtoProcessingContext<?, ?> dtoDefinition = getContext(entity);
+        DtoProcessingContext<?, ?, ?> dtoDefinition = getContext(entity);
 
         return ResponseEntity.ok(genericDtoProcessor.read(dtoDefinition, id));
 
     }
 
-    private static DtoProcessingContext<?, ?> getContext(String entity) {
+    private static DtoProcessingContext<?, ?, ?> getContext(String entity) {
         return DtoDefinition.getProcessingContextFromUrlVariable(entity);
     }
 
     @GetMapping("/idList")
     public  ResponseEntity<List<Long>> getIdList(@PathVariable String entity) {
-        DtoProcessingContext<?, ?> context = getContext(entity);
+        DtoProcessingContext<?, ?, ?> context = getContext(entity);
 
         return ResponseEntity.ok(genericDtoProcessor.getIdList(context));
     }
@@ -95,7 +95,7 @@ public class GenericCrudController {
     // POST a new entity
     @PostMapping("/create")
     public ResponseEntity<?> createEntity(@PathVariable String entity, @RequestBody String entityDto) {
-        DtoProcessingContext<?, ?> dtoDefinition = getContext(entity);
+        DtoProcessingContext<?, ?, ?> dtoDefinition = getContext(entity);
         return ResponseEntity.ok(genericDtoProcessor.create(dtoDefinition, entityDto));
 
     }
@@ -111,6 +111,23 @@ public class GenericCrudController {
     public ResponseEntity<Long> deleteEntity(@PathVariable String entity, @PathVariable Long id) {
         genericDtoProcessor.deleteEntity(getContext(entity), id);
         return ResponseEntity.ok(id);
+    }
+    @PostMapping
+    public ResponseEntity<List<?>> createEntitiesFromDtoList(@PathVariable String entity, @RequestBody String dtoList) {
+        return ResponseEntity.ok(genericDtoProcessor.createEntities(getContext(entity), dtoList));
+    }
+
+
+
+    @PutMapping
+    public ResponseEntity<List<?>> putEntitiesFromDtoList(@PathVariable String entity, @RequestBody String dtoList) {
+        return ResponseEntity.ok(genericDtoProcessor.updateEntities(getContext(entity), dtoList));
+
+    }
+    @DeleteMapping
+    public ResponseEntity<List<Long>> deleteEntitiesFromDtoList(@PathVariable String entity, @RequestBody List<Long> idList) {
+        genericDtoProcessor.deleteEntitiesFromIdList(getContext(entity), idList);
+        return ResponseEntity.ok(idList);
     }
 
 }

@@ -1,33 +1,36 @@
 package com.futuredyme.ServiceLayers.V3;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.ServiceLayers.V2.Services.Asset.*;
 import com.futuredyme.ServiceLayers.V2.Services.Carousel.*;
-import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainService;
-import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSeriesService;
-import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelService;
+import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.*;
+import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationService;
+import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationTypeBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationTypeService;
+import com.futuredyme.ServiceLayers.V2.Services.Party.Person.PersonBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Person.PersonService;
-import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleAvailabilityService;
-import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleService;
-import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleTypeService;
+import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.*;
+import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleService;
+import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleTypeBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.Schedules.BuildMetricService;
 import com.futuredyme.ServiceLayers.V2.Services.Schedules.ScheduleService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.*;
+import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries.WorkProjectSeriesAssignmentBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries.WorkProjectSeriesAssignmentService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries.WorkProjectSeriesMetricBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries.WorkProjectSeriesMetricService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries.WorkProjectSeriesService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.StaticDeliveryAllocationItemService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeAssignmentService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.*;
+import com.futuredyme.ServiceLayers.V2.Services.WorkTask.ResourceRequirementItemBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.ResourceRequirementItemService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.AssetRoleSuitabilityService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.ProviderRoleSuitabilityService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
 
 public enum DtoDefinition {
@@ -36,7 +39,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    AssetService.class
+                    AssetService.class,
+AssetBatchService.class
             )
     ),
 
@@ -44,7 +48,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    AssetRoleService.class
+                    AssetRoleService.class,
+AssetRoleBatchService.class
             )
     ),
 
@@ -52,7 +57,7 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    AssetRoleAvailabilityService.class
+                    AssetRoleAvailabilityService.class, null
             )
     ),
 
@@ -60,7 +65,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    AssetRoleTypeService.class
+                    AssetRoleTypeService.class,
+AssetRoleTypeBatchService.class
             )
     ),
 
@@ -68,7 +74,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    AssetRoleSuitabilityService.class
+                    AssetRoleSuitabilityService.class, null
+
             )
     ),
 
@@ -76,7 +83,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    AssetTypeService.class
+                    AssetTypeService.class,
+AssetTypeBatchService.class
             )
     ),
 
@@ -84,7 +92,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    BuildMetricService.class
+                    BuildMetricService.class,
+null
             )
     ),
 
@@ -92,7 +101,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    CarouselService.class
+                    CarouselService.class,
+CarouselBatchService.class
             )
     ),
 
@@ -100,7 +110,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    CarouselGroupService.class
+                    CarouselGroupService.class,
+CarouselGroupBatchService.class
             )
     ),
 
@@ -108,7 +119,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    CarouselGroupOptionService.class
+                    CarouselGroupOptionService.class,
+null
             )
     ),
 
@@ -116,7 +128,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    CarouselOptionService.class
+                    CarouselOptionService.class,
+null
             )
     ),
 
@@ -125,7 +138,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    CarouselOrderService.class
+                    CarouselOrderService.class,
+CarouselOrderBatchService.class
             )
     ),
      */
@@ -134,7 +148,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    CarouselOrderItemService.class
+                    CarouselOrderItemService.class,
+                    null
             )
     ),
 
@@ -142,7 +157,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    CycleService.class
+                    CycleService.class,
+CycleBatchService.class
             )
     ),
 
@@ -150,7 +166,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    CycleSubspanService.class
+                    CycleSubspanService.class,
+CycleSubspanBatchService.class
             )
     ),
 
@@ -158,7 +175,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    CycleSubspanGroupService.class
+                    CycleSubspanGroupService.class,
+CycleSubspanGroupBatchService.class
             )
     ),
 
@@ -166,7 +184,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    KnowledgeDomainService.class
+                    KnowledgeDomainService.class,
+KnowledgeDomainBatchService.class
             )
     ),
 
@@ -174,7 +193,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    KnowledgeLevelService.class
+                    KnowledgeLevelService.class,
+KnowledgeLevelBatchService.class
             )
     ),
 
@@ -182,7 +202,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    KnowledgeLevelSeriesService.class
+                    KnowledgeLevelSeriesService.class,
+KnowledgeLevelSeriesBatchService.class
             )
     ),
 
@@ -190,7 +211,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    OrganizationService.class
+                    OrganizationService.class,
+OrganizationBatchService.class
             )
     ),
 
@@ -198,7 +220,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    OrganizationTypeService.class
+                    OrganizationTypeService.class,
+OrganizationTypeBatchService.class
             )
     ),
 
@@ -206,7 +229,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    PersonService.class
+                    PersonService.class,
+PersonBatchService.class
             )
     ),
 
@@ -215,7 +239,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    QueueTreeNodeService.class
+                    QueueTreeNodeService.class,
+QueueTreeNodeBatchService.class
             )
     ),
      */
@@ -224,7 +249,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    ProviderRoleService.class
+                    ProviderRoleService.class,
+ProviderRoleBatchService.class
             )
     ),
 
@@ -232,7 +258,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    ProviderRoleAvailabilityService.class
+                    ProviderRoleAvailabilityService.class,
+null
             )
     ),
 
@@ -240,7 +267,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    ProviderRoleTypeService.class
+                    ProviderRoleTypeService.class,
+ProviderRoleTypeBatchService.class
             )
     ),
 
@@ -248,7 +276,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    ProviderRoleSuitabilityService.class
+                    ProviderRoleSuitabilityService.class,
+                    null
             )
     ),
 
@@ -256,7 +285,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    ResourceRequirementItemService.class
+                    ResourceRequirementItemService.class,
+ResourceRequirementItemBatchService.class
             )
     ),
 
@@ -264,7 +294,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    ScheduleService.class
+                    ScheduleService.class,
+            null
             )
     ),
 
@@ -272,7 +303,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    StaticDeliveryAllocationItemService.class
+                    StaticDeliveryAllocationItemService.class,
+StaticDeliveryAllocationItemBatchService.class
             )
     ),
 
@@ -280,7 +312,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    TimeDivisionService.class
+                    TimeDivisionService.class,
+TimeDivisionBatchService.class
             )
     ),
 
@@ -288,7 +321,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    TimeSpanService.class
+                    TimeSpanService.class,
+TimeSpanBatchService.class
             )
     ),
 
@@ -296,7 +330,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    UserRoleService.class
+                    UserRoleService.class,
+UserRoleBatchService.class
             )
     ),
 
@@ -304,7 +339,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    UserRoleTypeService.class
+                    UserRoleTypeService.class,
+UserRoleTypeBatchService.class
             )
     ),
 
@@ -313,7 +349,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    WorkProjectSeriesService.class
+                    WorkProjectSeriesService.class,
+WorkProjectSeriesBatchService.class
             )
     ),
      */
@@ -322,7 +359,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    WorkProjectSeriesAssignmentService.class
+                    WorkProjectSeriesAssignmentService.class,
+WorkProjectSeriesAssignmentBatchService.class
             )
     ),
 
@@ -330,7 +368,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    WorkProjectSeriesMetricService.class
+                    WorkProjectSeriesMetricService.class,
+WorkProjectSeriesMetricBatchService.class
             )
     ),
 
@@ -338,7 +377,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    WorkProjectSeriesSchemaService.class
+                    WorkProjectSeriesSchemaService.class,
+WorkProjectSeriesSchemaBatchService.class
             )
     ),
 
@@ -346,7 +386,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    WorkSchemaNodeService.class
+                    WorkSchemaNodeService.class,
+WorkSchemaNodeBatchService.class
             )
     ),
 
@@ -354,7 +395,8 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    WorkSchemaNodeAssignmentService.class
+                    WorkSchemaNodeAssignmentService.class,
+WorkSchemaNodeAssignmentBatchService.class
             )
     ),
 
@@ -362,16 +404,17 @@ public enum DtoDefinition {
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    WorkTaskTypeService.class
+                    WorkTaskTypeService.class,
+WorkTaskTypeBatchService.class
             )
     );
 
 
     ;
 
-    private final DtoProcessingContext<?, ?> handler;
+    private final DtoProcessingContext<?, ?, ?> handler;
 
-    DtoDefinition(DtoProcessingContext<?, ?> dataProcessingContext) {
+    DtoDefinition(DtoProcessingContext<?, ?, ?> dataProcessingContext) {
         this.handler = dataProcessingContext;
     }
 
@@ -379,11 +422,11 @@ public enum DtoDefinition {
         return DtoDefinition.valueOf(name.replace("-", "_").toUpperCase());
     }
 
-    public static DtoProcessingContext<?,?> getProcessingContextFromUrlVariable(String name) {
+    public static DtoProcessingContext<?,?, ?> getProcessingContextFromUrlVariable(String name) {
         return DtoDefinition.fromUrlVariable(name).getContext();
     }
 
-    public DtoProcessingContext<?, ?> getContext() {
+    public DtoProcessingContext<?, ?, ?> getContext() {
         return handler;
     }
 }

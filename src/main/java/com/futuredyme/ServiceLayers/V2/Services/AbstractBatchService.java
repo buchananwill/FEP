@@ -5,6 +5,7 @@ import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
+import com.futuredyme.ServiceLayers.V3.BaseDtoBatchService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,7 +19,7 @@ import java.util.stream.Collectors;
 public abstract class AbstractBatchService<
         Entity extends SelfSerializing<Entity, Dto, Long>,
         Dto extends DtoWrapper<Entity, Dto, Long>
-        > implements BaseBatchService<Entity, Dto, Long> {
+        > implements BaseBatchService<Entity, Dto, Long>, BaseDtoBatchService<Dto> {
 
     @Transactional
     @Override
