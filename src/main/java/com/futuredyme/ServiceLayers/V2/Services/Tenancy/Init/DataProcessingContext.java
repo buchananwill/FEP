@@ -6,7 +6,7 @@ import lombok.Getter;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 
-public class InitDataContext<D, S> {
+public class DataProcessingContext<D, S> {
 
     private final Supplier<TypeReference<D>> typeReferenceSupplier;
     @Getter
@@ -14,7 +14,7 @@ public class InitDataContext<D, S> {
     @Getter
     private final BiConsumer<S, D> serviceMethod;
 
-    public InitDataContext(Supplier<TypeReference<D>> typeReferenceSupplier, Class<S> serviceClass, BiConsumer<S, D> serviceMethod) {
+    public DataProcessingContext(Supplier<TypeReference<D>> typeReferenceSupplier, Class<S> serviceClass, BiConsumer<S, D> serviceMethod) {
         this.typeReferenceSupplier = typeReferenceSupplier;
         this.serviceClass = serviceClass;
         this.serviceMethod = serviceMethod;

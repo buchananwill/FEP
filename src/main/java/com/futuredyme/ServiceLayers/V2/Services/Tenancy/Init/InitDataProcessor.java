@@ -37,7 +37,7 @@ public class InitDataProcessor {
         }
     }
 
-    private <D, S> void processTemplate(InitDataContext<D, S> context, String jsonContent) {
+    private <D, S> void processTemplate(DataProcessingContext<D, S> context, String jsonContent) {
         // Deserialize JSON into the expected type
         D deserializedData = deserializeJson(jsonContent, context.getTypeReference());
 

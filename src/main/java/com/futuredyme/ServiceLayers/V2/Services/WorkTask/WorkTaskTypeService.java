@@ -23,6 +23,7 @@ import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainS
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.ResourceRequirementItemSummary;
+import com.futuredyme.ServiceLayers.V3.BaseDtoService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -39,7 +40,7 @@ public class WorkTaskTypeService extends AbstractBaseService<
         WorkTaskType,
         WorkTaskTypeDto,
         Long
-        > implements NamedEntitySearch<WorkTaskType, WorkTaskTypeDto, Long> {
+        > implements NamedEntitySearch<WorkTaskType, WorkTaskTypeDto, Long>, BaseDtoService<WorkTaskTypeDto> {
 
     private final WorkTaskTypeRepository workTaskTypeRepository;
 

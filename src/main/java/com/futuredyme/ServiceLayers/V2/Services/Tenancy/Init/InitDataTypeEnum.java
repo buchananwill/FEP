@@ -7,8 +7,6 @@ import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetTypeGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselOrderService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSeriesBatchService;
-import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSeriesService;
-import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationTypeGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRolePostRequestHandler;
@@ -23,7 +21,7 @@ import java.util.Arrays;
 public enum InitDataTypeEnum {
 
     WORK_SCHEMA_NODE(
-            new InitDataContext<>(
+            new DataProcessingContext<>(
                     () -> new TypeReference<>() {},
                     WorkSchemaNodeService.class, // Service class
                     WorkSchemaNodeService::postManualDefinitions // Service method
@@ -31,7 +29,7 @@ public enum InitDataTypeEnum {
     ),
 
     KNOWLEDGE_DOMAIN(
-            new InitDataContext<>(
+            new DataProcessingContext<>(
                     () -> new TypeReference<>() {},
                     KnowledgeDomainService.class,
                     KnowledgeDomainService::postWithKnowledgeDomainWithParentAndRgbDto
@@ -39,7 +37,7 @@ public enum InitDataTypeEnum {
     ),
 
     ASSET_TYPE(
-            new InitDataContext<>(
+            new DataProcessingContext<>(
                     () -> new TypeReference<>() {},
                     AssetTypeGraphService.class,
                     AssetTypeGraphService::postNestedEntityTree
@@ -47,7 +45,7 @@ public enum InitDataTypeEnum {
     ),
 
     ORGANIZATION_TYPE_LIST(
-            new InitDataContext<>(
+            new DataProcessingContext<>(
                     () -> new TypeReference<>() {},
                     OrganizationTypeGraphService.class,
                     OrganizationTypeGraphService::postNestedEntityTreeList
@@ -55,14 +53,14 @@ public enum InitDataTypeEnum {
     ),
 
     USER_ROLE_TYPE_LIST(
-            new InitDataContext<>(
+            new DataProcessingContext<>(
                     () -> new TypeReference<>() {},
                     UserRoleTypeGraphService.class,
                     UserRoleTypeGraphService::postNestedEntityTreeList
             )
     ),
     ASSET_ROLE_TYPE_LIST(
-            new InitDataContext<>(
+            new DataProcessingContext<>(
                     () -> new TypeReference<>() {},
                     AssetRoleTypeGraphService.class,
                     AssetRoleTypeGraphService::postNestedEntityTreeList
@@ -70,7 +68,7 @@ public enum InitDataTypeEnum {
     ),
 
     PROVIDER_ROLE_TYPE_LIST(
-            new InitDataContext<>(
+            new DataProcessingContext<>(
                     () -> new TypeReference<>() {},
                     ProviderRoleTypeGraphService.class,
                     ProviderRoleTypeGraphService::postNestedEntityTreeList
@@ -78,7 +76,7 @@ public enum InitDataTypeEnum {
     ),
 
     CYCLE_DEFINITION(
-            new InitDataContext<>(
+            new DataProcessingContext<>(
                     () -> new TypeReference<>() {},
                     CycleService.class,
                     CycleService::createFromCycleSubspanDefinitions
@@ -86,7 +84,7 @@ public enum InitDataTypeEnum {
     ),
 
     WORK_TASK_TYPE_NAME_STRINGS(
-            new InitDataContext<>(
+            new DataProcessingContext<>(
                     () -> new TypeReference<>() {},
                     WorkTaskTypeService.class,
                     WorkTaskTypeService::findOrCreateNames
@@ -94,7 +92,7 @@ public enum InitDataTypeEnum {
     ),
 
     KNOWLEDGE_LEVEL_SERIES_LIST(
-            new InitDataContext<>(
+            new DataProcessingContext<>(
                     () -> new TypeReference<>() {},
                     KnowledgeLevelSeriesBatchService.class,
                     KnowledgeLevelSeriesBatchService::createSaveAndFlushEntitiesFromDtoList
@@ -102,7 +100,7 @@ public enum InitDataTypeEnum {
     ),
 
     RESOURCE_REQUIREMENT_SUMMARY_LIST(
-            new InitDataContext<>(
+            new DataProcessingContext<>(
                     () -> new TypeReference<>() {},
                     WorkTaskTypeService.class,
                     WorkTaskTypeService::createWithResourceRequirementItemSummaries
@@ -110,7 +108,7 @@ public enum InitDataTypeEnum {
     ),
 
     ORGANIZATION_WORK_HIERARCHY(
-            new InitDataContext<>(
+            new DataProcessingContext<>(
                     () -> new TypeReference<>() {},
                     OrganizationService.class,
                     OrganizationService::postOrganizationWorkHierarchy
@@ -118,7 +116,7 @@ public enum InitDataTypeEnum {
     ),
 
     AUTO_CAROUSEL_OPTIONS(
-            new InitDataContext<>(
+            new DataProcessingContext<>(
                     () -> new TypeReference<>() {},
                     WorkSchemaNodeService.class,
                     WorkSchemaNodeService::postAutoCarouselGroupOptions
@@ -126,7 +124,7 @@ public enum InitDataTypeEnum {
     ),
 
     CAROUSEL_ORDERS(
-            new InitDataContext<>(
+            new DataProcessingContext<>(
                     () -> new TypeReference<>() {
                     },
                     CarouselOrderService.class,
@@ -135,7 +133,7 @@ public enum InitDataTypeEnum {
     ),
 
     PROVIDER_ROLES(
-            new InitDataContext<>(
+            new DataProcessingContext<>(
             () -> new TypeReference<>() {
             },
             ProviderRolePostRequestHandler.class,
@@ -143,7 +141,7 @@ public enum InitDataTypeEnum {
     )),
 
     ASSET_ROLES(
-            new InitDataContext<>(
+            new DataProcessingContext<>(
                     () -> new TypeReference<>() {
                     },
                     AssetRolePostRequestHandler.class,
@@ -155,10 +153,10 @@ public enum InitDataTypeEnum {
 
 
 
-    private final InitDataContext<?, ?> handler;
+    private final DataProcessingContext<?, ?> handler;
 
-    InitDataTypeEnum(InitDataContext<?, ?> initDataContext) {
-        this.handler = initDataContext;
+    InitDataTypeEnum(DataProcessingContext<?, ?> dataProcessingContext) {
+        this.handler = dataProcessingContext;
     }
 
     public static InitDataTypeEnum fromName(String name) {
@@ -168,7 +166,7 @@ public enum InitDataTypeEnum {
                 .orElseThrow(() -> new IllegalArgumentException("Unknown init data type: " + name));
     }
 
-    public InitDataContext<?, ?> getContext() {
+    public DataProcessingContext<?, ?> getContext() {
         return handler;
     }
 }
