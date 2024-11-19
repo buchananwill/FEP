@@ -1,47 +1,9 @@
 package com.futuredyme.Sandbox.CoreTypes;
 
-import com.sun.jna.WString;
-
 public class AcademicConstants {
 
-    public static final String ACADEMIC_YEAR = "Academic Year";
-    public static final String ACADEMIC_SUBJECT = "Academic Subject";
-    public static final String TEACHING = "Teaching";
-    public static final String PASTORAL_SUPPORT = "Pastoral Support";
 
-    // Academic Years
-    public static final String KS_3_YEAR_7 = "7: KS3";
-    public static final String KS_3_YEAR_8 = "8: KS3";
-    public static final String KS_3_YEAR_9 = "9: KS3";
-    public static final String GCSE_YEAR_10 = "10: GCSE";
-    public static final String GCSE_YEAR_11 = "11: GCSE";
-    public static final String A_LEVEL_YEAR_12 = "12: A-Level";
-    public static final String A_LEVEL_YEAR_13 = "13: A-Level";
-    public static final String NURSERY = "Nursery";
-    public static final String RECEPTION = "Reception";
-    public static final String YEAR_1 = "Year 1";
-    public static final String YEAR_2 = "Year 2";
-    public static final String YEAR_3 = "Year 3";
-    public static final String YEAR_4 = "Year 4";
-    public static final String YEAR_5 = "Year 5";
-    public static final String YEAR_6 = "Year 6";
 
-    public static String[] ACADEMIC_YEARS = {
-            KS_3_YEAR_7,
-            KS_3_YEAR_8,
-            KS_3_YEAR_9,
-            GCSE_YEAR_10,
-            GCSE_YEAR_11,
-            A_LEVEL_YEAR_12,
-            A_LEVEL_YEAR_13
-    };
-    public static final Integer YEAR_7 = 7;
-    public static final Integer YEAR_8 = 8;
-    public static final Integer YEAR_9 = 9;
-    public static final Integer YEAR_10 = 10;
-    public static final Integer YEAR_11 = 11;
-    public static final Integer YEAR_12 = 12;
-    public static final Integer YEAR_13 = 13;
 
     // Subjects
     public static final String ART = "Art"; // 2 + 1
@@ -74,50 +36,9 @@ public class AcademicConstants {
     public static final String PRIVATE_STUDY = "Private Study"; // All
     public static final String RS = "RS"; // 3 shared with philosophy
     public static final String REGISTRATION = "Registration"; // All
-    public static final String[] SUBJECTS = {
-            ART,
-            BIOLOGY,
-            CHEMISTRY,
-            CLASSICAL_CIV,
-            COMPUTING,
-            DESIGN_AND_T,
-            DRAMA,
-            ECONOMICS,
-            ENGLISH,
-            FORM_PERIOD,
-            FRENCH,
-            GAMES,
-            GEOGRAPHY,
-            GERMAN,
-            GP,
-            HISTORY,
-            LATIN,
-            LEARNING_DEVELOPMENT,
-            MUSIC,
-            MATHS,
-            FURTHER_MATHS_1,
-            FURTHER_MATHS_2,
-            PE,
-            PE_AS_AN_OPTION,
-            PHILOSOPHY,
-            PHYSICS,
-            PRIVATE_STUDY,
-            RS,
-            REGISTRATION
-    };
-    public static final String EARLY_YEARS = "Early Years";
     public static final String PRIMARY = "Primary";
-    public static final String SECONDARY = "Secondary";
-    public static final String FURTHER = "Further";
-    public static final String HIGHER = "Higher";
-    public static final String SUPPORT_LEVEL = "Support Level";
-    public static final String ACADEMIC = "Academic";
-    public static final String PSHE = "PSHE";
-    public static final String UK_EDUCATION_SYSTEM = "UK Education System";
-    public static final String STAGE = "Stage";
-    public static final int ELECTIVES_TUTOR_GROUP_SIZE = 25;
     public static final String GENERAL = "General";
-    public static final String PERSONNAMEJOIN_TABLE_NAME = "person_name_join";
+
     public static final String SERVICEPRODUCTCYCLEMETRIC_TABLE_NAME = "work_project_series_metric";
     public static final String SERVICEPRODUCTCYCLENODELINK_TABLE_NAME = "work_project_series_node_link";
     public static final String QUEUETREENODE_TABLE_NAME = "queue_tree_node";

@@ -1,12 +1,11 @@
 package com.futuredyme.ServiceLayers.V2.Services.Tenancy;
 
 import com.futuredyme.Dto.FlywayOperationRequest;
+import com.futuredyme.Dto.TenancyDto;
 import com.futuredyme.Dto.mapping.TenancyMapper;
 import com.futuredyme.Dto.mapping.TenancyMapperImpl;
 import com.futuredyme.Entities.Init.InitJsonTemplate;
 import com.futuredyme.Entities.Public.Tenancy;
-import com.futuredyme.Dto.TenancyDto;
-import com.futuredyme.Sandbox.SchoolGenerators.SandboxFiller;
 import com.futuredyme.ServiceLayers.Flyway.FlywayConfig;
 import com.futuredyme.ServiceLayers.Repositories.InitJsonTemplateRepository;
 import com.futuredyme.ServiceLayers.Repositories.TenancyRepository;
@@ -14,7 +13,6 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
 import org.flywaydb.core.Flyway;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,7 +32,6 @@ public class TenancyService {
     private static final String DATA_MIGRATIONS = System.getenv("MIGRATIONS");
     private final TenancyMapperImpl tenancyMapperImpl;
     private final FlywayConfig flywayConfig;
-    private final SandboxFiller sandboxFiller;
     private final InitJsonTemplateRepository initJsonTemplateRepository;
 
 
@@ -53,7 +50,7 @@ public class TenancyService {
 
 
     public TenancyService(EntityManager entityManager,
-                          TenancyRepository tenancyRepository, TenancyMapperImpl tenancyMapperImpl, @Qualifier("flyway") Flyway flyway, FlywayConfig flywayConfig, SandboxFiller sandboxFiller,
+                          TenancyRepository tenancyRepository, TenancyMapperImpl tenancyMapperImpl, FlywayConfig flywayConfig,
                           TenancyMapper tenancyMapper, InitJsonTemplateRepository initJsonTemplateRepository) {
 
         this.entityManager = entityManager;
@@ -61,7 +58,6 @@ public class TenancyService {
         this.tenancyRepository = tenancyRepository;
         this.tenancyMapperImpl = tenancyMapperImpl;
         this.flywayConfig = flywayConfig;
-        this.sandboxFiller = sandboxFiller;
         this.tenancyMapper = tenancyMapper;
         this.initJsonTemplateRepository = initJsonTemplateRepository;
     }
@@ -124,11 +120,6 @@ public class TenancyService {
         }
 
         return CompletableFuture.completedFuture(true);
-    }
-
-    public String initializeDatabase() {
-        sandboxFiller.run();
-        return "Sandbox filled";
     }
 
     public TenancyDto getTenancy(String email) {
