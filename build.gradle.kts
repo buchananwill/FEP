@@ -50,6 +50,7 @@ dependencies {
     implementation("org.jetbrains:annotations:24.1.0")
     implementation("org.reflections:reflections:0.10.2")
     implementation("org.jgrapht:jgrapht-core:1.5.2")
+    implementation("com.google.ortools:ortools-java:9.10.4067")
     implementation("org.projectlombok:lombok:1.18.34")
     implementation("cz.habarta.typescript-generator:typescript-generator-core:3.2.1263")
 
