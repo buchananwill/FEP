@@ -1,3 +1,0 @@
-drop table interaction_based_validation cascade;
-drop table outcome_based_validation cascade;
-alter table delivery_validation_type RENAME TO work_validation_type;
