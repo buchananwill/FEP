@@ -21,8 +21,6 @@ import java.util.List;
 @RequestMapping(ApiV2.API_V_2 + "/schedule/feasibilityReport")
 public class FeasibilityController {
 
-    private final Logger logger = LoggerFactory.getLogger(FeasibilityController.class);
-
     private final OrganizationFeasibilityService organizationFeasibilityService;
     private final KnowledgeDomainFeasibilityService knowledgeDomainFeasibilityService;
 

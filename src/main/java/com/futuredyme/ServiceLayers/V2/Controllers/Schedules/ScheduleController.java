@@ -1,14 +1,9 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Schedules;
 
-import com.futuredyme.Dto.AutoBuildParametersDto;
 import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.Dto.ScheduleParametersDto;
-import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
-import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchController;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudController;
-import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;
-import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
 import com.futuredyme.ServiceLayers.V2.Services.Schedules.ScheduleService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

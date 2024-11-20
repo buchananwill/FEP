@@ -27,33 +27,20 @@ import java.util.List;
 
 @RestController
 @RequestMapping(ApiV2.API_V_2 + "/workProjectSeries/assignments")
-public class WorkProjectSeriesAssignmentController extends AbstractCrudBatchController<WorkProjectSeriesAssignment, WorkProjectSeriesAssignmentDto, Long> {
+public class WorkProjectSeriesAssignmentController {
 
     private static final Logger logger = LoggerFactory.getLogger(WorkProjectSeriesAssignmentController.class);
 
-    @Override
     protected Logger getLogger() {
         return logger;
     }
 
     private final WorkProjectSeriesAssignmentService workProjectSeriesAssignmentService;
 
-    private final WorkProjectSeriesAssignmentBatchService workProjectSeriesAssignmentBatchService;
-
     public WorkProjectSeriesAssignmentController(WorkProjectSeriesAssignmentService workProjectSeriesAssignmentService, WorkProjectSeriesAssignmentBatchService workProjectSeriesAssignmentBatchService) {
         this.workProjectSeriesAssignmentService = workProjectSeriesAssignmentService;
-        this.workProjectSeriesAssignmentBatchService = workProjectSeriesAssignmentBatchService;
     }
 
-    @Override
-    protected BaseBatchService<WorkProjectSeriesAssignment, WorkProjectSeriesAssignmentDto, Long> getBatchingService() {
-        return workProjectSeriesAssignmentBatchService;
-    }
-
-    @Override
-    protected BaseService<WorkProjectSeriesAssignment, WorkProjectSeriesAssignmentDto, Long> getBaseService() {
-        return workProjectSeriesAssignmentService;
-    }
 
     @GetMapping("/schedule/{scheduleId}")
     public ResponseEntity<GenericTableRecord<GenericTableRow<?>, CycleSubspanDto, WorkProjectSeriesAssignmentDto, String, Long, Long, Long>> getAssignmentTable(@PathVariable Long scheduleId) {
