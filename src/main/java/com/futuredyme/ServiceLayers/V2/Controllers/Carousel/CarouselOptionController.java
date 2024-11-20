@@ -12,10 +12,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.UUID;
-
 @RestController
-@RequestMapping(CarouselGroupController.CAROUSEL_GROUPS_ENDPOINT + "/carousels/options")
+@RequestMapping(CarouselOrderController.CAROUSEL_GROUPS_ENDPOINT + "/carousels/options")
 public class CarouselOptionController extends AbstractCrudControllerForBiIntersections<
         CarouselOption, CarouselOptionDto, Carousel,
         Long,

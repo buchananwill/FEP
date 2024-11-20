@@ -8,6 +8,7 @@ import com.futuredyme.Dto.Generic.Utility.HeatMapSeries;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrderItem;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForCollections;
 import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselOrderService;
@@ -23,9 +24,10 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping(value = CarouselGroupController.CAROUSEL_GROUPS_ENDPOINT + "/orders")
+@RequestMapping(value = CarouselOrderController.CAROUSEL_GROUPS_ENDPOINT + "/orders")
 public class CarouselOrderController extends AbstractCrudControllerForCollections<CarouselOrder, CarouselOrderDto, CarouselOrderItem, WorkProjectSeriesSchema, Long, CarouselOrderItemDto> {
 
+    public static final String CAROUSEL_GROUPS_ENDPOINT = ApiV2.API_V_2 + "/carouselGroups";
     private final Logger logger = LoggerFactory.getLogger(CarouselOrderController.class);
 
     private final CarouselOrderService carouselOrderService;

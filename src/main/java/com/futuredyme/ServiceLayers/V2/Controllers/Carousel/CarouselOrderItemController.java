@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.UUID;
 
-import static com.futuredyme.ServiceLayers.V2.Controllers.Carousel.CarouselGroupController.CAROUSEL_GROUPS_ENDPOINT;
+import static com.futuredyme.ServiceLayers.V2.Controllers.Carousel.CarouselOrderController.CAROUSEL_GROUPS_ENDPOINT;
 
 @RestController
 @RequestMapping(CAROUSEL_GROUPS_ENDPOINT + "/orders/items")
