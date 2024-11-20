@@ -1763,7 +1763,7 @@ create table work_schema_node_aud
         constraint fkcxse1lkfcuikkaj7nqdp9vpsd
             references revinfo,
     revtype                       smallint,
-    children_as                   org_example.children_collection_type,
+    children_as                   children_collection_type,
     dominance_factor              real,
     name                          varchar(50),
     priority                      real,
@@ -2812,7 +2812,7 @@ create table work_schema_node
 (
     id                            bigserial
         primary key,
-    children_as                   org_example.children_collection_type not null,
+    children_as                   children_collection_type not null,
     dominance_factor              real                                 not null,
     name                          varchar(63)                          not null
         constraint uk_87m69e9940hc4hqcr39cyf3la
@@ -3359,9 +3359,9 @@ create view time_span_start_end_view(id, start_time, end_time) as
 SELECT ts.id,
        td_start.instant AS start_time,
        td_end.instant   AS end_time
-FROM org_example.time_span ts
-         JOIN org_example.time_division td_start ON ts.start_time_division_id = td_start.id
-         JOIN org_example.time_division td_end ON ts.end_time_division_id = td_end.id
+FROM time_span ts
+         JOIN time_division td_start ON ts.start_time_division_id = td_start.id
+         JOIN time_division td_end ON ts.end_time_division_id = td_end.id
 ORDER BY td_start.instant;
 
 alter table time_span_start_end_view
@@ -3376,9 +3376,9 @@ SELECT cs.cycle_id,
        tssev.end_time,
        cs.name,
        cycle.cycle_day_zero
-FROM org_example.cycle_subspan cs
-         JOIN org_example.time_span_start_end_view tssev ON cs.time_span_id = tssev.id
-         JOIN org_example.cycle ON cs.cycle_id = cycle.id
+FROM cycle_subspan cs
+         JOIN time_span_start_end_view tssev ON cs.time_span_id = tssev.id
+         JOIN cycle ON cs.cycle_id = cycle.id
 ORDER BY cs.zero_indexed_cycle_day, tssev.start_time;
 
 alter table cycle_subspan_start_end_time_view
@@ -3392,9 +3392,9 @@ WITH earliest_start_time AS (SELECT csg_1.id                 AS group_id,
                                     MIN(cssetv_1.start_time) AS group_start_time,
                                     MAX(cssetv_1.end_time)   AS group_end_time,
                                     COUNT(csj_1.id)          AS size
-                             FROM org_example.cycle_subspan_start_end_time_view cssetv_1
-                                      JOIN org_example.cycle_subspan_join csj_1 ON csj_1.cycle_subspan_id = cssetv_1.id
-                                      JOIN org_example.cycle_subspan_group csg_1
+                             FROM cycle_subspan_start_end_time_view cssetv_1
+                                      JOIN cycle_subspan_join csj_1 ON csj_1.cycle_subspan_id = cssetv_1.id
+                                      JOIN cycle_subspan_group csg_1
                                            ON csj_1.cycle_subspan_group_id = csg_1.id
                              GROUP BY csg_1.id)
 SELECT cssetv.id                                                          AS cycle_subspan_id,
@@ -3408,9 +3408,9 @@ SELECT cssetv.id                                                          AS cyc
        est.group_end_time,
        est.size,
        ROW_NUMBER() OVER (PARTITION BY csg.id ORDER BY cssetv.start_time) AS join_ordinal
-FROM org_example.cycle_subspan_start_end_time_view cssetv
-         JOIN org_example.cycle_subspan_join csj ON csj.cycle_subspan_id = cssetv.id
-         JOIN org_example.cycle_subspan_group csg ON csj.cycle_subspan_group_id = csg.id
+FROM cycle_subspan_start_end_time_view cssetv
+         JOIN cycle_subspan_join csj ON csj.cycle_subspan_id = cssetv.id
+         JOIN cycle_subspan_group csg ON csj.cycle_subspan_group_id = csg.id
          JOIN earliest_start_time est ON csg.id = est.group_id
 ORDER BY cssetv.zero_indexed_cycle_day, est.group_start_time, est.size, cssetv.start_time;
 
@@ -3429,9 +3429,9 @@ SELECT cy.id,
        MAX(csgv.size)                                   AS max_cycle_subspan_group_size,
        MIN(csgv.size)                                   AS min_cycle_subspan_group_size,
        ARRAY_AGG(DISTINCT csgv.size ORDER BY csgv.size) AS cycle_subspan_group_sizes
-FROM org_example.cycle cy
-         JOIN org_example.cycle_subspan_start_end_time_view cs ON cy.id = cs.cycle_id
-         JOIN org_example.cycle_subspan_group_view csgv ON cs.id = csgv.cycle_subspan_id
+FROM cycle cy
+         JOIN cycle_subspan_start_end_time_view cs ON cy.id = cs.cycle_id
+         JOIN cycle_subspan_group_view csgv ON cs.id = csgv.cycle_subspan_id
 GROUP BY cy.id;
 
 alter table cycle_aggregate_view
@@ -3449,12 +3449,12 @@ SELECT wtt.id,
        kl.level_ordinal,
        kls.name  AS knowledge_level_series_name,
        wvt.name  AS work_validation_type_name
-FROM org_example.work_task_type wtt
-         JOIN org_example.work_task_type_name wttn ON wtt.name = wttn.id
-         LEFT JOIN org_example.knowledge_level kl ON wtt.knowledge_level_id = kl.id
-         LEFT JOIN org_example.knowledge_domain kd ON wtt.knowledge_domain_id = kd.id
-         LEFT JOIN org_example.knowledge_level_series kls ON kl.knowledge_level_series_id = kls.id
-         LEFT JOIN org_example.work_validation_type wvt ON wttn.work_validation_type_id = wvt.id;
+FROM work_task_type wtt
+         JOIN work_task_type_name wttn ON wtt.name = wttn.id
+         LEFT JOIN knowledge_level kl ON wtt.knowledge_level_id = kl.id
+         LEFT JOIN knowledge_domain kd ON wtt.knowledge_domain_id = kd.id
+         LEFT JOIN knowledge_level_series kls ON kl.knowledge_level_series_id = kls.id
+         LEFT JOIN work_validation_type wvt ON wttn.work_validation_type_id = wvt.id;
 
 alter table work_task_type_view
     owner to postgres;
@@ -3465,8 +3465,8 @@ SELECT rri.work_task_type_id,
        rri.id AS resource_requirement_item_id,
        rri.provider_role_type_id,
        rt_wtt_s.party_id
-FROM org_example.resource_requirement_item rri
-         JOIN org_example.provider_role_type_work_task_type_suitability rt_wtt_s
+FROM resource_requirement_item rri
+         JOIN provider_role_type_work_task_type_suitability rt_wtt_s
               ON rri.provider_role_type_id = rt_wtt_s.provider_role_type_id AND
                  rri.work_task_type_id = rt_wtt_s.work_task_type_id
 WHERE rt_wtt_s.rating > 0::DOUBLE PRECISION;
@@ -3486,8 +3486,8 @@ SELECT rri.work_task_type_id,
        DENSE_RANK() OVER (ORDER BY (COALESCE(STRING_AGG(rt_wtt_s.party_id::TEXT, ','::TEXT ORDER BY rt_wtt_s.party_id),
                                              'NULL'::TEXT)))                                             AS classification_set_id,
        COUNT(DISTINCT rt_wtt_s.party_id)                                                                 AS available_party_count
-FROM org_example.resource_requirement_item rri
-         LEFT JOIN org_example.provider_role_type_work_task_type_suitability rt_wtt_s
+FROM resource_requirement_item rri
+         LEFT JOIN provider_role_type_work_task_type_suitability rt_wtt_s
                    ON rri.provider_role_type_id = rt_wtt_s.provider_role_type_id AND
                       rri.work_task_type_id = rt_wtt_s.work_task_type_id AND rt_wtt_s.rating > 0::DOUBLE PRECISION
 WHERE rri.provider_role_type_id IS NOT NULL
@@ -3500,7 +3500,7 @@ create view combined_classifications_on_provider_role_suitability(work_task_type
 SELECT work_task_type_id,
        COUNT(resource_requirement_item_id)                                AS num_inner_sets,
        STRING_AGG(party_subset, ';'::TEXT ORDER BY provider_role_type_id) AS classification_list
-FROM org_example.individual_classifications_on_provider_role_suitability
+FROM individual_classifications_on_provider_role_suitability
 GROUP BY work_task_type_id;
 
 alter table combined_classifications_on_provider_role_suitability
@@ -3513,8 +3513,8 @@ SELECT cc.work_task_type_id,
        cc.num_inner_sets,
        COUNT(DISTINCT rs.party_id)                         AS available_parties,
        DENSE_RANK() OVER (ORDER BY cc.classification_list) AS classification_set_id
-FROM org_example.combined_classifications_on_provider_role_suitability cc
-         JOIN org_example.relevant_provider_role_suitabilities rs ON rs.work_task_type_id = cc.work_task_type_id
+FROM combined_classifications_on_provider_role_suitability cc
+         JOIN relevant_provider_role_suitabilities rs ON rs.work_task_type_id = cc.work_task_type_id
 GROUP BY cc.work_task_type_id, cc.classification_list, cc.num_inner_sets;
 
 alter table classification_with_available_parties_count
@@ -3526,8 +3526,8 @@ SELECT rri.work_task_type_id,
        rri.id AS resource_requirement_item_id,
        rri.asset_role_type_id,
        rt_wtt_s.asset_id
-FROM org_example.resource_requirement_item rri
-         JOIN org_example.asset_role_work_task_suitability rt_wtt_s
+FROM resource_requirement_item rri
+         JOIN asset_role_work_task_suitability rt_wtt_s
               ON rri.asset_role_type_id = rt_wtt_s.asset_role_type_id AND
                  rri.work_task_type_id = rt_wtt_s.work_task_type_id
 WHERE rt_wtt_s.rating > 0::DOUBLE PRECISION;
@@ -3547,8 +3547,8 @@ SELECT rri.work_task_type_id,
        DENSE_RANK() OVER (ORDER BY (COALESCE(STRING_AGG(rt_wtt_s.asset_id::TEXT, ','::TEXT ORDER BY rt_wtt_s.asset_id),
                                              'NULL'::TEXT)))                                             AS classification_set_id,
        COUNT(DISTINCT rt_wtt_s.asset_id)                                                                 AS available_asset_count
-FROM org_example.resource_requirement_item rri
-         LEFT JOIN org_example.asset_role_work_task_suitability rt_wtt_s
+FROM resource_requirement_item rri
+         LEFT JOIN asset_role_work_task_suitability rt_wtt_s
                    ON rri.asset_role_type_id = rt_wtt_s.asset_role_type_id AND
                       rri.work_task_type_id = rt_wtt_s.work_task_type_id AND rt_wtt_s.rating > 0::DOUBLE PRECISION
 WHERE rri.asset_role_type_id IS NOT NULL
@@ -3561,7 +3561,7 @@ create view combined_classifications_on_asset_role_suitability(work_task_type_id
 SELECT work_task_type_id,
        COUNT(resource_requirement_item_id)                             AS num_inner_sets,
        STRING_AGG(asset_subset, ';'::TEXT ORDER BY asset_role_type_id) AS classification_list
-FROM org_example.individual_classifications_on_asset_role_suitability
+FROM individual_classifications_on_asset_role_suitability
 GROUP BY work_task_type_id;
 
 alter table combined_classifications_on_asset_role_suitability
@@ -3574,8 +3574,8 @@ SELECT cc.work_task_type_id,
        cc.num_inner_sets,
        COUNT(DISTINCT rs.asset_id)                         AS available_assets,
        DENSE_RANK() OVER (ORDER BY cc.classification_list) AS classification_set_id
-FROM org_example.combined_classifications_on_asset_role_suitability cc
-         JOIN org_example.relevant_asset_role_suitabilities rs ON rs.work_task_type_id = cc.work_task_type_id
+FROM combined_classifications_on_asset_role_suitability cc
+         JOIN relevant_asset_role_suitabilities rs ON rs.work_task_type_id = cc.work_task_type_id
 GROUP BY cc.work_task_type_id, cc.classification_list, cc.num_inner_sets;
 
 alter table classification_with_available_assets_count
@@ -3586,7 +3586,7 @@ SELECT id,
        size,
        work_project_series_schema_id,
        GENERATE_SERIES(1, count) AS allocation_index
-FROM org_example.delivery_allocation;
+FROM delivery_allocation;
 
 alter table expanded_delivery_allocations
     owner to postgres;
@@ -3594,7 +3594,7 @@ alter table expanded_delivery_allocations
 create view work_project_series_schema_total_count(work_project_series_schema_id, total_count) as
 SELECT work_project_series_schema_id,
        COUNT(*) AS total_count
-FROM org_example.expanded_delivery_allocations
+FROM expanded_delivery_allocations
 GROUP BY work_project_series_schema_id;
 
 alter table work_project_series_schema_total_count
@@ -3605,7 +3605,7 @@ SELECT work_project_series_schema_id,
        size,
        allocation_index,
        ROW_NUMBER() OVER (PARTITION BY work_project_series_schema_id ORDER BY size DESC) AS rank
-FROM org_example.expanded_delivery_allocations;
+FROM expanded_delivery_allocations;
 
 alter table ranked_expanded_allocations
     owner to postgres;
@@ -3617,8 +3617,8 @@ SELECT coi.assigned_carousel_option_id                                       AS 
        wpss.user_to_provider_ratio                                           AS breakpoint,
        COUNT(coi.*)                                                          AS user_count,
        CEILING(COUNT(coi.*)::DOUBLE PRECISION / wpss.user_to_provider_ratio) AS courses_needed
-FROM org_example.carousel_order_item coi
-         JOIN org_example.work_project_series_schema wpss ON coi.work_project_series_schema_id = wpss.id
+FROM carousel_order_item coi
+         JOIN work_project_series_schema wpss ON coi.work_project_series_schema_id = wpss.id
 WHERE coi.active = TRUE
 GROUP BY wpss.user_to_provider_ratio, coi.work_project_series_schema_id, coi.assigned_carousel_option_id;
 
@@ -3629,9 +3629,9 @@ create view work_schema_node_leaf_view(work_project_series_schema_id, work_schem
 SELECT wsn.work_project_series_schema_id,
        wsn.id                                              AS work_schema_node_id,
        COALESCE(cnfco.courses_needed, 1::DOUBLE PRECISION) AS number_needed
-FROM org_example.work_schema_node wsn
-         LEFT JOIN org_example.parallel_wps_needed_for_carousel_options cnfco ON wsn.id = cnfco.carousel_option_id
-         LEFT JOIN org_example.carousel_option co ON wsn.id = co.work_schema_node_id
+FROM work_schema_node wsn
+         LEFT JOIN parallel_wps_needed_for_carousel_options cnfco ON wsn.id = cnfco.carousel_option_id
+         LEFT JOIN carousel_option co ON wsn.id = co.work_schema_node_id
 WHERE wsn.work_project_series_schema_id IS NOT NULL
   AND (cnfco.carousel_option_id IS NOT NULL OR co.work_schema_node_id IS NULL);
 
@@ -3642,12 +3642,12 @@ create view work_schema_node_leaf_allocation_area
             (total_allocation_area, work_schema_node_id, work_project_series_schema_id) as
 WITH sum_of_allocations AS (SELECT SUM(rea.size) AS allocation_area,
                                    rea.work_project_series_schema_id
-                            FROM org_example.ranked_expanded_allocations rea
+                            FROM ranked_expanded_allocations rea
                             GROUP BY rea.work_project_series_schema_id)
 SELECT wsnlv.number_needed * soa.allocation_area::DOUBLE PRECISION AS total_allocation_area,
        wsnlv.work_schema_node_id,
        wsnlv.work_project_series_schema_id
-FROM org_example.work_schema_node_leaf_view wsnlv
+FROM work_schema_node_leaf_view wsnlv
          JOIN sum_of_allocations soa ON wsnlv.work_project_series_schema_id = soa.work_project_series_schema_id;
 
 alter table work_schema_node_leaf_allocation_area
@@ -3660,9 +3660,9 @@ SELECT id,
        children_as,
        dominance_factor,
        work_project_series_schema_id
-FROM org_example.work_schema_node wsn
+FROM work_schema_node wsn
 WHERE (id IN (SELECT wsc.child_id
-              FROM org_example.work_schema_closure wsc
+              FROM work_schema_closure wsc
               GROUP BY wsc.child_id
               HAVING COUNT(wsc.child_id) = 1));
 
@@ -3677,10 +3677,10 @@ SELECT wsnlaa.total_allocation_area,
        wsnlaa.work_project_series_schema_id,
        wsnr.id AS root_node_id,
        wsna.organization_id
-FROM org_example.work_schema_node_assignment wsna
-         JOIN org_example.work_schema_node_roots wsnr ON wsnr.id = wsna.work_schema_node_id
-         JOIN org_example.work_schema_closure wsc ON wsnr.id = wsc.parent_id
-         JOIN org_example.work_schema_node_leaf_allocation_area wsnlaa ON wsc.child_id = wsnlaa.work_schema_node_id;
+FROM work_schema_node_assignment wsna
+         JOIN work_schema_node_roots wsnr ON wsnr.id = wsna.work_schema_node_id
+         JOIN work_schema_closure wsc ON wsnr.id = wsc.parent_id
+         JOIN work_schema_node_leaf_allocation_area wsnlaa ON wsc.child_id = wsnlaa.work_schema_node_id;
 
 alter table work_schema_nodes_in_allocation_tree
     owner to postgres;
@@ -3698,11 +3698,11 @@ SELECT aggregated_data.task_area,
        wttv.level_ordinal,
        wttv.knowledge_level_series_name,
        wttv.work_validation_type_name AS delivery_validation_name
-FROM org_example.work_task_type_view wttv
+FROM work_task_type_view wttv
          JOIN (SELECT wpss.work_task_type_id,
                       SUM(wsniat.total_allocation_area) AS task_area
-               FROM org_example.work_schema_nodes_in_allocation_tree wsniat
-                        JOIN org_example.work_project_series_schema wpss
+               FROM work_schema_nodes_in_allocation_tree wsniat
+                        JOIN work_project_series_schema wpss
                              ON wsniat.work_project_series_schema_id = wpss.id
                GROUP BY wpss.work_task_type_id) aggregated_data ON wttv.id = aggregated_data.work_task_type_id;
 
@@ -3715,12 +3715,12 @@ SELECT aggregated_data.task_area,
        kd.name,
        kd.short_code,
        kd.color_id
-FROM org_example.knowledge_domain kd
+FROM knowledge_domain kd
          JOIN (SELECT kd_1.id,
                       SUM(wttwtaa.task_area) AS task_area
-               FROM org_example.task_area_per_work_task_type wttwtaa
-                        JOIN org_example.work_task_type wtt ON wttwtaa.id = wtt.id
-                        JOIN org_example.knowledge_domain kd_1 ON wtt.knowledge_domain_id = kd_1.id
+               FROM task_area_per_work_task_type wttwtaa
+                        JOIN work_task_type wtt ON wttwtaa.id = wtt.id
+                        JOIN knowledge_domain kd_1 ON wtt.knowledge_domain_id = kd_1.id
                GROUP BY kd_1.id) aggregated_data ON kd.id = aggregated_data.id;
 
 alter table task_area_per_knowledge_domain
@@ -3733,12 +3733,12 @@ SELECT aggregated_data.task_area,
        kl.name,
        kl.knowledge_level_series_id,
        kl.color_id
-FROM org_example.knowledge_level kl
+FROM knowledge_level kl
          JOIN (SELECT kl_1.id,
                       SUM(tapwtt.task_area) AS task_area
-               FROM org_example.task_area_per_work_task_type tapwtt
-                        JOIN org_example.work_task_type wtt ON tapwtt.id = wtt.id
-                        JOIN org_example.knowledge_level kl_1 ON kl_1.id = wtt.knowledge_level_id
+               FROM task_area_per_work_task_type tapwtt
+                        JOIN work_task_type wtt ON tapwtt.id = wtt.id
+                        JOIN knowledge_level kl_1 ON kl_1.id = wtt.knowledge_level_id
                GROUP BY kl_1.id) aggregated_data ON kl.id = aggregated_data.id;
 
 alter table task_area_per_knowledge_level
@@ -3752,11 +3752,11 @@ SELECT car.carousel_ordinal,
        car.carousel_group_id,
        rea.rank      AS delivery_allocation_rank,
        MAX(rea.size) AS rank_size
-FROM org_example.carousel car
-         JOIN org_example.work_schema_closure wsc ON wsc.child_id = car.work_schema_node_id
-         JOIN org_example.work_schema_closure wsc_car_par ON wsc_car_par.parent_id = car.work_schema_node_id
-         JOIN org_example.work_schema_node_leaf_view wsnlv ON wsnlv.work_schema_node_id = wsc_car_par.child_id
-         JOIN org_example.ranked_expanded_allocations rea
+FROM carousel car
+         JOIN work_schema_closure wsc ON wsc.child_id = car.work_schema_node_id
+         JOIN work_schema_closure wsc_car_par ON wsc_car_par.parent_id = car.work_schema_node_id
+         JOIN work_schema_node_leaf_view wsnlv ON wsnlv.work_schema_node_id = wsc_car_par.child_id
+         JOIN ranked_expanded_allocations rea
               ON wsnlv.work_project_series_schema_id = rea.work_project_series_schema_id
 GROUP BY rea.rank, car.work_schema_node_id
 ORDER BY car.work_schema_node_id, rea.rank;
@@ -3771,10 +3771,10 @@ SELECT id,
        children_as,
        dominance_factor,
        work_project_series_schema_id
-FROM org_example.work_schema_node wsn
+FROM work_schema_node wsn
 WHERE NOT (id IN (SELECT carousel.work_schema_node_id
-                  FROM org_example.carousel))
-  AND children_as = 'CAROUSEL'::org_example.children_collection_type;
+                  FROM carousel))
+  AND children_as = 'CAROUSEL'::children_collection_type;
 
 alter table custom_carousels
     owner to postgres;
@@ -3785,11 +3785,11 @@ create view carousel_aggregated_allocations_custom
 WITH aggregated_carousel_delivery_allocations AS (SELECT cc.id,
                                                          rea.rank      AS delivery_allocation_rank,
                                                          MAX(rea.size) AS rank_size
-                                                  FROM org_example.custom_carousels cc
-                                                           JOIN org_example.work_schema_closure wsc ON wsc.parent_id = cc.id
-                                                           JOIN org_example.work_schema_node_leaf_view wsnlv
+                                                  FROM custom_carousels cc
+                                                           JOIN work_schema_closure wsc ON wsc.parent_id = cc.id
+                                                           JOIN work_schema_node_leaf_view wsnlv
                                                                 ON wsnlv.work_schema_node_id = wsc.child_id
-                                                           JOIN org_example.ranked_expanded_allocations rea
+                                                           JOIN ranked_expanded_allocations rea
                                                                 ON wsnlv.work_project_series_schema_id = rea.work_project_series_schema_id
                                                   GROUP BY rea.rank, cc.id)
 SELECT cc2.id,
@@ -3800,7 +3800,7 @@ SELECT cc2.id,
        cc2.work_project_series_schema_id,
        acda.delivery_allocation_rank,
        acda.rank_size
-FROM org_example.custom_carousels cc2
+FROM custom_carousels cc2
          JOIN aggregated_carousel_delivery_allocations acda ON acda.id = cc2.id;
 
 alter table carousel_aggregated_allocations_custom
@@ -3808,11 +3808,11 @@ alter table carousel_aggregated_allocations_custom
 
 create view leaf_node_ids_on_a_carousel(child_id) as
 SELECT DISTINCT child_id
-FROM org_example.work_schema_closure wsc
+FROM work_schema_closure wsc
 WHERE (parent_id IN (SELECT DISTINCT caac.id
-                     FROM org_example.carousel_aggregated_allocations_custom caac))
+                     FROM carousel_aggregated_allocations_custom caac))
    OR (parent_id IN (SELECT DISTINCT caam.work_schema_node_id
-                     FROM org_example.carousel_aggregated_allocations_managed caam));
+                     FROM carousel_aggregated_allocations_managed caam));
 
 alter table leaf_node_ids_on_a_carousel
     owner to postgres;
@@ -3821,9 +3821,9 @@ create view leaf_nodes_open_bundled(work_project_series_schema_id, work_schema_n
 SELECT work_project_series_schema_id,
        work_schema_node_id,
        number_needed
-FROM org_example.work_schema_node_leaf_view wsnlv
+FROM work_schema_node_leaf_view wsnlv
 WHERE NOT (work_schema_node_id IN (SELECT lnioac.child_id
-                                   FROM org_example.leaf_node_ids_on_a_carousel lnioac));
+                                   FROM leaf_node_ids_on_a_carousel lnioac));
 
 alter table leaf_nodes_open_bundled
     owner to postgres;
@@ -3835,8 +3835,8 @@ SELECT lnob.work_project_series_schema_id,
        lnob.number_needed,
        rea.size AS rank_size,
        rea.rank AS delivery_allocation_rank
-FROM org_example.leaf_nodes_open_bundled lnob
-         JOIN org_example.ranked_expanded_allocations rea
+FROM leaf_nodes_open_bundled lnob
+         JOIN ranked_expanded_allocations rea
               ON rea.work_project_series_schema_id = lnob.work_project_series_schema_id;
 
 alter table leaf_nodes_with_ranked_expanded_allocations
@@ -3846,21 +3846,21 @@ create view work_schema_node_rollup_aggregated_allocations(root_node_id, rank_si
 WITH combined_rank_sizes AS (SELECT wsc.parent_id AS root_node_id,
                                     caam.rank_size,
                                     caam.delivery_allocation_rank
-                             FROM org_example.carousel_aggregated_allocations_managed caam
-                                      JOIN org_example.work_schema_closure wsc
+                             FROM carousel_aggregated_allocations_managed caam
+                                      JOIN work_schema_closure wsc
                                            ON wsc.child_id = caam.work_schema_node_id
                              UNION ALL
                              SELECT wsc.parent_id AS root_node_id,
                                     caac.rank_size,
                                     caac.delivery_allocation_rank
-                             FROM org_example.carousel_aggregated_allocations_custom caac
-                                      JOIN org_example.work_schema_closure wsc ON wsc.child_id = caac.id
+                             FROM carousel_aggregated_allocations_custom caac
+                                      JOIN work_schema_closure wsc ON wsc.child_id = caac.id
                              UNION ALL
                              SELECT wsc.parent_id AS root_node_id,
                                     lnwrea.rank_size,
                                     lnwrea.delivery_allocation_rank
-                             FROM org_example.leaf_nodes_with_ranked_expanded_allocations lnwrea
-                                      JOIN org_example.work_schema_closure wsc
+                             FROM leaf_nodes_with_ranked_expanded_allocations lnwrea
+                                      JOIN work_schema_closure wsc
                                            ON wsc.child_id = lnwrea.work_schema_node_id)
 SELECT root_node_id,
        rank_size,
@@ -3876,13 +3876,13 @@ create view work_schema_node_root_total_delivery_allocation_rollup(id, name, del
 WITH wsnr_allocation_areas AS (SELECT wsnr.id,
                                       wsnraa.rank_size_count * wsnraa.rank_size AS allocation_area_per_size,
                                       wsnraa.rank_size
-                               FROM org_example.work_schema_node_rollup_aggregated_allocations wsnraa
-                                        JOIN org_example.work_schema_node_roots wsnr ON wsnr.id = wsnraa.root_node_id
+                               FROM work_schema_node_rollup_aggregated_allocations wsnraa
+                                        JOIN work_schema_node_roots wsnr ON wsnr.id = wsnraa.root_node_id
                                GROUP BY wsnr.id, wsnraa.rank_size, wsnraa.rank_size_count)
 SELECT wsnr2.id,
        wsnr2.name,
        SUM(wsnr_allocation_areas.allocation_area_per_size) AS delivery_allocation_sum
-FROM org_example.work_schema_node_roots wsnr2
+FROM work_schema_node_roots wsnr2
          JOIN wsnr_allocation_areas ON wsnr_allocation_areas.id = wsnr2.id
 GROUP BY wsnr2.id, wsnr2.name;
 
@@ -3893,7 +3893,7 @@ create view cycle_subspan_group_size_count(size, count, cycle_id) as
 SELECT size,
        COUNT(DISTINCT cycle_subspan_group_id) AS count,
        cycle_id
-FROM org_example.cycle_subspan_group_view csgv
+FROM cycle_subspan_group_view csgv
 GROUP BY size, cycle_id;
 
 alter table cycle_subspan_group_size_count
@@ -3907,9 +3907,9 @@ SELECT wsn.name,
        wsnraa.rank_size_count,
        csgsc.count - wsnraa.rank_size_count AS residual_csg_count,
        csgsc.cycle_id
-FROM org_example.work_schema_node_rollup_aggregated_allocations wsnraa
-         JOIN org_example.cycle_subspan_group_size_count csgsc ON csgsc.size = wsnraa.rank_size
-         JOIN org_example.work_schema_node wsn ON wsn.id = wsnraa.root_node_id;
+FROM work_schema_node_rollup_aggregated_allocations wsnraa
+         JOIN cycle_subspan_group_size_count csgsc ON csgsc.size = wsnraa.rank_size
+         JOIN work_schema_node wsn ON wsn.id = wsnraa.root_node_id;
 
 alter table work_schema_node_allocation_rollup_feasibility_csg_sizes
     owner to postgres;
@@ -3921,8 +3921,8 @@ SELECT wsnt.id,
        wsnt.delivery_allocation_sum,
        cav.cycle_subspan_count::NUMERIC - wsnt.delivery_allocation_sum AS residual_cycle_subspan_count,
        cav.id                                                          AS cycle_id
-FROM org_example.work_schema_node_root_total_delivery_allocation_rollup wsnt
-         CROSS JOIN org_example.cycle_aggregate_view cav;
+FROM work_schema_node_root_total_delivery_allocation_rollup wsnt
+         CROSS JOIN cycle_aggregate_view cav;
 
 alter table work_schema_node_allocation_rollup_feasibility_total
     owner to postgres;
@@ -3930,7 +3930,7 @@ alter table work_schema_node_allocation_rollup_feasibility_total
 create view organization_leaf_id_view(organization_id) as
 WITH parent_counts AS (SELECT org_rel.parent_id,
                               COUNT(org_rel.parent_id) AS parent_count
-                       FROM org_example.organization_relationship org_rel
+                       FROM organization_relationship org_rel
                        GROUP BY org_rel.parent_id)
 SELECT parent_id AS organization_id
 FROM parent_counts
@@ -3942,9 +3942,9 @@ alter table organization_leaf_id_view
 create view organization_leaf_assignment_inheritance(organization_id, work_schema_node_id) as
 SELECT o_leaf.organization_id,
        wsna.work_schema_node_id
-FROM org_example.organization_leaf_id_view o_leaf
-         JOIN org_example.organization_relationship org_rel ON org_rel.child_id = o_leaf.organization_id
-         JOIN org_example.work_schema_node_assignment wsna ON wsna.organization_id = org_rel.parent_id;
+FROM organization_leaf_id_view o_leaf
+         JOIN organization_relationship org_rel ON org_rel.child_id = o_leaf.organization_id
+         JOIN work_schema_node_assignment wsna ON wsna.organization_id = org_rel.parent_id;
 
 alter table organization_leaf_assignment_inheritance
     owner to postgres;
@@ -3953,8 +3953,8 @@ create view organization_leaf_allocation_inheritance(organization_id, rank_size,
 SELECT olai.organization_id,
        wsnraa.rank_size,
        SUM(wsnraa.rank_size_count) AS rank_size_inherited_allocation
-FROM org_example.organization_leaf_assignment_inheritance olai
-         JOIN org_example.work_schema_node_rollup_aggregated_allocations wsnraa
+FROM organization_leaf_assignment_inheritance olai
+         JOIN work_schema_node_rollup_aggregated_allocations wsnraa
               ON wsnraa.root_node_id = olai.work_schema_node_id
 GROUP BY olai.organization_id, wsnraa.rank_size;
 
@@ -3969,8 +3969,8 @@ SELECT olai.organization_id,
        olai.rank_size_inherited_allocation,
        csgsc.count::NUMERIC - olai.rank_size_inherited_allocation AS residual_cycle_subspan_groups_per_size,
        csgsc.cycle_id
-FROM org_example.organization_leaf_allocation_inheritance olai
-         JOIN org_example.cycle_subspan_group_size_count csgsc ON csgsc.size = olai.rank_size;
+FROM organization_leaf_allocation_inheritance olai
+         JOIN cycle_subspan_group_size_count csgsc ON csgsc.size = olai.rank_size;
 
 alter table organization_leaf_cycle_subspan_group_feasibility
     owner to postgres;
@@ -3979,7 +3979,7 @@ create view organization_leaf_total_allocation_per_csg_size(organization_id, ran
 SELECT organization_id,
        rank_size,
        rank_size_inherited_allocation * rank_size::NUMERIC AS total_inherited_allocation
-FROM org_example.organization_leaf_allocation_inheritance olai;
+FROM organization_leaf_allocation_inheritance olai;
 
 alter table organization_leaf_total_allocation_per_csg_size
     owner to postgres;
@@ -3990,8 +3990,8 @@ SELECT oltapcs.organization_id,
        SUM(oltapcs.total_inherited_allocation)                                    AS total_allocation_all_sizes,
        cav.cycle_subspan_count::NUMERIC - SUM(oltapcs.total_inherited_allocation) AS residual_cycle_subspan_count,
        cav.id                                                                     AS cycle_id
-FROM org_example.organization_leaf_total_allocation_per_csg_size oltapcs
-         CROSS JOIN org_example.cycle_aggregate_view cav
+FROM organization_leaf_total_allocation_per_csg_size oltapcs
+         CROSS JOIN cycle_aggregate_view cav
 GROUP BY oltapcs.organization_id, cav.id, cav.cycle_subspan_count;
 
 alter table organization_leaf_total_allocation_feasibility
@@ -4005,9 +4005,9 @@ SELECT wsnlv.work_project_series_schema_id,
        wsn_root_rollup.delivery_allocation_sum AS root_total,
        wsn_root_rollup.name                    AS root_name,
        wsn_root_rollup.id                      AS root_id
-FROM org_example.work_schema_node_leaf_view wsnlv
-         JOIN org_example.work_schema_closure wsc ON wsnlv.work_schema_node_id = wsc.child_id
-         JOIN org_example.work_schema_node_root_total_delivery_allocation_rollup wsn_root_rollup
+FROM work_schema_node_leaf_view wsnlv
+         JOIN work_schema_closure wsc ON wsnlv.work_schema_node_id = wsc.child_id
+         JOIN work_schema_node_root_total_delivery_allocation_rollup wsn_root_rollup
               ON wsn_root_rollup.id = wsc.parent_id;
 
 alter table work_schema_node_leaves_and_root_roll_ups
@@ -4016,7 +4016,7 @@ alter table work_schema_node_leaves_and_root_roll_ups
 create view cycle_subspan_index(cycle_subspan_index, id) as
 SELECT ROW_NUMBER() OVER (PARTITION BY cycle_id ORDER BY zero_indexed_cycle_day, start_time) AS cycle_subspan_index,
        id
-FROM org_example.cycle_subspan_start_end_time_view cssev
+FROM cycle_subspan_start_end_time_view cssev
 ORDER BY start_time;
 
 alter table cycle_subspan_index
@@ -4026,7 +4026,7 @@ create view work_task_type_area_index(work_task_type_index, id, task_area) as
 SELECT ROW_NUMBER() OVER (ORDER BY task_area DESC) AS work_task_type_index,
        id,
        task_area
-FROM org_example.task_area_per_work_task_type tabwtt
+FROM task_area_per_work_task_type tabwtt
 ORDER BY task_area;
 
 alter table work_task_type_area_index
@@ -4036,8 +4036,8 @@ create view person_first_name_last_name(person_id, first_name_last_name) as
 SELECT pn.person_id,
        STRING_AGG(COALESCE(pn.value, 'UNKNOWN'::CHARACTER VARYING)::TEXT, ' '::TEXT
                   ORDER BY pn.name_ordinal DESC) AS first_name_last_name
-FROM org_example.person_name pn
-         JOIN org_example.person ON pn.person_id = person.id
+FROM person_name pn
+         JOIN person ON pn.person_id = person.id
 WHERE pn.name_ordinal <= 1
 GROUP BY pn.person_id;
 
@@ -4064,13 +4064,13 @@ SELECT ur.id,
        p.date_of_birth,
        urt.name                                             AS user_role_type_name,
        urt.id                                               AS user_role_type_id
-FROM org_example.user_role ur
-         JOIN org_example.role ON ur.id = role.id
-         JOIN org_example.knowledge_level_series kls ON ur.knowledge_level_series_id = kls.id
-         LEFT JOIN org_example.person_first_name_last_name pfnln ON pfnln.person_id = ur.party_id
-         LEFT JOIN org_example.organization org ON ur.party_id = org.id
-         JOIN org_example.party p ON ur.party_id = p.id
-         JOIN org_example.user_role_type urt ON ur.user_role_type_id = urt.id;
+FROM user_role ur
+         JOIN role ON ur.id = role.id
+         JOIN knowledge_level_series kls ON ur.knowledge_level_series_id = kls.id
+         LEFT JOIN person_first_name_last_name pfnln ON pfnln.person_id = ur.party_id
+         LEFT JOIN organization org ON ur.party_id = org.id
+         JOIN party p ON ur.party_id = p.id
+         JOIN user_role_type urt ON ur.user_role_type_id = urt.id;
 
 alter table user_role_view
     owner to postgres;
@@ -4078,7 +4078,7 @@ alter table user_role_view
 create view delivery_allocation_lists(allocation_list, work_project_series_schema_id) as
 SELECT STRING_AGG(size::TEXT, ','::TEXT ORDER BY size DESC, allocation_index) AS allocation_list,
        work_project_series_schema_id
-FROM org_example.expanded_delivery_allocations eda
+FROM expanded_delivery_allocations eda
 GROUP BY work_project_series_schema_id;
 
 alter table delivery_allocation_lists
@@ -4091,9 +4091,9 @@ SELECT wpss.id,
        wttv.knowledge_domain_name,
        wttv.knowledge_level_name,
        dal.allocation_list
-FROM org_example.work_project_series_schema wpss
-         LEFT JOIN org_example.work_task_type_view wttv ON wttv.id = wpss.work_task_type_id
-         LEFT JOIN org_example.delivery_allocation_lists dal ON wpss.id = dal.work_project_series_schema_id;
+FROM work_project_series_schema wpss
+         LEFT JOIN work_task_type_view wttv ON wttv.id = wpss.work_task_type_id
+         LEFT JOIN delivery_allocation_lists dal ON wpss.id = dal.work_project_series_schema_id;
 
 alter table work_project_series_schema_summary
     owner to postgres;
@@ -4105,7 +4105,7 @@ as
 SELECT wsn.name,
        CASE
            WHEN (wsn.id IN (SELECT car.work_schema_node_id
-                            FROM org_example.carousel car)) THEN 'CAROUSEL'::org_example.children_collection_type
+                            FROM carousel car)) THEN 'CAROUSEL'::children_collection_type
            ELSE wsn.children_as
            END         AS children_as,
        wsn.dominance_factor,
@@ -4117,17 +4117,17 @@ SELECT wsn.name,
        wsn_parent.name AS parent_node_name,
        CASE
            WHEN (wsn.id IN (SELECT car.work_schema_node_id
-                            FROM org_example.carousel car)) THEN 'CAROUSEL'::TEXT
+                            FROM carousel car)) THEN 'CAROUSEL'::TEXT
            WHEN (wsn.id IN (SELECT cg.work_schema_node_id
-                            FROM org_example.carousel_group cg)) THEN 'CAROUSEL_GROUP'::TEXT
+                            FROM carousel_group cg)) THEN 'CAROUSEL_GROUP'::TEXT
            ELSE 'NONE'::TEXT
            END         AS auto
-FROM org_example.work_schema_node wsn
-         LEFT JOIN org_example.work_project_series_schema_summary wpss ON wsn.work_project_series_schema_id = wpss.id
-         LEFT JOIN org_example.work_schema_closure wsc ON wsn.id = wsc.child_id AND wsc.depth = 1
-         LEFT JOIN org_example.work_schema_node wsn_parent ON wsc.parent_id = wsn_parent.id
+FROM work_schema_node wsn
+         LEFT JOIN work_project_series_schema_summary wpss ON wsn.work_project_series_schema_id = wpss.id
+         LEFT JOIN work_schema_closure wsc ON wsn.id = wsc.child_id AND wsc.depth = 1
+         LEFT JOIN work_schema_node wsn_parent ON wsc.parent_id = wsn_parent.id
 WHERE NOT (wsn.id IN (SELECT co.work_schema_node_id
-                      FROM org_example.carousel_option co));
+                      FROM carousel_option co));
 
 alter table work_schema_node_manual_definitions
     owner to postgres;
@@ -4139,9 +4139,9 @@ SELECT cg.name AS carousel_group_name,
        wpss.knowledge_domain_name,
        wpss.knowledge_level_name,
        wpss.allocation_list
-FROM org_example.carousel_group cg
-         JOIN org_example.carousel_group_option cgo ON cgo.carousel_group_id = cg.work_schema_node_id
-         JOIN org_example.work_project_series_schema_summary wpss ON cgo.work_project_series_schema_id = wpss.id;
+FROM carousel_group cg
+         JOIN carousel_group_option cgo ON cgo.carousel_group_id = cg.work_schema_node_id
+         JOIN work_project_series_schema_summary wpss ON cgo.work_project_series_schema_id = wpss.id;
 
 alter table auto_carousel_group_options
     owner to postgres;
@@ -4152,10 +4152,10 @@ SELECT kd.name,
        kd_parent.name                                                                          AS parent_knowledge_domain,
        ((((((('rgb('::TEXT || color.red::TEXT) || ' '::TEXT) || color.green::TEXT) || ' '::TEXT) || color.blue::TEXT) ||
          ' '::TEXT) || ROUND((color.alpha * 100 / 255)::DOUBLE PRECISION)::TEXT) || '%)'::TEXT AS css_rgb
-FROM org_example.knowledge_domain kd
-         LEFT JOIN org_example.color ON kd.color_id = color.id
-         LEFT JOIN org_example.knowledge_domain_closure kdc ON kd.id = kdc.child_id
-         LEFT JOIN org_example.knowledge_domain kd_parent ON kd_parent.id = kdc.parent_id AND kdc.depth = 1;
+FROM knowledge_domain kd
+         LEFT JOIN color ON kd.color_id = color.id
+         LEFT JOIN knowledge_domain_closure kdc ON kd.id = kdc.child_id
+         LEFT JOIN knowledge_domain kd_parent ON kd_parent.id = kdc.parent_id AND kdc.depth = 1;
 
 alter table knowledge_domains_with_parent_and_rgb
     owner to postgres;
@@ -4170,12 +4170,12 @@ SELECT pn_first.value AS first_name,
        wttv.knowledge_domain_name,
        wttv.knowledge_level_name,
        wtt_prt_sv.rating
-FROM org_example.person p
-         JOIN org_example.provider_role_type_work_task_type_suitability wtt_prt_sv ON wtt_prt_sv.party_id = p.id
-         JOIN org_example.work_task_type_view wttv ON wttv.id = wtt_prt_sv.work_task_type_id
-         JOIN org_example.provider_role_type prt ON wtt_prt_sv.provider_role_type_id = prt.id
-         LEFT JOIN org_example.person_name pn_first ON p.id = pn_first.person_id AND pn_first.name_ordinal = 1
-         LEFT JOIN org_example.person_name pn_last ON p.id = pn_last.person_id AND pn_last.name_ordinal = 0;
+FROM person p
+         JOIN provider_role_type_work_task_type_suitability wtt_prt_sv ON wtt_prt_sv.party_id = p.id
+         JOIN work_task_type_view wttv ON wttv.id = wtt_prt_sv.work_task_type_id
+         JOIN provider_role_type prt ON wtt_prt_sv.provider_role_type_id = prt.id
+         LEFT JOIN person_name pn_first ON p.id = pn_first.person_id AND pn_first.name_ordinal = 1
+         LEFT JOIN person_name pn_last ON p.id = pn_last.person_id AND pn_last.name_ordinal = 0;
 
 alter table person_provider_suitability_summary
     owner to postgres;
@@ -4192,11 +4192,11 @@ SELECT ass.name,
        wttv.knowledge_domain_name,
        wttv.knowledge_level_name,
        wtt_prt_sv.rating
-FROM org_example.asset ass
-         JOIN org_example.asset_role_work_task_suitability wtt_prt_sv ON wtt_prt_sv.asset_id = ass.id
-         JOIN org_example.work_task_type_view wttv ON wttv.id = wtt_prt_sv.work_task_type_id
-         JOIN org_example.asset_type asst ON ass.type_id = asst.id
-         JOIN org_example.asset_role_type art ON wtt_prt_sv.asset_role_type_id = art.id;
+FROM asset ass
+         JOIN asset_role_work_task_suitability wtt_prt_sv ON wtt_prt_sv.asset_id = ass.id
+         JOIN work_task_type_view wttv ON wttv.id = wtt_prt_sv.work_task_type_id
+         JOIN asset_type asst ON ass.type_id = asst.id
+         JOIN asset_role_type art ON wtt_prt_sv.asset_role_type_id = art.id;
 
 alter table asset_role_suitability_summary
     owner to postgres;
@@ -4206,12 +4206,12 @@ SELECT org.name,
        ot.name                                  AS type_name,
        STRING_AGG(org_p.name::TEXT, ', '::TEXT) AS parent_names,
        wsn.name                                 AS work_schema_node_name
-FROM org_example.organization org
-         LEFT JOIN org_example.work_schema_node_assignment wsna ON org.id = wsna.organization_id
-         LEFT JOIN org_example.work_schema_node wsn ON wsna.work_schema_node_id = wsn.id
-         LEFT JOIN org_example.organization_relationship orgr ON org.id = orgr.child_id AND orgr.depth = 1
-         LEFT JOIN org_example.organization org_p ON orgr.parent_id = org_p.id
-         JOIN org_example.organization_type ot ON org.type_id = ot.id
+FROM organization org
+         LEFT JOIN work_schema_node_assignment wsna ON org.id = wsna.organization_id
+         LEFT JOIN work_schema_node wsn ON wsna.work_schema_node_id = wsn.id
+         LEFT JOIN organization_relationship orgr ON org.id = orgr.child_id AND orgr.depth = 1
+         LEFT JOIN organization org_p ON orgr.parent_id = org_p.id
+         JOIN organization_type ot ON org.type_id = ot.id
 GROUP BY org.name, ot.name, wsn.name;
 
 alter table organization_work_hierarchy
@@ -4226,15 +4226,15 @@ SELECT f_name.value                                 AS f_name,
        STRING_AGG((((((wpss.task_type_name::TEXT || '::'::TEXT) || wpss.knowledge_domain_name::TEXT) || '::'::TEXT) ||
                     wpss.knowledge_level_name::TEXT) || '::'::TEXT) || wpss.allocation_list, ';'::TEXT
                   ORDER BY coi.preference_position) AS order_items
-FROM org_example.carousel_order_item coi
-         JOIN org_example.carousel_order co ON coi.carousel_order_id = co.id
-         JOIN org_example.user_role ur ON co.user_role_id = ur.id
-         JOIN org_example.person p ON ur.party_id = p.id
-         LEFT JOIN org_example.person_name l_name ON p.id = l_name.person_id AND l_name.name_ordinal = 0
-         LEFT JOIN org_example.person_name f_name ON p.id = f_name.person_id AND f_name.name_ordinal = 1
-         JOIN org_example.work_project_series_schema_summary wpss ON coi.work_project_series_schema_id = wpss.id
-         JOIN org_example.party par ON p.id = par.id
-         JOIN org_example.carousel_group cg ON co.carousel_group_id = cg.work_schema_node_id
+FROM carousel_order_item coi
+         JOIN carousel_order co ON coi.carousel_order_id = co.id
+         JOIN user_role ur ON co.user_role_id = ur.id
+         JOIN person p ON ur.party_id = p.id
+         LEFT JOIN person_name l_name ON p.id = l_name.person_id AND l_name.name_ordinal = 0
+         LEFT JOIN person_name f_name ON p.id = f_name.person_id AND f_name.name_ordinal = 1
+         JOIN work_project_series_schema_summary wpss ON coi.work_project_series_schema_id = wpss.id
+         JOIN party par ON p.id = par.id
+         JOIN carousel_group cg ON co.carousel_group_id = cg.work_schema_node_id
 GROUP BY p.id, f_name.value, l_name.value, ur.id, par.date_of_birth, cg.name;
 
 alter table carousel_order_summaries
@@ -4246,8 +4246,8 @@ SELECT csset.start_time,
        STRING_AGG(csgv.size::TEXT, ','::TEXT ORDER BY csgv.size) AS begins_groups_of_size,
        csset.zero_indexed_cycle_day,
        csset.name
-FROM org_example.cycle_subspan_start_end_time_view csset
-         LEFT JOIN org_example.cycle_subspan_group_view csgv
+FROM cycle_subspan_start_end_time_view csset
+         LEFT JOIN cycle_subspan_group_view csgv
                    ON csset.id = csgv.cycle_subspan_id AND csgv.join_ordinal = 1
 GROUP BY csset.start_time, csset.end_time, csgv.cycle_subspan_id, csset.zero_indexed_cycle_day, csset.name
 ORDER BY csset.zero_indexed_cycle_day, csset.start_time;
@@ -4264,10 +4264,10 @@ SELECT rri.id,
        wttv.knowledge_level_name,
        prt.name AS provider_role_type_name,
        art.name AS asset_role_type_name
-FROM org_example.work_task_type_view wttv
-         LEFT JOIN org_example.resource_requirement_item rri ON wttv.id = rri.work_task_type_id
-         LEFT JOIN org_example.asset_role_type art ON rri.asset_role_type_id = art.id
-         LEFT JOIN org_example.provider_role_type prt ON prt.id = rri.provider_role_type_id;
+FROM work_task_type_view wttv
+         LEFT JOIN resource_requirement_item rri ON wttv.id = rri.work_task_type_id
+         LEFT JOIN asset_role_type art ON rri.asset_role_type_id = art.id
+         LEFT JOIN provider_role_type prt ON prt.id = rri.provider_role_type_id;
 
 alter table resource_requirement_item_summary
     owner to postgres;
