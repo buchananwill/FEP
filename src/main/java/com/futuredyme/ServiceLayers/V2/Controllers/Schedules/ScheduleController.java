@@ -20,7 +20,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping(ApiV2.API_V_2 + "/schedule")
-public class ScheduleController extends AbstractCrudBatchController<Schedule, ScheduleDto, Long> {
+public class ScheduleController  {
     private final Logger logger = LoggerFactory.getLogger(ScheduleController.class);
     private final ScheduleService scheduleService;
 
@@ -28,15 +28,6 @@ public class ScheduleController extends AbstractCrudBatchController<Schedule, Sc
         this.scheduleService = scheduleService;
     }
 
-    @Override
-    protected BaseService<Schedule, ScheduleDto, Long> getBaseService() {
-        return scheduleService;
-    }
-
-    @Override
-    protected Logger getLogger() {
-        return logger;
-    }
 
     @GetMapping("/costParameterList")
     public ResponseEntity<List<String>> getCostParameterList() {
@@ -64,9 +55,4 @@ public class ScheduleController extends AbstractCrudBatchController<Schedule, Sc
         );
     }
 
-
-    @Override
-    protected BaseBatchService<Schedule, ScheduleDto, Long> getBatchingService() {
-        return null;
-    }
 }
