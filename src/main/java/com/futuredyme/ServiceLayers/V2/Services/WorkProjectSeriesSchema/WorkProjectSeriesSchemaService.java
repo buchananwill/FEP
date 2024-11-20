@@ -157,11 +157,15 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
 
     @Override
     protected Specification<WorkProjectSeriesSchema> createSpecFromDto(WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto) {
-        return workTaskTypeService.getEntitiesFromDtoExampleList(List.of(workProjectSeriesSchemaDto.workTaskType()))
-                .stream()
+        List<WorkTaskType> entitiesFromDtoExampleList = workTaskTypeService.getEntitiesFromDtoExampleList(List.of(workProjectSeriesSchemaDto.workTaskType()));
+        if (entitiesFromDtoExampleList.isEmpty()) {
+            return SpecificationUtils.matchNothing();
+        } else {
+                return entitiesFromDtoExampleList.stream()
                 .map(wtt -> SpecificationUtils.<WorkProjectSeriesSchema, WorkTaskType>createSpecification(root -> root.get("workTaskType"), wtt))
                 .reduce(Specification::or)
-                .orElseThrow();
+                .orElse(SpecificationUtils.matchNothing());
+        }
     }
 
     public List<WorkProjectSeriesSchema> findAllWithGraph() {

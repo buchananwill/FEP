@@ -43,5 +43,8 @@ public class SpecificationUtils {
         return SpecificationUtils.createSpecification(root -> root.get("color"), colorOrNull);
     }
 
+    public static <T> Specification<T> matchNothing() {
+        return (root, query, criteriaBuilder) -> criteriaBuilder.disjunction();
+    }
 
 }
