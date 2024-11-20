@@ -32,12 +32,6 @@ public abstract class AbstractCrudBatchWithTypeController<
 
 
 
-    @GetMapping("/listByType")
-    public ResponseEntity<List<Dto>> getEntitiesByTypeIdList(@RequestParam List<Long> id) {
-        List<Dto> dtoListByTypeIdList = getBaseWithTypeService().getDtoListByTypeIdList(id);
-                    return ResponseEntity.ok(dtoListByTypeIdList);
-
-    }
 
     @PutMapping
     public ResponseEntity<List<Dto>> putEntitiesFromDtoList(@RequestBody List<Dto> dtoList) {
@@ -50,6 +44,12 @@ public abstract class AbstractCrudBatchWithTypeController<
 
     }
 
+    @GetMapping("/listByType")
+    public ResponseEntity<List<Dto>> getEntitiesByTypeIdList(@RequestParam List<Long> id) {
+        List<Dto> dtoListByTypeIdList = getBaseWithTypeService().getDtoListByTypeIdList(id);
+                    return ResponseEntity.ok(dtoListByTypeIdList);
+
+    }
     // POST: Create types in batch
     @PostMapping("/types")
     public ResponseEntity<List<DtoForType>> createTypesFromDtoList(@RequestBody List<DtoForType> typeDtoList) {
