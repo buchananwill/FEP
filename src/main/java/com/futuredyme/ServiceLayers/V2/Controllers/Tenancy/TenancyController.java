@@ -87,6 +87,7 @@ public class TenancyController {
                 if (schemaNameFromClaim.equals(schemaName)) {
                     CompletableFuture<Boolean> completableFuture = tenancyService.performFlywayOperations(operationRequest);
                     completableFuture.thenAccept((outcome) -> {
+                        log.info(outcome.toString());
                         if (outcome && operationRequest.targetTemplateId() != null && Set.of(FlywayOperation.BASELINE, FlywayOperation.CLEAN).contains(operationRequest.beginWith())) {
                             initDataPipelineService.processInitialization(operationRequest.targetTemplateId());
                         }
