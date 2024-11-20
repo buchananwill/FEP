@@ -1,6 +1,8 @@
 package com.futuredyme.ServiceLayers.V2.FrontEndGeneration;
 
+import com.futuredyme.ServiceLayers.Utils.StringConventionFormatter;
 import com.futuredyme.ServiceLayers.V2.Controllers.*;
+import com.futuredyme.ServiceLayers.V3.DtoDefinition;
 import org.jetbrains.annotations.NotNull;
 import org.reflections.Reflections;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -35,6 +37,7 @@ public class TsActionFileGenerator {
             AbstractCrudBatchWithTypeController.class.getTypeName(),
             AbstractCrudControllerWithType.class.getTypeName()
     );
+    public static final String NUMBER_ID_TYPE = "number";
 
     public static void main(String[] args) {
         Set<Class<?>> annotations = findAnnotationsIn(BASE_PACKAGE);
@@ -89,7 +92,7 @@ public class TsActionFileGenerator {
                         entityName = getStringOfType(actualTypeArguments[0]); // Extract entity name
                         dtoName = getStringOfType(actualTypeArguments[1]); // Extract dto name
                         if (intersection || graphs) {
-                            idType = "number";
+                            idType = NUMBER_ID_TYPE;
                         } else if (collection) {
                             idType = "string";
                         }
@@ -213,11 +216,15 @@ public class TsActionFileGenerator {
 
 
         if (batch) {
+            String pathToUse = fullPath;
+            if (idType.equals(NUMBER_ID_TYPE) && DtoDefinition.includes(StringConventionFormatter.kebabToUpperSnakeCase(StringConventionFormatter.toKebabCase(entityName)))) {
+                pathToUse = String.format("/api/v3/%s", StringConventionFormatter.toKebabCase(entityName));
+            }
             fileContentHeader.add(ActionTemplates.BASE_IMPORT);
             fileContentBody.add(
                     String.format(
                             ActionTemplates.BASE,
-                            dtoName, idType, fullPath)
+                            dtoName, idType, pathToUse)
             );
             fileContentExports.add(ActionTemplates.B_EXPORTS);
         }
@@ -232,17 +239,7 @@ public class TsActionFileGenerator {
             );
             fileContentExports.add(ActionTemplates.G_EXPORTS);
         }
-        if (withType) {
-            fileContentHeader.add(ActionTemplates.WITH_TYPE_IMPORT);
-            fileContentBody.add(
-                    String.format(
-                            ActionTemplates.WITH_TYPE,
-                            dtoName,
-                            fullPath
-                    )
-            );
-            fileContentExports.add(ActionTemplates.W_T_EXPORTS);
-        }
+
         if (intersection) {
             fileContentHeader.add(ActionTemplates.INTERSECTION_IMPORT);
             fileContentBody.add(

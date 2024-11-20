@@ -1,8 +1,11 @@
 package com.futuredyme.ServiceLayers.V3;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.futuredyme.ServiceLayers.Utils.StringConventionFormatter;
 import com.futuredyme.ServiceLayers.V2.Services.Asset.*;
 import com.futuredyme.ServiceLayers.V2.Services.Carousel.*;
+import com.futuredyme.ServiceLayers.V2.Services.Init.InitJsonTemplateBatchService;
+import com.futuredyme.ServiceLayers.V2.Services.Init.InitJsonTemplateService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.*;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationService;
@@ -32,6 +35,8 @@ import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.AssetRoleSu
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.ProviderRoleSuitabilityService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
+
+import java.util.Arrays;
 
 public enum DtoDefinition {
 
@@ -177,6 +182,15 @@ CycleSubspanBatchService.class
                     () -> new TypeReference<>() {},
                     CycleSubspanGroupService.class,
 CycleSubspanGroupBatchService.class
+            )
+    ),
+
+    INIT_JSON_TEMPLATE(
+            new DtoProcessingContext<>(
+                    () -> new TypeReference<>() {},
+                    () -> new TypeReference<>() {},
+                    InitJsonTemplateService.class,
+                    InitJsonTemplateBatchService.class
             )
     ),
 
@@ -419,12 +433,18 @@ WorkTaskTypeBatchService.class
     }
 
     public static DtoDefinition fromUrlVariable(String name) {
-        return DtoDefinition.valueOf(name.replace("-", "_").toUpperCase());
+        return DtoDefinition.valueOf(StringConventionFormatter.kebabToUpperSnakeCase(name));
     }
 
     public static DtoProcessingContext<?,?, ?> getProcessingContextFromUrlVariable(String name) {
         return DtoDefinition.fromUrlVariable(name).getContext();
     }
+
+    public static boolean includes(String s) {
+        return Arrays.stream(DtoDefinition.values())
+                .anyMatch(e -> e.name().equals(s));
+    }
+
 
     public DtoProcessingContext<?, ?, ?> getContext() {
         return handler;

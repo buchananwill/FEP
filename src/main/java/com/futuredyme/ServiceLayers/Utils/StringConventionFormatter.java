@@ -1,5 +1,7 @@
 package com.futuredyme.ServiceLayers.Utils;
 
+import org.jetbrains.annotations.NotNull;
+
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -61,4 +63,7 @@ public class StringConventionFormatter {
     }
 
 
+    public static @NotNull String kebabToUpperSnakeCase(String name) {
+        return name.replace("-", "_").toUpperCase();
+    }
 }
