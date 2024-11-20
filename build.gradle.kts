@@ -7,7 +7,6 @@ plugins {
     id("org.springframework.boot") version "3.3.3"
     id("java")
     id("org.hibernate.orm") version "6.6.0.Final"
-    id("org.springdoc.openapi-gradle-plugin") version "1.8.0"
     id("cz.habarta.typescript-generator") version "3.2.1263"
     id("org.flywaydb.flyway") version "10.0.0"
 }
@@ -62,7 +61,6 @@ dependencies {
     implementation ("org.springframework.security:spring-security-web")
     implementation("org.springframework.security:spring-security-config")
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.17.2")
-    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.5.0")
     implementation("io.jsonwebtoken:jjwt-root:0.12.5")
     implementation("io.jsonwebtoken:jjwt-api:0.12.3")
     implementation("io.jsonwebtoken:jjwt-impl:0.12.6")

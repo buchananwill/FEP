@@ -3,8 +3,6 @@ package com.futuredyme.Dto.Generic.Tertiary;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Entities.Time.TimeSpan;
-import io.swagger.v3.oas.annotations.media.Schema;
-
 
 import java.io.Serializable;
 import java.time.LocalTime;
@@ -19,11 +17,11 @@ import static com.futuredyme.Dto.AvailabilityPostRequest.HOURS_MINUTES_SECONDS;
 
 public class TimeSpanDto implements Serializable, TypeDto<TimeSpan, TimeSpanDto> {
     @JsonFormat(pattern = HOURS_MINUTES_SECONDS)
-    @Schema(type = "string", format = "time", example = "10:20:00")
+
     private LocalTime startTimeDivisionInstant;
 
     @JsonFormat(pattern = HOURS_MINUTES_SECONDS)
-    @Schema(type = "string", format = "time", example = "11:00:00")
+
     private LocalTime endTimeDivisionInstant;
     private Long id;
     private Long startTimeDivisionId;
