@@ -6,7 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.futuredyme.Dto.Supabase.PayloadType;
 import com.futuredyme.Dto.Supabase.SupabaseWebhookPayload;
 import com.futuredyme.Dto.TenancyDto;
-import com.futuredyme.ServiceLayers.Utils.JsonKeyFormatter;
+import com.futuredyme.ServiceLayers.Utils.StringConventionFormatter;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Services.Resend.ResendService;
 import com.futuredyme.ServiceLayers.V2.Services.SendGrid.SendGridService;
@@ -39,7 +39,7 @@ public class EmailHookController {
 
     @PostMapping("/tenancy-update")
     public ResponseEntity<?> sendTenancyUpdate(@RequestBody String payloadString) throws ResendException, JsonProcessingException {
-        SupabaseWebhookPayload<TenancyDto> payload = objectMapper.readValue(JsonKeyFormatter.convertKeysToCamelCase(payloadString), new TypeReference<SupabaseWebhookPayload<TenancyDto>>() {
+        SupabaseWebhookPayload<TenancyDto> payload = objectMapper.readValue(StringConventionFormatter.convertKeysToCamelCase(payloadString), new TypeReference<SupabaseWebhookPayload<TenancyDto>>() {
         });
         if (payload.type().equals(PayloadType.UPDATE)) {
             TenancyDto record = payload.record();
