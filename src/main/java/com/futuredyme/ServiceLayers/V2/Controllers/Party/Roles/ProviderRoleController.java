@@ -2,16 +2,8 @@ package com.futuredyme.ServiceLayers.V2.Controllers.Party.Roles;
 
 import com.futuredyme.Dto.PersonDto;
 import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleDto;
-import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
 import com.futuredyme.Dto.RolePostRequest;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
-import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchWithTypeController;
-import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;
-import com.futuredyme.ServiceLayers.V2.Interfaces.BaseWithTypeService;
-import com.futuredyme.ServiceLayers.V2.Interfaces.BatchWithTypeService;
-import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,56 +15,20 @@ import java.util.Map;
 
 @RestController
 @RequestMapping(ProviderRoleController.PROVIDER_ROLES_ENDPOINT)
-public class ProviderRoleController extends AbstractCrudBatchWithTypeController<
-        ProviderRole,
-        ProviderRoleDto,
-        Long,
-        ProviderRoleType,
-        ProviderRoleTypeDto
-        > {
+public class ProviderRoleController {
 
     public static final String PROVIDER_ROLES_ENDPOINT = ApiV2.API_V_2 + "/providerRoles";
-    private final ProviderRoleBatchService providerRoleBatchService;
 
     private final ProviderRoleService providerRoleService;
 
-    private final ProviderRoleTypeService providerRoleTypeService;
-    private final ProviderRoleTypeBatchService providerRoleTypeBatchService;
     private final ProviderRolePostRequestHandler providerRolePostRequestHandler;
 
-    public ProviderRoleController(ProviderRoleBatchService providerRoleBatchService, ProviderRoleService providerRoleService, ProviderRoleTypeService providerRoleTypeService, ProviderRoleTypeBatchService providerRoleTypeBatchService, ProviderRolePostRequestHandler providerRolePostRequestHandler) {
-        this.providerRoleBatchService = providerRoleBatchService;
+    public ProviderRoleController(ProviderRoleService providerRoleService, ProviderRolePostRequestHandler providerRolePostRequestHandler) {
         this.providerRoleService = providerRoleService;
-        this.providerRoleTypeService = providerRoleTypeService;
-        this.providerRoleTypeBatchService = providerRoleTypeBatchService;
         this.providerRolePostRequestHandler = providerRolePostRequestHandler;
     }
 
     private static final Logger logger = LoggerFactory.getLogger(ProviderRoleController.class);
-    @Override
-    protected BatchWithTypeService<ProviderRole, ProviderRoleDto, Long, ProviderRoleType, ProviderRoleTypeDto> getBatchingService() {
-        return providerRoleBatchService;
-    }
-
-    @Override
-    protected BaseBatchService<ProviderRoleType, ProviderRoleTypeDto, Long> getTypeBatchingService() {
-        return providerRoleTypeBatchService;
-    }
-
-    @Override
-    protected Logger getLogger() {
-        return logger;
-    }
-
-    @Override
-    protected TypeService<ProviderRole, ProviderRoleType, ProviderRoleTypeDto> getTypeService() {
-        return providerRoleTypeService;
-    }
-
-    @Override
-    protected BaseWithTypeService<ProviderRole, ProviderRoleDto, Long, ProviderRoleType, ProviderRoleTypeDto> getBaseWithTypeService() {
-        return providerRoleService;
-    }
 
     @PostMapping("/generate/{providerRoleTypeName}")
     public ResponseEntity<Map<Long, List<ProviderRoleDto>>> generateProviderRoles(@RequestBody Map<Long, Integer> knowledgeDomainCountMap, @PathVariable String providerRoleTypeName) {
