@@ -60,7 +60,7 @@ public class TsActionFileGenerator {
             boolean collection = classNameWithoutParameters.equals(AbstractCrudControllerForCollections.class.getTypeName());
             boolean intersection = classNameWithoutParameters.equals(AbstractCrudControllerForBiIntersections.class.getTypeName());
             boolean triIntersection = classNameWithoutParameters.equals(AbstractCrudControllerForTriIntersections.class.getTypeName());
-            boolean graphs = classNameWithoutParameters.equals(AbstractCrudControllerForGraphs.class.getTypeName());
+            boolean graphs = false;
             boolean withType = typeControllerDerivatives.contains(classNameWithoutParameters);
 
             if (!(batch || collection || intersection || graphs
@@ -214,12 +214,12 @@ public class TsActionFileGenerator {
             fileContentExports = stringSetList.get(2);
         }
 
-
-        if (batch) {
             String pathToUse = fullPath;
             if (idType.equals(NUMBER_ID_TYPE) && DtoDefinition.includes(StringConventionFormatter.kebabToUpperSnakeCase(StringConventionFormatter.toKebabCase(entityName)))) {
                 pathToUse = String.format("/api/v3/%s", StringConventionFormatter.toKebabCase(entityName));
             }
+
+        if (batch) {
             fileContentHeader.add(ActionTemplates.BASE_IMPORT);
             fileContentBody.add(
                     String.format(
@@ -234,7 +234,7 @@ public class TsActionFileGenerator {
                     String.format(
                             ActionTemplates.GRAPHS,
                             dtoName,
-                            fullPath
+                            pathToUse
                     )
             );
             fileContentExports.add(ActionTemplates.G_EXPORTS);
