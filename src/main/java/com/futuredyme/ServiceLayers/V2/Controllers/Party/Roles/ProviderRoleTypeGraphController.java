@@ -22,7 +22,7 @@ public class ProviderRoleTypeGraphController extends AbstractCrudControllerForGr
 
     private static final Logger logger = LoggerFactory.getLogger(ProviderRoleTypeGraphController.class);
     @Override
-    protected GraphService<ProviderRoleType, ProviderRoleTypeDto, ProviderRoleTypeClosure> getGraphService() {
+    protected GraphService<ProviderRoleTypeDto> getGraphService() {
         return providerRoleTypeGraphService;
     }
 

@@ -31,7 +31,7 @@ public class WorkSchemaNodeGraphController extends AbstractCrudControllerForGrap
     }
 
     @Override
-    protected GraphService<WorkSchemaNode, WorkSchemaNodeDto, WorkSchemaClosure> getGraphService() {
+    protected GraphService<WorkSchemaNodeDto> getGraphService() {
         return workSchemaNodeGraphService;
     }
 

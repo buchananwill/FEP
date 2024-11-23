@@ -13,15 +13,11 @@ import java.util.List;
 import java.util.Optional;
 
 @Component
-public class GenericDtoProcessor {
-
-    private final ObjectMapper objectMapper;
-    private final ApplicationContext applicationContext;
+public class GenericDtoProcessor extends AbstractGenericDtoProcessor {
 
 
     public GenericDtoProcessor(ObjectMapper objectMapper, ApplicationContext applicationContext) {
-        this.objectMapper = objectMapper;
-        this.applicationContext = applicationContext;
+        super(objectMapper, applicationContext);
     }
 
 
@@ -34,14 +30,6 @@ public class GenericDtoProcessor {
 
         // Invoke the service method with the deserialized data
         return service.createEntity(deserializedData);
-    }
-
-    private <D> D deserializeJson(String jsonContent, TypeReference<D> typeReference) {
-        try {
-            return objectMapper.readValue(jsonContent, typeReference);
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to deserialize JSON content", e);
-        }
     }
 
     private <D, S extends BaseDtoService<D>, BS extends BaseDtoBatchService<D>> @NotNull S getService(DtoProcessingContext<D, S, BS> context) {

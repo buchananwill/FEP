@@ -27,7 +27,7 @@ import java.util.stream.Stream;
 public abstract class AbstractGraphService<
         Entity extends SelfSerializing<Entity, Dto, Long> & ClosureNode<Entity, EntityClosure>,
         Dto extends DtoWrapper<Entity, Dto, Long> & LongIdentifiable,
-        EntityClosure extends Closure<Entity, EntityClosure>> implements GraphService<Entity, Dto, EntityClosure> {
+        EntityClosure extends Closure<Entity, EntityClosure>> implements GraphService<Dto> {
 
     private void attachEntitiesToParents(@NotNull NestedDto<Dto> nestedDto, @NotNull Map<Dto, Entity> dtoEntityMap) {
         Entity orCreateEntity = dtoEntityMap.get(nestedDto.getData());

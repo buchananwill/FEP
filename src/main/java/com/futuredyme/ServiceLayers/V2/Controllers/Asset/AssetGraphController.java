@@ -25,7 +25,7 @@ public class AssetGraphController extends AbstractCrudControllerForGraphs<Asset,
     }
 
     @Override
-    protected GraphService<Asset, AssetDto, AssetClosure> getGraphService() {
+    protected GraphService<AssetDto> getGraphService() {
         return assetGraphService;
     }
 

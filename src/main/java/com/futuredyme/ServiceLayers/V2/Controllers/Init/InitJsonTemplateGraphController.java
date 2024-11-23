@@ -24,7 +24,7 @@ public class InitJsonTemplateGraphController extends AbstractCrudControllerForGr
     }
 
     @Override
-    protected GraphService<InitJsonTemplate, InitJsonTemplateDto, InitJsonTemplateClosure> getGraphService() {
+    protected GraphService<InitJsonTemplateDto> getGraphService() {
         return initJsonTemplateGraphService;
     }
 

@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Supplier;
 
 
 public abstract class AbstractCrudControllerForGraphs<
@@ -26,7 +25,7 @@ public abstract class AbstractCrudControllerForGraphs<
         > {
 
 
-    protected abstract GraphService<Entity, Dto, EntityClosure> getGraphService();
+    protected abstract GraphService<Dto> getGraphService();
     protected abstract Logger getLogger();
 
 

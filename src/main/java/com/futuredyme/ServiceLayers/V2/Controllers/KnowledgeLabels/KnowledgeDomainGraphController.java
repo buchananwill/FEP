@@ -25,7 +25,7 @@ public class KnowledgeDomainGraphController extends AbstractCrudControllerForGra
     }
 
     @Override
-    protected GraphService<KnowledgeDomain, KnowledgeDomainDto, KnowledgeDomainClosure> getGraphService() {
+    protected GraphService<KnowledgeDomainDto> getGraphService() {
         return knowledgeDomainGraphService;
     }
 

@@ -30,7 +30,7 @@ public class OrganizationTypeGraphController extends AbstractCrudControllerForGr
     }
 
     @Override
-    protected GraphService<OrganizationType, OrganizationTypeDto, OrganizationTypeClosure> getGraphService() {
+    protected GraphService<OrganizationTypeDto> getGraphService() {
         return organizationTypeService;
     }
 }
