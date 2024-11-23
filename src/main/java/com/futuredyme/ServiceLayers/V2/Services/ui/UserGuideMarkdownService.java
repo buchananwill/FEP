@@ -5,7 +5,9 @@ import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.ui.UserGuideMarkdown;
 import com.futuredyme.Entities.ui.UserGuideMarkdownDto;
 import com.futuredyme.Entities.ui.UserGuideMarkdownRepository;
+import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
@@ -22,6 +24,13 @@ public class UserGuideMarkdownService extends AbstractBaseService<UserGuideMarkd
         super();
         this.userGuideMarkdownMapper = userGuideMarkdownMapper;
         this.userGuideMarkdownRepository = userGuideMarkdownRepository;
+    }
+
+    @Override
+    protected Specification<UserGuideMarkdown> createSpecFromDto(UserGuideMarkdownDto userGuideMarkdownDto) {
+        Specification<UserGuideMarkdown> level = SpecificationUtils.createSpecification(root -> root.get("level"), userGuideMarkdownDto.level());
+        Specification<UserGuideMarkdown> htmlId = SpecificationUtils.createSpecification(root -> root.get("htmlId"), userGuideMarkdownDto.htmlId());
+        return htmlId.and(level);
     }
 
     @Override
