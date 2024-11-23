@@ -15,10 +15,6 @@ public class ActionTemplates {
             import { generateGraphEndpointSet } from '../actions/template-graph-endpoints';
             """;
 
-    public static final String WITH_TYPE_IMPORT = """
-            import { generateWithTypeEndpointSet } from '../actions/template-type-endpoints';
-            """;
-
     public static final String INTERSECTION_IMPORT = """
             import { generateIntersectionEndpointSet } from '../actions/template-intersection-endpoints';
             """;
@@ -89,19 +85,7 @@ public class ActionTemplates {
                         
             """;
 
-    public static final String W_T_EXPORTS = "getByTypeIdList";
-public static final String WITH_TYPE = """
-        const {
-        """
-        +W_T_EXPORTS+
-        """
-          } = generateWithTypeEndpointSet<%1$s>(
-          '%2$s'
-        );
-                
-        """;
-
-public static final String I_EXPORTS = """
+    public static final String I_EXPORTS = """
                   getByRowIdListAndColumnIdList,
                   getDtoTableByRowIdList,
                   getColumnIdList,
