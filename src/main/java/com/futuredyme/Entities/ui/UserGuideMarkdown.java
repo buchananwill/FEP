@@ -36,9 +36,9 @@ public class UserGuideMarkdown implements ClosureNode<UserGuideMarkdown, UserGui
     private Integer blockPosition;
     @Column(name = "level")
     private Integer level = 1;
-    @OneToMany(mappedBy = "parent")
+    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL)
     private List<UserGuideMarkdownClosure> closuresAsParent = new ArrayList<>();
-    @OneToMany(mappedBy = "child")
+    @OneToMany(mappedBy = "child", cascade = CascadeType.REMOVE)
     private List<UserGuideMarkdownClosure> closuresAsChild = new ArrayList<>();
 
     /**
@@ -56,6 +56,8 @@ public class UserGuideMarkdown implements ClosureNode<UserGuideMarkdown, UserGui
     public ClosureManager<UserGuideMarkdown, UserGuideMarkdownClosure> getClosureManager() {
         return this.closureManager;
     }
+
+
 
     @Override
     public UserGuideMarkdownDto convertToDto() {

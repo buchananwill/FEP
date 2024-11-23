@@ -13,7 +13,7 @@ import java.util.Objects;
 @Getter
 @Setter
 @Entity
-@Table(name = "user_guide_markdown_closure")
+@Table(name = "user_guide_markdown_closure", schema = "public")
 public class UserGuideMarkdownClosure implements Closure<UserGuideMarkdown, UserGuideMarkdownClosure> {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

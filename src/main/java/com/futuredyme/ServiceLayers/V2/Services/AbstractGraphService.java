@@ -30,10 +30,11 @@ public abstract class AbstractGraphService<
         EntityClosure extends Closure<Entity, EntityClosure>> implements GraphService<Dto> {
 
     private void attachEntitiesToParents(@NotNull NestedDto<Dto> nestedDto, @NotNull Map<Dto, Entity> dtoEntityMap) {
-        Entity orCreateEntity = dtoEntityMap.get(nestedDto.getData());
+        Entity parentEntity = dtoEntityMap.get(nestedDto.getData());
         for (NestedDto<Dto> child : nestedDto.getChildren()) {
             Entity childEntity = dtoEntityMap.get(child.getData());
-            childEntity.getClosureManager().attachToParent(orCreateEntity);
+            childEntity.getClosureManager().attachToParent(parentEntity);
+            attachEntitiesToParents(child, dtoEntityMap);
         }
     }
 

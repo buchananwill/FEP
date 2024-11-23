@@ -28,7 +28,9 @@ public class UserGuideMarkdownService extends AbstractBaseService<UserGuideMarkd
     protected Function<UserGuideMarkdownDto, UserGuideMarkdown> getEntityCreationFunction() {
         return userGuideMarkdownDto -> {
             UserGuideMarkdown userGuideMarkdown = new UserGuideMarkdown(userGuideMarkdownDto.htmlId());
-            userGuideMarkdownMapper.partialUpdate(userGuideMarkdownDto, userGuideMarkdown);
+            userGuideMarkdown.setBlockPosition(userGuideMarkdownDto.blockPosition());
+            userGuideMarkdown.setLevel(userGuideMarkdownDto.level());
+            userGuideMarkdown.setContent(userGuideMarkdownDto.content());
             return userGuideMarkdown;
         };
     }

@@ -66,6 +66,15 @@ public class GenericCrudControllerForGraphs {
         return ResponseEntity.ok(genericDtoGraphProcessor.postNestedEntityTree(graphProcessingContext, nestedDto));
     }
 
+    /**
+     * POST a graph using a list of nested JSON structures.
+     */
+    @PostMapping("/byNestedDtoList")
+    public ResponseEntity<List<?>> postByNestedDtoList(@PathVariable String entity, @RequestBody String nestedDtoList) {
+        DtoGraphProcessingContext<?, ?> graphProcessingContext = getContext(entity);
+        return ResponseEntity.ok(genericDtoGraphProcessor.postNestedEntityTreeList(graphProcessingContext, nestedDtoList));
+    }
+
     // PUT a graph
     @PutMapping("")
     public ResponseEntity<?> putEntityGraph(@PathVariable String entity, @RequestBody String graphDtoPutRequestBody) {
