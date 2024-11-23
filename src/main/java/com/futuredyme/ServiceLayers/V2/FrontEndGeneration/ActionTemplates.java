@@ -30,7 +30,6 @@ public class ActionTemplates {
      *     <li>Path string</li>
      * </ol>
      * */
-
     public static final String B_EXPORTS = """
             getPage,
             getAll,
