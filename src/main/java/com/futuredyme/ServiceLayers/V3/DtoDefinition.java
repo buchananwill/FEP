@@ -35,6 +35,9 @@ import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.AssetRoleSu
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.ProviderRoleSuitabilityService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
+import com.futuredyme.ServiceLayers.V2.Services.ui.UserGuideMarkdownBatchService;
+import com.futuredyme.ServiceLayers.V2.Services.ui.UserGuideMarkdownGraphService;
+import com.futuredyme.ServiceLayers.V2.Services.ui.UserGuideMarkdownService;
 
 import java.util.Arrays;
 
@@ -337,6 +340,17 @@ TimeDivisionBatchService.class
                     () -> new TypeReference<>() {},
                     TimeSpanService.class,
 TimeSpanBatchService.class
+            )
+    ),
+
+    USER_GUIDE_MARKDOWN(
+            new DtoProcessingContext<>(
+                    () -> new TypeReference<>() {
+                    },
+                    () -> new TypeReference<>() {
+                    },
+                    UserGuideMarkdownService.class,
+                    UserGuideMarkdownBatchService.class
             )
     ),
 

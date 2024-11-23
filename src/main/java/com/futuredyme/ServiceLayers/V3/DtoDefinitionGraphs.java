@@ -2,23 +2,17 @@ package com.futuredyme.ServiceLayers.V3;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.futuredyme.ServiceLayers.Utils.StringConventionFormatter;
-import com.futuredyme.ServiceLayers.V2.Services.Asset.*;
-import com.futuredyme.ServiceLayers.V2.Services.Init.InitJsonTemplateBatchService;
+import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetGraphService;
+import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetRoleTypeGraphService;
+import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetTypeGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.Init.InitJsonTemplateGraphService;
-import com.futuredyme.ServiceLayers.V2.Services.Init.InitJsonTemplateService;
-import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainGraphService;
-import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainService;
-import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.*;
-import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleTypeBatchService;
+import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationGraphService;
+import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationTypeGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleTypeGraphService;
-import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleTypeService;
-import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleTypeBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleTypeGraphService;
-import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleTypeService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeGraphService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeService;
+import com.futuredyme.ServiceLayers.V2.Services.ui.UserGuideMarkdownGraphService;
 
 import java.util.Arrays;
 
@@ -171,6 +165,22 @@ public enum DtoDefinitionGraphs {
                     () -> new TypeReference<>() {
                     },
                     UserRoleTypeGraphService.class
+            )
+    ),
+
+    USER_GUIDE_MARKDOWN(
+            new DtoGraphProcessingContext<>(
+                    () -> new TypeReference<>() {
+                    },
+                    () -> new TypeReference<>() {
+                    },
+                    () -> new TypeReference<>() {
+                    },
+                    () -> new TypeReference<>() {
+                    },
+                    () -> new TypeReference<>() {
+                    },
+                    UserGuideMarkdownGraphService.class
             )
     ),
 

@@ -4,7 +4,7 @@
     <option name="defaultUnitInitialized" value="true" />
     <option name="newEntityIdType" value="Long" />
     <option name="newEntitySequenceItemName" value="&lt;Provided by ORM&gt;" />
-    <option name="reLastEntityCreationPackage" value="src/main/java/com/futuredyme/ServiceLayers/V2/Services" />
+    <option name="reLastEntityCreationPackage" value="src/main/java/com/futuredyme/Entities/ui" />
     <option name="renamerInitialized" value="true" />
     <option name="reverseEngineeringLastDbConnectionId" value="b2424d2c-1b06-4a3e-9dc0-568058f937c4__future_education_paradigm_public" />
   </component>
