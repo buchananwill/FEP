@@ -23,6 +23,8 @@ public interface GraphService<
     @Transactional
     GraphDto<Dto> postNestedEntityTree(GenericNestedDto<Dto> nestedDto);
 
+    List<GenericNestedDto<Dto>> getNestedEntityTreeList();
+
     @Transactional
     List<GraphDto<Dto>> postNestedEntityTreeList(List<GenericNestedDto<Dto>> nestedDto);
 

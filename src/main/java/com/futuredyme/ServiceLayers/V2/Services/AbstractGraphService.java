@@ -68,6 +68,16 @@ public abstract class AbstractGraphService<
     }
 
     @Override
+    public List<GenericNestedDto<Dto>> getNestedEntityTreeList() {
+        return getBaseService().getRepository().findAll().stream().map(this::toGenericNestedEntity).toList();
+    }
+
+    private GenericNestedDto<Dto> toGenericNestedEntity(Entity entity) {
+        List<GenericNestedDto<Dto>> list = entity.getClosuresAsParent().stream().filter(c -> c.getDepth().equals(1)).map(Closure::getChild).map(this::toGenericNestedEntity).toList();
+        return new GenericNestedDto<>(entity.convertToDto(), list);
+    }
+
+    @Override
     @Transactional
     public List<GraphDto<Dto>> postNestedEntityTreeList(List<GenericNestedDto<Dto>> nestedDtoList) {
         return nestedDtoList.stream()

@@ -9,12 +9,25 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.ColumnDefault;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
+import org.springframework.data.jpa.repository.EntityGraph;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+@NamedEntityGraph(
+        name = "UserGuideMarkdown.graph",
+        attributeNodes = {
+                @NamedAttributeNode(value = "htmlId"),
+                @NamedAttributeNode(value = "content"),
+                @NamedAttributeNode(value = "blockPosition"),
+                @NamedAttributeNode(value = "level"),
+                @NamedAttributeNode(value = "closuresAsParent")
+        }
+)
 @Getter
 @Setter
 @Entity

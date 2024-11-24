@@ -57,6 +57,11 @@ public class GenericDtoGraphProcessor extends AbstractGenericDtoProcessor {
         return service.postNestedEntityTreeList(genericNestedDtos);
     }
 
+    public <Dto extends Identifiable<?>, GService extends GraphService<Dto>> List<GenericNestedDto<Dto>> getNestedEntityTreeList(DtoGraphProcessingContext<Dto, GService> context) {
+        GService service = getService(context);
+        return service.getNestedEntityTreeList();
+    }
+
     public <Dto extends Identifiable<?>, GService extends GraphService<Dto>> List<Dto> getDtoListOfRootNodes(DtoGraphProcessingContext<Dto, GService> context) {
         GService service = getService(context);
         return service.getDtoListOfRootNodes();
