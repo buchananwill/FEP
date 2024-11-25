@@ -10,13 +10,13 @@ import java.util.Set;
 
 public interface TessellationBox<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> extends Comparable<TessellationBox<T, W>>, ResourceMonitor {
 
-    boolean assignWorkerGrouping(WorkerGrouping<T,W> workerGrouping, CanTessellate<T,W> employer);
+    boolean assignWorkerGrouping(WorkerGrouping<T,W> workerGrouping);
 
-    boolean excludes(CanTessellate<T,W> iCanTessellate);
+    boolean excludes(Set<Worker<T,W>> iCanTessellate);
 
-    boolean add(CanTessellate<T,W> iCanTessellate);
+    boolean add(Set<Worker<T,W>> iCanTessellate);
 
-    boolean remove(CanTessellate<T,W> iCanTessellate);
+    boolean remove(Set<Worker<T,W>> iCanTessellate);
 
     void clearParents();
 

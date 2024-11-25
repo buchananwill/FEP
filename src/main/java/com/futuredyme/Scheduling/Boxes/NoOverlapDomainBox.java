@@ -1,16 +1,14 @@
 package com.futuredyme.Scheduling.Boxes;
 
-import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
-import com.futuredyme.Algorithms.Tessellation.Observer;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
-import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
-import com.futuredyme.Algorithms.Tessellation.CanTessellate;
-
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
+import com.futuredyme.Algorithms.Tessellation.Observer;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.Entities.Closures.CircularHierarchyException;
 import com.futuredyme.Entities.Party.Organization.Organization;
+import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -21,9 +19,8 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
 
     protected final Set<NoOverlapDomainBox> childBoxes = new HashSet<>();
     protected final Map<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>, Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>>> workerToDomainSetMap = new HashMap<>();
-    protected final Map<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>, CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping>> workerToTaskAssignmentMap = new HashMap<>();
-    protected final Set<CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping>> cyclesAtThisLevel = new HashSet<>();
-    protected Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> unAssignedWorkerCache =null;
+    protected final Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> workerAssignmentSet = new HashSet<>();
+    protected Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> unAssignedWorkerCache = null;
     protected Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> workerDomains;
     protected List<Observer> observers = new ArrayList<>();
     protected Set<NoOverlapDomainBox> parentBoxes = new HashSet<>();
@@ -52,9 +49,10 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
         if (!childBoxes.isEmpty()) childBoxes.forEach(NoOverlapDomainBox::propagateNotifyDownwards);
     }
 
-    /** Returns: true to indicate any change in state.
+    /**
+     * Returns: true to indicate any change in state.
      * False == boxes were already aligned.
-     * */
+     */
     public boolean registerChild(NoOverlapDomainBox childBoxToRegister) {
         if (childBoxToRegister.getParents().contains(this)) return false;
         boolean boxAligned = childBoxToRegister.addParent(this);
@@ -101,33 +99,31 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
         this.owner = party;
     }
 
-    @Override
-    public boolean assignWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> occupier) {
+    public void unassignWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping) {
         Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> units = workerGrouping.getWorkers();
-        boolean modification = false;
-        if (occupier == null) {
-            for (Worker<WorkProjectSeriesFactory, CycleWorkerGrouping> unit : units) {
-                boolean nextModification = workerToTaskAssignmentMap.remove(unit) != null;
-                modification = modification || nextModification;
-            }
+        for (Worker<WorkProjectSeriesFactory, CycleWorkerGrouping> unit : units) {
+            workerAssignmentSet.remove(unit);
+        }
+    }
+
+    @Override
+    public boolean assignWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping) {
+        Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> units = workerGrouping.getWorkers();
+
+        Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> workerHashSet = new HashSet<>(workerToDomainSetMap.keySet());
+        workerHashSet.removeAll(this.getMappedWorkersIncludingChildren());
+        if (workerHashSet.containsAll(units)) {
+            workerAssignmentSet.addAll(units);
         } else {
-            HashSet<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> workerHashSet = new HashSet<>(workerToDomainSetMap.keySet());
-            workerHashSet.removeAll(this.getMappedWorkersIncludingChildren());
-            if (workerHashSet.containsAll(units)) {
-                for (Worker<WorkProjectSeriesFactory, CycleWorkerGrouping> timetablePeriod : units) {
-                    // TODO FIND ALL REFERENCES TO THE OCCUPIER
-                    boolean nextModification = workerToTaskAssignmentMap.put(timetablePeriod, occupier) != occupier;
-                    modification = modification || nextModification;
-                }
-            }
+            throw new IllegalArgumentException("Attempting to assign workers that are unavailable");
         }
 
-        if (modification) {
-            voidCaches();
-            updateScarcityFactors(workerGrouping);
-        }
 
-        return modification;
+        voidCaches();
+        updateScarcityFactors(workerGrouping);
+
+
+        return true;
     }
 
     private void voidCaches() {
@@ -136,11 +132,11 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
     }
 
     @Override
-    public boolean excludes(CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> iCanTessellate) {
+    public boolean excludes(Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> iCanTessellate) {
 
         Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> occupied = new HashSet<>(getMappedWorkersIncludingChildren());
         occupied.addAll(getMappedWorkersIncludingParents());
-        List<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> overlappingWorkers = iCanTessellate.getShape().stream()
+        List<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> overlappingWorkers = iCanTessellate.stream()
                 .filter(occupied::contains)
                 .toList();
         return !overlappingWorkers.isEmpty();
@@ -148,23 +144,29 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
     }
 
     @Override
-    public boolean add(CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> canTessellate) {
+    public boolean add(Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> canTessellate) {
         if (excludes(canTessellate)) return false;
-        cyclesAtThisLevel.add(canTessellate);
-        // TODO FIND ALL REFERENCES TO THE OCCUPIER
-        canTessellate.getShape().forEach(worker -> workerToTaskAssignmentMap.putIfAbsent(worker, canTessellate));
+
+        for (Worker<WorkProjectSeriesFactory, CycleWorkerGrouping> worker : canTessellate) {
+            assignWorker(worker);
+        }
         notifyFullStack();
         return true;
     }
 
+    private static @NotNull Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> getWorkerSet(Set<WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping>> canTessellate) {
+        return canTessellate.stream().map(WorkerGrouping::getWorkers).flatMap(Collection::stream).collect(Collectors.toSet());
+    }
+
+    private void assignWorker(Worker<WorkProjectSeriesFactory, CycleWorkerGrouping> worker) {
+        workerAssignmentSet.add(worker);
+    }
+
     @Override
-    public boolean remove(CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> iCanTessellate) {
-        boolean removed = cyclesAtThisLevel.remove(iCanTessellate);
-        if (removed) {
-            iCanTessellate.getShape().forEach(workerToTaskAssignmentMap::remove);
-            notifyFullStack();
-        }
-        return removed;
+    public boolean remove(Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> iCanTessellate) {
+        iCanTessellate.forEach(workerAssignmentSet::remove);
+        notifyFullStack();
+        return true;
     }
 
     @Override
@@ -210,8 +212,8 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
 
     @Override
     public Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> getMappedWorkersIncludingChildren() {
-        Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> timetablePeriods = workerToTaskAssignmentMap.isEmpty() ?
-                new HashSet<>() : new HashSet<>(workerToTaskAssignmentMap.keySet());
+        Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> timetablePeriods = workerAssignmentSet.isEmpty() ?
+                new HashSet<>() : new HashSet<>(workerAssignmentSet);
         if (!childBoxes.isEmpty()) {
             childBoxes.stream()
                     .map(TessellationBox::getMappedWorkersIncludingChildren)
@@ -223,7 +225,7 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
     @Override
     public Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> getUnMappedWorkersThisLevel() {
         HashSet<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> timetablePeriods = new HashSet<>(workerToDomainSetMap.keySet());
-        timetablePeriods.removeAll(workerToTaskAssignmentMap.keySet());
+        timetablePeriods.removeAll(workerAssignmentSet);
         return timetablePeriods;
     }
 
@@ -241,7 +243,8 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
     @Override
     public int getDegreeOfNesting() {
         if (parentBoxes.isEmpty()) return 0;
-        else return this.parentBoxes.stream().map(NoOverlapDomainBox::getDegreeOfNesting).reduce(Math::max).orElse(0) + 1;
+        else
+            return this.parentBoxes.stream().map(NoOverlapDomainBox::getDegreeOfNesting).reduce(Math::max).orElse(0) + 1;
     }
 
     private void updateScarcityFactors(WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping) {
@@ -277,7 +280,7 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
 
     @NotNull
     public HashSet<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> getMappedUnitsThisLevel() {
-        return workerToTaskAssignmentMap.isEmpty() ? new HashSet<>() : new HashSet<>(workerToTaskAssignmentMap.keySet());
+        return workerAssignmentSet.isEmpty() ? new HashSet<>() : new HashSet<>(workerAssignmentSet);
     }
 
     @Override
