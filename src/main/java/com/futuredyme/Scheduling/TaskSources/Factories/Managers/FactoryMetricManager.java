@@ -9,18 +9,31 @@ import com.futuredyme.Entities.Time.CycleSubspanGroup;
 
 import java.util.*;
 
+/**
+ * During an automated scheduling during, the {@link FactoryMetricManager} records the results of cost assessments,
+ * to later analyse which {@link CycleSubspanGroup} were causing assignment difficulties.
+ * */
 public class FactoryMetricManager {
 
     private final WorkProjectSeries workProjectSeries;
 
-    final Map<CycleSubspanGroup, WorkProjectSeriesMetric> subspanGroupWorkProjectSeriesMetricMap = new HashMap<CycleSubspanGroup, WorkProjectSeriesMetric>();
+    // TODO: Replace the two read/write integer maps with arrays indexed by the CSGs BOM index.
     final Map<CycleSubspanGroup, Integer> cycleSubspanGroupInfinityCountMap = new HashMap<CycleSubspanGroup, Integer>();
     final Map<CycleSubspanGroup, Integer> cycleSubspanGroupFiniteCountMap = new HashMap<CycleSubspanGroup, Integer>();
+
+    // TODO remove this map and move the logic into a different class
+    final Map<CycleSubspanGroup, WorkProjectSeriesMetric> subspanGroupWorkProjectSeriesMetricMap = new HashMap<CycleSubspanGroup, WorkProjectSeriesMetric>();
 
     public FactoryMetricManager(WorkProjectSeries workProjectSeries) {
         this.workProjectSeries = workProjectSeries;
     }
 
+    /**
+     * Called at the termination of an automated scheduling run,
+     * to generate the persistence {@link WorkProjectSeriesMetric} entities,
+     * to store the data logged during the run.
+     * TODO: move this logic into a different class, that can re-map the indices to the CycleSubspanGroups, and instantiate the entities.
+     * */
     public void linkWorkProjectSeriesMetrics(BuildMetric buildMetric) {
         Set<CycleSubspanGroup> cycleSubspanGroups = new HashSet<>(cycleSubspanGroupInfinityCountMap.keySet());
         cycleSubspanGroups.addAll(cycleSubspanGroupFiniteCountMap.keySet());
@@ -31,16 +44,25 @@ public class FactoryMetricManager {
         });
     }
 
+    /**
+     * Called at the termination of an automated scheduling run,
+     * to record which (if any) {@link CycleSubspanGroup} were allocated at which {@link QueueTreeNode}.
+     * */
     public Set<WorkProjectSeriesNodeLink> establishQueueTreeNodeLink(CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode) {
         return new HashSet<>(Collections.singleton(new WorkProjectSeriesNodeLink(this.workProjectSeries, cycleSubspanGroup, queueTreeNode)));
     }
 
 
-
+    /**
+     * This method is called in the automated scheduling run, each time a cost assessment is made and returns infinity.
+     * */
     public void incrementInfinityCount(CycleSubspanGroup cycleSubSpanGroup) {
         cycleSubspanGroupInfinityCountMap.compute(cycleSubSpanGroup, (k, oldValue) -> oldValue == null ? 1 : oldValue + 1);
     }
 
+    /**
+     * This method is called in the automated scheduling run, each time a cost assessment is made and returns a finite amount.
+     * */
     public void incrementFiniteCount(CycleSubspanGroup cycleSubSpanGroup) {
         cycleSubspanGroupFiniteCountMap.compute(cycleSubSpanGroup, (k, oldValue) -> oldValue == null ? 1 : oldValue + 1);
     }
