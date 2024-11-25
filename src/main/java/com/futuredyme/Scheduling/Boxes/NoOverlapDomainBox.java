@@ -337,24 +337,6 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
         return workerToTaskAssignmentMap.isEmpty() ? new HashSet<>() : new HashSet<>(workerToTaskAssignmentMap.keySet());
     }
 
-    public Set<CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping>> getCompletedCanTessellatesIncludingParents() {
-        HashSet<CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping>> canTessellates = new HashSet<>(getCompletedCanTessellates());
-        if (!parentBoxes.isEmpty()) {
-            canTessellates.addAll(
-                    getAllParents()
-                            .stream()
-                            .map(NoOverlapDomainBox::getCompletedCanTessellates)
-                            .flatMap(Set::stream)
-                            .toList()
-            );
-        }
-        return canTessellates;
-    }
-
-    public Set<CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping>> getCompletedCanTessellates() {
-        return workerToTaskAssignmentMap.values().stream().filter(CanTessellate::getCompletedStatus).collect(Collectors.toSet());
-    }
-
     @Override
     public void addObserver(Observer o) {
         observers.add(o);

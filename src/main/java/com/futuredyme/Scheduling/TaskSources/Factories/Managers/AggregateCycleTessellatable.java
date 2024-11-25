@@ -30,17 +30,6 @@ public class AggregateCycleTessellatable implements CanTessellate<WorkProjectSer
         return assignedWorkers.size();
     }
 
-    @Override
-    public boolean getCompletedStatus() {
-        return entryTokenManagerSupplier.get().hasNoPendingTokens() && entryTokenManagerSupplier.get().peekUnusedTokenQueue().isEmpty();
-    }
-
-    @Override
-    public boolean overlaps(CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> otherTessellatable) {
-        Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> shape = otherTessellatable.getShape();
-        return getShape().stream().anyMatch(shape::contains);
-    }
-
     public Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> getAssignedWorkers() {
         return assignedWorkers;
     }

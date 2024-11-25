@@ -40,16 +40,4 @@ public class CycleTessellatable implements CanTessellate<WorkProjectSeriesFactor
         return workProjectSeries.getCycleSubspanSetView().size();
     }
 
-    @Override
-    public boolean getCompletedStatus() {
-        return workProjectSeries.getCompletedStatus();
-    }
-
-    @Override
-    public boolean overlaps(CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> otherTessellatable) {
-        Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> shape = this.getShape();
-        Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> shape2 = otherTessellatable.getShape();
-
-        return shape2.stream().anyMatch(shape::contains);
-    }
 }
