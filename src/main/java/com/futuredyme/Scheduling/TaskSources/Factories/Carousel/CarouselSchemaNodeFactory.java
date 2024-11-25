@@ -40,7 +40,7 @@ import java.util.stream.Collectors;
  * */
 public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory implements ResourceMonitor  {
 
-    private final AggregateCycleTessellatable tessellatable = new AggregateCycleTessellatable(this::getEntryTokenManager);
+    private final AggregateCycleTessellatable tessellatable = new AggregateCycleTessellatable();
     private final Set<WorkSchemaNodeTaskSource> taskSources;
     private final CarouselFactoryFeeManager carouselFactoryFeeManager = new CarouselFactoryFeeManager(this);
     private final Map<

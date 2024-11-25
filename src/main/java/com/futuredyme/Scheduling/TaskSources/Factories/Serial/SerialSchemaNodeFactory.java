@@ -50,7 +50,7 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
     private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskRequestToInnerRequestMap = new HashMap<>();
     private final SerialDomainManager serialDomainManager = new SerialDomainManager(this);
     private final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> entryTokenManager;
-    private final AggregateCycleTessellatable aggregateCycleTessellatable = new AggregateCycleTessellatable(this::getEntryTokenManager);
+    private final AggregateCycleTessellatable aggregateCycleTessellatable = new AggregateCycleTessellatable();
     private final TreeSet<WorkSchemaNodeTaskSource> taskSourceTreeSet = new TreeSet<>(getTaskSourceComparator());
 
     public SerialSchemaNodeFactory(List<WorkSchemaNodeTaskSource> workSchemaNodeTaskSources, WorkSchemaNode workSchemaNode) {
