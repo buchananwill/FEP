@@ -27,10 +27,6 @@ public class CycleTessellatable implements CanTessellate<WorkProjectSeriesFactor
         this.workProjectSeries = workProjectSeries;
     }
 
-    public WorkProjectSeries getServiceProductSeries() {
-        return workProjectSeries;
-    }
-
 
     @Override
     public Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> getShape() {
