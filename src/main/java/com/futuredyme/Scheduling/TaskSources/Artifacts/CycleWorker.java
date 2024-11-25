@@ -11,14 +11,15 @@ import java.util.Objects;
 
 public class CycleWorker implements Worker<WorkProjectSeriesFactory, CycleWorkerGrouping> {
 
-    public CycleSubspan getCycleSubSpan() {
-        return cycleSubSpan;
-    }
-
+    // TODO Replace with Long i.e. CycleSubspan.id
     private final CycleSubspan cycleSubSpan;
 
     public CycleWorker(CycleSubspan cycleSubSpan) {
         this.cycleSubSpan = cycleSubSpan;
+    }
+
+    public CycleSubspan getCycleSubSpan() {
+        return cycleSubSpan;
     }
 
     @Override

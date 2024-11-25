@@ -14,8 +14,11 @@ import java.util.stream.Collectors;
 
 public class CycleWorkerGrouping implements WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> {
 
+    // TODO Swap the CycleSubspanGroup for Long, i.e. CSG.id
     private final CycleSubspanGroup cycleSubSpanGroup;
     private Double scarcityFactor = 1D;
+
+    // TODO add field for the Set/Bitset of CycleWorkers.
 
     public CycleWorkerGrouping(CycleSubspanGroup cycleSubSpanGroup) {
         this.cycleSubSpanGroup = cycleSubSpanGroup;

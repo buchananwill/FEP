@@ -53,7 +53,10 @@ import java.util.function.BiFunction;
  * */
 public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     private static final Logger log = LoggerFactory.getLogger(WorkProjectSeriesFactory.class);
+
+    // TODO instead of instantiating the WorkProjectSeries directly, and delegating the assignments, use a dedicated manager class.
     protected final WorkProjectSeries workProjectSeries;
+    // TODO Replace this with a manager class that has a reference to the Master array of CycleWorkerGroupings, and a Bitset to represent the allocated CWGs.
     protected final CycleTessellatable cycleTessellatable;
     protected final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> tokenManager;
     private final SchedulingWorkProjectSeriesCache workProjectSeriesCache;
@@ -218,6 +221,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     @Override
     public void receiveWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         voidCostFunctionList();
+        // TODO: This would become int
         CycleSubspanGroup cycleSubSpanGroup = workerGrouping.unboxWorkerGrouping(taskRequest).getCycleSubspanGroup();
         boolean registryCheck = workProjectSeriesCache.addCycleSubspanGroupToSeries(cycleSubSpanGroup, workProjectSeries);
         if (!registryCheck) {
