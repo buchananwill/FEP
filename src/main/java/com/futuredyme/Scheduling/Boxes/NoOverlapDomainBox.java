@@ -6,7 +6,6 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.Tessellation.Observer;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.Entities.Closures.CircularHierarchyException;
-import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import org.jetbrains.annotations.NotNull;
@@ -25,7 +24,6 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
     protected List<Observer> observers = new ArrayList<>();
     protected Set<NoOverlapDomainBox> parentBoxes = new HashSet<>();
     protected Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> domainsWithAvailabilityCache;
-    protected Organization owner;
 
     public NoOverlapDomainBox(Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> workerDomains) {
         super();
@@ -89,14 +87,6 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
             boxToUnAlign.clearParents();
         }
         return process;
-    }
-
-    public Organization getOwner() {
-        return owner;
-    }
-
-    public void setOwner(Organization party) {
-        this.owner = party;
     }
 
     public void unassignWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping) {

@@ -7,4 +7,6 @@ public interface PartyBoxCache {
 
     NoOverlapDomainBox getBox(Organization owner);
 
+    Organization getOwner(NoOverlapDomainBox box);
+
 }

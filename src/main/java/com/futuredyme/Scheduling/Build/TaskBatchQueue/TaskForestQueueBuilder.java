@@ -7,6 +7,7 @@ import com.futuredyme.Algorithms.QueueTree.WorkerPoolManager;
 import com.futuredyme.DataStructures.AuctionHouseStateChunked;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
+import com.futuredyme.Scheduling.Build.Boxes.PartyBoxCache;
 import com.futuredyme.Scheduling.Build.Managers.FactoryWorkerPoolManager;
 import com.futuredyme.Scheduling.Build.TasksWithBoxes.TaskSourceBoxCache;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
@@ -22,15 +23,17 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
     private final TaskSourceBoxCache taskSourceBoxCache;
     private final Comparator<Organization> boxOwnerRootComparator;
     private final Supplier<AuctionHouseStateChunked> stateChunkedSupplier;
+    private final PartyBoxCache partyBoxCache;
     private final Set<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchSortedSet;
     private final Map<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>, NoOverlapDomainBox> taskBatchBoxMap = new HashMap<>();
     private FactoryWorkerPoolManager factoryWorkerPoolManager;
 
 
-    public TaskForestQueueBuilder(TaskSourceBoxCache taskSourceBoxCache, Comparator<Organization> boxOwnerComparator, Supplier<AuctionHouseStateChunked> stateChunkedSupplier) {
+    public TaskForestQueueBuilder(TaskSourceBoxCache taskSourceBoxCache, Comparator<Organization> boxOwnerComparator, Supplier<AuctionHouseStateChunked> stateChunkedSupplier, PartyBoxCache partyBoxCache) {
         this.taskSourceBoxCache = taskSourceBoxCache;
         this.boxOwnerRootComparator = boxOwnerComparator;
         this.stateChunkedSupplier = stateChunkedSupplier;
+        this.partyBoxCache = partyBoxCache;
         taskBatchSortedSet = initializeTaskBatchTreeSet();
         taskSourceBoxCache.getBoxList().forEach(this::retrieveSourceListAndQueueBatches);
     }
@@ -39,8 +42,8 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
         final Set<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchSortedSet;
 
         Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> ownerComparator = (batch1, batch2) -> boxOwnerRootComparator.compare(
-                taskBatchBoxMap.get(batch1).getOwner(),
-                taskBatchBoxMap.get(batch2).getOwner()
+                partyBoxCache.getOwner(taskBatchBoxMap.get(batch1)),
+                partyBoxCache.getOwner(taskBatchBoxMap.get(batch2))
         );
 
         Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskSizeComparator = Comparator.comparing(TaskBatch::getTaskSize);

@@ -143,7 +143,8 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         taskQueueBuilder = new TaskForestQueueBuilder(
                 taskBoxSourceCache,
                 getOwnerComparator(cycleId),
-                workProjectSeriesCache::getStateChunked
+                workProjectSeriesCache::getStateChunked,
+                partyBoxCache
         );
 
     }
@@ -222,7 +223,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     }
 
     private void saveSchedule(boolean success) {
-        workAssignmentMapper.assignWork(taskBoxSourceCache);
+        workAssignmentMapper.assignWork(taskBoxSourceCache, partyBoxCache);
         schedule.setStatus(success ? ReportStatus.PASS : ReportStatus.FAIL);
         scheduleRepository.saveAndFlush(this.schedule);
     }
@@ -273,7 +274,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     }
 
     private @NotNull PartyBoxCache getPartyBoxCache() {
-        if (partyBoxCache == null) partyBoxCache = new HashMapPartyBoxCache(new BoxSupplier(new CycleDomainFactory(timetableQueryProducer.apply(cycle.getId()))));
+        if (partyBoxCache == null) partyBoxCache = new HashMapOrganizationBoxCache(new BoxSupplier(new CycleDomainFactory(timetableQueryProducer.apply(cycle.getId()))));
         return partyBoxCache;
     }
 
