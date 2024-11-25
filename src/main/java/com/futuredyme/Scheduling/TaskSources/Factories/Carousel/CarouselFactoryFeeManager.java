@@ -30,7 +30,6 @@ public class CarouselFactoryFeeManager {
         CycleSubspanGroup cycleSubSpanGroup = cycleWorkerGrouping.getCycleSubspanGroup();
         EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> entryTokenManager = carouselSchemaNodeFactory.getEntryTokenManager();
 
-        if (carouselSchemaNodeFactory.getTaskBatchForwardsQueue()==null) carouselSchemaNodeFactory.initTaskBatchForwardsQueue();
         List<Double> list = new ArrayList<>();
 
 

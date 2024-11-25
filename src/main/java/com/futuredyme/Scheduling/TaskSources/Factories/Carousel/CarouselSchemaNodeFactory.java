@@ -52,11 +52,8 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
             > flexibleTaskRequestMap = new HashMap<>();
     private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>>> outerTaskToMiddleWareTaskMap = new HashMap<>();
     private final Set<Observer> observers = new HashSet<>();
-    private final TreeSet<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchTreeSet;
-    private final Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchBackwardsQueue = new ArrayDeque<>();
     private final WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> workerDomainManager;
     private final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> entryTokenManager;
-    private Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchForwardsQueue = null;
 
     public CarouselSchemaNodeFactory(Set<WorkSchemaNodeTaskSource> taskSources, WorkSchemaNode workSchemaNode) {
         super(workSchemaNode);
@@ -64,7 +61,6 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
 
         shareWorkTaskTypeMapWithDescendants(taskSources, getTaskRequestToWorkTaskTypeBandwidthMap());
 
-        taskBatchTreeSet = new TreeSet<>(TaskBatch.getComparator());
         workerDomainManager = new GenericWorkerDomainManager<>(this);
         entryTokenManager = new AggregatingEntryTokenManager(this, taskSources);
     }
@@ -87,10 +83,6 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
 
     protected Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>>> getOuterTaskToMiddleWareTaskMap() {
         return outerTaskToMiddleWareTaskMap;
-    }
-
-    protected Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> getTaskBatchForwardsQueue() {
-        return taskBatchForwardsQueue;
     }
 
 
@@ -215,9 +207,6 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         super.receiveWorkerGrouping(workerGrouping, taskRequest);
         CycleWorkerGrouping cycleWorkerGrouping = workerGrouping.unboxWorkerGrouping(taskRequest);
 
-        TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> taskBatch = taskBatchForwardsQueue.pollFirst();
-        taskBatchBackwardsQueue.push(taskBatch);
-
         Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> definitelyATaskRequestMap = outerTaskToMiddleWareTaskMap.get(taskRequest);
 
         Set<WorkSchemaNodeTaskSource> cycleFactories = definitelyATaskRequestMap.keySet();
@@ -244,8 +233,6 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
 
     @Override
     public void recallWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> outerTaskRequest) {
-        TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> taskBatch = taskBatchBackwardsQueue.poll();
-        taskBatchForwardsQueue.push(taskBatch);
 
         Set<WorkSchemaNodeTaskSource> cycleFactories = outerTaskToMiddleWareTaskMap.get(outerTaskRequest).keySet();
 
@@ -332,9 +319,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         * 3. To get the original request, we need the flexible token.
         * */
 
-        // TODO is this a code leak? I had to use null for the stateChunkedSupplier arg, since I can't access that from within a CarouselSchemaNodeFactory. Should this class not be using TaskBatch here?
-        TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryTaskBatch = new TaskBatch<>(completeTaskRequestMap.values(), getBoxConstrainingCycle().getDegreeOfNesting(), sizeOfThisToken, null);
-        taskBatchTreeSet.add(cycleFactoryTaskBatch);
+
 
         Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskSourceTaskRequestMap = completeTaskRequestMap.entrySet().stream().collect(Collectors.toMap(
                 Map.Entry::getKey,
@@ -431,9 +416,6 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         return taskSources.stream().map(source -> source.mapToAssignment(assignmentMapper)).flatMap(List::stream).toList();
     }
 
-    protected void initTaskBatchForwardsQueue() {
-        taskBatchForwardsQueue = new ArrayDeque<>(taskBatchTreeSet);
-    }
 
     public Set<WorkProjectSeriesFactory> getFactories() {
         return new HashSet<>(getNodeLinks());
