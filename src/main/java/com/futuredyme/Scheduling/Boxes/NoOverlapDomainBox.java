@@ -115,6 +115,7 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
             workerHashSet.removeAll(this.getMappedWorkersIncludingChildren());
             if (workerHashSet.containsAll(units)) {
                 for (Worker<WorkProjectSeriesFactory, CycleWorkerGrouping> timetablePeriod : units) {
+                    // TODO FIND ALL REFERENCES TO THE OCCUPIER
                     boolean nextModification = workerToTaskAssignmentMap.put(timetablePeriod, occupier) != occupier;
                     modification = modification || nextModification;
                 }
@@ -135,12 +136,6 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
     }
 
     @Override
-    public boolean contains(CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> iCanTessellate) {
-        Set<CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping>> contents = getContents();
-        return contents.contains(iCanTessellate);
-    }
-
-    @Override
     public boolean excludes(CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> iCanTessellate) {
 
         Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> occupied = new HashSet<>(getMappedWorkersIncludingChildren());
@@ -156,6 +151,7 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
     public boolean add(CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> canTessellate) {
         if (excludes(canTessellate)) return false;
         cyclesAtThisLevel.add(canTessellate);
+        // TODO FIND ALL REFERENCES TO THE OCCUPIER
         canTessellate.getShape().forEach(worker -> workerToTaskAssignmentMap.putIfAbsent(worker, canTessellate));
         notifyFullStack();
         return true;
@@ -169,59 +165,6 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
             notifyFullStack();
         }
         return removed;
-    }
-
-    @Override
-    public @NotNull Set<CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping>> getContents() {
-        return Collections.unmodifiableSet(cyclesAtThisLevel);
-    }
-
-    @Override @NotNull
-    public Set<CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping>> getContentsIncludingChildren() {
-        Set<CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping>> allContentsIncludingChildren = cyclesAtThisLevel.isEmpty() ?
-                new HashSet<>() : new HashSet<>(cyclesAtThisLevel);
-        if (!childBoxes.isEmpty()) childBoxes.stream()
-                .map(TessellationBox::getContentsIncludingChildren)
-                .forEach(allContentsIncludingChildren::addAll);
-        return allContentsIncludingChildren;
-    }
-
-    @Override
-    public @NotNull Set<CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping>> getContentsIncludingParents() {
-        Set<CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping>> contents = new HashSet<>(this.getContents());
-        if (!this.parentBoxes.isEmpty()) contents.addAll(getAllParents().stream().map(NoOverlapDomainBox::getContents).flatMap(Set::stream).toList());
-        return contents;
-    }
-
-    @Override
-    public CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> getEmployerOf(Worker<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryWorker) {
-        CanTessellate<WorkProjectSeriesFactory,CycleWorkerGrouping> employer = null;
-        if (workerToTaskAssignmentMap.containsKey(cycleFactoryWorker)) {
-            employer = workerToTaskAssignmentMap.get(cycleFactoryWorker);
-        }
-        if (employer == null &&!parentBoxes.isEmpty()) {
-            employer = getAllParents()
-                    .stream()
-                    .filter(multiLayerCycleBox -> multiLayerCycleBox.getMappedUnitsThisLevel().contains(cycleFactoryWorker))
-                    .findFirst()
-                    .map(multiLayerCycleBox -> multiLayerCycleBox.getEmployerOf(cycleFactoryWorker))
-                    .orElse(null);
-        }
-        if (employer == null && !childBoxes.isEmpty()) {
-            employer = getChildBoxes()
-                    .stream()
-                    .filter(noOverlapCycleBox -> noOverlapCycleBox.getMappedUnitsThisLevel().contains(cycleFactoryWorker))
-                    .findFirst()
-                    .map(multiLayerCycleBox -> multiLayerCycleBox.getEmployerOf(cycleFactoryWorker))
-                    .orElse(null);
-        }
-        return employer;
-    }
-
-    @Override
-    @NotNull
-    public Set<WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping>> getWorkerGroupings() {
-        return getDomains().stream().flatMap(aDomain -> aDomain.getAllSubDomains().stream()).collect(Collectors.toSet());
     }
 
     @Override
