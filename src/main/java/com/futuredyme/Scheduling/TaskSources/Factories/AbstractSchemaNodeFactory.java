@@ -7,18 +7,17 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomainManager;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
-import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
+import com.futuredyme.Entities.Metrics.QueueTreeNode;
+import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
-import com.futuredyme.Entities.Metrics.QueueTreeNode;
-import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -113,21 +112,21 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
         }
     }
 
-    private void syncCanTessellateWithBox(BiConsumer<CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping>, TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping>> consumer) {
-        CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> canTessellate = getCanTessellate();
+    private void syncCanTessellateWithBox(BiConsumer<Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>>, TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping>> consumer) {
+        Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> canTessellate = getCanTessellate();
         TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> boxConstrainingCycle = getBoxConstrainingCycle();
         if (boxConstrainingCycle != null && canTessellate != null) {
             consumer.accept(canTessellate, boxConstrainingCycle);
         }
     }
 
-    private void removeCanTessellateFromBox(CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> canTessellate, TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> boxConstrainingCycle) {
-            boxConstrainingCycle.remove(canTessellate.getShape());
+    private void removeCanTessellateFromBox(Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> canTessellate, TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> boxConstrainingCycle) {
+            boxConstrainingCycle.remove(canTessellate);
     }
 
-    private void fitCanTessellateIntoBox(CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> canTessellate, TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> boxConstrainingCycle) {
-        if (canTessellate.getSize()==0) return;
-        boxConstrainingCycle.add(canTessellate.getShape());
+    private void fitCanTessellateIntoBox(Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> canTessellate, TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> boxConstrainingCycle) {
+        if (canTessellate.isEmpty()) return;
+        boxConstrainingCycle.add(canTessellate);
     }
 
     public ResourceMonitor getResourceMonitor() {
@@ -177,12 +176,12 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
 
     @Override
     public void receiveWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        assignWorkerInBox(workerGrouping, getCanTessellate());
+        assignWorkerInBox(workerGrouping);
         getWorkerDomainManager().removeDomainAvailability(workerGrouping);
         getEntryTokenManager().setTokenCompleted(taskRequest.getEntryToken());
     }
 
-    protected void assignWorkerInBox(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> canTessellate) {
+    protected void assignWorkerInBox(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping) {
         if (boxToConstrainCycle != null) {
             Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> availableWorkers;
             availableWorkers = boxToConstrainCycle.getUnAssignedWorkersFullHierarchy();
@@ -194,7 +193,7 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
         }
     }
 
-    protected abstract CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> getCanTessellate();
+    protected abstract Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> getCanTessellate();
 
     @Override
     public void recallWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {

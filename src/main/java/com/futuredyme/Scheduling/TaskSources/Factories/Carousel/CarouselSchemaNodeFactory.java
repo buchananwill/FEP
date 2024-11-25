@@ -1,11 +1,14 @@
 package com.futuredyme.Scheduling.TaskSources.Factories.Carousel;
 
-import com.futuredyme.Algorithms.HungarianAuction.TaskElements.*;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryTokenManager;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.GenericWorkerDomainManager;
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomainManager;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.QueueTree.QueueProcessObserver;
-import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.Algorithms.Tessellation.Observer;
 import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
@@ -247,8 +250,8 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     }
 
     @Override
-    protected CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> getCanTessellate() {
-        return tessellatable;
+    protected Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> getCanTessellate() {
+        return tessellatable.getShape();
     }
 
     @Override

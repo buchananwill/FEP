@@ -4,14 +4,14 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryTokenManager;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.GenericWorkerDomainManager;
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomainManager;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
-import com.futuredyme.Algorithms.Tessellation.CanTessellate;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
-import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
+import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
@@ -210,6 +210,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         this.allocationCostFunctionGenerator = allocationCostFunctionGenerator;
     }
 
+    // TODO Could find the WorkProjectSeries from QueueTreeNode -> BuildMetric -> Schedule -> this.workProjectSeriesId
     public Set<WorkProjectSeriesNodeLink> establishQueueTreeNodeLink(CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode) {
         return factoryMetricManager.establishQueueTreeNodeLink(cycleSubspanGroup, queueTreeNode);
     }
@@ -231,8 +232,8 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     }
 
     @Override
-    protected CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> getCanTessellate() {
-        return this.cycleTessellatable;
+    protected Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> getCanTessellate() {
+        return this.cycleTessellatable.getShape();
     }
 
     @Override

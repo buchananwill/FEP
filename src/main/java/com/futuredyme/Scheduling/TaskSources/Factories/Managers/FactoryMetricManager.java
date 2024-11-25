@@ -15,6 +15,7 @@ import java.util.*;
  * */
 public class FactoryMetricManager {
 
+    // TODO: Could be Long id to retrieve at the end.
     private final WorkProjectSeries workProjectSeries;
 
     // TODO: Replace the two read/write integer maps with arrays indexed by the CSGs BOM index.
@@ -33,6 +34,7 @@ public class FactoryMetricManager {
      * to generate the persistence {@link WorkProjectSeriesMetric} entities,
      * to store the data logged during the run.
      * TODO: move this logic into a different class, that can re-map the indices to the CycleSubspanGroups, and instantiate the entities.
+     * Given the BuildMetric, and the Long id, the WorkProjectSeries could be found from the chain: BuildMetric -> Schedule -> WorkProjectSeries
      * */
     public void linkWorkProjectSeriesMetrics(BuildMetric buildMetric) {
         Set<CycleSubspanGroup> cycleSubspanGroups = new HashSet<>(cycleSubspanGroupInfinityCountMap.keySet());
