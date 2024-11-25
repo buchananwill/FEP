@@ -162,21 +162,6 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     }
 
     @Override
-    @SchedulingLogic.SchedulingConstraint("Hard: Cannot build incomplete cycles.")
-    public List<WorkProjectSeries> build() {
-        if (!this.workProjectSeries.getCompletedStatus()) {
-            if (workProjectSeriesSchema.getDeliveryAllocationsPerCycle() != workProjectSeries.getCycleSubspanSetView().size())
-                throw new IllegalStateException(
-                        "Cannot build " +
-                                this.workProjectSeries +
-                                " insufficient periods have been allocated."
-                );
-            this.workProjectSeries.setCompletedStatus(true);
-        }
-        return List.of(this.workProjectSeries);
-    }
-
-    @Override
     public int hashCode() {
         return Objects.hash(workProjectSeries);
     }

@@ -105,19 +105,6 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         observers.forEach(Observer::update);
     }
 
-    public List<WorkProjectSeries> build() {
-        return taskSources.stream()
-                .map(source -> {
-                    if (source instanceof AbstractSchemaNodeFactory concreteDescendant) return concreteDescendant;
-                    else return null;
-                })
-                .filter(Objects::nonNull)
-                .map(AbstractSchemaNodeFactory::build)
-                .flatMap(List::stream)
-                .toList();
-
-    }
-
     @Override
     public String toString() {
         return "CarouselFactory{" +

@@ -77,9 +77,6 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
         return workTaskTypeBandwidthMap.get(taskRequest);
     }
 
-    @SchedulingLogic.SchedulingConstraint("Hard: Cannot build incomplete cycles.")
-    public abstract List<WorkProjectSeries> build();
-
     public abstract void setAllocationCostFunctionGenerator(AllocationCostFunctionGenerator allocationCostFunctionGenerator);
 
     public abstract Set<WorkProjectSeriesNodeLink> establishQueueTreeNodeLink(CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode);

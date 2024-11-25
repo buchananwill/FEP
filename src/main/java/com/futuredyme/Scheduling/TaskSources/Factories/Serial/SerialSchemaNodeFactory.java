@@ -212,13 +212,6 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
         return coalesceSourceStream(getWorkSchemaNodeTaskSources(), WorkSchemaNodeTaskSource::getUnusedTokenList).toList();
     }
 
-    @Override
-    public List<WorkProjectSeries> build() {
-        return coalesceSourceStream(getWorkSchemaNodeTaskSources(), (source) -> {
-            if (source instanceof AbstractSchemaNodeFactory concreteChild) return concreteChild.build();
-            else return new ArrayList<>();
-        }).toList();
-    }
 
     @Override
     public void setAllocationCostFunctionGenerator(AllocationCostFunctionGenerator allocationCostFunctionGenerator) {
