@@ -8,6 +8,7 @@ import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.Entities.Closures.CircularHierarchyException;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -16,13 +17,14 @@ import java.util.stream.Collectors;
 
 public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, CycleWorkerGrouping> implements TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> {
 
-    protected final Set<NoOverlapDomainBox> childBoxes = new HashSet<>();
+    @Getter
+    private final Set<NoOverlapDomainBox> childBoxes = new HashSet<>();
+    private final Set<NoOverlapDomainBox> parentBoxes = new HashSet<>();
     protected final Map<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>, Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>>> workerToDomainSetMap = new HashMap<>();
     protected final Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> workerAssignmentSet = new HashSet<>();
     protected Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> unAssignedWorkerCache = null;
     protected Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> workerDomains;
     protected List<Observer> observers = new ArrayList<>();
-    protected Set<NoOverlapDomainBox> parentBoxes = new HashSet<>();
     protected Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> domainsWithAvailabilityCache;
 
     public NoOverlapDomainBox(Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> workerDomains) {
@@ -36,10 +38,6 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
                 domain.workersInThisDomain().forEach(worker ->
                         workerToDomainSetMap.computeIfAbsent(worker, k -> new HashSet<>()).add(domain))
         );
-    }
-
-    public Set<NoOverlapDomainBox> getChildBoxes() {
-        return childBoxes;
     }
 
     public void propagateNotifyDownwards() {
@@ -81,10 +79,10 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
         return noOverlapDomainBoxes;
     }
 
-    public boolean unRegisterChild(TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> boxToUnAlign) {
+    public boolean unRegisterChild(NoOverlapDomainBox boxToUnAlign) {
         boolean process = childBoxes.remove(boxToUnAlign);
         if (process) {
-            boxToUnAlign.clearParents();
+            boxToUnAlign.parentBoxes.remove(this);
         }
         return process;
     }
@@ -142,10 +140,6 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
         }
         notifyFullStack();
         return true;
-    }
-
-    private static @NotNull Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> getWorkerSet(Set<WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping>> canTessellate) {
-        return canTessellate.stream().map(WorkerGrouping::getWorkers).flatMap(Collection::stream).collect(Collectors.toSet());
     }
 
     private void assignWorker(Worker<WorkProjectSeriesFactory, CycleWorkerGrouping> worker) {
@@ -304,9 +298,31 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
         }
     }
 
+    private Set<NoOverlapDomainBox> getDescendants() {
+        HashSet<NoOverlapDomainBox> noOverlapDomainBoxes = new HashSet<>(childBoxes);
+        childBoxes.stream().map(NoOverlapDomainBox::getDescendants).forEach(noOverlapDomainBoxes::addAll);
+        return noOverlapDomainBoxes;
+    }
+
+    private Set<NoOverlapDomainBox> getAncestors() {
+        HashSet<NoOverlapDomainBox> noOverlapDomainBoxes = new HashSet<>(parentBoxes);
+        parentBoxes.stream().map(NoOverlapDomainBox::getAncestors).forEach(noOverlapDomainBoxes::addAll);
+        return noOverlapDomainBoxes;
+    }
+
+    /**
+     * TODO: Not sure this method is serving actually any purpose currently, as the task batch queue doesn't look like it uses a box-based sort - it defers to the owner.
+     * */
     @Override
     public int compareTo(@NotNull TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> otherTessellationBox) {
         if (this.equals(otherTessellationBox)) return 0;
+        if (otherTessellationBox instanceof NoOverlapDomainBox relation) {
+            if (getDescendants().contains(relation)) {
+                return -1;
+            } else if (getAncestors().contains(relation)) {
+                return 1;
+            }
+        }
         int capacityComparison = this.getUnAssignedWorkersFullHierarchy().size() - otherTessellationBox.getUnAssignedWorkersFullHierarchy().size();
         return capacityComparison == 0 ? this.hashCode() - otherTessellationBox.hashCode() : capacityComparison;
     }
