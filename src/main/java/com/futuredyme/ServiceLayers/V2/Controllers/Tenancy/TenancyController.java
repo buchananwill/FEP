@@ -85,13 +85,14 @@ public class TenancyController {
                 Claims claims = JwtUtil.extractClaims(authorization.split(" ")[1].trim());
                 String schemaNameFromClaim = claims.get(SCHEMA_NAME_CLAIM, String.class);
                 if (schemaNameFromClaim.equals(schemaName)) {
-                    CompletableFuture<Boolean> completableFuture = tenancyService.performFlywayOperations(operationRequest);
-                    completableFuture.thenAccept((outcome) -> {
+//                    CompletableFuture<Boolean> completableFuture = tenancyService.performFlywayOperations(operationRequest);
+                    Boolean outcome = tenancyService.performFlywayOperations(operationRequest);
+//                    completableFuture.thenAccept((outcome) -> {
                         log.info(outcome.toString());
                         if (outcome && operationRequest.targetTemplateId() != null && Set.of(FlywayOperation.BASELINE, FlywayOperation.CLEAN).contains(operationRequest.beginWith())) {
                             initDataPipelineService.processInitialization(operationRequest.targetTemplateId());
                         }
-                    });
+//                    });
                     return ResponseEntity.status(HttpStatus.CREATED).body("Migration begun to latest version.");
                 }
             }

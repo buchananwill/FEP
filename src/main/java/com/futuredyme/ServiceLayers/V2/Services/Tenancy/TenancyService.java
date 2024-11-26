@@ -101,8 +101,8 @@ public class TenancyService {
     }
 
     @Transactional
-    @Async
-    public CompletableFuture<Boolean> performFlywayOperations(FlywayOperationRequest operationRequest) throws AccessDeniedException {
+//    @Async
+    public Boolean performFlywayOperations(FlywayOperationRequest operationRequest) throws AccessDeniedException {
         String schemaName = operationRequest.schemaName();
         if (!isValidDataSchemaName(schemaName)) throw new AccessDeniedException("API only permitted to migrate user-data schemas.");
         FlywayOperation beginWith = operationRequest.beginWith();
@@ -119,7 +119,7 @@ public class TenancyService {
             operations.get(i).run();
         }
 
-        return CompletableFuture.completedFuture(true);
+        return true;//CompletableFuture.completedFuture(true);
     }
 
     public TenancyDto getTenancy(String email) {

@@ -1,4 +1,6 @@
-CREATE OR REPLACE VIEW work_task_type_area_index AS
+DROP VIEW work_task_type_area_index;
+
+CREATE VIEW work_task_type_area_index AS
     -- Aggregate the area across each classification
 WITH asset_aggregated_data AS (
     SELECT cc.classification_list AS asset_classification_list,
