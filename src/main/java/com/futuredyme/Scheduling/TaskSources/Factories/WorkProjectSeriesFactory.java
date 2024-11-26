@@ -117,74 +117,6 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     }
 
     @Override
-    public WorkProjectSeriesFactory unboxSource() {
-        return this;
-    }
-
-    /**
-     * These two methods seem at superfluous in the current version of this class:
-     * there is no scenario where there would return different values. (Unlike other implementers of the interface.)
-     * */
-    @Override
-    public int getTotalTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        return Optional.ofNullable(getWorkTaskTypeIndexBandwidthMapForTaskRequest(taskRequest))
-                .map(map -> map.get(getWorkTaskTypeIndex()))
-                .orElse(
-                        workProjectSeriesSchema.getProviderRequirementCount()
-                );
-    }
-
-    @Override
-    public int getMaxTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        return Optional.ofNullable(getWorkTaskTypeIndexBandwidthMapForTaskRequest(taskRequest))
-                .map(map -> map.get(getWorkTaskTypeIndex()))
-                .orElse(
-                        workProjectSeriesSchema.getProviderRequirementCount()
-                );
-    }
-
-    @Override
-    protected TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> processTaskRequestQuery(@Nullable Integer size) {
-        TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest = size == null ? getEntryTokenManager().getNextUnallocatedTask() : getEntryTokenManager().getTaskOfSize(size);
-        Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTaskTypeBandwidthMap = getWorkTaskTypeIndexBandwidthMapForTaskRequest();
-        HashSet<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskRequests = new HashSet<>(workTaskTypeBandwidthMap.keySet());
-        int sizeBefore = workTaskTypeBandwidthMap.size();
-        Map<Integer, Integer> baselineBandwidthMap = workTaskTypeBandwidthMap.computeIfAbsent(taskRequest, k -> new HashMap<>());
-        int sizeAfter = workTaskTypeBandwidthMap.size();
-        if (sizeBefore == sizeAfter) {
-            throw new IllegalStateException("Why didn't the map increase in size?");
-        }
-        int baselineBandwidth = getBaselineBandwidth();
-        baselineBandwidthMap.compute(getWorkTaskTypeIndex(), (k, v) -> v == null ? baselineBandwidth : v + baselineBandwidth);
-        return taskRequest;
-    }
-
-    public int getWorkTaskTypeIndex() {
-        return Math.toIntExact(workProjectSeriesSchema.getWorkTaskType().getWorkTaskTypeIndex());
-    }
-
-    @Override
-    public List<WorkProjectSeriesFactory> getNodeLinks() {
-        return List.of(this);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(workProjectSeries);
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof WorkProjectSeriesFactory workProjectSeriesFactory)) return false;
-        return Objects.equals(workProjectSeries, workProjectSeriesFactory.getWorkProjectSeries());
-    }
-
-    public WorkProjectSeries getWorkProjectSeries() {
-        return workProjectSeries;
-    }
-
-    @Override
     public String toString() {
         return "CycleFactory{" +
                 "lessonCycle=" + workProjectSeries.getWorkProjectSeriesSchema().getWorkTaskType() +
@@ -213,6 +145,56 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         return fee;
     }
 
+    @Override
+    public WorkProjectSeriesFactory unboxSource() {
+        return this;
+    }
+
+    /**
+     * These two methods seem at superfluous in the current version of this class:
+     * there is no scenario where there would return different values. (Unlike other implementers of the interface.)
+     * */
+    @Override
+    public int getTotalTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        return Optional.ofNullable(getWorkTaskTypeIndexBandwidthMapForTaskRequest(taskRequest))
+                .map(map -> map.get(getWorkTaskTypeIndex()))
+                .orElse(
+                        workProjectSeriesSchema.getProviderRequirementCount()
+                );
+    }
+
+    @Override
+    public int getMaxTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        return Optional.ofNullable(getWorkTaskTypeIndexBandwidthMapForTaskRequest(taskRequest))
+                .map(map -> map.get(getWorkTaskTypeIndex()))
+                .orElse(
+                        workProjectSeriesSchema.getProviderRequirementCount()
+                );
+    }
+
+    @Override
+    public List<WorkProjectSeriesFactory> getNodeLinks() {
+        return List.of(this);
+    }
+
+    @Override
+    public List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> getUnusedTokenList() {
+        return getEntryTokenManager().peekUnusedTokenQueue();
+    }
+
+    public int getWorkTaskTypeIndex() {
+        return Math.toIntExact(workProjectSeriesSchema.getWorkTaskType().getWorkTaskTypeIndex());
+    }
+
+    private void acquireCostFunctionList(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        log.debug(String.format("Acquiring cost function factory %d", getId()));
+
+        if (allocationCostFunctionGenerator == null) throw new IllegalStateException("Need calculator to return cost!" + this);
+        allocationCostFunctionList = allocationCostFunctionGenerator.apply(this, taskRequest);
+//        if (!this.isCostConstraints())
+//            allocationCostFunctionList.forEach(costFunction -> costFunction.setActive(false));
+    }
+
     public void setAllocationCostFunctionGenerator(AllocationCostFunctionGenerator allocationCostFunctionGenerator) {
         this.allocationCostFunctionGenerator = allocationCostFunctionGenerator;
     }
@@ -220,6 +202,22 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     // TODO Could find the WorkProjectSeries from QueueTreeNode -> BuildMetric -> Schedule -> this.workProjectSeriesId
     public Set<WorkProjectSeriesNodeLink> establishQueueTreeNodeLink(CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode) {
         return factoryMetricManager.establishQueueTreeNodeLink(cycleSubspanGroup, queueTreeNode);
+    }
+
+    @Override
+    protected WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> getWorkerDomainManager() {
+        return this.workerDomainManager;
+    }
+
+    @SchedulingLogic.SchedulingConstraint("Hard: LessonCycles must allocate within their constraining box.")
+    @Override
+    public void update() {
+        super.update();
+    }
+
+    @Override
+    protected EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> getEntryTokenManager() {
+        return this.tokenManager;
     }
 
     @Override
@@ -239,39 +237,13 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         allocationCostFunctionList = null;
     }
 
+    public IdealCycleSubspanManager getIdealCycleSubspanManager() {
+        return idealCycleSubspanManager;
+    }
+
     @Override
     protected Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> getCanTessellate() {
         return this.cycleTessellatable.getShape();
-    }
-
-    @Override
-    public List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> getUnusedTokenList() {
-        return getEntryTokenManager().peekUnusedTokenQueue();
-    }
-
-    @Override
-    protected WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> getWorkerDomainManager() {
-        return this.workerDomainManager;
-    }
-
-    @Override
-    protected EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> getEntryTokenManager() {
-        return this.tokenManager;
-    }
-
-    @SchedulingLogic.SchedulingConstraint("Hard: LessonCycles must allocate within their constraining box.")
-    @Override
-    public void update() {
-        super.update();
-    }
-
-    private void acquireCostFunctionList(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        log.debug(String.format("Acquiring cost function factory %d", getId()));
-
-        if (allocationCostFunctionGenerator == null) throw new IllegalStateException("Need calculator to return cost!" + this);
-        allocationCostFunctionList = allocationCostFunctionGenerator.apply(this, taskRequest);
-//        if (!this.isCostConstraints())
-//            allocationCostFunctionList.forEach(costFunction -> costFunction.setActive(false));
     }
 
     @Override
@@ -283,8 +255,40 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         idealCycleSubspanManager.incrementIdealPeriod();
     }
 
-    public IdealCycleSubspanManager getIdealCycleSubspanManager() {
-        return idealCycleSubspanManager;
+    @Override
+    protected TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> processTaskRequestQuery(@Nullable Integer size) {
+        TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest = size == null ? getEntryTokenManager().getNextUnallocatedTask() : getEntryTokenManager().getTaskOfSize(size);
+        Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTaskTypeBandwidthMap = getWorkTaskTypeIndexBandwidthMapForTaskRequest();
+        HashSet<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskRequests = new HashSet<>(workTaskTypeBandwidthMap.keySet());
+        int sizeBefore = workTaskTypeBandwidthMap.size();
+        Map<Integer, Integer> baselineBandwidthMap = workTaskTypeBandwidthMap.computeIfAbsent(taskRequest, k -> new HashMap<>());
+        int sizeAfter = workTaskTypeBandwidthMap.size();
+        if (sizeBefore == sizeAfter) {
+            throw new IllegalStateException("Why didn't the map increase in size?");
+        }
+        int baselineBandwidth = getBaselineBandwidth();
+        baselineBandwidthMap.compute(getWorkTaskTypeIndex(), (k, v) -> v == null ? baselineBandwidth : v + baselineBandwidth);
+        return taskRequest;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(workProjectSeries);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof WorkProjectSeriesFactory workProjectSeriesFactory)) return false;
+        return Objects.equals(workProjectSeries, workProjectSeriesFactory.getWorkProjectSeries());
+    }
+
+    public WorkProjectSeries getWorkProjectSeries() {
+        return workProjectSeries;
+    }
+
+    public int getBaselineBandwidth() {
+        return getWorkProjectSeriesSchema().getProviderRequirementCount();
     }
 
     public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
@@ -313,11 +317,6 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     @Override
     public List<WorkProjectSeriesAssignment> mapToAssignment(BiFunction<WorkProjectSeriesFactory, com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto, WorkProjectSeriesAssignment> assignmentMapper) {
         return List.of(assignmentMapper.apply(this, getWorkSchemaNode()));
-    }
-
-
-    public int getBaselineBandwidth() {
-        return getWorkProjectSeriesSchema().getProviderRequirementCount();
     }
 
     @Override
