@@ -11,6 +11,7 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.NotNull;
@@ -19,6 +20,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -70,13 +72,13 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
 
     private void addWorkTaskTypeToArray(@NotNull WorkProjectSeries workProjectSeries) {
         WorkTaskTypeDto workTaskType = workProjectSeries.getWorkTaskType().convertToDto();
-        Integer taskTypeIndex = workTaskType.getWorkTaskTypeIndex();
+        Integer taskTypeIndex = Optional.ofNullable(workTaskType.getWorkTaskTypeIndex()).orElseThrow();
         short workTaskTypeIndex = taskTypeIndex.shortValue();
 
         if (workTaskTypeArray[workTaskTypeIndex] == null) {
             workTaskTypeArray[workTaskTypeIndex] = workTaskType;
-            workTaskTypeIndexToPartyClassificationIndexArray[taskTypeIndex] = workTaskType.getPartyClassificationSetId();
-            workTaskTypeIndexToAssetClassificationIndexArray[taskTypeIndex] = workTaskType.getAssetClassificationSetId();
+            workTaskTypeIndexToPartyClassificationIndexArray[taskTypeIndex] = MappingFunctions.nullToNegativeOne(workTaskType.getPartyClassificationSetId());
+            workTaskTypeIndexToAssetClassificationIndexArray[taskTypeIndex] = MappingFunctions.nullToNegativeOne(workTaskType.getAssetClassificationSetId());
         }
     }
 

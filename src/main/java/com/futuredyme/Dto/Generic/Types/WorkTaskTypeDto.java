@@ -7,11 +7,9 @@ import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Dto.ValidationTypeDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.Getter;
-
 
 import javax.annotation.Nullable;
 import java.io.Serializable;
@@ -38,9 +36,11 @@ public class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType, Work
 
     @Nullable
     private final ValidationTypeDto validationType;
-
+    @org.jetbrains.annotations.Nullable
     private final Integer partyClassificationSetId;
+    @org.jetbrains.annotations.Nullable
     private final Integer assetClassificationSetId;
+    @org.jetbrains.annotations.Nullable
     private final Integer workTaskTypeIndex;
 
     public WorkTaskTypeDto(
@@ -48,17 +48,17 @@ public class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType, Work
             KnowledgeDomainDto knowledgeDomain,
             @Nullable KnowledgeLevelDto knowledgeLevel,
             @Nullable ValidationTypeDto validationType,
-            Integer partyClassificationSetId,
-            Integer assetClassificationSetId,
-            Integer workTaskTypeIndex) {
+            @org.jetbrains.annotations.Nullable Integer partyClassificationSetId,
+            @org.jetbrains.annotations.Nullable Integer assetClassificationSetId,
+            @org.jetbrains.annotations.Nullable Integer workTaskTypeIndex) {
         this.name = name;
         this.id = id;
         this.knowledgeDomain = knowledgeDomain;
         this.knowledgeLevel = knowledgeLevel;
         this.validationType = validationType;
-        this.partyClassificationSetId = MappingFunctions.nullToNegativeOne(partyClassificationSetId);
-        this.assetClassificationSetId = MappingFunctions.nullToNegativeOne(assetClassificationSetId);
-        this.workTaskTypeIndex = MappingFunctions.nullToNegativeOne(workTaskTypeIndex);
+        this.partyClassificationSetId = partyClassificationSetId;
+        this.assetClassificationSetId = assetClassificationSetId;
+        this.workTaskTypeIndex = workTaskTypeIndex;
     }
 
     @Override

@@ -106,9 +106,9 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
     private void addCycleSubspanToCache(
             CycleSubspan cycleSubspan,
             WorkProjectSeries workProjectSeries,
-            Map<Long, Map<CycleSubspan, Set<WorkProjectSeries>>> allocationCache
+            Map<Integer, Map<CycleSubspan, Set<WorkProjectSeries>>> allocationCache
     ) {
-        Long classification = getClassification(workProjectSeries);
+        Integer classification = getClassification(workProjectSeries);
         Map<CycleSubspan, Set<WorkProjectSeries>> classificationAllocationCache = allocationCache.computeIfAbsent(classification, k -> new HashMap<>());
         Set<WorkProjectSeries> allocatedSeriesAtThisCycleSubspan = classificationAllocationCache.computeIfAbsent(cycleSubspan, k -> new HashSet<>());
         allocatedSeriesAtThisCycleSubspan.add(workProjectSeries);

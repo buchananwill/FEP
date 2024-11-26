@@ -3,11 +3,9 @@ package com.futuredyme.Scheduling.TaskSources.CostFunctions;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
-import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.Cache.AllocationContext;
-import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
@@ -49,7 +47,7 @@ public class DeltaOverlapClassificationCostFunction<T extends LongIdentifiable> 
 
         Collection<WorkProjectSeries> existingExclusions = new HashSet<>();
         workProjectSeries.getWorkTaskSeriesSetView().forEach(lessonTime -> {
-            Set<WorkProjectSeries> exclusions = registrySnapshot.getCycleOverlaps(getWorkTaskTypeIndex(), lessonTime.getCycleSubspanGroup());
+            Set<WorkProjectSeries> exclusions = registrySnapshot.getCycleOverlapsForWorkTaskType(getWorkTaskTypeIndex(), lessonTime.getCycleSubspanGroup());
             existingExclusions.addAll(exclusions);
         });
         return existingExclusions;
@@ -68,7 +66,7 @@ public class DeltaOverlapClassificationCostFunction<T extends LongIdentifiable> 
     @SchedulingLogic.SchedulingConstraint("Delta for {overlaps with other workProjectSeries in this WorkTaskType classification}.")
     private double calculateExclusionIncrease(CycleSubspanGroup prospectiveCycleSubspanGroup) {
 
-        Set<WorkProjectSeries> prospectiveOverlaps = workConcurrencySnapshot.getCycleOverlaps(
+        Set<WorkProjectSeries> prospectiveOverlaps = workConcurrencySnapshot.getCycleOverlapsForWorkTaskType(
                 getWorkTaskTypeIndex(),
                 prospectiveCycleSubspanGroup
         );
