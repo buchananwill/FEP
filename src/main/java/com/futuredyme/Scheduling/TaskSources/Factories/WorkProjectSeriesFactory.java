@@ -8,6 +8,7 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomainManager;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
+import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
@@ -15,7 +16,6 @@ import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspan;
@@ -66,7 +66,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     private final WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> workerDomainManager;
     private AllocationCostFunctionGenerator allocationCostFunctionGenerator;
     private List<CycleSubspanGroupCostFunction> allocationCostFunctionList;
-    public WorkProjectSeriesFactory(WorkProjectSeriesSchema workProjectSeriesSchema, SchedulingWorkProjectSeriesCache workProjectSeriesCache, TimetableQuery timetableQuery, @NotNull Schedule schedule, WorkSchemaNode workSchemaNode) {
+    public WorkProjectSeriesFactory(WorkProjectSeriesSchema workProjectSeriesSchema, SchedulingWorkProjectSeriesCache workProjectSeriesCache, TimetableQuery timetableQuery, @NotNull Schedule schedule, WorkSchemaNodeDto workSchemaNode) {
         super(workSchemaNode);
         this.workProjectSeriesSchema = workProjectSeriesSchema;
         this.workProjectSeriesCache = workProjectSeriesCache;
@@ -307,8 +307,8 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     }
 
     @Override
-    public List<WorkProjectSeriesAssignment> mapToAssignment(BiFunction<WorkProjectSeries, WorkSchemaNode, WorkProjectSeriesAssignment> assignmentMapper) {
-        return List.of(assignmentMapper.apply(workProjectSeries, getWorkSchemaNode()));
+    public List<WorkProjectSeriesAssignment> mapToAssignment(BiFunction<WorkProjectSeriesFactory, com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto, WorkProjectSeriesAssignment> assignmentMapper) {
+        return List.of(assignmentMapper.apply(this, getWorkSchemaNode()));
     }
 
 

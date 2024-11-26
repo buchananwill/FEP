@@ -3,9 +3,8 @@ package com.futuredyme.Scheduling.TaskSources.Interfaces;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.DomainConstrainedTaskSource;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.Tessellation.Observer;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
+import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
@@ -25,9 +24,9 @@ public interface WorkSchemaNodeTaskSource extends DomainConstrainedTaskSource<Wo
 
     void setWorkTaskTypeBandwidthsForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest, Map<WorkTaskType, Integer> workTaskTypeBandwidthMap);
 
-    WorkSchemaNode getWorkSchemaNode();
+    WorkSchemaNodeDto getWorkSchemaNode();
 
     int getTotalExpectedAllocationVolume();
 
-    List<WorkProjectSeriesAssignment> mapToAssignment(BiFunction<WorkProjectSeries, WorkSchemaNode, WorkProjectSeriesAssignment> assignmentMapper);
+    List<WorkProjectSeriesAssignment> mapToAssignment(BiFunction<WorkProjectSeriesFactory, WorkSchemaNodeDto, WorkProjectSeriesAssignment> assignmentMapper);
 }

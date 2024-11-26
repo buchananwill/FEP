@@ -28,8 +28,12 @@ public class OrganizationWorkAssignmentMapper implements WorkAssignmentMapper {
         this.workProjectSeriesAssignmentRepository = workProjectSeriesAssignmentRepository;
     }
 
+    /**
+     * TODO: Re-implement after the new scheduling algorithm is finished.
+     * */
     @Override
     public void assignWork(TaskSourceBoxCache taskSourceBoxCache, PartyBoxCache partyBoxCache) {
+        /*
         List<NoOverlapDomainBox> boxList = taskSourceBoxCache.getBoxList();
         List<WorkProjectSeriesAssignment> masterList = new ArrayList<>();
         for (NoOverlapDomainBox noOverlapDomainBox : boxList) {
@@ -55,5 +59,7 @@ public class OrganizationWorkAssignmentMapper implements WorkAssignmentMapper {
             workProjectSeriesAssignmentRepository.saveAll(batch);
         }
         workProjectSeriesAssignmentRepository.flush();
+
+         */
     }
 }

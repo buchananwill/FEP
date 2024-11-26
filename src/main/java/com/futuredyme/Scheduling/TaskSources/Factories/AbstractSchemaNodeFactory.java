@@ -9,9 +9,9 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomainMan
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
+import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
@@ -32,13 +32,13 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
     private final static AtomicInteger factoryIdCounter = new AtomicInteger();
     private static final Logger log = LoggerFactory.getLogger(AbstractSchemaNodeFactory.class);
     private final Integer id = factoryIdCounter.incrementAndGet();
-    private final WorkSchemaNode workSchemaNode;
+    private final WorkSchemaNodeDto workSchemaNode;
     protected ResourceMonitor resourceMonitor;
     protected NoOverlapDomainBox boxToConstrainCycle;
     private Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> workTaskTypeBandwidthMap = new HashMap<>();
     private boolean costConstraints = true;
     private boolean domainConstraint = true;
-    protected AbstractSchemaNodeFactory(WorkSchemaNode workSchemaNode) {
+    protected AbstractSchemaNodeFactory(WorkSchemaNodeDto workSchemaNode) {
         this.workSchemaNode = workSchemaNode;
     }
 
@@ -57,7 +57,7 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
     }
 
     @Override
-    public WorkSchemaNode getWorkSchemaNode() {
+    public WorkSchemaNodeDto getWorkSchemaNode() {
         return workSchemaNode;
     }
 

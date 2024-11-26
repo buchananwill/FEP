@@ -8,6 +8,7 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomainManager;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.QueueTree.QueueProcessObserver;
+import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
@@ -83,7 +84,7 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
     }
 
     @Override
-    public List<WorkProjectSeriesAssignment> mapToAssignment(BiFunction<WorkProjectSeries, WorkSchemaNode, WorkProjectSeriesAssignment> assignmentMapper) {
+    public List<WorkProjectSeriesAssignment> mapToAssignment(BiFunction<WorkProjectSeriesFactory, WorkSchemaNodeDto, WorkProjectSeriesAssignment> assignmentMapper) {
         return taskSourceSet.stream().map(source -> source.mapToAssignment(assignmentMapper)).flatMap(List::stream).toList();
     }
 
@@ -97,8 +98,8 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
 
             int releasedTaskVolume1 = getReleasedTaskTokenVolume(source1);
             int releasedTaskVolume2 = getReleasedTaskTokenVolume(source2);
-            WorkSchemaNode workSchemaNode1 = source1.getWorkSchemaNode();
-            WorkSchemaNode workSchemaNode2 = source2.getWorkSchemaNode();
+            WorkSchemaNodeDto workSchemaNode1 = source1.getWorkSchemaNode();
+            WorkSchemaNodeDto workSchemaNode2 = source2.getWorkSchemaNode();
 
             Float priority1 = workSchemaNode1.getPriority();
             Float priority2 = workSchemaNode2.getPriority();
