@@ -93,13 +93,14 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
     }
 
     @Override
-    public Map<Long, Integer> getCurrentWorkTaskLoadByWorkTaskTypeId(CycleSubspanGroup cycleSubspanGroup) {
-        Map<Long, Integer> responseMap = new HashMap<>();
+    public Map<Integer, Integer> getCurrentWorkTaskLoadByWorkTaskTypeIndex(CycleSubspanGroup cycleSubspanGroup) {
+        Map<Integer, Integer> responseMap = new HashMap<>();
         cycleSubspanGroup.getCycleSubSpans()
                 .forEach(cycleSubspan -> {
-                    for (WorkTaskType workTaskType : workTaskTypeArray) {
+                    for (int i = 0, workTaskTypeArrayLength = workTaskTypeArray.length; i < workTaskTypeArrayLength; i++) {
+                        WorkTaskType workTaskType = workTaskTypeArray[i];
                         if (workTaskType != null) {
-                            responseMap.compute(workTaskType.getId(), (k, v) ->
+                            responseMap.compute(i, (k, v) ->
                                     {
                                         int alternativeValue = liveStateForIndividualWorkTaskTypes.get(cycleSubspan.getIndex(), workTaskType.getWorkTaskTypeIndexShort());
                                         return v == null ? alternativeValue : Math.max(alternativeValue, v);

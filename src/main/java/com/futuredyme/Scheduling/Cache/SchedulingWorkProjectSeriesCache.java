@@ -25,7 +25,7 @@ public interface SchedulingWorkProjectSeriesCache {
 
     WorkTaskTypeConcurrencySnapshot<Asset> getAssetSnapshot();
 
-    Map<Long, Integer> getCurrentWorkTaskLoadByWorkTaskTypeId(CycleSubspanGroup cycleSubspanGroup);
+    Map<Integer, Integer> getCurrentWorkTaskLoadByWorkTaskTypeIndex(CycleSubspanGroup cycleSubspanGroup);
 
     AuctionHouseStateChunked getStateChunked();
 }

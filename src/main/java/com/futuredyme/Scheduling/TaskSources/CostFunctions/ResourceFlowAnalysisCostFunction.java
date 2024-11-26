@@ -30,11 +30,11 @@ public class ResourceFlowAnalysisCostFunction extends AllocationCostFunction{
 
 
     private final SchedulingWorkProjectSeriesCache workProjectSeriesCache;
-    private final Map<WorkTaskType, Integer> loadThisFactoryThisRequest;
+    private final Map<Integer, Integer> loadThisFactoryThisRequest;
     private final ResourceFlowQueryHandler resourceFlowQueryHandler;
 
 
-    public ResourceFlowAnalysisCostFunction(SchedulingWorkProjectSeriesCache workProjectSeriesCache, Map<WorkTaskType, Integer> loadThisFactoryThisRequest, ResourceFlowQueryHandler resourceFlowQueryHandler) {
+    public ResourceFlowAnalysisCostFunction(SchedulingWorkProjectSeriesCache workProjectSeriesCache, Map<Integer, Integer> loadThisFactoryThisRequest, ResourceFlowQueryHandler resourceFlowQueryHandler) {
 
         this.workProjectSeriesCache = workProjectSeriesCache;
         this.loadThisFactoryThisRequest = loadThisFactoryThisRequest;
@@ -43,12 +43,12 @@ public class ResourceFlowAnalysisCostFunction extends AllocationCostFunction{
 
     @Override
     public Double apply(CycleSubspanGroup cycleSubspanGroup) {
-        Map<Long, Integer> currentWorkTaskLoad = workProjectSeriesCache.getCurrentWorkTaskLoadByWorkTaskTypeId(cycleSubspanGroup);
+        Map<Long, Integer> currentWorkTaskLoad = workProjectSeriesCache.getCurrentWorkTaskLoadByWorkTaskTypeIndex(cycleSubspanGroup);
 
-        for (Map.Entry<WorkTaskType, Integer> workTaskTypeIntegerEntry : loadThisFactoryThisRequest.entrySet()) {
-            Long id = workTaskTypeIntegerEntry.getKey().getId();
+        for (Map.Entry<Long, Integer> workTaskTypeIntegerEntry : loadThisFactoryThisRequest.entrySet()) {
+            Long index = workTaskTypeIntegerEntry.getKey();
             Integer value = workTaskTypeIntegerEntry.getValue();
-            currentWorkTaskLoad.merge(id, value, Integer::sum);
+            currentWorkTaskLoad.merge(index, value, Integer::sum);
         }
 
 
@@ -56,8 +56,8 @@ public class ResourceFlowAnalysisCostFunction extends AllocationCostFunction{
         return resourceFlowQueryHandler.getResourceFlowResponse(new ResourceFlowQuery(currentWorkTaskLoad)).outcome() ? 0 : Double.POSITIVE_INFINITY;
     }
 
-    private @NotNull Set<WorkTaskType> getCombinedWorkTaskTypeSet(Map<WorkTaskType, Integer> currentWorkTaskLoad) {
-        Set<WorkTaskType> workTaskTypes = new HashSet<>();
+    private @NotNull Set<Long> getCombinedWorkTaskTypeSet(Map<Long, Integer> currentWorkTaskLoad) {
+        Set<Long> workTaskTypes = new HashSet<>();
         workTaskTypes.addAll(currentWorkTaskLoad.keySet());
         workTaskTypes.addAll(loadThisFactoryThisRequest.keySet());
         return workTaskTypes;
@@ -90,7 +90,7 @@ public class ResourceFlowAnalysisCostFunction extends AllocationCostFunction{
                 return null;
             }
             SchedulingWorkProjectSeriesCache workProjectSeriesCache = allocationContext.getWorkProjectSeriesCache();
-            Map<WorkTaskType, Integer> loadThisFactoryThisRequest = workProjectSeriesFactory.getWorkTaskTypeIndexBandwidthMapForTaskRequest(taskRequest);
+            Map<Integer, Integer> loadThisFactoryThisRequest = workProjectSeriesFactory.getWorkTaskTypeIndexBandwidthMapForTaskRequest(taskRequest);
             return new ResourceFlowAnalysisCostFunction(workProjectSeriesCache, loadThisFactoryThisRequest, resourceFlowQueryHandler);
         }
     }
