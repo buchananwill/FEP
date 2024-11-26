@@ -39,11 +39,21 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
     private AuctionHouseStateShort liveStateForIndividualWorkTaskTypes = null;
     private WorkTaskType[] workTaskTypeArray;
     private ResourceClassificationType classificationType;
+
+    // TODO: inject these!!!
+    @Setter
+    private int[] workTaskTypeIndexToPartyClassificationIndexArray = null;
+    @Setter
+    private int[] workTaskTypeIndexToAssetClassificationIndexArray = null;
     public WorkTaskTypeClassificationBasedCache() {
-        partyClassificationManager = new BandwidthClassificationGraphManager<>(WorkTaskType::getPartyClassificationSetId);
-        assetClassificationManager = new BandwidthClassificationGraphManager<>(WorkTaskType::getAssetClassificationSetId);
+        partyClassificationManager = new BandwidthClassificationGraphManager<>(index -> getClassificationForWorkTaskTypeIndex(index, workTaskTypeIndexToPartyClassificationIndexArray));
+        assetClassificationManager = new BandwidthClassificationGraphManager<>(index -> getClassificationForWorkTaskTypeIndex(index, workTaskTypeIndexToAssetClassificationIndexArray));
+    }
 
-
+    private int getClassificationForWorkTaskTypeIndex(Integer index, int[] classificationArray) {
+        if (classificationArray == null) return -1;
+        if (index >= classificationArray.length) return -1;
+        return classificationArray[index];
     }
 
     public void setLiveStateForClassification(AuctionHouseStateShort liveState, ResourceClassificationType classificationType) {

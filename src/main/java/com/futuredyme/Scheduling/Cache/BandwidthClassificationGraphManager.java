@@ -16,17 +16,17 @@ import java.util.stream.Collectors;
 public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
 
     private static final Logger log = LoggerFactory.getLogger(BandwidthClassificationGraphManager.class);
-    private final Map<Long, Set<WorkProjectSeries>> bandwidthClassificationWorkProjectSeriesMap = new HashMap<>();
-    private final Map<Long, Map<CycleSubspan, Set<WorkProjectSeries>>> cycleSubspanAllocationCache = new HashMap<>();
+    private final Map<Integer, Set<WorkProjectSeries>> bandwidthClassificationWorkProjectSeriesMap = new HashMap<>();
+    private final Map<Integer, Map<CycleSubspan, Set<WorkProjectSeries>>> cycleSubspanAllocationCache = new HashMap<>();
     private WorkTaskTypeConcurrencySnapshot<T> currentSnapshot = null;
-    private final Function<WorkTaskType, Long> workTaskTypeToClassificationIdFunction;
+    private final Function<Integer, Integer> workTaskTypeToClassificationIdFunction;
 
-    public BandwidthClassificationGraphManager(Function<WorkTaskType, Long> workTaskTypeToClassificationIdFunction) {
+    public BandwidthClassificationGraphManager(Function<Integer, Integer> workTaskTypeToClassificationIdFunction) {
         this.workTaskTypeToClassificationIdFunction = workTaskTypeToClassificationIdFunction;
     }
 
     public void addEntry(@NotNull WorkProjectSeries workProjectSeries) {
-        Long classification = getClassification(workProjectSeries);
+        Integer classification = getClassification(workProjectSeries);
         boolean stateChange = bandwidthClassificationWorkProjectSeriesMap.computeIfAbsent(classification, k -> new HashSet<>()).add(workProjectSeries);
         if (stateChange) {
             voidSnapshot();
@@ -52,22 +52,22 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
         cycleSubspanAllocationCache.remove(getClassification(workProjectSeries));
     }
 
-    protected Long getClassification(@NotNull WorkProjectSeries workProjectSeries) {
+    protected Integer getClassification(@NotNull WorkProjectSeries workProjectSeries) {
         WorkTaskType workTaskType = workProjectSeries.getWorkTaskType();
-        return getClassification(workTaskType);
+        return getClassification(Math.toIntExact(workTaskType.getWorkTaskTypeIndex()));
     }
 
-    protected Long getClassification(WorkTaskType workTaskType) {
+    protected Integer getClassification(Integer workTaskType) {
         return workTaskTypeToClassificationIdFunction.apply(workTaskType);
     }
 
     private void buildSnapshot() {
         // Start by making a fresh map
-        Map<Long, Map<CycleSubspan, Set<WorkProjectSeries>>> updatedAllocationCache = new HashMap<>();
-        Set<Long> existingSubjectCaches = cycleSubspanAllocationCache.keySet();
+        Map<Integer, Map<CycleSubspan, Set<WorkProjectSeries>>> updatedAllocationCache = new HashMap<>();
+        Set<Integer> existingSubjectCaches = cycleSubspanAllocationCache.keySet();
 
         // For the allocation caches that haven't been voided since the last snapshot, add them straight to the map.
-        for (Long classification : existingSubjectCaches) {
+        for (Integer classification : existingSubjectCaches) {
             updatedAllocationCache.put(classification, this.cycleSubspanAllocationCache.get(classification));
         }
 
@@ -85,11 +85,11 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
         }
 
         // Get the key set of all the classifications, which are now all up to date...
-        Set<Long> allClassificationsNowUpdated = new HashSet<>(updatedAllocationCache.keySet());
+        Set<Integer> allClassificationsNowUpdated = new HashSet<>(updatedAllocationCache.keySet());
         // ... but remove the ones we didn't need to update ...
         allClassificationsNowUpdated.removeAll(existingSubjectCaches);
         // ... and then add them to the master cache for next time
-        for (Long updatedSubject : allClassificationsNowUpdated) {
+        for (Integer updatedSubject : allClassificationsNowUpdated) {
             this.cycleSubspanAllocationCache.put(updatedSubject, updatedAllocationCache.get(updatedSubject));
         }
 

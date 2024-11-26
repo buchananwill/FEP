@@ -45,6 +45,52 @@ public class DeltaOverlapClassificationCostFunction<T extends LongIdentifiable> 
         this.scaleFactor = strengthFactor;
     }
 
+    private Collection<WorkProjectSeries> getExistingExclusions(WorkProjectSeries workProjectSeries, WorkTaskTypeConcurrencySnapshot<T> registrySnapshot) {
+
+        Collection<WorkProjectSeries> existingExclusions = new HashSet<>();
+        workProjectSeries.getWorkTaskSeriesSetView().forEach(lessonTime -> {
+            Set<WorkProjectSeries> exclusions = registrySnapshot.getCycleOverlaps(getWorkTaskTypeIndex(), lessonTime.getCycleSubspanGroup());
+            existingExclusions.addAll(exclusions);
+        });
+        return existingExclusions;
+    }
+
+    private int getWorkTaskTypeIndex() {
+        return Math.toIntExact(workProjectSeries.getWorkTaskType().getWorkTaskTypeIndex());
+    }
+
+    @Override
+    public Double apply(CycleSubspanGroup cycleSubSpanGroup) {
+
+        return calculateExclusionIncrease(cycleSubSpanGroup);
+    }
+
+    @SchedulingLogic.SchedulingConstraint("Delta for {overlaps with other workProjectSeries in this WorkTaskType classification}.")
+    private double calculateExclusionIncrease(CycleSubspanGroup prospectiveCycleSubspanGroup) {
+
+        Set<WorkProjectSeries> prospectiveOverlaps = workConcurrencySnapshot.getCycleOverlaps(
+                getWorkTaskTypeIndex(),
+                prospectiveCycleSubspanGroup
+        );
+
+        HashSet<WorkProjectSeries> totalOverlaps = new HashSet<>(prospectiveOverlaps);
+        totalOverlaps.addAll(existingExclusionCache);
+        int projectedOverlaps = totalOverlaps.size();
+
+        int overlaps = existingExclusionCache.size();
+
+        Double projectedOverlapExponent = computeConcurrencyExponent(projectedOverlaps);
+        Double overlapExponent = computeConcurrencyExponent(overlaps);
+
+
+        return (projectedOverlapExponent - overlapExponent ) * scaleFactor;
+    }
+
+    @NotNull
+    private static Double computeConcurrencyExponent(Integer concurrency) {
+        return exponentialLookUpTable.computeIfAbsent(concurrency, k -> Math.exp((double) concurrency));
+    }
+
     public static class Creator<T extends LongIdentifiable> implements CostFunctionCreator{
 
 
@@ -63,50 +109,5 @@ public class DeltaOverlapClassificationCostFunction<T extends LongIdentifiable> 
             return new DeltaOverlapClassificationCostFunction<>(workProjectSeriesFactory.getWorkProjectSeries(), partySnapshot, 1D );
 
         }
-    }
-
-
-    @NotNull
-    private static Double computeConcurrencyExponent(Integer concurrency) {
-        return exponentialLookUpTable.computeIfAbsent(concurrency, k -> Math.exp((double) concurrency));
-    }
-
-    @SchedulingLogic.SchedulingConstraint("Delta for {overlaps with other workProjectSeries in this WorkTaskType classification}.")
-    private double calculateExclusionIncrease(CycleSubspanGroup prospectiveCycleSubspanGroup) {
-
-        Set<WorkProjectSeries> prospectiveOverlaps = workConcurrencySnapshot.getCycleOverlaps(
-                workProjectSeries.getWorkTaskType(),
-                prospectiveCycleSubspanGroup
-        );
-
-        HashSet<WorkProjectSeries> totalOverlaps = new HashSet<>(prospectiveOverlaps);
-        totalOverlaps.addAll(existingExclusionCache);
-        int projectedOverlaps = totalOverlaps.size();
-
-        int overlaps = existingExclusionCache.size();
-
-        Double projectedOverlapExponent = computeConcurrencyExponent(projectedOverlaps);
-        Double overlapExponent = computeConcurrencyExponent(overlaps);
-
-
-        return (projectedOverlapExponent - overlapExponent ) * scaleFactor;
-    }
-
-
-
-    private Collection<WorkProjectSeries> getExistingExclusions(WorkProjectSeries workProjectSeries, WorkTaskTypeConcurrencySnapshot<T> registrySnapshot) {
-
-        Collection<WorkProjectSeries> existingExclusions = new HashSet<>();
-        workProjectSeries.getWorkTaskSeriesSetView().forEach(lessonTime -> {
-            Set<WorkProjectSeries> exclusions = registrySnapshot.getCycleOverlaps(workProjectSeries.getWorkTaskType(), lessonTime.getCycleSubspanGroup());
-            existingExclusions.addAll(exclusions);
-        });
-        return existingExclusions;
-    }
-
-    @Override
-    public Double apply(CycleSubspanGroup cycleSubSpanGroup) {
-
-        return calculateExclusionIncrease(cycleSubSpanGroup);
     }
 }

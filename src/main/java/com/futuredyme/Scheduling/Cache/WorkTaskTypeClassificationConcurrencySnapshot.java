@@ -20,13 +20,13 @@ public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentif
     private final Map<Long, Set<WorkProjectSeries>> classificationSetMap;
     private final Map<Long, Map<CycleSubspan, Set<WorkProjectSeries>>> classificationAllocationCacheMap;
     private final Map<Long, Map<CycleSubspanGroup, Set<WorkProjectSeries>>> workTaskTypeClassificationMapMap = new HashMap<>();
-    private final Function<WorkTaskType, Long> workTaskTypeToClassificationIdFunction;
+    private final Function<Integer, Integer> workTaskTypeToClassificationIdFunction;
 
     public WorkTaskTypeClassificationConcurrencySnapshot(
             Set<WorkProjectSeries> workProjectSeriesSnapshot,
             Map<Long, Set<WorkProjectSeries>> workTaskTypeClassificationSetMap,
             Map<Long, Map<CycleSubspan, Set<WorkProjectSeries>>> classificationAllocationCacheMap,
-            Function<WorkTaskType, Long> workTaskTypeToClassificationIdFunction
+            Function<Integer, Integer> workTaskTypeToClassificationIdFunction
     ) {
         this.workTaskTypeToClassificationIdFunction = workTaskTypeToClassificationIdFunction;
         this.workProjectSeriesSnapshot = workProjectSeriesSnapshot;

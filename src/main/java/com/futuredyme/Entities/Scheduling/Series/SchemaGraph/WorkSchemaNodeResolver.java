@@ -2,6 +2,7 @@ package com.futuredyme.Entities.Scheduling.Series.SchemaGraph;
 
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Scheduling.Cache.AllocationContext;
 import com.futuredyme.Scheduling.TaskSources.Factories.Carousel.CarouselSchemaNodeFactory;
 import com.futuredyme.Scheduling.TaskSources.Factories.Serial.SerialSchemaNodeFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
@@ -21,7 +22,7 @@ public class WorkSchemaNodeResolver implements WorkSchemaNodeTaskSourceResolver{
 
 
     @Override
-    public List<WorkSchemaNodeTaskSource> resolve(BiFunction<WorkProjectSeriesSchema, WorkSchemaNode, WorkSchemaNodeTaskSource> baseResolverFunction) {
+    public List<WorkSchemaNodeTaskSource> resolve(BiFunction<WorkProjectSeriesSchema, WorkSchemaNode, WorkSchemaNodeTaskSource> baseResolverFunction, AllocationContext allocationContext) {
 
         boolean useBundle = workSchemaNode.resolveAllowBundleRollup();
 //        boolean allowBundleChildren = workSchemaNode.getResolutionMode() == WorkSchemaNodeTypes.OPEN ? allowBundleParent && allowBundleHere : allowBundleHere; // If this node has an OPEN mode, pass through the parent's restriction.
@@ -55,21 +56,21 @@ public class WorkSchemaNodeResolver implements WorkSchemaNodeTaskSourceResolver{
         */
 
         // Otherwise, resolve children with propagated bundle permission.
-        List<WorkSchemaNodeTaskSource> childTaskSourceList = resolveChildren(baseResolverFunction);
+        List<WorkSchemaNodeTaskSource> childTaskSourceList = resolveChildren(baseResolverFunction, allocationContext);
 
         if (useBundle || childTaskSourceList.size() <= 1) {
             return childTaskSourceList;
         } else if (preferCarousel) {
-            return List.of(new CarouselSchemaNodeFactory(new HashSet<>(childTaskSourceList), workSchemaNode));
+            return List.of(new CarouselSchemaNodeFactory(new HashSet<>(childTaskSourceList), workSchemaNode.convertToDto(), allocationContext));
         } else {
-            return List.of(new SerialSchemaNodeFactory(childTaskSourceList, workSchemaNode));
+            return List.of(new SerialSchemaNodeFactory(childTaskSourceList, workSchemaNode.convertToDto(), allocationContext));
         }
 
     }
 
-    private List<WorkSchemaNodeTaskSource> resolveChildren(BiFunction<WorkProjectSeriesSchema, WorkSchemaNode, WorkSchemaNodeTaskSource> resolverFunction) {
+    private List<WorkSchemaNodeTaskSource> resolveChildren(BiFunction<WorkProjectSeriesSchema, WorkSchemaNode, WorkSchemaNodeTaskSource> resolverFunction, AllocationContext allocationContext) {
         return workSchemaNode.getClosureManager().getChildren(1).stream()
-                .map(child -> child.resolve(resolverFunction))
+                .map(child -> child.resolve(resolverFunction, allocationContext))
                 .flatMap(List::stream)
                 .toList();
     }

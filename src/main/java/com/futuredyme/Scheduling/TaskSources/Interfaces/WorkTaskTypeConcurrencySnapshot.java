@@ -10,8 +10,8 @@ import java.util.Set;
 
 public interface WorkTaskTypeConcurrencySnapshot<T extends LongIdentifiable> {
 
-    Set<WorkProjectSeries> getCycleOverlaps(WorkTaskType workTaskType, CycleSubspanGroup cycleSubSpanGroup);
+    Set<WorkProjectSeries> getCycleOverlaps(Integer workTaskTypeIndex, CycleSubspanGroup cycleSubSpanGroup);
 
-    List<CycleSubspanGroup> getAllAllocatedCycleSubspanGroups(WorkTaskType workTaskType);
+    List<CycleSubspanGroup> getAllAllocatedCycleSubspanGroups(Integer workTaskTypeIndex);
 
 }

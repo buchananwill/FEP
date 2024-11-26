@@ -5,6 +5,7 @@ import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
+import com.futuredyme.Scheduling.Cache.AllocationContext;
 import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
 import com.futuredyme.Scheduling.Build.Boxes.TimetableQueryProducer;
 import com.futuredyme.Scheduling.Cache.AllocationData;
@@ -28,6 +29,7 @@ public class AssignmentResolverConcrete implements AssignmentResolver {
     private final TimetableQuery timetableQuery;
     private final AllocationCostFunctionGenerator costFunctionGenerator;
     private final Function<Long, Optional<WorkSchemaNode>> idToWorkSchemaNodeFunction;
+    private final AllocationContext allocationContext;
 
     public AssignmentResolverConcrete(
             @NotNull SchedulingWorkProjectSeriesCache workProjectSeriesCache,
@@ -39,17 +41,18 @@ public class AssignmentResolverConcrete implements AssignmentResolver {
         this.schedule = schedule;
         this.idToWorkSchemaNodeFunction = idToWorkSchemaNodeFunction;
         timetableQuery = timetableQueryProducer.apply(schedule.getCycle().getId());
-        costFunctionGenerator = new CostFunctionFactory(new AllocationData(workProjectSeriesCache, timetableQuery, resourceFlowQueryHandler), getCreators(schedule));
+        allocationContext = new AllocationData(workProjectSeriesCache, timetableQuery, resourceFlowQueryHandler);
+        costFunctionGenerator = new CostFunctionFactory(allocationContext, getCreators(schedule));
     }
 
 
     @Override
     public List<WorkSchemaNodeTaskSource> apply(@NotNull WorkSchemaNodeAssignment workSchemaNodeAssignment) {
-        return Optional.ofNullable(workSchemaNodeAssignment.getWorkSchemaNodeId()).flatMap(idToWorkSchemaNodeFunction).map(wsn -> wsn.resolve(this::createFactory)).orElse(new ArrayList<>());
+        return Optional.ofNullable(workSchemaNodeAssignment.getWorkSchemaNodeId()).flatMap(idToWorkSchemaNodeFunction).map(wsn -> wsn.resolve(this::createFactory, allocationContext)).orElse(new ArrayList<>());
     }
 
     private WorkProjectSeriesFactory createFactory(WorkProjectSeriesSchema workProjectSeriesSchema, WorkSchemaNode workSchemaNode) {
-        WorkProjectSeriesFactory workProjectSeriesFactory = new WorkProjectSeriesFactory(workProjectSeriesSchema, workProjectSeriesCache, timetableQuery, schedule, workSchemaNode);
+        WorkProjectSeriesFactory workProjectSeriesFactory = new WorkProjectSeriesFactory(workProjectSeriesSchema, schedule, workSchemaNode.convertToDto(), allocationContext);
         workProjectSeriesFactory.setAllocationCostFunctionGenerator(this.costFunctionGenerator);
         return workProjectSeriesFactory;
     }

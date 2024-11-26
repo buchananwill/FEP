@@ -15,9 +15,9 @@ import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
+import com.futuredyme.Scheduling.Cache.AllocationContext;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.FlexibleEntryToken;
 import com.futuredyme.Scheduling.TaskSources.Factories.AbstractSchemaNodeFactory;
@@ -57,23 +57,23 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     private final WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> workerDomainManager;
     private final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> entryTokenManager;
 
-    public CarouselSchemaNodeFactory(Set<WorkSchemaNodeTaskSource> taskSources, WorkSchemaNodeDto workSchemaNode) {
-        super(workSchemaNode);
+    public CarouselSchemaNodeFactory(Set<WorkSchemaNodeTaskSource> taskSources, WorkSchemaNodeDto workSchemaNode, AllocationContext allocationContext) {
+        super(workSchemaNode, allocationContext);
         this.taskSources = taskSources;
 
-        shareWorkTaskTypeMapWithDescendants(taskSources, getTaskRequestToWorkTaskTypeBandwidthMap());
+        shareWorkTaskTypeMapWithDescendants(taskSources, getWorkTaskTypeIndexBandwidthMapForTaskRequest());
 
         workerDomainManager = new GenericWorkerDomainManager<>(this);
         entryTokenManager = new AggregatingEntryTokenManager(this, taskSources);
     }
 
     @Override
-    public void setWorkTaskTypeBandwidthMap(Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> workTaskTypeBandwidthMap) {
+    public void setWorkTaskTypeBandwidthMap(Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTaskTypeBandwidthMap) {
         super.setWorkTaskTypeBandwidthMap(workTaskTypeBandwidthMap);
         shareWorkTaskTypeMapWithDescendants(taskSources, workTaskTypeBandwidthMap);
     }
 
-    private void shareWorkTaskTypeMapWithDescendants(Set<WorkSchemaNodeTaskSource> taskSources, Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> workTaskTypeBandwidthMap) {
+    private void shareWorkTaskTypeMapWithDescendants(Set<WorkSchemaNodeTaskSource> taskSources, Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTaskTypeBandwidthMap) {
         for (WorkSchemaNodeTaskSource taskSource : taskSources) {
             taskSource.setWorkTaskTypeBandwidthMap(workTaskTypeBandwidthMap);
         }
@@ -115,10 +115,10 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     }
 
     @Override
-    public List<WorkTaskType> getWorkTaskTypesForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+    public List<Integer> getWorkTaskTypeIndicesForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskSourceTaskRequestMap = outerTaskToMiddleWareTaskMap.get(taskRequest);
         return taskSourceTaskRequestMap.entrySet().stream()
-                .flatMap(entry -> entry.getKey().getWorkTaskTypesForRequest(entry.getValue()).stream())
+                .flatMap(entry -> entry.getKey().getWorkTaskTypeIndicesForRequest(entry.getValue()).stream())
                 .toList();
 
     }
@@ -146,18 +146,18 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
 
     @Override
     public int getMaxTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        int maxAssetClassBandwidth = Math.toIntExact(getWorkTaskTypesForRequest(taskRequest)
+        int maxAssetClassBandwidth = Math.toIntExact(getWorkTaskTypeIndicesForRequest(taskRequest)
                 .stream()
-                .filter(wtt -> Objects.nonNull(wtt.getAssetClassificationSetId()))
-                .collect(Collectors.groupingBy(WorkTaskType::getAssetClassificationSetId, Collectors.counting()))
+                .map(wtt -> getAllocationContext().getAssetClassificationForWorkTaskTypeIndex(wtt))
+                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
                 .values().stream()
                 .reduce(Math::max)
                 .orElse(0L));
 
-        int maxPartyClassBandwidth = Math.toIntExact(getWorkTaskTypesForRequest(taskRequest)
+        int maxPartyClassBandwidth = Math.toIntExact(getWorkTaskTypeIndicesForRequest(taskRequest)
                 .stream()
-                .filter(wtt -> Objects.nonNull(wtt.getPartyClassificationSetId()))
-                .collect(Collectors.groupingBy(WorkTaskType::getPartyClassificationSetId, Collectors.counting()))
+                .map(wtt -> getAllocationContext().getPartyClassificationForWorkTaskTypeIndex(wtt))
+                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
                 .values().stream()
                 .reduce(Math::max)
                 .orElse(0L));
@@ -361,8 +361,8 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
 
     private void aggregateTaskRequestBandwidths(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> task) {
         Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> workSchemaNodeTaskSourceTaskRequestMap = outerTaskToMiddleWareTaskMap.get(task);
-        Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> taskRequestToBandwidthMap = getTaskRequestToWorkTaskTypeBandwidthMap();
-        Map<WorkTaskType, Integer> aggregateMap = taskRequestToBandwidthMap.computeIfAbsent(task, k -> new HashMap<>());
+        Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> taskRequestToBandwidthMap = getWorkTaskTypeIndexBandwidthMapForTaskRequest();
+        Map<Integer, Integer> aggregateMap = taskRequestToBandwidthMap.computeIfAbsent(task, k -> new HashMap<>());
         Map<WorkSchemaNodeTaskSource, FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> workSchemaNodeTaskSourceFlexibleEntryTokenMap = flexibleTaskRequestMap.get(task);
 
         Function<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> middlewareToOriginalRequestFunction = (source -> {
@@ -374,11 +374,11 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         // First aggregate all the values.
         for (WorkSchemaNodeTaskSource source : workSchemaNodeTaskSourceTaskRequestMap.keySet()) {
             TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest = middlewareToOriginalRequestFunction.apply(source);
-            Map<WorkTaskType, Integer> taskTypeIntegerMap = taskRequestToBandwidthMap.get(taskRequest);
+            Map<Integer, Integer> taskTypeIntegerMap = taskRequestToBandwidthMap.get(taskRequest);
             if (taskTypeIntegerMap == null) {
                 throw new IllegalStateException("How is null?");
             }
-            for (Map.Entry<WorkTaskType, Integer> workTaskTypeIntegerEntry : taskTypeIntegerMap.entrySet()) {
+            for (Map.Entry<Integer, Integer> workTaskTypeIntegerEntry : taskTypeIntegerMap.entrySet()) {
                 Integer baselineValue = workTaskTypeIntegerEntry.getValue();
                 aggregateMap.compute(workTaskTypeIntegerEntry.getKey(), (k, v) -> v == null ? baselineValue : v + baselineValue);
             }

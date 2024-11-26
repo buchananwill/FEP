@@ -12,9 +12,9 @@ import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
+import com.futuredyme.Scheduling.Cache.AllocationContext;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
@@ -35,11 +35,13 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
     private final WorkSchemaNodeDto workSchemaNode;
     protected ResourceMonitor resourceMonitor;
     protected NoOverlapDomainBox boxToConstrainCycle;
-    private Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> workTaskTypeBandwidthMap = new HashMap<>();
+    private Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTaskTypeBandwidthMap = new HashMap<>();
     private boolean costConstraints = true;
     private boolean domainConstraint = true;
-    protected AbstractSchemaNodeFactory(WorkSchemaNodeDto workSchemaNode) {
+    private final AllocationContext allocationContext;
+    protected AbstractSchemaNodeFactory(WorkSchemaNodeDto workSchemaNode, AllocationContext allocationContext) {
         this.workSchemaNode = workSchemaNode;
+        this.allocationContext = allocationContext;
     }
 
     protected Integer getId() {
@@ -47,12 +49,12 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
     }
 
     @Override
-    public void setWorkTaskTypeBandwidthMap(Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> workTaskTypeBandwidthMap) {
+    public void setWorkTaskTypeBandwidthMap(Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTaskTypeBandwidthMap) {
         this.workTaskTypeBandwidthMap = workTaskTypeBandwidthMap;
     }
 
     @Override
-    public void setWorkTaskTypeBandwidthsForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest, Map<WorkTaskType, Integer> workTaskTypeBandwidthMap) {
+    public void setWorkTaskTypeBandwidthsForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest, Map<Integer, Integer> workTaskTypeBandwidthMap) {
         this.workTaskTypeBandwidthMap.put(taskRequest, workTaskTypeBandwidthMap);
     }
 
@@ -66,11 +68,11 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
         return getEntryTokenManager().getTotalExpectedAllocation();
     }
 
-    protected Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> getTaskRequestToWorkTaskTypeBandwidthMap() {
+    protected Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> getWorkTaskTypeIndexBandwidthMapForTaskRequest() {
         return workTaskTypeBandwidthMap;
     }
 
-    public Map<WorkTaskType, Integer> getTaskRequestToWorkTaskTypeBandwidthMap(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+    public Map<Integer, Integer> getWorkTaskTypeIndexBandwidthMapForTaskRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         return workTaskTypeBandwidthMap.get(taskRequest);
     }
 
@@ -232,5 +234,9 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
         if (this == o) return true;
         if (!(o instanceof AbstractSchemaNodeFactory that)) return false;
         return Objects.equals(id, that.id);
+    }
+
+    protected AllocationContext getAllocationContext() {
+        return allocationContext;
     }
 }
