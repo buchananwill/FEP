@@ -47,9 +47,9 @@ public class ResourceFlowGraphService {
     }
 
     private @NotNull ResourceFlowNodesData<ProviderRole> getResourceFlowInputData(ResourceFlowQuery query1) {
-        Map<Long, Integer> resourceFlowQuery = query1.workTaskTypeIdToLoadMap();
+        Map<Integer, Integer> resourceFlowQuery = query1.workTaskTypeIndexToLoadMap();
 
-        List<IndividualClassificationsOnProviderRoleSuitability> resourceRequirementItems = individualClassificationsOnProviderRoleSuitabilityRepository.findByWorkTaskTypeIdIn(resourceFlowQuery.keySet());
+        List<IndividualClassificationsOnProviderRoleSuitability> resourceRequirementItems = individualClassificationsOnProviderRoleSuitabilityRepository.findByWorkTaskTypeIndexIn(query1.getWorkTaskTypeIndexSet());
         List<Long> rriIdList = MappingFunctions.listToOtherList(resourceRequirementItems, IndividualClassificationsOnProviderRoleSuitability::getResourceRequirementItemId);
 
         List<RelevantProviderRoleSuitability> byIdResourceRequirementItemIdIn = relevantProviderRoleSuitabilityRepository.findById_ResourceRequirementItemIdIn(rriIdList);
@@ -66,8 +66,8 @@ public class ResourceFlowGraphService {
     }
 
     private static @NotNull ResourceFlowQuery getResourceFlowQuery(List<TaskAreaPerWorkTaskType> taskAreaList) {
-        Map<Long, Integer> items = taskAreaList.stream().collect(Collectors.toMap(
-                        TaskAreaPerWorkTaskType::getId,
+        Map<Integer, Integer> items = taskAreaList.stream().collect(Collectors.toMap(
+                        TaskAreaPerWorkTaskType::getWorkTaskTypeIndex,
                         taskArea -> (int) Math.round(taskArea.getTaskArea())
                 )
         );

@@ -11,15 +11,15 @@ public class WorkTaskTypeTrie {
 
     // Method to insert a new unviable query into the Trie
     public void insert(ResourceFlowQuery query) {
-        Map<Long, Integer> taskItems = query.workTaskTypeIdToLoadMap();
+        Map<Integer, Integer> taskItems = query.workTaskTypeIndexToLoadMap();
         TrieNode currentNode = root;
 
-        for (Map.Entry<Long, Integer> entry : taskItems.entrySet()) {
-            Long taskTypeId = entry.getKey();
+        for (Map.Entry<Integer, Integer> entry : taskItems.entrySet()) {
+            Integer taskTypeIndex = entry.getKey();
             int taskCount = entry.getValue();
 
             // If the child node for the taskTypeId doesn't exist, create it, and move to it.
-            currentNode = currentNode.getChildren().computeIfAbsent(taskTypeId, k -> new TrieNode(taskTypeId, taskCount));
+            currentNode = currentNode.getChildren().computeIfAbsent(taskTypeIndex, k -> new TrieNode(taskTypeIndex, taskCount));
         }
 
         // At the leaf node, set the query representation of this query
@@ -39,10 +39,10 @@ public class WorkTaskTypeTrie {
         }
 
         // Continue traversal for intermediate nodes
-        for (Map.Entry<Long, TrieNode> entry : currentNode.getChildren().entrySet()) {
-            Long taskTypeId = entry.getKey();
+        for (Map.Entry<Integer, TrieNode> entry : currentNode.getChildren().entrySet()) {
+            Integer taskTypeId = entry.getKey();
             TrieNode childNode = entry.getValue();
-            int queryTaskCount = query.workTaskTypeIdToLoadMap().getOrDefault(taskTypeId, 0); // Get count from the query map
+            int queryTaskCount = query.workTaskTypeIndexToLoadMap().getOrDefault(taskTypeId, 0); // Get count from the query map
 
             // Only proceed if the current query has at least the count required for the child node
             if (queryTaskCount >= childNode.getTaskCount()) {

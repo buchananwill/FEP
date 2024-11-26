@@ -5,10 +5,10 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.util.Map;
 import java.util.Set;
 
-public record ResourceFlowQuery(Map<Long, Integer> workTaskTypeIdToLoadMap) {
+public record ResourceFlowQuery(Map<Integer, Integer> workTaskTypeIndexToLoadMap) {
 
     @JsonIgnore
-    public Set<Long> getWorkTaskTypeIdSet() {
-        return workTaskTypeIdToLoadMap.keySet();
+    public Set<Integer> getWorkTaskTypeIndexSet() {
+        return workTaskTypeIndexToLoadMap.keySet();
     }
 }

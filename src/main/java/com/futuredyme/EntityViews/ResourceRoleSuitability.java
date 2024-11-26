@@ -6,4 +6,6 @@ public interface ResourceRoleSuitability<T> {
     Long getResourceRequirementItemId();
     Long getWorkTaskTypeId();
     Long getRoleTypeId();
+
+    Integer getWorkTaskTypeIndex();
 }

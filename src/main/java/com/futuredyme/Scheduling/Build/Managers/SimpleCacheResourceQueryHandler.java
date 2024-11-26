@@ -32,9 +32,9 @@ public class SimpleCacheResourceQueryHandler<T> implements ResourceFlowQueryHand
     }
 
     private ResourceFlowNodesData<T> getInputData(ResourceFlowQuery query) {
-        Set<Long> workTaskTypeIdSet = query.getWorkTaskTypeIdSet();
-        List<ResourceRequirementItemWithClassification<T>> requirementList = constraintsCache.getRequirementList(workTaskTypeIdSet);
-        List<ResourceRoleSuitability<T>> suitabilityList = constraintsCache.getSuitabilityList(workTaskTypeIdSet);
+        Set<Integer> workTaskTypeIndexSet = query.getWorkTaskTypeIndexSet();
+        List<ResourceRequirementItemWithClassification<T>> requirementList = constraintsCache.getRequirementList(workTaskTypeIndexSet);
+        List<ResourceRoleSuitability<T>> suitabilityList = constraintsCache.getSuitabilityList(workTaskTypeIndexSet);
         return new ResourceFlowNodesData<>(
                 suitabilityList,
                 requirementList

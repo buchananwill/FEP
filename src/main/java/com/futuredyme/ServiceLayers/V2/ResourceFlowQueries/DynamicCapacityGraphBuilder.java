@@ -38,7 +38,7 @@ public class DynamicCapacityGraphBuilder<T> {
         resourceFlowNodesData.resourceRequirementItems()
                 .forEach(rri -> {
                     Long taskIdentifier = rri.getResourceRequirementItemId();
-                    Integer loadThisTaskResourceItem = resourceFlowQuery.workTaskTypeIdToLoadMap().get(rri.getWorkTaskTypeId());
+                    Integer loadThisTaskResourceItem = resourceFlowQuery.workTaskTypeIndexToLoadMap().get(rri.getWorkTaskTypeId());
                     totalTaskArea.getAndAdd(loadThisTaskResourceItem);
                     resourceFlowGraph.addTask(taskIdentifier, loadThisTaskResourceItem);
                     List<ResourceRoleSuitability<T>> resourceRoleSuitabilities = rriIdToSuitabilityListMap.get(taskIdentifier);

@@ -9,6 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.Formula;
 import org.hibernate.annotations.Immutable;
 
 /**
@@ -26,6 +27,12 @@ public class IndividualClassificationsOnAssetRoleSuitability implements LongIden
 
     @Column(name = "work_task_type_id")
     private Long workTaskTypeId;
+
+    @Formula("""
+            (SELECT wttai.work_task_type_index FROM work_task_type_area_index wttai
+            where wttai.id = work_task_type_id)
+            """)
+    private Integer workTaskTypeIndex;
 
     @Column(name = "asset_role_type_id")
     private Long assetRoleTypeId;

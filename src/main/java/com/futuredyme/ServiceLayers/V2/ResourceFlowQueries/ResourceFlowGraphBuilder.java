@@ -23,7 +23,7 @@ public class ResourceFlowGraphBuilder<T> implements ResourceFlowQueryHandler {
 
     @Override
     public @NotNull ResourceFlowResponse getResourceFlowResponse(ResourceFlowQuery resourceFlowQuery) {
-        Map<Long, Integer> queryTargets = resourceFlowQuery.workTaskTypeIdToLoadMap();
+        Map<Integer, Integer> queryTargets = resourceFlowQuery.workTaskTypeIndexToLoadMap();
         ResourceFlowNodesData<T> resourceFlowNodesData = inputDataSource.apply(resourceFlowQuery);
         List<? extends ResourceRoleSuitability<T>> byIdResourceRequirementItemIdIn = resourceFlowNodesData.resourceRoleSuitabilities();
         List<? extends ResourceRequirementItemWithClassification<T>> resourceRequirementItems = resourceFlowNodesData.resourceRequirementItems();
@@ -39,7 +39,7 @@ public class ResourceFlowGraphBuilder<T> implements ResourceFlowQueryHandler {
 
         // Add RRI nodes and edges from Source to RRI nodes
         for (ResourceRequirementItemWithClassification<?> queryItem : resourceRequirementItems) {
-            Integer countForThisRri = queryTargets.get(queryItem.getWorkTaskTypeId());
+            Integer countForThisRri = queryTargets.get(queryItem.getWorkTaskTypeIndex());
             resourceFlowGraph.addTask(queryItem.getResourceRequirementItemId(), countForThisRri);
             totalResourcesRequired += countForThisRri;
 

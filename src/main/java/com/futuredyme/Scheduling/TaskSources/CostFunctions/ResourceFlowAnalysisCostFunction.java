@@ -43,10 +43,10 @@ public class ResourceFlowAnalysisCostFunction extends AllocationCostFunction{
 
     @Override
     public Double apply(CycleSubspanGroup cycleSubspanGroup) {
-        Map<Long, Integer> currentWorkTaskLoad = workProjectSeriesCache.getCurrentWorkTaskLoadByWorkTaskTypeIndex(cycleSubspanGroup);
+        Map<Integer, Integer> currentWorkTaskLoad = workProjectSeriesCache.getCurrentWorkTaskLoadByWorkTaskTypeIndex(cycleSubspanGroup);
 
-        for (Map.Entry<Long, Integer> workTaskTypeIntegerEntry : loadThisFactoryThisRequest.entrySet()) {
-            Long index = workTaskTypeIntegerEntry.getKey();
+        for (Map.Entry<Integer, Integer> workTaskTypeIntegerEntry : loadThisFactoryThisRequest.entrySet()) {
+            Integer index = workTaskTypeIntegerEntry.getKey();
             Integer value = workTaskTypeIntegerEntry.getValue();
             currentWorkTaskLoad.merge(index, value, Integer::sum);
         }
@@ -56,17 +56,17 @@ public class ResourceFlowAnalysisCostFunction extends AllocationCostFunction{
         return resourceFlowQueryHandler.getResourceFlowResponse(new ResourceFlowQuery(currentWorkTaskLoad)).outcome() ? 0 : Double.POSITIVE_INFINITY;
     }
 
-    private @NotNull Set<Long> getCombinedWorkTaskTypeSet(Map<Long, Integer> currentWorkTaskLoad) {
-        Set<Long> workTaskTypes = new HashSet<>();
+    private @NotNull Set<Integer> getCombinedWorkTaskTypeSet(Map<Integer, Integer> currentWorkTaskLoad) {
+        Set<Integer> workTaskTypes = new HashSet<>();
         workTaskTypes.addAll(currentWorkTaskLoad.keySet());
         workTaskTypes.addAll(loadThisFactoryThisRequest.keySet());
         return workTaskTypes;
     }
 
-    private @NotNull Map<Long, Integer> getCombinedWorkLoad(Set<WorkTaskType> combinedWorkTaskTypeSet, Map<WorkTaskType, Integer> currentWorkTaskLoad) {
+    private @NotNull Map<Integer, Integer> getCombinedWorkLoad(Set<WorkTaskType> combinedWorkTaskTypeSet, Map<WorkTaskType, Integer> currentWorkTaskLoad) {
         return combinedWorkTaskTypeSet.stream().collect(Collectors.toMap(
-                WorkTaskType::getId,
-                type -> loadThisFactoryThisRequest.getOrDefault(type, 0) + currentWorkTaskLoad.getOrDefault(type, 0)
+                WorkTaskType::getWorkTaskTypeIndex,
+                type -> loadThisFactoryThisRequest.getOrDefault(type.getWorkTaskTypeIndex(), 0) + currentWorkTaskLoad.getOrDefault(type, 0)
         ));
     }
 

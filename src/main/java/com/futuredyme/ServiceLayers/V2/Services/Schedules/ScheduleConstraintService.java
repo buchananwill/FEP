@@ -66,14 +66,14 @@ public class ScheduleConstraintService {
 
     private static <T> @NotNull ScheduleBuildConstraintsCache<T> getBuildConstraintsCache(List<? extends ResourceWithAvailability<T>> resourceList, List<? extends ResourceRoleSuitability<T>> suitabilities, List<? extends ResourceRequirementItemWithClassification<T>> classifications) {
         Map<Long, ResourceWithAvailability<T>> idToBaseResourceMap = getIdToResourceMap(new ArrayList<>(resourceList));
-        Map<Long, List<ResourceRoleSuitability<T>>> longListMap = getWorkTaskTypeIdToSuitabilityListMap(suitabilities);
-        Map<Long, List<ResourceRequirementItemWithClassification<T>>> workTaskTypeIdToRequirementListMap = getWorkTaskTypeIdToRequirementListMap(classifications);
+        Map<Integer, List<ResourceRoleSuitability<T>>> workTaskTypeIndexToSuitabilityListMap = getWorkTaskTypeIndexToSuitabilityListMap(suitabilities);
+        Map<Integer, List<ResourceRequirementItemWithClassification<T>>> workTaskTypeIdToRequirementListMap = getWorkTaskTypeIdToRequirementListMap(classifications);
 
-        return new ScheduleBuildConstraintsCache<>(longListMap, idToBaseResourceMap, workTaskTypeIdToRequirementListMap);
+        return new ScheduleBuildConstraintsCache<>(workTaskTypeIndexToSuitabilityListMap, idToBaseResourceMap, workTaskTypeIdToRequirementListMap);
     }
 
-    private static <T> @NotNull Map<Long, List<ResourceRequirementItemWithClassification<T>>> getWorkTaskTypeIdToRequirementListMap(List<? extends ResourceRequirementItemWithClassification<T>> classifications) {
-        return classifications.stream().collect(Collectors.groupingBy(ResourceRequirementItemWithClassification::getWorkTaskTypeId));
+    private static <T> @NotNull Map<Integer, List<ResourceRequirementItemWithClassification<T>>> getWorkTaskTypeIdToRequirementListMap(List<? extends ResourceRequirementItemWithClassification<T>> classifications) {
+        return classifications.stream().collect(Collectors.groupingBy(ResourceRequirementItemWithClassification::getWorkTaskTypeIndex));
     }
 
     private static <T> @NotNull Map<Long, ResourceWithAvailability<T>> getIdToResourceMap(List<ResourceWithAvailability<T>> resourceList) {
@@ -84,9 +84,9 @@ public class ScheduleConstraintService {
         return suitabilities.stream().map(ResourceRoleSuitability::getBaseResourceId).collect(Collectors.toSet());
     }
 
-    private static <T> @NotNull Map<Long, List<ResourceRoleSuitability<T>>> getWorkTaskTypeIdToSuitabilityListMap(List<? extends ResourceRoleSuitability<T>> suitabilities) {
+    private static <T> @NotNull Map<Integer, List<ResourceRoleSuitability<T>>> getWorkTaskTypeIndexToSuitabilityListMap(List<? extends ResourceRoleSuitability<T>> suitabilities) {
         return suitabilities.stream()
-                .collect(Collectors.groupingBy(ResourceRoleSuitability::getWorkTaskTypeId));
+                .collect(Collectors.groupingBy(ResourceRoleSuitability::getWorkTaskTypeIndex));
     }
 
 }

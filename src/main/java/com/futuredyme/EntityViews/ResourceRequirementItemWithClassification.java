@@ -8,4 +8,6 @@ public interface ResourceRequirementItemWithClassification<T> {
     Long getWorkTaskTypeId();
 
     Long getResourceRoleTypeId();
+
+    Integer getWorkTaskTypeIndex();
 }

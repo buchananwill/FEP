@@ -13,6 +13,10 @@ import java.util.Set;
 
 public interface SchedulingWorkProjectSeriesCache {
 
+    Integer getPartyClassificationIndex(Integer index);
+
+    Integer getAssetClassificationIndex(Integer index);
+
     void addEntry(@NotNull WorkProjectSeries workProjectSeries);
 
     void removeCycleSubspanGroupFromSeries(CycleSubspanGroup cycleSubSpanGroup, WorkProjectSeries workProjectSeries);
