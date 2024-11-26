@@ -109,15 +109,15 @@ public class WorkTaskType implements
     private KnowledgeLevel knowledgeLevel;
 
     @Formula("""
-            (SELECT cwapc.classification_set_id FROM classification_with_available_parties_count cwapc
-            where cwapc.work_task_type_id = id)
+            (SELECT wttai.provider_classification_set_id FROM work_task_type_area_index wttai
+            where wttai.id = id)
             """)
     @NotAudited
     private Long partyClassificationSetId;
 
     @Formula("""
-            (SELECT cwaac.classification_set_id FROM classification_with_available_assets_count cwaac
-            where cwaac.work_task_type_id = id)
+            (SELECT wttai.asset_classification_set_id FROM work_task_type_area_index wttai
+            where wttai.id = id)
             """)
     @NotAudited
     private Long assetClassificationSetId;
