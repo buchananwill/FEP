@@ -113,21 +113,21 @@ public class WorkTaskType implements
             where wttai.id = id)
             """)
     @NotAudited
-    private Long partyClassificationSetId;
+    private Integer partyClassificationSetId;
 
     @Formula("""
             (SELECT wttai.asset_classification_set_id FROM work_task_type_area_index wttai
             where wttai.id = id)
             """)
     @NotAudited
-    private Long assetClassificationSetId;
+    private Integer assetClassificationSetId;
 
     @Formula("""
             (SELECT wttai.work_task_type_index FROM work_task_type_area_index wttai
             where wttai.id = id)
             """)
     @NotAudited
-    private Long workTaskTypeIndex;
+    private Integer workTaskTypeIndex;
 
     @Getter
     @OneToMany(mappedBy = "workTaskType")
@@ -180,21 +180,21 @@ public class WorkTaskType implements
                 .collect(Collectors.toSet());
     }
 
-    public Long getWorkTaskTypeIndex() {
+    public Integer getWorkTaskTypeIndex() {
         return correctToZeroIndexing(workTaskTypeIndex);
     }
     public short getWorkTaskTypeIndexShort() {
-        Long longIndex = getWorkTaskTypeIndex();
+        Integer longIndex = getWorkTaskTypeIndex();
         if (AuctionHouseStateShort.indexExceedsRange(longIndex))
             throw new IllegalArgumentException("Index for WorkTaskType exceeds permitted range.");
         return longIndex.shortValue();
     }
 
-    public Long getPartyClassificationSetId() {
+    public int getPartyClassificationSetId() {
         return correctToZeroIndexing(partyClassificationSetId);
     }
 
-    public Long getAssetClassificationSetId() {
+    public int getAssetClassificationSetId() {
         return correctToZeroIndexing(assetClassificationSetId);
     }
 

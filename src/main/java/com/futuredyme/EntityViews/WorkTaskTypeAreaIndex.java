@@ -1,0 +1,57 @@
+package com.futuredyme.EntityViews;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
+import org.hibernate.annotations.Immutable;
+
+/**
+ * Mapping for DB view
+ */
+@Getter
+@Setter
+@Entity
+@Immutable
+@Table(name = "work_task_type_area_index", schema = "org_example")
+public class WorkTaskTypeAreaIndex {
+    @Id
+    @Column(name = "id")
+    private Long id;
+
+    @Column(name = "work_task_type_index")
+    private Integer workTaskTypeIndex;
+
+    @Column(name = "task_area")
+    private Double taskArea;
+
+    @Column(name = "asset_classification_list", length = Integer.MAX_VALUE)
+    private String assetClassificationList;
+
+    @Column(name = "provider_classification_list", length = Integer.MAX_VALUE)
+    private String providerClassificationList;
+
+    @Column(name = "num_inner_sets")
+    private Long numInnerSets;
+
+    @Column(name = "asset_classification_set_id")
+    private Integer assetClassificationSetId;
+
+    @Column(name = "provider_classification_set_id")
+    private Integer providerClassificationSetId;
+
+    @Column(name = "total_area_for_asset_classification")
+    private Double totalAreaForAssetClassification;
+
+    @Column(name = "total_area_for_provider_classification")
+    private Double totalAreaForProviderClassification;
+
+    @Column(name = "ratio_tasks_over_asset_roles")
+    private Double ratioTasksOverAssetRoles;
+
+    @Column(name = "ratio_tasks_over_provider_roles")
+    private Double ratioTasksOverProviderRoles;
+
+}

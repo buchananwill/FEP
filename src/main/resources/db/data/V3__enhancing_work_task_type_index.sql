@@ -32,19 +32,19 @@ WITH asset_aggregated_data AS (
 
 -- Combine the results
 SELECT
-            rank() OVER (
+            CAST(rank() OVER (
         ORDER BY
             GREATEST(COALESCE(a_agg.asset_classification_total_task_area, 0) / COALESCE(aa.total_assets_available, 1), COALESCE(p_agg.provider_classification_total_task_area, 0) / COALESCE(ap.total, 1)) DESC,
             tapwtt.task_area DESC,
             a_cc.work_task_type_id,
             p_cc.work_task_type_id
-        ) AS work_task_type_index,
+        ) AS INT) AS work_task_type_index,
     a_cc.work_task_type_id as id,
        COALESCE(tapwtt.task_area, 0)                                                              AS task_area,
        a_cc.classification_list                                                                   AS asset_classification_list,
        p_cc.classification_list                                                                   AS provider_classification_list,
        a_cc.num_inner_sets,
-       DENSE_RANK() OVER (
+       CAST(DENSE_RANK() OVER (
            ORDER BY
                -- Rank by most constrained classifications,
                COALESCE(a_agg.asset_classification_total_task_area, 0) / COALESCE(aa.total_assets_available, 1) DESC,
@@ -52,8 +52,8 @@ SELECT
                a_agg.asset_classification_total_task_area DESC,
                -- then tie-break,
                a_cc.classification_list
-           )                                                                                      AS asset_classification_set_id,
-       DENSE_RANK() OVER (
+           ) AS INT)                                                                                      AS asset_classification_set_id,
+       CAST(DENSE_RANK() OVER (
            ORDER BY
                -- Rank by most constrained classifications,
                COALESCE(p_agg.provider_classification_total_task_area, 0) / COALESCE(ap.total, 1) DESC,
@@ -61,7 +61,7 @@ SELECT
                p_agg.provider_classification_total_task_area DESC,
                -- then tie-break,
                p_cc.classification_list
-           )                                                                                      AS provider_classification_set_id,
+           ) AS INT)                                                                                      AS provider_classification_set_id,
        a_agg.asset_classification_total_task_area                                                 AS total_area_for_asset_classification,
        p_agg.provider_classification_total_task_area                                              AS total_area_for_provider_classification,
        ROUND(a_agg.asset_classification_total_task_area / COALESCE(aa.total_assets_available, 1)) AS ratio_tasks_over_asset_roles,

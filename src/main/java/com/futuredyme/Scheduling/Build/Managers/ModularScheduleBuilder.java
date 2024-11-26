@@ -174,11 +174,11 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     }
 
     private void initializeLiveStateForIndividualWorkTaskTypes() {
-        long individualTaskTypesCount = workTaskTypeRepository.count(); // TODO count the indexes instead of all the WTTs.
-        if (individualTaskTypesCount > 0xFFFFL) throw new IllegalArgumentException("Task type count exceeded permitted amount.");
+        int indexedTaskTypesCount = workTaskTypeRepository.findMaxIndex();
+        if (indexedTaskTypesCount > 0xFFFFL) throw new IllegalArgumentException("Task type count exceeded permitted amount. Limited to short range (~32k) for performance reasons.");
         int size = cycle.getCycleSubSpans().size();
-        if (size > 0xFFFFL) throw new IllegalArgumentException("CycleSubspan count exceeded permitted amount.");
-        workProjectSeriesCache.setLiveStateForIndividualWorkTaskTypes((short) size,(short) individualTaskTypesCount);
+        if (size > 0xFFFFL) throw new IllegalArgumentException("CycleSubspan count exceeded permitted amount. Limited to short range (~32k) for performance reasons.");
+        workProjectSeriesCache.setLiveStateForIndividualWorkTaskTypes((short) size,(short) indexedTaskTypesCount);
     }
 
     private void initializeLiveState() {

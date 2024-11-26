@@ -7,6 +7,7 @@ import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Dto.ValidationTypeDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.Getter;
@@ -37,24 +38,27 @@ public class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType, Work
 
     @Nullable
     private final ValidationTypeDto validationType;
-    @Nullable
-    private final Long partyClassificationSetId;
-    private final Long assetClassificationSetId;
+
+    private final Integer partyClassificationSetId;
+    private final Integer assetClassificationSetId;
+    private final Integer workTaskTypeIndex;
 
     public WorkTaskTypeDto(
             Long id, String name,
             KnowledgeDomainDto knowledgeDomain,
             @Nullable KnowledgeLevelDto knowledgeLevel,
             @Nullable ValidationTypeDto validationType,
-            @Nullable Long partyClassificationSetId,
-            Long assetClassificationSetId) {
+            Integer partyClassificationSetId,
+            Integer assetClassificationSetId,
+            Integer workTaskTypeIndex) {
         this.name = name;
         this.id = id;
         this.knowledgeDomain = knowledgeDomain;
         this.knowledgeLevel = knowledgeLevel;
         this.validationType = validationType;
-        this.partyClassificationSetId = partyClassificationSetId;
-        this.assetClassificationSetId = assetClassificationSetId;
+        this.partyClassificationSetId = MappingFunctions.nullToNegativeOne(partyClassificationSetId);
+        this.assetClassificationSetId = MappingFunctions.nullToNegativeOne(assetClassificationSetId);
+        this.workTaskTypeIndex = MappingFunctions.nullToNegativeOne(workTaskTypeIndex);
     }
 
     @Override

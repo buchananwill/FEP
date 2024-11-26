@@ -2,6 +2,7 @@ package com.futuredyme.Scheduling.Cache;
 
 import com.futuredyme.DataStructures.AuctionHouseStateChunked;
 import com.futuredyme.DataStructures.AuctionHouseStateShort;
+import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
@@ -37,7 +38,7 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
     private AuctionHouseStateShort liveStateForClassification = null;
     @Setter
     private AuctionHouseStateShort liveStateForIndividualWorkTaskTypes = null;
-    private WorkTaskType[] workTaskTypeArray;
+    private WorkTaskTypeDto[] workTaskTypeArray;
     private ResourceClassificationType classificationType;
 
     // TODO: inject these!!!
@@ -68,11 +69,14 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
     }
 
     private void addWorkTaskTypeToArray(@NotNull WorkProjectSeries workProjectSeries) {
-        WorkTaskType workTaskType = workProjectSeries.getWorkTaskType();
-        short workTaskTypeIndex = workTaskType.getWorkTaskTypeIndexShort();
+        WorkTaskTypeDto workTaskType = workProjectSeries.getWorkTaskType().convertToDto();
+        Integer taskTypeIndex = workTaskType.getWorkTaskTypeIndex();
+        short workTaskTypeIndex = taskTypeIndex.shortValue();
 
         if (workTaskTypeArray[workTaskTypeIndex] == null) {
             workTaskTypeArray[workTaskTypeIndex] = workTaskType;
+            workTaskTypeIndexToPartyClassificationIndexArray[taskTypeIndex] = workTaskType.getPartyClassificationSetId();
+            workTaskTypeIndexToAssetClassificationIndexArray[taskTypeIndex] = workTaskType.getAssetClassificationSetId();
         }
     }
 
@@ -98,11 +102,11 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
         cycleSubspanGroup.getCycleSubSpans()
                 .forEach(cycleSubspan -> {
                     for (int i = 0, workTaskTypeArrayLength = workTaskTypeArray.length; i < workTaskTypeArrayLength; i++) {
-                        WorkTaskType workTaskType = workTaskTypeArray[i];
+                        WorkTaskTypeDto workTaskType = workTaskTypeArray[i];
                         if (workTaskType != null) {
                             responseMap.compute(i, (k, v) ->
                                     {
-                                        int alternativeValue = liveStateForIndividualWorkTaskTypes.get(cycleSubspan.getIndex(), workTaskType.getWorkTaskTypeIndexShort());
+                                        int alternativeValue = liveStateForIndividualWorkTaskTypes.get(cycleSubspan.getIndex(), workTaskType.getWorkTaskTypeIndex().shortValue());
                                         return v == null ? alternativeValue : Math.max(alternativeValue, v);
                                     }
                             );
@@ -171,6 +175,6 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
 
     public void setLiveStateForIndividualWorkTaskTypes(short size, short individualTaskTypesCount) {
         this.liveStateForIndividualWorkTaskTypes = new AuctionHouseStateShort(size, individualTaskTypesCount);
-        this.workTaskTypeArray = new WorkTaskType[individualTaskTypesCount];
+        this.workTaskTypeArray = new WorkTaskTypeDto[individualTaskTypesCount];
     }
 }
