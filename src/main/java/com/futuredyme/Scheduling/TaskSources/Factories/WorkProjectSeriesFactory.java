@@ -19,7 +19,6 @@ import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssign
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
-import com.futuredyme.EntityViews.WorkTaskTypeAreaIndexDto;
 import com.futuredyme.Scheduling.Cache.AllocationContext;
 import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleTessellatable;

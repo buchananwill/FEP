@@ -3,20 +3,14 @@ package com.futuredyme.Scheduling.TaskSources.CostFunctions;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQuery;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Time.CycleSubspanGroup;
-import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
 import com.futuredyme.Scheduling.Cache.AllocationContext;
 import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
 import lombok.extern.slf4j.Slf4j;
-import org.jetbrains.annotations.NotNull;
 
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * This is a good implementation: it doesn't know or care about what constrains the resource flow.
@@ -52,23 +46,7 @@ public class ResourceFlowAnalysisCostFunction extends AllocationCostFunction{
             currentWorkTaskLoad.merge(index, value, Integer::sum);
         }
 
-
-
         return resourceFlowQueryHandler.getResourceFlowResponse(new ResourceFlowQuery(currentWorkTaskLoad)).outcome() ? 0 : Double.POSITIVE_INFINITY;
-    }
-
-    private @NotNull Set<Integer> getCombinedWorkTaskTypeSet(Map<Integer, Integer> currentWorkTaskLoad) {
-        Set<Integer> workTaskTypes = new HashSet<>();
-        workTaskTypes.addAll(currentWorkTaskLoad.keySet());
-        workTaskTypes.addAll(loadThisFactoryThisRequest.keySet());
-        return workTaskTypes;
-    }
-
-    private @NotNull Map<Integer, Integer> getCombinedWorkLoad(Set<WorkTaskType> combinedWorkTaskTypeSet, Map<WorkTaskType, Integer> currentWorkTaskLoad) {
-        return combinedWorkTaskTypeSet.stream().collect(Collectors.toMap(
-                WorkTaskType::getWorkTaskTypeIndex,
-                type -> loadThisFactoryThisRequest.getOrDefault(type.getWorkTaskTypeIndex(), 0) + currentWorkTaskLoad.getOrDefault(type, 0)
-        ));
     }
 
     public static class Creator implements CostFunctionCreator {

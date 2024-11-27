@@ -129,6 +129,9 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
         return assetClassificationManager.getCurrentSnapshot();
     }
 
+    /**
+     * Returns a new modifiable map of the current workload.
+     * */
     @Override
     public Map<Integer, Integer> getCurrentWorkTaskLoadByWorkTaskTypeIndex(CycleSubspanGroupIndexDto cycleSubspanGroup) {
         Map<Integer, Integer> responseMap = new HashMap<>();
