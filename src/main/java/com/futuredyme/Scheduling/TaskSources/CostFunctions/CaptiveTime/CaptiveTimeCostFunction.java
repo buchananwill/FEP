@@ -1,9 +1,9 @@
 package com.futuredyme.Scheduling.TaskSources.CostFunctions.CaptiveTime;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
+import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Entities.Party.Party;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Time.CycleSubspanGroup;
+import com.futuredyme.EntityViews.time.CycleSubspanGroupViewDto;
 import com.futuredyme.Scheduling.Cache.AllocationContext;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.AllocationCostFunction;
@@ -18,11 +18,12 @@ import java.util.function.Function;
 public class CaptiveTimeCostFunction extends AllocationCostFunction {
 
     private final CaptiveTimeOutliers outliersMap;
-
+    private final Function<CycleSubspanGroupIndexDto, CycleSubspanGroupViewDto> indexToViewFunction;
     private final Double costCoefficient;
 
-    public CaptiveTimeCostFunction(CaptiveTimeOutliers captiveTimeOutliers, Double costCoefficient) {
+    public CaptiveTimeCostFunction(CaptiveTimeOutliers captiveTimeOutliers, Function<CycleSubspanGroupIndexDto, CycleSubspanGroupViewDto> indexToViewFunction, Double costCoefficient) {
         this.outliersMap = captiveTimeOutliers;
+        this.indexToViewFunction = indexToViewFunction;
         this.costCoefficient = costCoefficient;
     }
 
@@ -37,14 +38,15 @@ public class CaptiveTimeCostFunction extends AllocationCostFunction {
         public CycleSubspanGroupCostFunction createWith(AllocationContext allocationContext, WorkProjectSeriesFactory workProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
             WorkTaskTypeConcurrencySnapshot<Party> partySnapshot = snapshotFunction.apply(allocationContext);
             Integer workTaskTypeThisRequest = workProjectSeriesFactory.getWorkTaskTypeIndex(taskRequest);
-            List<CycleSubspanGroup> cycleSubspanGroupList = partySnapshot.getAllAllocatedCycleSubspanGroups(workTaskTypeThisRequest);
-            CaptiveTimeOutliers captiveTimeOutliers = CaptiveTimeOutliersFactory.create(cycleSubspanGroupList);
-            return new CaptiveTimeCostFunction(captiveTimeOutliers, 1D);
+            List<CycleSubspanGroupIndexDto> cycleSubspanGroupList = partySnapshot.getAllAllocatedCycleSubspanGroups(workTaskTypeThisRequest);
+            List<CycleSubspanGroupViewDto> list = cycleSubspanGroupList.stream().map(allocationContext::getcycleSubspanGroupViewDto).toList();
+            CaptiveTimeOutliers captiveTimeOutliers = CaptiveTimeOutliersFactory.create(list);
+            return new CaptiveTimeCostFunction(captiveTimeOutliers, allocationContext::getcycleSubspanGroupViewDto, 1D);
         }
     }
 
     @Override
-    public Double apply(CycleSubspanGroup cycleSubspanGroup) {
-        return (double) outliersMap.computeCaptiveTimeDelta(cycleSubspanGroup).toMinutes() * costCoefficient;
+    public Double apply(CycleSubspanGroupIndexDto cycleSubspanGroup) {
+        return (double) outliersMap.computeCaptiveTimeDelta(indexToViewFunction.apply(cycleSubspanGroup)).toMinutes() * costCoefficient;
     }
 }

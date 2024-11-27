@@ -25,7 +25,7 @@ public class WorkerDomain<T extends TaskSource<T,W>, W extends WorkerGrouping<T,
     private final Set<Worker<T,W>> unitsInThisDomain;
 
 
-    public WorkerDomain(Set<Worker<T,W>> unitsInThisDomain) {
+    public WorkerDomain(Set<? extends Worker<T,W>> unitsInThisDomain) {
         this.unitsInThisDomain = Set.copyOf(unitsInThisDomain);
         id = domainIDCounter.getAndIncrement();
     }

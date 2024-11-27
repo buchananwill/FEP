@@ -38,6 +38,9 @@ public class CycleSubspanGroupView implements SelfSerializing<CycleSubspanGroupV
     @Fetch(FetchMode.SUBSELECT)
     private List<CycleSubspanJoinView> cycleSubspanElements;
 
+    @Column(name = "zero_indexed_cycle_day")
+    private Integer zeroIndexedCycleDay;
+
     public void setCycle(Cycle cycle) {
         this.cycle = cycle;
     }

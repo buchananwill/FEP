@@ -2,9 +2,9 @@ package com.futuredyme.Scheduling.TaskSources.CostFunctions;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
+import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.Cache.AllocationContext;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
@@ -31,47 +31,47 @@ public class DeltaOverlapClassificationCostFunction<T extends LongIdentifiable> 
     @SchedulingLogic.Assumption("All Knowledge domains use the same scale factor.")
     private static final ConcurrentHashMap<Double, Double> scaleFactorLookUpTable = new ConcurrentHashMap<>();
 
-    private final WorkProjectSeries workProjectSeries;
+    private final WorkProjectSeriesFactory workProjectSeries;
     private final WorkTaskTypeConcurrencySnapshot<T> workConcurrencySnapshot;
-    private final Set<WorkProjectSeries> existingExclusionCache;
+    private final Set<WorkProjectSeriesFactory> existingExclusionCache;
     private final double scaleFactor;
 
-    protected DeltaOverlapClassificationCostFunction(WorkProjectSeries workProjectSeries, WorkTaskTypeConcurrencySnapshot<T> workConcurrencySnapshot, Double strengthFactor) {
+    protected DeltaOverlapClassificationCostFunction(WorkProjectSeriesFactory workProjectSeries, WorkTaskTypeConcurrencySnapshot<T> workConcurrencySnapshot, Double strengthFactor) {
         this.workProjectSeries = workProjectSeries;
         this.workConcurrencySnapshot = workConcurrencySnapshot;
         existingExclusionCache = Set.copyOf(getExistingExclusions(workProjectSeries, workConcurrencySnapshot));
         this.scaleFactor = strengthFactor;
     }
 
-    private Collection<WorkProjectSeries> getExistingExclusions(WorkProjectSeries workProjectSeries, WorkTaskTypeConcurrencySnapshot<T> registrySnapshot) {
+    private Collection<WorkProjectSeriesFactory> getExistingExclusions(WorkProjectSeriesFactory workProjectSeries, WorkTaskTypeConcurrencySnapshot<T> registrySnapshot) {
 
-        Collection<WorkProjectSeries> existingExclusions = new HashSet<>();
-        workProjectSeries.getWorkTaskSeriesSetView().forEach(lessonTime -> {
-            Set<WorkProjectSeries> exclusions = registrySnapshot.getCycleOverlapsForWorkTaskType(getWorkTaskTypeIndex(), lessonTime.getCycleSubspanGroup());
+        Collection<WorkProjectSeriesFactory> existingExclusions = new HashSet<>();
+        workProjectSeries.getAllocationSet().forEach(lessonTime -> {
+            Set<WorkProjectSeriesFactory> exclusions = registrySnapshot.getCycleOverlapsForWorkTaskType(getWorkTaskTypeIndex(), lessonTime);
             existingExclusions.addAll(exclusions);
         });
         return existingExclusions;
     }
 
     private int getWorkTaskTypeIndex() {
-        return Math.toIntExact(workProjectSeries.getWorkTaskType().getWorkTaskTypeIndex());
+        return Math.toIntExact(workProjectSeries.getWorkTaskTypeIndex());
     }
 
     @Override
-    public Double apply(CycleSubspanGroup cycleSubSpanGroup) {
+    public Double apply(CycleSubspanGroupIndexDto cycleSubSpanGroup) {
 
         return calculateExclusionIncrease(cycleSubSpanGroup);
     }
 
     @SchedulingLogic.SchedulingConstraint("Delta for {overlaps with other workProjectSeries in this WorkTaskType classification}.")
-    private double calculateExclusionIncrease(CycleSubspanGroup prospectiveCycleSubspanGroup) {
+    private double calculateExclusionIncrease(CycleSubspanGroupIndexDto prospectiveCycleSubspanGroup) {
 
-        Set<WorkProjectSeries> prospectiveOverlaps = workConcurrencySnapshot.getCycleOverlapsForWorkTaskType(
+        Set<WorkProjectSeriesFactory> prospectiveOverlaps = workConcurrencySnapshot.getCycleOverlapsForWorkTaskType(
                 getWorkTaskTypeIndex(),
                 prospectiveCycleSubspanGroup
         );
 
-        HashSet<WorkProjectSeries> totalOverlaps = new HashSet<>(prospectiveOverlaps);
+        HashSet<WorkProjectSeriesFactory> totalOverlaps = new HashSet<>(prospectiveOverlaps);
         totalOverlaps.addAll(existingExclusionCache);
         int projectedOverlaps = totalOverlaps.size();
 
@@ -104,7 +104,7 @@ public class DeltaOverlapClassificationCostFunction<T extends LongIdentifiable> 
         @Override
         public CycleSubspanGroupCostFunction createWith(AllocationContext allocationContext, WorkProjectSeriesFactory workProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
             WorkTaskTypeConcurrencySnapshot<T> partySnapshot = snapshotFunction.apply(allocationContext);
-            return new DeltaOverlapClassificationCostFunction<>(workProjectSeriesFactory.getWorkProjectSeries(), partySnapshot, 1D );
+            return new DeltaOverlapClassificationCostFunction<>(workProjectSeriesFactory, partySnapshot, 1D );
 
         }
     }

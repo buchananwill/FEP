@@ -13,16 +13,16 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class IdealCycleSubspanManager {
     static private final ConcurrentHashMap<KnowledgeDomain, AtomicInteger> knowledgeDomainLessonCounterMap = new ConcurrentHashMap<>();
 
-    private final Deque<CycleSubspan> idealCycleSubspans = new ArrayDeque<>();
-    private final Deque<CycleSubspan> assignedIdealCycleSubspans = new ArrayDeque<>();
+    private final Deque<Integer> idealCycleSubspanIndexDeque = new ArrayDeque<>();
+    private final Deque<Integer> assignedIdealCycleSubspansIndexDeque = new ArrayDeque<>();
     protected final TimetableQuery timetableQuery;
 
     public IdealCycleSubspanManager(TimetableQuery timetableQuery) {
         this.timetableQuery = timetableQuery;
     }
 
-    public void add(CycleSubspan cycleSubspan) {
-        idealCycleSubspans.add(cycleSubspan);
+    public void add(Integer cycleSubspan) {
+        idealCycleSubspanIndexDeque.add(cycleSubspan);
     }
 
     public void acquireIdealCycleSubspans(List<Integer> lessonAllocationTokens, KnowledgeDomain knowledgeDomain) {
@@ -33,22 +33,22 @@ public class IdealCycleSubspanManager {
         }
     }
 
-    public CycleSubspan peekIdealPeriod() {
-        return idealCycleSubspans.peek();
+    public Integer peekIdealPeriod() {
+        return idealCycleSubspanIndexDeque.peek();
     }
 
     public void decrementIdealPeriods() {
-        if (idealCycleSubspans.isEmpty())
+        if (idealCycleSubspanIndexDeque.isEmpty())
             throw new IllegalStateException("Cannot decrement - no more ideal periods." + this);
-        CycleSubspan cycleSubSpan = idealCycleSubspans.poll();
-        assignedIdealCycleSubspans.push(cycleSubSpan);
+        Integer cycleSubSpan = idealCycleSubspanIndexDeque.poll();
+        assignedIdealCycleSubspansIndexDeque.push(cycleSubSpan);
     }
 
     public void incrementIdealPeriod() {
-        if (assignedIdealCycleSubspans.isEmpty())
+        if (assignedIdealCycleSubspansIndexDeque.isEmpty())
             throw new IllegalStateException("Cannot increment - no more ideal periods." + this);
-        CycleSubspan cycleSubSpan = assignedIdealCycleSubspans.poll();
-        idealCycleSubspans.push(cycleSubSpan);
+        Integer cycleSubSpan = assignedIdealCycleSubspansIndexDeque.poll();
+        idealCycleSubspanIndexDeque.push(cycleSubSpan);
     }
 
 

@@ -1,6 +1,7 @@
 package com.futuredyme.Scheduling.TaskSources.CostFunctions;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
+import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.Cache.AllocationContext;
@@ -16,10 +17,10 @@ import java.util.function.Supplier;
  * */
 public class PhaseCostFunction extends AllocationCostFunction{
 
-    private final Supplier<CycleSubspan> idealCycleSubspanSupplier;
+    private final Supplier<Integer> idealCycleSubspanSupplier;
     private final TimetableQuery dataSource;
 
-    public PhaseCostFunction(Supplier<CycleSubspan> idealCycleSubspanSupplier, TimetableQuery dataSource) {
+    public PhaseCostFunction(Supplier<Integer> idealCycleSubspanSupplier, TimetableQuery dataSource) {
         this.idealCycleSubspanSupplier = idealCycleSubspanSupplier;
         this.dataSource = dataSource;
     }
@@ -33,14 +34,14 @@ public class PhaseCostFunction extends AllocationCostFunction{
     }
 
     @SchedulingLogic.SchedulingConstraint("Soft: allocations for a specific LessonCycle are to be evenly spread across the Cycle.")
-    private Double phaseFromIdealPeriod(CycleSubspanGroup cycleSubSpanGroup) {
+    private Double phaseFromIdealPeriod(CycleSubspanGroupIndexDto cycleSubSpanGroup) {
 
         return dataSource.getPhaseDifference(
-                cycleSubSpanGroup.getCycleSubspansList().get(0),
+                Integer.parseInt(cycleSubSpanGroup.cycleSubspanIndexList().split(",")[0].trim()),
                 idealCycleSubspanSupplier.get());
     }
     @Override
-    public Double apply(CycleSubspanGroup cycleSubSpanGroup) {
+    public Double apply(CycleSubspanGroupIndexDto cycleSubSpanGroup) {
         return phaseFromIdealPeriod(cycleSubSpanGroup);
     }
 }

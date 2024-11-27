@@ -1,5 +1,6 @@
 package com.futuredyme.Scheduling.TaskSources.Factories.Managers;
 
+import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric;
@@ -24,11 +25,11 @@ public class FactoryMetricManager {
     private UUID workProjectSeriesId;
 
     // TODO: Replace the two read/write integer maps with arrays indexed by the CSGs BOM index.
-    final Map<CycleSubspanGroup, Integer> cycleSubspanGroupInfinityCountMap = new HashMap<CycleSubspanGroup, Integer>();
-    final Map<CycleSubspanGroup, Integer> cycleSubspanGroupFiniteCountMap = new HashMap<CycleSubspanGroup, Integer>();
+    final Map<CycleSubspanGroupIndexDto, Integer> cycleSubspanGroupInfinityCountMap = new HashMap<>();
+    final Map<CycleSubspanGroupIndexDto, Integer> cycleSubspanGroupFiniteCountMap = new HashMap<>();
 
     // TODO remove this map and move the logic into a different class
-    final Map<CycleSubspanGroup, WorkProjectSeriesMetric> subspanGroupWorkProjectSeriesMetricMap = new HashMap<CycleSubspanGroup, WorkProjectSeriesMetric>();
+    final Map<CycleSubspanGroup, WorkProjectSeriesMetric> subspanGroupWorkProjectSeriesMetricMap = new HashMap<>();
 
     public FactoryMetricManager() {
         
@@ -44,12 +45,15 @@ public class FactoryMetricManager {
     public void linkWorkProjectSeriesMetrics(BuildMetric buildMetric) {
         Set<WorkProjectSeries> projectSeriesSet = buildMetric.getSchedule().getWorkProjectSeries();
         getWorkProjectSeries(projectSeriesSet).ifPresent(workProjectSeries -> {
-        Set<CycleSubspanGroup> cycleSubspanGroups = new HashSet<>(cycleSubspanGroupInfinityCountMap.keySet());
+        Set<CycleSubspanGroupIndexDto> cycleSubspanGroups = new HashSet<>(cycleSubspanGroupInfinityCountMap.keySet());
         cycleSubspanGroups.addAll(cycleSubspanGroupFiniteCountMap.keySet());
         cycleSubspanGroups.forEach(cycleSubspanGroup -> {
             Integer finiteCount = Optional.ofNullable(cycleSubspanGroupFiniteCountMap.get(cycleSubspanGroup)).orElse(0);
             Integer infinityCount = Optional.ofNullable(this.cycleSubspanGroupInfinityCountMap.get(cycleSubspanGroup)).orElse(0);
-            subspanGroupWorkProjectSeriesMetricMap.computeIfAbsent(cycleSubspanGroup, k -> new WorkProjectSeriesMetric(workProjectSeries, cycleSubspanGroup, finiteCount, infinityCount, buildMetric));
+            buildMetric.getSchedule().getCycle().getValidCycleSubspanGroups().stream().filter(csg -> csg.getId().equals(cycleSubspanGroup.cycleSubspanGroupId())).findFirst().ifPresent(csg -> {
+            subspanGroupWorkProjectSeriesMetricMap.computeIfAbsent(csg, k -> new WorkProjectSeriesMetric(workProjectSeries, csg, finiteCount, infinityCount, buildMetric));
+
+            });
         });
         });
     }
@@ -72,14 +76,14 @@ public class FactoryMetricManager {
     /**
      * This method is called in the automated scheduling run, each time a cost assessment is made and returns infinity.
      * */
-    public void incrementInfinityCount(CycleSubspanGroup cycleSubSpanGroup) {
+    public void incrementInfinityCount(CycleSubspanGroupIndexDto cycleSubSpanGroup) {
         cycleSubspanGroupInfinityCountMap.compute(cycleSubSpanGroup, (k, oldValue) -> oldValue == null ? 1 : oldValue + 1);
     }
 
     /**
      * This method is called in the automated scheduling run, each time a cost assessment is made and returns a finite amount.
      * */
-    public void incrementFiniteCount(CycleSubspanGroup cycleSubSpanGroup) {
+    public void incrementFiniteCount(CycleSubspanGroupIndexDto cycleSubSpanGroup) {
         cycleSubspanGroupFiniteCountMap.compute(cycleSubSpanGroup, (k, oldValue) -> oldValue == null ? 1 : oldValue + 1);
     }
 }

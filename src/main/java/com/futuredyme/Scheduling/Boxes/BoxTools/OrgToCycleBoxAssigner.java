@@ -25,7 +25,7 @@ public class OrgToCycleBoxAssigner implements OrganizationToBoxAssigner{
 
     @Override
     public NoOverlapDomainBox assignBox(Organization organization) {
-        NoOverlapDomainBox yearGroupBox = new NoOverlapDomainBox(domainFactory.createDomains(STANDARD_DOMAIN_SIZE));
+        NoOverlapDomainBox yearGroupBox = new NoOverlapDomainBox(domainFactory.createDomains());
         cycleBoxCache.addBox(yearGroupBox);
         return yearGroupBox;
     }

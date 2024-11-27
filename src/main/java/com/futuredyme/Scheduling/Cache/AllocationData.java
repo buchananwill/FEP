@@ -4,6 +4,7 @@ package com.futuredyme.Scheduling.Cache;
 
 
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
+import com.futuredyme.EntityViews.time.CycleSubspanGroupViewDto;
 import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.ResourceType;
 import lombok.Setter;
@@ -60,6 +61,11 @@ public class AllocationData implements AllocationContext {
     @Override
     public Map<Integer, List<CycleSubspanGroupIndexDto>> getCacheOfSmallerCycleSubspanGroups(Integer cycleSubspanGroupIndex) {
         return timetableQuery.getCacheOfSmallerCycleSubspanGroups(cycleSubspanGroupIndex);
+    }
+
+    @Override
+    public CycleSubspanGroupViewDto getcycleSubspanGroupViewDto(CycleSubspanGroupIndexDto cycleSubspanGroupIndexDto) {
+        return timetableQuery.getCycleSubspanGroupView(cycleSubspanGroupIndexDto);
     }
 
     @Override

@@ -1,6 +1,7 @@
 package com.futuredyme.Scheduling.TaskSources.CostFunctions;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
+import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQuery;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
@@ -42,7 +43,7 @@ public class ResourceFlowAnalysisCostFunction extends AllocationCostFunction{
     }
 
     @Override
-    public Double apply(CycleSubspanGroup cycleSubspanGroup) {
+    public Double apply(CycleSubspanGroupIndexDto cycleSubspanGroup) {
         Map<Integer, Integer> currentWorkTaskLoad = workProjectSeriesCache.getCurrentWorkTaskLoadByWorkTaskTypeIndex(cycleSubspanGroup);
 
         for (Map.Entry<Integer, Integer> workTaskTypeIntegerEntry : loadThisFactoryThisRequest.entrySet()) {

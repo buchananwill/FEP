@@ -185,7 +185,7 @@ public class WorkTaskType implements
     }
     public short getWorkTaskTypeIndexShort() {
         Integer longIndex = getWorkTaskTypeIndex();
-        if (AuctionHouseStateShort.indexExceedsRange(longIndex))
+        if (AuctionHouseStateShort.indexExceedsShortRange(longIndex))
             throw new IllegalArgumentException("Index for WorkTaskType exceeds permitted range.");
         return longIndex.shortValue();
     }

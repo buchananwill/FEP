@@ -211,7 +211,7 @@ public class CycleSubspan implements
 
     public short getIndex() {
         long index = getCycleSubspanIndex(); // CONVERT TO ZERO-INDEX
-        if (AuctionHouseStateShort.indexExceedsRange(index)) throw new IllegalArgumentException("CycleSubspan index exceeds short range. Cannot cast.");
+        if (AuctionHouseStateShort.indexExceedsShortRange(index)) throw new IllegalArgumentException("CycleSubspan index exceeds short range. Cannot cast.");
         return (short) index;
     }
 
