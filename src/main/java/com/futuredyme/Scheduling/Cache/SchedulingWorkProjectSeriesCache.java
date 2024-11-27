@@ -5,6 +5,7 @@ import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
 import org.jetbrains.annotations.NotNull;
 
@@ -17,7 +18,7 @@ public interface SchedulingWorkProjectSeriesCache {
 
     Integer getAssetClassificationIndex(Integer index);
 
-    void addEntry(@NotNull WorkProjectSeries workProjectSeries);
+    void addEntry(@NotNull WorkProjectSeriesFactory workProjectSeriesFactory);
 
     void removeCycleSubspanGroupFromSeries(CycleSubspanGroup cycleSubSpanGroup, WorkProjectSeries workProjectSeries);
 

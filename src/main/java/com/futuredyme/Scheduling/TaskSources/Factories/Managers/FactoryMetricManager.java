@@ -6,6 +6,9 @@ import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
+import lombok.Getter;
+import lombok.Setter;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
@@ -16,7 +19,9 @@ import java.util.*;
 public class FactoryMetricManager {
 
     // TODO: Could be Long id to retrieve at the end.
-    private final WorkProjectSeries workProjectSeries;
+    @Setter
+    @Getter
+    private UUID workProjectSeriesId;
 
     // TODO: Replace the two read/write integer maps with arrays indexed by the CSGs BOM index.
     final Map<CycleSubspanGroup, Integer> cycleSubspanGroupInfinityCountMap = new HashMap<CycleSubspanGroup, Integer>();
@@ -25,8 +30,8 @@ public class FactoryMetricManager {
     // TODO remove this map and move the logic into a different class
     final Map<CycleSubspanGroup, WorkProjectSeriesMetric> subspanGroupWorkProjectSeriesMetricMap = new HashMap<CycleSubspanGroup, WorkProjectSeriesMetric>();
 
-    public FactoryMetricManager(WorkProjectSeries workProjectSeries) {
-        this.workProjectSeries = workProjectSeries;
+    public FactoryMetricManager() {
+        
     }
 
     /**
@@ -37,6 +42,8 @@ public class FactoryMetricManager {
      * Given the BuildMetric, and the Long id, the WorkProjectSeries could be found from the chain: BuildMetric -> Schedule -> WorkProjectSeries
      * */
     public void linkWorkProjectSeriesMetrics(BuildMetric buildMetric) {
+        Set<WorkProjectSeries> projectSeriesSet = buildMetric.getSchedule().getWorkProjectSeries();
+        getWorkProjectSeries(projectSeriesSet).ifPresent(workProjectSeries -> {
         Set<CycleSubspanGroup> cycleSubspanGroups = new HashSet<>(cycleSubspanGroupInfinityCountMap.keySet());
         cycleSubspanGroups.addAll(cycleSubspanGroupFiniteCountMap.keySet());
         cycleSubspanGroups.forEach(cycleSubspanGroup -> {
@@ -44,6 +51,11 @@ public class FactoryMetricManager {
             Integer infinityCount = Optional.ofNullable(this.cycleSubspanGroupInfinityCountMap.get(cycleSubspanGroup)).orElse(0);
             subspanGroupWorkProjectSeriesMetricMap.computeIfAbsent(cycleSubspanGroup, k -> new WorkProjectSeriesMetric(workProjectSeries, cycleSubspanGroup, finiteCount, infinityCount, buildMetric));
         });
+        });
+    }
+
+    private @NotNull Optional<WorkProjectSeries> getWorkProjectSeries(Set<WorkProjectSeries> projectSeriesSet) {
+        return projectSeriesSet.stream().filter(wps -> wps.getId().equals(workProjectSeriesId)).findFirst();
     }
 
     /**
@@ -51,7 +63,9 @@ public class FactoryMetricManager {
      * to record which (if any) {@link CycleSubspanGroup} were allocated at which {@link QueueTreeNode}.
      * */
     public Set<WorkProjectSeriesNodeLink> establishQueueTreeNodeLink(CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode) {
-        return new HashSet<>(Collections.singleton(new WorkProjectSeriesNodeLink(this.workProjectSeries, cycleSubspanGroup, queueTreeNode)));
+        return getWorkProjectSeries(queueTreeNode.getBuildMetric().getSchedule().getWorkProjectSeries()).map(wps -> {
+            return new HashSet<>(Collections.singleton(new WorkProjectSeriesNodeLink(wps, cycleSubspanGroup, queueTreeNode)));
+        }).orElseGet(HashSet::new);
     }
 
 

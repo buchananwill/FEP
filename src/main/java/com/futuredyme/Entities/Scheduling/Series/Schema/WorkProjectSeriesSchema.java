@@ -4,6 +4,7 @@ package com.futuredyme.Entities.Scheduling.Series.Schema;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.Dto.StaticDeliveryAllocationItemDto;
 import com.futuredyme.Dto.mapping.WorkProjectSeriesSchemaMapper;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.Nameable;
@@ -310,5 +311,14 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     public void addDeliveryAllocations(String allocationList) {
         List<Integer> integerList = Arrays.stream(allocationList.split(",")).map(Integer::parseInt).toList();
         addDeliveryAllocations(integerList);
+    }
+
+    public List<StaticDeliveryAllocationItemDto> getStaticDeliveryAllocationItemDtos(Long cycleId) {
+        return getDeliveryAllocations().stream().map(DeliveryAllocation::getStaticDeliveryAllocations).flatMap(Collection::stream)
+                .filter(sda ->sda.getCycle().equals(cycleId))
+                .map(StaticDeliveryAllocation::getStaticDeliveryAllocationItems)
+                .flatMap(Collection::stream)
+                .map(StaticDeliveryAllocationItem::convertToDto)
+                .toList();
     }
 }

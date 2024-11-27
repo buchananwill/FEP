@@ -4013,7 +4013,7 @@ FROM work_schema_node_leaf_view wsnlv
 alter table work_schema_node_leaves_and_root_roll_ups
     owner to postgres;
 
-create or replace view cycle_subspan_index(cycle_subspan_index, id) as
+create view cycle_subspan_index(cycle_subspan_index, id) as
 SELECT CAST(ROW_NUMBER() OVER (PARTITION BY cycle_id ORDER BY zero_indexed_cycle_day, start_time) AS INT) AS cycle_subspan_index,
        id,
        cycle_id

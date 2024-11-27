@@ -9,6 +9,7 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomainMan
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
+import com.futuredyme.Dto.StaticDeliveryAllocationItemDto;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
@@ -17,6 +18,7 @@ import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.Cache.AllocationContext;
@@ -54,37 +56,44 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     private static final Logger log = LoggerFactory.getLogger(WorkProjectSeriesFactory.class);
 
     // TODO instead of instantiating the WorkProjectSeries directly, and delegating the assignments, use a dedicated manager class.
-    protected final WorkProjectSeries workProjectSeries;
+//    protected final WorkProjectSeries workProjectSeries;
     // TODO Replace this with a manager class that has a reference to the Master array of CycleWorkerGroupings, and a Bitset to represent the allocated CWGs.
     protected final CycleTessellatable cycleTessellatable;
     protected final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> tokenManager;
     private final SchedulingWorkProjectSeriesCache workProjectSeriesCache;
     private final WorkProjectSeriesSchema workProjectSeriesSchema;
     private final IdealCycleSubspanManager idealCycleSubspanManager;
+    private final AllocationContext allocationContext;
     private final FactoryMetricManager factoryMetricManager;
     private final WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> workerDomainManager;
     private AllocationCostFunctionGenerator allocationCostFunctionGenerator;
     private List<CycleSubspanGroupCostFunction> allocationCostFunctionList;
+
 
     public WorkProjectSeriesFactory(WorkProjectSeriesSchema workProjectSeriesSchema, @NotNull Schedule schedule, WorkSchemaNodeDto workSchemaNode, AllocationContext allocationContext) {
         super(workSchemaNode, allocationContext);
         this.workProjectSeriesSchema = workProjectSeriesSchema;
         this.workProjectSeriesCache = allocationContext.getWorkProjectSeriesCache();
         idealCycleSubspanManager = new IdealCycleSubspanManager(allocationContext.getTimetableQuery());
-        this.workProjectSeries = new WorkProjectSeries(workProjectSeriesSchema, schedule);
-        this.workProjectSeriesCache.addEntry(this.workProjectSeries);
+        this.allocationContext = allocationContext;
+//        this.workProjectSeries = new WorkProjectSeries(workProjectSeriesSchema, schedule);
+        this.workProjectSeriesCache.addEntry(this);
 
         DeliveryAllocationTokenManager deliveryAllocationTokenManager = new DeliveryAllocationTokenManager(this, workProjectSeriesSchema.getDeliveryAllocations());
         tokenManager = deliveryAllocationTokenManager;
         deliveryAllocationTokenManager.validateTokens(workProjectSeriesSchema);
 
         List<Integer> entryTokenSizeList = tokenManager.peekUnusedTokenQueue().stream().map(EntryToken::size).toList();
-        idealCycleSubspanManager.acquireIdealCycleSubspans(entryTokenSizeList, workProjectSeries.getKnowledgeDomain());
-        cycleTessellatable = new CycleTessellatable(workProjectSeries);
-        factoryMetricManager = new FactoryMetricManager(this.workProjectSeries);
+        idealCycleSubspanManager.acquireIdealCycleSubspans(entryTokenSizeList, this.getKnowledgeDomain());
+        cycleTessellatable = new CycleTessellatable(new HashSet<>());
+        factoryMetricManager = new FactoryMetricManager();
         workerDomainManager = new GenericWorkerDomainManager<>(this);
 
         removeTokensForPreviouslyFulfilledAllocations();
+    }
+
+    private KnowledgeDomain getKnowledgeDomain() {
+        return workProjectSeriesSchema.getKnowledgeDomain();
     }
 
     /**
@@ -103,11 +112,17 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
      * </ol>
      * */
     private void removeTokensForPreviouslyFulfilledAllocations() {
-        for (WorkTaskSeries workTaskSeries : workProjectSeries.getWorkTaskSeriesSetView()) {
-            TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest = getTaskRequest(workTaskSeries.getSize());
+        List<StaticDeliveryAllocationItemDto> staticAllocations = getStaticAllocations();
+        for (StaticDeliveryAllocationItemDto staticDeliveryAllocationItemDto : staticAllocations) {
+            allocationContext.getCycleSubspanGroup(staticDeliveryAllocationItemDto.cycleSubspanGroupId());
+            TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest = getTaskRequest(staticDeliveryAllocationItemDto.);
             tokenManager.setTokenCompleted(taskRequest.getEntryToken());
-            super.receiveWorkerGrouping(new CycleWorkerGrouping(workTaskSeries.getCycleSubspanGroup()), taskRequest);
+            super.receiveWorkerGrouping(new CycleWorkerGrouping(staticDeliveryAllocationItemDto.getCycleSubspanGroup()), taskRequest);
         }
+    }
+
+    private List<StaticDeliveryAllocationItemDto> getStaticAllocations() {
+        return workProjectSeriesSchema.getStaticDeliveryAllocationItemDtos(allocationContext.getCycleId());
     }
 
     ;
