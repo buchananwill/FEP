@@ -6,6 +6,7 @@ import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.DataStructures.AuctionHouseStateShort;
 import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.Dto.ScheduleParametersDto;
+import com.futuredyme.Dto.mapping.WorkTaskTypeAreaIndexMapper;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Entities.Party.Organization.Organization;
@@ -19,6 +20,11 @@ import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.ResourceClassificationType;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.EntityViews.Party.OrganizationLeafTotalAllocationFeasibility;
+import com.futuredyme.EntityViews.WorkTaskTypeAreaIndexDto;
+import com.futuredyme.EntityViews.WorkTaskTypeAreaIndexRepository;
+import com.futuredyme.EntityViews.time.CycleSubspanIndexDto;
+import com.futuredyme.EntityViews.time.CycleSubspanIndexMapper;
+import com.futuredyme.EntityViews.time.CycleSubspanIndexRepository;
 import com.futuredyme.Scheduling.Cache.ScheduleBuildConstraintsCache;
 import com.futuredyme.EntityViews.TaskAreaPerWorkTaskType;
 import com.futuredyme.ServiceLayers.Repositories.*;
@@ -73,6 +79,10 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private PartyBoxCache partyBoxCache;
     private TaskSourceBoxCache taskBoxSourceCache;
     private final BuildMetricRepository buildMetricRepository;
+    private final WorkTaskTypeAreaIndexRepository workTaskTypeAreaIndexRepository;
+    private final WorkTaskTypeAreaIndexMapper workTaskTypeAreaIndexMapper;
+    private final CycleSubspanIndexRepository cycleSubspanIndexRepository;
+    private final CycleSubspanIndexMapper cycleSubspanIndexMapper;
 
     public ModularScheduleBuilder(
             CycleService cycleService,
@@ -83,7 +93,11 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
             BuildMetricRepository buildMetricRepository,
             TaskAreaPerWorkTaskTypeRepository taskAreaPerWorkTaskTypeRepository,
             OrganizationLeafTotalAllocationFeasibilityRepository organizationLeafTotalAllocationFeasibilityRepository,
-            ScheduleConstraintService scheduleConstraintService, WorkSchemaNodeRepository workSchemaNodeRepository, WorkTaskTypeRepository workTaskTypeRepository) {
+            ScheduleConstraintService scheduleConstraintService, WorkSchemaNodeRepository workSchemaNodeRepository, WorkTaskTypeRepository workTaskTypeRepository,
+            WorkTaskTypeAreaIndexRepository workTaskTypeAreaIndexRepository,
+            WorkTaskTypeAreaIndexMapper workTaskTypeAreaIndexMapper,
+            CycleSubspanIndexRepository cycleSubspanIndexRepository,
+            CycleSubspanIndexMapper cycleSubspanIndexMapper) {
         this.cycleService = cycleService;
         this.timetableQueryProducer = timetableQueryProducer;
         this.organizationService = organizationService;
@@ -98,6 +112,10 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         this.scheduleConstraintService = scheduleConstraintService;
         this.workSchemaNodeRepository = workSchemaNodeRepository;
         this.workTaskTypeRepository = workTaskTypeRepository;
+        this.workTaskTypeAreaIndexRepository = workTaskTypeAreaIndexRepository;
+        this.workTaskTypeAreaIndexMapper = workTaskTypeAreaIndexMapper;
+        this.cycleSubspanIndexRepository = cycleSubspanIndexRepository;
+        this.cycleSubspanIndexMapper = cycleSubspanIndexMapper;
     }
 
     public static Comparator<Organization> getOrganizationNameComparator() {
@@ -174,17 +192,15 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     }
 
     private void initializeLiveStateForIndividualWorkTaskTypes() {
-        int indexedTaskTypesCount = workTaskTypeRepository.findMaxIndex();
-        if (indexedTaskTypesCount > 0xFFFFL) throw new IllegalArgumentException("Task type count exceeded permitted amount. Limited to short range (~32k) for performance reasons.");
-        int size = cycle.getCycleSubSpans().size();
-        if (size > 0xFFFFL) throw new IllegalArgumentException("CycleSubspan count exceeded permitted amount. Limited to short range (~32k) for performance reasons.");
-        workProjectSeriesCache.setLiveStateForIndividualWorkTaskTypes((short) size,(short) indexedTaskTypesCount);
+        List<WorkTaskTypeAreaIndexDto> workTaskTypeAreaIndexDtos = workTaskTypeAreaIndexRepository.findAll().stream().map(workTaskTypeAreaIndexMapper::toDto).collect(Collectors.toList());
+        List<CycleSubspanIndexDto> cycleSubspanIndexDtoList = cycleSubspanIndexRepository.findByCycleId(cycle.getId()).stream().map(cycleSubspanIndexMapper::toDto).collect(Collectors.toList());
+        workProjectSeriesCache.setLiveStateForIndividualWorkTaskTypes(workTaskTypeAreaIndexDtos, cycleSubspanIndexDtoList);
     }
 
     private void initializeLiveState() {
-        long taskTypeByAssetClassificationCount = workTaskTypeRepository.countDistinctByAssetClassificationSetIdNotNull();
-        long taskTypesByPartyClassificationCount = workTaskTypeRepository.countDistinctByPartyClassificationSetIdNotNull();
-        long count = Math.min(taskTypeByAssetClassificationCount, taskTypesByPartyClassificationCount);
+        int taskTypeByAssetClassificationCount = workTaskTypeAreaIndexRepository.findMaxAssetClassificationId();
+        int taskTypesByPartyClassificationCount = workTaskTypeAreaIndexRepository.findMaxProviderClassificationId();
+        int count = Math.min(taskTypeByAssetClassificationCount, taskTypesByPartyClassificationCount);
         ResourceClassificationType classificationType = taskTypeByAssetClassificationCount == count ? ResourceClassificationType.ASSET : ResourceClassificationType.PARTY;
         if (count > 0xFFFFL) throw new IllegalArgumentException("Task type count exceeded permitted amount.");
         int size = cycle.getCycleSubSpans().size();

@@ -40,11 +40,4 @@ public interface WorkTaskTypeRepository extends EntityGraphJpaRepository<WorkTas
     @Query("select count(distinct w) from WorkTaskType w where w.partyClassificationSetId is not null")
     long countDistinctByPartyClassificationSetIdNotNull();
 
-    @Query("""
-            SELECT MAX(wttai.workTaskTypeIndex)
-            FROM WorkTaskType w
-            join WorkTaskTypeAreaIndex wttai
-            on wttai.id = w.id
-            """)
-    Integer findMaxIndex();
 }

@@ -4013,9 +4013,10 @@ FROM work_schema_node_leaf_view wsnlv
 alter table work_schema_node_leaves_and_root_roll_ups
     owner to postgres;
 
-create view cycle_subspan_index(cycle_subspan_index, id) as
-SELECT ROW_NUMBER() OVER (PARTITION BY cycle_id ORDER BY zero_indexed_cycle_day, start_time) AS cycle_subspan_index,
-       id
+create or replace view cycle_subspan_index(cycle_subspan_index, id) as
+SELECT CAST(ROW_NUMBER() OVER (PARTITION BY cycle_id ORDER BY zero_indexed_cycle_day, start_time) AS INT) AS cycle_subspan_index,
+       id,
+       cycle_id
 FROM cycle_subspan_start_end_time_view cssev
 ORDER BY start_time;
 
