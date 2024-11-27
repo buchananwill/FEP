@@ -15,7 +15,7 @@ import org.hibernate.annotations.Immutable;
 @Setter
 @Entity
 @Immutable
-@Table(name = "work_task_type_area_index", schema = "org_example")
+@Table(name = "work_task_type_area_index")
 public class WorkTaskTypeAreaIndex {
     @Id
     @Column(name = "id")

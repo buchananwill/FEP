@@ -15,7 +15,7 @@ import org.hibernate.annotations.Immutable;
 @Setter
 @Entity
 @Immutable
-@Table(name = "cycle_subspan_index", schema = "org_example")
+@Table(name = "cycle_subspan_index")
 public class CycleSubspanIndex {
     @Id
     @Column(name = "id")

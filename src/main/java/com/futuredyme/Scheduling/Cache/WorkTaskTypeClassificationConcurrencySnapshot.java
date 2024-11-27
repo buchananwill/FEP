@@ -60,7 +60,7 @@ public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentif
 
     private Set<WorkProjectSeriesFactory> buildNewOverlapCache(Integer classificationId, CycleSubspanGroupIndexDto cycleSubSpanGroup) {
         Map<Integer, Set<WorkProjectSeriesFactory>> classificationOverlapCache = classificationToCycleSubspanIndexAllocationCacheMap.computeIfAbsent(classificationId, k -> new HashMap<>());
-        Set<Integer> cycleSubSpans = cycleSubSpanGroup.getCycleSubspanIndexIntSet();
+        Set<Integer> cycleSubSpans = cycleSubSpanGroup.getCycleSubspanIndexIntSetZeroIndexed();
         Set<WorkProjectSeriesFactory> set = new HashSet<>();
         for (Integer cycleSubspan : cycleSubSpans) {
             Set<WorkProjectSeriesFactory> workProjectSeries = classificationOverlapCache.computeIfAbsent(cycleSubspan, k -> new HashSet<>());

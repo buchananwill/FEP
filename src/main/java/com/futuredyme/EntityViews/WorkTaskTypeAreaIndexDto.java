@@ -22,7 +22,7 @@ public record WorkTaskTypeAreaIndexDto(
         Double ratioTasksOverProviderRoles,
         Long assetRolesRequired, Long providerRolesRequired) implements Serializable, LongIdentifiable {
 
-    int getZeroIndexed() {
+    public int getZeroIndexed() {
         return workTaskTypeIndex() - 1;
     }
 

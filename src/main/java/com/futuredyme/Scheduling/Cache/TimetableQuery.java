@@ -75,7 +75,7 @@ public class TimetableQuery {
      * TODO: make this a seed-able random input
      * */
     private void cacheSeedSequence() {
-        Set<Integer> unsequencedPeriods = Arrays.stream(cycleSubspanGroupIndexDtos).map(CycleSubspanGroupIndexDto::getCycleSubspanIndexIntSet).flatMap(Collection::stream).collect(Collectors.toSet());
+        Set<Integer> unsequencedPeriods = Arrays.stream(cycleSubspanGroupIndexDtos).map(CycleSubspanGroupIndexDto::getCycleSubspanIndexIntSetZeroIndexed).flatMap(Collection::stream).collect(Collectors.toSet());
         ArrayList<Integer> integers = new ArrayList<>(unsequencedPeriods);
         Collections.shuffle(integers);
         periodSeedList.addAll(integers);

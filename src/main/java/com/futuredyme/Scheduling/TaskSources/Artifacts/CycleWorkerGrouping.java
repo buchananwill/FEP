@@ -23,7 +23,7 @@ public class CycleWorkerGrouping implements WorkerGrouping<WorkProjectSeriesFact
 
     public CycleWorkerGrouping(CycleSubspanGroupIndexDto cycleSubspanGroupIndexDto) {
         this.cycleSubspanGroupIndexDto = cycleSubspanGroupIndexDto;
-        workerSet = cycleSubspanGroupIndexDto.getCycleSubspanIndexIntSet().stream().map(CycleWorker::new).collect(Collectors.toSet());
+        workerSet = cycleSubspanGroupIndexDto.getCycleSubspanIndexIntSetZeroIndexed().stream().map(CycleWorker::new).collect(Collectors.toSet());
     }
 
     @Override

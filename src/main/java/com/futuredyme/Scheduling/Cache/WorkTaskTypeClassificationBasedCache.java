@@ -78,8 +78,8 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
 
     private void addWorkTaskTypeToArray(@NotNull WorkTaskTypeAreaIndexDto workTaskTypeAreaIndexDto) {
 
-        Integer taskTypeIndex = workTaskTypeAreaIndexDto.workTaskTypeIndex();
-        short workTaskTypeIndex = taskTypeIndex.shortValue();
+        int taskTypeIndex = workTaskTypeAreaIndexDto.getZeroIndexed();
+        short workTaskTypeIndex = (short) taskTypeIndex;
 
         if (workTaskTypeArray[workTaskTypeIndex] == null) {
             workTaskTypeArray[workTaskTypeIndex] = workTaskTypeAreaIndexDto;
@@ -137,14 +137,14 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
     @Override
     public Map<Integer, Integer> getCurrentWorkTaskLoadByWorkTaskTypeIndex(CycleSubspanGroupIndexDto cycleSubspanGroup) {
         Map<Integer, Integer> responseMap = new HashMap<>();
-        cycleSubspanGroup.getCycleSubspanIndexIntSet()
+        cycleSubspanGroup.getCycleSubspanIndexIntSetZeroIndexed()
                 .forEach(cycleSubspan -> {
                     for (int i = 0, workTaskTypeArrayLength = workTaskTypeArray.length; i < workTaskTypeArrayLength; i++) {
                         WorkTaskTypeAreaIndexDto workTaskType = workTaskTypeArray[i];
                         if (workTaskType != null) {
                             responseMap.compute(i, (k, v) ->
                                     {
-                                        int alternativeValue = liveStateForIndividualWorkTaskTypes.get(cycleSubspan.shortValue(), workTaskType.workTaskTypeIndex().shortValue());
+                                        int alternativeValue = liveStateForIndividualWorkTaskTypes.get(cycleSubspan.shortValue(), (short) workTaskType.getZeroIndexed());
                                         return v == null ? alternativeValue : Math.max(alternativeValue, v);
                                     }
                             );
@@ -178,7 +178,7 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
             throw new IllegalArgumentException("TaskTypeIndex out of range");
         short workTaskTypeIndex = (short) workTaskTypeworkProjectSeriesFactory.getWorkTaskTypeIndex();
 
-        cycleSubSpanGroup.getCycleSubspanIndexIntSet().forEach(cs -> {
+        cycleSubSpanGroup.getCycleSubspanIndexIntSetZeroIndexed().forEach(cs -> {
                     short workerIndex = cs.shortValue();
                     if (increment) {
                         liveStateForClassification.incrementAndGet(workerIndex, (short) taskTypeClassificationIndex);
@@ -198,6 +198,8 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
         if (size > 0xFFFFL) throw new IllegalArgumentException("CycleSubspan count exceeded permitted amount. Limited to short range (~32k) for performance reasons.");
         this.liveStateForIndividualWorkTaskTypes = new AuctionHouseStateShort(Integer.valueOf(size).shortValue(), Integer.valueOf(maxWorkTaskTypeIndex).shortValue());
         this.workTaskTypeArray = new WorkTaskTypeAreaIndexDto[maxWorkTaskTypeIndex];
+        this.workTaskTypeIndexToAssetClassificationIndexArray = new int[maxWorkTaskTypeIndex];
+        this.workTaskTypeIndexToPartyClassificationIndexArray = new int[maxWorkTaskTypeIndex];
         workTaskTypeAreaIndexDtos.forEach(this::addWorkTaskTypeToArray);
         longWorkTaskTypeAreaIndexDtoMap = MappingFunctions.mapIdsToEntities(workTaskTypeAreaIndexDtos);
     }

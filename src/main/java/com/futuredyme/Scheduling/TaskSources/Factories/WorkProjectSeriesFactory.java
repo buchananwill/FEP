@@ -322,7 +322,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     }
 
     public Set<Integer> getCycleSubspanIndexAllocationSet() {
-        return getAllocationSet().stream().map(CycleSubspanGroupIndexDto::getCycleSubspanIndexIntSet).flatMap(Collection::stream).collect(Collectors.toSet());
+        return getAllocationSet().stream().map(CycleSubspanGroupIndexDto::getCycleSubspanIndexIntSetZeroIndexed).flatMap(Collection::stream).collect(Collectors.toSet());
     }
 
     public boolean addAllocation(CycleSubspanGroupIndexDto cycleSubSpanGroup) {

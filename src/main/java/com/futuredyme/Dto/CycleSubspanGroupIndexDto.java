@@ -1,5 +1,8 @@
 package com.futuredyme.Dto;
 
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
+import com.futuredyme.Utils.Maths;
+
 import java.io.Serializable;
 import java.util.Arrays;
 import java.util.Set;
@@ -16,8 +19,8 @@ public record CycleSubspanGroupIndexDto(
         Integer size,
         Integer zeroIndexedCycleDay, String subsetIdList) implements Serializable {
 
-    public Set<Integer> getCycleSubspanIndexIntSet() {
-        return Arrays.stream(cycleSubspanIndexList.split(",")).map(Integer::parseInt).collect(Collectors.toSet());
+    public Set<Integer> getCycleSubspanIndexIntSetZeroIndexed() {
+        return Arrays.stream(cycleSubspanIndexList.split(",")).map(Integer::parseInt).map(Maths::correctToZeroIndexing).collect(Collectors.toSet());
     }
 
     public Set<Long> getCycleSubspanGroupSubsetIdList() {
