@@ -10,6 +10,7 @@ import com.futuredyme.Utils.Maths;
 
 import java.time.DayOfWeek;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -35,6 +36,7 @@ public class TimetableQuery {
     private final int maxCycleSubspanIndexZeroIndexed;
     private final Map<Long, CycleSubspanGroupIndexDto> idToGroupIndexMap = new HashMap<>();
     private final Map<Integer, Map<Integer, List<CycleSubspanGroupIndexDto>>> cacheOfSmallerCycleSubspanGroups = new HashMap<>();
+    private final AtomicInteger seed = new AtomicInteger();
 
     public TimetableQuery(List<CycleSubspanJoin> cycleSubspanJoinList, CycleSubspanGroupIndexDto[] cycleSubspanGroupIndexDtos, CycleSubspanGroupViewDto[] cycleSubspanGroupViewDtos, int maxCycleSubspanIndexZeroIndexed) {
         this.cycleSubspanJoinSet = Collections.unmodifiableSet(new HashSet<>(cycleSubspanJoinList));
@@ -140,13 +142,13 @@ public class TimetableQuery {
         return totalSeconds / this.getCycleLengthInSeconds();
     }
 
-    public Integer getIdealPeriod(int seed) {
-
-        if (seed >= periodSeedList.size()) {
-            seed = seed % periodSeedList.size();
+    public Integer getNextIdealPeriod() {
+        int nextSeed = seed.incrementAndGet();
+        if (nextSeed >= periodSeedList.size()) {
+            nextSeed = nextSeed % periodSeedList.size();
         }
 
-        return periodSeedList.get(seed);
+        return periodSeedList.get(nextSeed);
 
     }
 

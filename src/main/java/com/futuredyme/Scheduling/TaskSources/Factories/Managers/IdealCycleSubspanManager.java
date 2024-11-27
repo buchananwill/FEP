@@ -1,17 +1,13 @@
 package com.futuredyme.Scheduling.TaskSources.Factories.Managers;
 
 import com.futuredyme.Scheduling.Cache.TimetableQuery;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Entities.Time.CycleSubspan;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
 
 public class IdealCycleSubspanManager {
-    static private final ConcurrentHashMap<KnowledgeDomain, AtomicInteger> knowledgeDomainLessonCounterMap = new ConcurrentHashMap<>();
+
 
     private final Deque<Integer> idealCycleSubspanIndexDeque = new ArrayDeque<>();
     private final Deque<Integer> assignedIdealCycleSubspansIndexDeque = new ArrayDeque<>();
@@ -25,11 +21,11 @@ public class IdealCycleSubspanManager {
         idealCycleSubspanIndexDeque.add(cycleSubspan);
     }
 
-    public void acquireIdealCycleSubspans(List<Integer> lessonAllocationTokens, KnowledgeDomain knowledgeDomain) {
+    public void acquireIdealCycleSubspans(List<Integer> lessonAllocationTokens) {
 
-        AtomicInteger atomicInteger = knowledgeDomainLessonCounterMap.computeIfAbsent(knowledgeDomain, k -> new AtomicInteger());
+
         for (int idealLessonIndex = 0; idealLessonIndex < lessonAllocationTokens.size(); idealLessonIndex++) {
-            this.add(timetableQuery.getIdealPeriod(atomicInteger.getAndIncrement()));
+            this.add(timetableQuery.getNextIdealPeriod());
         }
     }
 

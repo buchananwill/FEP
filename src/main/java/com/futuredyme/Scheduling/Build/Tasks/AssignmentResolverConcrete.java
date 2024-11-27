@@ -1,7 +1,10 @@
 package com.futuredyme.Scheduling.Build.Tasks;
 
+import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
+import com.futuredyme.Dto.StaticDeliveryAllocationItemDto;
 import com.futuredyme.Entities.Schedule.CostParameter;
 import com.futuredyme.Entities.Schedule.Schedule;
+import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
@@ -52,7 +55,9 @@ public class AssignmentResolverConcrete implements AssignmentResolver {
     }
 
     private WorkProjectSeriesFactory createFactory(WorkProjectSeriesSchema workProjectSeriesSchema, WorkSchemaNode workSchemaNode) {
-        WorkProjectSeriesFactory workProjectSeriesFactory = new WorkProjectSeriesFactory(workProjectSeriesSchema, schedule, workSchemaNode.convertToDto(), allocationContext);
+        List<DeliveryAllocationDto> deliveryAllocations = workProjectSeriesSchema.getDeliveryAllocations().stream().map(DeliveryAllocation::convertToDto).toList();
+        List<StaticDeliveryAllocationItemDto> staticDeliveryAllocationItemDtos = workProjectSeriesSchema.getStaticDeliveryAllocationItemDtos(allocationContext.getCycleId());
+        WorkProjectSeriesFactory workProjectSeriesFactory = new WorkProjectSeriesFactory(workProjectSeriesSchema.convertToDto(), workSchemaNode.convertToDto(), allocationContext, staticDeliveryAllocationItemDtos, deliveryAllocations);
         workProjectSeriesFactory.setAllocationCostFunctionGenerator(this.costFunctionGenerator);
         return workProjectSeriesFactory;
     }

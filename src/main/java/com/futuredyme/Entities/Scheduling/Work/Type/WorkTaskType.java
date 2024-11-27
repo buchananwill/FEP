@@ -1,6 +1,5 @@
 package com.futuredyme.Entities.Scheduling.Work.Type;
 
-import com.futuredyme.DataStructures.AuctionHouseStateShort;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Dto.mapping.WorkTaskTypeMapper;
 import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
@@ -19,9 +18,7 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Valid
 import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.*;
 import lombok.Getter;
-import org.hibernate.annotations.Formula;
 import org.hibernate.envers.Audited;
-import org.hibernate.envers.NotAudited;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -86,7 +83,6 @@ public class WorkTaskType implements
 {
 
     public static final String CAMEL_CASE = "workTaskType";
-    public static final int NO_KNOWLEDGE_LEVEL = -1;
 
     @Transient
     Integer cachedHashcode = null;
@@ -107,27 +103,6 @@ public class WorkTaskType implements
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "knowledge_level_id")
     private KnowledgeLevel knowledgeLevel;
-
-    @Formula("""
-            (SELECT wttai.provider_classification_set_id FROM work_task_type_area_index wttai
-            where wttai.id = id)
-            """)
-    @NotAudited
-    private Integer partyClassificationSetId;
-
-    @Formula("""
-            (SELECT wttai.asset_classification_set_id FROM work_task_type_area_index wttai
-            where wttai.id = id)
-            """)
-    @NotAudited
-    private Integer assetClassificationSetId;
-
-    @Formula("""
-            (SELECT wttai.work_task_type_index FROM work_task_type_area_index wttai
-            where wttai.id = id)
-            """)
-    @NotAudited
-    private Integer workTaskTypeIndex;
 
     @Getter
     @OneToMany(mappedBy = "workTaskType")
@@ -178,24 +153,6 @@ public class WorkTaskType implements
                 .map(WorkTaskType::getResourceRequirementItems)
                 .flatMap(Collection::stream)
                 .collect(Collectors.toSet());
-    }
-
-    public Integer getWorkTaskTypeIndex() {
-        return correctToZeroIndexing(workTaskTypeIndex);
-    }
-    public short getWorkTaskTypeIndexShort() {
-        Integer longIndex = getWorkTaskTypeIndex();
-        if (AuctionHouseStateShort.indexExceedsShortRange(longIndex))
-            throw new IllegalArgumentException("Index for WorkTaskType exceeds permitted range.");
-        return longIndex.shortValue();
-    }
-
-    public int getPartyClassificationSetId() {
-        return correctToZeroIndexing(partyClassificationSetId);
-    }
-
-    public int getAssetClassificationSetId() {
-        return correctToZeroIndexing(assetClassificationSetId);
     }
 
     public String getShortCode() {
@@ -276,10 +233,6 @@ public class WorkTaskType implements
 
     public Collection<WorkTask> getEntities() {
         return entities;
-    }
-
-    public Integer getKnowledgeLevelOrdinal() {
-        return Optional.ofNullable(getKnowledgeLevel()).map(KnowledgeLevel::getLevelOrdinal).orElse(NO_KNOWLEDGE_LEVEL);
     }
 
 

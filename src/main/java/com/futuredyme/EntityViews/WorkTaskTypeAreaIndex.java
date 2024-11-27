@@ -54,4 +54,10 @@ public class WorkTaskTypeAreaIndex {
     @Column(name = "ratio_tasks_over_provider_roles")
     private Double ratioTasksOverProviderRoles;
 
+    @Column(name = "asset_roles_required")
+    private Long assetRolesRequired;
+
+    @Column(name = "provider_roles_required")
+    private Long providerRolesRequired;
+
 }

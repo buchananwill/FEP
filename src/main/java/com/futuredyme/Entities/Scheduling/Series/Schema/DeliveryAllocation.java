@@ -169,7 +169,7 @@ public class DeliveryAllocation implements SelfSerializing<DeliveryAllocation, D
     }
 
     private List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> convertToEntryToken() {
-        return DeliveryAllocationTokenManager.convertAllocationToEntryToken(this);
+        return DeliveryAllocationTokenManager.convertAllocationToEntryToken(this.convertToDto());
     }
 
     public List<DeliveryAllocationLeaf> convertToAllocationLeafList() {

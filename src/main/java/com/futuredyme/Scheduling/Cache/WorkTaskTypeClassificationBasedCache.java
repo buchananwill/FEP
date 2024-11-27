@@ -43,6 +43,8 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
     private int[] workTaskTypeIndexToPartyClassificationIndexArray = null;
     @Setter
     private int[] workTaskTypeIndexToAssetClassificationIndexArray = null;
+    private Map<Long, WorkTaskTypeAreaIndexDto> longWorkTaskTypeAreaIndexDtoMap;
+
     public WorkTaskTypeClassificationBasedCache() {
         partyClassificationManager = new BandwidthClassificationGraphManager<>(this::getPartyClassificationIndex);
         assetClassificationManager = new BandwidthClassificationGraphManager<>(this::getAssetClassificationIndex);
@@ -158,6 +160,16 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
         return liveStateForClassification.getChunkedCache();
     }
 
+    @Override
+    public WorkTaskTypeAreaIndexDto getWorkTaskTypeIndexDto(int workTaskTypeIndex) {
+        return workTaskTypeArray[workTaskTypeIndex];
+    }
+
+    @Override
+    public WorkTaskTypeAreaIndexDto getWorkTaskTypeIndexDto(Long id) {
+        return longWorkTaskTypeAreaIndexDtoMap.get(id);
+    }
+
 
     private void updateAllCache(CycleSubspanGroupIndexDto cycleSubSpanGroup, Function<Integer, Integer> integerFunction, WorkProjectSeriesFactory workTaskTypeworkProjectSeriesFactory) {
         boolean increment = integerFunction.apply(0) > 0;
@@ -187,5 +199,6 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
         this.liveStateForIndividualWorkTaskTypes = new AuctionHouseStateShort(Integer.valueOf(size).shortValue(), Integer.valueOf(maxWorkTaskTypeIndex).shortValue());
         this.workTaskTypeArray = new WorkTaskTypeAreaIndexDto[maxWorkTaskTypeIndex];
         workTaskTypeAreaIndexDtos.forEach(this::addWorkTaskTypeToArray);
+        longWorkTaskTypeAreaIndexDtoMap = MappingFunctions.mapIdsToEntities(workTaskTypeAreaIndexDtos);
     }
 }

@@ -1,6 +1,7 @@
 package com.futuredyme.Scheduling.Cache;
 
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
+import com.futuredyme.EntityViews.WorkTaskTypeAreaIndexDto;
 import com.futuredyme.EntityViews.time.CycleSubspanGroupViewDto;
 import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.ResourceType;
@@ -29,4 +30,8 @@ public interface AllocationFramework {
     Map<Integer, List<CycleSubspanGroupIndexDto>> getCacheOfSmallerCycleSubspanGroups(Integer cycleSubspanGroupIndex);
 
     CycleSubspanGroupViewDto getcycleSubspanGroupViewDto(CycleSubspanGroupIndexDto cycleSubspanGroupIndexDto);
+
+    Integer getProviderRequirementCount(int workTaskTypeIndex);
+
+    WorkTaskTypeAreaIndexDto getWorkTaskTypeIndexFromId(Long id);
 }
