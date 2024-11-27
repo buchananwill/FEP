@@ -8,6 +8,7 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomainManager;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
+import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Dto.StaticDeliveryAllocationItemDto;
 import com.futuredyme.Entities.Metrics.BuildMetric;
@@ -114,10 +115,10 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     private void removeTokensForPreviouslyFulfilledAllocations() {
         List<StaticDeliveryAllocationItemDto> staticAllocations = getStaticAllocations();
         for (StaticDeliveryAllocationItemDto staticDeliveryAllocationItemDto : staticAllocations) {
-            allocationContext.getCycleSubspanGroup(staticDeliveryAllocationItemDto.cycleSubspanGroupId());
-            TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest = getTaskRequest(staticDeliveryAllocationItemDto.);
+            CycleSubspanGroupIndexDto cycleSubspanGroupIndexDto = allocationContext.getCycleSubspanGroupIndexDto(staticDeliveryAllocationItemDto.cycleSubspanGroupId());
+            TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest = getTaskRequest(cycleSubspanGroupIndexDto.size().intValue());
             tokenManager.setTokenCompleted(taskRequest.getEntryToken());
-            super.receiveWorkerGrouping(new CycleWorkerGrouping(staticDeliveryAllocationItemDto.getCycleSubspanGroup()), taskRequest);
+            super.receiveWorkerGrouping(new CycleWorkerGrouping(cycleSubspanGroupIndexDto), taskRequest);
         }
     }
 

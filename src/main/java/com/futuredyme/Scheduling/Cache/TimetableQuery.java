@@ -1,10 +1,12 @@
 package com.futuredyme.Scheduling.Cache;
 
+import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;
 import com.futuredyme.Utils.CartesianProduct;
 import com.futuredyme.Utils.Collatz;
+import org.apache.poi.ss.formula.functions.Na;
 
 import java.time.DayOfWeek;
 import java.time.Duration;
@@ -29,23 +31,36 @@ public class TimetableQuery {
     private final List<CycleSubspan> periodSeedList = new ArrayList<>();
     private final CycleModel cycle;
 
-    public TimetableQuery(CycleModel timetable) {
+    private final CycleSubspanGroupIndexDto[] cycleSubspanGroupIndexDtos;
+    private final Map<Long, CycleSubspanGroupIndexDto> idToGroupIndexMap = new HashMap<>();
+    private final Map<Integer, Map<Integer, List<CycleSubspanGroupIndexDto>>> cacheOfSmallerCycleSubspanGroups = new HashMap<>();
+
+    public TimetableQuery(CycleModel timetable, CycleSubspanGroupIndexDto[] cycleSubspanGroupIndexDtos) {
         this.cycle = timetable;
         this.cycleSubspanGroups = new HashSet<>(timetable.getValidCycleSubspanGroups());
         this.cycleSubspans = new HashSet<>(timetable.getCycleSubSpans());
         this.cycleLengthInSeconds = timetable.getCycleLengthInSeconds();
+        this.cycleSubspanGroupIndexDtos = cycleSubspanGroupIndexDtos;
         this.cycleSubspanJoinSet = cycleSubspans.stream().map(CycleSubspan::getCycleSubspanJoins).flatMap(Collection::stream).collect(Collectors.toSet());
-        cachePhaseDifferenceValues();
-        cacheSeedSequence();
+        computeCachedData();
     }
 
-    public TimetableQuery(List<CycleSubspanJoin> cycleSubspanJoinList) {
+    public TimetableQuery(List<CycleSubspanJoin> cycleSubspanJoinList, CycleSubspanGroupIndexDto[] cycleSubspanGroupIndexDtos) {
         this.cycleSubspanJoinSet = Collections.unmodifiableSet(new HashSet<>(cycleSubspanJoinList));
         this.cycleSubspanGroups = cycleSubspanJoinList.stream().map(CycleSubspanJoin::getCycleSubspanGroup).collect(Collectors.toSet());
         this.cycleSubspans = cycleSubspanJoinList.stream().map(CycleSubspanJoin::getCycleSubspan).collect(Collectors.toSet());
+        this.cycleSubspanGroupIndexDtos = cycleSubspanGroupIndexDtos;
         this.cycleLengthInSeconds = cycleSubspans.stream().findFirst().orElseThrow().getCycle().getCycleLengthInSeconds();
         this.cycle = this.cycleSubspans.stream().findFirst().orElseThrow().getCycle();
 
+        computeCachedData();
+    }
+
+    private void computeCachedData() {
+        for (int i = 0; i < cycleSubspanGroupIndexDtos.length; i++) {
+            CycleSubspanGroupIndexDto cycleSubspanGroupIndexDto = cycleSubspanGroupIndexDtos[i];
+            idToGroupIndexMap.put(cycleSubspanGroupIndexDto.cycleSubspanGroupId(), cycleSubspanGroupIndexDto);
+        }
         cachePhaseDifferenceValues();
         cacheSeedSequence();
     }
@@ -208,5 +223,18 @@ public class TimetableQuery {
 
     public DayOfWeek getCycleStartDay() {
         return this.cycle.getCycleStartDay();
+    }
+
+    public Long getCycleId() {
+        return cycle.getId();
+    }
+
+    public CycleSubspanGroupIndexDto getCycleSubspanGroupIndexDto(Long cycleSubspanGroupId) {
+        return idToGroupIndexMap.get(cycleSubspanGroupId);
+    }
+
+    public Map<Integer, List<CycleSubspanGroupIndexDto>> getCacheOfSmallerCycleSubspanGroups(Integer cycleSubspanGroupIndex) {
+        return cacheOfSmallerCycleSubspanGroups.computeIfAbsent(cycleSubspanGroupIndex,
+                k -> cycleSubspanGroupIndexDtos[cycleSubspanGroupIndex].getCycleSubspanGroupSubsetIdList().stream().map(idToGroupIndexMap::get).collect(Collectors.groupingBy(CycleSubspanGroupIndexDto::size)));
     }
 }

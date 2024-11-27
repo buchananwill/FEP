@@ -5,7 +5,7 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
-import com.futuredyme.Entities.Time.CycleSubspanGroup;
+import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 
 import java.util.Objects;
@@ -15,13 +15,15 @@ import java.util.stream.Collectors;
 public class CycleWorkerGrouping implements WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> {
 
     // TODO Swap the CycleSubspanGroup for Long, i.e. CSG.id
-    private final CycleSubspanGroup cycleSubSpanGroup;
+    private final CycleSubspanGroupIndexDto cycleSubspanGroupIndexDto;
+    private final Set<CycleWorker> workerSet;
     private Double scarcityFactor = 1D;
 
     // TODO add field for the Set/Bitset of CycleWorkers.
 
-    public CycleWorkerGrouping(CycleSubspanGroup cycleSubSpanGroup) {
-        this.cycleSubSpanGroup = cycleSubSpanGroup;
+    public CycleWorkerGrouping(CycleSubspanGroupIndexDto cycleSubspanGroupIndexDto) {
+        this.cycleSubspanGroupIndexDto = cycleSubspanGroupIndexDto;
+        workerSet = cycleSubspanGroupIndexDto.getCycleSubspanIndexIntSet().stream().map(CycleWorker::new).collect(Collectors.toSet());
     }
 
     @Override
@@ -30,13 +32,13 @@ public class CycleWorkerGrouping implements WorkerGrouping<WorkProjectSeriesFact
     }
 
     @Override
-    public Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> getWorkers() {
-        return cycleSubSpanGroup.getCycleSubSpans().stream().map(CycleWorker::new).collect(Collectors.toSet());
+    public Set<? extends Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> getWorkers() {
+        return workerSet;
     }
 
     @Override
     public int getSize() {
-        return cycleSubSpanGroup.getSize();
+        return Math.toIntExact(cycleSubspanGroupIndexDto.size());
     }
 
     @Override
@@ -76,22 +78,22 @@ public class CycleWorkerGrouping implements WorkerGrouping<WorkProjectSeriesFact
 
     @Override
     public int hashCode() {
-        return Objects.hash(cycleSubSpanGroup);
+        return Objects.hash(cycleSubspanGroupIndexDto);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof CycleWorkerGrouping that)) return false;
-        return Objects.equals(cycleSubSpanGroup, that.getCycleSubspanGroup());
+        return Objects.equals(cycleSubspanGroupIndexDto, that.getCycleSubspanGroup());
     }
 
-    public CycleSubspanGroup getCycleSubspanGroup() {
-        return cycleSubSpanGroup;
+    public CycleSubspanGroupIndexDto getCycleSubspanGroup() {
+        return cycleSubspanGroupIndexDto;
     }
 
     @Override
     public boolean boxedWorkerGroupingIsEqual(CycleWorkerGrouping workerGroup) {
-        return workerGroup.getCycleSubspanGroup().equals(this.cycleSubSpanGroup);
+        return workerGroup.getCycleSubspanGroup().equals(this.cycleSubspanGroupIndexDto);
     }
 }

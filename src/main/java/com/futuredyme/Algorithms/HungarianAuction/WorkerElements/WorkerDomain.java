@@ -33,7 +33,7 @@ public class WorkerDomain<T extends TaskSource<T,W>, W extends WorkerGrouping<T,
 
 
     public boolean addSubDomain(WorkerGrouping<T,W> tWorkerGrouping) {
-        Set<Worker<T,W>> subDomainUnits = tWorkerGrouping.getWorkers();
+        Set<? extends Worker<T,W>> subDomainUnits = tWorkerGrouping.getWorkers();
         if (unitsInThisDomain.containsAll(subDomainUnits)) {
             setOfWorkerGroupings.add(tWorkerGrouping);
             subDomainUnits.forEach(

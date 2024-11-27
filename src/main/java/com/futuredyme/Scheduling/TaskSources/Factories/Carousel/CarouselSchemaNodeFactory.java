@@ -11,6 +11,7 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.QueueTree.QueueProcessObserver;
 import com.futuredyme.Algorithms.Tessellation.Observer;
 import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
+import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
@@ -44,7 +45,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
 
     private final AggregateCycleTessellatable tessellatable = new AggregateCycleTessellatable();
     private final Set<WorkSchemaNodeTaskSource> taskSources;
-    private final CarouselFactoryFeeManager carouselFactoryFeeManager = new CarouselFactoryFeeManager(this);
+    private final CarouselFactoryFeeManager carouselFactoryFeeManager = new CarouselFactoryFeeManager(this, this::getAllocationContext);
     private final Map<
             TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>,
             Map<
@@ -211,7 +212,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
                 optionalCycleFactoryFlexibleEntryToken = Optional.ofNullable(flexibleEntryTokens.get(workProjectSeriesFactory));
             }
             if (optionalCycleFactoryFlexibleEntryToken.isPresent()) {
-                    CycleSubspanGroup optimalGroup = optionalCycleFactoryFlexibleEntryToken.get().getOptimalGroup(cycleWorkerGrouping.getCycleSubspanGroup());
+                    CycleSubspanGroupIndexDto optimalGroup = optionalCycleFactoryFlexibleEntryToken.get().getOptimalGroup(cycleWorkerGrouping.getCycleSubspanGroup());
                     workProjectSeriesFactory.receiveWorkerGrouping(new CycleWorkerGrouping(optimalGroup), optionalCycleFactoryFlexibleEntryToken.get().getTaskRequest());
             } else {
                 workProjectSeriesFactory.receiveWorkerGrouping(workerGrouping, taskRequest);
@@ -237,7 +238,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
             }
             if (optionalCycleFactoryFlexibleEntryToken.isPresent()) {
                 CycleWorkerGrouping cycleWorkerGrouping = workerGrouping.unboxWorkerGrouping(outerTaskRequest);
-                CycleSubspanGroup optimalGroup = optionalCycleFactoryFlexibleEntryToken.get().getOptimalGroup(cycleWorkerGrouping.getCycleSubspanGroup());
+                CycleSubspanGroupIndexDto optimalGroup = optionalCycleFactoryFlexibleEntryToken.get().getOptimalGroup(cycleWorkerGrouping.getCycleSubspanGroup());
                 taskSource.recallWorkerGrouping(new CycleWorkerGrouping(optimalGroup), optionalCycleFactoryFlexibleEntryToken.get().getTaskRequest());
 
             } else {

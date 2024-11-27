@@ -22,4 +22,6 @@ public interface CycleModel {
     List<CycleSubspanGroup> getValidCycleSubspanGroups();
 
     DayOfWeek getCycleStartDay();
+
+    Long getId();
 }

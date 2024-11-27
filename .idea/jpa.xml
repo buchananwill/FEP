@@ -6,7 +6,7 @@
     <option name="newEntitySequenceItemName" value="&lt;Provided by ORM&gt;" />
     <option name="reLastEntityCreationPackage" value="src/main/java/com/futuredyme/EntityViews/time" />
     <option name="renamerInitialized" value="true" />
-    <option name="reverseEngineeringLastDbConnectionId" value="b2424d2c-1b06-4a3e-9dc0-568058f937c4__future_education_paradigm_org_example" />
+    <option name="reverseEngineeringLastDbConnectionId" value="b2424d2c-1b06-4a3e-9dc0-568058f937c4__future_education_paradigm_org_some_data" />
   </component>
   <component name="JpaPluginProjectSettings" useLombokDto="false">
     <option name="lastSelectedLanguage" value="Java" />

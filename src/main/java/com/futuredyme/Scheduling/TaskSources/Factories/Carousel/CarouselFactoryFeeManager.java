@@ -3,6 +3,8 @@ package com.futuredyme.Scheduling.TaskSources.Factories.Carousel;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryTokenManager;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
+import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
+import com.futuredyme.Scheduling.Cache.AllocationContext;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.FlexibleEntryToken;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
@@ -10,30 +12,36 @@ import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalTime;
 import java.util.*;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 public class CarouselFactoryFeeManager {
 
     private final CarouselSchemaNodeFactory carouselSchemaNodeFactory;
+    // TODO make this final and constructor injection.
+    private final Supplier<AllocationContext> allocationContextSupplier;
 
-    public CarouselFactoryFeeManager(CarouselSchemaNodeFactory carouselSchemaNodeFactory) {
+    public CarouselFactoryFeeManager(CarouselSchemaNodeFactory carouselSchemaNodeFactory, Supplier<AllocationContext> allocationContextSupplier) {
         this.carouselSchemaNodeFactory = carouselSchemaNodeFactory;
+        this.allocationContextSupplier = allocationContextSupplier;
     }
 
     public double offerFee(CycleWorkerGrouping cycleWorkerGrouping, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         boolean isDomainFeasible = carouselSchemaNodeFactory.getWorkerDomainManager().workerGroupingIsDomainFeasible(cycleWorkerGrouping);
         if (!isDomainFeasible) return Double.POSITIVE_INFINITY;
 
-        CycleSubspanGroup cycleSubSpanGroup = cycleWorkerGrouping.getCycleSubspanGroup();
+        CycleSubspanGroupIndexDto cycleSubSpanGroup = cycleWorkerGrouping.getCycleSubspanGroup();
         EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> entryTokenManager = carouselSchemaNodeFactory.getEntryTokenManager();
 
         List<Double> list = new ArrayList<>();
 
 
-        int entryTokenSize = cycleSubSpanGroup.getSize();
+        int entryTokenSize = Math.toIntExact(cycleSubSpanGroup.size());
 
         // Entry token is set to live when in use by an auction.
         EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryEntryToken = entryTokenManager.findLiveEntryToken();
@@ -50,7 +58,7 @@ public class CarouselFactoryFeeManager {
 
         Set<WorkSchemaNodeTaskSource> cycleFactories = cycleFactoryEntryTokenMap.keySet();
 
-        Map<Integer, Set<CycleSubspanGroup>> cacheOfSmallerCycleSubspanGroups = new HashMap<>();
+        Map<Integer, List<CycleSubspanGroupIndexDto>> cacheOfSmallerCycleSubspanGroups = allocationContextSupplier.get().getCacheOfSmallerCycleSubspanGroups(cycleSubSpanGroup.cycleSubspanGroupIndex());
 
         for (WorkSchemaNodeTaskSource taskSource : cycleFactories) {
             Optional<FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> flexibleEntryTokenOptional = Optional.empty();
@@ -59,31 +67,14 @@ public class CarouselFactoryFeeManager {
             }
             if (flexibleEntryTokenOptional.isPresent()){
                 FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryFlexibleEntryToken = flexibleEntryTokenOptional.get();
-                Set<CycleSubspan> cycleSubSpans = cycleSubSpanGroup.getCycleSubSpans();
+
                 Integer size = cycleFactoryFlexibleEntryToken.getEntryToken().size();
-                if (!cacheOfSmallerCycleSubspanGroups.containsKey(size)) {
-                    Set<CycleSubspanGroup> smallerGroups = cycleSubSpans.stream()
-                            .map(CycleSubspan::getCycleSubspanJoins)
-                            .flatMap(Collection::stream)
-                            .map(CycleSubspanJoin::getCycleSubspanGroup)
-                            .filter(cycleSubspanGroupInStream -> cycleSubspanGroupInStream.getSize().equals(size))
-                            .filter(cycleSubspanGroupInStream -> cycleSubSpans.containsAll(cycleSubspanGroupInStream.getCycleSubSpans()))
-                            .collect(Collectors.toSet());
 
-                    int cycleDay = cycleSubSpanGroup.getCycleDay();
-                    Set<LocalTime> startTimes = cycleSubSpanGroup.getCycleSubSpans().stream().map(CycleSubspan::getStartTime).collect(Collectors.toSet());
-                    for (CycleSubspanGroup smallerGroup : smallerGroups) {
-                        if (!startTimes.contains(smallerGroup.getStartTime()) || smallerGroup.getCycleDay() != cycleDay)
-                            System.out.println("What the numpty?");
-                    }
-
-                    cacheOfSmallerCycleSubspanGroups.put(size, smallerGroups);
-                }
                 // Todo:  Use the smaller groups to find a cheapest cost and enter that.
-                Set<CycleSubspanGroup> cycleSubspanGroups = cacheOfSmallerCycleSubspanGroups.get(size);
+                List<CycleSubspanGroupIndexDto> cycleSubspanGroups = cacheOfSmallerCycleSubspanGroups.get(size);
                 double bestFee = Double.POSITIVE_INFINITY;
-                CycleSubspanGroup optimalGroup = null;
-                for (CycleSubspanGroup cycleSubspanGroup : cycleSubspanGroups) {
+                CycleSubspanGroupIndexDto optimalGroup = null;
+                for (CycleSubspanGroupIndexDto cycleSubspanGroup : cycleSubspanGroups) {
                     double offeredFee = taskSource.offerFee(cycleWorkerGrouping, cycleFactoryFlexibleEntryToken.getTaskRequest());
                     if (offeredFee <= bestFee) {
                         bestFee = offeredFee;

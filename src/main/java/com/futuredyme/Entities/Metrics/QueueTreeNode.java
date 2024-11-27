@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Metrics;
 
+import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.Generic.Secondary.QueueTreeNodeDto;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
@@ -9,12 +10,14 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.*;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
+import lombok.Getter;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
+@Getter
 @NamedEntityGraph(
         name = QueueTreeNode.QUEUE_TREE_NODE_GRAPH,
         attributeNodes = {
@@ -97,13 +100,17 @@ public class QueueTreeNode {
     private void extractNodeLinkLists(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest, Map<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping>> collect) {
 
         TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping> taskSource = taskRequest.getTaskSource();
-        CycleSubspanGroup cycleSubspanGroupOrNull = Optional.ofNullable(collect.get(taskSource)).map(wGrouping -> wGrouping.unboxWorkerGrouping(taskRequest)).map(CycleWorkerGrouping::getCycleSubspanGroup).orElse(null);
+        CycleSubspanGroup cycleSubspanGroupOrNull = Optional.ofNullable(collect.get(taskSource)).map(wGrouping -> wGrouping.unboxWorkerGrouping(taskRequest)).map(CycleWorkerGrouping::getCycleSubspanGroup).map(this::findCycleSubspanGroup).orElse(null);
 
         List<WorkProjectSeriesFactory> nodeLinks = taskSource.getNodeLinks();
 
         for (WorkProjectSeriesFactory workProjectSeriesFactory : nodeLinks) {
             workProjectSeriesFactory.establishQueueTreeNodeLink(cycleSubspanGroupOrNull, this);
         }
+    }
+
+    private CycleSubspanGroup findCycleSubspanGroup(CycleSubspanGroupIndexDto cycleSubspanGroupIndexDto) {
+        return buildMetric.getSchedule().getCycle().getValidCycleSubspanGroups().stream().filter(csg -> csg.getId().equals(cycleSubspanGroupIndexDto.cycleSubspanGroupId())).findFirst().orElse(null);
     }
 
     @Override
@@ -118,17 +125,9 @@ public class QueueTreeNode {
         return id.equals(that.getId());
     }
 
-    public UUID getId() {
-        return id;
-    }
-
     protected QueueTreeNode setId(UUID id) {
         this.id = id;
         return this;
-    }
-
-    public Integer getDegreeOfNesting() {
-        return degreeOfNesting;
     }
 
     public QueueTreeNode setDegreeOfNesting(Integer degreeOfNesting) {
@@ -136,17 +135,9 @@ public class QueueTreeNode {
         return this;
     }
 
-    public Integer getTaskSize() {
-        return taskSize;
-    }
-
     public QueueTreeNode setTaskSize(Integer taskSize) {
         this.taskSize = taskSize;
         return this;
-    }
-
-    public Integer getNodeNumber() {
-        return nodeNumber;
     }
 
     public QueueTreeNode setNodeNumber(Integer nodeNumber) {
@@ -154,17 +145,9 @@ public class QueueTreeNode {
         return this;
     }
 
-    public BuildMetric getBuildMetric() {
-        return buildMetric;
-    }
-
     public QueueTreeNode setBuildMetric(BuildMetric buildMetric) {
         this.buildMetric = buildMetric;
         return this;
-    }
-
-    public Integer getFailureCount() {
-        return failureCount;
     }
 
     public QueueTreeNode setFailureCount(Integer failureCount) {
@@ -172,17 +155,9 @@ public class QueueTreeNode {
         return this;
     }
 
-    public Integer getSuccessCount() {
-        return successCount;
-    }
-
     public QueueTreeNode setSuccessCount(Integer successCount) {
         this.successCount = successCount;
         return this;
-    }
-
-    public Set<WorkProjectSeriesNodeLink> getWorkProjectSeriesNodeLinks() {
-        return workProjectSeriesNodeLinks;
     }
 
 

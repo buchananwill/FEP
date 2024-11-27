@@ -3,11 +3,13 @@ package com.futuredyme.Scheduling.Cache;
 
 
 
+import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.ResourceType;
 import lombok.Setter;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
 import java.util.Map;
 
 public class AllocationData implements AllocationContext {
@@ -50,5 +52,18 @@ public class AllocationData implements AllocationContext {
         return masterAllocationStateTracker;
     }
 
+    @Override
+    public Long getCycleId() {
+        return timetableQuery.getCycleId();
+    }
 
+    @Override
+    public Map<Integer, List<CycleSubspanGroupIndexDto>> getCacheOfSmallerCycleSubspanGroups(Integer cycleSubspanGroupIndex) {
+        return timetableQuery.getCacheOfSmallerCycleSubspanGroups(cycleSubspanGroupIndex);
+    }
+
+    @Override
+    public CycleSubspanGroupIndexDto getCycleSubspanGroupIndexDto(Long cycleSubspanGroupId) {
+        return timetableQuery.getCycleSubspanGroupIndexDto(cycleSubspanGroupId);
+    }
 }
