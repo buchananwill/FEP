@@ -2,6 +2,8 @@ package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSch
 
 import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.*;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
+import com.futuredyme.Dto.GenericNestedDto;
+import com.futuredyme.Entities.Closures.Closure;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;

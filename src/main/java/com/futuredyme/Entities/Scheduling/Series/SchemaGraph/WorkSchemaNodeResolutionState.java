@@ -1,7 +1,10 @@
 package com.futuredyme.Entities.Scheduling.Series.SchemaGraph;
 
+import lombok.Getter;
+
 public class WorkSchemaNodeResolutionState {
 
+    @Getter
     private final WorkSchemaNodeType currentType;
 
     public WorkSchemaNodeResolutionState(WorkSchemaNodeType currentType) {
