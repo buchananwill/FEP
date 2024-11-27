@@ -188,8 +188,8 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
 
     @Override
     public int hashCode() {
-        if (id != null) return Objects.hash(id);
-        return Objects.hash(workProjectSeriesSchema, carousel, carouselGroup);
+        if (id != null) return Objects.hash(31, id);
+        return Objects.hash(name);
     }
 
     @Override
@@ -197,7 +197,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         if (this == o) return true;
         if (!(o instanceof WorkSchemaNode that)) return false;
         if (id != null && that.getId() != null) return id.equals(that.getId());
-        return Objects.equals(workProjectSeriesSchema, that.getWorkProjectSeriesSchema()) && Objects.equals(carousel, that.getCarousel()) && Objects.equals(carouselGroup, that.getCarouselGroup());
+        return getName().equals(that.getName());
     }
 
     public void setCarouselGroup(CarouselGroup carouselGroup) {
