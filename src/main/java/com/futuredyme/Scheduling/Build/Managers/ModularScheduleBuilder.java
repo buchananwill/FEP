@@ -70,7 +70,6 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private final OrganizationLeafTotalAllocationFeasibilityRepository organizationLeafTotalAllocationFeasibilityRepository;
     private final ScheduleConstraintService scheduleConstraintService;
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
-    private final WorkTaskTypeRepository workTaskTypeRepository;
     private TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> taskQueueBuilder;
     private AssignmentForestGrower assignmentForestGrower;
     private Cycle cycle;
@@ -111,7 +110,6 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         this.organizationLeafTotalAllocationFeasibilityRepository = organizationLeafTotalAllocationFeasibilityRepository;
         this.scheduleConstraintService = scheduleConstraintService;
         this.workSchemaNodeRepository = workSchemaNodeRepository;
-        this.workTaskTypeRepository = workTaskTypeRepository;
         this.workTaskTypeAreaIndexRepository = workTaskTypeAreaIndexRepository;
         this.workTaskTypeAreaIndexMapper = workTaskTypeAreaIndexMapper;
         this.cycleSubspanIndexRepository = cycleSubspanIndexRepository;
