@@ -4,7 +4,7 @@ import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.ChildrenCollectionType;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeTypes;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Builder;
@@ -45,7 +45,7 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
     @Nullable
     private final Long workProjectSeriesSchemaId;
 
-    private final WorkSchemaNodeTypes resolutionMode;
+    private final WorkSchemaNodeType resolutionMode;
 
     private final ChildrenCollectionType childrenAs;
 
@@ -63,7 +63,7 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
             @Nullable Long carouselGroupId,
             @Nullable Long carouselId,
             @Nullable Long workProjectSeriesSchemaId,
-            WorkSchemaNodeTypes resolutionMode,
+            WorkSchemaNodeType resolutionMode,
             ChildrenCollectionType childrenAs
     ) {
 

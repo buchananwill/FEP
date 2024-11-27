@@ -37,6 +37,18 @@ public interface WorkSchemaNodeRepository extends JpaRepository<WorkSchemaNode, 
     @NotNull
     Optional<WorkSchemaNode> findById(@NotNull Long workSchemaNodeId);
 
+    @EntityGraph(value = WorkSchemaNode.WORK_SCHEMA_NODE_GRAPH_WITH_CHILDREN)
+    @Query("""
+        SELECT wsn FROM WorkSchemaNode wsn 
+        WHERE wsn.id IN (
+            SELECT wsn_in_tree.id FROM WorkSchemaNode wsn_in_tree 
+            JOIN WorkSchemaClosure wsc on wsc.child = wsn_in_tree 
+            JOIN WorkSchemaNodeAssignment wsna on wsna.workSchemaNodeId = wsc.parent.id            
+        )
+"""
+    )
+    List<WorkSchemaNode> findNodesInAllocationTreeAndFetchClosuresAsParent();
+
     List<WorkSchemaNode> findByWorkProjectSeriesSchema_WorkTaskType_KnowledgeLevel_KnowledgeLevelSeries_IdAndWorkProjectSeriesSchema_WorkTaskType_Name_Name(Long id, String name);
 
     List<WorkSchemaNode> findByNameIn(Collection<String> names);

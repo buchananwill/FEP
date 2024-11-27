@@ -20,8 +20,6 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.Check;
 import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.annotations.Type;
-import org.hibernate.dialect.PostgreSQLEnumJdbcType;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
 import org.hibernate.type.SqlTypes;
@@ -29,22 +27,52 @@ import org.hibernate.type.SqlTypes;
 import java.util.*;
 import java.util.function.BiFunction;
 
-import static com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeTypes.*;
+import static com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeType.*;
 
-@NamedEntityGraph(
-        name = WorkSchemaNode.WORK_SCHEMA_NODE_GRAPH,
-        attributeNodes = {
-                @NamedAttributeNode(value = "name"),
-                @NamedAttributeNode(value = "knowledgeLevel"),
-                @NamedAttributeNode(value = "knowledgeDomain"),
-                @NamedAttributeNode(value = "workProjectSeriesSchema"),
-                @NamedAttributeNode(value = "carousel"),
-                @NamedAttributeNode(value = "carouselGroup"),
-                @NamedAttributeNode(value = "carouselOption"),
-                @NamedAttributeNode(value = "dominanceFactor"),
-                @NamedAttributeNode(value = "priority"),
-                @NamedAttributeNode(value = "closuresAsChild"),
-                @NamedAttributeNode(value = "childrenAs")
+@NamedEntityGraphs(
+        value = {
+                @NamedEntityGraph(
+                        name = WorkSchemaNode.WORK_SCHEMA_NODE_GRAPH,
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "name"),
+                                @NamedAttributeNode(value = "knowledgeLevel"),
+                                @NamedAttributeNode(value = "knowledgeDomain"),
+                                @NamedAttributeNode(value = "workProjectSeriesSchema"),
+                                @NamedAttributeNode(value = "carousel"),
+                                @NamedAttributeNode(value = "carouselGroup"),
+                                @NamedAttributeNode(value = "carouselOption"),
+                                @NamedAttributeNode(value = "dominanceFactor"),
+                                @NamedAttributeNode(value = "priority"),
+                                @NamedAttributeNode(value = "closuresAsChild"),
+                                @NamedAttributeNode(value = "childrenAs")
+                        }
+                ),
+                @NamedEntityGraph(
+                        name = WorkSchemaNode.WORK_SCHEMA_NODE_GRAPH_WITH_CHILDREN,
+                        attributeNodes = {
+                                @NamedAttributeNode(value = "name"),
+                                @NamedAttributeNode(value = "knowledgeLevel"),
+                                @NamedAttributeNode(value = "knowledgeDomain"),
+                                @NamedAttributeNode(value = "workProjectSeriesSchema"),
+                                @NamedAttributeNode(value = "carousel"),
+                                @NamedAttributeNode(value = "carouselGroup"),
+                                @NamedAttributeNode(value = "carouselOption"),
+                                @NamedAttributeNode(value = "dominanceFactor"),
+                                @NamedAttributeNode(value = "priority"),
+                                @NamedAttributeNode(value = "closuresAsParent", subgraph = "closuresAsParent.subgraph"),
+                                @NamedAttributeNode(value = "childrenAs")
+                        },
+                        subgraphs = {
+                                @NamedSubgraph(
+                                        name = "closuresAsParent.subgraph",
+                                        attributeNodes = {
+                                                @NamedAttributeNode("depth"),
+                                                @NamedAttributeNode(value = "child"),
+                                                @NamedAttributeNode(value = "weighting")
+                                        }
+                                )
+                        }
+                )
         }
 )
 @Entity
@@ -58,7 +86,8 @@ import static com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNo
 @Table(name = "work_schema_node")
 public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClosure>, WorkSchemaNodeTaskSourceResolver, SelfSerializing<WorkSchemaNode, WorkSchemaNodeDto, Long>, Nameable {
 
-    public static final String WORK_SCHEMA_NODE_GRAPH = "workSchemaNode.graph";
+    public static final String WORK_SCHEMA_NODE_GRAPH = "workSchemaNode.graphWithParents";
+    public static final String WORK_SCHEMA_NODE_GRAPH_WITH_CHILDREN = "workSchemaNode.graphWithChildren";
     @Transient
     private final ClosureManager<WorkSchemaNode, WorkSchemaClosure> closureManager = new ClosureManager<>(this, WorkSchemaClosure::new);
 
@@ -132,7 +161,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
 
     /**
      * For HIBERNATE
-     * */
+     */
     protected WorkSchemaNode() {
     }
 
@@ -218,10 +247,10 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
 
     public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
         if (workProjectSeriesSchema != null) {
-            WorkSchemaNodeTypes proposedType = carouselOption == null ? LEAF : CAROUSEL_OPTION;
+            WorkSchemaNodeType proposedType = carouselOption == null ? LEAF : CAROUSEL_OPTION;
             validateProposedResolutionPath(proposedType);
-        if (getClosuresAsParent().size() > 1)
-            throw new IllegalArgumentException("WorkProjectSeriesSchema must be assigned to an open WorkSchemaNode with no children.");
+            if (getClosuresAsParent().size() > 1)
+                throw new IllegalArgumentException("WorkProjectSeriesSchema must be assigned to an open WorkSchemaNode with no children.");
         } else if (this.getWorkProjectSeriesSchema() != null) {
             getWorkProjectSeriesSchema().getWorkSchemaNodes().remove(this);
         }
@@ -235,8 +264,8 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         return carousel != null || childrenAs.equals(ChildrenCollectionType.CAROUSEL) || getClosureManager().getParents(1).stream().anyMatch(workSchemaNode -> workSchemaNode.getResolutionMode().equals(CAROUSEL_GROUP));
     }
 
-    private void validateProposedResolutionPath(WorkSchemaNodeTypes proposedType) {
-        WorkSchemaNodeTypes currentResolutionType = getResolutionMode();
+    private void validateProposedResolutionPath(WorkSchemaNodeType proposedType) {
+        WorkSchemaNodeType currentResolutionType = getResolutionMode();
         if (!Set.of(OPEN, SERIAL).contains(currentResolutionType) && currentResolutionType != proposedType) // TODO Allowing serial nodes to change type, but maybe need to check if have children first? Need a proper permitted transformation map?
             throw new IllegalArgumentException(String.format("WorkSchemaNode is already connected to a resolution path: %s. Cannot accept %s", currentResolutionType.name(), proposedType.name()));
         boolean canAcceptChild = canBecomeChildAs(proposedType);
@@ -244,17 +273,16 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
             throw new IllegalArgumentException(String.format("Resolution type %s is not permitted by existing parents", proposedType.name()));
     }
 
-    public boolean canBecomeChildAs(WorkSchemaNodeTypes proposedType) {
+    public boolean canBecomeChildAs(WorkSchemaNodeType proposedType) {
         Set<WorkSchemaNode> parents = getClosureManager().getParents(1);
         if (parents.isEmpty()) return true;
         return parents.stream().allMatch(parent -> parent.getPermittedChildTypes().contains(proposedType));
     }
 
-    public Set<WorkSchemaNodeTypes> getPermittedChildTypes() {
-        WorkSchemaNodeTypes resolutionMode = getResolutionMode();
+    public Set<WorkSchemaNodeType> getPermittedChildTypes() {
+        WorkSchemaNodeType resolutionMode = getResolutionMode();
         return switch (resolutionMode) {
-            case CAROUSEL_OPTION ->
-                    Set.of(); // CarouselOption cannot have additional children.
+            case CAROUSEL_OPTION -> Set.of(); // CarouselOption cannot have additional children.
             case LEAF -> Set.of();
             case OPEN -> getClosuresAsChild()
                     .stream()
@@ -264,9 +292,12 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
                     .findFirst()
                     .map(WorkSchemaNode::getPermittedChildTypes)
                     .orElse(Set.of(OPEN, CAROUSEL_GROUP, CAROUSEL, CAROUSEL_OPTION, LEAF)); // In theory, OPEN should permit the types of its next highest parent, since it doesn't directly change the resolution behaviour.
-            case CAROUSEL_GROUP -> Set.of(CAROUSEL); // Must have Carousel children because really CarouselGroup is convenience placement for assigning an entire set of auto-Carousels.
-            case CAROUSEL -> Set.of(OPEN, CAROUSEL_GROUP, SERIAL, LEAF, CAROUSEL_OPTION); // Can have anything except another Carousel, but CarouselGroup will be forced into serial mode.
-            case SERIAL -> Set.of(OPEN, CAROUSEL, LEAF, SERIAL, CAROUSEL_GROUP); // Can have any general, including another Serial (which is how CarouselGroup resolves when Bundle is not allowed, BUT CarouselGroup will resolve as CarouselGroup until actually attached.).
+            case CAROUSEL_GROUP ->
+                    Set.of(CAROUSEL); // Must have Carousel children because really CarouselGroup is convenience placement for assigning an entire set of auto-Carousels.
+            case CAROUSEL ->
+                    Set.of(OPEN, CAROUSEL_GROUP, SERIAL, LEAF, CAROUSEL_OPTION); // Can have anything except another Carousel, but CarouselGroup will be forced into serial mode.
+            case SERIAL ->
+                    Set.of(OPEN, CAROUSEL, LEAF, SERIAL, CAROUSEL_GROUP); // Can have any general, including another Serial (which is how CarouselGroup resolves when Bundle is not allowed, BUT CarouselGroup will resolve as CarouselGroup until actually attached.).
         };
     }
 
@@ -306,10 +337,10 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         return getAllowBundle() && closureManager.getParents(1).stream().allMatch(WorkSchemaNode::resolveAllowBundleRollup);
     }
 
-    public WorkSchemaNodeTypes getResolutionMode() {
+    public WorkSchemaNodeType getResolutionMode() {
         return carouselOption != null ? CAROUSEL_OPTION :
                 workProjectSeriesSchema != null ? LEAF :
-                carousel != null || (!resolveAllowBundleRollup() && isPreferCarousel()) ? CAROUSEL :
+                        carousel != null || (!resolveAllowBundleRollup() && isPreferCarousel()) ? CAROUSEL :
                                 carouselGroup != null ? (resolveAllowBundleRollup() ? CAROUSEL_GROUP : SERIAL) :
                                         resolveAllowBundleRollup() ? OPEN : SERIAL;
     }
