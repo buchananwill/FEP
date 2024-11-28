@@ -1,7 +1,5 @@
 package com.futuredyme.Scheduling.Build.Managers;
 
-import com.futuredyme.Dto.ScheduleParametersDto;
-import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
 import com.futuredyme.ServiceLayers.V2.Services.AsyncBuildCompleter;
@@ -22,11 +20,7 @@ public class SingletonBuildManager {
     }
 
 
-    public ScheduleDto doBuild(Long cycleId, ScheduleParametersDto autoBuildParametersDto) {
-        ScheduleBuilderBean builderBean = getBuilderBean();
-
-        Schedule schedule = builderBean.initializeSchedule(cycleId, autoBuildParametersDto);
-        ScheduleDto scheduleDto = schedule.convertToDto();
+    public ScheduleDto doBuild(ScheduleDto scheduleDto) {
         asyncCompleter.completeBuild(this::getBuilderBean, scheduleDto);
         return scheduleDto;
     }

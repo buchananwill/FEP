@@ -5,7 +5,7 @@ import com.futuredyme.DataStructures.AuctionHouseStateShort;
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Party.Party;
-import com.futuredyme.Entities.Scheduling.Work.Type.ResourceClassificationType;
+import com.futuredyme.Scheduling.Build.Tasks.ResourceClassificationType;
 import com.futuredyme.EntityViews.WorkTaskTypeAreaIndexDto;
 import com.futuredyme.EntityViews.time.CycleSubspanIndexDto;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
@@ -17,10 +17,7 @@ import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -202,5 +199,9 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
         this.workTaskTypeIndexToPartyClassificationIndexArray = new int[maxWorkTaskTypeIndex];
         workTaskTypeAreaIndexDtos.forEach(this::addWorkTaskTypeToArray);
         longWorkTaskTypeAreaIndexDtoMap = MappingFunctions.mapIdsToEntities(workTaskTypeAreaIndexDtos);
+    }
+
+    public Collection<Long> getWorkTaskTypeIdList() {
+        return longWorkTaskTypeAreaIndexDtoMap.keySet();
     }
 }

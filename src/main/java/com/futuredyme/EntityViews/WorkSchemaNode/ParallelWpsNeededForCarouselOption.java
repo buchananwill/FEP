@@ -1,5 +1,8 @@
 package com.futuredyme.EntityViews.WorkSchemaNode;
 
+import com.futuredyme.Dto.mapping.ParallelWpsNeededForCarouselOptionMapper;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -16,7 +19,7 @@ import org.hibernate.annotations.Immutable;
 @Entity
 @Immutable
 @Table(name = "parallel_wps_needed_for_carousel_options", schema = "org_some_data")
-public class ParallelWpsNeededForCarouselOption {
+public class ParallelWpsNeededForCarouselOption implements SelfSerializing<ParallelWpsNeededForCarouselOption, ParallelWpsNeededForCarouselOptionDto, Long> {
     @Id
     @Column(name = "carousel_option_id")
     private Long carouselOptionId;
@@ -33,4 +36,13 @@ public class ParallelWpsNeededForCarouselOption {
     @Column(name = "courses_needed")
     private Double coursesNeeded;
 
+    @Override
+    public ParallelWpsNeededForCarouselOptionDto convertToDto() {
+        return MapperProvider.getMapper(ParallelWpsNeededForCarouselOptionMapper.class).toDto(this);
+    }
+
+    @Override
+    public Long getId() {
+        return carouselOptionId;
+    }
 }

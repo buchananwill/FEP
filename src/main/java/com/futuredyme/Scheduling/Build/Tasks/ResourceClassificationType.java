@@ -1,4 +1,4 @@
-package com.futuredyme.Entities.Scheduling.Work.Type;
+package com.futuredyme.Scheduling.Build.Tasks;
 
 public enum ResourceClassificationType {
     ASSET, PARTY

@@ -8,6 +8,8 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerPool;
+import lombok.Getter;
+import lombok.Setter;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,7 +26,9 @@ public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends Work
     private final Deque<TaskBatch<T,W>> backwardsQueue = new ArrayDeque<>();
     private final WorkerPoolManager<T, W> workerPoolManager;
     private final List<Integer> queueProgress = new ArrayList<>();
-    private final BuildMetricExtractor<T,W, B> buildMetricExtractor;
+    private final BuildMetricExtractor<T, W, B> buildMetricExtractor;
+    @Getter
+    @Setter
     private boolean useDomainProxies = true;
     private int loopCounter = 0;
     private final Set<QueueProcessObserver> observers = new HashSet<>();
@@ -44,17 +48,6 @@ public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends Work
                 .forEach(observers::add);
     }
 
-    public boolean isUseDomainProxies() {
-        return useDomainProxies;
-    }
-
-    public void setUseDomainProxies(boolean useDomainProxies) {
-        this.useDomainProxies = useDomainProxies;
-    }
-
-    public B getBuildMetric() {
-        return buildMetricExtractor.getBuildMetric();
-    }
 
     /**
      * RULES FOR ALLOCATION: <br/>

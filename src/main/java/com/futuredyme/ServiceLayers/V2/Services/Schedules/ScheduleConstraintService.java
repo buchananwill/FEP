@@ -22,10 +22,7 @@ import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -48,7 +45,7 @@ public class ScheduleConstraintService {
         this.individualClassificationsOnAssetRoleSuitabilityRepository = individualClassificationsOnAssetRoleSuitabilityRepository;
     }
 
-    public ScheduleBuildConstraintsCache<ProviderRole> getProviderConstraintsCache(List<Long> workTaskTypeIdList) {
+    public ScheduleBuildConstraintsCache<ProviderRole> getProviderConstraintsCache(Collection<Long> workTaskTypeIdList) {
         List<RelevantProviderRoleSuitability> suitabilities = relevantProviderRoleSuitabilityRepository.findByWorkTaskTypeIdIn(workTaskTypeIdList);
         Set<Long> partyIdSet = getBaseEntityIdSet(suitabilities);
         List<Party> partyList = partyRepository.findAllById(partyIdSet);
@@ -56,7 +53,7 @@ public class ScheduleConstraintService {
         return getBuildConstraintsCache(partyList, suitabilities, classifications);
     }
 
-    public ScheduleBuildConstraintsCache<AssetRole> getAssetConstraintsCache(List<Long> workTaskTypeIdList) {
+    public ScheduleBuildConstraintsCache<AssetRole> getAssetConstraintsCache(Collection<Long> workTaskTypeIdList) {
         List<RelevantAssetRoleSuitability> assetRoleSuitabilityList = relevantAssetRoleSuitabilityRepository.findByWorkTaskTypeIdIn(workTaskTypeIdList);
         Set<Long> baseEntityIdSet = getBaseEntityIdSet(assetRoleSuitabilityList);
         List<Asset> assetList = assetRepository.findAllById(baseEntityIdSet);

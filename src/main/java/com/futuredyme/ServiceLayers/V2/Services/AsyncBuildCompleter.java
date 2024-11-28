@@ -1,16 +1,11 @@
 package com.futuredyme.ServiceLayers.V2.Services;
 
 import com.futuredyme.Dto.ScheduleDto;
-import com.futuredyme.Entities.Schedule.Schedule;
-import com.futuredyme.Entities.Scheduling.Series.ReportStatus;
-import com.futuredyme.ServiceLayers.Security.SchemaContextHolder;
 import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowGraphService;
 import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
-import com.futuredyme.ServiceLayers.Repositories.ScheduleRepository;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
@@ -23,17 +18,16 @@ public class AsyncBuildCompleter {
 
     private static final Logger log = LoggerFactory.getLogger(AsyncBuildCompleter.class);
 
-    private final ScheduleRepository scheduleRepository;
     private final ResourceFlowGraphService resourceFlowGraphService;
 
-    public AsyncBuildCompleter(ScheduleRepository scheduleRepository, ResourceFlowGraphService resourceFlowGraphService) {
-        this.scheduleRepository = scheduleRepository;
+    public AsyncBuildCompleter(ResourceFlowGraphService resourceFlowGraphService) {
         this.resourceFlowGraphService = resourceFlowGraphService;
     }
 
 //    @Async
-    @Transactional
+//    @Transactional
     public void completeBuild(Supplier<ScheduleBuilderBean> scheduleBuilderBeanSupplier, ScheduleDto scheduleDto) {
+
 //        CompletableFuture<Boolean> feasibilityReportCompletableFuture = completeReport();
 //        feasibilityReportCompletableFuture.thenAccept(feasibilityReportFuture -> {
 //            if (!feasibilityReportFuture) {

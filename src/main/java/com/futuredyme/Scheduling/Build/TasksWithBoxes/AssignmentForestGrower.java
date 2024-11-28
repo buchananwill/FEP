@@ -1,11 +1,11 @@
 package com.futuredyme.Scheduling.Build.TasksWithBoxes;
 
-import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
-import com.futuredyme.Scheduling.Build.Boxes.PartyBoxCache;
-import com.futuredyme.Scheduling.Build.Tasks.AssignmentResolverConcrete;
-import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
+import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
+import com.futuredyme.Scheduling.Build.Boxes.PartyBoxCache;
+import com.futuredyme.Scheduling.Build.Tasks.AssignmentResolver;
+import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,10 +17,10 @@ public class AssignmentForestGrower {
     private final PartyBoxCache partyBoxCache;
     @Getter
     private final TaskSourceBoxCache taskSourceBoxCache;
-    private final AssignmentResolverConcrete assignmentResolverConcrete;
+    private final AssignmentResolver assignmentResolverConcrete;
     private static final Logger logger = LoggerFactory.getLogger(AssignmentForestGrower.class);
 
-    public AssignmentForestGrower(PartyBoxCache partyBoxCache, AssignmentResolverConcrete assignmentResolverConcrete) {
+    public AssignmentForestGrower(PartyBoxCache partyBoxCache, AssignmentResolver assignmentResolverConcrete) {
         this.partyBoxCache = partyBoxCache;
         this.assignmentResolverConcrete = assignmentResolverConcrete;
         taskSourceBoxCache = new MapTaskSourceBoxCache();

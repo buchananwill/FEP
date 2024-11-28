@@ -1,5 +1,7 @@
 package com.futuredyme.EntityViews.time;
 
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -16,7 +18,7 @@ import org.hibernate.annotations.Immutable;
 @Entity
 @Immutable
 @Table(name = "cycle_subspan_index")
-public class CycleSubspanIndex {
+public class CycleSubspanIndex implements SelfSerializing<CycleSubspanIndex, CycleSubspanIndexDto, Long> {
     @Id
     @Column(name = "id")
     private Long id;
@@ -27,4 +29,8 @@ public class CycleSubspanIndex {
     @Column(name = "cycle_id")
     private Long cycleId;
 
+    @Override
+    public CycleSubspanIndexDto convertToDto() {
+        return MapperProvider.getMapper(CycleSubspanIndexMapper.class).toDto(this);
+    }
 }

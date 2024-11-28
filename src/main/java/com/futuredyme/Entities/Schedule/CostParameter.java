@@ -1,8 +1,10 @@
 package com.futuredyme.Entities.Schedule;
 
 import jakarta.persistence.*;
+import lombok.Getter;
 import org.hibernate.envers.Audited;
 
+@Getter
 @Entity
 @Table(name = "cost_parameter", uniqueConstraints = {
         @UniqueConstraint(name = "uc_cost_parameter_name", columnNames = {"name", "schedule_id"}),
@@ -37,32 +39,16 @@ public class CostParameter {
     protected CostParameter() {
     }
 
-    public Integer getPosition() {
-        return position;
-    }
-
     public void setPosition(Integer position) {
         this.position = position;
-    }
-
-    public String getName() {
-        return name;
     }
 
     public void setName(String name) {
         this.name = name;
     }
 
-    public Schedule getSchedule() {
-        return schedule;
-    }
-
     public void setSchedule(Schedule schedule) {
         this.schedule = schedule;
-    }
-
-    public Long getId() {
-        return id;
     }
 
     public void setId(Long id) {
