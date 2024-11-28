@@ -13,6 +13,7 @@ public class ResourceFlowQueryArray implements ResourceFlowQueryInterface {
         if (this == o) return true;
         if (!(o instanceof ResourceFlowQueryArray that)) return false;
         for (Integer nonZeroValue : nonZeroValues) {
+            if (nonZeroValue >= that.loadArray.length) return false;
             if (loadArray[nonZeroValue] != that.loadArray[nonZeroValue]) return false;
         }
         return true;
@@ -36,12 +37,13 @@ public class ResourceFlowQueryArray implements ResourceFlowQueryInterface {
 
     @Override
     public int getLoad(int index) {
+        if (index > loadArray.length) return 0;
         return loadArray[index];
     }
 
-    public ResourceFlowQueryInterface mergeWith(ResourceFlowQueryInterface otherQuery) {
+    public ResourceFlowQueryArray mergeWith(ResourceFlowQueryInterface otherQuery) {
         Collection<Integer> workTaskTypeIndexCollection = otherQuery.getNonZeroWorkTaskTypeIndexCollection();
-        int[] mergedArray = new int[Math.max(workTaskTypeIndexCollection.size(), loadArray.length)];
+        int[] mergedArray = new int[Math.max(workTaskTypeIndexCollection.stream().max(Integer::compareTo).orElse(0)+1, loadArray.length)];
         for (Integer nonZeroIndex : nonZeroValues) {
             mergedArray[nonZeroIndex] += loadArray[nonZeroIndex];
         }

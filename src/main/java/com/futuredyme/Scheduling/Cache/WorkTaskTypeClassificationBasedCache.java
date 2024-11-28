@@ -3,6 +3,7 @@ package com.futuredyme.Scheduling.Cache;
 import com.futuredyme.DataStructures.AuctionHouseStateChunked;
 import com.futuredyme.DataStructures.AuctionHouseStateShort;
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
+import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryArray;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryInterface;
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Party.Party;
@@ -116,7 +117,6 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
     @Override
     public ResourceFlowQueryInterface getCurrentWorkTaskLoadByWorkTaskTypeIndex(CycleSubspanGroupIndexDto cycleSubspanGroup) {
         int[] responseArray = new int[workTaskTypeArray.length];
-        List<Integer> indexCollection = Arrays.stream(workTaskTypeArray).map(WorkTaskTypeAreaIndexDto::getZeroIndexed).toList();
         cycleSubspanGroup.getCycleSubspanIndexIntSetZeroIndexed()
                 .forEach(cycleSubspan -> {
                     for (int i = 0, workTaskTypeArrayLength = workTaskTypeArray.length; i < workTaskTypeArrayLength; i++) {
@@ -129,17 +129,7 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
                     }
 
                 });
-        return new ResourceFlowQueryInterface() {
-            @Override
-            public int getLoad(int index) {
-                return responseArray[index];
-            }
-
-            @Override
-            public Collection<Integer> getNonZeroWorkTaskTypeIndexCollection() {
-                return indexCollection;
-            }
-        };
+        return new ResourceFlowQueryArray(responseArray);
     }
 
     @Override
