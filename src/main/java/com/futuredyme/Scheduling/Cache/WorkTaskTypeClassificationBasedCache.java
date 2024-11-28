@@ -151,7 +151,7 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
 
     private void updateAllCache(CycleSubspanGroupIndexDto cycleSubSpanGroup, Function<Integer, Integer> integerFunction, WorkProjectSeriesFactory workTaskTypeworkProjectSeriesFactory) {
         boolean increment = integerFunction.apply(0) > 0;
-        int taskTypeClassificationIndex = classificationType.equals(ResourceClassificationType.ASSET) ? workTaskTypeworkProjectSeriesFactory.getAssetClassificationId() : workTaskTypeworkProjectSeriesFactory.getProviderClassificationId();
+        int taskTypeClassificationIndex = classificationType.equals(ResourceClassificationType.ASSET) ? workTaskTypeworkProjectSeriesFactory.getAssetClassificationZeroIndex() : workTaskTypeworkProjectSeriesFactory.getProviderClassificationZeroIndex();
         if (indexExceedsShortRange(taskTypeClassificationIndex))
             throw new IllegalArgumentException("TaskTypeIndex out of range");
         short workTaskTypeIndex = (short) workTaskTypeworkProjectSeriesFactory.getWorkTaskTypeZeroIndex();
@@ -200,8 +200,8 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
         longWorkTaskTypeAreaIndexDtoMap.put(workTaskTypeAreaIndexDto.getId(), workTaskTypeAreaIndexDto);
         if (workTaskTypeArray[workTaskTypeIndex] == null) {
             workTaskTypeArray[workTaskTypeIndex] = workTaskTypeAreaIndexDto;
-            workTaskTypeIndexToPartyClassificationIndexArray[taskTypeIndex] = MappingFunctions.nullToNegativeOne(workTaskTypeAreaIndexDto.providerClassificationSetId());
-            workTaskTypeIndexToAssetClassificationIndexArray[taskTypeIndex] = MappingFunctions.nullToNegativeOne(workTaskTypeAreaIndexDto.assetClassificationSetId());
+            workTaskTypeIndexToPartyClassificationIndexArray[taskTypeIndex] = workTaskTypeAreaIndexDto.getProviderClassificationZeroIndex();
+            workTaskTypeIndexToAssetClassificationIndexArray[taskTypeIndex] = workTaskTypeAreaIndexDto.getAssetClassificationZeroIndex();
         }
     }
 

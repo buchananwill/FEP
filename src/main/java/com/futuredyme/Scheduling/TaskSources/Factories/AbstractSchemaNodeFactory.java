@@ -190,7 +190,7 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
             if (availableWorkers.containsAll(workerGrouping.getWorkers())) {
                 boxToConstrainCycle.assignWorkerGrouping(workerGrouping);
             } else {
-                throw new IllegalArgumentException("Worker not available for assignment");
+                throw new IllegalArgumentException(String.format("Worker not available for assignment: %s, factory: %s", workerGrouping, this));
             }
         }
     }

@@ -92,6 +92,7 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
         for (Worker<WorkProjectSeriesFactory, CycleWorkerGrouping> unit : units) {
             workerAssignmentSet.remove(unit);
         }
+        voidCaches(); // 28/11/24 The unassigned work cache seemed out of sync. Did we need to void it?
     }
 
     @Override

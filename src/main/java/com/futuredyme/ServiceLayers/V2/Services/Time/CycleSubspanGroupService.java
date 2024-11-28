@@ -213,7 +213,7 @@ public class CycleSubspanGroupService extends AbstractBaseService<CycleSubspanGr
     }
 
     public List<CycleSubspanGroupViewDto> getGroupViewList(Long cycleId) {
-        List<CycleSubspanGroupView> csgViews = cycleSubspanGroupViewRepository.findByCycle_Id(cycleId);
+        List<CycleSubspanGroupView> csgViews = cycleSubspanGroupViewRepository.findByCycleId(cycleId);
         return csgViews.stream().distinct().map(SelfSerializing::convertToDto).toList();
     }
 }

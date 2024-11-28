@@ -7,7 +7,6 @@ import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 
 import java.util.List;
 import java.util.Map;
@@ -18,7 +17,7 @@ public interface WorkSchemaNodeTaskSource extends DomainConstrainedTaskSource<Wo
     /**
      * Must preserve each distinct instance of a WorkTaskType from this task.
      * */
-    List<Integer> getWorkTaskTypeIndicesForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest);
+    List<Integer> getWorkTaskTypeZeroIndicesForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest);
 
     void setWorkTaskTypeBandwidthMap(Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTaskTypeIndexToBandwidthMap);
 

@@ -7,8 +7,7 @@ import java.util.Collection;
 import java.util.List;
 
 public interface CycleSubspanGroupViewRepository extends EntityGraphJpaRepository<CycleSubspanGroupView, Long>, JpaSpecificationExecutor<CycleSubspanGroupView> {
-    List<CycleSubspanGroupView> findByCycle_Id(Long id);
-
     List<CycleSubspanGroupView> findById_IdInAndId_JoinOrdinal(Collection<Long> ids, Integer joinOrdinal);
 
+    List<CycleSubspanGroupView> findByCycleId(Long cycleId);
 }

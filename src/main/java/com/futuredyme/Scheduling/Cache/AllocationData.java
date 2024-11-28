@@ -52,16 +52,14 @@ public class AllocationData implements AllocationContext {
     }
 
     @Override
-    public @NotNull Integer getAssetClassificationForWorkTaskTypeIndex(@NotNull Integer workTaskTypeIndex) {
-        return masterAllocationStateTracker.getAssetClassificationIndex(workTaskTypeIndex);
+    public @NotNull Integer getAssetClassificationZeroIndexForWorkTaskTypeIndex(@NotNull Integer workTaskTypeZeroIndex) {
+        return masterAllocationStateTracker.getAssetClassificationIndex(workTaskTypeZeroIndex);
     }
 
     @Override
-    public @NotNull Integer getPartyClassificationForWorkTaskTypeIndex(@NotNull Integer workTaskTypeIndex) {
-        return masterAllocationStateTracker.getPartyClassificationIndex(workTaskTypeIndex);
+    public @NotNull Integer getPartyClassificationZeroIndexForWorkTaskTypeIndex(@NotNull Integer workTaskTypeZeroIndex) {
+        return masterAllocationStateTracker.getPartyClassificationIndex(workTaskTypeZeroIndex);
     }
-
-
 
     @Override
     public CycleSubspanGroupIndexDto getCycleSubspanGroupIndexDto(Long cycleSubspanGroupId) {
@@ -69,8 +67,8 @@ public class AllocationData implements AllocationContext {
     }
 
     @Override
-    public Map<Integer, List<CycleSubspanGroupIndexDto>> getCacheOfSmallerCycleSubspanGroups(Integer cycleSubspanGroupIndex) {
-        return timetableQuery.getCacheOfSmallerCycleSubspanGroups(cycleSubspanGroupIndex);
+    public Map<Integer, List<CycleSubspanGroupIndexDto>> getCacheOfSmallerCycleSubspanGroups(Integer cycleSubspanGroupZeroIndex) {
+        return timetableQuery.getCacheOfSmallerCycleSubspanGroups(cycleSubspanGroupZeroIndex);
     }
 
     @Override
@@ -79,8 +77,8 @@ public class AllocationData implements AllocationContext {
     }
 
     @Override
-    public Integer getProviderRequirementCount(int workTaskTypeIndex) {
-        return masterAllocationStateTracker.getWorkTaskTypeIndexDto(workTaskTypeIndex).providerRolesRequired().intValue();
+    public Integer getProviderRequirementCount(int workTaskTypeZeroIndex) {
+        return masterAllocationStateTracker.getWorkTaskTypeIndexDto(workTaskTypeZeroIndex).providerRolesRequired().intValue();
     }
 
     @Override

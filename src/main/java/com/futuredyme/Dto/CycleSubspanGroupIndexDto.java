@@ -5,6 +5,7 @@ import com.futuredyme.Utils.Maths;
 
 import java.io.Serializable;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -21,11 +22,12 @@ public record CycleSubspanGroupIndexDto(
         String subsetIdList) implements Serializable {
 
     public Set<Integer> getCycleSubspanIndexIntSetZeroIndexed() {
-        return Arrays.stream(cycleSubspanIndexList.split(",")).map(Integer::parseInt).map(Maths::correctToZeroIndexing).collect(Collectors.toSet());
+        return Maths.parseToNumberCollection(cycleSubspanIndexList, str -> Maths.correctToZeroIndexing(Integer.parseInt(str)), new HashSet<>());
     }
 
     public Set<Long> getCycleSubspanGroupSubsetIdList() {
-        return Arrays.stream(subsetIdList.split(",")).map(Long::parseLong).collect(Collectors.toSet());
+
+        return Maths.parseToNumberCollection(subsetIdList, Long::parseLong, new HashSet<>());
     }
 
     public int getZeroIndexed() {

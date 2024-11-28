@@ -51,7 +51,7 @@ public class CarouselFactoryFeeManager {
 
         Set<WorkSchemaNodeTaskSource> cycleFactories = cycleFactoryEntryTokenMap.keySet();
 
-        Map<Integer, List<CycleSubspanGroupIndexDto>> cacheOfSmallerCycleSubspanGroups = allocationContextSupplier.get().getCacheOfSmallerCycleSubspanGroups(cycleSubSpanGroup.cycleSubspanGroupIndex());
+        Map<Integer, List<CycleSubspanGroupIndexDto>> cacheOfSmallerCycleSubspanGroups = allocationContextSupplier.get().getCacheOfSmallerCycleSubspanGroups(cycleSubSpanGroup.getZeroIndexed());
 
         for (WorkSchemaNodeTaskSource taskSource : cycleFactories) {
             Optional<FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> flexibleEntryTokenOptional = Optional.empty();

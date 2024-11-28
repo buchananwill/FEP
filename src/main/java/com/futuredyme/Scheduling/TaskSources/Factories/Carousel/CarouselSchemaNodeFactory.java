@@ -116,10 +116,10 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     }
 
     @Override
-    public List<Integer> getWorkTaskTypeIndicesForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+    public List<Integer> getWorkTaskTypeZeroIndicesForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskSourceTaskRequestMap = outerTaskToMiddleWareTaskMap.get(taskRequest);
         return taskSourceTaskRequestMap.entrySet().stream()
-                .flatMap(entry -> entry.getKey().getWorkTaskTypeIndicesForRequest(entry.getValue()).stream())
+                .flatMap(entry -> entry.getKey().getWorkTaskTypeZeroIndicesForRequest(entry.getValue()).stream())
                 .toList();
 
     }
@@ -147,17 +147,17 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
 
     @Override
     public int getMaxTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        int maxAssetClassBandwidth = Math.toIntExact(getWorkTaskTypeIndicesForRequest(taskRequest)
+        int maxAssetClassBandwidth = Math.toIntExact(getWorkTaskTypeZeroIndicesForRequest(taskRequest)
                 .stream()
-                .map(wtt -> getAllocationContext().getAssetClassificationForWorkTaskTypeIndex(wtt))
+                .map(wtt -> getAllocationContext().getAssetClassificationZeroIndexForWorkTaskTypeIndex(wtt))
                 .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
                 .values().stream()
                 .reduce(Math::max)
                 .orElse(0L));
 
-        int maxPartyClassBandwidth = Math.toIntExact(getWorkTaskTypeIndicesForRequest(taskRequest)
+        int maxPartyClassBandwidth = Math.toIntExact(getWorkTaskTypeZeroIndicesForRequest(taskRequest)
                 .stream()
-                .map(wtt -> getAllocationContext().getPartyClassificationForWorkTaskTypeIndex(wtt))
+                .map(wtt -> getAllocationContext().getPartyClassificationZeroIndexForWorkTaskTypeIndex(wtt))
                 .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
                 .values().stream()
                 .reduce(Math::max)

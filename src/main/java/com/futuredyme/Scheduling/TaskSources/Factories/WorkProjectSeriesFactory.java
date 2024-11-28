@@ -303,7 +303,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     }
 
     @Override
-    public List<Integer> getWorkTaskTypeIndicesForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+    public List<Integer> getWorkTaskTypeZeroIndicesForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         return List.of(getWorkTaskTypeZeroIndex());
     }
 
@@ -330,12 +330,12 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     }
 
 
-    public int getAssetClassificationId() {
-        return allocationContext.getAssetClassificationForWorkTaskTypeIndex(getWorkTaskTypeZeroIndex());
+    public int getAssetClassificationZeroIndex() {
+        return allocationContext.getAssetClassificationZeroIndexForWorkTaskTypeIndex(getWorkTaskTypeZeroIndex());
     }
 
-    public int getProviderClassificationId() {
-        return allocationContext.getPartyClassificationForWorkTaskTypeIndex(getWorkTaskTypeZeroIndex());
+    public int getProviderClassificationZeroIndex() {
+        return allocationContext.getPartyClassificationZeroIndexForWorkTaskTypeIndex(getWorkTaskTypeZeroIndex());
     }
 
     public boolean removeAllocation(CycleSubspanGroupIndexDto cycleSubSpanGroup) {

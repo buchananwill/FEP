@@ -26,7 +26,9 @@ public class CycleDomainFactory {
     }
 
     public Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> createDomains() {
-        if (workerDomains.isEmpty()) createTemplates();
+        if (workerDomains.isEmpty()) {
+            workerDomains.addAll(createTemplates());
+        }
 
         return new HashSet<>(workerDomains);
     }

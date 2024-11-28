@@ -1,15 +1,11 @@
 package com.futuredyme.EntityViews.time;
 
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
-import com.futuredyme.Entities.Time.Cycle;
 import jakarta.persistence.*;
 import lombok.Getter;
-import org.hibernate.annotations.Fetch;
-import org.hibernate.annotations.FetchMode;
 import org.hibernate.annotations.Immutable;
 
 import java.time.LocalTime;
-import java.util.List;
 import java.util.Objects;
 
 
@@ -31,9 +27,8 @@ public class CycleSubspanGroupView implements SelfSerializing<CycleSubspanGroupV
     @Column(name = "size")
     private Integer size;
     @Getter
-    @ManyToOne
-    @JoinColumn(name = "cycle_id")
-    private Cycle cycle;
+    @Column(name = "cycle_id")
+    private Long cycleId;
 
     @Getter
     @Column(name = "zero_indexed_cycle_day")
@@ -49,10 +44,6 @@ public class CycleSubspanGroupView implements SelfSerializing<CycleSubspanGroupV
         if (this == o) return true;
         if (!(o instanceof CycleSubspanGroupView that)) return false;
         return Objects.equals(getId(), that.getId());
-    }
-
-    public void setCycle(Cycle cycle) {
-        this.cycle = cycle;
     }
 
     public CycleSubspanGroupViewId getEmbeddedId() {

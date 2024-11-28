@@ -129,8 +129,8 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
     }
 
     @Override
-    public List<Integer> getWorkTaskTypeIndicesForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        return new DelegateFunction<>(WorkSchemaNodeTaskSource::getWorkTaskTypeIndicesForRequest).delegateRequestToInnerSource(taskRequest);
+    public List<Integer> getWorkTaskTypeZeroIndicesForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        return new DelegateFunction<>(WorkSchemaNodeTaskSource::getWorkTaskTypeZeroIndicesForRequest).delegateRequestToInnerSource(taskRequest);
     }
 
     private TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> getInnerRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {

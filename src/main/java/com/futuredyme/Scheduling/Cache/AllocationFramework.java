@@ -18,18 +18,18 @@ public interface AllocationFramework {
     ResourceFlowQueryHandler getResourceFlowQueryHandler(ResourceType resourceType);
 
     @NotNull
-    Integer getAssetClassificationForWorkTaskTypeIndex(@NotNull Integer workTaskTypeIndex);
+    Integer getAssetClassificationZeroIndexForWorkTaskTypeIndex(@NotNull Integer workTaskTypeZeroIndex);
 
     @NotNull
-    Integer getPartyClassificationForWorkTaskTypeIndex(@NotNull Integer workTaskTypeIndex);
+    Integer getPartyClassificationZeroIndexForWorkTaskTypeIndex(@NotNull Integer workTaskTypeZeroIndex);
 
     CycleSubspanGroupIndexDto getCycleSubspanGroupIndexDto(Long cycleSubspanGroupId);
 
-    Map<Integer, List<CycleSubspanGroupIndexDto>> getCacheOfSmallerCycleSubspanGroups(Integer cycleSubspanGroupIndex);
+    Map<Integer, List<CycleSubspanGroupIndexDto>> getCacheOfSmallerCycleSubspanGroups(Integer cycleSubspanGroupZeroIndex);
 
     CycleSubspanGroupViewDto getcycleSubspanGroupViewDto(CycleSubspanGroupIndexDto cycleSubspanGroupIndexDto);
 
-    Integer getProviderRequirementCount(int workTaskTypeIndex);
+    Integer getProviderRequirementCount(int workTaskTypeZeroIndex);
 
     WorkTaskTypeAreaIndexDto getWorkTaskTypeIndexFromId(Long id);
 

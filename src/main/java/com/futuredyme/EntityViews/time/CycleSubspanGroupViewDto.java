@@ -6,8 +6,6 @@ import com.futuredyme.Entities.Time.CycleSlice;
 
 import java.io.Serializable;
 import java.time.LocalTime;
-import java.util.Comparator;
-import java.util.List;
 
 /**
  * DTO for {@link CycleSubspanGroupView}
@@ -23,8 +21,7 @@ public record CycleSubspanGroupViewDto(
                 cycleSubspanGroupView.getId(),
                 cycleSubspanGroupView.getGroupStartTime(),
                 cycleSubspanGroupView.getGroupEndTime(),
-                cycleSubspanGroupView.getCycle().getId(),
-
+                cycleSubspanGroupView.getCycleId(),
                 cycleSubspanGroupView.getZeroIndexedCycleDay()
         );
     }
