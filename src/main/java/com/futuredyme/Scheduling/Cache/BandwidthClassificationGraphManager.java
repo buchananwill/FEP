@@ -51,7 +51,7 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
     }
 
     protected Integer getClassification(@NotNull WorkProjectSeriesFactory workProjectSeries) {
-        int workTaskTypeIndex = workProjectSeries.getWorkTaskTypeIndex();
+        int workTaskTypeIndex = workProjectSeries.getWorkTaskTypeZeroIndex();
         return getClassification(workTaskTypeIndex);
     }
 

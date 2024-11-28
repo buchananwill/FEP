@@ -41,7 +41,7 @@ public class AssignmentResolverConcrete implements AssignmentResolver {
         WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto = allocationContext.getWorkProjectSeriesSchemaDto(workSchemaNode.getWorkProjectSeriesSchemaId());
         List<DeliveryAllocationDto> deliveryAllocations = new ArrayList<>(workProjectSeriesSchemaDto.deliveryAllocations().values());
         deliveryAllocations.sort(Comparator.comparing(DeliveryAllocationDto::deliveryAllocationSize).reversed());
-        List<StaticDeliveryAllocationItemDto> staticDeliveryAllocationItemDtos = workProjectSeriesSchemaIdToStaticAllocationMap.get(workSchemaNode.getWorkProjectSeriesSchemaId());
+        List<StaticDeliveryAllocationItemDto> staticDeliveryAllocationItemDtos = workProjectSeriesSchemaIdToStaticAllocationMap.getOrDefault(workSchemaNode.getWorkProjectSeriesSchemaId(), new ArrayList<>());
         WorkProjectSeriesFactory workProjectSeriesFactory = new WorkProjectSeriesFactory(workProjectSeriesSchemaDto, workSchemaNode, allocationContext, staticDeliveryAllocationItemDtos, deliveryAllocations);
         workProjectSeriesFactory.setAllocationCostFunctionGenerator(this.costFunctionGenerator);
         return workProjectSeriesFactory;

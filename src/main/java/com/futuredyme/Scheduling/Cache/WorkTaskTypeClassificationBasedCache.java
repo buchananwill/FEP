@@ -40,7 +40,7 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
     private int[] workTaskTypeIndexToPartyClassificationIndexArray = null;
     @Setter
     private int[] workTaskTypeIndexToAssetClassificationIndexArray = null;
-    private Map<Long, WorkTaskTypeAreaIndexDto> longWorkTaskTypeAreaIndexDtoMap;
+    private Map<Long, WorkTaskTypeAreaIndexDto> longWorkTaskTypeAreaIndexDtoMap = new HashMap<>();
 
     public WorkTaskTypeClassificationBasedCache() {
         partyClassificationManager = new BandwidthClassificationGraphManager<>(this::getPartyClassificationIndex);
@@ -77,7 +77,7 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
 
         int taskTypeIndex = workTaskTypeAreaIndexDto.getZeroIndexed();
         short workTaskTypeIndex = (short) taskTypeIndex;
-
+        longWorkTaskTypeAreaIndexDtoMap.put(workTaskTypeAreaIndexDto.getId(), workTaskTypeAreaIndexDto);
         if (workTaskTypeArray[workTaskTypeIndex] == null) {
             workTaskTypeArray[workTaskTypeIndex] = workTaskTypeAreaIndexDto;
             workTaskTypeIndexToPartyClassificationIndexArray[taskTypeIndex] = MappingFunctions.nullToNegativeOne(workTaskTypeAreaIndexDto.providerClassificationSetId());
@@ -173,7 +173,7 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
         int taskTypeClassificationIndex = classificationType.equals(ResourceClassificationType.ASSET) ? workTaskTypeworkProjectSeriesFactory.getAssetClassificationId() : workTaskTypeworkProjectSeriesFactory.getProviderClassificationId();
         if (indexExceedsShortRange(taskTypeClassificationIndex))
             throw new IllegalArgumentException("TaskTypeIndex out of range");
-        short workTaskTypeIndex = (short) workTaskTypeworkProjectSeriesFactory.getWorkTaskTypeIndex();
+        short workTaskTypeIndex = (short) workTaskTypeworkProjectSeriesFactory.getWorkTaskTypeZeroIndex();
 
         cycleSubSpanGroup.getCycleSubspanIndexIntSetZeroIndexed().forEach(cs -> {
                     short workerIndex = cs.shortValue();
@@ -198,7 +198,7 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
         this.workTaskTypeIndexToAssetClassificationIndexArray = new int[maxWorkTaskTypeIndex];
         this.workTaskTypeIndexToPartyClassificationIndexArray = new int[maxWorkTaskTypeIndex];
         workTaskTypeAreaIndexDtos.forEach(this::addWorkTaskTypeToArray);
-        longWorkTaskTypeAreaIndexDtoMap = MappingFunctions.mapIdsToEntities(workTaskTypeAreaIndexDtos);
+//        longWorkTaskTypeAreaIndexDtoMap = MappingFunctions.mapIdsToEntities(workTaskTypeAreaIndexDtos);
     }
 
     public Collection<Long> getWorkTaskTypeIdList() {

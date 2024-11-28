@@ -49,11 +49,15 @@ public class ResourceFlowGraphService {
     private @NotNull ResourceFlowNodesData<ProviderRole> getResourceFlowInputData(ResourceFlowQuery query1) {
         Map<Integer, Integer> resourceFlowQuery = query1.workTaskTypeIndexToLoadMap();
 
-        List<IndividualClassificationsOnProviderRoleSuitability> resourceRequirementItems = individualClassificationsOnProviderRoleSuitabilityRepository.findByWorkTaskTypeIndexIn(query1.getWorkTaskTypeIndexSet());
-        List<Long> rriIdList = MappingFunctions.listToOtherList(resourceRequirementItems, IndividualClassificationsOnProviderRoleSuitability::getResourceRequirementItemId);
+//        List<IndividualClassificationsOnProviderRoleSuitability> resourceRequirementItems = individualClassificationsOnProviderRoleSuitabilityRepository.findByWorkTaskTypeIndexIn(query1.getWorkTaskTypeIndexSet());
+//        List<Long> rriIdList = MappingFunctions.listToOtherList(resourceRequirementItems, IndividualClassificationsOnProviderRoleSuitability::getResourceRequirementItemId);
 
-        List<RelevantProviderRoleSuitability> byIdResourceRequirementItemIdIn = relevantProviderRoleSuitabilityRepository.findById_ResourceRequirementItemIdIn(rriIdList);
-        return new ResourceFlowNodesData<>(byIdResourceRequirementItemIdIn, resourceRequirementItems);
+//        List<RelevantProviderRoleSuitability> byIdResourceRequirementItemIdIn = relevantProviderRoleSuitabilityRepository.findById_ResourceRequirementItemIdIn(rriIdList);
+
+        // Disabling until the punch card system is fully re-designed.
+        return new ResourceFlowNodesData<>(null, null
+        //        byIdResourceRequirementItemIdIn, resourceRequirementItems
+        );
     }
 
 

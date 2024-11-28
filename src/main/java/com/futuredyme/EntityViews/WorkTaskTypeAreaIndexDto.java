@@ -22,7 +22,9 @@ public record WorkTaskTypeAreaIndexDto(
         Double totalAreaForProviderClassification,
         Double ratioTasksOverAssetRoles,
         Double ratioTasksOverProviderRoles,
-        Long assetRolesRequired, Long providerRolesRequired) implements Serializable, LongIdentifiable, DtoWrapper<WorkTaskTypeAreaIndex, WorkTaskTypeAreaIndexDto, Long> {
+        Long assetRolesRequired,
+        Long providerRolesRequired
+) implements Serializable, LongIdentifiable, DtoWrapper<WorkTaskTypeAreaIndex, WorkTaskTypeAreaIndexDto, Long> {
 
     public int getZeroIndexed() {
         return Maths.correctToZeroIndexing(workTaskTypeIndex());

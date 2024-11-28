@@ -120,7 +120,7 @@ public abstract class Party implements Nameable, LongIdentifiable, ResourceWithA
      * TODO: This is currently assuming that we could make a party available for any of its roles at any time it is available for any role, i.e role availability can be re-allocated within the roles of any single party.
      * */
     public boolean isAvailable(Set<CycleSubspan> cycleSubspans) {
-        return providerRoleAvailability.stream().map(ProviderRoleAvailability::getCycleSubspan).collect(Collectors.toSet()).containsAll(cycleSubspans);
+        return providerRoleAvailability.stream().map(ProviderRoleAvailability::getCycleSubspanId).collect(Collectors.toSet()).containsAll(cycleSubspans);
     }
 
     public String getNameDateOfBirthString() {

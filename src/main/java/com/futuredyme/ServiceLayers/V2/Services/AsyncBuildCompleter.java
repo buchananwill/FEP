@@ -1,15 +1,12 @@
 package com.futuredyme.ServiceLayers.V2.Services;
 
 import com.futuredyme.Dto.ScheduleDto;
-import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowGraphService;
 import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
-import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
-import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
 @Component
@@ -18,10 +15,7 @@ public class AsyncBuildCompleter {
 
     private static final Logger log = LoggerFactory.getLogger(AsyncBuildCompleter.class);
 
-    private final ResourceFlowGraphService resourceFlowGraphService;
-
-    public AsyncBuildCompleter(ResourceFlowGraphService resourceFlowGraphService) {
-        this.resourceFlowGraphService = resourceFlowGraphService;
+    public AsyncBuildCompleter() {
     }
 
 //    @Async
@@ -49,13 +43,13 @@ public class AsyncBuildCompleter {
 
 
 //    @Async
-    @Transactional
-    public CompletableFuture<Boolean> completeReport() {
-        try {
-            return CompletableFuture.completedFuture(resourceFlowGraphService.flowTestFullPlan().outcome()); // TODO add other feasibilities checks
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            throw new RuntimeException(e);
-        }
-    }
+//    @Transactional
+//    public CompletableFuture<Boolean> completeReport() {
+//        try {
+//            return CompletableFuture.completedFuture(resourceFlowGraphService.flowTestFullPlan().outcome()); // TODO add other feasibilities checks
+//        } catch (Exception e) {
+//            log.error(e.getMessage());
+//            throw new RuntimeException(e);
+//        }
+//    }
 }

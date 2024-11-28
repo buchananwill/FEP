@@ -14,6 +14,7 @@ import com.futuredyme.Entities.Time.CycleSubspan;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class SimpleWorkTaskSeriesResourceAssigner implements WorkTaskSeriesResourceAssigner {
@@ -65,9 +66,9 @@ public class SimpleWorkTaskSeriesResourceAssigner implements WorkTaskSeriesResou
 
     private boolean checkIsAvailable(ResourceRole resourceRole, WorkTaskSeriesResourceRequirementItem workTaskSeriesResourceRequirementItem) {
         Schedule schedule = workTaskSeriesResourceRequirementItem.getSchedule();
-        List<CycleSubspan> cycleSubspans = workTaskSeriesResourceRequirementItem.getWorkTaskSeries().getCycleSubspans();
-        Set<CycleSubspan> allowableCycleSubspans = resourceRole.getAllowableCycleSubspans();
-        Set<CycleSubspan> cycleSubspanSet = resourceRole.getAllocatedCycleSubspans(schedule);
+        Set<Long> cycleSubspans = workTaskSeriesResourceRequirementItem.getWorkTaskSeries().getCycleSubspans().stream().map(CycleSubspan::getId).collect(Collectors.toSet());
+        Set<Long> allowableCycleSubspans = resourceRole.getAllowableCycleSubspansIdList();
+        Set<Long> cycleSubspanSet = resourceRole.getAllocatedCycleSubspansIdList(schedule);
 
         boolean anyOverlaps = cycleSubspans.stream().anyMatch(cycleSubspanSet::contains);
         boolean allAvailable = allowableCycleSubspans.containsAll(cycleSubspans);

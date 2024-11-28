@@ -50,7 +50,8 @@ public class TimetableQueryProducer implements Function<Long, TimetableQuery> {
         CycleSubspanGroupViewDto[] viewDtoArray = new CycleSubspanGroupViewDto[groupIndexList.size()];
         groupIndexList.stream().map(cycleSubspanGroupIndexMapper::toDto).forEach(cycleSubspanGroupIndexDto -> groupIndexArray[correctToZeroIndexing(cycleSubspanGroupIndexDto.cycleSubspanGroupIndex())] = cycleSubspanGroupIndexDto);
         Set<Long> groupIdSet = groupIndexList.stream().map(CycleSubspanGroupIndex::getCycleSubspanGroupId).collect(Collectors.toSet());
-        Map<Long, CycleSubspanGroupViewDto> longCycleSubspanGroupViewDtoMap = MappingFunctions.mapIdsToEntities(cycleSubspanGroupViewRepository.findAllById(groupIdSet).stream().map(cycleSubspanGroupViewMapper::toDto).collect(Collectors.toList()));
+        List<CycleSubspanGroupViewDto> collect = cycleSubspanGroupViewRepository.findById_IdInAndId_JoinOrdinal(groupIdSet, 1).stream().map(cycleSubspanGroupViewMapper::toDto).collect(Collectors.toList());
+        Map<Long, CycleSubspanGroupViewDto> longCycleSubspanGroupViewDtoMap = MappingFunctions.mapIdsToEntities(collect);
         for (int i = 0; i < groupIndexArray.length; i++) {
             viewDtoArray[i] = longCycleSubspanGroupViewDtoMap.get(groupIndexArray[i].cycleSubspanGroupId());
         }

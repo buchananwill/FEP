@@ -4,12 +4,16 @@ import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Roles.AvailabilityCode;
 import com.futuredyme.Entities.Time.CycleSubspan;
 
-public interface RoleAvailability<T> extends IntersectionEntityRead<T, CycleSubspan> {
+public interface RoleAvailability<T>  {
     AvailabilityCode getAvailabilityCode();
 
     boolean setAvailabilityCode(AvailabilityCode availabilityCode);
 
     boolean isAvailable();
 
-    CycleSubspan getCycleSubspan();
+    Long getRoleTypeId();
+
+    Long getCycleSubspanId();
+
+    Long getBaseEntityId();
 }

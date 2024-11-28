@@ -71,14 +71,14 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
     private final WorkSchemaNodeGraphService workSchemaNodeGraphService;
     private final StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository;
+    private final WorkTaskTypeAreaIndexRepository workTaskTypeAreaIndexRepository;
+    private final CycleSubspanIndexRepository cycleSubspanIndexRepository;
+    private final ParallelWpsNeededForCarouselOptionRepository parallelWpsNeededForCarouselOptionRepository;
     private TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> taskQueueBuilder;
     private AssignmentForestGrower assignmentForestGrower;
     private AssignmentResolver assignmentResolverConcrete;
     private PartyBoxCache partyBoxCache;
     private TaskSourceBoxCache taskBoxSourceCache;
-    private final WorkTaskTypeAreaIndexRepository workTaskTypeAreaIndexRepository;
-    private final CycleSubspanIndexRepository cycleSubspanIndexRepository;
-    private final ParallelWpsNeededForCarouselOptionRepository parallelWpsNeededForCarouselOptionRepository;
 
     public ModularScheduleBuilder(
             TimetableQueryProducer timetableQueryProducer,
@@ -270,9 +270,9 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     }
 
     private @NotNull Map<ResourceType, ResourceFlowQueryHandler> getResourceFlowQueryHandlerMap(WorkTaskTypeClassificationBasedCache typeClassificationBasedCache) {
-        Collection<Long> workTaskTypeIdList = typeClassificationBasedCache.getWorkTaskTypeIdList();
-        ScheduleBuildConstraintsCache<ProviderRole> providerConstraintsCache = scheduleConstraintService.getProviderConstraintsCache(workTaskTypeIdList);
-        ScheduleBuildConstraintsCache<AssetRole> assetConstraintsCache = scheduleConstraintService.getAssetConstraintsCache(workTaskTypeIdList);
+
+        ScheduleBuildConstraintsCache<ProviderRole> providerConstraintsCache = scheduleConstraintService.getProviderConstraintsCache(typeClassificationBasedCache);
+        ScheduleBuildConstraintsCache<AssetRole> assetConstraintsCache = scheduleConstraintService.getAssetConstraintsCache(typeClassificationBasedCache);
 
         return Map.of(
                 ResourceType.PARTY, new SimpleCacheResourceQueryHandler<>(providerConstraintsCache),

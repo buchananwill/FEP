@@ -2,6 +2,7 @@ package com.futuredyme.Entities.Roles.Asset;
 
 import com.futuredyme.Dto.Generic.Tertiary.AssetRoleAvailabilityDto;
 import com.futuredyme.Entities.Interfaces.IdSettable;
+import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
@@ -9,6 +10,8 @@ import com.futuredyme.Entities.Roles.AvailabilityCode;
 import com.futuredyme.Entities.Roles.Party.Provider.RoleAvailability;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.envers.Audited;
 
 import java.util.function.Predicate;
@@ -21,20 +24,25 @@ import java.util.function.Predicate;
 public class AssetRoleAvailability implements
         SelfSerializing<AssetRoleAvailability, AssetRoleAvailabilityDto, Long>,
         LongIdentifiable, IdSettable<Long>,
-        RoleAvailability<AssetRole> {
+        RoleAvailability<AssetRole>, IntersectionEntityRead<AssetRole, CycleSubspan> {
+    @Getter
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
     private Long id;
 
+    @Getter
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "asset_role_id", nullable = false)
     private AssetRole assetRole;
 
+    @Setter
+    @Getter
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "asset_id", nullable = false)
     private Asset asset;
 
+    @Getter
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_subspan_id", nullable = false)
     private CycleSubspan cycleSubspan;
@@ -81,30 +89,25 @@ public class AssetRoleAvailability implements
         return availabilityCode.equals(AvailabilityCode.TRUE);
     }
 
-    public Asset getAsset() {
-        return asset;
-    }
-
-    public void setAsset(Asset asset) {
-        this.asset = asset;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public AssetRole getAssetRole() {
-        return assetRole;
-    }
-
     @Override
-    public CycleSubspan getCycleSubspan() {
-        return cycleSubspan;
+    public Long getRoleTypeId() {
+        return getAssetRole().getType().getId();
     }
+
 
     @Override
     public AssetRole getEntityA() {
         return getAssetRole();
+    }
+
+    @Override
+    public Long getCycleSubspanId() {
+        return cycleSubspan.getId();
+    }
+
+    @Override
+    public Long getBaseEntityId() {
+        return asset.getId();
     }
 
     @Override

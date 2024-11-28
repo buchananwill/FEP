@@ -4,7 +4,6 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Scheduling.Cache.AllocationContext;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
@@ -54,7 +53,7 @@ public class DeltaOverlapClassificationCostFunction<T extends LongIdentifiable> 
     }
 
     private int getWorkTaskTypeIndex() {
-        return Math.toIntExact(workProjectSeries.getWorkTaskTypeIndex());
+        return Math.toIntExact(workProjectSeries.getWorkTaskTypeZeroIndex());
     }
 
     @Override

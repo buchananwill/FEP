@@ -1,6 +1,5 @@
 package com.futuredyme.Dto.Generic.Tertiary;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Interfaces.IntersectionDto;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleAvailability;
@@ -23,7 +22,7 @@ public record AssetRoleAvailabilityDto(
             assetRoleAvailability.getId(),
             assetRoleAvailability.getAssetRole().getId(),
             assetRoleAvailability.getAsset().getId(),
-            assetRoleAvailability.getCycleSubspan().getId(),
+            assetRoleAvailability.getCycleSubspanId(),
             assetRoleAvailability.getAvailabilityCode().ordinal()
     );
   }

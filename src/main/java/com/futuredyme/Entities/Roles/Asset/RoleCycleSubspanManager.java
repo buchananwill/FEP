@@ -24,21 +24,22 @@ public class RoleCycleSubspanManager {
 
 
 
-    public Set<CycleSubspan> getAllowableCycleSubspans() {
+    public Set<Long> getAllowableCycleSubspans() {
         return roleAvailabilities.get().stream()
                 .filter(RoleAvailability::isAvailable)
-                .map(RoleAvailability::getCycleSubspan)
+                .map(RoleAvailability::getCycleSubspanId)
                 .collect(Collectors.toSet());
     }
 
 
-    public Set<CycleSubspan> getAllocatedCycleSubspans(Schedule schedule) {
+    public Set<Long> getAllocatedCycleSubspans(Schedule schedule) {
         return workTaskSeriesResourceRequirementItems.get()
                 .stream()
                 .map(WorkTaskSeriesResourceRequirementItem::getWorkTaskSeries)
                 .filter(wts -> wts.getSchedule().equals(schedule))
                 .map(WorkTaskSeries::getCycleSubspans)
                 .flatMap(Collection::stream)
+                .map(CycleSubspan::getId)
                 .collect(Collectors.toSet());
     }
 }

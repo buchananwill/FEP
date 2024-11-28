@@ -6,8 +6,6 @@ import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 
-import org.json.JSONPropertyIgnore;
-
 import java.io.Serializable;
 
 /**
@@ -42,7 +40,7 @@ public record ProviderRoleAvailabilityDto(
                 providerRoleAvailability.getId(),
                 providerRoleAvailability.getProviderRole().getId(),
                 providerRoleAvailability.getParty().getId(),
-                providerRoleAvailability.getCycleSubspan().getId(),
+                providerRoleAvailability.getCycleSubspanId(),
                 providerRoleAvailability.getAvailabilityCode().ordinal()
         );
     }

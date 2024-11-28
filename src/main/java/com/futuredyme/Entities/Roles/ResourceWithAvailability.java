@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 public interface ResourceWithAvailability<T> extends LongIdentifiable {
-    List<RoleAvailability<T>> getRoleAvailabilities(ResourceRequirementItemWithClassification<T> requirementItemWithClassification);
+    List<? extends RoleAvailability<T>> getRoleAvailabilities(ResourceRequirementItemWithClassification<T> requirementItemWithClassification);
 
-    List<RoleAvailability<T>> getRoleAvailabilities();
+    List<? extends RoleAvailability<T>> getRoleAvailabilities();
 }

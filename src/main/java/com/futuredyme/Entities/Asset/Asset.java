@@ -227,7 +227,7 @@ public class Asset implements
         Long resourceRoleTypeId = requirementItemWithClassification.getResourceRoleTypeId();
         return getRoleAvailabilities()
                 .stream()
-                .filter(pra -> pra.getEntityA().getType().getId().equals(resourceRoleTypeId))
+                .filter(pra -> pra.getRoleTypeId().equals(resourceRoleTypeId))
                 .toList();
     }
 

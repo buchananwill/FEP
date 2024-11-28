@@ -17,7 +17,6 @@ public record CycleSubspanGroupViewDto(
         LocalTime groupStartTime,
         LocalTime groupEndTime,
         Long cycleId,
-        List<CycleSubspanJoinViewLeanDto> cycleSubspanJoinViewLeanDtos,
         Integer zeroIndexedCycleDay) implements Serializable, DtoWrapper<CycleSubspanGroupView, CycleSubspanGroupViewDto, Long>, LongIdentifiable, CycleSlice {
     public static CycleSubspanGroupViewDto extract(CycleSubspanGroupView cycleSubspanGroupView) {
         return new CycleSubspanGroupViewDto(
@@ -25,7 +24,7 @@ public record CycleSubspanGroupViewDto(
                 cycleSubspanGroupView.getGroupStartTime(),
                 cycleSubspanGroupView.getGroupEndTime(),
                 cycleSubspanGroupView.getCycle().getId(),
-                cycleSubspanGroupView.getCycleSubspanElements().stream().sorted(Comparator.comparing(CycleSubspanJoinView::getJoinOrdinal)).map(CycleSubspanJoinViewLeanDto::extract).toList(),
+
                 cycleSubspanGroupView.getZeroIndexedCycleDay()
         );
     }
@@ -57,17 +56,5 @@ public record CycleSubspanGroupViewDto(
         return groupEndTime;
     }
 
-    /**
-     * DTO for {@link CycleSubspanJoinView}
-     */
-    public record CycleSubspanJoinViewLeanDto(Long id, Long cycleSubspanId, Integer joinOrdinal, Long cycleSubspanGroupId) implements Serializable {
-        public static CycleSubspanJoinViewLeanDto extract(CycleSubspanJoinView cycleSubspanJoinView) {
-            return new CycleSubspanJoinViewLeanDto(
-                    cycleSubspanJoinView.getId(),
-                    cycleSubspanJoinView.getCycleSubspanId(),
-                    cycleSubspanJoinView.getJoinOrdinal(),
-                    cycleSubspanJoinView.getCycleSubspanGroupView().getId()
-            );
-        }
-    }
+
 }
