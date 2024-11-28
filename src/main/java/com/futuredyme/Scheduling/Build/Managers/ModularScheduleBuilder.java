@@ -7,13 +7,13 @@ import com.futuredyme.DataStructures.AuctionHouseStateShort;
 import com.futuredyme.Dto.*;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
-import com.futuredyme.Dto.mapping.StaticDeliveryAllocationItemMapper;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
+import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItem;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.EntityViews.Party.OrganizationLeafTotalAllocationFeasibility;
 import com.futuredyme.EntityViews.WorkSchemaNode.ParallelWpsNeededForCarouselOption;
@@ -52,7 +52,6 @@ import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSche
 import org.jetbrains.annotations.NotNull;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.function.Function;
@@ -80,7 +79,6 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private final WorkTaskTypeAreaIndexRepository workTaskTypeAreaIndexRepository;
     private final CycleSubspanIndexRepository cycleSubspanIndexRepository;
     private final ParallelWpsNeededForCarouselOptionRepository parallelWpsNeededForCarouselOptionRepository;
-    private final StaticDeliveryAllocationItemMapper staticDeliveryAllocationItemMapper;
 
     public ModularScheduleBuilder(
             TimetableQueryProducer timetableQueryProducer,
@@ -91,8 +89,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
             CycleSubspanIndexRepository cycleSubspanIndexRepository,
             ParallelWpsNeededForCarouselOptionRepository parallelWpsNeededForCarouselOptionRepository,
             WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository,
-            WorkSchemaNodeGraphService workSchemaNodeGraphService, StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository,
-            StaticDeliveryAllocationItemMapper staticDeliveryAllocationItemMapper) {
+            WorkSchemaNodeGraphService workSchemaNodeGraphService, StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository) {
         this.timetableQueryProducer = timetableQueryProducer;
         this.organizationService = organizationService;
 
@@ -106,7 +103,6 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.workSchemaNodeGraphService = workSchemaNodeGraphService;
         this.staticDeliveryAllocationItemRepository = staticDeliveryAllocationItemRepository;
-        this.staticDeliveryAllocationItemMapper = staticDeliveryAllocationItemMapper;
     }
 
     public static Comparator<Organization> getOrganizationNameComparator() {
@@ -254,7 +250,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
                             Function.identity()
                     ));
             Map<Long, List<StaticDeliveryAllocationItemDto>> workProjectSeriesSchemaIdToStaticAllocationMap = staticDeliveryAllocationItemRepository.findByStaticDeliveryAllocation_Cycle_IdAndStaticDeliveryAllocation_DeliveryAllocation_WorkProjectSeriesSchema_IdIn(scheduleDto.cycleId(), schemaDtoMap.keySet())
-                    .stream().map(staticDeliveryAllocationItemMapper::toDto).collect(Collectors.groupingBy(
+                    .stream().map(StaticDeliveryAllocationItem::convertToDto).collect(Collectors.groupingBy(
                             StaticDeliveryAllocationItemDto::getWorkProjectSeriesSchemaId
 
                     ));
