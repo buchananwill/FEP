@@ -85,15 +85,15 @@ public class CycleWorkerGrouping implements WorkerGrouping<WorkProjectSeriesFact
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof CycleWorkerGrouping that)) return false;
-        return Objects.equals(cycleSubspanGroupIndexDto, that.getCycleSubspanGroup());
+        return Objects.equals(cycleSubspanGroupIndexDto, that.getCycleSubspanGroupIndexDto());
     }
 
-    public CycleSubspanGroupIndexDto getCycleSubspanGroup() {
+    public CycleSubspanGroupIndexDto getCycleSubspanGroupIndexDto() {
         return cycleSubspanGroupIndexDto;
     }
 
     @Override
     public boolean boxedWorkerGroupingIsEqual(CycleWorkerGrouping workerGroup) {
-        return workerGroup.getCycleSubspanGroup().equals(this.cycleSubspanGroupIndexDto);
+        return workerGroup.getCycleSubspanGroupIndexDto().equals(this.cycleSubspanGroupIndexDto);
     }
 }

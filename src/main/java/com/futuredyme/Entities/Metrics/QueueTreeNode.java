@@ -11,8 +11,6 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
 import lombok.Getter;
-import org.hibernate.annotations.Fetch;
-import org.hibernate.annotations.FetchMode;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -100,7 +98,7 @@ public class QueueTreeNode {
     private void extractNodeLinkLists(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest, Map<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping>> collect) {
 
         TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping> taskSource = taskRequest.getTaskSource();
-        CycleSubspanGroup cycleSubspanGroupOrNull = Optional.ofNullable(collect.get(taskSource)).map(wGrouping -> wGrouping.unboxWorkerGrouping(taskRequest)).map(CycleWorkerGrouping::getCycleSubspanGroup).map(this::findCycleSubspanGroup).orElse(null);
+        CycleSubspanGroup cycleSubspanGroupOrNull = Optional.ofNullable(collect.get(taskSource)).map(wGrouping -> wGrouping.unboxWorkerGrouping(taskRequest)).map(CycleWorkerGrouping::getCycleSubspanGroupIndexDto).map(this::findCycleSubspanGroup).orElse(null);
 
         List<WorkProjectSeriesFactory> nodeLinks = taskSource.getNodeLinks();
 

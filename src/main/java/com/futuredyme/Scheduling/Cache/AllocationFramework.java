@@ -23,9 +23,6 @@ public interface AllocationFramework {
     @NotNull
     Integer getPartyClassificationForWorkTaskTypeIndex(@NotNull Integer workTaskTypeIndex);
 
-    Long getCycleId();
-
-
     CycleSubspanGroupIndexDto getCycleSubspanGroupIndexDto(Long cycleSubspanGroupId);
 
     Map<Integer, List<CycleSubspanGroupIndexDto>> getCacheOfSmallerCycleSubspanGroups(Integer cycleSubspanGroupIndex);

@@ -133,7 +133,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     @Override
     @SchedulingLogic.SchedulingConstraint("Calculates desirability based on injected functions.")
     public double offerFee(CycleWorkerGrouping cycleWorkerGrouping, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        CycleSubspanGroupIndexDto cycleSubspanGroup = cycleWorkerGrouping.getCycleSubspanGroup();
+        CycleSubspanGroupIndexDto cycleSubspanGroup = cycleWorkerGrouping.getCycleSubspanGroupIndexDto();
         if (allocationCostFunctionList == null) acquireCostFunctionList(taskRequest);
         if (!workerDomainManager.workerGroupingIsDomainFeasible(new CycleWorkerGrouping(cycleSubspanGroup))) return Double.POSITIVE_INFINITY;
         double fee = 0D;
@@ -228,7 +228,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     public void receiveWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         voidCostFunctionList();
         // TODO: This would become int
-        CycleSubspanGroupIndexDto cycleSubSpanGroup = workerGrouping.unboxWorkerGrouping(taskRequest).getCycleSubspanGroup();
+        CycleSubspanGroupIndexDto cycleSubSpanGroup = workerGrouping.unboxWorkerGrouping(taskRequest).getCycleSubspanGroupIndexDto();
         boolean registryCheck = workProjectSeriesCache.addCycleSubspanGroupToSeries(cycleSubSpanGroup, this);
         if (!registryCheck) {
             throw new IllegalArgumentException(String.format("Attempted to add overlapping period, %s,  to WorkProjectSeriesFactory: %s", workerGrouping, this));
@@ -252,7 +252,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
 
     @Override
     public void recallWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        CycleSubspanGroupIndexDto cycleSubSpanGroup = workerGrouping.unboxWorkerGrouping(taskRequest).getCycleSubspanGroup();
+        CycleSubspanGroupIndexDto cycleSubSpanGroup = workerGrouping.unboxWorkerGrouping(taskRequest).getCycleSubspanGroupIndexDto();
         workProjectSeriesCache.removeCycleSubspanGroupFromSeries(cycleSubSpanGroup, this);
 
         super.recallWorkerGrouping(workerGrouping, taskRequest);

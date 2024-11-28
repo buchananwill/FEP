@@ -17,7 +17,8 @@ public record CycleSubspanGroupIndexDto(
         Integer cycleSubspanGroupIndex,
         Long cycleId,
         Integer size,
-        Integer zeroIndexedCycleDay, String subsetIdList) implements Serializable {
+        Integer zeroIndexedCycleDay,
+        String subsetIdList) implements Serializable {
 
     public Set<Integer> getCycleSubspanIndexIntSetZeroIndexed() {
         return Arrays.stream(cycleSubspanIndexList.split(",")).map(Integer::parseInt).map(Maths::correctToZeroIndexing).collect(Collectors.toSet());
@@ -25,5 +26,9 @@ public record CycleSubspanGroupIndexDto(
 
     public Set<Long> getCycleSubspanGroupSubsetIdList() {
         return Arrays.stream(subsetIdList.split(",")).map(Long::parseLong).collect(Collectors.toSet());
+    }
+
+    public int getZeroIndexed() {
+        return Maths.correctToZeroIndexing(cycleSubspanGroupIndex);
     }
 }

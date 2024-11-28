@@ -9,16 +9,9 @@ import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.FlexibleEntryToken;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
-import com.futuredyme.Entities.Time.CycleSubspan;
-import com.futuredyme.Entities.Time.CycleSubspanGroup;
-import com.futuredyme.Entities.Time.CycleSubspanJoin;
-import lombok.Getter;
-import lombok.Setter;
 
-import java.time.LocalTime;
 import java.util.*;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
 
 public class CarouselFactoryFeeManager {
 
@@ -35,7 +28,7 @@ public class CarouselFactoryFeeManager {
         boolean isDomainFeasible = carouselSchemaNodeFactory.getWorkerDomainManager().workerGroupingIsDomainFeasible(cycleWorkerGrouping);
         if (!isDomainFeasible) return Double.POSITIVE_INFINITY;
 
-        CycleSubspanGroupIndexDto cycleSubSpanGroup = cycleWorkerGrouping.getCycleSubspanGroup();
+        CycleSubspanGroupIndexDto cycleSubSpanGroup = cycleWorkerGrouping.getCycleSubspanGroupIndexDto();
         EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> entryTokenManager = carouselSchemaNodeFactory.getEntryTokenManager();
 
         List<Double> list = new ArrayList<>();

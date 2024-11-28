@@ -1,13 +1,12 @@
 package com.futuredyme.Utils;
 
-import com.futuredyme.Scheduling.Cache.TimetableQuery;
-
 import java.util.ArrayList;
 import java.util.List;
 
 public class Collatz {
 
     public static final int PRINCIPAL_SEED = 6375;
+    public static final int SECONDS_IN_A_DAY = 86400;
 
     public static List<Integer> fullSequence(int number) {
         List<Integer> outcome = new ArrayList<>();
@@ -61,7 +60,7 @@ public class Collatz {
 
     public static long nextCoordinateInSeconds(int number){
         double daysAngle = mantissaBase2(number);
-        return (long) daysAngle * TimetableQuery.SECONDS_IN_A_DAY;
+        return (long) daysAngle * SECONDS_IN_A_DAY;
     }
 
 }

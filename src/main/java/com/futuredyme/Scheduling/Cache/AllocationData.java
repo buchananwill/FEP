@@ -61,10 +61,7 @@ public class AllocationData implements AllocationContext {
         return masterAllocationStateTracker.getPartyClassificationIndex(workTaskTypeIndex);
     }
 
-    @Override
-    public Long getCycleId() {
-        return timetableQuery.getCycleId();
-    }
+
 
     @Override
     public CycleSubspanGroupIndexDto getCycleSubspanGroupIndexDto(Long cycleSubspanGroupId) {

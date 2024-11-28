@@ -212,7 +212,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
                 optionalCycleFactoryFlexibleEntryToken = Optional.ofNullable(flexibleEntryTokens.get(workProjectSeriesFactory));
             }
             if (optionalCycleFactoryFlexibleEntryToken.isPresent()) {
-                    CycleSubspanGroupIndexDto optimalGroup = optionalCycleFactoryFlexibleEntryToken.get().getOptimalGroup(cycleWorkerGrouping.getCycleSubspanGroup());
+                    CycleSubspanGroupIndexDto optimalGroup = optionalCycleFactoryFlexibleEntryToken.get().getOptimalGroup(cycleWorkerGrouping.getCycleSubspanGroupIndexDto());
                     workProjectSeriesFactory.receiveWorkerGrouping(new CycleWorkerGrouping(optimalGroup), optionalCycleFactoryFlexibleEntryToken.get().getTaskRequest());
             } else {
                 workProjectSeriesFactory.receiveWorkerGrouping(workerGrouping, taskRequest);
@@ -238,7 +238,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
             }
             if (optionalCycleFactoryFlexibleEntryToken.isPresent()) {
                 CycleWorkerGrouping cycleWorkerGrouping = workerGrouping.unboxWorkerGrouping(outerTaskRequest);
-                CycleSubspanGroupIndexDto optimalGroup = optionalCycleFactoryFlexibleEntryToken.get().getOptimalGroup(cycleWorkerGrouping.getCycleSubspanGroup());
+                CycleSubspanGroupIndexDto optimalGroup = optionalCycleFactoryFlexibleEntryToken.get().getOptimalGroup(cycleWorkerGrouping.getCycleSubspanGroupIndexDto());
                 taskSource.recallWorkerGrouping(new CycleWorkerGrouping(optimalGroup), optionalCycleFactoryFlexibleEntryToken.get().getTaskRequest());
 
             } else {
