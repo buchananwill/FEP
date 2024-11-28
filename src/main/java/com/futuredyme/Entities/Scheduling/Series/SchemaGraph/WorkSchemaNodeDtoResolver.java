@@ -1,8 +1,7 @@
 package com.futuredyme.Entities.Scheduling.Series.SchemaGraph;
 
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
+import com.futuredyme.Dto.GenericNestedDto;
 import com.futuredyme.Scheduling.Cache.AllocationContext;
 import com.futuredyme.Scheduling.TaskSources.Factories.Carousel.CarouselSchemaNodeFactory;
 import com.futuredyme.Scheduling.TaskSources.Factories.Serial.SerialSchemaNodeFactory;
@@ -11,15 +10,16 @@ import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 
 public class WorkSchemaNodeDtoResolver implements WorkSchemaNodeDtoToTaskSourceResolver{
 
     private final WorkSchemaNodeDto workSchemaNode;
+    private final List<GenericNestedDto<WorkSchemaNodeDto>> children;
 
-    public WorkSchemaNodeDtoResolver(WorkSchemaNodeDto workSchemaNode) {
-        this.workSchemaNode = workSchemaNode;
+    public WorkSchemaNodeDtoResolver(GenericNestedDto<WorkSchemaNodeDto> workSchemaNode) {
+        this.workSchemaNode = workSchemaNode.data();
+        children = workSchemaNode.getChildren();
     }
 
 
@@ -28,55 +28,58 @@ public class WorkSchemaNodeDtoResolver implements WorkSchemaNodeDtoToTaskSourceR
 
         WorkSchemaNodeType baseType = workSchemaNode.getResolutionMode();
 
-        currentPathState.transition()
+        WorkSchemaNodeResolutionState nextState = currentPathState.determineNextState(baseType);
 
-        boolean useBundle = workSchemaNode.resolveAllowBundleRollup();
-//        boolean allowBundleChildren = workSchemaNode.getResolutionMode() == WorkSchemaNodeTypes.OPEN ? allowBundleParent && allowBundleHere : allowBundleHere; // If this node has an OPEN mode, pass through the parent's restriction.
 
-        boolean preferCarousel = workSchemaNode.isPreferCarousel();
-        CarouselOption carouselOption = workSchemaNode.getCarouselOption();
-        WorkProjectSeriesSchema workProjectSeriesSchema = workSchemaNode.getWorkProjectSeriesSchema();
+        Long carouselOptionId = workSchemaNode.getCarouselOptionId();
+        Long workProjectSeriesSchemaId = workSchemaNode.getWorkProjectSeriesSchemaId();
 
+        // TODO: merge the early returns with a condition that builds the child sources OR resolves this node as a leaf.
         /*
             LEAF RETURN PATHS:
         */
         // If CarouselOption is not null
-        if (carouselOption != null) {
-            double repeatedOptions = Math.ceil(carouselOption.getAssignedCarouselOrderItems().size() / carouselOption.getWorkProjectSeriesSchema().getUserToProviderRatio());
+        if (carouselOptionId != null) {
+            int repeatedOptions = allocationContext.getCarouselOptionCoursesNeeded(carouselOptionId);
             List<WorkSchemaNodeTaskSource> sources = new ArrayList<>();
             for (int i = 0; i < repeatedOptions; i++) {
                 sources.add(
-                        baseResolverFunction.apply(carouselOption.getWorkProjectSeriesSchema(), workSchemaNode)
+                        baseResolverFunction.apply(workSchemaNode)
                 );
             }
             return sources;
         }
 
         // If there is a workProjectSeriesSchema, return singleton list.
-        if (workProjectSeriesSchema != null) {
-            return List.of(baseResolverFunction.apply(workSchemaNode.getWorkProjectSeriesSchema(), workSchemaNode));
+        if (workProjectSeriesSchemaId != null) {
+            return List.of(baseResolverFunction.apply(workSchemaNode));
         }
 
         /*
              BRANCH RETURN PATHS:
         */
-
         // Otherwise, resolve children with propagated bundle permission.
-        List<WorkSchemaNodeTaskSource> childTaskSourceList = resolveChildren(baseResolverFunction, allocationContext);
+        List<WorkSchemaNodeTaskSource> childTaskSourceList = resolveChildren(baseResolverFunction, allocationContext, nextState);
 
-        if (useBundle || childTaskSourceList.size() <= 1) {
-            return childTaskSourceList;
-        } else if (preferCarousel) {
-            return List.of(new CarouselSchemaNodeFactory(new HashSet<>(childTaskSourceList), workSchemaNode.convertToDto(), allocationContext));
-        } else {
-            return List.of(new SerialSchemaNodeFactory(childTaskSourceList, workSchemaNode.convertToDto(), allocationContext));
+        switch (nextState.getNodeType()) {
+            case OPEN -> {
+                return childTaskSourceList;
+            }
+            case SERIAL -> {
+                return List.of(new SerialSchemaNodeFactory(childTaskSourceList, workSchemaNode, allocationContext));
+            }
+            case CAROUSEL -> {
+                return List.of(new CarouselSchemaNodeFactory(new HashSet<>(childTaskSourceList), workSchemaNode, allocationContext));
+            }
         }
+        throw new IllegalStateException(String.format("Unable to match type %s with resolution branch.", nextState.getNodeType()));
 
     }
 
-    private List<WorkSchemaNodeTaskSource> resolveChildren(BiFunction<WorkProjectSeriesSchema, WorkSchemaNode, WorkSchemaNodeTaskSource> resolverFunction, AllocationContext allocationContext) {
-        return workSchemaNode.getClosureManager().getChildren(1).stream()
-                .map(child -> child.resolve(resolverFunction, allocationContext))
+    private List<WorkSchemaNodeTaskSource> resolveChildren(Function<WorkSchemaNodeDto, WorkSchemaNodeTaskSource> resolverFunction, AllocationContext allocationContext, WorkSchemaNodeResolutionState nextState) {
+        return children.stream()
+                .map(WorkSchemaNodeDtoResolver::new)
+                .map(resolver -> resolver.resolve(resolverFunction, allocationContext, nextState))
                 .flatMap(List::stream)
                 .toList();
     }

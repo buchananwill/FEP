@@ -337,12 +337,16 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         return getAllowBundle() && closureManager.getParents(1).stream().allMatch(WorkSchemaNode::resolveAllowBundleRollup);
     }
 
+    /**
+     * 28/11/24 This method no longer checks parents; it simply returns the local resolution.
+     * */
     public WorkSchemaNodeType getResolutionMode() {
-        return carouselOption != null ? CAROUSEL_OPTION :
-                workProjectSeriesSchema != null ? LEAF :
-                        carousel != null || (!resolveAllowBundleRollup() && isPreferCarousel()) ? CAROUSEL :
-                                carouselGroup != null ? (resolveAllowBundleRollup() ? CAROUSEL_GROUP : SERIAL) :
-                                        resolveAllowBundleRollup() ? OPEN : SERIAL;
+        return carouselOption != null ? CAROUSEL_OPTION : // CAROUSEL OPTION
+                workProjectSeriesSchema != null ? LEAF : // LEAF
+                        carousel != null || childrenAs.equals(ChildrenCollectionType.CAROUSEL) ? CAROUSEL : // CAROUSEL
+                                carouselGroup != null ? CAROUSEL_GROUP : // CAROUSEL GROUP
+                                        childrenAs.equals(ChildrenCollectionType.SERIAL) ? SERIAL : // SERIAL
+                                         OPEN; // OPEN
     }
 
     public String getOrGenerateName() {

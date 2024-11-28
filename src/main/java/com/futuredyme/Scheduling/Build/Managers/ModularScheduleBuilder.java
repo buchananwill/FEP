@@ -4,8 +4,15 @@ import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Algorithms.QueueTree.BuildMetricExtractor;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.DataStructures.AuctionHouseStateShort;
+import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
+import com.futuredyme.Dto.GenericNestedDto;
 import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.Dto.ScheduleParametersDto;
+import com.futuredyme.Dto.StaticDeliveryAllocationItemDto;
+import com.futuredyme.Dto.mapping.ParallelWpsNeededForCarouselOptionMapper;
+import com.futuredyme.Dto.mapping.StaticDeliveryAllocationItemMapper;
+import com.futuredyme.Dto.mapping.WorkProjectSeriesSchemaMapper;
 import com.futuredyme.Dto.mapping.WorkTaskTypeAreaIndexMapper;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
@@ -14,19 +21,25 @@ import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Schedule.AutoBuildParameters;
+import com.futuredyme.Entities.Schedule.CostParameter;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.ReportStatus;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.ResourceClassificationType;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.EntityViews.Party.OrganizationLeafTotalAllocationFeasibility;
+import com.futuredyme.EntityViews.WorkSchemaNode.ParallelWpsNeededForCarouselOptionDto;
+import com.futuredyme.EntityViews.WorkSchemaNode.ParallelWpsNeededForCarouselOptionRepository;
 import com.futuredyme.EntityViews.WorkTaskTypeAreaIndexDto;
 import com.futuredyme.EntityViews.WorkTaskTypeAreaIndexRepository;
 import com.futuredyme.EntityViews.time.CycleSubspanIndexDto;
 import com.futuredyme.EntityViews.time.CycleSubspanIndexMapper;
 import com.futuredyme.EntityViews.time.CycleSubspanIndexRepository;
-import com.futuredyme.Scheduling.Cache.ScheduleBuildConstraintsCache;
+import com.futuredyme.Scheduling.Cache.*;
 import com.futuredyme.EntityViews.TaskAreaPerWorkTaskType;
+import com.futuredyme.Scheduling.TaskSources.CostFunctions.CostFunctionCreator;
+import com.futuredyme.Scheduling.TaskSources.CostFunctions.CostFunctionCreatorFactory;
+import com.futuredyme.Scheduling.TaskSources.CostFunctions.CostFunctionFactory;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
 import com.futuredyme.Scheduling.Build.Boxes.*;
@@ -36,8 +49,6 @@ import com.futuredyme.Scheduling.Build.TaskBatchQueue.TaskForestQueueBuilder;
 import com.futuredyme.Scheduling.Build.Tasks.AssignmentResolverConcrete;
 import com.futuredyme.Scheduling.Build.TasksWithBoxes.AssignmentForestGrower;
 import com.futuredyme.Scheduling.Build.TasksWithBoxes.TaskSourceBoxCache;
-import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
-import com.futuredyme.Scheduling.Cache.WorkTaskTypeClassificationBasedCache;
 import com.futuredyme.Scheduling.ResourceFulfillment.SimpleWorkTaskSeriesResourceAssigner;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.ResourceType;
@@ -46,12 +57,16 @@ import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationService;
 import com.futuredyme.ServiceLayers.V2.Services.Schedules.ScheduleConstraintService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.StaticDeliveryAllocationItemService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeGraphService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Component
@@ -69,7 +84,9 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private final TaskAreaPerWorkTaskTypeRepository taskAreaPerWorkTaskTypeRepository;
     private final OrganizationLeafTotalAllocationFeasibilityRepository organizationLeafTotalAllocationFeasibilityRepository;
     private final ScheduleConstraintService scheduleConstraintService;
-    private final WorkSchemaNodeRepository workSchemaNodeRepository;
+    private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
+    private final WorkSchemaNodeGraphService workSchemaNodeGraphService;
+    private final StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository;
     private TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> taskQueueBuilder;
     private AssignmentForestGrower assignmentForestGrower;
     private Cycle cycle;
@@ -82,6 +99,10 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private final WorkTaskTypeAreaIndexMapper workTaskTypeAreaIndexMapper;
     private final CycleSubspanIndexRepository cycleSubspanIndexRepository;
     private final CycleSubspanIndexMapper cycleSubspanIndexMapper;
+    private final ParallelWpsNeededForCarouselOptionRepository parallelWpsNeededForCarouselOptionRepository;
+    private final ParallelWpsNeededForCarouselOptionMapper parallelWpsNeededForCarouselOptionMapper;
+    private final WorkProjectSeriesSchemaMapper workProjectSeriesSchemaMapper;
+    private final StaticDeliveryAllocationItemMapper staticDeliveryAllocationItemMapper;
 
     public ModularScheduleBuilder(
             CycleService cycleService,
@@ -96,7 +117,11 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
             WorkTaskTypeAreaIndexRepository workTaskTypeAreaIndexRepository,
             WorkTaskTypeAreaIndexMapper workTaskTypeAreaIndexMapper,
             CycleSubspanIndexRepository cycleSubspanIndexRepository,
-            CycleSubspanIndexMapper cycleSubspanIndexMapper) {
+            CycleSubspanIndexMapper cycleSubspanIndexMapper,
+            ParallelWpsNeededForCarouselOptionRepository parallelWpsNeededForCarouselOptionRepository,
+            ParallelWpsNeededForCarouselOptionMapper parallelWpsNeededForCarouselOptionMapper, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository,
+            WorkProjectSeriesSchemaMapper workProjectSeriesSchemaMapper, WorkSchemaNodeService workSchemaNodeService, WorkSchemaNodeGraphService workSchemaNodeGraphService, StaticDeliveryAllocationItemService staticDeliveryAllocationItemService, StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository,
+            StaticDeliveryAllocationItemMapper staticDeliveryAllocationItemMapper) {
         this.cycleService = cycleService;
         this.timetableQueryProducer = timetableQueryProducer;
         this.organizationService = organizationService;
@@ -109,11 +134,17 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         this.taskAreaPerWorkTaskTypeRepository = taskAreaPerWorkTaskTypeRepository;
         this.organizationLeafTotalAllocationFeasibilityRepository = organizationLeafTotalAllocationFeasibilityRepository;
         this.scheduleConstraintService = scheduleConstraintService;
-        this.workSchemaNodeRepository = workSchemaNodeRepository;
         this.workTaskTypeAreaIndexRepository = workTaskTypeAreaIndexRepository;
         this.workTaskTypeAreaIndexMapper = workTaskTypeAreaIndexMapper;
         this.cycleSubspanIndexRepository = cycleSubspanIndexRepository;
         this.cycleSubspanIndexMapper = cycleSubspanIndexMapper;
+        this.parallelWpsNeededForCarouselOptionRepository = parallelWpsNeededForCarouselOptionRepository;
+        this.parallelWpsNeededForCarouselOptionMapper = parallelWpsNeededForCarouselOptionMapper;
+        this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
+        this.workProjectSeriesSchemaMapper = workProjectSeriesSchemaMapper;
+        this.workSchemaNodeGraphService = workSchemaNodeGraphService;
+        this.staticDeliveryAllocationItemRepository = staticDeliveryAllocationItemRepository;
+        this.staticDeliveryAllocationItemMapper = staticDeliveryAllocationItemMapper;
     }
 
     public static Comparator<Organization> getOrganizationNameComparator() {
@@ -265,15 +296,32 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
         if (assignmentResolverConcrete == null) {
             Map<ResourceType, ResourceFlowQueryHandler> queryHandlerMap = getResourceFlowQueryHandlerMap();
+            Map<Long, ParallelWpsNeededForCarouselOptionDto> carouselOptionDtoMap = MappingFunctions.mapIdsToEntities(parallelWpsNeededForCarouselOptionRepository.findAll().stream().map(parallelWpsNeededForCarouselOptionMapper::toDto).collect(Collectors.toList()));
+            TimetableQuery timetableQuery = timetableQueryProducer.apply(schedule.getCycle().getId());
+            Map<Long, WorkProjectSeriesSchemaDto> schemaDtoMap = MappingFunctions.mapIdsToEntities(workProjectSeriesSchemaRepository.findAll().stream().map(workProjectSeriesSchemaMapper::toDto).collect(Collectors.toList()));
+            Map<Long, GenericNestedDto<WorkSchemaNodeDto>> genericNestedDtoMap = workSchemaNodeGraphService.getNestedEntityTreeList().stream()
+                    .collect(Collectors.toMap(
+                            dto -> dto.data().getId(),
+                            Function.identity()
+                    ));
+            Map<Long, List<StaticDeliveryAllocationItemDto>> workProjectSeriesSchemaIdToStaticAllocationMap = staticDeliveryAllocationItemRepository.findByStaticDeliveryAllocation_Cycle_IdAndStaticDeliveryAllocation_DeliveryAllocation_WorkProjectSeriesSchema_IdIn(cycle.getId(), schemaDtoMap.keySet())
+                    .stream().map(staticDeliveryAllocationItemMapper::toDto).collect(Collectors.groupingBy(
+                            StaticDeliveryAllocationItemDto::getWorkProjectSeriesSchemaId
+
+                    ));
+            AllocationContext allocationContext = new AllocationData(workProjectSeriesCache, timetableQuery, queryHandlerMap, carouselOptionDtoMap, schemaDtoMap);
             assignmentResolverConcrete = new AssignmentResolverConcrete(
-                    workProjectSeriesCache,
-                    getSchedule(cycle),
-                    timetableQueryProducer,
-                    queryHandlerMap,
-                    workSchemaNodeRepository::findById
+                    genericNestedDtoMap,
+                    allocationContext,
+                    new CostFunctionFactory(allocationContext, getCreators(cycle)),
+                    workProjectSeriesSchemaIdToStaticAllocationMap
             );
         }
         return assignmentResolverConcrete;
+    }
+
+    private List<CostFunctionCreator> getCreators(Cycle cycle) {
+        return getCreators(getSchedule(cycle).getCostParameters().stream().sorted(Comparator.comparing(CostParameter::getPosition)).map(CostParameter::getName).toList());
     }
 
     private @NotNull Map<ResourceType, ResourceFlowQueryHandler> getResourceFlowQueryHandlerMap() {
@@ -345,4 +393,8 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         return workProjectSeriesCache;
     }
 
+    private List<CostFunctionCreator> getCreators(List<String> costFunctionKeys1) {
+        CostFunctionCreatorFactory costFunctionCreatorFactory = new CostFunctionCreatorFactory();
+        return costFunctionCreatorFactory.create(costFunctionKeys1);
+    }
 }

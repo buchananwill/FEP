@@ -2,40 +2,60 @@ package com.futuredyme.Entities.Scheduling.Series.SchemaGraph;
 
 import lombok.Getter;
 
+import java.util.Set;
+
+import static com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeType.*;
+
 public class WorkSchemaNodeResolutionState {
 
     @Getter
-    private final WorkSchemaNodeType currentType;
+    private final WorkSchemaNodeType nodeType;
 
-    public WorkSchemaNodeResolutionState(WorkSchemaNodeType currentType) {
-        this.currentType = currentType;
+    public WorkSchemaNodeResolutionState(WorkSchemaNodeType nodeType) {
+        this.nodeType = nodeType;
     }
 
-    public WorkSchemaNodeResolutionState transition(WorkSchemaNodeType targetType) {
-        if (targetType.equals(WorkSchemaNodeType.CAROUSEL_GROUP) || targetType.equals(WorkSchemaNodeType.CAROUSEL_OPTION)) {
-            throw new IllegalArgumentException(String.format("%s not supported by this state machine", targetType.name()));
-        }
+    public WorkSchemaNodeResolutionState determineNextState(WorkSchemaNodeType targetType) {
         if (transitionIsPermitted(targetType)) {
-            return new WorkSchemaNodeResolutionState(targetType);
+            switch (targetType) {
+                case SERIAL, CAROUSEL, LEAF -> {
+                    return new WorkSchemaNodeResolutionState(targetType);
+                }
+                case CAROUSEL_GROUP -> {
+                    if (nodeType.equals(OPEN)) {
+                        return new WorkSchemaNodeResolutionState(OPEN);
+                    } else {
+                        return new WorkSchemaNodeResolutionState(SERIAL);
+                    }
+                }
+                case CAROUSEL_OPTION -> {
+                    return new WorkSchemaNodeResolutionState(LEAF);
+                }
+                case OPEN -> {
+                    if (nodeType.equals(OPEN)) {
+                        return new WorkSchemaNodeResolutionState(targetType);
+                    } else {
+                        return new WorkSchemaNodeResolutionState(SERIAL);
+                    }
+
+                }
+            }
         }
-        throw new IllegalArgumentException(String.format("Illegal transition: %s to %s", currentType.name(), targetType.name()));
+        throw new IllegalArgumentException(String.format("Illegal transition: %s to %s", nodeType.name(), targetType.name()));
     }
 
     public boolean transitionIsPermitted(WorkSchemaNodeType targetType) {
-        if (targetType.equals(WorkSchemaNodeType.CAROUSEL_GROUP) || targetType.equals(WorkSchemaNodeType.CAROUSEL_OPTION)) {
-            return false;
-        }
-        switch (currentType) {
+        switch (nodeType) {
             case OPEN -> {
-                return true;
+                return !targetType.equals(WorkSchemaNodeType.CAROUSEL_OPTION);
             }
             case CAROUSEL -> {
-                if (targetType.equals(WorkSchemaNodeType.SERIAL) || targetType.equals(WorkSchemaNodeType.LEAF)) {
+                if (Set.of(SERIAL, LEAF, CAROUSEL_OPTION, CAROUSEL_GROUP).contains(targetType)) {
                     return true;
                 }
             }
             case SERIAL -> {
-                if (targetType.equals(WorkSchemaNodeType.CAROUSEL) || targetType.equals(WorkSchemaNodeType.LEAF)) {
+                if (Set.of(CAROUSEL, LEAF).contains(targetType)) {
                     return true;
                 }
             }
