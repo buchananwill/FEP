@@ -12,7 +12,7 @@ public class TrieNode {
     private final int taskCount;
     private final Map<Integer, TrieNode> children; // Directly use Long as the key for task type ID
     @Setter
-    private ResourceFlowQuery query; // Only set at leaf nodes
+    private ResourceFlowQueryMapRecord query; // Only set at leaf nodes
 
     public TrieNode(Integer taskTypeIndex, int taskCount) {
         this.taskTypeId = taskTypeIndex;

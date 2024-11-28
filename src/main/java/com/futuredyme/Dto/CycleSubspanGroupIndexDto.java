@@ -1,36 +1,133 @@
 package com.futuredyme.Dto;
 
-import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
+import com.futuredyme.EntityViews.time.CycleSubspanGroupIndex;
 import com.futuredyme.Utils.Maths;
 
+import java.io.Serial;
 import java.io.Serializable;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.*;
 
 /**
- * DTO for {@link com.futuredyme.EntityViews.time.CycleSubspanGroupIndex}
+ * DTO for {@link CycleSubspanGroupIndex}
  */
-public record CycleSubspanGroupIndexDto(
-        Long cycleSubspanGroupId,
-        String cycleSubspanIndexList,
-        Integer cycleSubspanGroupIndex,
-        Long cycleId,
-        Integer size,
-        Integer zeroIndexedCycleDay,
-        String subsetIdList) implements Serializable {
+public final class CycleSubspanGroupIndexDto implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 0L;
+    private final Long cycleSubspanGroupId;
+    private final String cycleSubspanIndexList;
+    private final Integer cycleSubspanGroupIndex;
+    private final Long cycleId;
+    private final Integer size;
+    private final Integer zeroIndexedCycleDay;
+    private final String subsetIdList;
+    private final List<Long> subsetIdListCached = new ArrayList<>();
+    private final Set<Integer> indexSetCached = new HashSet<>();
+    private final int zeroIndexedCached;
 
-    public Set<Integer> getCycleSubspanIndexIntSetZeroIndexed() {
+    /**
+     *
+     */
+    public CycleSubspanGroupIndexDto(
+            Long cycleSubspanGroupId,
+            String cycleSubspanIndexList,
+            Integer cycleSubspanGroupIndex,
+            Long cycleId,
+            Integer size,
+            Integer zeroIndexedCycleDay,
+            String subsetIdList) {
+        this.cycleSubspanGroupId = cycleSubspanGroupId;
+        this.cycleSubspanIndexList = cycleSubspanIndexList;
+        this.cycleSubspanGroupIndex = cycleSubspanGroupIndex;
+        this.cycleId = cycleId;
+        this.size = size;
+        this.zeroIndexedCycleDay = zeroIndexedCycleDay;
+        this.subsetIdList = subsetIdList;
+        subsetIdListCached.addAll(cacheSubsetList());
+        indexSetCached.addAll(cacheIndexSet());
+        zeroIndexedCached = cacheZeroIndex();
+    }
+
+    private Set<Integer> cacheIndexSet() {
         return Maths.parseToNumberCollection(cycleSubspanIndexList, str -> Maths.correctToZeroIndexing(Integer.parseInt(str)), new HashSet<>());
     }
 
-    public Set<Long> getCycleSubspanGroupSubsetIdList() {
+    private Set<Long> cacheSubsetList() {
 
         return Maths.parseToNumberCollection(subsetIdList, Long::parseLong, new HashSet<>());
     }
 
-    public int getZeroIndexed() {
+    private int cacheZeroIndex() {
         return Maths.correctToZeroIndexing(cycleSubspanGroupIndex);
     }
+    public Set<Integer> getCycleSubspanIndexIntSetZeroIndexed() {
+        return indexSetCached;
+    }
+
+    public List<Long> getCycleSubspanGroupSubsetIdList() {
+        return subsetIdListCached;
+    }
+
+    public int getZeroIndexed() {
+        return zeroIndexedCached;
+    }
+
+    public Long cycleSubspanGroupId() {
+        return cycleSubspanGroupId;
+    }
+
+    public String cycleSubspanIndexList() {
+        return cycleSubspanIndexList;
+    }
+
+    public Integer cycleSubspanGroupIndex() {
+        return cycleSubspanGroupIndex;
+    }
+
+    public Long cycleId() {
+        return cycleId;
+    }
+
+    public Integer size() {
+        return size;
+    }
+
+    public Integer zeroIndexedCycleDay() {
+        return zeroIndexedCycleDay;
+    }
+
+    public String subsetIdList() {
+        return subsetIdList;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == this) return true;
+        if (obj == null || obj.getClass() != this.getClass()) return false;
+        var that = (CycleSubspanGroupIndexDto) obj;
+        return Objects.equals(this.cycleSubspanGroupId, that.cycleSubspanGroupId) &&
+                Objects.equals(this.cycleSubspanIndexList, that.cycleSubspanIndexList) &&
+                Objects.equals(this.cycleSubspanGroupIndex, that.cycleSubspanGroupIndex) &&
+                Objects.equals(this.cycleId, that.cycleId) &&
+                Objects.equals(this.size, that.size) &&
+                Objects.equals(this.zeroIndexedCycleDay, that.zeroIndexedCycleDay) &&
+                Objects.equals(this.subsetIdList, that.subsetIdList);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(cycleSubspanGroupId, cycleSubspanIndexList, cycleSubspanGroupIndex, cycleId, size, zeroIndexedCycleDay, subsetIdList);
+    }
+
+    @Override
+    public String toString() {
+        return "CycleSubspanGroupIndexDto[" +
+                "cycleSubspanGroupId=" + cycleSubspanGroupId + ", " +
+                "cycleSubspanIndexList=" + cycleSubspanIndexList + ", " +
+                "cycleSubspanGroupIndex=" + cycleSubspanGroupIndex + ", " +
+                "cycleId=" + cycleId + ", " +
+                "size=" + size + ", " +
+                "zeroIndexedCycleDay=" + zeroIndexedCycleDay + ", " +
+                "subsetIdList=" + subsetIdList + ']';
+    }
+
 }

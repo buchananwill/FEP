@@ -2,6 +2,7 @@ package com.futuredyme.Scheduling.Cache;
 
 import com.futuredyme.DataStructures.AuctionHouseStateChunked;
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
+import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryInterface;
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.EntityViews.WorkTaskTypeAreaIndexDto;
@@ -11,6 +12,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 
 public interface SchedulingWorkProjectSeriesCache {
 
@@ -30,7 +32,7 @@ public interface SchedulingWorkProjectSeriesCache {
 
     WorkTaskTypeConcurrencySnapshot<Asset> getAssetSnapshot();
 
-    Map<Integer, Integer> getCurrentWorkTaskLoadByWorkTaskTypeIndex(CycleSubspanGroupIndexDto cycleSubspanGroup);
+    ResourceFlowQueryInterface getCurrentWorkTaskLoadByWorkTaskTypeIndex(CycleSubspanGroupIndexDto cycleSubspanGroup);
 
     AuctionHouseStateChunked getStateChunked();
 

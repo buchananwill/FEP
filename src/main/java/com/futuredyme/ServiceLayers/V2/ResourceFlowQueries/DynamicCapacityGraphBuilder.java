@@ -1,6 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.ResourceFlowQueries;
 
-import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQuery;
+import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryMapRecord;
+import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryInterface;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowResponse;
 import com.futuredyme.Entities.Roles.ResourceWithAvailability;
 import com.futuredyme.EntityViews.ResourceRoleSuitability;
@@ -13,11 +14,11 @@ import java.util.stream.Collectors;
 public class DynamicCapacityGraphBuilder<T> {
 
 
-    private final ResourceFlowQuery resourceFlowQuery;
+    private final ResourceFlowQueryInterface resourceFlowQuery;
     private final ResourceFlowNodesData<T> resourceFlowNodesData;
     private final Map<Long, ? extends ResourceWithAvailability<T>> longPartyMap;
 
-    public DynamicCapacityGraphBuilder(ResourceFlowQuery resourceFlowQuery, ResourceFlowNodesData<T> resourceFlowNodesData, Map<Long, ? extends ResourceWithAvailability<T>> idToResourceMap) {
+    public DynamicCapacityGraphBuilder(ResourceFlowQueryMapRecord resourceFlowQuery, ResourceFlowNodesData<T> resourceFlowNodesData, Map<Long, ? extends ResourceWithAvailability<T>> idToResourceMap) {
 
         this.resourceFlowQuery = resourceFlowQuery;
         this.resourceFlowNodesData = resourceFlowNodesData;
@@ -38,7 +39,7 @@ public class DynamicCapacityGraphBuilder<T> {
         resourceFlowNodesData.resourceRequirementItems()
                 .forEach(rri -> {
                     Long taskIdentifier = rri.getResourceRequirementItemId();
-                    Integer loadThisTaskResourceItem = resourceFlowQuery.workTaskTypeIndexToLoadMap().get(rri.getWorkTaskTypeId());
+                    Integer loadThisTaskResourceItem = resourceFlowQuery.getLoad(rri.getWorkTaskTypeIndex());
                     totalTaskArea.getAndAdd(loadThisTaskResourceItem);
                     resourceFlowGraph.addTask(taskIdentifier, loadThisTaskResourceItem);
                     List<ResourceRoleSuitability<T>> resourceRoleSuitabilities = rriIdToSuitabilityListMap.get(taskIdentifier);

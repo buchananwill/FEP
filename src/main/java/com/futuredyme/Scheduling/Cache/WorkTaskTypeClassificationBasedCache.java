@@ -3,6 +3,7 @@ package com.futuredyme.Scheduling.Cache;
 import com.futuredyme.DataStructures.AuctionHouseStateChunked;
 import com.futuredyme.DataStructures.AuctionHouseStateShort;
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
+import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryInterface;
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Scheduling.Build.Tasks.ResourceClassificationType;
@@ -10,7 +11,6 @@ import com.futuredyme.EntityViews.WorkTaskTypeAreaIndexDto;
 import com.futuredyme.EntityViews.time.CycleSubspanIndexDto;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
-import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.NotNull;
@@ -112,26 +112,34 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
 
     /**
      * Returns a new modifiable map of the current workload.
-     * */
+     */
     @Override
-    public Map<Integer, Integer> getCurrentWorkTaskLoadByWorkTaskTypeIndex(CycleSubspanGroupIndexDto cycleSubspanGroup) {
-        Map<Integer, Integer> responseMap = new HashMap<>();
+    public ResourceFlowQueryInterface getCurrentWorkTaskLoadByWorkTaskTypeIndex(CycleSubspanGroupIndexDto cycleSubspanGroup) {
+        int[] responseArray = new int[workTaskTypeArray.length];
+        List<Integer> indexCollection = Arrays.stream(workTaskTypeArray).map(WorkTaskTypeAreaIndexDto::getZeroIndexed).toList();
         cycleSubspanGroup.getCycleSubspanIndexIntSetZeroIndexed()
                 .forEach(cycleSubspan -> {
                     for (int i = 0, workTaskTypeArrayLength = workTaskTypeArray.length; i < workTaskTypeArrayLength; i++) {
                         WorkTaskTypeAreaIndexDto workTaskType = workTaskTypeArray[i];
                         if (workTaskType != null) {
-                            responseMap.compute(i, (k, v) ->
-                                    {
                                         int alternativeValue = liveStateForIndividualWorkTaskTypes.get(cycleSubspan.shortValue(), (short) workTaskType.getZeroIndexed());
-                                        return v == null ? alternativeValue : Math.max(alternativeValue, v);
-                                    }
-                            );
+                            responseArray[i] = Math.max(alternativeValue, responseArray[i]);
+
                         }
                     }
 
                 });
-        return responseMap;
+        return new ResourceFlowQueryInterface() {
+            @Override
+            public int getLoad(int index) {
+                return responseArray[index];
+            }
+
+            @Override
+            public Collection<Integer> getWorkTaskTypeIndexCollection() {
+                return indexCollection;
+            }
+        };
     }
 
     @Override

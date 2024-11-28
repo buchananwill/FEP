@@ -2,7 +2,8 @@ package com.futuredyme.Scheduling.TaskSources.CostFunctions;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
-import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQuery;
+import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryInterface;
+import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryMapRecord;
 import com.futuredyme.Scheduling.Cache.AllocationContext;
 import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
@@ -10,7 +11,10 @@ import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 /**
  * This is a good implementation: it doesn't know or care about what constrains the resource flow.
@@ -38,15 +42,29 @@ public class ResourceFlowAnalysisCostFunction extends AllocationCostFunction{
 
     @Override
     public Double apply(CycleSubspanGroupIndexDto cycleSubspanGroup) {
-        Map<Integer, Integer> currentWorkTaskLoad = workProjectSeriesCache.getCurrentWorkTaskLoadByWorkTaskTypeIndex(cycleSubspanGroup);
-
-        for (Map.Entry<Integer, Integer> workTaskTypeIntegerEntry : loadThisFactoryThisRequest.entrySet()) {
-            Integer index = workTaskTypeIntegerEntry.getKey();
-            Integer value = workTaskTypeIntegerEntry.getValue();
-            currentWorkTaskLoad.merge(index, value, Integer::sum);
+        ResourceFlowQueryInterface currentWorkTaskLoad = workProjectSeriesCache.getCurrentWorkTaskLoadByWorkTaskTypeIndex(cycleSubspanGroup);
+        Collection<Integer> workTaskTypeIndexCollection = currentWorkTaskLoad.getWorkTaskTypeIndexCollection();
+        int[] mergedLoad = new int[workTaskTypeIndexCollection.size()];
+        for (int i = 0; i < mergedLoad.length; i++) {
+            mergedLoad[i] = loadThisFactoryThisRequest.getOrDefault(i, 0) + currentWorkTaskLoad.getLoad(i);
         }
+//        for (Map.Entry<Integer, Integer> workTaskTypeIntegerEntry : loadThisFactoryThisRequest.entrySet()) {
+//            Integer index = workTaskTypeIntegerEntry.getKey();
+//            Integer value = workTaskTypeIntegerEntry.getValue();
+//            currentWorkTaskLoad.merge(index, value, Integer::sum);
+//        }
 
-        return resourceFlowQueryHandler.getResourceFlowResponse(new ResourceFlowQuery(currentWorkTaskLoad)).outcome() ? 0 : Double.POSITIVE_INFINITY;
+        return resourceFlowQueryHandler.getResourceFlowResponse(new ResourceFlowQueryInterface() {
+            @Override
+            public int getLoad(int index) {
+                return mergedLoad[index];
+            }
+
+            @Override
+            public Collection<Integer> getWorkTaskTypeIndexCollection() {
+                return workTaskTypeIndexCollection;
+            }
+        }).outcome() ? 0 : Double.POSITIVE_INFINITY;
     }
 
     public static class Creator implements CostFunctionCreator {

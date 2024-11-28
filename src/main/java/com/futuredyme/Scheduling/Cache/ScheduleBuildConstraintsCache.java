@@ -12,16 +12,16 @@ public class ScheduleBuildConstraintsCache<T> {
 
     private final Map<Long, ResourceWithAvailability<T>> resourceIdToResourceMap;
 
-    private final Map<Integer, List<ResourceRequirementItemWithClassification<T>>> workTaskTypeIdToRequirementListMap;
+    private final Map<Integer, List<ResourceRequirementItemWithClassification<T>>> workTaskTypeIndexToRequirementListMap;
 
     public ScheduleBuildConstraintsCache(Map<Integer, List<ResourceRoleSuitability<T>>> workTaskTypeIndexToSuitabilityListMap, Map<Long, ResourceWithAvailability<T>> resourceIdToResourceMap, Map<Integer, List<ResourceRequirementItemWithClassification<T>>> workTaskTypeIndexToRequirementListMap) {
         this.workTaskTypeIndexToSuitabilityListMap = Map.copyOf(workTaskTypeIndexToSuitabilityListMap);
         this.resourceIdToResourceMap = resourceIdToResourceMap;
-        this.workTaskTypeIdToRequirementListMap = workTaskTypeIndexToRequirementListMap;
+        this.workTaskTypeIndexToRequirementListMap = workTaskTypeIndexToRequirementListMap;
     }
 
 
-    public List<ResourceRoleSuitability<T>> getSuitabilityList(Set<Integer> workTaskTypeIndexList) {
+    public List<ResourceRoleSuitability<T>> getSuitabilityList(Collection<Integer> workTaskTypeIndexList) {
         return workTaskTypeIndexList
                 .stream()
                 .map(workTaskTypeIndexToSuitabilityListMap::get)
@@ -30,7 +30,7 @@ public class ScheduleBuildConstraintsCache<T> {
                 .toList();
     }
 
-    public List<ResourceRequirementItemWithClassification<T>> getRequirementList(Set<Integer> workTaskTypeIdSet) {
-        return workTaskTypeIdSet.stream().map(workTaskTypeIdToRequirementListMap::get).filter(Objects::nonNull).flatMap(Collection::stream).toList();
+    public List<ResourceRequirementItemWithClassification<T>> getRequirementList(Collection<Integer> workTaskTypeIndexCollection) {
+        return workTaskTypeIndexCollection.stream().map(workTaskTypeIndexToRequirementListMap::get).filter(Objects::nonNull).flatMap(Collection::stream).toList();
     }
 }

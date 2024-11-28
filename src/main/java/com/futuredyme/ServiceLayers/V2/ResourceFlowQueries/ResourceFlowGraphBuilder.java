@@ -1,6 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.ResourceFlowQueries;
 
-import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQuery;
+import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryInterface;
+import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryMapRecord;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowResponse;
 import com.futuredyme.EntityViews.ResourceRequirementItemWithClassification;
 import com.futuredyme.EntityViews.ResourceRoleSuitability;
@@ -15,15 +16,14 @@ import java.util.stream.Collectors;
 
 public class ResourceFlowGraphBuilder<T> implements ResourceFlowQueryHandler {
 
-    private final Function<ResourceFlowQuery, ResourceFlowNodesData<T>> inputDataSource;
+    private final Function<ResourceFlowQueryInterface, ResourceFlowNodesData<T>> inputDataSource;
 
-    public ResourceFlowGraphBuilder(Function<ResourceFlowQuery, ResourceFlowNodesData<T>> inputDataSource) {
+    public ResourceFlowGraphBuilder(Function<ResourceFlowQueryInterface, ResourceFlowNodesData<T>> inputDataSource) {
         this.inputDataSource = inputDataSource;
     }
 
     @Override
-    public @NotNull ResourceFlowResponse getResourceFlowResponse(ResourceFlowQuery resourceFlowQuery) {
-        Map<Integer, Integer> queryTargets = resourceFlowQuery.workTaskTypeIndexToLoadMap();
+    public @NotNull ResourceFlowResponse getResourceFlowResponse(ResourceFlowQueryInterface resourceFlowQuery) {
         ResourceFlowNodesData<T> resourceFlowNodesData = inputDataSource.apply(resourceFlowQuery);
         List<? extends ResourceRoleSuitability<T>> byIdResourceRequirementItemIdIn = resourceFlowNodesData.resourceRoleSuitabilities();
         List<? extends ResourceRequirementItemWithClassification<T>> resourceRequirementItems = resourceFlowNodesData.resourceRequirementItems();
@@ -39,7 +39,8 @@ public class ResourceFlowGraphBuilder<T> implements ResourceFlowQueryHandler {
 
         // Add RRI nodes and edges from Source to RRI nodes
         for (ResourceRequirementItemWithClassification<?> queryItem : resourceRequirementItems) {
-            Integer countForThisRri = queryTargets.get(queryItem.getWorkTaskTypeIndex());
+            Integer countForThisRri = resourceFlowQuery.getLoad(queryItem.getWorkTaskTypeIndex());
+            if (countForThisRri == 0) continue;
             resourceFlowGraph.addTask(queryItem.getResourceRequirementItemId(), countForThisRri);
             totalResourcesRequired += countForThisRri;
 

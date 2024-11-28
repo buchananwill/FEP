@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.ResourceFlowQueries;
 
+import org.jetbrains.annotations.NotNull;
 import org.jgrapht.Graph;
 import org.jgrapht.alg.flow.EdmondsKarpMFImpl;
 import org.jgrapht.graph.DefaultDirectedWeightedGraph;
@@ -74,7 +75,8 @@ public class ResourceFlowGraph implements ResourceFlowGraphInterface {
     }
 
     @Override
-    public void addTaskResourcePath(Long taskId, Long resourceId) {
+    public void addTaskResourcePath(@NotNull Long taskId, @NotNull Long resourceId) {
+        if (taskId == null || resourceId == null) throw new IllegalArgumentException("task and resource IDs mus be non-null.");
         addTaskResourcePath(taskId, resourceId, 1);
     }
 

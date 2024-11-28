@@ -44,7 +44,7 @@ public class GenericResourceRequirementItem<T> implements ResourceRequirementIte
     public boolean equals(Object obj) {
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
-        var that = (GenericResourceRequirementItem<?>) obj;
+        GenericResourceRequirementItem<?> that = (GenericResourceRequirementItem<?>) obj;
         return Objects.equals(this.workTaskTypeIndex, that.workTaskTypeIndex) &&
                 Objects.equals(this.workTaskTypeId, that.workTaskTypeId) &&
                 Objects.equals(this.resourceRequirementItemId, that.resourceRequirementItemId) &&
