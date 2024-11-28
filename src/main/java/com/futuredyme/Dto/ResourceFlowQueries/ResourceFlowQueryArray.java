@@ -22,10 +22,15 @@ public class ResourceFlowQueryArray implements ResourceFlowQueryInterface {
     @Override
     public int hashCode() {
         if (hashCodeCache == null) {
-            hashCodeCache = nonZeroValues.stream().map(i -> loadArray[i]).reduce(Objects::hash).orElse(0);
+            int result = 1;
+            for (Integer index : nonZeroValues) {
+                result = 31 * result + loadArray[index];
+            }
+            hashCodeCache = result;
         }
         return hashCodeCache;
     }
+
 
     public ResourceFlowQueryArray(int[] loadArray) {
         this.loadArray = loadArray;
@@ -43,7 +48,11 @@ public class ResourceFlowQueryArray implements ResourceFlowQueryInterface {
 
     public ResourceFlowQueryArray mergeWith(ResourceFlowQueryInterface otherQuery) {
         Collection<Integer> workTaskTypeIndexCollection = otherQuery.getNonZeroWorkTaskTypeIndexCollection();
-        int[] mergedArray = new int[Math.max(workTaskTypeIndexCollection.stream().max(Integer::compareTo).orElse(0)+1, loadArray.length)];
+        int arrayLength = loadArray.length;
+        for (Integer i : workTaskTypeIndexCollection) {
+            arrayLength = Math.max(arrayLength, i+1);
+        }
+        int[] mergedArray = new int[arrayLength];
         for (Integer nonZeroIndex : nonZeroValues) {
             mergedArray[nonZeroIndex] += loadArray[nonZeroIndex];
         }
