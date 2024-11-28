@@ -136,7 +136,7 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
             }
 
             @Override
-            public Collection<Integer> getWorkTaskTypeIndexCollection() {
+            public Collection<Integer> getNonZeroWorkTaskTypeIndexCollection() {
                 return indexCollection;
             }
         };

@@ -14,7 +14,7 @@ public record ResourceFlowQueryMapRecord(Map<Integer, Integer> workTaskTypeIndex
 
     @Override
     @JsonIgnore
-    public Collection<Integer> getWorkTaskTypeIndexCollection() {
+    public Collection<Integer> getNonZeroWorkTaskTypeIndexCollection() {
         return workTaskTypeIndexToLoadMap.keySet();
     }
 }

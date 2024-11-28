@@ -10,5 +10,5 @@ public interface ResourceFlowQueryInterface {
     int getLoad(int index);
 
     @JsonIgnore
-    Collection<Integer> getWorkTaskTypeIndexCollection();
+    Collection<Integer> getNonZeroWorkTaskTypeIndexCollection();
 }

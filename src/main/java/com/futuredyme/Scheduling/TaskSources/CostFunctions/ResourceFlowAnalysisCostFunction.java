@@ -3,7 +3,6 @@ package com.futuredyme.Scheduling.TaskSources.CostFunctions;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryInterface;
-import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryMapRecord;
 import com.futuredyme.Scheduling.Cache.AllocationContext;
 import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
@@ -12,9 +11,7 @@ import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHand
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Collection;
-import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 
 /**
  * This is a good implementation: it doesn't know or care about what constrains the resource flow.
@@ -43,7 +40,7 @@ public class ResourceFlowAnalysisCostFunction extends AllocationCostFunction{
     @Override
     public Double apply(CycleSubspanGroupIndexDto cycleSubspanGroup) {
         ResourceFlowQueryInterface currentWorkTaskLoad = workProjectSeriesCache.getCurrentWorkTaskLoadByWorkTaskTypeIndex(cycleSubspanGroup);
-        Collection<Integer> workTaskTypeIndexCollection = currentWorkTaskLoad.getWorkTaskTypeIndexCollection();
+        Collection<Integer> workTaskTypeIndexCollection = currentWorkTaskLoad.getNonZeroWorkTaskTypeIndexCollection();
         int[] mergedLoad = new int[workTaskTypeIndexCollection.size()];
         for (int i = 0; i < mergedLoad.length; i++) {
             mergedLoad[i] = loadThisFactoryThisRequest.getOrDefault(i, 0) + currentWorkTaskLoad.getLoad(i);
@@ -61,7 +58,7 @@ public class ResourceFlowAnalysisCostFunction extends AllocationCostFunction{
             }
 
             @Override
-            public Collection<Integer> getWorkTaskTypeIndexCollection() {
+            public Collection<Integer> getNonZeroWorkTaskTypeIndexCollection() {
                 return workTaskTypeIndexCollection;
             }
         }).outcome() ? 0 : Double.POSITIVE_INFINITY;
