@@ -1,0 +1,4 @@
+CREATE INDEX idx_rri_work_task_type_id ON resource_requirement_item(work_task_type_id);
+CREATE INDEX idx_rri_asset_role_type_id ON resource_requirement_item(asset_role_type_id);
+CREATE INDEX idx_rri_provider_role_type_id ON resource_requirement_item(provider_role_type_id);
+CREATE INDEX idx_coi_work_project_series_schema_id ON carousel_order_item(work_project_series_schema_id);
