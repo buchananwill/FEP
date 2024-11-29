@@ -1,5 +1,6 @@
-package com.futuredyme.Algorithms.HungarianAuction.Method;
+package com.futuredyme.Algorithms.HungarianAuction.Method.CostMatrix;
 
+import com.futuredyme.Algorithms.HungarianAuction.Method.*;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.DoNothingTask;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskCost;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
@@ -32,7 +33,7 @@ import java.util.stream.Collectors;
  * </li>
  * </ul>
  */
-public class CostMatrixSolver<T extends TaskSource<T, W>, W extends WorkerGrouping<T, W>> {
+public class CostMatrixSolver<T extends TaskSource<T, W>, W extends WorkerGrouping<T, W>> implements AssignmentProblemSolver {
 
     private final CostMatrixInterface<T, W> templateCostMatrix;
     private final List<WorkerGrouping<T, W>> workers;
@@ -224,6 +225,7 @@ public class CostMatrixSolver<T extends TaskSource<T, W>, W extends WorkerGroupi
      * It returns a boolean for the <strong>success</strong> or <strong>failure</strong> of the overall assignment.
      * </p>
      */
+    @Override
     public boolean applyAlgorithm() {
         boolean outcome = false;
 
@@ -508,20 +510,13 @@ public class CostMatrixSolver<T extends TaskSource<T, W>, W extends WorkerGroupi
         workerGroupings.remove(workerGrouping);
     }
 
-    public static <T extends TaskSource<T, W>, W extends WorkerGrouping<T, W>> boolean doNothingTaskFilter(Assignment<T, W> assignment) {
-        boolean doNothing = assignment.task().getClass().equals(DoNothingTask.class);
-        if (doNothing) {
-            System.out.println("Removing do nothing!");
-        }
-        return !doNothing;
-    }
 
-
-
+    @Override
     public Set<Assignment<T, W>> getAssignedTasks() {
         return confirmedAssignmentSet.stream().filter(assignment -> !assignment.task().getClass().equals(DoNothingTask.class)).collect(Collectors.toUnmodifiableSet());
     }
 
+    @Override
     public double getSumOfAssignmentCosts() {
         return activeCostMatrix.getSumOfAssignments();
     }
@@ -535,16 +530,9 @@ public class CostMatrixSolver<T extends TaskSource<T, W>, W extends WorkerGroupi
         failedAssignmentBranches.add(unviableSet);
     }
 
+    @Override
     public Viability getViability() {
         return viability;
-    }
-
-    public enum Viability {
-        BASE_COSTS_CONTAINED_INFINITY_COLUMN,
-        COMBINATORIAL_SEARCH_EXHAUSTED,
-        REAL_TASKS_ALLOCATED,
-        UNKNOWN_ERROR,
-        LIVE
     }
 
 

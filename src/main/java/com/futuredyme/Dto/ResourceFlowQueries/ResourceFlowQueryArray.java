@@ -7,6 +7,7 @@ public class ResourceFlowQueryArray implements ResourceFlowQueryInterface {
     private final int[] loadArray;
     private final List<Integer> nonZeroValues;
     private Integer hashCodeCache = null;
+    private final BitSet nonZeroValueBitset;
 
     @Override
     public boolean equals(Object o) {
@@ -22,7 +23,7 @@ public class ResourceFlowQueryArray implements ResourceFlowQueryInterface {
     @Override
     public int hashCode() {
         if (hashCodeCache == null) {
-            int result = 1;
+            int result = nonZeroValueBitset.hashCode();
             for (Integer index : nonZeroValues) {
                 result = 31 * result + loadArray[index];
             }
@@ -35,8 +36,12 @@ public class ResourceFlowQueryArray implements ResourceFlowQueryInterface {
     public ResourceFlowQueryArray(int[] loadArray) {
         this.loadArray = loadArray;
         nonZeroValues = new ArrayList<>();
+        nonZeroValueBitset = new BitSet(loadArray.length);
         for (int i = 0; i < loadArray.length; i++) {
-            if (loadArray[i] > 0) nonZeroValues.add(i);
+            if (loadArray[i] > 0) {
+                nonZeroValues.add(i);
+                nonZeroValueBitset.flip(i);
+            }
         }
     }
 

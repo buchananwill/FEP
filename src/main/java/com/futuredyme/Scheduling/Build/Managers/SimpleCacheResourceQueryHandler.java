@@ -5,7 +5,7 @@ import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowResponse;
 import com.futuredyme.EntityViews.ResourceRequirementItemWithClassification;
 import com.futuredyme.EntityViews.ResourceRoleSuitability;
 import com.futuredyme.Scheduling.Cache.ScheduleBuildConstraintsCache;
-import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowGraphBuilder;
+import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.PerQueryResourceFlowGraphBuilder;
 import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowNodesData;
 import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
 import org.jetbrains.annotations.NotNull;
@@ -31,7 +31,7 @@ public class SimpleCacheResourceQueryHandler<T> implements ResourceFlowQueryHand
     }
 
     private ResourceFlowResponse computeNewFlowAnalysis(ResourceFlowQueryInterface resourceFlowQuery) {
-        return new ResourceFlowGraphBuilder<>(this::getInputData).getResourceFlowResponse(resourceFlowQuery);
+        return new PerQueryResourceFlowGraphBuilder<>(this::getInputData).getResourceFlowResponse(resourceFlowQuery);
     }
 
     private ResourceFlowNodesData<T> getInputData(ResourceFlowQueryInterface query) {

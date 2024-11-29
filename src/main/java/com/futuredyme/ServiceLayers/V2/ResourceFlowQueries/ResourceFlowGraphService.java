@@ -41,7 +41,7 @@ public class ResourceFlowGraphService {
     @Transactional
     public ResourceFlowResponse buildGraph(ResourceFlowQueryMapRecord query) {
 
-        return new ResourceFlowGraphBuilder<>(this::getResourceFlowInputData).getResourceFlowResponse(query);
+        return new PerQueryResourceFlowGraphBuilder<>(this::getResourceFlowInputData).getResourceFlowResponse(query);
 
     }
 

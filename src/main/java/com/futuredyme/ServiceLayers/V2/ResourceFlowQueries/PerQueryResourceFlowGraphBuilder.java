@@ -1,7 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.ResourceFlowQueries;
 
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryInterface;
-import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryMapRecord;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowResponse;
 import com.futuredyme.EntityViews.ResourceRequirementItemWithClassification;
 import com.futuredyme.EntityViews.ResourceRoleSuitability;
@@ -14,11 +13,11 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-public class ResourceFlowGraphBuilder<T> implements ResourceFlowQueryHandler {
+public class PerQueryResourceFlowGraphBuilder<T> implements ResourceFlowQueryHandler {
 
     private final Function<ResourceFlowQueryInterface, ResourceFlowNodesData<T>> inputDataSource;
 
-    public ResourceFlowGraphBuilder(Function<ResourceFlowQueryInterface, ResourceFlowNodesData<T>> inputDataSource) {
+    public PerQueryResourceFlowGraphBuilder(Function<ResourceFlowQueryInterface, ResourceFlowNodesData<T>> inputDataSource) {
         this.inputDataSource = inputDataSource;
     }
 

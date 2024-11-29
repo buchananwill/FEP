@@ -1,5 +1,6 @@
-package com.futuredyme.Algorithms.HungarianAuction.Method;
+package com.futuredyme.Algorithms.HungarianAuction.Method.CostMatrix;
 
+import com.futuredyme.Algorithms.HungarianAuction.Method.Assignment;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 
