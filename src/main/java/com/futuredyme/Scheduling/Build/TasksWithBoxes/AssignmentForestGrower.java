@@ -11,16 +11,17 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.*;
+import java.util.function.Supplier;
 
 public class AssignmentForestGrower {
 
     private final PartyBoxCache partyBoxCache;
     @Getter
     private final TaskSourceBoxCache taskSourceBoxCache;
-    private final AssignmentResolver assignmentResolver;
+    private final AssignmentResolver<Supplier<Long>> assignmentResolver;
     private static final Logger logger = LoggerFactory.getLogger(AssignmentForestGrower.class);
 
-    public AssignmentForestGrower(PartyBoxCache partyBoxCache, AssignmentResolver assignmentResolver) {
+    public AssignmentForestGrower(PartyBoxCache partyBoxCache, AssignmentResolver<Supplier<Long>> assignmentResolver) {
         this.partyBoxCache = partyBoxCache;
         this.assignmentResolver = assignmentResolver;
         taskSourceBoxCache = new MapTaskSourceBoxCache();
@@ -57,7 +58,7 @@ public class AssignmentForestGrower {
         if (workSchemaNodeAssignment == null) return;
         NoOverlapDomainBox box = partyBoxCache.getBox(parent);
         if (taskSourceBoxCache.hasList(box)) return;
-        List<WorkSchemaNodeTaskSource> schemaNodeTaskSources = assignmentResolver.apply(workSchemaNodeAssignment);
+        List<WorkSchemaNodeTaskSource> schemaNodeTaskSources = assignmentResolver.apply(workSchemaNodeAssignment::getWorkSchemaNodeId);
         schemaNodeTaskSources.forEach(source -> source.setBoxToConstrainCycle(box));
         taskSourceBoxCache.registerTaskSourceList(box, schemaNodeTaskSources);
     }

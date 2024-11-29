@@ -67,7 +67,6 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     private List<CycleSubspanGroupCostFunction> allocationCostFunctionList;
     private final Integer workTaskTypeZeroIndex;
 
-
     public WorkProjectSeriesFactory(WorkProjectSeriesSchemaDto workProjectSeriesSchema, WorkSchemaNodeDto workSchemaNode, AllocationContext allocationContext, @NotNull List<StaticDeliveryAllocationItemDto> staticDeliveryAllocationItemDtos, @NotNull List<DeliveryAllocationDto> deliveryAllocations) {
         super(workSchemaNode, allocationContext);
         this.workProjectSeriesCache = allocationContext.getWorkProjectSeriesCache();

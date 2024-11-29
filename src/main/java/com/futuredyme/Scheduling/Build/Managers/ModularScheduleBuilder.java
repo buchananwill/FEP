@@ -30,7 +30,7 @@ import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
 import com.futuredyme.Scheduling.Build.Process.ProcessBuild;
 import com.futuredyme.Scheduling.Build.TaskBatchQueue.TaskForestQueueBuilder;
 import com.futuredyme.Scheduling.Build.Tasks.AssignmentResolver;
-import com.futuredyme.Scheduling.Build.Tasks.AssignmentResolverConcrete;
+import com.futuredyme.Scheduling.Build.Tasks.AssignmentResolverEntity;
 import com.futuredyme.Scheduling.Build.Tasks.ResourceClassificationType;
 import com.futuredyme.Scheduling.Build.TasksWithBoxes.AssignmentForestGrower;
 import com.futuredyme.Scheduling.Build.TasksWithBoxes.TaskSourceBoxCache;
@@ -255,7 +255,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
                     ));
             AllocationContext allocationContext = new AllocationData(workProjectSeriesCache, timetableQuery, queryHandlerMap, carouselOptionDtoMap, schemaDtoMap);
-            assignmentResolverConcrete = new AssignmentResolverConcrete(
+            assignmentResolverConcrete = new AssignmentResolverEntity(
                     genericNestedDtoMap,
                     allocationContext,
                     new CostFunctionFactory(allocationContext, getCreators(scheduleDto)),

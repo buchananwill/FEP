@@ -23,7 +23,6 @@ public class OrganizationDto implements Serializable, DtoWrapper<Organization, O
     private final String name;
     private final OrganizationTypeDto type;
     @Nullable
-
     private final WorkSchemaNodeAssignmentDto workSchemaNodeAssignment;
 
     @Override
