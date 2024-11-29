@@ -13,11 +13,11 @@ import java.util.stream.Collectors;
 
 public class RoleCycleSubspanManager {
 
-    private final Supplier<Collection<? extends RoleAvailability<?>>> roleAvailabilities;
+    private final Supplier<Collection<? extends RoleAvailability>> roleAvailabilities;
 
     private final Supplier<Collection<WorkTaskSeriesResourceRequirementItem>> workTaskSeriesResourceRequirementItems;
 
-    public RoleCycleSubspanManager(Supplier<Collection<? extends RoleAvailability<?>>> roleAvailabilities, Supplier<Collection<WorkTaskSeriesResourceRequirementItem>> workTaskSeriesResourceRequirementItems) {
+    public RoleCycleSubspanManager(Supplier<Collection<? extends RoleAvailability>> roleAvailabilities, Supplier<Collection<WorkTaskSeriesResourceRequirementItem>> workTaskSeriesResourceRequirementItems) {
         this.roleAvailabilities = roleAvailabilities;
         this.workTaskSeriesResourceRequirementItems = workTaskSeriesResourceRequirementItems;
     }

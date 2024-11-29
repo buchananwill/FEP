@@ -24,7 +24,7 @@ import java.util.function.Predicate;
 public class AssetRoleAvailability implements
         SelfSerializing<AssetRoleAvailability, AssetRoleAvailabilityDto, Long>,
         LongIdentifiable, IdSettable<Long>,
-        RoleAvailability<AssetRole>, IntersectionEntityRead<AssetRole, CycleSubspan> {
+        RoleAvailability, IntersectionEntityRead<AssetRole, CycleSubspan> {
     @Getter
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)

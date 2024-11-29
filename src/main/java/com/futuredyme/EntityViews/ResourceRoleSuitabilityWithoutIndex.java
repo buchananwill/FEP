@@ -1,6 +1,6 @@
 package com.futuredyme.EntityViews;
 
-public interface ResourceRoleSuitabilityWithoutIndex<T> {
+public interface ResourceRoleSuitabilityWithoutIndex {
     Long getBaseResourceId();
 
     Long getResourceRequirementItemId();

@@ -1,7 +1,6 @@
 package com.futuredyme.EntityViews;
 
 import com.futuredyme.EntityViews.Party.ResourceRequirementItemWithoutIndex;
-import com.futuredyme.Scheduling.Cache.WorkTaskTypeClassificationBasedCache;
 import lombok.Getter;
 
 import java.util.List;
@@ -9,7 +8,7 @@ import java.util.Objects;
 import java.util.function.Function;
 
 @Getter
-public class GenericResourceRequirementItem<T> implements ResourceRequirementItemWithClassification<T> {
+public class GenericResourceRequirementItem implements ResourceRequirementItemWithClassification {
     private final Integer workTaskTypeIndex;
     private final Long workTaskTypeId;
     private final Long resourceRequirementItemId;
@@ -39,7 +38,7 @@ public class GenericResourceRequirementItem<T> implements ResourceRequirementIte
     public boolean equals(Object obj) {
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
-        GenericResourceRequirementItem<?> that = (GenericResourceRequirementItem<?>) obj;
+        GenericResourceRequirementItem that = (GenericResourceRequirementItem) obj;
         return Objects.equals(this.workTaskTypeIndex, that.workTaskTypeIndex) &&
                 Objects.equals(this.workTaskTypeId, that.workTaskTypeId) &&
                 Objects.equals(this.resourceRequirementItemId, that.resourceRequirementItemId) &&
@@ -64,16 +63,16 @@ public class GenericResourceRequirementItem<T> implements ResourceRequirementIte
                 "classificationSetId=" + classificationSetId + ']';
     }
 
-    public static <T> Function<ResourceRequirementItemWithoutIndex, ResourceRequirementItemWithClassification<T>> getFactoryFunction(WorkTaskTypeClassificationBasedCache taskTypeCache) {
+    public static <T> Function<ResourceRequirementItemWithoutIndex, ResourceRequirementItemWithClassification> getFactoryFunction(Function<Integer, Integer> workTaskTypeZeroIndexedToClassificationZeroIndexed, Function<Long, Integer> workTaskTypeIdToZeroIndexed) {
         return dto -> {
-            int wttIndex = taskTypeCache.getWorkTaskTypeIndexDto(dto.getWorkTaskTypeId()).getZeroIndexed();
-            return new GenericResourceRequirementItem<>(
+            int wttIndex = workTaskTypeIdToZeroIndexed.apply(dto.getWorkTaskTypeId());
+            return new GenericResourceRequirementItem(
                     wttIndex,
                     dto.getId(),
                     dto.getResourceRequirementItemId(),
                     dto.getResourceRoleTypeId(),
                     dto.getBaseEntitySubsetIdList(),
-                    taskTypeCache.getPartyClassificationIndex(wttIndex)
+                    workTaskTypeZeroIndexedToClassificationZeroIndexed.apply(wttIndex)
             );
         };
     }

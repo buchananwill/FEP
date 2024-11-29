@@ -1,6 +1,6 @@
 package com.futuredyme.EntityViews;
 
-public interface ResourceRequirementItemWithClassification<T> {
+public interface ResourceRequirementItemWithClassification {
     Integer getClassificationSetId();
 
     Long getResourceRequirementItemId();

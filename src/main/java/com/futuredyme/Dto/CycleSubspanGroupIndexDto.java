@@ -1,17 +1,20 @@
 package com.futuredyme.Dto;
 
+import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.EntityViews.time.CycleSubspanGroupIndex;
 import com.futuredyme.Utils.Maths;
+import lombok.Getter;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.time.LocalTime;
 import java.util.*;
 
 // TODO Schedule BOM: add the group start time and group end time to this entity.
 /**
  * DTO for {@link CycleSubspanGroupIndex}
  */
-public final class CycleSubspanGroupIndexDto implements Serializable {
+public final class CycleSubspanGroupIndexDto implements Serializable, DtoWrapper<CycleSubspanGroupIndex, CycleSubspanGroupIndexDto, Long> {
     @Serial
     private static final long serialVersionUID = 0L;
     private final Long cycleSubspanGroupId;
@@ -24,6 +27,10 @@ public final class CycleSubspanGroupIndexDto implements Serializable {
     private final List<Long> subsetIdListCached = new ArrayList<>();
     private final Set<Integer> indexSetCached = new HashSet<>();
     private final int zeroIndexedCached;
+    @Getter
+    private final LocalTime groupStartTime;
+    @Getter
+    private final LocalTime groupEndTime;
 
     /**
      *
@@ -35,7 +42,7 @@ public final class CycleSubspanGroupIndexDto implements Serializable {
             Long cycleId,
             Integer size,
             Integer zeroIndexedCycleDay,
-            String subsetIdList) {
+            String subsetIdList, LocalTime groupStartTime, LocalTime groupEndTime) {
         this.cycleSubspanGroupId = cycleSubspanGroupId;
         this.cycleSubspanIndexList = cycleSubspanIndexList;
         this.cycleSubspanGroupIndex = cycleSubspanGroupIndex;
@@ -43,6 +50,8 @@ public final class CycleSubspanGroupIndexDto implements Serializable {
         this.size = size;
         this.zeroIndexedCycleDay = zeroIndexedCycleDay;
         this.subsetIdList = subsetIdList;
+        this.groupStartTime = groupStartTime;
+        this.groupEndTime = groupEndTime;
         subsetIdListCached.addAll(cacheSubsetList());
         indexSetCached.addAll(cacheIndexSet());
         zeroIndexedCached = cacheZeroIndex();
@@ -131,4 +140,13 @@ public final class CycleSubspanGroupIndexDto implements Serializable {
                 "subsetIdList=" + subsetIdList + ']';
     }
 
+    @Override
+    public CycleSubspanGroupIndexDto unWrapDto() {
+        return this;
+    }
+
+    @Override
+    public Long getId() {
+        return cycleSubspanGroupId;
+    }
 }

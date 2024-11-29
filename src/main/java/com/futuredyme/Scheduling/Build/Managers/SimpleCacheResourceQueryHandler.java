@@ -19,9 +19,9 @@ public class SimpleCacheResourceQueryHandler<T> implements ResourceFlowQueryHand
 
     private final Map<ResourceFlowQueryInterface, ResourceFlowResponse> queryCache = new HashMap<>();
 
-    private final ScheduleBuildConstraintsCache<T> constraintsCache;
+    private final ScheduleBuildConstraintsCache constraintsCache;
 
-    public SimpleCacheResourceQueryHandler(ScheduleBuildConstraintsCache<T> constraintsCache) {
+    public SimpleCacheResourceQueryHandler(ScheduleBuildConstraintsCache constraintsCache) {
         this.constraintsCache = constraintsCache;
     }
 
@@ -37,7 +37,7 @@ public class SimpleCacheResourceQueryHandler<T> implements ResourceFlowQueryHand
     private ResourceFlowNodesData<T> getInputData(ResourceFlowQueryInterface query) {
         Collection<Integer> workTaskTypeIndexSet = query.getNonZeroWorkTaskTypeIndexCollection();
         List<ResourceRequirementItemWithClassification<T>> requirementList = constraintsCache.getRequirementList(workTaskTypeIndexSet);
-        List<ResourceRoleSuitability<T>> suitabilityList = constraintsCache.getSuitabilityList(workTaskTypeIndexSet);
+        List<ResourceRoleSuitability> suitabilityList = constraintsCache.getSuitabilityList(workTaskTypeIndexSet);
         return new ResourceFlowNodesData<>(
                 suitabilityList,
                 requirementList

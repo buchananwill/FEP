@@ -15,7 +15,6 @@ import com.futuredyme.EntityViews.Party.IndividualClassificationsOnProviderRoleS
 import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitability;
 import com.futuredyme.EntityViews.Party.ResourceRequirementItemWithoutIndex;
 import com.futuredyme.Scheduling.Cache.ScheduleBuildConstraintsCache;
-import com.futuredyme.Scheduling.Cache.WorkTaskTypeClassificationBasedCache;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import org.jetbrains.annotations.NotNull;
@@ -46,34 +45,32 @@ public class ScheduleConstraintService {
         this.assetRoleAvailabilityRepository = assetRoleAvailabilityRepository;
     }
 
-    public ScheduleBuildConstraintsCache<ProviderRole> getProviderConstraintsCache(WorkTaskTypeClassificationBasedCache typeClassificationBasedCache) {
-        Collection<Long> workTaskTypeIdList = typeClassificationBasedCache.getWorkTaskTypeIdList();
+    public ScheduleBuildConstraintsCache getProviderConstraintsCache(Function<Long, Integer> workTaskTypeIdToZeroIndexed, Collection<Long> workTaskTypeIdList, Function<Integer, Integer> workTaskTypeZeroIndexedToProviderRoleClassificationZeroIndexed) {
         List<RelevantProviderRoleSuitability> suitabilities = relevantProviderRoleSuitabilityRepository.findByWorkTaskTypeIdIn(workTaskTypeIdList);
         List<IndividualClassificationsOnProviderRoleSuitability> classifications = individualClassificationsOnProviderRoleSuitabilityRepository.findByWorkTaskTypeIdIn(workTaskTypeIdList);
-        Function<ResourceRoleSuitabilityWithoutIndex<ProviderRole>, GenericRoleSuitabilityItem<ProviderRole>> suitabilityItemFunction = GenericRoleSuitabilityItem.getFactoryFunction(typeClassificationBasedCache);
-        List<GenericRoleSuitabilityItem<ProviderRole>> list = suitabilities.stream().map(suitabilityItemFunction).toList();
+        Function<ResourceRoleSuitabilityWithoutIndex, GenericRoleSuitabilityItem> suitabilityItemFunction = GenericRoleSuitabilityItem.getFactoryFunction(workTaskTypeIdToZeroIndexed);
+        List<GenericRoleSuitabilityItem> list = suitabilities.stream().map(suitabilityItemFunction).toList();
         Set<Long> partyIdSet = getBaseEntityIdSet(list);
-        List<GenericResourceWithAvailability<ProviderRole>> genericResourceWithAvailabilityList = getGenericResourceWithAvailabilityList(providerRoleAvailabilityRepository.findByParty_IdIn(partyIdSet));
-        Function<ResourceRequirementItemWithoutIndex, ResourceRequirementItemWithClassification<ProviderRole>> factoryFunction = GenericResourceRequirementItem.getFactoryFunction(typeClassificationBasedCache);
-        List<ResourceRequirementItemWithClassification<ProviderRole>> list1 = classifications.stream().map(factoryFunction).toList();
+        List<GenericResourceWithAvailability> genericResourceWithAvailabilityList = getGenericResourceWithAvailabilityList(providerRoleAvailabilityRepository.findByParty_IdIn(partyIdSet));
+        Function<ResourceRequirementItemWithoutIndex, ResourceRequirementItemWithClassification> factoryFunction = GenericResourceRequirementItem.getFactoryFunction(workTaskTypeZeroIndexedToProviderRoleClassificationZeroIndexed, workTaskTypeIdToZeroIndexed);
+        List<ResourceRequirementItemWithClassification> list1 = classifications.stream().map(factoryFunction).toList();
         return getBuildConstraintsCache(genericResourceWithAvailabilityList, list, list1);
     }
 
-    public ScheduleBuildConstraintsCache<AssetRole> getAssetConstraintsCache(WorkTaskTypeClassificationBasedCache typeClassificationBasedCache) {
-        Collection<Long> workTaskTypeIdList = typeClassificationBasedCache.getWorkTaskTypeIdList();
+    public ScheduleBuildConstraintsCache getAssetConstraintsCache(Function<Long, Integer> workTaskTypeIdToZeroIndexed, Collection<Long> workTaskTypeIdList, Function<Integer, Integer> workTaskTypeZeroIndexedToAssetRoleClassificationZeroIndexed) {
         List<RelevantAssetRoleSuitability> assetRoleSuitabilityList = relevantAssetRoleSuitabilityRepository.findByWorkTaskTypeIdIn(workTaskTypeIdList);
         List<IndividualClassificationsOnAssetRoleSuitability> classifications = individualClassificationsOnAssetRoleSuitabilityRepository.findByWorkTaskTypeIdIn(workTaskTypeIdList);
-        Function<ResourceRoleSuitabilityWithoutIndex<AssetRole>, GenericRoleSuitabilityItem<AssetRole>> factoryFunction = GenericRoleSuitabilityItem.getFactoryFunction(typeClassificationBasedCache);
-        List<GenericRoleSuitabilityItem<AssetRole>> list = assetRoleSuitabilityList.stream().map(factoryFunction).toList();
+        Function<ResourceRoleSuitabilityWithoutIndex, GenericRoleSuitabilityItem> factoryFunction = GenericRoleSuitabilityItem.getFactoryFunction(workTaskTypeIdToZeroIndexed);
+        List<GenericRoleSuitabilityItem> list = assetRoleSuitabilityList.stream().map(factoryFunction).toList();
         Set<Long> baseEntityIdSet = getBaseEntityIdSet(list);
         List<AssetRoleAvailability> roleAvailabilityList = assetRoleAvailabilityRepository.findByAsset_IdIn(baseEntityIdSet);
-        List<GenericResourceWithAvailability<AssetRole>> genericResourceWithAvailabilityList = getGenericResourceWithAvailabilityList(roleAvailabilityList);
-        Function<ResourceRequirementItemWithoutIndex, ResourceRequirementItemWithClassification<AssetRole>> factoryFunction2 = GenericResourceRequirementItem.getFactoryFunction(typeClassificationBasedCache);
-        List<ResourceRequirementItemWithClassification<AssetRole>> list2 = classifications.stream().map(factoryFunction2).toList();
+        List<GenericResourceWithAvailability> genericResourceWithAvailabilityList = getGenericResourceWithAvailabilityList(roleAvailabilityList);
+        Function<ResourceRequirementItemWithoutIndex, ResourceRequirementItemWithClassification> factoryFunction2 = GenericResourceRequirementItem.getFactoryFunction(workTaskTypeZeroIndexedToAssetRoleClassificationZeroIndexed, workTaskTypeIdToZeroIndexed);
+        List<ResourceRequirementItemWithClassification> list2 = classifications.stream().map(factoryFunction2).toList();
         return getBuildConstraintsCache(genericResourceWithAvailabilityList, list, list2);
     }
 
-    private static <T> @NotNull List<GenericResourceWithAvailability<T>> getGenericResourceWithAvailabilityList(List<? extends RoleAvailability<T>> roleAvailabilityList) {
+    private static @NotNull List<GenericResourceWithAvailability> getGenericResourceWithAvailabilityList(List<? extends RoleAvailability> roleAvailabilityList) {
         return roleAvailabilityList.stream()
                 .map(GenericRoleAvailability::create)
                 .collect(Collectors.groupingBy(GenericRoleAvailability::getBaseEntityId))
@@ -83,27 +80,27 @@ public class ScheduleConstraintService {
                 .toList();
     }
 
-    private static <T> @NotNull ScheduleBuildConstraintsCache<T> getBuildConstraintsCache(List<? extends ResourceWithAvailability<T>> resourceList, List<? extends ResourceRoleSuitability<T>> suitabilities, List<? extends ResourceRequirementItemWithClassification<T>> classifications) {
-        Map<Long, ResourceWithAvailability<T>> idToBaseResourceMap = getIdToResourceMap(new ArrayList<>(resourceList));
-        Map<Integer, List<ResourceRoleSuitability<T>>> workTaskTypeIndexToSuitabilityListMap = getWorkTaskTypeIndexToSuitabilityListMap(suitabilities);
-        Map<Integer, List<ResourceRequirementItemWithClassification<T>>> workTaskTypeIdToRequirementListMap = getWorkTaskTypeIdToRequirementListMap(classifications);
+    private static <T> @NotNull ScheduleBuildConstraintsCache getBuildConstraintsCache(List<? extends ResourceWithAvailability> resourceList, List<? extends ResourceRoleSuitability> suitabilities, List<? extends ResourceRequirementItemWithClassification> classifications) {
+        Map<Long, ResourceWithAvailability> idToBaseResourceMap = getIdToResourceMap(new ArrayList<>(resourceList));
+        Map<Integer, List<ResourceRoleSuitability>> workTaskTypeIndexToSuitabilityListMap = getWorkTaskTypeIndexToSuitabilityListMap(suitabilities);
+        Map<Integer, List<ResourceRequirementItemWithClassification>> workTaskTypeIdToRequirementListMap = getWorkTaskTypeIdToRequirementListMap(classifications);
 
-        return new ScheduleBuildConstraintsCache<>(workTaskTypeIndexToSuitabilityListMap, idToBaseResourceMap, workTaskTypeIdToRequirementListMap);
+        return new ScheduleBuildConstraintsCache(workTaskTypeIndexToSuitabilityListMap, idToBaseResourceMap, workTaskTypeIdToRequirementListMap);
     }
 
-    private static <T> @NotNull Map<Integer, List<ResourceRequirementItemWithClassification<T>>> getWorkTaskTypeIdToRequirementListMap(List<? extends ResourceRequirementItemWithClassification<T>> classifications) {
+    private static @NotNull Map<Integer, List<ResourceRequirementItemWithClassification>> getWorkTaskTypeIdToRequirementListMap(List<? extends ResourceRequirementItemWithClassification> classifications) {
         return classifications.stream().collect(Collectors.groupingBy(ResourceRequirementItemWithClassification::getWorkTaskTypeIndex));
     }
 
-    private static <T> @NotNull Map<Long, ResourceWithAvailability<T>> getIdToResourceMap(List<ResourceWithAvailability<T>> resourceList) {
+    private static @NotNull Map<Long, ResourceWithAvailability> getIdToResourceMap(List<ResourceWithAvailability> resourceList) {
         return MappingFunctions.mapIdsToEntities(resourceList);
     }
 
-    private static @NotNull Set<Long> getBaseEntityIdSet(List<? extends ResourceRoleSuitability<?>> suitabilities) {
+    private static @NotNull Set<Long> getBaseEntityIdSet(List<? extends ResourceRoleSuitability> suitabilities) {
         return suitabilities.stream().map(ResourceRoleSuitability::getBaseResourceId).collect(Collectors.toSet());
     }
 
-    private static <T> @NotNull Map<Integer, List<ResourceRoleSuitability<T>>> getWorkTaskTypeIndexToSuitabilityListMap(List<? extends ResourceRoleSuitability<T>> suitabilities) {
+    private static @NotNull Map<Integer, List<ResourceRoleSuitability>> getWorkTaskTypeIndexToSuitabilityListMap(List<? extends ResourceRoleSuitability> suitabilities) {
         return suitabilities.stream()
                 .collect(Collectors.groupingBy(ResourceRoleSuitability::getWorkTaskTypeIndex));
     }

@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 @Table(name = "party")
 @Inheritance(strategy = InheritanceType.JOINED)
 @Audited
-public abstract class Party implements Nameable, LongIdentifiable, ResourceWithAvailability<ProviderRole> {
+public abstract class Party implements Nameable, LongIdentifiable, ResourceWithAvailability {
     public static final String CAMEL_CASE = "party";
     @Id
     @GeneratedValue
@@ -69,12 +69,12 @@ public abstract class Party implements Nameable, LongIdentifiable, ResourceWithA
     }
 
     @Override
-    public List<RoleAvailability<ProviderRole>> getRoleAvailabilities() {
+    public List<RoleAvailability> getRoleAvailabilities() {
         return new ArrayList<>(providerRoleAvailability);
     }
 
     @Override
-    public List<RoleAvailability<ProviderRole>> getRoleAvailabilities(ResourceRequirementItemWithClassification<ProviderRole> requirementItemWithClassification) {
+    public List<RoleAvailability> getRoleAvailabilities(ResourceRequirementItemWithClassification requirementItemWithClassification) {
         Long resourceRoleTypeId = requirementItemWithClassification.getResourceRoleTypeId();
         List<ProviderRoleAvailability> list = getProviderRoleAvailabilities()
                 .stream()

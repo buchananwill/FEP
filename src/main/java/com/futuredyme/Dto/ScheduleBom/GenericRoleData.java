@@ -4,13 +4,17 @@ import com.futuredyme.EntityViews.GenericResourceRequirementItem;
 import com.futuredyme.EntityViews.GenericRoleAvailability;
 import com.futuredyme.EntityViews.GenericRoleSuitabilityItem;
 
-public class GenericRoleData<T> {
+import java.util.HashMap;
+import java.util.Map;
 
-    private final GenericResourceRequirementItem<T>[] resourceRequirementItems;
-    private final GenericRoleSuitabilityItem<T>[] roleSuitabilityItems;
-    private final GenericRoleAvailability<T>[] roleAvailabilities;
+public class GenericRoleData {
 
-    public GenericRoleData(GenericResourceRequirementItem<T>[] resourceRequirementItems, GenericRoleSuitabilityItem<T>[] roleSuitabilityItems, GenericRoleAvailability<T>[] roleAvailabilities) {
+    private final GenericResourceRequirementItem[][] resourceRequirementItems;
+    private final GenericRoleSuitabilityItem[][] roleSuitabilityItems;
+    private final GenericRoleAvailability[] roleAvailabilities;
+    private final Map<Long, Integer> baseEntityIdToIndexMap = new HashMap<>();
+
+    public GenericRoleData(GenericResourceRequirementItem[][] resourceRequirementItems, GenericRoleSuitabilityItem[][] roleSuitabilityItems, GenericRoleAvailability[] roleAvailabilities) {
         this.resourceRequirementItems = resourceRequirementItems;
         this.roleSuitabilityItems = roleSuitabilityItems;
         this.roleAvailabilities = roleAvailabilities;

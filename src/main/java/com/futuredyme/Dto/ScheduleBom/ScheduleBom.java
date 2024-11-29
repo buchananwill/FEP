@@ -1,17 +1,21 @@
 package com.futuredyme.Dto.ScheduleBom;
 
-import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
+import com.futuredyme.Scheduling.Cache.ScheduleBuildConstraintsCache;
+import lombok.Getter;
 
+@Getter
 public class ScheduleBom {
 
     private final CycleData cycleData;
-    private final GenericRoleData genericRoleData;
+    private final ScheduleBuildConstraintsCache providerRoleData;
+    private final ScheduleBuildConstraintsCache assetRoleData;
     private final WorkPlanData workPlanData;
     private final WorkTaskTypeData workTaskTypeData;
 
-    public ScheduleBom(CycleData cycleData, GenericRoleData genericRoleData, WorkPlanData workPlanData, WorkTaskTypeData workTaskTypeData) {
+    public ScheduleBom(CycleData cycleData, ScheduleBuildConstraintsCache providerRoleData, ScheduleBuildConstraintsCache assetRoleData, WorkPlanData workPlanData, WorkTaskTypeData workTaskTypeData) {
         this.cycleData = cycleData;
-        this.genericRoleData = genericRoleData;
+        this.providerRoleData = providerRoleData;
+        this.assetRoleData = assetRoleData;
         this.workPlanData = workPlanData;
         this.workTaskTypeData = workTaskTypeData;
     }

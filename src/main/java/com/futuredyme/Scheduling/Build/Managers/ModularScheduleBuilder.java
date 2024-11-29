@@ -11,8 +11,6 @@ import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
-import com.futuredyme.Entities.Roles.Asset.AssetRole;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItem;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.EntityViews.Party.OrganizationLeafTotalAllocationFeasibility;
@@ -55,6 +53,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.*;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 @Component
@@ -76,7 +75,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private final ParallelWpsNeededForCarouselOptionRepository parallelWpsNeededForCarouselOptionRepository;
     private TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> taskQueueBuilder;
     private AssignmentForestGrower assignmentForestGrower;
-    private AssignmentResolver assignmentResolverConcrete;
+    private AssignmentResolver<Supplier<Long>> assignmentResolverConcrete;
     private PartyBoxCache partyBoxCache;
     private TaskSourceBoxCache taskBoxSourceCache;
 
@@ -157,7 +156,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     @Override
     public TaskSourceBoxCache getTaskSourceBoxCache(ScheduleDto scheduleDto, WorkTaskTypeClassificationBasedCache typeClassificationBasedCache) {
         if (taskBoxSourceCache == null) {
-            AssignmentResolver assignmentResolverConcrete = getAssignmentResolver(scheduleDto, typeClassificationBasedCache);
+            AssignmentResolver<Supplier<Long>> assignmentResolverConcrete = getAssignmentResolver(scheduleDto, typeClassificationBasedCache);
             PartyBoxCache partyBoxCache = getPartyBoxCache(scheduleDto);
             AssignmentForestGrower assignmentForestGrower = getAssignmentForestGrower(partyBoxCache, assignmentResolverConcrete);
             taskBoxSourceCache = assignmentForestGrower.getTaskSourceBoxCache();
@@ -237,7 +236,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     }
 
-    private @NotNull AssignmentResolver getAssignmentResolver(ScheduleDto scheduleDto, WorkTaskTypeClassificationBasedCache typeClassificationBasedCache) {
+    private @NotNull AssignmentResolver<Supplier<Long>> getAssignmentResolver(ScheduleDto scheduleDto, WorkTaskTypeClassificationBasedCache typeClassificationBasedCache) {
 
         if (assignmentResolverConcrete == null) {
             Map<ResourceType, ResourceFlowQueryHandler> queryHandlerMap = getResourceFlowQueryHandlerMap(typeClassificationBasedCache);
@@ -271,8 +270,8 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     private @NotNull Map<ResourceType, ResourceFlowQueryHandler> getResourceFlowQueryHandlerMap(WorkTaskTypeClassificationBasedCache typeClassificationBasedCache) {
 
-        ScheduleBuildConstraintsCache<ProviderRole> providerConstraintsCache = scheduleConstraintService.getProviderConstraintsCache(typeClassificationBasedCache);
-        ScheduleBuildConstraintsCache<AssetRole> assetConstraintsCache = scheduleConstraintService.getAssetConstraintsCache(typeClassificationBasedCache);
+        ScheduleBuildConstraintsCache providerConstraintsCache = scheduleConstraintService.getProviderConstraintsCache(id -> typeClassificationBasedCache.getWorkTaskTypeIndexDto(id).getZeroIndexed(), typeClassificationBasedCache.getWorkTaskTypeIdList(), typeClassificationBasedCache::getPartyClassificationIndex);
+        ScheduleBuildConstraintsCache assetConstraintsCache = scheduleConstraintService.getAssetConstraintsCache(id -> typeClassificationBasedCache.getWorkTaskTypeIndexDto(id).getZeroIndexed(), typeClassificationBasedCache.getWorkTaskTypeIdList(), typeClassificationBasedCache::getAssetClassificationIndex);
 
         return Map.of(
                 ResourceType.PARTY, new SimpleCacheResourceQueryHandler<>(providerConstraintsCache),
@@ -285,7 +284,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         return partyBoxCache;
     }
 
-    private AssignmentForestGrower getAssignmentForestGrower(PartyBoxCache partyBoxCache, AssignmentResolver assignmentResolverConcrete) {
+    private AssignmentForestGrower getAssignmentForestGrower(PartyBoxCache partyBoxCache, AssignmentResolver<Supplier<Long>> assignmentResolverConcrete) {
         if (assignmentForestGrower == null) assignmentForestGrower = new AssignmentForestGrower(partyBoxCache, assignmentResolverConcrete);
         return assignmentForestGrower;
     }

@@ -5,7 +5,7 @@ import com.futuredyme.Entities.Roles.Party.Provider.RoleAvailability;
 import lombok.Getter;
 
 @Getter
-public class GenericRoleAvailability<T> implements RoleAvailability<T> {
+public class GenericRoleAvailability implements RoleAvailability {
 
     private final Long roleTypeId;
     private final Long cycleSubspanId;
@@ -38,8 +38,8 @@ public class GenericRoleAvailability<T> implements RoleAvailability<T> {
     }
 
 
-    public static <T> GenericRoleAvailability<T> create(RoleAvailability<T> roleAvailability) {
-        return new GenericRoleAvailability<>(
+    public static GenericRoleAvailability create(RoleAvailability roleAvailability) {
+        return new GenericRoleAvailability(
                 roleAvailability.getRoleTypeId(),
                 roleAvailability.getCycleSubspanId(),
                 roleAvailability.getBaseEntityId()

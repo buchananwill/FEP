@@ -2,7 +2,6 @@ package com.futuredyme.Dto.ScheduleBom;
 
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 
-import java.lang.reflect.Array;
 import java.util.Arrays;
 
 public class CycleData {

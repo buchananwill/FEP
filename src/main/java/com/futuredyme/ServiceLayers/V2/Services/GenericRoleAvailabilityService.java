@@ -18,7 +18,7 @@ import java.util.function.Predicate;
 @Service
 public abstract class GenericRoleAvailabilityService<
         Role extends LongIdentifiable & SelfSerializing<Role, ?, Long>,
-        A extends RoleAvailability<Role>& SelfSerializing<A, Dto, Long> & IdSettable<Long> & IntersectionEntityRead<Role, CycleSubspan>,
+        A extends RoleAvailability & SelfSerializing<A, Dto, Long> & IdSettable<Long> & IntersectionEntityRead<Role, CycleSubspan>,
         Dto extends DtoWrapper<A, Dto, Long> & IntersectionDto<Long, Long> & RoleAvailabilityDto>
         extends AbstractBiIntersectionService<A, Dto, Role,Long, CycleSubspan, Long> {
 

@@ -6,7 +6,7 @@ import com.futuredyme.EntityViews.ResourceRoleSuitability;
 import java.util.List;
 
 public record ResourceFlowNodesData<T>(
-        List<? extends ResourceRoleSuitability<T>> resourceRoleSuitabilities,
+        List<? extends ResourceRoleSuitability> resourceRoleSuitabilities,
         List<? extends ResourceRequirementItemWithClassification<T>> resourceRequirementItems
 ) {
 }

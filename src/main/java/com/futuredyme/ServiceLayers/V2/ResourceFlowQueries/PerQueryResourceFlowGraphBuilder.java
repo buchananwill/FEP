@@ -24,10 +24,10 @@ public class PerQueryResourceFlowGraphBuilder<T> implements ResourceFlowQueryHan
     @Override
     public @NotNull ResourceFlowResponse getResourceFlowResponse(ResourceFlowQueryInterface resourceFlowQuery) {
         ResourceFlowNodesData<T> resourceFlowNodesData = inputDataSource.apply(resourceFlowQuery);
-        List<? extends ResourceRoleSuitability<T>> byIdResourceRequirementItemIdIn = resourceFlowNodesData.resourceRoleSuitabilities();
+        List<? extends ResourceRoleSuitability> byIdResourceRequirementItemIdIn = resourceFlowNodesData.resourceRoleSuitabilities();
         List<? extends ResourceRequirementItemWithClassification<T>> resourceRequirementItems = resourceFlowNodesData.resourceRequirementItems();
         ResourceFlowGraphInterface resourceFlowGraph = new ResourceFlowGraph();
-        Map<Long, List<ResourceRoleSuitability<T>>> longListMap = byIdResourceRequirementItemIdIn.stream().collect(Collectors.groupingBy(ResourceRoleSuitability::getResourceRequirementItemId));
+        Map<Long, List<ResourceRoleSuitability>> longListMap = byIdResourceRequirementItemIdIn.stream().collect(Collectors.groupingBy(ResourceRoleSuitability::getResourceRequirementItemId));
 
         Set<Long> baseResourceIds = byIdResourceRequirementItemIdIn.stream().map(ResourceRoleSuitability::getBaseResourceId).collect(Collectors.toSet());
 
@@ -44,7 +44,7 @@ public class PerQueryResourceFlowGraphBuilder<T> implements ResourceFlowQueryHan
             totalResourcesRequired += countForThisRri;
 
             // Connect Resource to suitable RRI nodes
-            for (ResourceRoleSuitability<T> suitableResource : longListMap.getOrDefault(queryItem.getResourceRequirementItemId(), new ArrayList<>())) {
+            for (ResourceRoleSuitability suitableResource : longListMap.getOrDefault(queryItem.getResourceRequirementItemId(), new ArrayList<>())) {
                 resourceFlowGraph.addTaskResourcePath(queryItem.getResourceRequirementItemId(), suitableResource.getBaseResourceId());
             }
         }

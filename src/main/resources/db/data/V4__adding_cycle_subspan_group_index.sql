@@ -68,6 +68,8 @@ SELECT csgv.cycle_subspan_group_id,
        CAST(csgv.size AS INT),
        csgv.zero_indexed_cycle_day,
        csgv.cycle_id,
+       csgv.group_start_time,
+       csgv.group_end_time,
        csg_ss.subsets as subset_id_list
 FROM cycle_subspan_group_view csgv
          JOIN cycle_subspan_group_aggregate_lists csgal ON csgv.cycle_subspan_group_id = csgal.cycle_subspan_group_id

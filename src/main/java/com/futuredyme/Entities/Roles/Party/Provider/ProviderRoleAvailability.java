@@ -1,6 +1,5 @@
 package com.futuredyme.Entities.Roles.Party.Provider;
 
-import com.azure.core.annotation.Get;
 import com.futuredyme.Entities.Interfaces.IdSettable;
 import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
@@ -22,7 +21,7 @@ import java.util.function.Predicate;
 @Audited
 public class ProviderRoleAvailability implements
         SelfSerializing<ProviderRoleAvailability, ProviderRoleAvailabilityDto, Long>,
-        LongIdentifiable, IdSettable<Long>, RoleAvailability<ProviderRole>, IntersectionEntityRead<ProviderRole, CycleSubspan>  {
+        LongIdentifiable, IdSettable<Long>, RoleAvailability, IntersectionEntityRead<ProviderRole, CycleSubspan>  {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)

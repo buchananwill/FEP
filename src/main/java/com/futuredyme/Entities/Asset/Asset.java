@@ -12,8 +12,6 @@ import com.futuredyme.Entities.Roles.Asset.AssetRoleAvailability;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Dto.Generic.Secondary.AssetDto;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.RoleAvailability;
 import com.futuredyme.Entities.Roles.ResourceWithAvailability;
 import com.futuredyme.EntityViews.ResourceRequirementItemWithClassification;
@@ -39,7 +37,7 @@ public class Asset implements
         ClosureNode<Asset, AssetClosure>,
         SelfSerializing<Asset, AssetDto, Long>,
         EntityWithType<Asset, AssetType, AssetTypeDto>,
-        ResourceWithAvailability<AssetRole>,
+        ResourceWithAvailability,
         Nameable
 
 {
@@ -223,7 +221,7 @@ public class Asset implements
 
 
     @Override
-    public List<RoleAvailability<AssetRole>> getRoleAvailabilities(ResourceRequirementItemWithClassification<AssetRole> requirementItemWithClassification) {
+    public List<RoleAvailability> getRoleAvailabilities(ResourceRequirementItemWithClassification requirementItemWithClassification) {
         Long resourceRoleTypeId = requirementItemWithClassification.getResourceRoleTypeId();
         return getRoleAvailabilities()
                 .stream()
@@ -232,7 +230,7 @@ public class Asset implements
     }
 
     @Override
-    public List<RoleAvailability<AssetRole>> getRoleAvailabilities() {
+    public List<RoleAvailability> getRoleAvailabilities() {
         return new ArrayList<>(assetRoleAvailabilities);
     }
 }

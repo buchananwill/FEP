@@ -1,7 +1,5 @@
 package com.futuredyme.EntityViews.Party;
 
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
-import com.futuredyme.EntityViews.ResourceRoleSuitability;
 import com.futuredyme.EntityViews.ResourceRoleSuitabilityWithoutIndex;
 import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
@@ -9,7 +7,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
-import org.hibernate.annotations.Formula;
 import org.hibernate.annotations.Immutable;
 
 /**
@@ -20,7 +17,7 @@ import org.hibernate.annotations.Immutable;
 @Entity
 @Immutable
 @Table(name = "relevant_provider_role_suitabilities")
-public class RelevantProviderRoleSuitability implements ResourceRoleSuitabilityWithoutIndex<ProviderRole> {
+public class RelevantProviderRoleSuitability implements ResourceRoleSuitabilityWithoutIndex {
     @EmbeddedId
     private RelevantProviderRoleSuitabilityId id;
 

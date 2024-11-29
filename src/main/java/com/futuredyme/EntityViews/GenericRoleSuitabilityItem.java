@@ -1,13 +1,8 @@
 package com.futuredyme.EntityViews;
 
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
-import com.futuredyme.EntityViews.Party.RelevantProviderRoleSuitability;
-import com.futuredyme.Scheduling.Cache.WorkTaskTypeClassificationBasedCache;
-import com.futuredyme.Scheduling.TaskSources.CostFunctions.ResourceType;
-
 import java.util.function.Function;
 
-public class GenericRoleSuitabilityItem<T> implements ResourceRoleSuitability<T> {
+public class GenericRoleSuitabilityItem implements ResourceRoleSuitability {
     private final Long baseResourceId;
     private final Long resourceRequirementItemId;
     private final Long workTaskTypeId;
@@ -22,13 +17,13 @@ public class GenericRoleSuitabilityItem<T> implements ResourceRoleSuitability<T>
         this.workTaskTypeIndex = workTaskTypeIndex;
     }
 
-    public static <T> Function<ResourceRoleSuitabilityWithoutIndex<T>, GenericRoleSuitabilityItem<T>> getFactoryFunction(WorkTaskTypeClassificationBasedCache taskTypeCache) {
-        return suitability -> new GenericRoleSuitabilityItem<>(
+    public static <T> Function<ResourceRoleSuitabilityWithoutIndex, GenericRoleSuitabilityItem> getFactoryFunction(Function<Long, Integer> workTaskTypeIdToZeroIndexed) {
+        return suitability -> new GenericRoleSuitabilityItem(
                 suitability.getBaseResourceId(),
                 suitability.getResourceRequirementItemId(),
                 suitability.getWorkTaskTypeId(),
                 suitability.getRoleTypeId(),
-                taskTypeCache.getWorkTaskTypeIndexDto(suitability.getWorkTaskTypeId()).getZeroIndexed()
+                workTaskTypeIdToZeroIndexed.apply(suitability.getWorkTaskTypeId())
         );
     }
 
