@@ -7,6 +7,6 @@ import java.util.List;
 
 public record ResourceFlowNodesData<T>(
         List<? extends ResourceRoleSuitability> resourceRoleSuitabilities,
-        List<? extends ResourceRequirementItemWithClassification<T>> resourceRequirementItems
+        List<? extends ResourceRequirementItemWithClassification> resourceRequirementItems
 ) {
 }

@@ -10,12 +10,13 @@ public class GenericRoleAvailability implements RoleAvailability {
     private final Long roleTypeId;
     private final Long cycleSubspanId;
     private final Long baseEntityId;
-    private AvailabilityCode availabilityCode;
+    private AvailabilityCode availabilityCode = AvailabilityCode.FALSE;
 
-    public GenericRoleAvailability(Long roleTypeId, Long cycleSubspanId, Long baseEntityId) {
+    public GenericRoleAvailability(Long roleTypeId, Long cycleSubspanId, Long baseEntityId, AvailabilityCode availabilityCode) {
         this.roleTypeId = roleTypeId;
         this.cycleSubspanId = cycleSubspanId;
         this.baseEntityId = baseEntityId;
+        this.availabilityCode = availabilityCode;
     }
 
     @Override
@@ -42,7 +43,8 @@ public class GenericRoleAvailability implements RoleAvailability {
         return new GenericRoleAvailability(
                 roleAvailability.getRoleTypeId(),
                 roleAvailability.getCycleSubspanId(),
-                roleAvailability.getBaseEntityId()
+                roleAvailability.getBaseEntityId(),
+                roleAvailability.getAvailabilityCode()
         );
     }
 }

@@ -25,7 +25,7 @@ public class PerQueryResourceFlowGraphBuilder<T> implements ResourceFlowQueryHan
     public @NotNull ResourceFlowResponse getResourceFlowResponse(ResourceFlowQueryInterface resourceFlowQuery) {
         ResourceFlowNodesData<T> resourceFlowNodesData = inputDataSource.apply(resourceFlowQuery);
         List<? extends ResourceRoleSuitability> byIdResourceRequirementItemIdIn = resourceFlowNodesData.resourceRoleSuitabilities();
-        List<? extends ResourceRequirementItemWithClassification<T>> resourceRequirementItems = resourceFlowNodesData.resourceRequirementItems();
+        List<? extends ResourceRequirementItemWithClassification> resourceRequirementItems = resourceFlowNodesData.resourceRequirementItems();
         ResourceFlowGraphInterface resourceFlowGraph = new ResourceFlowGraph();
         Map<Long, List<ResourceRoleSuitability>> longListMap = byIdResourceRequirementItemIdIn.stream().collect(Collectors.groupingBy(ResourceRoleSuitability::getResourceRequirementItemId));
 
@@ -37,7 +37,7 @@ public class PerQueryResourceFlowGraphBuilder<T> implements ResourceFlowQueryHan
         int totalResourcesRequired = 0;
 
         // Add RRI nodes and edges from Source to RRI nodes
-        for (ResourceRequirementItemWithClassification<?> queryItem : resourceRequirementItems) {
+        for (ResourceRequirementItemWithClassification queryItem : resourceRequirementItems) {
             Integer countForThisRri = resourceFlowQuery.getLoad(queryItem.getWorkTaskTypeIndex());
             if (countForThisRri == 0) continue;
             resourceFlowGraph.addTask(queryItem.getResourceRequirementItemId(), countForThisRri);

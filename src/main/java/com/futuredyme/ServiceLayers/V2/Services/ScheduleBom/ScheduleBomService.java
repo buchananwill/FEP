@@ -10,14 +10,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class ScheduleBomService {
 
     private final CycleDataService cycleDataService;
-    private final GenericRoleDataService genericRoleDataService;
     private final ScheduleConstraintService scheduleConstraintService;
     private final WorkPlanDataService workPlanDataService;
     private final WorkTaskTypeDataService workTaskTypeDataService;
 
-    public ScheduleBomService(CycleDataService cycleDataService, GenericRoleDataService genericRoleDataService, ScheduleConstraintService scheduleConstraintService, WorkPlanDataService workPlanDataService, WorkTaskTypeDataService workTaskTypeDataService) {
+    public ScheduleBomService(CycleDataService cycleDataService, ScheduleConstraintService scheduleConstraintService, WorkPlanDataService workPlanDataService, WorkTaskTypeDataService workTaskTypeDataService) {
         this.cycleDataService = cycleDataService;
-        this.genericRoleDataService = genericRoleDataService;
         this.scheduleConstraintService = scheduleConstraintService;
         this.workPlanDataService = workPlanDataService;
         this.workTaskTypeDataService = workTaskTypeDataService;

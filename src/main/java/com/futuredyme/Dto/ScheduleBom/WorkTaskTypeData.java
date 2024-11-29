@@ -1,12 +1,15 @@
 package com.futuredyme.Dto.ScheduleBom;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.EntityViews.WorkTaskTypeAreaIndexDto;
 import com.futuredyme.Scheduling.Build.Tasks.ResourceClassificationType;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
+import lombok.Getter;
 
 import java.util.*;
 
+@Getter
 public class WorkTaskTypeData {
 
     private final WorkTaskTypeAreaIndexDto[] workTaskTypeAreaIndexDtos;
@@ -54,6 +57,7 @@ public class WorkTaskTypeData {
         return workTaskTypeAreaIndexDtoMap.get(id).getZeroIndexed();
     }
 
+    @JsonIgnore
     public Collection<Long> getWorkTaskTypeIdCollection() {
         return workTaskTypeAreaIndexDtoMap.keySet();
     }
@@ -65,7 +69,4 @@ public class WorkTaskTypeData {
         return workTaskTypeAreaIndexDtos[wttIndex].getProviderClassificationZeroIndex();
     }
 
-    public int getWorkTaskTypeArrayLength() {
-        return workTaskTypeAreaIndexDtos.length;
-    }
 }

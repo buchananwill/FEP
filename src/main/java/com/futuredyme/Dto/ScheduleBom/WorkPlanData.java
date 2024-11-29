@@ -1,5 +1,6 @@
 package com.futuredyme.Dto.ScheduleBom;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.futuredyme.Dto.Generic.Graph.GraphDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Dto.GenericNestedDto;
@@ -24,6 +25,7 @@ public class WorkPlanData {
         this.workSchemaNodeRoots = Map.copyOf(workSchemaNodeRoots);
     }
 
+    @JsonIgnore
     public List<Long> getWorkProjectSeriesSchemaIdList() {
         if (schemaIdListCache == null) {
             schemaIdListCache = workSchemaNodeRoots.values().stream().map(this::flattenToList).flatMap(Collection::stream).map(GenericNestedDto::data).map(WorkSchemaNodeDto::getWorkProjectSeriesSchemaId).filter(Objects::nonNull).distinct().toList();
@@ -31,6 +33,7 @@ public class WorkPlanData {
         return schemaIdListCache;
     }
 
+    @JsonIgnore
     private List<GenericNestedDto<WorkSchemaNodeDto>> flattenToList(GenericNestedDto<WorkSchemaNodeDto> workSchemaNodeDtoGenericNestedDto) {
         List<GenericNestedDto<WorkSchemaNodeDto>> collected = workSchemaNodeDtoGenericNestedDto.children().stream().map(this::flattenToList).flatMap(Collection::stream).collect(Collectors.toCollection(ArrayList::new));
         collected.add(workSchemaNodeDtoGenericNestedDto);

@@ -1,9 +1,11 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Schedules;
 
+import com.futuredyme.Dto.ScheduleBom.ScheduleBom;
 import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.Dto.ScheduleParametersDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudController;
+import com.futuredyme.ServiceLayers.V2.Services.ScheduleBom.ScheduleBomService;
 import com.futuredyme.ServiceLayers.V2.Services.Schedules.ScheduleService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,9 +20,16 @@ import java.util.List;
 public class ScheduleController  {
     private final Logger logger = LoggerFactory.getLogger(ScheduleController.class);
     private final ScheduleService scheduleService;
+    private final ScheduleBomService scheduleBomService;
 
-    public ScheduleController(ScheduleService scheduleService) {
+    public ScheduleController(ScheduleService scheduleService, ScheduleBomService scheduleBomService) {
         this.scheduleService = scheduleService;
+        this.scheduleBomService = scheduleBomService;
+    }
+
+    @GetMapping("/bom/{cycleId}")
+    public ResponseEntity<ScheduleBom> getScheduleBom(@PathVariable Long cycleId) {
+        return ResponseEntity.ok(scheduleBomService.getScheduleBom(cycleId));
     }
 
 
