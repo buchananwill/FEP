@@ -41,10 +41,10 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
     private ResourceClassificationType classificationType;
 
     @Setter
-    // TODO Schedule_BOM
+    // TODO Schedule_BOM DERIVED
     private int[] workTaskTypeIndexToPartyClassificationIndexArray = null;
     @Setter
-    // TODO Schedule_BOM
+    // TODO Schedule_BOM DERIVED
     private int[] workTaskTypeIndexToAssetClassificationIndexArray = null;
     private Map<Long, WorkTaskTypeAreaIndexDto> longWorkTaskTypeAreaIndexDtoMap = new HashMap<>();
 

@@ -17,12 +17,12 @@ public class AssignmentForestGrower {
     private final PartyBoxCache partyBoxCache;
     @Getter
     private final TaskSourceBoxCache taskSourceBoxCache;
-    private final AssignmentResolver assignmentResolverConcrete;
+    private final AssignmentResolver assignmentResolver;
     private static final Logger logger = LoggerFactory.getLogger(AssignmentForestGrower.class);
 
-    public AssignmentForestGrower(PartyBoxCache partyBoxCache, AssignmentResolver assignmentResolverConcrete) {
+    public AssignmentForestGrower(PartyBoxCache partyBoxCache, AssignmentResolver assignmentResolver) {
         this.partyBoxCache = partyBoxCache;
-        this.assignmentResolverConcrete = assignmentResolverConcrete;
+        this.assignmentResolver = assignmentResolver;
         taskSourceBoxCache = new MapTaskSourceBoxCache();
     }
 
@@ -57,7 +57,7 @@ public class AssignmentForestGrower {
         if (workSchemaNodeAssignment == null) return;
         NoOverlapDomainBox box = partyBoxCache.getBox(parent);
         if (taskSourceBoxCache.hasList(box)) return;
-        List<WorkSchemaNodeTaskSource> schemaNodeTaskSources = assignmentResolverConcrete.apply(workSchemaNodeAssignment);
+        List<WorkSchemaNodeTaskSource> schemaNodeTaskSources = assignmentResolver.apply(workSchemaNodeAssignment);
         schemaNodeTaskSources.forEach(source -> source.setBoxToConstrainCycle(box));
         taskSourceBoxCache.registerTaskSourceList(box, schemaNodeTaskSources);
     }

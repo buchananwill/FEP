@@ -1,17 +1,12 @@
 package com.futuredyme.EntityViews;
 
-import com.futuredyme.Entities.Party.Party;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
-import com.futuredyme.EntityViews.Party.IndividualClassificationsOnProviderRoleSuitability;
 import com.futuredyme.EntityViews.Party.ResourceRequirementItemWithoutIndex;
 import com.futuredyme.Scheduling.Cache.WorkTaskTypeClassificationBasedCache;
 import lombok.Getter;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Getter
 public class GenericResourceRequirementItem<T> implements ResourceRequirementItemWithClassification<T> {

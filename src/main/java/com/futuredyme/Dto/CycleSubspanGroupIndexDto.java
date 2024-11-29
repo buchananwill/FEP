@@ -7,6 +7,7 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.*;
 
+// TODO Schedule BOM: add the group start time and group end time to this entity.
 /**
  * DTO for {@link CycleSubspanGroupIndex}
  */
