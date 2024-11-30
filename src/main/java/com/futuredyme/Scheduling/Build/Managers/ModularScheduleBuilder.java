@@ -187,7 +187,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         ScheduleBuildConstraintsCache assetConstraintsCache = typeClassificationBasedCache.getScheduleBom().getAssetRoleData();
 
         return Map.of(
-                ResourceType.PARTY, new SimpleCacheResourceQueryHandler<>(providerConstraintsCache),
+                ResourceType.PARTY, new SimpleCacheResourceQueryHandler<>(providerConstraintsCache), //new GraphModifyingQueryHandler(typeClassificationBasedCache.getScheduleBom(), ResourceType.PARTY),
                 ResourceType.ASSET, new SimpleCacheResourceQueryHandler<>(assetConstraintsCache)
         );
     }

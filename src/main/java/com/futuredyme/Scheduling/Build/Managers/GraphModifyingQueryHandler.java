@@ -38,14 +38,17 @@ public class GraphModifyingQueryHandler implements ResourceFlowQueryHandler {
         List<Integer> integerList = IntStream.range(0, workTaskTypeIdCollection.length).boxed().toList();
         List<ResourceRequirementItemWithClassification> requirementList = scheduleBuildConstraintsCache.getRequirementList(integerList);
         for (ResourceRequirementItemWithClassification resourceRequirementItemWithClassification : requirementList) {
-            flowGraphInterface.addTask(resourceRequirementItemWithClassification.getResourceRequirementItemId(), 0);
+            Long taskId = resourceRequirementItemWithClassification.getResourceRequirementItemId();
+            flowGraphInterface.addTask(taskId, 0);
         }
 
         // Set up all possible resource nodes.
         List<ResourceRoleSuitability> suitabilityList = scheduleBuildConstraintsCache.getSuitabilityList(integerList);
         for (ResourceRoleSuitability resourceRoleSuitability : suitabilityList) {
-            flowGraphInterface.addResourceIfNotPresent(resourceRoleSuitability.getBaseResourceId(), 1);
-            flowGraphInterface.addTaskResourcePath(resourceRoleSuitability.getBaseResourceId(), resourceRoleSuitability.getResourceRequirementItemId(), 1);
+            Long baseResourceId = resourceRoleSuitability.getBaseResourceId();
+            flowGraphInterface.addResourceIfNotPresent(baseResourceId, 1);
+            Long taskId = resourceRoleSuitability.getResourceRequirementItemId();
+            flowGraphInterface.addTaskResourcePath(taskId, baseResourceId, 1);
         }
     }
 

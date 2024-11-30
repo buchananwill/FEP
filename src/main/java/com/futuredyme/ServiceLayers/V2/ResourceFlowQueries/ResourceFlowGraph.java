@@ -50,9 +50,11 @@ public class ResourceFlowGraph implements ResourceFlowGraphInterface {
     }
 
     @Override
-    public void addResourceIfNotPresent(Long baseResourceId, int load) {
+    public void addResourceIfNotPresent(Long baseResourceId, int capacity) {
         if (resourceIndexMap.containsKey(baseResourceId)) {
-            setMaxResourceCapacity(baseResourceId, load);
+            setMaxResourceCapacity(baseResourceId, capacity);
+        } else {
+            addResource(baseResourceId, capacity);
         }
     }
 
@@ -94,7 +96,12 @@ public class ResourceFlowGraph implements ResourceFlowGraphInterface {
     public void addTaskResourcePath(Long taskId, Long resourceId, double capacity) {
         Integer taskIndex = taskIndexMap.get(taskId);
         Integer resourceIndex = resourceIndexMap.get(resourceId);
-        DefaultWeightedEdge defaultWeightedEdge = graph.addEdge(taskIndex, resourceIndex);
+        DefaultWeightedEdge defaultWeightedEdge = null;
+        try {
+            defaultWeightedEdge = graph.addEdge(taskIndex, resourceIndex);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
         graph.setEdgeWeight(defaultWeightedEdge, capacity);
     }
 

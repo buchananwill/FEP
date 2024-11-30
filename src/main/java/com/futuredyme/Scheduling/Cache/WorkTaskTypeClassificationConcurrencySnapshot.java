@@ -18,6 +18,7 @@ public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentif
     private final Map<Integer, Set<WorkProjectSeriesFactory>> classificationSetMap;
     private final Map<Integer, Map<Integer, Set<WorkProjectSeriesFactory>>> classificationToCycleSubspanIndexAllocationCacheMap;
     private final Map<Integer, Map<CycleSubspanGroupIndexDto, Set<WorkProjectSeriesFactory>>> workTaskTypeClassificationMapMap = new HashMap<>();
+    private final Map<Integer, List<CycleSubspanGroupIndexDto>> allAllocatedCycleSubspanGroups = new HashMap<>();
     private final Function<Integer, Integer> workTaskTypeToClassificationIdFunction;
 
     public WorkTaskTypeClassificationConcurrencySnapshot(
@@ -41,11 +42,13 @@ public class WorkTaskTypeClassificationConcurrencySnapshot<T extends LongIdentif
     @Override
     public List<CycleSubspanGroupIndexDto> getAllAllocatedCycleSubspanGroups(Integer workTaskType) {
         Integer classification = workTaskTypeToClassificationIdFunction.apply(workTaskType);
+        return allAllocatedCycleSubspanGroups.computeIfAbsent(classification, k -> {
         Set<WorkProjectSeriesFactory> workProjectSeries = classificationSetMap.get(classification);
         return workProjectSeries.stream()
                 .map(WorkProjectSeriesFactory::getAllocationSet)
                 .flatMap(Collection::stream)
                 .toList();
+        });
     }
 
 

@@ -53,7 +53,7 @@ public class ResourceFlowGraphService {
 
 //        List<RelevantProviderRoleSuitability> byIdResourceRequirementItemIdIn = relevantProviderRoleSuitabilityRepository.findById_ResourceRequirementItemIdIn(rriIdList);
 
-        return new ResourceFlowNodesData<>(null, null
+        return new ResourceFlowNodesData(null, null
         //        byIdResourceRequirementItemIdIn, resourceRequirementItems
         );
     }
