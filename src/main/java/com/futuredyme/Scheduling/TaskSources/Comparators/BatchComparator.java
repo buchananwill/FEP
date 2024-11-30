@@ -83,7 +83,7 @@ public enum BatchComparator {
                     int result = 0;
                     while (result == 0 && !integerList1.isEmpty() && !integerList2.isEmpty()) {
                         Integer integer1 = integerList1.remove(0);
-                        Integer integer2 = integerList1.remove(0);
+                        Integer integer2 = integerList2.remove(0);
                         if (integer1 < integer2) result = -1;
                         if (integer2 < integer1) result = 1;
                     }

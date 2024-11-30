@@ -31,7 +31,7 @@ public class AssignmentForestGrower {
 
     public void growForest(ScheduleBom scheduleBom) {
         WorkPlanData workPlanData = scheduleBom.getWorkPlanData();
-        Map<Long, List<OrganizationWorkPlanDto>> parentToChildMap  = workPlanData.getParentToChildMap();
+
 
         List<DataNodeDto<OrganizationWorkPlanDto>> nodes = workPlanData.getOrganizationDtoGraphDto().nodes();
         // 1. Create boxes
@@ -40,7 +40,7 @@ public class AssignmentForestGrower {
         }
         // 2. Join up hierarchy
         for (DataNodeDto<OrganizationWorkPlanDto> node : nodes) {
-            List<OrganizationWorkPlanDto> organizationWorkPlanDtos = parentToChildMap.get(node.getId());
+            List<OrganizationWorkPlanDto> organizationWorkPlanDtos = workPlanData.getChildren(node.getId());
             for (OrganizationWorkPlanDto organizationWorkPlanDto : organizationWorkPlanDtos) {
                 NoOverlapDomainBox parentBox = partyBoxCache.getBox(node.data());
                 NoOverlapDomainBox childBox = partyBoxCache.getBox(organizationWorkPlanDto);

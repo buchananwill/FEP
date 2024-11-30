@@ -41,15 +41,14 @@ public class WorkPlanData {
         return schemaIdListCache;
     }
 
-    @JsonIgnore
+
     private List<GenericNestedDto<WorkSchemaNodeDto>> flattenToList(GenericNestedDto<WorkSchemaNodeDto> workSchemaNodeDtoGenericNestedDto) {
         List<GenericNestedDto<WorkSchemaNodeDto>> collected = workSchemaNodeDtoGenericNestedDto.children().stream().map(this::flattenToList).flatMap(Collection::stream).collect(Collectors.toCollection(ArrayList::new));
         collected.add(workSchemaNodeDtoGenericNestedDto);
         return collected;
     }
 
-    @JsonIgnore
-    public Map<Long, List<OrganizationWorkPlanDto>> getParentToChildMap() {
+    private Map<Long, List<OrganizationWorkPlanDto>> getParentToChildMap() {
         if (parentToChildMapCache == null) {
             parentToChildMapCache = new HashMap<>();
             idToDataNodeDtoMap = MappingFunctions.mapIdsToEntities(organizationDtoGraphDto.nodes());
@@ -74,5 +73,9 @@ public class WorkPlanData {
     public int getRelativeGeneration(OrganizationWorkPlanDto owner1, OrganizationWorkPlanDto owner2) {
         // TODO: Implement this with JGraphT.
         return 0;
+    }
+
+    public List<OrganizationWorkPlanDto> getChildren(Long id) {
+        return getParentToChildMap().getOrDefault(id, new ArrayList<>());
     }
 }
