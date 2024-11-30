@@ -3,10 +3,11 @@ package com.futuredyme.Scheduling.Build.Managers;
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Algorithms.QueueTree.BuildMetricExtractor;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
-import com.futuredyme.DataStructures.AuctionHouseStateShort;
 import com.futuredyme.Dto.*;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
+import com.futuredyme.Dto.ScheduleBom.OrganizationWorkPlanDto;
+import com.futuredyme.Dto.ScheduleBom.ScheduleBom;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Entities.Party.Organization.Organization;
@@ -14,22 +15,13 @@ import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItem;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.EntityViews.Party.OrganizationLeafTotalAllocationFeasibility;
-import com.futuredyme.EntityViews.WorkSchemaNode.ParallelWpsNeededForCarouselOption;
 import com.futuredyme.EntityViews.WorkSchemaNode.ParallelWpsNeededForCarouselOptionDto;
-import com.futuredyme.EntityViews.WorkSchemaNode.ParallelWpsNeededForCarouselOptionRepository;
-import com.futuredyme.EntityViews.WorkTaskTypeAreaRank;
-import com.futuredyme.EntityViews.WorkTaskTypeAreaRankDto;
-import com.futuredyme.EntityViews.WorkTaskTypeAreaRankRepository;
-import com.futuredyme.EntityViews.time.CycleSubspanIndex;
-import com.futuredyme.EntityViews.time.CycleSubspanIndexDto;
-import com.futuredyme.EntityViews.time.CycleSubspanIndexRepository;
 import com.futuredyme.Scheduling.Build.Boxes.*;
 import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
 import com.futuredyme.Scheduling.Build.Process.ProcessBuild;
 import com.futuredyme.Scheduling.Build.TaskBatchQueue.TaskForestQueueBuilder;
 import com.futuredyme.Scheduling.Build.Tasks.AssignmentResolver;
 import com.futuredyme.Scheduling.Build.Tasks.AssignmentResolverEntity;
-import com.futuredyme.Scheduling.Build.Tasks.ResourceClassificationType;
 import com.futuredyme.Scheduling.Build.TasksWithBoxes.AssignmentForestGrower;
 import com.futuredyme.Scheduling.Build.TasksWithBoxes.TaskSourceBoxCache;
 import com.futuredyme.Scheduling.Cache.*;
@@ -45,7 +37,7 @@ import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaReposito
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationService;
-import com.futuredyme.ServiceLayers.V2.Services.Schedules.ScheduleConstraintService;
+import com.futuredyme.ServiceLayers.V2.Services.ScheduleBom.ScheduleBomService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeGraphService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.context.annotation.Scope;
@@ -63,16 +55,12 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     public static final String COLON_SEPARATOR = ":";
     private final BuildMetricExtractor<WorkProjectSeriesFactory, CycleWorkerGrouping, BuildMetric> metricExtractor;
     private final WorkTaskTypeClassificationBasedCache workProjectSeriesCache;
-    private final TimetableQueryProducer timetableQueryProducer;
     private final OrganizationService organizationService;
     private final OrganizationLeafTotalAllocationFeasibilityRepository organizationLeafTotalAllocationFeasibilityRepository;
-    private final ScheduleConstraintService scheduleConstraintService;
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
     private final WorkSchemaNodeGraphService workSchemaNodeGraphService;
     private final StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository;
-    private final WorkTaskTypeAreaRankRepository workTaskTypeAreaRankRepository;
-    private final CycleSubspanIndexRepository cycleSubspanIndexRepository;
-    private final ParallelWpsNeededForCarouselOptionRepository parallelWpsNeededForCarouselOptionRepository;
+    private final ScheduleBomService scheduleBomService;
     private TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> taskQueueBuilder;
     private AssignmentForestGrower assignmentForestGrower;
     private AssignmentResolver<Supplier<Long>> assignmentResolverConcrete;
@@ -80,28 +68,19 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private TaskSourceBoxCache taskBoxSourceCache;
 
     public ModularScheduleBuilder(
-            TimetableQueryProducer timetableQueryProducer,
             OrganizationService organizationService,
             OrganizationLeafTotalAllocationFeasibilityRepository organizationLeafTotalAllocationFeasibilityRepository,
-            ScheduleConstraintService scheduleConstraintService,
-            WorkTaskTypeAreaRankRepository workTaskTypeAreaRankRepository,
-            CycleSubspanIndexRepository cycleSubspanIndexRepository,
-            ParallelWpsNeededForCarouselOptionRepository parallelWpsNeededForCarouselOptionRepository,
             WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository,
-            WorkSchemaNodeGraphService workSchemaNodeGraphService, StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository) {
-        this.timetableQueryProducer = timetableQueryProducer;
+            WorkSchemaNodeGraphService workSchemaNodeGraphService, StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository, ScheduleBomService scheduleBomService) {
         this.organizationService = organizationService;
 
         workProjectSeriesCache = new WorkTaskTypeClassificationBasedCache();
         metricExtractor = new CycleBuildMetricExtractor();
         this.organizationLeafTotalAllocationFeasibilityRepository = organizationLeafTotalAllocationFeasibilityRepository;
-        this.scheduleConstraintService = scheduleConstraintService;
-        this.workTaskTypeAreaRankRepository = workTaskTypeAreaRankRepository;
-        this.cycleSubspanIndexRepository = cycleSubspanIndexRepository;
-        this.parallelWpsNeededForCarouselOptionRepository = parallelWpsNeededForCarouselOptionRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.workSchemaNodeGraphService = workSchemaNodeGraphService;
         this.staticDeliveryAllocationItemRepository = staticDeliveryAllocationItemRepository;
+        this.scheduleBomService = scheduleBomService;
     }
 
     public static Comparator<Organization> getOrganizationNameComparator() {
@@ -157,9 +136,10 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     public TaskSourceBoxCache getTaskSourceBoxCache(ScheduleDto scheduleDto, WorkTaskTypeClassificationBasedCache typeClassificationBasedCache) {
         if (taskBoxSourceCache == null) {
             AssignmentResolver<Supplier<Long>> assignmentResolverConcrete = getAssignmentResolver(scheduleDto, typeClassificationBasedCache);
-            PartyBoxCache partyBoxCache = getPartyBoxCache(scheduleDto);
+            PartyBoxCache partyBoxCache = getPartyBoxCache(typeClassificationBasedCache.getScheduleBom());
             AssignmentForestGrower assignmentForestGrower = getAssignmentForestGrower(partyBoxCache, assignmentResolverConcrete);
             taskBoxSourceCache = assignmentForestGrower.getTaskSourceBoxCache();
+            List<OrganizationWorkPlanDto> rootOrganizations2  = typeClassificationBasedCache.getScheduleBom().getWorkPlanData().getOrganizationRoots();
             List<Organization> rootOrganizations = organizationService.findRootOrganizations();
             rootOrganizations.stream()
                     .map(Organization::getWorkSchemaNodeAssignment)
@@ -171,17 +151,8 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
 
     private WorkTaskTypeClassificationBasedCache initializeLiveState(ScheduleDto scheduleDto) {
-        List<WorkTaskTypeAreaRankDto> workTaskTypeAreaRankDtos = workTaskTypeAreaRankRepository.findAll().stream().map(WorkTaskTypeAreaRank::convertToDto).collect(Collectors.toList());
-        List<CycleSubspanIndexDto> cycleSubspanIndexDtoList = cycleSubspanIndexRepository.findByCycleId(scheduleDto.cycleId()).stream().map(CycleSubspanIndex::convertToDto).collect(Collectors.toList());
-        workProjectSeriesCache.setLiveStateForIndividualWorkTaskTypes(workTaskTypeAreaRankDtos, cycleSubspanIndexDtoList);
-        int taskTypeByAssetClassificationMaxRank = workTaskTypeAreaRankDtos.stream().mapToInt(WorkTaskTypeAreaRankDto::assetClassificationRank).max().orElse(0);
-        int taskTypesByPartyClassificationMaxRank = workTaskTypeAreaRankDtos.stream().mapToInt(WorkTaskTypeAreaRankDto::providerClassificationRank).max().orElse(0);
-        int minIndex = Math.min(taskTypeByAssetClassificationMaxRank, taskTypesByPartyClassificationMaxRank);
-        ResourceClassificationType classificationType = taskTypeByAssetClassificationMaxRank == minIndex ? ResourceClassificationType.ASSET : ResourceClassificationType.PARTY;
-        if (minIndex > 0xFFFFL) throw new IllegalArgumentException("Task type count exceeded permitted amount.");
-        int size = cycleSubspanIndexDtoList.size();
-        if (size > 0xFFFFL) throw new IllegalArgumentException("CycleSubspan count exceeded permitted amount.");
-        workProjectSeriesCache.setLiveStateForClassification(new AuctionHouseStateShort((short) size,(short) minIndex), classificationType);
+        ScheduleBom scheduleBom = scheduleBomService.getScheduleBom(scheduleDto.cycleId());
+        workProjectSeriesCache.initializeLiveState(scheduleBom);
         return workProjectSeriesCache;
     }
 
@@ -240,8 +211,8 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
         if (assignmentResolverConcrete == null) {
             Map<ResourceType, ResourceFlowQueryHandler> queryHandlerMap = getResourceFlowQueryHandlerMap(typeClassificationBasedCache);
-            Map<Long, ParallelWpsNeededForCarouselOptionDto> carouselOptionDtoMap = MappingFunctions.mapIdsToEntities(parallelWpsNeededForCarouselOptionRepository.findAll().stream().map(ParallelWpsNeededForCarouselOption::convertToDto).collect(Collectors.toList()));
-            TimetableQuery timetableQuery = timetableQueryProducer.apply(scheduleDto.cycleId());
+            Map<Long, ParallelWpsNeededForCarouselOptionDto> carouselOptionDtoMap = typeClassificationBasedCache.getScheduleBom().getWorkPlanData().getWorkSchemaNodeIdToCarouselOptionDataMap();
+            TimetableQuery timetableQuery = new TimetableQuery(typeClassificationBasedCache.getScheduleBom().getCycleData().getCycleSubspanGroupIndexDtos());
             Map<Long, WorkProjectSeriesSchemaDto> schemaDtoMap = MappingFunctions.mapIdsToEntities(workProjectSeriesSchemaRepository.findAll().stream().map(WorkProjectSeriesSchema::convertToDto).collect(Collectors.toList()));
             Map<Long, GenericNestedDto<WorkSchemaNodeDto>> genericNestedDtoMap = workSchemaNodeGraphService.getNestedEntityTreeList().stream()
                     .collect(Collectors.toMap(
@@ -270,8 +241,8 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     private @NotNull Map<ResourceType, ResourceFlowQueryHandler> getResourceFlowQueryHandlerMap(WorkTaskTypeClassificationBasedCache typeClassificationBasedCache) {
 
-        ScheduleBuildConstraintsCache providerConstraintsCache = scheduleConstraintService.getProviderConstraintsCache(id -> typeClassificationBasedCache.getWorkTaskTypeIndexDto(id).getIndex(), typeClassificationBasedCache.getWorkTaskTypeIdList(), typeClassificationBasedCache::getPartyClassificationIndex);
-        ScheduleBuildConstraintsCache assetConstraintsCache = scheduleConstraintService.getAssetConstraintsCache(id -> typeClassificationBasedCache.getWorkTaskTypeIndexDto(id).getIndex(), typeClassificationBasedCache.getWorkTaskTypeIdList(), typeClassificationBasedCache::getAssetClassificationIndex);
+        ScheduleBuildConstraintsCache providerConstraintsCache = typeClassificationBasedCache.getScheduleBom().getProviderRoleData();
+        ScheduleBuildConstraintsCache assetConstraintsCache = typeClassificationBasedCache.getScheduleBom().getAssetRoleData();
 
         return Map.of(
                 ResourceType.PARTY, new SimpleCacheResourceQueryHandler<>(providerConstraintsCache),
@@ -279,8 +250,8 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         );
     }
 
-    private @NotNull PartyBoxCache getPartyBoxCache(ScheduleDto scheduleDto) {
-        if (partyBoxCache == null) partyBoxCache = new HashMapOrganizationBoxCache(new BoxSupplier(new CycleDomainFactory(timetableQueryProducer.apply(scheduleDto.cycleId()))));
+    private @NotNull PartyBoxCache getPartyBoxCache(ScheduleBom scheduleBom) {
+        if (partyBoxCache == null) partyBoxCache = new HashMapOrganizationBoxCache(new BoxSupplier(new CycleDomainFactory(new TimetableQuery(scheduleBom.getCycleData().getCycleSubspanGroupIndexDtos()))));
         return partyBoxCache;
     }
 

@@ -26,8 +26,8 @@ public class ScheduleBomService {
         CycleData cycleData = cycleDataService.getCycleData(cycleId);
         WorkPlanData workPlanData = workPlanDataService.getWorkPlanData();
         WorkTaskTypeData workTaskTypeData = workTaskTypeDataService.getWorkTaskTypeData(workPlanData.getWorkProjectSeriesSchemaIdList());
-        ScheduleBuildConstraintsCache providerConstraintsCache = scheduleConstraintService.getProviderConstraintsCache(workTaskTypeData::getWorkTaskTypeZeroIndexFromId, workTaskTypeData.getWorkTaskTypeIdCollection(), workTaskTypeData::getWorkTaskTypeProviderRoleClassificationZeroIndex);
-        ScheduleBuildConstraintsCache assetConstraintsCache = scheduleConstraintService.getAssetConstraintsCache(workTaskTypeData::getWorkTaskTypeZeroIndexFromId, workTaskTypeData.getWorkTaskTypeIdCollection(), workTaskTypeData::getWorkTaskTypeAssetRoleClassificationZeroIndex);
+        ScheduleBuildConstraintsCache providerConstraintsCache = scheduleConstraintService.getProviderConstraintsCache(workTaskTypeData::getWorkTaskTypeIndexFromId, workTaskTypeData.getWorkTaskTypeIdCollection(), workTaskTypeData::getWorkTaskTypeProviderRoleClassificationZeroIndex);
+        ScheduleBuildConstraintsCache assetConstraintsCache = scheduleConstraintService.getAssetConstraintsCache(workTaskTypeData::getWorkTaskTypeIndexFromId, workTaskTypeData.getWorkTaskTypeIdCollection(), workTaskTypeData::getWorkTaskTypeAssetRoleClassificationZeroIndex);
 
         return new ScheduleBom(
                 cycleData,

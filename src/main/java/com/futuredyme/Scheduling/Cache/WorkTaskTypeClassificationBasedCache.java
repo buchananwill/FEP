@@ -5,11 +5,11 @@ import com.futuredyme.DataStructures.AuctionHouseStateShort;
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryArray;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryInterface;
+import com.futuredyme.Dto.ScheduleBom.ScheduleBom;
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Scheduling.Build.Tasks.ResourceClassificationType;
 import com.futuredyme.EntityViews.WorkTaskTypeAreaRankDto;
-import com.futuredyme.EntityViews.time.CycleSubspanIndexDto;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
 import lombok.Getter;
@@ -30,23 +30,13 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
 
     private final BandwidthClassificationGraphManager<Party> partyClassificationManager;
     private final BandwidthClassificationGraphManager<Asset> assetClassificationManager;
+    @Getter
+    @Setter
+    private ScheduleBom scheduleBom;
     // TODO Make this final and re-work the modular schedule builder.
     @Getter
     private AuctionHouseStateShort liveStateForClassification = null;
     private AuctionHouseStateShort liveStateForIndividualWorkTaskTypes = null;
-
-    // TODO Schedule_BOM
-    private WorkTaskTypeAreaRankDto[] workTaskTypeArray;
-    // TODO Schedule_BOM
-    private ResourceClassificationType classificationType;
-
-    @Setter
-    // TODO Schedule_BOM DERIVED
-    private int[] workTaskTypeIndexToPartyClassificationIndexArray = null;
-    @Setter
-    // TODO Schedule_BOM DERIVED
-    private int[] workTaskTypeIndexToAssetClassificationIndexArray = null;
-    private Map<Long, WorkTaskTypeAreaRankDto> longWorkTaskTypeAreaIndexDtoMap = new HashMap<>();
 
     public WorkTaskTypeClassificationBasedCache() {
         partyClassificationManager = new BandwidthClassificationGraphManager<>(this::getPartyClassificationIndex);
@@ -55,12 +45,12 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
 
     @Override
     public Integer getPartyClassificationIndex(Integer index) {
-        return getClassificationForWorkTaskTypeIndex(index, workTaskTypeIndexToPartyClassificationIndexArray);
+        return getWorkTaskTypeAreaRankDtos()[index].getProviderClassificationIndex();
     }
 
     @Override
     public Integer getAssetClassificationIndex(Integer index) {
-        return getClassificationForWorkTaskTypeIndex(index, workTaskTypeIndexToAssetClassificationIndexArray);
+        return getWorkTaskTypeAreaRankDtos()[index].getAssetClassificationIndex();
     }
 
     @Override
@@ -116,11 +106,12 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
      */
     @Override
     public ResourceFlowQueryInterface getCurrentWorkTaskLoadByWorkTaskTypeIndex(CycleSubspanGroupIndexDto cycleSubspanGroup) {
-        int[] responseArray = new int[workTaskTypeArray.length];
+        WorkTaskTypeAreaRankDto[] workTaskTypeAreaRankDtos = getWorkTaskTypeAreaRankDtos();
+        int[] responseArray = new int[workTaskTypeAreaRankDtos.length];
         cycleSubspanGroup.getCycleSubspanIndexIntSetZeroIndexed()
                 .forEach(cycleSubspan -> {
-                    for (int i = 0, workTaskTypeArrayLength = workTaskTypeArray.length; i < workTaskTypeArrayLength; i++) {
-                        WorkTaskTypeAreaRankDto workTaskType = workTaskTypeArray[i];
+                    for (int i = 0, workTaskTypeArrayLength = workTaskTypeAreaRankDtos.length; i < workTaskTypeArrayLength; i++) {
+                        WorkTaskTypeAreaRankDto workTaskType = workTaskTypeAreaRankDtos[i];
                         if (workTaskType != null) {
                                         int alternativeValue = liveStateForIndividualWorkTaskTypes.get(cycleSubspan.shortValue(), (short) workTaskType.getIndex());
                             responseArray[i] = Math.max(alternativeValue, responseArray[i]);
@@ -138,18 +129,18 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
     }
 
     @Override
-    public WorkTaskTypeAreaRankDto getWorkTaskTypeIndexDto(int workTaskTypeIndex) {
-        return workTaskTypeArray[workTaskTypeIndex];
+    public WorkTaskTypeAreaRankDto getWorkTaskTypeAreaRankDto(int workTaskTypeIndex) {
+        return getWorkTaskTypeAreaRankDtos()[workTaskTypeIndex];
     }
 
     @Override
-    public WorkTaskTypeAreaRankDto getWorkTaskTypeIndexDto(Long id) {
-        return longWorkTaskTypeAreaIndexDtoMap.get(id);
+    public WorkTaskTypeAreaRankDto getWorkTaskTypeAreaRankDto(Long id) {
+        return scheduleBom.getWorkTaskTypeData().getWorkTaskTypeAreaRankDto(id);
     }
 
     private void updateAllCache(CycleSubspanGroupIndexDto cycleSubSpanGroup, Function<Integer, Integer> integerFunction, WorkProjectSeriesFactory workTaskTypeworkProjectSeriesFactory) {
         boolean increment = integerFunction.apply(0) > 0;
-        int taskTypeClassificationIndex = classificationType.equals(ResourceClassificationType.ASSET) ? workTaskTypeworkProjectSeriesFactory.getAssetClassificationZeroIndex() : workTaskTypeworkProjectSeriesFactory.getProviderClassificationZeroIndex();
+        int taskTypeClassificationIndex = getPrimaryResourceClassificationType().equals(ResourceClassificationType.ASSET) ? workTaskTypeworkProjectSeriesFactory.getAssetClassificationZeroIndex() : workTaskTypeworkProjectSeriesFactory.getProviderClassificationZeroIndex();
         if (indexExceedsShortRange(taskTypeClassificationIndex))
             throw new IllegalArgumentException("TaskTypeIndex out of range");
         short workTaskTypeIndex = (short) workTaskTypeworkProjectSeriesFactory.getWorkTaskTypeZeroIndex();
@@ -167,43 +158,26 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
         );
     }
 
-    private int getClassificationForWorkTaskTypeIndex(Integer index, int[] classificationArray) {
-        if (classificationArray == null) return -1;
-        if (index >= classificationArray.length) return -1;
-        return classificationArray[index];
+    private ResourceClassificationType getPrimaryResourceClassificationType() {
+        return scheduleBom.getWorkTaskTypeData().getPrimaryResourceClassificationType();
     }
 
-    public void setLiveStateForClassification(AuctionHouseStateShort liveState, ResourceClassificationType classificationType) {
-        this.liveStateForClassification = liveState;
-        this.classificationType = classificationType;
+    private WorkTaskTypeAreaRankDto[] getWorkTaskTypeAreaRankDtos() {
+        return scheduleBom.getWorkTaskTypeData().getWorkTaskTypeAreaRankDtos();
     }
 
-    public void setLiveStateForIndividualWorkTaskTypes(List<WorkTaskTypeAreaRankDto> workTaskTypeAreaRankDtos, List<CycleSubspanIndexDto> cycleSubspanIndexDtoList) {
-        int maxWorkTaskTypeIndex = workTaskTypeAreaRankDtos.size();
-        if (maxWorkTaskTypeIndex > 0xFFFFL) throw new IllegalArgumentException("Task type count exceeded permitted amount. Limited to short range (~32k) for performance reasons.");
-        int size = cycleSubspanIndexDtoList.size();
-        if (size > 0xFFFFL) throw new IllegalArgumentException("CycleSubspan count exceeded permitted amount. Limited to short range (~32k) for performance reasons.");
-        this.liveStateForIndividualWorkTaskTypes = new AuctionHouseStateShort(Integer.valueOf(size).shortValue(), Integer.valueOf(maxWorkTaskTypeIndex).shortValue());
-        this.workTaskTypeArray = new WorkTaskTypeAreaRankDto[maxWorkTaskTypeIndex];
-        this.workTaskTypeIndexToAssetClassificationIndexArray = new int[maxWorkTaskTypeIndex];
-        this.workTaskTypeIndexToPartyClassificationIndexArray = new int[maxWorkTaskTypeIndex];
-        workTaskTypeAreaRankDtos.forEach(this::addWorkTaskTypeToArray);
-//        longWorkTaskTypeAreaIndexDtoMap = MappingFunctions.mapIdsToEntities(workTaskTypeAreaIndexDtos);
-    }
-
-    private void addWorkTaskTypeToArray(@NotNull WorkTaskTypeAreaRankDto workTaskTypeAreaRankDto) {
-
-        int taskTypeIndex = workTaskTypeAreaRankDto.getIndex();
-        short workTaskTypeIndex = (short) taskTypeIndex;
-        longWorkTaskTypeAreaIndexDtoMap.put(workTaskTypeAreaRankDto.getId(), workTaskTypeAreaRankDto);
-        if (workTaskTypeArray[workTaskTypeIndex] == null) {
-            workTaskTypeArray[workTaskTypeIndex] = workTaskTypeAreaRankDto;
-            workTaskTypeIndexToPartyClassificationIndexArray[taskTypeIndex] = workTaskTypeAreaRankDto.getProviderClassificationIndex();
-            workTaskTypeIndexToAssetClassificationIndexArray[taskTypeIndex] = workTaskTypeAreaRankDto.getAssetClassificationIndex();
-        }
+    public void initializeLiveState(ScheduleBom scheduleBom) {
+        setScheduleBom(scheduleBom);
+        int workTaskTypeArrayLength = getWorkTaskTypeAreaRankDtos().length;
+        int cycleSubspanArrayLength = this.scheduleBom.getCycleData().getCycleSubspanArrayLength();
+        if (workTaskTypeArrayLength > 0xFFFFL) throw new IllegalArgumentException("Task type count exceeded permitted amount. Limited to short range (~32k) for performance reasons.");
+        if (cycleSubspanArrayLength > 0xFFFFL) throw new IllegalArgumentException("CycleSubspan count exceeded permitted amount. Limited to short range (~32k) for performance reasons.");
+        this.liveStateForIndividualWorkTaskTypes = new AuctionHouseStateShort(Integer.valueOf(cycleSubspanArrayLength).shortValue(), Integer.valueOf(workTaskTypeArrayLength).shortValue());
+        int arrayLengthForPrimaryResourceClassificationType = scheduleBom.getWorkTaskTypeData().getArrayLengthForPrimaryResourceClassificationType();
+        this.liveStateForClassification = (new AuctionHouseStateShort((short) cycleSubspanArrayLength,(short) arrayLengthForPrimaryResourceClassificationType));
     }
 
     public Collection<Long> getWorkTaskTypeIdList() {
-        return longWorkTaskTypeAreaIndexDtoMap.keySet();
+        return scheduleBom.getWorkTaskTypeData().getWorkTaskTypeIdCollection();
     }
 }

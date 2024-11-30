@@ -39,4 +39,8 @@ public class WorkPlanData {
         collected.add(workSchemaNodeDtoGenericNestedDto);
         return collected;
     }
+
+    public List<OrganizationWorkPlanDto> getOrganizationRoots() {
+        return null; // todo: IMPLEMENT
+    }
 }

@@ -18,12 +18,10 @@ import java.util.function.Function;
 public class CaptiveTimeCostFunction extends AllocationCostFunction {
 
     private final CaptiveTimeOutliers outliersMap;
-    private final Function<CycleSubspanGroupIndexDto, CycleSubspanGroupViewDto> indexToViewFunction;
     private final Double costCoefficient;
 
-    public CaptiveTimeCostFunction(CaptiveTimeOutliers captiveTimeOutliers, Function<CycleSubspanGroupIndexDto, CycleSubspanGroupViewDto> indexToViewFunction, Double costCoefficient) {
+    public CaptiveTimeCostFunction(CaptiveTimeOutliers captiveTimeOutliers, Double costCoefficient) {
         this.outliersMap = captiveTimeOutliers;
-        this.indexToViewFunction = indexToViewFunction;
         this.costCoefficient = costCoefficient;
     }
 
@@ -39,14 +37,13 @@ public class CaptiveTimeCostFunction extends AllocationCostFunction {
             WorkTaskTypeConcurrencySnapshot<Party> partySnapshot = snapshotFunction.apply(allocationContext);
             Integer workTaskTypeThisRequest = workProjectSeriesFactory.getWorkTaskTypeIndex(taskRequest);
             List<CycleSubspanGroupIndexDto> cycleSubspanGroupList = partySnapshot.getAllAllocatedCycleSubspanGroups(workTaskTypeThisRequest);
-            List<CycleSubspanGroupViewDto> list = cycleSubspanGroupList.stream().map(allocationContext::getcycleSubspanGroupViewDto).toList();
-            CaptiveTimeOutliers captiveTimeOutliers = CaptiveTimeOutliersFactory.create(list);
-            return new CaptiveTimeCostFunction(captiveTimeOutliers, allocationContext::getcycleSubspanGroupViewDto, 1D);
+            CaptiveTimeOutliers captiveTimeOutliers = CaptiveTimeOutliersFactory.create(cycleSubspanGroupList);
+            return new CaptiveTimeCostFunction(captiveTimeOutliers, 1D);
         }
     }
 
     @Override
     public Double apply(CycleSubspanGroupIndexDto cycleSubspanGroup) {
-        return (double) outliersMap.computeCaptiveTimeDelta(indexToViewFunction.apply(cycleSubspanGroup)).toMinutes() * costCoefficient;
+        return (double) outliersMap.computeCaptiveTimeDelta(cycleSubspanGroup).toMinutes() * costCoefficient;
     }
 }

@@ -34,7 +34,7 @@ public interface SchedulingWorkProjectSeriesCache {
 
     AuctionHouseStateChunked getStateChunked();
 
-    WorkTaskTypeAreaRankDto getWorkTaskTypeIndexDto(int workTaskTypeIndex);
+    WorkTaskTypeAreaRankDto getWorkTaskTypeAreaRankDto(int workTaskTypeIndex);
 
-    WorkTaskTypeAreaRankDto getWorkTaskTypeIndexDto(Long id);
+    WorkTaskTypeAreaRankDto getWorkTaskTypeAreaRankDto(Long id);
 }

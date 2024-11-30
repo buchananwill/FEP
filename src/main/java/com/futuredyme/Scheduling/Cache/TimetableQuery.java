@@ -1,8 +1,6 @@
 package com.futuredyme.Scheduling.Cache;
 
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
-import com.futuredyme.EntityViews.time.CycleSubspanGroupViewDto;
-import com.futuredyme.Utils.Maths;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -13,16 +11,15 @@ public class TimetableQuery {
     private final List<Integer> periodSeedList = new ArrayList<>();
 
     private final CycleSubspanGroupIndexDto[] cycleSubspanGroupIndexDtos;
-    private final CycleSubspanGroupViewDto[] cycleSubspanGroupViewDtos;
     private final int maxCycleSubspanIndexZeroIndexed;
     private final Map<Long, CycleSubspanGroupIndexDto> idToGroupIndexMap = new HashMap<>();
     private final Map<Integer, Map<Integer, List<CycleSubspanGroupIndexDto>>> cacheOfSmallerCycleSubspanGroups = new HashMap<>();
     private final AtomicInteger seed = new AtomicInteger();
 
-    public TimetableQuery(CycleSubspanGroupIndexDto[] cycleSubspanGroupIndexDtos, CycleSubspanGroupViewDto[] cycleSubspanGroupViewDtos) {
+    public TimetableQuery(CycleSubspanGroupIndexDto[] cycleSubspanGroupIndexDtos) {
 
         this.cycleSubspanGroupIndexDtos = cycleSubspanGroupIndexDtos;
-        this.cycleSubspanGroupViewDtos = cycleSubspanGroupViewDtos;
+
         this.maxCycleSubspanIndexZeroIndexed = Arrays.stream(cycleSubspanGroupIndexDtos).mapToInt(c -> c.getCycleSubspanIndexIntSetZeroIndexed().stream().mapToInt(Integer::intValue).max().orElse(0)).max().orElse(0);
 
 
@@ -80,7 +77,4 @@ public class TimetableQuery {
         return cycleSubspanGroupIndexDtos;
     }
 
-    public CycleSubspanGroupViewDto getCycleSubspanGroupView(CycleSubspanGroupIndexDto cycleSubspanGroupIndexDto) {
-        return cycleSubspanGroupViewDtos[cycleSubspanGroupIndexDto.getZeroIndexed()];
-    }
 }

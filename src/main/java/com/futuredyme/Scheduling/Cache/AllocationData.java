@@ -5,7 +5,6 @@ import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.EntityViews.WorkSchemaNode.ParallelWpsNeededForCarouselOptionDto;
 import com.futuredyme.EntityViews.WorkTaskTypeAreaRankDto;
-import com.futuredyme.EntityViews.time.CycleSubspanGroupViewDto;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.ResourceType;
 import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
 import lombok.Setter;
@@ -69,18 +68,13 @@ public class AllocationData implements AllocationContext {
     }
 
     @Override
-    public CycleSubspanGroupViewDto getcycleSubspanGroupViewDto(CycleSubspanGroupIndexDto cycleSubspanGroupIndexDto) {
-        return timetableQuery.getCycleSubspanGroupView(cycleSubspanGroupIndexDto);
-    }
-
-    @Override
     public Integer getProviderRequirementCount(int workTaskTypeZeroIndex) {
-        return masterAllocationStateTracker.getWorkTaskTypeIndexDto(workTaskTypeZeroIndex).providerRolesRequiredPerTask().intValue();
+        return masterAllocationStateTracker.getWorkTaskTypeAreaRankDto(workTaskTypeZeroIndex).providerRolesRequiredPerTask().intValue();
     }
 
     @Override
     public WorkTaskTypeAreaRankDto getWorkTaskTypeIndexFromId(Long id) {
-        return masterAllocationStateTracker.getWorkTaskTypeIndexDto(id);
+        return masterAllocationStateTracker.getWorkTaskTypeAreaRankDto(id);
     }
 
     @Override

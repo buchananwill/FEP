@@ -1,6 +1,7 @@
 package com.futuredyme.Dto;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Entities.Time.CycleSlice;
 import com.futuredyme.EntityViews.time.CycleSubspanGroupIndex;
 import com.futuredyme.Utils.Maths;
 import lombok.Getter;
@@ -14,7 +15,7 @@ import java.util.*;
 /**
  * DTO for {@link CycleSubspanGroupIndex}
  */
-public final class CycleSubspanGroupIndexDto implements Serializable, DtoWrapper<CycleSubspanGroupIndex, CycleSubspanGroupIndexDto, Long> {
+public final class CycleSubspanGroupIndexDto implements Serializable, DtoWrapper<CycleSubspanGroupIndex, CycleSubspanGroupIndexDto, Long>, CycleSlice {
     @Serial
     private static final long serialVersionUID = 0L;
     private final Long cycleSubspanGroupId;
@@ -148,5 +149,20 @@ public final class CycleSubspanGroupIndexDto implements Serializable, DtoWrapper
     @Override
     public Long getId() {
         return cycleSubspanGroupId;
+    }
+
+    @Override
+    public LocalTime getStartTime() {
+        return groupStartTime;
+    }
+
+    @Override
+    public int getCycleDay() {
+        return zeroIndexedCycleDay;
+    }
+
+    @Override
+    public LocalTime getEndTime() {
+        return getGroupEndTime();
     }
 }
