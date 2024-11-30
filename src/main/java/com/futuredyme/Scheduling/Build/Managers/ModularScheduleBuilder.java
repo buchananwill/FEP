@@ -6,16 +6,11 @@ import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.Dto.*;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
-import com.futuredyme.Dto.ScheduleBom.OrganizationWorkPlanDto;
 import com.futuredyme.Dto.ScheduleBom.ScheduleBom;
-import com.futuredyme.Dto.ScheduleBom.WorkPlanData;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
-import com.futuredyme.Entities.Party.Organization.Organization;
-import com.futuredyme.Entities.Party.Organization.OrganizationRelationship;
 import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItem;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.EntityViews.Party.OrganizationLeafTotalAllocationFeasibility;
 import com.futuredyme.EntityViews.WorkSchemaNode.ParallelWpsNeededForCarouselOptionDto;
 import com.futuredyme.Scheduling.Build.Boxes.*;
 import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
@@ -53,7 +48,6 @@ import java.util.stream.Collectors;
 @Scope("prototype")
 public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
-    public static final String COLON_SEPARATOR = ":";
     private final BuildMetricExtractor<WorkProjectSeriesFactory, CycleWorkerGrouping, BuildMetric> metricExtractor;
     private final WorkTaskTypeClassificationBasedCache workProjectSeriesCache;
     private final OrganizationService organizationService;
@@ -84,47 +78,13 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         this.scheduleBomService = scheduleBomService;
     }
 
-    public static Comparator<OrganizationWorkPlanDto> getOrganizationNameComparator() {
-        return ModularScheduleBuilder::compareBoxNames;
-    }
-
-    private static int compareBoxNames(OrganizationWorkPlanDto organization1, OrganizationWorkPlanDto organization2) {
-        Comparator<String> initialIntOrOtherwiseAlphabetical = getStringComparator();
-        // Currently comparing on extracting the year number from the name.
-        String name1 = organization1.name();
-        String name2 = organization2.name();
-        return initialIntOrOtherwiseAlphabetical.compare(name1, name2);
-    }
-
-    public static @NotNull Comparator<String> getStringComparator() {
-        return (string1, string2) -> {
-        if (string1.contains(COLON_SEPARATOR) && string2.contains(COLON_SEPARATOR)) {
-            String substring1 = string1.substring(0, string1.indexOf(COLON_SEPARATOR));
-            String substring2 = string2.substring(0, string2.indexOf(COLON_SEPARATOR));
-            int i1 = getParseInt(substring1);
-            int i2 = getParseInt(substring2);
-            if (i1 > 0 && i2 > 0) return i2 - i1;
-        }
-        // Fallback for mis-formatted strings.
-        return string1.compareTo(string2);
-        };
-    }
-
-    private static int getParseInt(String substring1) {
-        try {
-            return Integer.parseInt(substring1);
-        } catch (NumberFormatException e) {
-            return -1;
-        }
-    }
-
     private void createTaskQueue(ScheduleDto scheduleDto, WorkTaskTypeClassificationBasedCache typeClassificationBasedCache) {
         if (taskQueueBuilder != null) return;
         TaskSourceBoxCache taskBoxSourceCache = getTaskSourceBoxCache(scheduleDto, typeClassificationBasedCache);
 
         taskQueueBuilder = new TaskForestQueueBuilder(
                 taskBoxSourceCache,
-                getOwnerComparator(scheduleDto.cycleId()),
+                typeClassificationBasedCache.getScheduleBom(),
                 typeClassificationBasedCache::getStateChunked,
                 partyBoxCache
         );
@@ -189,18 +149,6 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     }
 
 
-
-    private Comparator<OrganizationWorkPlanDto> getOwnerComparator(Long cycleId, ScheduleBom scheduleBom) {
-        Comparator<OrganizationWorkPlanDto> comparingTotalAllocation = getComparingTotalAllocationAsc(cycleId);
-        Comparator<OrganizationWorkPlanDto> mostDescendantsComparator = getMostDescendantsComparator(scheduleBom);
-        Comparator<Organization> rootComparator = getRootComparator(mostDescendantsComparator.thenComparing(comparingTotalAllocation), cycleId);
-        return (org1, org2) -> {
-            if (org1.equals(org2)) return 0;
-            else return rootComparator.compare(org1, org2);
-        };
-
-    }
-
     private @NotNull AssignmentResolver<Supplier<Long>> getAssignmentResolver(ScheduleDto scheduleDto, WorkTaskTypeClassificationBasedCache typeClassificationBasedCache) {
 
         if (assignmentResolverConcrete == null) {
@@ -252,45 +200,6 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private AssignmentForestGrower getAssignmentForestGrower(PartyBoxCache partyBoxCache, AssignmentResolver<Supplier<Long>> assignmentResolverConcrete) {
         if (assignmentForestGrower == null) assignmentForestGrower = new AssignmentForestGrower(partyBoxCache, assignmentResolverConcrete);
         return assignmentForestGrower;
-    }
-
-    private Comparator<OrganizationWorkPlanDto> getRootComparator(Comparator<OrganizationWorkPlanDto> inGroupTieBreaker, Long cycleId) {
-        Comparator<OrganizationWorkPlanDto> comparingTotalAllocation = getComparingTotalAllocationAsc(cycleId);
-        return getRootBasedComparator(comparingTotalAllocation.reversed(), inGroupTieBreaker);
-    }
-
-    private Comparator<OrganizationWorkPlanDto> getComparingTotalAllocationAsc(Long cycleId) {
-        Map<Long, OrganizationLeafTotalAllocationFeasibility> allocationFeasibilityMap = organizationLeafTotalAllocationFeasibilityRepository.findById_CycleId(cycleId).stream().collect(Collectors.toMap(feasibility -> feasibility.getId().getOrganizationId(), f -> f));
-
-        return Comparator.comparing(organization ->
-                Optional.ofNullable(allocationFeasibilityMap.get(organization.getId()))
-                .map(OrganizationLeafTotalAllocationFeasibility::getResidualCycleSubspanCount)
-                .orElse(Integer.MAX_VALUE));
-    }
-
-    public static Comparator<OrganizationWorkPlanDto> getMostDescendantsComparator(ScheduleBom scheduleBom) {
-        Comparator<OrganizationWorkPlanDto> comparing = Comparator.comparing(organization -> scheduleBom.getWorkPlanData().getParentToChildMap().getOrDefault(organization.getId(), new ArrayList<>()).size());
-        return comparing.reversed();
-    }
-
-
-
-    public static Comparator<OrganizationWorkPlanDto> getRootBasedComparator(Comparator<OrganizationWorkPlanDto> startingWith, Comparator<OrganizationWorkPlanDto> inGroupTieBreaker, ScheduleBom scheduleBom) {
-        WorkPlanData workPlanData = scheduleBom.getWorkPlanData();
-        Comparator<OrganizationWorkPlanDto> mostDescendantsComparator = getMostDescendantsComparator(scheduleBom);
-        Comparator<OrganizationWorkPlanDto> nameComparator = ModularScheduleBuilder::compareBoxNames;
-        return (org1, org2) -> {
-            OrganizationWorkPlanDto root1 = workPlanData.getFurthestRoot(org1);
-            Organization parent2 = org2.getClosuresAsChild().stream().max(Comparator.comparing(OrganizationRelationship::getDepth))
-                    .map(OrganizationRelationship::getParent)
-                    .orElseThrow();
-            if (root1.equals(parent2)) return inGroupTieBreaker.compare(org1, org2);
-            return  startingWith
-                    .thenComparing(mostDescendantsComparator)
-                    .thenComparing(nameComparator)
-                    .thenComparing(Organization::hashCode)
-                    .compare(root1, parent2);
-        };
     }
 
     @Override

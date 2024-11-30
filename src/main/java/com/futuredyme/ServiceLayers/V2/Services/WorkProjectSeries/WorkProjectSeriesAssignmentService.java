@@ -112,13 +112,12 @@ public class WorkProjectSeriesAssignmentService extends AbstractBaseService<Work
             }
         }
 
-        Comparator<Organization> mostDescendantsComparator = ModularScheduleBuilder.getMostDescendantsComparator(scheduleBom);
-        Comparator<Organization> organizationNameComparator = ModularScheduleBuilder.getOrganizationNameComparator();
-        Comparator<Organization> rootComparator = ModularScheduleBuilder.getRootBasedComparator((org1, org2) -> 0, mostDescendantsComparator.thenComparing(organizationNameComparator).thenComparing(Organization::getId));
 
+
+        // TODO : reinstate sorting using the ScheduleBom from this build.
 
         List<Organization> organizations = new ArrayList<>(organizationListMap.keySet());
-        organizations.sort(rootComparator);
+
         List<OrganizationDto> organizationDtoList = organizations.stream().map(Organization::convertToDto).toList();
 
         Map<String, Map<Long, Long>> rowIdToColumnIdToCellIdMap = new HashMap<>();

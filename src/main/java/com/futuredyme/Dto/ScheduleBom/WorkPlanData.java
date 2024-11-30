@@ -70,4 +70,9 @@ public class WorkPlanData {
         // TODO: Implement this by building an actual JGraphT graph in this class, which can answer all my graph queries.
         return null;
     }
+
+    public int getRelativeGeneration(OrganizationWorkPlanDto owner1, OrganizationWorkPlanDto owner2) {
+        // TODO: Implement this with JGraphT.
+        return 0;
+    }
 }
