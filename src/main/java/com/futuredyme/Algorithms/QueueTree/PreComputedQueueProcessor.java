@@ -32,9 +32,12 @@ public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends Work
     private boolean useDomainProxies = true;
     private int loopCounter = 0;
     private final Set<QueueProcessObserver> observers = new HashSet<>();
+    private final QueueProcessInterceptor queueProcessInterceptor;
 
-    public PreComputedQueueProcessor(TaskQueueBuilder<T,W> taskQueueBuilder, BuildMetricExtractor<T, W, B> buildMetricExtractor) {
+    public PreComputedQueueProcessor(TaskQueueBuilder<T,W> taskQueueBuilder, BuildMetricExtractor<T, W, B> buildMetricExtractor, QueueProcessInterceptor queueProcessInterceptor) {
         this.forwardsQueue = taskQueueBuilder.getTaskBatchForwardsDeque();
+        this.queueProcessInterceptor = queueProcessInterceptor;
+        observers.add(queueProcessInterceptor);
         addedForwardsQueueSourcesToObservers();
         this.workerPoolManager = taskQueueBuilder.getWorkerPoolManager();
         this.buildMetricExtractor = buildMetricExtractor;
@@ -45,7 +48,10 @@ public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends Work
                 .flatMap(Set::stream)
                 .map(TaskRequest::getTaskSource)
                 .distinct()
-                .forEach(observers::add);
+                .forEach(ts -> {
+                    ts.setQueueProcessInterceptor(queueProcessInterceptor);
+                    observers.add(ts);
+                });
     }
 
 
@@ -76,6 +82,7 @@ public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends Work
         int multiUndo = multiUndoIncrement;
         while (!forwardsQueue.isEmpty()) {
             signalQueueStepBegin();
+            processForwards = processForwards && queueProcessInterceptor.allowProcessForwards();
 
             if (loopCounter++ % 20 == 0) {
                 System.out.println("Next batch: " + backwardsQueue.size());

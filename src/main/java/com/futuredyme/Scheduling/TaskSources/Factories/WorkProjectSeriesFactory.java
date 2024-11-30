@@ -7,6 +7,7 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.GenericWorkerDo
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomainManager;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
+import com.futuredyme.Algorithms.QueueTree.QueueProcessInterceptor;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
@@ -212,12 +213,6 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         return this.workerDomainManager;
     }
 
-    @SchedulingLogic.SchedulingConstraint("Hard: LessonCycles must allocate within their constraining box.")
-    @Override
-    public void update() {
-        super.update();
-    }
-
     @Override
     protected EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> getEntryTokenManager() {
         return this.tokenManager;
@@ -314,6 +309,19 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     @Override
     public void signalQueueStepBegin() {
         voidCostFunctionList();
+        if (isDomainConstrained()) {
+            QueueProcessInterceptor queueProcessInterceptor = getQueueProcessInterceptor();
+            if (queueProcessInterceptor != null) {
+                int availableDomains = workerDomainManager.getUnusedDomains().size();
+                int requiredDomains = getEntryTokenManager().countPendingTokens();
+                if (availableDomains < requiredDomains) {
+                    queueProcessInterceptor.setAllowProcessForwards(false);
+                }
+
+            }
+
+        }
+
     }
 
     public Set<CycleSubspanGroupIndexDto> getAllocationSet() {

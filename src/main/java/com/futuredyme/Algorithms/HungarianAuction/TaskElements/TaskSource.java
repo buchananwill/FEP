@@ -2,6 +2,7 @@ package com.futuredyme.Algorithms.HungarianAuction.TaskElements;
 
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
+import com.futuredyme.Algorithms.QueueTree.QueueProcessInterceptor;
 import com.futuredyme.Algorithms.QueueTree.QueueProcessObserver;
 import org.jetbrains.annotations.NotNull;
 
@@ -9,6 +10,8 @@ import java.util.List;
 import java.util.Set;
 
 public interface TaskSource<T extends TaskSource<T,W>, W extends WorkerGrouping<T, W>> extends QueueProcessObserver {
+
+    void setQueueProcessInterceptor(QueueProcessInterceptor queueProcessInterceptor);
 
     /**
      * Must return the largest task from the queue.

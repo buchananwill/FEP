@@ -28,4 +28,6 @@ public interface EntryTokenManager<T extends TaskSource<T,W>, W extends WorkerGr
     TaskRequest<T, W> getTaskRequestFromToken(EntryToken<T, W> cycleFactoryEntryToken);
 
     int getTotalExpectedAllocation();
+
+    int countPendingTokens();
 }

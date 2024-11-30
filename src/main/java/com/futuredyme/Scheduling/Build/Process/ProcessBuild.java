@@ -23,7 +23,7 @@ public class ProcessBuild {
 
     public Auction.AuctionState doBuild(int multiUndoIncrement, int timeout) {
         if (auctionState != null) return auctionState;
-        PreComputedQueueProcessor<WorkProjectSeriesFactory, CycleWorkerGrouping, BuildMetric> queueProcessor = new PreComputedQueueProcessor<>(taskQueueBuilder, metricExtractor);
+        PreComputedQueueProcessor<WorkProjectSeriesFactory, CycleWorkerGrouping, BuildMetric> queueProcessor = new PreComputedQueueProcessor<>(taskQueueBuilder, metricExtractor, new LatchingQueueProcessInterceptor());
         auctionState = queueProcessor.processTaskBatchQueue(multiUndoIncrement, timeout);
         return auctionState;
     }
