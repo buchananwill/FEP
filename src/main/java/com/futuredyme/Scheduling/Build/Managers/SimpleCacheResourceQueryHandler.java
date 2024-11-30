@@ -34,11 +34,11 @@ public class SimpleCacheResourceQueryHandler<T> implements ResourceFlowQueryHand
         return new PerQueryResourceFlowGraphBuilder<>(this::getInputData).getResourceFlowResponse(resourceFlowQuery);
     }
 
-    private ResourceFlowNodesData<T> getInputData(ResourceFlowQueryInterface query) {
+    private ResourceFlowNodesData getInputData(ResourceFlowQueryInterface query) {
         Collection<Integer> workTaskTypeIndexSet = query.getNonZeroWorkTaskTypeIndexCollection();
         List<ResourceRequirementItemWithClassification> requirementList = constraintsCache.getRequirementList(workTaskTypeIndexSet);
         List<ResourceRoleSuitability> suitabilityList = constraintsCache.getSuitabilityList(workTaskTypeIndexSet);
-        return new ResourceFlowNodesData<>(
+        return new ResourceFlowNodesData(
                 suitabilityList,
                 requirementList
         );

@@ -3,6 +3,9 @@ package com.futuredyme.ServiceLayers.V2.ResourceFlowQueries;
 import java.util.Set;
 
 public interface ResourceFlowGraphInterface {
+
+    void setTaskLoad(Long taskId, double load);
+
     void addResource(Long resourceId, double capacity);
 
     void addResource(Long resourceId);
@@ -20,4 +23,10 @@ public interface ResourceFlowGraphInterface {
     void addResources(Set<Long> resourceIdSet);
 
     void setMaxResourceCapacity(Long id, int size);
+
+    void addResourceIfNotPresent(Long baseResourceId, int load);
+
+    void resetEdgeAccessCache();
+
+    void setCachedEdgesToWeightZero();
 }

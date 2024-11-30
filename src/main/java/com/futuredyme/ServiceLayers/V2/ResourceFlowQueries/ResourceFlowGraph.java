@@ -6,9 +6,7 @@ import org.jgrapht.alg.flow.EdmondsKarpMFImpl;
 import org.jgrapht.graph.DefaultDirectedWeightedGraph;
 import org.jgrapht.graph.DefaultWeightedEdge;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class ResourceFlowGraph implements ResourceFlowGraphInterface {
@@ -19,6 +17,17 @@ public class ResourceFlowGraph implements ResourceFlowGraphInterface {
     private final Map<Long, Integer> taskIndexMap = new HashMap<>();
     private final int sourceIndex;
     private final int sinkIndex;
+    private Set<DefaultWeightedEdge> edgeAccessCache = new HashSet<>(0);
+
+    @Override
+    public void resetEdgeAccessCache() {
+        edgeAccessCache.clear();
+    }
+
+    @Override
+    public void setCachedEdgesToWeightZero() {
+        edgeAccessCache.forEach(edge -> graph.setEdgeWeight(edge, 0));
+    }
 
     public ResourceFlowGraph() {
         sourceIndex = nextInternalIndex();
@@ -30,6 +39,21 @@ public class ResourceFlowGraph implements ResourceFlowGraphInterface {
 
     private int nextInternalIndex() {
         return internalIndexCounter.incrementAndGet();
+    }
+
+    @Override
+    public void setTaskLoad(Long taskId, double load) {
+        Integer taskIndex = taskIndexMap.get(taskId);
+        DefaultWeightedEdge edge = graph.getEdge(sourceIndex, taskIndex);
+        graph.setEdgeWeight(edge, load);
+        edgeAccessCache.add(edge);
+    }
+
+    @Override
+    public void addResourceIfNotPresent(Long baseResourceId, int load) {
+        if (resourceIndexMap.containsKey(baseResourceId)) {
+            setMaxResourceCapacity(baseResourceId, load);
+        }
     }
 
     @Override

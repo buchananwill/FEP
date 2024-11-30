@@ -4,7 +4,6 @@ import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryInterface;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryMapRecord;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowResponse;
 import com.futuredyme.Entities.Party.Party;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.EntityViews.ResourceRoleSuitability;
 import com.futuredyme.ServiceLayers.Repositories.IndividualClassificationsOnProviderRoleSuitabilityRepository;
 import com.futuredyme.ServiceLayers.Repositories.RelevantProviderRoleSuitabilityRepository;
@@ -46,7 +45,7 @@ public class ResourceFlowGraphService {
     }
 
         // Disabling until the punch card system is fully re-designed.
-    private @NotNull ResourceFlowNodesData<ProviderRole> getResourceFlowInputData(ResourceFlowQueryInterface query1) {
+    private @NotNull ResourceFlowNodesData getResourceFlowInputData(ResourceFlowQueryInterface query1) {
 //        Map<Integer, Integer> resourceFlowQuery = query1.workTaskTypeIndexToLoadMap();
 
 //        List<IndividualClassificationsOnProviderRoleSuitability> resourceRequirementItems = individualClassificationsOnProviderRoleSuitabilityRepository.findByWorkTaskTypeIndexIn(query1.getWorkTaskTypeIndexSet());
@@ -79,7 +78,7 @@ public class ResourceFlowGraphService {
 
     @Transactional(readOnly = true)
     public ResourceFlowResponse getResourceFlowWithAllProviderAvailabilities(ResourceFlowQueryMapRecord resourceFlowQuery) {
-        ResourceFlowNodesData<ProviderRole> resourceFlowNodesData = getResourceFlowInputData(resourceFlowQuery);
+        ResourceFlowNodesData resourceFlowNodesData = getResourceFlowInputData(resourceFlowQuery);
         Set<Long> partyIdSet = resourceFlowNodesData.resourceRoleSuitabilities().stream().map(ResourceRoleSuitability::getBaseResourceId).collect(Collectors.toSet());
         List<Party> partyList = partyRepository.findAllById(partyIdSet);
         Map<Long, Party> longPartyMap = MappingFunctions.mapIdsToEntities(partyList);

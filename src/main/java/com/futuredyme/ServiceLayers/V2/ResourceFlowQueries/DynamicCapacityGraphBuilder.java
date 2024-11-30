@@ -15,10 +15,10 @@ public class DynamicCapacityGraphBuilder<T> {
 
 
     private final ResourceFlowQueryInterface resourceFlowQuery;
-    private final ResourceFlowNodesData<T> resourceFlowNodesData;
+    private final ResourceFlowNodesData resourceFlowNodesData;
     private final Map<Long, ? extends ResourceWithAvailability> longPartyMap;
 
-    public DynamicCapacityGraphBuilder(ResourceFlowQueryMapRecord resourceFlowQuery, ResourceFlowNodesData<T> resourceFlowNodesData, Map<Long, ? extends ResourceWithAvailability> idToResourceMap) {
+    public DynamicCapacityGraphBuilder(ResourceFlowQueryMapRecord resourceFlowQuery, ResourceFlowNodesData resourceFlowNodesData, Map<Long, ? extends ResourceWithAvailability> idToResourceMap) {
 
         this.resourceFlowQuery = resourceFlowQuery;
         this.resourceFlowNodesData = resourceFlowNodesData;

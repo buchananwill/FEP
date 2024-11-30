@@ -15,15 +15,15 @@ import java.util.stream.Collectors;
 
 public class PerQueryResourceFlowGraphBuilder<T> implements ResourceFlowQueryHandler {
 
-    private final Function<ResourceFlowQueryInterface, ResourceFlowNodesData<T>> inputDataSource;
+    private final Function<ResourceFlowQueryInterface, ResourceFlowNodesData> inputDataSource;
 
-    public PerQueryResourceFlowGraphBuilder(Function<ResourceFlowQueryInterface, ResourceFlowNodesData<T>> inputDataSource) {
+    public PerQueryResourceFlowGraphBuilder(Function<ResourceFlowQueryInterface, ResourceFlowNodesData> inputDataSource) {
         this.inputDataSource = inputDataSource;
     }
 
     @Override
     public @NotNull ResourceFlowResponse getResourceFlowResponse(ResourceFlowQueryInterface resourceFlowQuery) {
-        ResourceFlowNodesData<T> resourceFlowNodesData = inputDataSource.apply(resourceFlowQuery);
+        ResourceFlowNodesData resourceFlowNodesData = inputDataSource.apply(resourceFlowQuery);
         List<? extends ResourceRoleSuitability> byIdResourceRequirementItemIdIn = resourceFlowNodesData.resourceRoleSuitabilities();
         List<? extends ResourceRequirementItemWithClassification> resourceRequirementItems = resourceFlowNodesData.resourceRequirementItems();
         ResourceFlowGraphInterface resourceFlowGraph = new ResourceFlowGraph();
