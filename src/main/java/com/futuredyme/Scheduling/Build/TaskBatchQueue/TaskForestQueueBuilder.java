@@ -5,6 +5,7 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.Algorithms.QueueTree.WorkerPoolManager;
 import com.futuredyme.DataStructures.AuctionHouseStateChunked;
+import com.futuredyme.Dto.ScheduleBom.OrganizationWorkPlanDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.Build.Boxes.PartyBoxCache;
@@ -21,7 +22,7 @@ import java.util.function.Supplier;
 public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> {
     public static final int ZERO_TOKEN_SIZE = 0;
     private final TaskSourceBoxCache taskSourceBoxCache;
-    private final Comparator<Organization> boxOwnerRootComparator;
+    private final Comparator<OrganizationWorkPlanDto> boxOwnerRootComparator;
     private final Supplier<AuctionHouseStateChunked> stateChunkedSupplier;
     private final PartyBoxCache partyBoxCache;
     private final Set<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchSortedSet;
@@ -29,7 +30,7 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
     private FactoryWorkerPoolManager factoryWorkerPoolManager;
 
 
-    public TaskForestQueueBuilder(TaskSourceBoxCache taskSourceBoxCache, Comparator<Organization> boxOwnerComparator, Supplier<AuctionHouseStateChunked> stateChunkedSupplier, PartyBoxCache partyBoxCache) {
+    public TaskForestQueueBuilder(TaskSourceBoxCache taskSourceBoxCache, Comparator<OrganizationWorkPlanDto> boxOwnerComparator, Supplier<AuctionHouseStateChunked> stateChunkedSupplier, PartyBoxCache partyBoxCache) {
         this.taskSourceBoxCache = taskSourceBoxCache;
         this.boxOwnerRootComparator = boxOwnerComparator;
         this.stateChunkedSupplier = stateChunkedSupplier;

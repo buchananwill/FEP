@@ -112,7 +112,7 @@ public class WorkProjectSeriesAssignmentService extends AbstractBaseService<Work
             }
         }
 
-        Comparator<Organization> mostDescendantsComparator = ModularScheduleBuilder.getMostDescendantsComparator();
+        Comparator<Organization> mostDescendantsComparator = ModularScheduleBuilder.getMostDescendantsComparator(scheduleBom);
         Comparator<Organization> organizationNameComparator = ModularScheduleBuilder.getOrganizationNameComparator();
         Comparator<Organization> rootComparator = ModularScheduleBuilder.getRootBasedComparator((org1, org2) -> 0, mostDescendantsComparator.thenComparing(organizationNameComparator).thenComparing(Organization::getId));
 

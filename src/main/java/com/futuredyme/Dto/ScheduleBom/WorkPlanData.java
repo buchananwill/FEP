@@ -1,23 +1,31 @@
 package com.futuredyme.Dto.ScheduleBom;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.futuredyme.Dto.Generic.Graph.ClosureDto;
+import com.futuredyme.Dto.Generic.Graph.DataNodeDto;
 import com.futuredyme.Dto.Generic.Graph.GraphDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Dto.GenericNestedDto;
 import com.futuredyme.EntityViews.WorkSchemaNode.ParallelWpsNeededForCarouselOptionDto;
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import lombok.Getter;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
-@Getter
 public class WorkPlanData {
 
 
+    @Getter
     private final GraphDto<OrganizationWorkPlanDto> organizationDtoGraphDto;
+    @Getter
     private final Map<Long, ParallelWpsNeededForCarouselOptionDto> workSchemaNodeIdToCarouselOptionDataMap;
+    @Getter
     private final Map<Long, GenericNestedDto<WorkSchemaNodeDto>> workSchemaNodeRoots;
     private List<Long> schemaIdListCache = null;
+    private Map<Long, List<OrganizationWorkPlanDto>> parentToChildMapCache = null;
+    private Map<Long, DataNodeDto<OrganizationWorkPlanDto>> idToDataNodeDtoMap;
+    private Map<Long, OrganizationWorkPlanDto> childIdToFurthestRootMap = new HashMap<>();
 
     public WorkPlanData(GraphDto<OrganizationWorkPlanDto> organizationDtoGraphDto, Map<Long, ParallelWpsNeededForCarouselOptionDto> workSchemaNodeIdToCarouselOptionDataMap, Map<Long, GenericNestedDto<WorkSchemaNodeDto>> workSchemaNodeRoots) {
         this.organizationDtoGraphDto = organizationDtoGraphDto;
@@ -40,7 +48,26 @@ public class WorkPlanData {
         return collected;
     }
 
-    public List<OrganizationWorkPlanDto> getOrganizationRoots() {
-        return null; // todo: IMPLEMENT
+    @JsonIgnore
+    public Map<Long, List<OrganizationWorkPlanDto>> getParentToChildMap() {
+        if (parentToChildMapCache == null) {
+            parentToChildMapCache = new HashMap<>();
+            idToDataNodeDtoMap = MappingFunctions.mapIdsToEntities(organizationDtoGraphDto.nodes());
+            for (ClosureDto closureDto : organizationDtoGraphDto.closureDtos()) {
+                DataNodeDto<OrganizationWorkPlanDto> parent = idToDataNodeDtoMap.get(closureDto.getSource());
+                DataNodeDto<OrganizationWorkPlanDto> child = idToDataNodeDtoMap.get(closureDto.getTarget());
+                parentToChildMapCache.computeIfAbsent(parent.getId(), k -> new ArrayList<>()).add(child.data());
+            }
+        }
+        return parentToChildMapCache;
+    }
+
+    public OrganizationWorkPlanDto getFurthestRoot(OrganizationWorkPlanDto org1) {
+        return childIdToFurthestRootMap.computeIfAbsent(org1.getId(), this::computeFurthestRoot);
+    }
+
+    private OrganizationWorkPlanDto computeFurthestRoot(Long childId) {
+        // TODO: Implement this by building an actual JGraphT graph in this class, which can answer all my graph queries.
+        return null;
     }
 }
