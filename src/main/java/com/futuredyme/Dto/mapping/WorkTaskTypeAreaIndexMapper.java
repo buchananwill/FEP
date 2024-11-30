@@ -1,15 +1,15 @@
 package com.futuredyme.Dto.mapping;
 
-import com.futuredyme.EntityViews.WorkTaskTypeAreaIndex;
-import com.futuredyme.EntityViews.WorkTaskTypeAreaIndexDto;
+import com.futuredyme.EntityViews.WorkTaskTypeAreaRank;
+import com.futuredyme.EntityViews.WorkTaskTypeAreaRankDto;
 import org.mapstruct.*;
 
 @Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE, componentModel = MappingConstants.ComponentModel.SPRING)
 public interface WorkTaskTypeAreaIndexMapper {
-    WorkTaskTypeAreaIndex toEntity(WorkTaskTypeAreaIndexDto workTaskTypeAreaIndexDto);
+    WorkTaskTypeAreaRank toEntity(WorkTaskTypeAreaRankDto workTaskTypeAreaRankDto);
 
-    WorkTaskTypeAreaIndexDto toDto(WorkTaskTypeAreaIndex workTaskTypeAreaIndex);
+    WorkTaskTypeAreaRankDto toDto(WorkTaskTypeAreaRank workTaskTypeAreaRank);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-    WorkTaskTypeAreaIndex partialUpdate(WorkTaskTypeAreaIndexDto workTaskTypeAreaIndexDto, @MappingTarget WorkTaskTypeAreaIndex workTaskTypeAreaIndex);
+    WorkTaskTypeAreaRank partialUpdate(WorkTaskTypeAreaRankDto workTaskTypeAreaRankDto, @MappingTarget WorkTaskTypeAreaRank workTaskTypeAreaRank);
 }

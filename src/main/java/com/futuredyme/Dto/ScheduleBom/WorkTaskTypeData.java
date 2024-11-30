@@ -2,7 +2,7 @@ package com.futuredyme.Dto.ScheduleBom;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
-import com.futuredyme.EntityViews.WorkTaskTypeAreaIndexDto;
+import com.futuredyme.EntityViews.WorkTaskTypeAreaRankDto;
 import com.futuredyme.Scheduling.Build.Tasks.ResourceClassificationType;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import lombok.Getter;
@@ -12,14 +12,14 @@ import java.util.*;
 @Getter
 public class WorkTaskTypeData {
 
-    private final WorkTaskTypeAreaIndexDto[] workTaskTypeAreaIndexDtos;
+    private final WorkTaskTypeAreaRankDto[] workTaskTypeAreaRankDtos;
     private final WorkProjectSeriesSchemaDto[] workProjectSeriesSchemaDtos;
     private final Map<Long, WorkProjectSeriesSchemaDto> idToSchemaMap = new HashMap<>();
-    private final Map<Long, WorkTaskTypeAreaIndexDto> workTaskTypeAreaIndexDtoMap = new HashMap<>();
+    private final Map<Long, WorkTaskTypeAreaRankDto> workTaskTypeAreaIndexDtoMap = new HashMap<>();
     private final ResourceClassificationType primaryResourceClassificationType;
 
-    public WorkTaskTypeData(WorkTaskTypeAreaIndexDto[] workTaskTypeAreaIndexDtos, WorkProjectSeriesSchemaDto[] workProjectSeriesSchemaDtos, ResourceClassificationType primaryResourceClassificationType) {
-        this.workTaskTypeAreaIndexDtos = workTaskTypeAreaIndexDtos;
+    public WorkTaskTypeData(WorkTaskTypeAreaRankDto[] workTaskTypeAreaRankDtos, WorkProjectSeriesSchemaDto[] workProjectSeriesSchemaDtos, ResourceClassificationType primaryResourceClassificationType) {
+        this.workTaskTypeAreaRankDtos = workTaskTypeAreaRankDtos;
         this.workProjectSeriesSchemaDtos = workProjectSeriesSchemaDtos;
         this.primaryResourceClassificationType = primaryResourceClassificationType;
         validateArrays();
@@ -33,13 +33,13 @@ public class WorkTaskTypeData {
         // TODO CHECK INDICES MATCH and ADD TO MAP
     }
 
-    public WorkTaskTypeData(List<WorkTaskTypeAreaIndexDto> workTaskTypeAreaIndexDtos, List<WorkProjectSeriesSchemaDto> workProjectSeriesSchemaDtos, ResourceClassificationType primaryResourceClassificationType) {
-        List<WorkTaskTypeAreaIndexDto> copiedList = new ArrayList<>(workTaskTypeAreaIndexDtos);
-        copiedList.sort(Comparator.comparing(WorkTaskTypeAreaIndexDto::workTaskTypeIndex));
-        this.workTaskTypeAreaIndexDtos = new WorkTaskTypeAreaIndexDto[copiedList.get(copiedList.size()-1).getZeroIndexed()+1];
-        for (WorkTaskTypeAreaIndexDto workTaskTypeAreaIndexDto : workTaskTypeAreaIndexDtos) {
-            this.workTaskTypeAreaIndexDtos[workTaskTypeAreaIndexDto.getZeroIndexed()] = workTaskTypeAreaIndexDto;
-            addWttToMap(workTaskTypeAreaIndexDto);
+    public WorkTaskTypeData(List<WorkTaskTypeAreaRankDto> workTaskTypeAreaRankDtos, List<WorkProjectSeriesSchemaDto> workProjectSeriesSchemaDtos, ResourceClassificationType primaryResourceClassificationType) {
+        List<WorkTaskTypeAreaRankDto> copiedList = new ArrayList<>(workTaskTypeAreaRankDtos);
+        copiedList.sort(Comparator.comparing(WorkTaskTypeAreaRankDto::workTaskTypeRank));
+        this.workTaskTypeAreaRankDtos = new WorkTaskTypeAreaRankDto[MappingFunctions.getLastInList(copiedList).workTaskTypeRank()];
+        for (WorkTaskTypeAreaRankDto workTaskTypeAreaRankDto : workTaskTypeAreaRankDtos) {
+            this.workTaskTypeAreaRankDtos[workTaskTypeAreaRankDto.getIndex()] = workTaskTypeAreaRankDto;
+            addWttToMap(workTaskTypeAreaRankDto);
         }
         this.workProjectSeriesSchemaDtos = new WorkProjectSeriesSchemaDto[workProjectSeriesSchemaDtos.size()];
         for (int i = 0; i < workProjectSeriesSchemaDtos.size(); i++) {
@@ -49,12 +49,12 @@ public class WorkTaskTypeData {
         idToSchemaMap.putAll(MappingFunctions.mapIdsToEntities(workProjectSeriesSchemaDtos));
     }
 
-    private void addWttToMap(WorkTaskTypeAreaIndexDto workTaskTypeAreaIndexDto) {
-        workTaskTypeAreaIndexDtoMap.put(workTaskTypeAreaIndexDto.getId(), workTaskTypeAreaIndexDto);
+    private void addWttToMap(WorkTaskTypeAreaRankDto workTaskTypeAreaRankDto) {
+        workTaskTypeAreaIndexDtoMap.put(workTaskTypeAreaRankDto.getId(), workTaskTypeAreaRankDto);
     }
 
     public Integer getWorkTaskTypeZeroIndexFromId(Long id) {
-        return workTaskTypeAreaIndexDtoMap.get(id).getZeroIndexed();
+        return workTaskTypeAreaIndexDtoMap.get(id).getIndex();
     }
 
     @JsonIgnore
@@ -63,10 +63,10 @@ public class WorkTaskTypeData {
     }
 
     public Integer getWorkTaskTypeAssetRoleClassificationZeroIndex(Integer wttIndex) {
-        return workTaskTypeAreaIndexDtos[wttIndex].getAssetClassificationZeroIndex();
+        return workTaskTypeAreaRankDtos[wttIndex].getAssetClassificationIndex();
     }
     public Integer getWorkTaskTypeProviderRoleClassificationZeroIndex(Integer wttIndex) {
-        return workTaskTypeAreaIndexDtos[wttIndex].getProviderClassificationZeroIndex();
+        return workTaskTypeAreaRankDtos[wttIndex].getProviderClassificationIndex();
     }
 
 }

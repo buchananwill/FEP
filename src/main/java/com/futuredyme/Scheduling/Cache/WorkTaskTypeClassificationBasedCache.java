@@ -8,7 +8,7 @@ import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryInterface;
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Scheduling.Build.Tasks.ResourceClassificationType;
-import com.futuredyme.EntityViews.WorkTaskTypeAreaIndexDto;
+import com.futuredyme.EntityViews.WorkTaskTypeAreaRankDto;
 import com.futuredyme.EntityViews.time.CycleSubspanIndexDto;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
@@ -36,7 +36,7 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
     private AuctionHouseStateShort liveStateForIndividualWorkTaskTypes = null;
 
     // TODO Schedule_BOM
-    private WorkTaskTypeAreaIndexDto[] workTaskTypeArray;
+    private WorkTaskTypeAreaRankDto[] workTaskTypeArray;
     // TODO Schedule_BOM
     private ResourceClassificationType classificationType;
 
@@ -46,7 +46,7 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
     @Setter
     // TODO Schedule_BOM DERIVED
     private int[] workTaskTypeIndexToAssetClassificationIndexArray = null;
-    private Map<Long, WorkTaskTypeAreaIndexDto> longWorkTaskTypeAreaIndexDtoMap = new HashMap<>();
+    private Map<Long, WorkTaskTypeAreaRankDto> longWorkTaskTypeAreaIndexDtoMap = new HashMap<>();
 
     public WorkTaskTypeClassificationBasedCache() {
         partyClassificationManager = new BandwidthClassificationGraphManager<>(this::getPartyClassificationIndex);
@@ -120,9 +120,9 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
         cycleSubspanGroup.getCycleSubspanIndexIntSetZeroIndexed()
                 .forEach(cycleSubspan -> {
                     for (int i = 0, workTaskTypeArrayLength = workTaskTypeArray.length; i < workTaskTypeArrayLength; i++) {
-                        WorkTaskTypeAreaIndexDto workTaskType = workTaskTypeArray[i];
+                        WorkTaskTypeAreaRankDto workTaskType = workTaskTypeArray[i];
                         if (workTaskType != null) {
-                                        int alternativeValue = liveStateForIndividualWorkTaskTypes.get(cycleSubspan.shortValue(), (short) workTaskType.getZeroIndexed());
+                                        int alternativeValue = liveStateForIndividualWorkTaskTypes.get(cycleSubspan.shortValue(), (short) workTaskType.getIndex());
                             responseArray[i] = Math.max(alternativeValue, responseArray[i]);
 
                         }
@@ -138,12 +138,12 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
     }
 
     @Override
-    public WorkTaskTypeAreaIndexDto getWorkTaskTypeIndexDto(int workTaskTypeIndex) {
+    public WorkTaskTypeAreaRankDto getWorkTaskTypeIndexDto(int workTaskTypeIndex) {
         return workTaskTypeArray[workTaskTypeIndex];
     }
 
     @Override
-    public WorkTaskTypeAreaIndexDto getWorkTaskTypeIndexDto(Long id) {
+    public WorkTaskTypeAreaRankDto getWorkTaskTypeIndexDto(Long id) {
         return longWorkTaskTypeAreaIndexDtoMap.get(id);
     }
 
@@ -178,28 +178,28 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProje
         this.classificationType = classificationType;
     }
 
-    public void setLiveStateForIndividualWorkTaskTypes(List<WorkTaskTypeAreaIndexDto> workTaskTypeAreaIndexDtos, List<CycleSubspanIndexDto> cycleSubspanIndexDtoList) {
-        int maxWorkTaskTypeIndex = workTaskTypeAreaIndexDtos.size();
+    public void setLiveStateForIndividualWorkTaskTypes(List<WorkTaskTypeAreaRankDto> workTaskTypeAreaRankDtos, List<CycleSubspanIndexDto> cycleSubspanIndexDtoList) {
+        int maxWorkTaskTypeIndex = workTaskTypeAreaRankDtos.size();
         if (maxWorkTaskTypeIndex > 0xFFFFL) throw new IllegalArgumentException("Task type count exceeded permitted amount. Limited to short range (~32k) for performance reasons.");
         int size = cycleSubspanIndexDtoList.size();
         if (size > 0xFFFFL) throw new IllegalArgumentException("CycleSubspan count exceeded permitted amount. Limited to short range (~32k) for performance reasons.");
         this.liveStateForIndividualWorkTaskTypes = new AuctionHouseStateShort(Integer.valueOf(size).shortValue(), Integer.valueOf(maxWorkTaskTypeIndex).shortValue());
-        this.workTaskTypeArray = new WorkTaskTypeAreaIndexDto[maxWorkTaskTypeIndex];
+        this.workTaskTypeArray = new WorkTaskTypeAreaRankDto[maxWorkTaskTypeIndex];
         this.workTaskTypeIndexToAssetClassificationIndexArray = new int[maxWorkTaskTypeIndex];
         this.workTaskTypeIndexToPartyClassificationIndexArray = new int[maxWorkTaskTypeIndex];
-        workTaskTypeAreaIndexDtos.forEach(this::addWorkTaskTypeToArray);
+        workTaskTypeAreaRankDtos.forEach(this::addWorkTaskTypeToArray);
 //        longWorkTaskTypeAreaIndexDtoMap = MappingFunctions.mapIdsToEntities(workTaskTypeAreaIndexDtos);
     }
 
-    private void addWorkTaskTypeToArray(@NotNull WorkTaskTypeAreaIndexDto workTaskTypeAreaIndexDto) {
+    private void addWorkTaskTypeToArray(@NotNull WorkTaskTypeAreaRankDto workTaskTypeAreaRankDto) {
 
-        int taskTypeIndex = workTaskTypeAreaIndexDto.getZeroIndexed();
+        int taskTypeIndex = workTaskTypeAreaRankDto.getIndex();
         short workTaskTypeIndex = (short) taskTypeIndex;
-        longWorkTaskTypeAreaIndexDtoMap.put(workTaskTypeAreaIndexDto.getId(), workTaskTypeAreaIndexDto);
+        longWorkTaskTypeAreaIndexDtoMap.put(workTaskTypeAreaRankDto.getId(), workTaskTypeAreaRankDto);
         if (workTaskTypeArray[workTaskTypeIndex] == null) {
-            workTaskTypeArray[workTaskTypeIndex] = workTaskTypeAreaIndexDto;
-            workTaskTypeIndexToPartyClassificationIndexArray[taskTypeIndex] = workTaskTypeAreaIndexDto.getProviderClassificationZeroIndex();
-            workTaskTypeIndexToAssetClassificationIndexArray[taskTypeIndex] = workTaskTypeAreaIndexDto.getAssetClassificationZeroIndex();
+            workTaskTypeArray[workTaskTypeIndex] = workTaskTypeAreaRankDto;
+            workTaskTypeIndexToPartyClassificationIndexArray[taskTypeIndex] = workTaskTypeAreaRankDto.getProviderClassificationIndex();
+            workTaskTypeIndexToAssetClassificationIndexArray[taskTypeIndex] = workTaskTypeAreaRankDto.getAssetClassificationIndex();
         }
     }
 

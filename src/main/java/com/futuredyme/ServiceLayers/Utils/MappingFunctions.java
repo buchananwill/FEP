@@ -171,4 +171,8 @@ public class MappingFunctions {
     public static int nullToNegativeOne(Integer nullableInteger) {
         return nullableInteger == null ? -1 : nullableInteger;
     }
+
+    public static <T> T getLastInList(List<T> list) {
+        return list.get(list.size() - 1);
+    }
 }

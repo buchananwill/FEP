@@ -1,12 +1,10 @@
 package com.futuredyme.Scheduling.TaskSources.CostFunctions;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
+import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
-import com.futuredyme.Entities.Time.CycleSubspan;
-import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.Cache.AllocationContext;
 import com.futuredyme.Scheduling.Cache.TimetableQuery;
-import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 

@@ -2,7 +2,7 @@ package com.futuredyme.Scheduling.Cache;
 
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
-import com.futuredyme.EntityViews.WorkTaskTypeAreaIndexDto;
+import com.futuredyme.EntityViews.WorkTaskTypeAreaRankDto;
 import com.futuredyme.EntityViews.time.CycleSubspanGroupViewDto;
 import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.ResourceType;
@@ -31,7 +31,7 @@ public interface AllocationFramework {
 
     Integer getProviderRequirementCount(int workTaskTypeZeroIndex);
 
-    WorkTaskTypeAreaIndexDto getWorkTaskTypeIndexFromId(Long id);
+    WorkTaskTypeAreaRankDto getWorkTaskTypeIndexFromId(Long id);
 
     int getCarouselOptionCoursesNeeded(Long carouselOptionId);
 

@@ -17,9 +17,9 @@ import com.futuredyme.EntityViews.Party.OrganizationLeafTotalAllocationFeasibili
 import com.futuredyme.EntityViews.WorkSchemaNode.ParallelWpsNeededForCarouselOption;
 import com.futuredyme.EntityViews.WorkSchemaNode.ParallelWpsNeededForCarouselOptionDto;
 import com.futuredyme.EntityViews.WorkSchemaNode.ParallelWpsNeededForCarouselOptionRepository;
-import com.futuredyme.EntityViews.WorkTaskTypeAreaIndex;
-import com.futuredyme.EntityViews.WorkTaskTypeAreaIndexDto;
-import com.futuredyme.EntityViews.WorkTaskTypeAreaIndexRepository;
+import com.futuredyme.EntityViews.WorkTaskTypeAreaRank;
+import com.futuredyme.EntityViews.WorkTaskTypeAreaRankDto;
+import com.futuredyme.EntityViews.WorkTaskTypeAreaRankRepository;
 import com.futuredyme.EntityViews.time.CycleSubspanIndex;
 import com.futuredyme.EntityViews.time.CycleSubspanIndexDto;
 import com.futuredyme.EntityViews.time.CycleSubspanIndexRepository;
@@ -70,7 +70,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
     private final WorkSchemaNodeGraphService workSchemaNodeGraphService;
     private final StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository;
-    private final WorkTaskTypeAreaIndexRepository workTaskTypeAreaIndexRepository;
+    private final WorkTaskTypeAreaRankRepository workTaskTypeAreaRankRepository;
     private final CycleSubspanIndexRepository cycleSubspanIndexRepository;
     private final ParallelWpsNeededForCarouselOptionRepository parallelWpsNeededForCarouselOptionRepository;
     private TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> taskQueueBuilder;
@@ -84,7 +84,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
             OrganizationService organizationService,
             OrganizationLeafTotalAllocationFeasibilityRepository organizationLeafTotalAllocationFeasibilityRepository,
             ScheduleConstraintService scheduleConstraintService,
-            WorkTaskTypeAreaIndexRepository workTaskTypeAreaIndexRepository,
+            WorkTaskTypeAreaRankRepository workTaskTypeAreaRankRepository,
             CycleSubspanIndexRepository cycleSubspanIndexRepository,
             ParallelWpsNeededForCarouselOptionRepository parallelWpsNeededForCarouselOptionRepository,
             WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository,
@@ -96,7 +96,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         metricExtractor = new CycleBuildMetricExtractor();
         this.organizationLeafTotalAllocationFeasibilityRepository = organizationLeafTotalAllocationFeasibilityRepository;
         this.scheduleConstraintService = scheduleConstraintService;
-        this.workTaskTypeAreaIndexRepository = workTaskTypeAreaIndexRepository;
+        this.workTaskTypeAreaRankRepository = workTaskTypeAreaRankRepository;
         this.cycleSubspanIndexRepository = cycleSubspanIndexRepository;
         this.parallelWpsNeededForCarouselOptionRepository = parallelWpsNeededForCarouselOptionRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
@@ -171,13 +171,13 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
 
     private WorkTaskTypeClassificationBasedCache initializeLiveState(ScheduleDto scheduleDto) {
-        List<WorkTaskTypeAreaIndexDto> workTaskTypeAreaIndexDtos = workTaskTypeAreaIndexRepository.findAll().stream().map(WorkTaskTypeAreaIndex::convertToDto).collect(Collectors.toList());
+        List<WorkTaskTypeAreaRankDto> workTaskTypeAreaRankDtos = workTaskTypeAreaRankRepository.findAll().stream().map(WorkTaskTypeAreaRank::convertToDto).collect(Collectors.toList());
         List<CycleSubspanIndexDto> cycleSubspanIndexDtoList = cycleSubspanIndexRepository.findByCycleId(scheduleDto.cycleId()).stream().map(CycleSubspanIndex::convertToDto).collect(Collectors.toList());
-        workProjectSeriesCache.setLiveStateForIndividualWorkTaskTypes(workTaskTypeAreaIndexDtos, cycleSubspanIndexDtoList);
-        int taskTypeByAssetClassificationMaxIndex = workTaskTypeAreaIndexDtos.stream().mapToInt(WorkTaskTypeAreaIndexDto::assetClassificationSetId).max().orElse(0);
-        int taskTypesByPartyClassificationMaxIndex = workTaskTypeAreaIndexDtos.stream().mapToInt(WorkTaskTypeAreaIndexDto::providerClassificationSetId).max().orElse(0);
-        int minIndex = Math.min(taskTypeByAssetClassificationMaxIndex, taskTypesByPartyClassificationMaxIndex);
-        ResourceClassificationType classificationType = taskTypeByAssetClassificationMaxIndex == minIndex ? ResourceClassificationType.ASSET : ResourceClassificationType.PARTY;
+        workProjectSeriesCache.setLiveStateForIndividualWorkTaskTypes(workTaskTypeAreaRankDtos, cycleSubspanIndexDtoList);
+        int taskTypeByAssetClassificationMaxRank = workTaskTypeAreaRankDtos.stream().mapToInt(WorkTaskTypeAreaRankDto::assetClassificationRank).max().orElse(0);
+        int taskTypesByPartyClassificationMaxRank = workTaskTypeAreaRankDtos.stream().mapToInt(WorkTaskTypeAreaRankDto::providerClassificationRank).max().orElse(0);
+        int minIndex = Math.min(taskTypeByAssetClassificationMaxRank, taskTypesByPartyClassificationMaxRank);
+        ResourceClassificationType classificationType = taskTypeByAssetClassificationMaxRank == minIndex ? ResourceClassificationType.ASSET : ResourceClassificationType.PARTY;
         if (minIndex > 0xFFFFL) throw new IllegalArgumentException("Task type count exceeded permitted amount.");
         int size = cycleSubspanIndexDtoList.size();
         if (size > 0xFFFFL) throw new IllegalArgumentException("CycleSubspan count exceeded permitted amount.");
@@ -270,8 +270,8 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     private @NotNull Map<ResourceType, ResourceFlowQueryHandler> getResourceFlowQueryHandlerMap(WorkTaskTypeClassificationBasedCache typeClassificationBasedCache) {
 
-        ScheduleBuildConstraintsCache providerConstraintsCache = scheduleConstraintService.getProviderConstraintsCache(id -> typeClassificationBasedCache.getWorkTaskTypeIndexDto(id).getZeroIndexed(), typeClassificationBasedCache.getWorkTaskTypeIdList(), typeClassificationBasedCache::getPartyClassificationIndex);
-        ScheduleBuildConstraintsCache assetConstraintsCache = scheduleConstraintService.getAssetConstraintsCache(id -> typeClassificationBasedCache.getWorkTaskTypeIndexDto(id).getZeroIndexed(), typeClassificationBasedCache.getWorkTaskTypeIdList(), typeClassificationBasedCache::getAssetClassificationIndex);
+        ScheduleBuildConstraintsCache providerConstraintsCache = scheduleConstraintService.getProviderConstraintsCache(id -> typeClassificationBasedCache.getWorkTaskTypeIndexDto(id).getIndex(), typeClassificationBasedCache.getWorkTaskTypeIdList(), typeClassificationBasedCache::getPartyClassificationIndex);
+        ScheduleBuildConstraintsCache assetConstraintsCache = scheduleConstraintService.getAssetConstraintsCache(id -> typeClassificationBasedCache.getWorkTaskTypeIndexDto(id).getIndex(), typeClassificationBasedCache.getWorkTaskTypeIdList(), typeClassificationBasedCache::getAssetClassificationIndex);
 
         return Map.of(
                 ResourceType.PARTY, new SimpleCacheResourceQueryHandler<>(providerConstraintsCache),

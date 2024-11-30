@@ -72,7 +72,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         this.workProjectSeriesCache = allocationContext.getWorkProjectSeriesCache();
         idealCycleSubspanManager = new IdealCycleSubspanManager(allocationContext.getTimetableQuery());
         this.allocationContext = allocationContext;
-        workTaskTypeZeroIndex = allocationContext.getWorkTaskTypeIndexFromId(workProjectSeriesSchema.workTaskType().getId()).getZeroIndexed();
+        workTaskTypeZeroIndex = allocationContext.getWorkTaskTypeIndexFromId(workProjectSeriesSchema.workTaskType().getId()).getIndex();
         this.workProjectSeriesCache.addEntry(this);
 
 

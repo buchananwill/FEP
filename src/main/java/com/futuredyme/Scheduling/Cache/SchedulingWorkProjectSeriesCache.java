@@ -5,14 +5,12 @@ import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryInterface;
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Party.Party;
-import com.futuredyme.EntityViews.WorkTaskTypeAreaIndexDto;
+import com.futuredyme.EntityViews.WorkTaskTypeAreaRankDto;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
 
 public interface SchedulingWorkProjectSeriesCache {
 
@@ -36,7 +34,7 @@ public interface SchedulingWorkProjectSeriesCache {
 
     AuctionHouseStateChunked getStateChunked();
 
-    WorkTaskTypeAreaIndexDto getWorkTaskTypeIndexDto(int workTaskTypeIndex);
+    WorkTaskTypeAreaRankDto getWorkTaskTypeIndexDto(int workTaskTypeIndex);
 
-    WorkTaskTypeAreaIndexDto getWorkTaskTypeIndexDto(Long id);
+    WorkTaskTypeAreaRankDto getWorkTaskTypeIndexDto(Long id);
 }

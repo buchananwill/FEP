@@ -4,7 +4,7 @@ package com.futuredyme.Scheduling.Cache;
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.EntityViews.WorkSchemaNode.ParallelWpsNeededForCarouselOptionDto;
-import com.futuredyme.EntityViews.WorkTaskTypeAreaIndexDto;
+import com.futuredyme.EntityViews.WorkTaskTypeAreaRankDto;
 import com.futuredyme.EntityViews.time.CycleSubspanGroupViewDto;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.ResourceType;
 import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
@@ -75,11 +75,11 @@ public class AllocationData implements AllocationContext {
 
     @Override
     public Integer getProviderRequirementCount(int workTaskTypeZeroIndex) {
-        return masterAllocationStateTracker.getWorkTaskTypeIndexDto(workTaskTypeZeroIndex).providerRolesRequired().intValue();
+        return masterAllocationStateTracker.getWorkTaskTypeIndexDto(workTaskTypeZeroIndex).providerRolesRequiredPerTask().intValue();
     }
 
     @Override
-    public WorkTaskTypeAreaIndexDto getWorkTaskTypeIndexFromId(Long id) {
+    public WorkTaskTypeAreaRankDto getWorkTaskTypeIndexFromId(Long id) {
         return masterAllocationStateTracker.getWorkTaskTypeIndexDto(id);
     }
 
