@@ -77,6 +77,7 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
         // Add each CycleSubspan to the classification's inner map.
         for (WorkProjectSeriesFactory workProjectSeriesFactory : cyclesNeedingUpdating
         ) {
+            // TODO: Optimize this line by using the BitSets.
             for (Integer tPeriod : workProjectSeriesFactory.getCycleSubspanIndexAllocationSet()) {
                 this.addCycleSubspanToCache(tPeriod, workProjectSeriesFactory, updatedAllocationCache);
             }
