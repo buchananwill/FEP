@@ -5,6 +5,7 @@ import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Scheduling.Cache.AllocationContext;
 import com.futuredyme.Scheduling.Cache.TimetableQuery;
+import com.futuredyme.Scheduling.Cache.TimetableQueryInterface;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 
@@ -16,9 +17,9 @@ import java.util.function.Supplier;
 public class PhaseCostFunction extends AllocationCostFunction{
 
     private final Supplier<Integer> idealCycleSubspanSupplier;
-    private final TimetableQuery dataSource;
+    private final TimetableQueryInterface dataSource;
 
-    public PhaseCostFunction(Supplier<Integer> idealCycleSubspanSupplier, TimetableQuery dataSource) {
+    public PhaseCostFunction(Supplier<Integer> idealCycleSubspanSupplier, TimetableQueryInterface dataSource) {
         this.idealCycleSubspanSupplier = idealCycleSubspanSupplier;
         this.dataSource = dataSource;
     }

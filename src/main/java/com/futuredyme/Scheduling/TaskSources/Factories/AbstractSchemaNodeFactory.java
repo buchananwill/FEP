@@ -10,6 +10,7 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.QueueTree.QueueProcessInterceptor;
 import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
+import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
@@ -252,5 +253,9 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
 
     protected AllocationContext getAllocationContext() {
         return allocationContext;
+    }
+
+    public CycleSubspanGroupIndexDto getCycleSubspanGroup(int i) {
+        return getAllocationContext().getTimetableQuery().getCycleSubspanGroupIndexDto(i);
     }
 }
