@@ -172,7 +172,7 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
 
     @Override
     public Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> getDomains(WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping) {
-        return workerGrouping.getWorkers().stream().map(workerToDomainSetMap::get).flatMap(Set::stream).collect(Collectors.toSet());
+        return workerGrouping.getWorkerBitSet().stream().boxed().map(workerToDomainSetMap::get).flatMap(Set::stream).collect(Collectors.toSet());
     }
 
     @Override
@@ -198,11 +198,9 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
 
     private BitSet getAvailableWorkersIncludingParents() {
         BitSet availableWorkersThisLevel = (BitSet) availableWorkers.clone();
-        if (parentBoxes != null) {
             parentBoxes.stream()
                     .map(NoOverlapDomainBox::getAvailableWorkersIncludingParents)
                     .forEach(availableWorkersThisLevel::and);
-        }
         return availableWorkersThisLevel;
     }
 
@@ -242,7 +240,7 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
     }
 
     private void updateScarcityFactors(WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping) {
-        Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> workerDomainSet = workerGrouping.getWorkers().stream().map(workerToDomainSetMap::get).flatMap(Set::stream).collect(Collectors.toSet());
+        Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> workerDomainSet = workerGrouping.getWorkerBitSet().stream().boxed().map(workerToDomainSetMap::get).flatMap(Set::stream).collect(Collectors.toSet());
         BitSet unMappedWorkersFullHierarchy = getAvailableWorkersFullHierarchy();
         for (WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryWorkerDomain : workerDomainSet) {
             HashSet<WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping>> workerGroupings = new HashSet<>(cycleFactoryWorkerDomain.getAllSubDomains());
@@ -330,5 +328,11 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
         }
         int capacityComparison = this.getAvailableWorkersFullHierarchy().size() - otherTessellationBox.getAvailableWorkersFullHierarchy().size();
         return capacityComparison == 0 ? this.hashCode() - otherTessellationBox.hashCode() : capacityComparison;
+    }
+
+    public boolean areAllAvailable(WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping) {
+        BitSet availableWorkersFullHierarchy = getAvailableWorkersFullHierarchy();
+        availableWorkersFullHierarchy.and(workerGrouping.getWorkerBitSet());
+        return availableWorkersFullHierarchy.equals(workerGrouping.getWorkerBitSet());
     }
 }

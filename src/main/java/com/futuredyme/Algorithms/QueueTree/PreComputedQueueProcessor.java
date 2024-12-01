@@ -37,7 +37,6 @@ public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends Work
     public PreComputedQueueProcessor(TaskQueueBuilder<T,W> taskQueueBuilder, BuildMetricExtractor<T, W, B> buildMetricExtractor, QueueProcessInterceptor queueProcessInterceptor) {
         this.forwardsQueue = taskQueueBuilder.getTaskBatchForwardsDeque();
         this.queueProcessInterceptor = queueProcessInterceptor;
-        observers.add(queueProcessInterceptor);
         addedForwardsQueueSourcesToObservers();
         this.workerPoolManager = taskQueueBuilder.getWorkerPoolManager();
         this.buildMetricExtractor = buildMetricExtractor;
@@ -125,6 +124,7 @@ public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends Work
     }
 
     private void signalQueueStepBegin() {
+        queueProcessInterceptor.signalQueueStepBegin(); // NEEDS TO BE NOTIFIED FIRST AS GUARANTEE!
         this.observers.forEach(QueueProcessObserver::signalQueueStepBegin);
     }
 
