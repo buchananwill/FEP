@@ -12,6 +12,7 @@ import com.futuredyme.Scheduling.TaskSources.CostFunctions.CycleSubspanGroupCost
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
 
+import java.util.BitSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -44,10 +45,12 @@ public class CaptiveTimeCostFunction extends AllocationCostFunction {
             Integer workTaskTypeThisRequest = workProjectSeriesFactory.getWorkTaskTypeIndex(taskRequest);
             List<CycleSubspanGroupIndexDto> cycleSubspanGroupList = partySnapshot.getAllAllocatedCycleSubspanGroups(workTaskTypeThisRequest);
             int[] outliersCacheArray = new int[(allocationContext.getTimetableQuery().getAllCycleSubspanGroupIndexDtos().length)];
+            BitSet nonZeroIndices = new BitSet();
             for (CycleSubspanGroupIndexDto cycleSubspanGroupIndexDto : cycleSubspanGroupList) {
                 outliersCacheArray[cycleSubspanGroupIndexDto.getZeroIndexed()]++;
+                nonZeroIndices.set(cycleSubspanGroupIndexDto.getZeroIndexed());
             }
-                ResourceFlowQueryArray resourceFlowQueryArray = new ResourceFlowQueryArray(outliersCacheArray);
+                ResourceFlowQueryArray resourceFlowQueryArray = new ResourceFlowQueryArray(outliersCacheArray, nonZeroIndices.stream());
                 CaptiveTimeOutliers captiveTimeOutliers = outliersCacheMap.computeIfAbsent(resourceFlowQueryArray, k -> CaptiveTimeOutliersFactory.create(cycleSubspanGroupList));
                 return captiveTimeOutliers;
 

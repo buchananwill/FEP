@@ -1,7 +1,7 @@
 package com.futuredyme.Dto.ResourceFlowQueries;
 
 import java.util.BitSet;
-import java.util.Collection;
+import java.util.stream.IntStream;
 
 public class ResourceFlowQueryArray implements ResourceFlowQueryInterface {
 
@@ -9,15 +9,10 @@ public class ResourceFlowQueryArray implements ResourceFlowQueryInterface {
     private Integer hashCodeCache = null;
     private final BitSet nonZeroValueBitset;
 
-    public ResourceFlowQueryArray(int[] loadArray) {
+    public ResourceFlowQueryArray(int[] loadArray, IntStream nonZeroIndices) {
         this.loadArray = loadArray;
         nonZeroValueBitset = new BitSet(loadArray.length);
-
-        for (int i = 0; i < loadArray.length; i++) {
-            if (loadArray[i] > 0) {
-                nonZeroValueBitset.flip(i);
-            }
-        }
+        nonZeroIndices.forEach(nonZeroValueBitset::set);
     }
 
     @Override
@@ -57,27 +52,32 @@ public class ResourceFlowQueryArray implements ResourceFlowQueryInterface {
         return loadArray[index];
     }
 
+    @Override
+    public int getSize() {
+        return loadArray.length;
+    }
+
     public ResourceFlowQueryArray mergeWith(ResourceFlowQueryInterface otherQuery) {
-        Collection<Integer> workTaskTypeIndexCollection = otherQuery.getNonZeroWorkTaskTypeIndexCollection();
-        int arrayLength = loadArray.length;
-        for (Integer i : workTaskTypeIndexCollection) {
-            arrayLength = Math.max(arrayLength, i+1);
-        }
+        IntStream indexStream = otherQuery.getNonZeroWorkTaskTypeIndexCollection();
+        int otherSize = otherQuery.getSize();
+        int arrayLength = Math.max(this.getSize(), otherSize);
+
         int[] mergedArray = new int[arrayLength];
-        for (int i = nonZeroValueBitset.nextSetBit(0); i >= 0; i = nonZeroValueBitset.nextSetBit(i + 1)) {
+        BitSet clone = (BitSet) nonZeroValueBitset.clone();
+        nonZeroValueBitset.stream().forEach(i -> {
             mergedArray[i] += loadArray[i];
-            if (i == Integer.MAX_VALUE) {
-                break; // or (i+1) would overflow
-            }
-        }
-        for (Integer nonZeroIndex : workTaskTypeIndexCollection) {
+        });
+
+        indexStream.forEach(nonZeroIndex -> {
             mergedArray[nonZeroIndex] += otherQuery.getLoad(nonZeroIndex);
-        }
-        return new ResourceFlowQueryArray(mergedArray);
+            clone.set(nonZeroIndex);
+
+        });
+        return new ResourceFlowQueryArray(mergedArray, clone.stream());
     }
 
     @Override
-    public Collection<Integer> getNonZeroWorkTaskTypeIndexCollection() {
-        return nonZeroValueBitset.stream().boxed().toList();
+    public IntStream getNonZeroWorkTaskTypeIndexCollection() {
+        return nonZeroValueBitset.stream();
     }
 }
