@@ -1,48 +1,54 @@
 package com.futuredyme.Dto.ResourceFlowQueries;
 
-import java.util.*;
+import java.util.BitSet;
+import java.util.Collection;
 
 public class ResourceFlowQueryArray implements ResourceFlowQueryInterface {
 
     private final int[] loadArray;
-    private final List<Integer> nonZeroValues;
     private Integer hashCodeCache = null;
     private final BitSet nonZeroValueBitset;
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof ResourceFlowQueryArray that)) return false;
-        for (Integer nonZeroValue : nonZeroValues) {
-            if (nonZeroValue >= that.loadArray.length) return false;
-            if (loadArray[nonZeroValue] != that.loadArray[nonZeroValue]) return false;
+    public ResourceFlowQueryArray(int[] loadArray) {
+        this.loadArray = loadArray;
+        nonZeroValueBitset = new BitSet(loadArray.length);
+
+        for (int i = 0; i < loadArray.length; i++) {
+            if (loadArray[i] > 0) {
+                nonZeroValueBitset.flip(i);
+            }
         }
-        return true;
     }
 
     @Override
     public int hashCode() {
         if (hashCodeCache == null) {
             int result = nonZeroValueBitset.hashCode();
-            for (Integer index : nonZeroValues) {
-                result = 31 * result + loadArray[index];
+            for (int i = nonZeroValueBitset.nextSetBit(0); i >= 0; i = nonZeroValueBitset.nextSetBit(i + 1)) {
+                // operate on index i here
+                result = 31 * result + loadArray[i];
+                if (i == Integer.MAX_VALUE) {
+                    break; // or (i+1) would overflow
+                }
             }
             hashCodeCache = result;
         }
         return hashCodeCache;
     }
 
-
-    public ResourceFlowQueryArray(int[] loadArray) {
-        this.loadArray = loadArray;
-        nonZeroValues = new ArrayList<>();
-        nonZeroValueBitset = new BitSet(loadArray.length);
-        for (int i = 0; i < loadArray.length; i++) {
-            if (loadArray[i] > 0) {
-                nonZeroValues.add(i);
-                nonZeroValueBitset.flip(i);
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof ResourceFlowQueryArray that)) return false;
+        if (!nonZeroValueBitset.equals(that.nonZeroValueBitset)) return false;
+        for (int i = nonZeroValueBitset.nextSetBit(0); i >= 0; i = nonZeroValueBitset.nextSetBit(i + 1)) {
+            // operate on index i here
+            if (loadArray[i] != that.loadArray[i]) return false;
+            if (i == Integer.MAX_VALUE) {
+                break; // or (i+1) would overflow
             }
         }
+        return true;
     }
 
     @Override
@@ -58,8 +64,11 @@ public class ResourceFlowQueryArray implements ResourceFlowQueryInterface {
             arrayLength = Math.max(arrayLength, i+1);
         }
         int[] mergedArray = new int[arrayLength];
-        for (Integer nonZeroIndex : nonZeroValues) {
-            mergedArray[nonZeroIndex] += loadArray[nonZeroIndex];
+        for (int i = nonZeroValueBitset.nextSetBit(0); i >= 0; i = nonZeroValueBitset.nextSetBit(i + 1)) {
+            mergedArray[i] += loadArray[i];
+            if (i == Integer.MAX_VALUE) {
+                break; // or (i+1) would overflow
+            }
         }
         for (Integer nonZeroIndex : workTaskTypeIndexCollection) {
             mergedArray[nonZeroIndex] += otherQuery.getLoad(nonZeroIndex);
@@ -69,6 +78,6 @@ public class ResourceFlowQueryArray implements ResourceFlowQueryInterface {
 
     @Override
     public Collection<Integer> getNonZeroWorkTaskTypeIndexCollection() {
-        return nonZeroValues;
+        return nonZeroValueBitset.stream().boxed().toList();
     }
 }
