@@ -5,6 +5,7 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 
+import java.util.BitSet;
 import java.util.Set;
 
 
@@ -16,7 +17,7 @@ public interface TessellationBox<T extends TaskSource<T,W>, W extends WorkerGrou
 
     boolean add(Set<Worker<T,W>> iCanTessellate);
 
-    boolean remove(Set<Worker<T,W>> iCanTessellate);
+    boolean unassignSet(Set<Worker<T,W>> iCanTessellate);
 
     void clearParents();
 
@@ -26,14 +27,10 @@ public interface TessellationBox<T extends TaskSource<T,W>, W extends WorkerGrou
 
     Set<WorkerDomain<T,W>> getDomainsWithAvailability();
 
-    Set<Worker<T,W>> getMappedWorkersIncludingParents();
-
-    Set<Worker<T,W>> getMappedWorkersIncludingChildren();
-
-
-    Set<Worker<T,W>> getUnMappedWorkersThisLevel();
-
-    Set<Worker<T,W>> getUnAssignedWorkersFullHierarchy();
+    /**
+     * Bits are set TRUE for unassigned, i.e. available workers.
+     * */
+    BitSet getAvailableWorkersFullHierarchy();
 
     int getDegreeOfNesting();
 

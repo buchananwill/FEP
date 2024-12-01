@@ -76,7 +76,7 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
     protected void assignWorkerInBox(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping) {
         if (boxToConstrainCycle != null) {
             Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> availableWorkers;
-            availableWorkers = boxToConstrainCycle.getUnAssignedWorkersFullHierarchy();
+            availableWorkers = boxToConstrainCycle.getAvailableWorkersFullHierarchy();
             if (availableWorkers.containsAll(workerGrouping.getWorkers())) {
                 boxToConstrainCycle.assignWorkerGrouping(workerGrouping);
             } else {
@@ -188,7 +188,7 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
     }
 
     private void removeCanTessellateFromBox(Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> canTessellate, TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> boxConstrainingCycle) {
-            boxConstrainingCycle.remove(canTessellate);
+            boxConstrainingCycle.unassignSet(canTessellate);
     }
 
     public ResourceMonitor getResourceMonitor() {
