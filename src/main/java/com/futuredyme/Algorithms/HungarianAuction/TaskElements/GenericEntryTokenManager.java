@@ -9,7 +9,7 @@ public class GenericEntryTokenManager<T extends TaskSource<T,W>, W extends Worke
 
     protected final PriorityQueue<EntryToken<T, W>> entryTokenPriorityQueue = new PriorityQueue<>((token1, token2) -> token2.size() - token1.size());
     protected final Map<EntryToken<T, W>, TaskRequest<T, W>> tokenTaskRequestLinkedHashMap = new LinkedHashMap<>();
-    protected final List<EntryToken<T, W>> completedAllocationTokens = new LinkedList<>();
+    protected final LinkedHashSet<EntryToken<T, W>> completedAllocationTokens = new LinkedHashSet<>();
 
     protected TaskSource<T, W> getTaskSource() {
         return taskSource;
