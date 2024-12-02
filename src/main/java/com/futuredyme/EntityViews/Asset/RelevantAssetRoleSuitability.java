@@ -1,7 +1,6 @@
 package com.futuredyme.EntityViews.Asset;
 
-import com.futuredyme.Entities.Roles.Asset.AssetRole;
-import com.futuredyme.EntityViews.ResourceRoleSuitability;
+import com.futuredyme.EntityViews.ResourceRoleSuitabilityWithoutIndex;
 import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
@@ -18,7 +17,7 @@ import org.hibernate.annotations.Immutable;
 @Entity
 @Immutable
 @Table(name = "relevant_asset_role_suitabilities")
-public class RelevantAssetRoleSuitability implements ResourceRoleSuitability<AssetRole> {
+public class RelevantAssetRoleSuitability implements ResourceRoleSuitabilityWithoutIndex {
     @EmbeddedId
     private RelevantAssetRoleSuitabilityId id;
 

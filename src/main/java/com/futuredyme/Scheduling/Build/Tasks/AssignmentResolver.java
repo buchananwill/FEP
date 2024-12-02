@@ -6,6 +6,6 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssig
 import java.util.List;
 import java.util.function.Function;
 
-public interface AssignmentResolver extends Function<WorkSchemaNodeAssignment, List<WorkSchemaNodeTaskSource>> {
+public interface AssignmentResolver<T> extends Function<T, List<WorkSchemaNodeTaskSource>> {
 
 }

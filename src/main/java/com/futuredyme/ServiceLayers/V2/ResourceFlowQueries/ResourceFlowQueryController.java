@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.ResourceFlowQueries;
 
-import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQuery;
+import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryMapRecord;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowResponse;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import lombok.extern.slf4j.Slf4j;
@@ -19,7 +19,7 @@ public class ResourceFlowQueryController {
     }
 
     @PostMapping
-    public ResponseEntity<?> getResourceFlowOutcome(@RequestBody ResourceFlowQuery query) {
+    public ResponseEntity<?> getResourceFlowOutcome(@RequestBody ResourceFlowQueryMapRecord query) {
 
 
         return ResponseEntity.ok(resourceFlowGraphService.buildGraph(query));

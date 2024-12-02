@@ -9,6 +9,7 @@ import com.futuredyme.Entities.Roles.AvailabilityCode;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleAvailabilityDto;
 import jakarta.persistence.*;
+import lombok.Getter;
 import org.hibernate.envers.Audited;
 
 import java.util.function.Predicate;
@@ -20,7 +21,7 @@ import java.util.function.Predicate;
 @Audited
 public class ProviderRoleAvailability implements
         SelfSerializing<ProviderRoleAvailability, ProviderRoleAvailabilityDto, Long>,
-        LongIdentifiable, IdSettable<Long>, RoleAvailability<ProviderRole> {
+        LongIdentifiable, IdSettable<Long>, RoleAvailability, IntersectionEntityRead<ProviderRole, CycleSubspan>  {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -36,6 +37,7 @@ public class ProviderRoleAvailability implements
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_subspan_id", nullable = false)
+    @Getter
     private CycleSubspan cycleSubspan;
     @Enumerated(EnumType.ORDINAL)
     private AvailabilityCode availabilityCode;
@@ -80,6 +82,11 @@ public class ProviderRoleAvailability implements
         return availabilityCode.equals(AvailabilityCode.TRUE);
     }
 
+    @Override
+    public Long getRoleTypeId() {
+        return getProviderRole().getRoleType().getId();
+    }
+
     public Party getParty() {
         return party;
     }
@@ -96,18 +103,23 @@ public class ProviderRoleAvailability implements
         return providerRole;
     }
 
-    public CycleSubspan getCycleSubspan() {
-        return cycleSubspan;
+    public Long getCycleSubspanId() {
+        return cycleSubspan.getId();
     }
 
     @Override
+    public Long getBaseEntityId() {
+        return party.getId();
+    }
+
+
     public ProviderRole getEntityA() {
         return getProviderRole();
     }
 
-    @Override
+
     public CycleSubspan getEntityB() {
-        return getCycleSubspan();
+        return cycleSubspan;
     }
 
     @Override

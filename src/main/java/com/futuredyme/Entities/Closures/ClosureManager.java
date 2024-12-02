@@ -214,6 +214,12 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
         return getChild().getClosuresAsChild().stream().filter(c -> c.getDepth().equals(depth)).map(Closure::getParent).collect(Collectors.toSet());
     }
 
+    @Override
+    public boolean isNonSelfAncestorOf(N n) {
+        boolean isNonSelfAncestorOf = !n.equals(this.child) && this.child.getClosuresAsParent().stream().anyMatch(c -> c.getChild().equals(n));
+        return isNonSelfAncestorOf;
+    }
+
     public boolean hasNoChildren() {
         return getChild().getClosuresAsParent().size() == 1 && getChild().getClosuresAsParent().get(0).getChild().equals(getChild());
     }

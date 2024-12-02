@@ -34,9 +34,4 @@ public interface WorkTaskTypeRepository extends EntityGraphJpaRepository<WorkTas
 
     List<WorkTaskType> findByKnowledgeDomain_Id(Long id);
 
-    @Query("select count(distinct w) from WorkTaskType w where w.assetClassificationSetId is not null")
-    long countDistinctByAssetClassificationSetIdNotNull();
-
-    @Query("select count(distinct w) from WorkTaskType w where w.partyClassificationSetId is not null")
-    long countDistinctByPartyClassificationSetIdNotNull();
 }

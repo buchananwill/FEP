@@ -68,39 +68,39 @@ public record CycleSubspanWithJoinsListDto(
     TimeSpanDto timeSpanDto = new TimeSpanDto(cycleSubspan.getTimeSpan().getId());
     return createDto(cycleSubspan, timeSpanDto);
   }
-
-  public static CycleSubspanWithJoinsListDto extract(CycleSubspanView cycleSubspanView, List<CycleSubspanGroupViewDto.CycleSubspanJoinViewLeanDto> listOfJoins, Map<Long, CycleSubspanGroupViewDto> longCycleSubspanGroupViewDtoMap) {
-    Map<Boolean, List<CycleSubspanJoinNestedDto>> trueIfFirst = listOfJoins.stream().map(joinLean -> {
-      CycleSubspanGroupViewDto cycleSubspanGroupViewDto = longCycleSubspanGroupViewDtoMap.get(joinLean.cycleSubspanGroupId());
-      return new CycleSubspanJoinNestedDto(
-              joinLean.id(),
-              cycleSubspanView.getId(),
-              cycleSubspanGroupViewDto.cycleSubspanJoinViewLeanDtos().size(),
-              cycleSubspanGroupViewDto.id(),
-              joinLean.joinOrdinal()
-      );
-    }).collect(Collectors.partitioningBy(joinDto -> joinDto.joinOrdinal().equals(1)));
-    Map<Integer, CycleSubspanJoinNestedDto> joinsWhereFirst = getJoinsWhereFirst(trueIfFirst);
-    Map<Integer, List<CycleSubspanJoinNestedDto>> otherJoins = getOtherJoins(trueIfFirst);
-    return new CycleSubspanWithJoinsListDto(
-            cycleSubspanView.getId(),
-            new TimeSpanDto(
-                    -1L,
-                    null,
-                    cycleSubspanView.getStartTime(),
-                    null,
-                    cycleSubspanView.getEndTime(),
-                    null
-            ),
-            cycleSubspanView.getCycleId(),
-            cycleSubspanView.getName(),
-            joinsWhereFirst,
-            cycleSubspanView.getZeroIndexedCycleDay(),
-            cycleSubspanView.getDayOrdinal(),
-            otherJoins
-    );
-
-  }
+// TODO fix this once the CycleSubspanGroupView is working again.
+//  public static CycleSubspanWithJoinsListDto extract(CycleSubspanView cycleSubspanView, List<CycleSubspanGroupViewDto.CycleSubspanJoinViewLeanDto> listOfJoins, Map<Long, CycleSubspanGroupViewDto> longCycleSubspanGroupViewDtoMap) {
+//    Map<Boolean, List<CycleSubspanJoinNestedDto>> trueIfFirst = listOfJoins.stream().map(joinLean -> {
+//      CycleSubspanGroupViewDto cycleSubspanGroupViewDto = longCycleSubspanGroupViewDtoMap.get(joinLean.cycleSubspanGroupId());
+//      return new CycleSubspanJoinNestedDto(
+//              joinLean.id(),
+//              cycleSubspanView.getId(),
+//              cycleSubspanGroupViewDto.cycleSubspanJoinViewLeanDtos().size(),
+//              cycleSubspanGroupViewDto.id(),
+//              joinLean.joinOrdinal()
+//      );
+//    }).collect(Collectors.partitioningBy(joinDto -> joinDto.joinOrdinal().equals(1)));
+//    Map<Integer, CycleSubspanJoinNestedDto> joinsWhereFirst = getJoinsWhereFirst(trueIfFirst);
+//    Map<Integer, List<CycleSubspanJoinNestedDto>> otherJoins = getOtherJoins(trueIfFirst);
+//    return new CycleSubspanWithJoinsListDto(
+//            cycleSubspanView.getId(),
+//            new TimeSpanDto(
+//                    -1L,
+//                    null,
+//                    cycleSubspanView.getStartTime(),
+//                    null,
+//                    cycleSubspanView.getEndTime(),
+//                    null
+//            ),
+//            cycleSubspanView.getCycleId(),
+//            cycleSubspanView.getName(),
+//            joinsWhereFirst,
+//            cycleSubspanView.getZeroIndexedCycleDay(),
+//            cycleSubspanView.getDayOrdinal(),
+//            otherJoins
+//    );
+//
+//  }
 
   @Override
   public Long getId() {

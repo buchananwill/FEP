@@ -1,31 +1,40 @@
 package com.futuredyme.Scheduling.Cache;
 
 import com.futuredyme.DataStructures.AuctionHouseStateChunked;
+import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
+import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryInterface;
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Party.Party;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.Entities.Time.CycleSubspanGroup;
+import com.futuredyme.EntityViews.WorkTaskTypeAreaRankDto;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Map;
 import java.util.Set;
 
 public interface SchedulingWorkProjectSeriesCache {
 
-    void addEntry(@NotNull WorkProjectSeries workProjectSeries);
+    Integer getPartyClassificationIndex(Integer index);
 
-    void removeCycleSubspanGroupFromSeries(CycleSubspanGroup cycleSubSpanGroup, WorkProjectSeries workProjectSeries);
+    Integer getAssetClassificationIndex(Integer index);
 
-    boolean addCycleSubspanGroupToSeries(CycleSubspanGroup cycleSubSpanGroup, WorkProjectSeries workProjectSeries);
+    void addEntry(@NotNull WorkProjectSeriesFactory workProjectSeriesFactory);
 
-    Set<WorkProjectSeries> getWorkProjectSeriesSet();
+    void removeCycleSubspanGroupFromSeries(CycleSubspanGroupIndexDto cycleSubSpanGroup, WorkProjectSeriesFactory workProjectSeries);
+
+    boolean addCycleSubspanGroupToSeries(CycleSubspanGroupIndexDto cycleSubSpanGroup, WorkProjectSeriesFactory workProjectSeries);
+
+    Set<WorkProjectSeriesFactory> getWorkProjectSeriesSet();
 
     WorkTaskTypeConcurrencySnapshot<Party> getPartySnapshot();
 
     WorkTaskTypeConcurrencySnapshot<Asset> getAssetSnapshot();
 
-    Map<Long, Integer> getCurrentWorkTaskLoadByWorkTaskTypeId(CycleSubspanGroup cycleSubspanGroup);
+    ResourceFlowQueryInterface getCurrentWorkTaskLoadByWorkTaskTypeIndex(CycleSubspanGroupIndexDto cycleSubspanGroup);
 
     AuctionHouseStateChunked getStateChunked();
+
+    WorkTaskTypeAreaRankDto getWorkTaskTypeAreaRankDto(int workTaskTypeIndex);
+
+    WorkTaskTypeAreaRankDto getWorkTaskTypeAreaRankDto(Long id);
 }

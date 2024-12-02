@@ -6,6 +6,7 @@ import com.futuredyme.Entities.Schedule.Schedule;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * DTO for {@link Schedule}
@@ -18,7 +19,7 @@ public record ScheduleDto(
         LocalDateTime thruDate,
         Boolean active,
         Long cycleId,
-        String status) implements Serializable, DtoWrapper<Schedule, ScheduleDto, Long> {
+        String status, AutoBuildParametersDto autoBuildParameters, List<CostParameterDto> costParameters) implements Serializable, DtoWrapper<Schedule, ScheduleDto, Long> {
   @Override
   public ScheduleDto unWrapDto() {
     return this;

@@ -4,24 +4,23 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryTokenManager;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.GenericWorkerDomainManager;
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomainManager;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
-import com.futuredyme.Algorithms.Tessellation.CanTessellate;
+import com.futuredyme.Algorithms.QueueTree.QueueProcessInterceptor;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
-import com.futuredyme.Entities.Schedule.Schedule;
+import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
+import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
+import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
+import com.futuredyme.Dto.StaticDeliveryAllocationItemDto;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
-import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
+import com.futuredyme.Scheduling.Cache.AllocationContext;
 import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
-import com.futuredyme.Scheduling.Cache.TimetableQuery;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleTessellatable;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.CycleSubspanGroupCostFunction;
@@ -36,6 +35,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.*;
 import java.util.function.BiFunction;
+import java.util.stream.Collectors;
 
 
 /**
@@ -53,35 +53,41 @@ import java.util.function.BiFunction;
  * */
 public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     private static final Logger log = LoggerFactory.getLogger(WorkProjectSeriesFactory.class);
-    protected final WorkProjectSeries workProjectSeries;
+
+    // TODO instead of instantiating the WorkProjectSeries directly, and delegating the assignments, use a dedicated manager class.
+    // TODO Replace this with a manager class that has a reference to the Master array of CycleWorkerGroupings, and a Bitset to represent the allocated CWGs.
     protected final CycleTessellatable cycleTessellatable;
+    private final Set<CycleSubspanGroupIndexDto> allocationSet = new HashSet<>();
     protected final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> tokenManager;
     private final SchedulingWorkProjectSeriesCache workProjectSeriesCache;
-    private final WorkProjectSeriesSchema workProjectSeriesSchema;
     private final IdealCycleSubspanManager idealCycleSubspanManager;
+    private final AllocationContext allocationContext;
     private final FactoryMetricManager factoryMetricManager;
     private final WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> workerDomainManager;
     private AllocationCostFunctionGenerator allocationCostFunctionGenerator;
     private List<CycleSubspanGroupCostFunction> allocationCostFunctionList;
-    public WorkProjectSeriesFactory(WorkProjectSeriesSchema workProjectSeriesSchema, SchedulingWorkProjectSeriesCache workProjectSeriesCache, TimetableQuery timetableQuery, @NotNull Schedule schedule, WorkSchemaNode workSchemaNode) {
-        super(workSchemaNode);
-        this.workProjectSeriesSchema = workProjectSeriesSchema;
-        this.workProjectSeriesCache = workProjectSeriesCache;
-        idealCycleSubspanManager = new IdealCycleSubspanManager(timetableQuery);
-        this.workProjectSeries = new WorkProjectSeries(workProjectSeriesSchema, schedule);
-        workProjectSeriesCache.addEntry(this.workProjectSeries);
+    private final Integer workTaskTypeZeroIndex;
 
-        DeliveryAllocationTokenManager deliveryAllocationTokenManager = new DeliveryAllocationTokenManager(this, workProjectSeriesSchema.getDeliveryAllocations());
-        tokenManager = deliveryAllocationTokenManager;
-        deliveryAllocationTokenManager.validateTokens(workProjectSeriesSchema);
+    public WorkProjectSeriesFactory(WorkProjectSeriesSchemaDto workProjectSeriesSchema, WorkSchemaNodeDto workSchemaNode, AllocationContext allocationContext, @NotNull List<StaticDeliveryAllocationItemDto> staticDeliveryAllocationItemDtos, @NotNull List<DeliveryAllocationDto> deliveryAllocations) {
+        super(workSchemaNode, allocationContext);
+        this.workProjectSeriesCache = allocationContext.getWorkProjectSeriesCache();
+        idealCycleSubspanManager = new IdealCycleSubspanManager(allocationContext.getTimetableQuery());
+        this.allocationContext = allocationContext;
+        workTaskTypeZeroIndex = allocationContext.getWorkTaskTypeIndexFromId(workProjectSeriesSchema.workTaskType().getId()).getIndex();
+        this.workProjectSeriesCache.addEntry(this);
+
+
+
+        tokenManager = new DeliveryAllocationTokenManager(this, deliveryAllocations);
+//        deliveryAllocationTokenManager.validateTokens(workProjectSeriesSchema);
 
         List<Integer> entryTokenSizeList = tokenManager.peekUnusedTokenQueue().stream().map(EntryToken::size).toList();
-        idealCycleSubspanManager.acquireIdealCycleSubspans(entryTokenSizeList, workProjectSeries.getKnowledgeDomain());
-        cycleTessellatable = new CycleTessellatable(workProjectSeries);
-        factoryMetricManager = new FactoryMetricManager(this.workProjectSeries);
+        idealCycleSubspanManager.acquireIdealCycleSubspans(entryTokenSizeList);
+        cycleTessellatable = new CycleTessellatable(new HashSet<>());
+        factoryMetricManager = new FactoryMetricManager();
         workerDomainManager = new GenericWorkerDomainManager<>(this);
 
-        removeTokensForPreviouslyFulfilledAllocations();
+        removeTokensForPreviouslyFulfilledAllocations(staticDeliveryAllocationItemDtos);
     }
 
     /**
@@ -99,11 +105,12 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
      *     <li>NoOverlapBox isn't updated with prior allocations! </li>
      * </ol>
      * */
-    private void removeTokensForPreviouslyFulfilledAllocations() {
-        for (WorkTaskSeries workTaskSeries : workProjectSeries.getWorkTaskSeriesSetView()) {
-            TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest = getTaskRequest(workTaskSeries.getSize());
+    private void removeTokensForPreviouslyFulfilledAllocations(List<StaticDeliveryAllocationItemDto> staticAllocations) {
+        for (StaticDeliveryAllocationItemDto staticDeliveryAllocationItemDto : staticAllocations) {
+            CycleSubspanGroupIndexDto cycleSubspanGroupIndexDto = allocationContext.getCycleSubspanGroupIndexDto(staticDeliveryAllocationItemDto.cycleSubspanGroupId());
+            TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest = getTaskRequest(cycleSubspanGroupIndexDto.size().intValue());
             tokenManager.setTokenCompleted(taskRequest.getEntryToken());
-            super.receiveWorkerGrouping(new CycleWorkerGrouping(workTaskSeries.getCycleSubspanGroup()), taskRequest);
+            super.receiveWorkerGrouping(new CycleWorkerGrouping(cycleSubspanGroupIndexDto), taskRequest);
         }
     }
 
@@ -114,88 +121,9 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     }
 
     @Override
-    public WorkProjectSeriesFactory unboxSource() {
-        return this;
-    }
-
-    /**
-     * These two methods seem at superfluous in the current version of this class:
-     * there is no scenario where there would return different values. (Unlike other implementers of the interface.)
-     * */
-    @Override
-    public int getTotalTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        return Optional.ofNullable(getTaskRequestToWorkTaskTypeBandwidthMap(taskRequest))
-                .map(map -> map.get(workProjectSeriesSchema.getWorkTaskType()))
-                .orElse(
-                        workProjectSeriesSchema.getProviderRequirementCount()
-                );
-    }
-
-    @Override
-    public int getMaxTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        return Optional.ofNullable(getTaskRequestToWorkTaskTypeBandwidthMap(taskRequest))
-                .map(map -> map.get(workProjectSeriesSchema.getWorkTaskType()))
-                .orElse(
-                        workProjectSeriesSchema.getProviderRequirementCount()
-                );
-    }
-
-    @Override
-    protected TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> processTaskRequestQuery(@Nullable Integer size) {
-        var taskRequest = size == null ? getEntryTokenManager().getNextUnallocatedTask() : getEntryTokenManager().getTaskOfSize(size);
-        var workTaskTypeBandwidthMap = getTaskRequestToWorkTaskTypeBandwidthMap();
-        HashSet<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskRequests = new HashSet<>(workTaskTypeBandwidthMap.keySet());
-        int sizeBefore = workTaskTypeBandwidthMap.size();
-        Map<WorkTaskType, Integer> baselineBandwidthMap = workTaskTypeBandwidthMap.computeIfAbsent(taskRequest, k -> new HashMap<>());
-        int sizeAfter = workTaskTypeBandwidthMap.size();
-        if (sizeBefore == sizeAfter) {
-            throw new IllegalStateException("Why didn't the map increase in size?");
-        }
-        int baselineBandwidth = getBaselineBandwidth();
-        baselineBandwidthMap.compute(workProjectSeriesSchema.getWorkTaskType(), (k, v) -> v == null ? baselineBandwidth : v + baselineBandwidth);
-        return taskRequest;
-    }
-
-    @Override
-    public List<WorkProjectSeriesFactory> getNodeLinks() {
-        return List.of(this);
-    }
-
-    @Override
-    @SchedulingLogic.SchedulingConstraint("Hard: Cannot build incomplete cycles.")
-    public List<WorkProjectSeries> build() {
-        if (!this.workProjectSeries.getCompletedStatus()) {
-            if (workProjectSeriesSchema.getDeliveryAllocationsPerCycle() != workProjectSeries.getCycleSubspanSetView().size())
-                throw new IllegalStateException(
-                        "Cannot build " +
-                                this.workProjectSeries +
-                                " insufficient periods have been allocated."
-                );
-            this.workProjectSeries.setCompletedStatus(true);
-        }
-        return List.of(this.workProjectSeries);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(workProjectSeries);
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof WorkProjectSeriesFactory workProjectSeriesFactory)) return false;
-        return Objects.equals(workProjectSeries, workProjectSeriesFactory.getWorkProjectSeries());
-    }
-
-    public WorkProjectSeries getWorkProjectSeries() {
-        return workProjectSeries;
-    }
-
-    @Override
     public String toString() {
         return "CycleFactory{" +
-                "lessonCycle=" + workProjectSeries.getWorkProjectSeriesSchema().getWorkTaskType() +
+                "lessonCycle=" + getId() +
                 '}';
     }
 
@@ -205,7 +133,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     @Override
     @SchedulingLogic.SchedulingConstraint("Calculates desirability based on injected functions.")
     public double offerFee(CycleWorkerGrouping cycleWorkerGrouping, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        CycleSubspanGroup cycleSubspanGroup = cycleWorkerGrouping.getCycleSubspanGroup();
+        CycleSubspanGroupIndexDto cycleSubspanGroup = cycleWorkerGrouping.getCycleSubspanGroupIndexDto();
         if (allocationCostFunctionList == null) acquireCostFunctionList(taskRequest);
         if (!workerDomainManager.workerGroupingIsDomainFeasible(new CycleWorkerGrouping(cycleSubspanGroup))) return Double.POSITIVE_INFINITY;
         double fee = 0D;
@@ -221,38 +149,63 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         return fee;
     }
 
-    public void setAllocationCostFunctionGenerator(AllocationCostFunctionGenerator allocationCostFunctionGenerator) {
-        this.allocationCostFunctionGenerator = allocationCostFunctionGenerator;
+    @Override
+    public WorkProjectSeriesFactory unboxSource() {
+        return this;
     }
 
-    public Set<WorkProjectSeriesNodeLink> establishQueueTreeNodeLink(CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode) {
-        return factoryMetricManager.establishQueueTreeNodeLink(cycleSubspanGroup, queueTreeNode);
+    /**
+     * These two methods seem at superfluous in the current version of this class:
+     * there is no scenario where there would return different values. (Unlike other implementers of the interface.)
+     * */
+    @Override
+    public int getTotalTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        return Optional.ofNullable(getWorkTaskTypeIndexBandwidthMapForTaskRequest(taskRequest))
+                .map(map -> map.get(getWorkTaskTypeZeroIndex()))
+                .orElse(getProviderRequirementCount());
+    }
+
+    private Integer getProviderRequirementCount() {
+        return allocationContext.getProviderRequirementCount(getWorkTaskTypeZeroIndex());
     }
 
     @Override
-    public void receiveWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        voidCostFunctionList();
-        CycleSubspanGroup cycleSubSpanGroup = workerGrouping.unboxWorkerGrouping(taskRequest).getCycleSubspanGroup();
-        boolean registryCheck = workProjectSeriesCache.addCycleSubspanGroupToSeries(cycleSubSpanGroup, workProjectSeries);
-        if (!registryCheck) {
-            throw new IllegalArgumentException(String.format("Attempted to add overlapping period, %s,  to WorkProjectSeries: %s", workerGrouping, workProjectSeries));
-        }
-        super.receiveWorkerGrouping(workerGrouping, taskRequest);
-        getIdealCycleSubspanManager().decrementIdealPeriods();
-    }
-
-    private void voidCostFunctionList() {
-        allocationCostFunctionList = null;
+    public int getMaxTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        return Optional.ofNullable(getWorkTaskTypeIndexBandwidthMapForTaskRequest(taskRequest))
+                .map(map -> map.get(getWorkTaskTypeZeroIndex()))
+                .orElse(getProviderRequirementCount());
     }
 
     @Override
-    protected CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> getCanTessellate() {
-        return this.cycleTessellatable;
+    public List<WorkProjectSeriesFactory> getNodeLinks() {
+        return List.of(this);
     }
 
     @Override
     public List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> getUnusedTokenList() {
         return getEntryTokenManager().peekUnusedTokenQueue();
+    }
+
+    public int getWorkTaskTypeZeroIndex() {
+        return Math.toIntExact(workTaskTypeZeroIndex);
+    }
+
+    private void acquireCostFunctionList(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        log.debug(String.format("Acquiring cost function factory %d", getId()));
+
+        if (allocationCostFunctionGenerator == null) throw new IllegalStateException("Need calculator to return cost!" + this);
+        allocationCostFunctionList = allocationCostFunctionGenerator.apply(this, taskRequest);
+//        if (!this.isCostConstraints())
+//            allocationCostFunctionList.forEach(costFunction -> costFunction.setActive(false));
+    }
+
+    public void setAllocationCostFunctionGenerator(AllocationCostFunctionGenerator allocationCostFunctionGenerator) {
+        this.allocationCostFunctionGenerator = allocationCostFunctionGenerator;
+    }
+
+    // TODO Could find the WorkProjectSeries from QueueTreeNode -> BuildMetric -> Schedule -> this.workProjectSeriesId
+    public Set<WorkProjectSeriesNodeLink> establishQueueTreeNodeLink(CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode) {
+        return factoryMetricManager.establishQueueTreeNodeLink(cycleSubspanGroup, queueTreeNode);
     }
 
     @Override
@@ -265,69 +218,134 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         return this.tokenManager;
     }
 
-    @SchedulingLogic.SchedulingConstraint("Hard: LessonCycles must allocate within their constraining box.")
     @Override
-    public void update() {
-        super.update();
+    public void receiveWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        voidCostFunctionList();
+        // TODO: This would become int
+        CycleSubspanGroupIndexDto cycleSubSpanGroup = workerGrouping.unboxWorkerGrouping(taskRequest).getCycleSubspanGroupIndexDto();
+        boolean registryCheck = workProjectSeriesCache.addCycleSubspanGroupToSeries(cycleSubSpanGroup, this);
+        if (!registryCheck) {
+            throw new IllegalArgumentException(String.format("Attempted to add overlapping period, %s,  to WorkProjectSeriesFactory: %s", workerGrouping, this));
+        }
+        super.receiveWorkerGrouping(workerGrouping, taskRequest);
+        getIdealCycleSubspanManager().decrementIdealPeriods();
     }
 
-    private void acquireCostFunctionList(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        log.debug(String.format("Acquiring cost function factory %d", getId()));
-
-        if (allocationCostFunctionGenerator == null) throw new IllegalStateException("Need calculator to return cost!" + this);
-        allocationCostFunctionList = allocationCostFunctionGenerator.apply(this, taskRequest);
-//        if (!this.isCostConstraints())
-//            allocationCostFunctionList.forEach(costFunction -> costFunction.setActive(false));
-    }
-
-    @Override
-    public void recallWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        CycleSubspanGroup cycleSubSpanGroup = workerGrouping.unboxWorkerGrouping(taskRequest).getCycleSubspanGroup();
-        workProjectSeriesCache.removeCycleSubspanGroupFromSeries(cycleSubSpanGroup, this.workProjectSeries);
-
-        super.recallWorkerGrouping(workerGrouping, taskRequest);
-        idealCycleSubspanManager.incrementIdealPeriod();
+    private void voidCostFunctionList() {
+        allocationCostFunctionList = null;
     }
 
     public IdealCycleSubspanManager getIdealCycleSubspanManager() {
         return idealCycleSubspanManager;
     }
 
-    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
-        return workProjectSeriesSchema;
+    @Override
+    protected Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> getCanTessellate() {
+        return this.cycleTessellatable.getShape();
     }
 
-    public WorkTaskType getWorkTaskType(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        return workProjectSeriesSchema.getWorkTaskType();
+    @Override
+    public void recallWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        CycleSubspanGroupIndexDto cycleSubSpanGroup = workerGrouping.unboxWorkerGrouping(taskRequest).getCycleSubspanGroupIndexDto();
+        workProjectSeriesCache.removeCycleSubspanGroupFromSeries(cycleSubSpanGroup, this);
+
+        super.recallWorkerGrouping(workerGrouping, taskRequest);
+        idealCycleSubspanManager.incrementIdealPeriod();
+    }
+
+    @Override
+    protected TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> processTaskRequestQuery(@Nullable Integer size) {
+        TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest = size == null ? getEntryTokenManager().getNextUnallocatedTask() : getEntryTokenManager().getTaskOfSize(size);
+        Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTaskTypeBandwidthMap = getWorkTaskTypeIndexBandwidthMapForTaskRequest();
+        HashSet<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskRequests = new HashSet<>(workTaskTypeBandwidthMap.keySet());
+        int sizeBefore = workTaskTypeBandwidthMap.size();
+        Map<Integer, Integer> baselineBandwidthMap = workTaskTypeBandwidthMap.computeIfAbsent(taskRequest, k -> new HashMap<>());
+        int sizeAfter = workTaskTypeBandwidthMap.size();
+        if (sizeBefore == sizeAfter) {
+            throw new IllegalStateException("Why didn't the map increase in size?");
+        }
+        int baselineBandwidth = getBaselineBandwidth();
+        baselineBandwidthMap.compute(getWorkTaskTypeZeroIndex(), (k, v) -> v == null ? baselineBandwidth : v + baselineBandwidth);
+        return taskRequest;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(31, getId());
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof WorkProjectSeriesFactory workProjectSeriesFactory)) return false;
+        return Objects.equals(getId(), workProjectSeriesFactory.getId());
+    }
+
+    // TODO: This method needs to take an argument for whether it's ProviderRole or AssetRole bandwidth.
+    public int getBaselineBandwidth() {
+        return getProviderRequirementCount();
+    }
+
+
+    public Integer getWorkTaskTypeIndex(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        return getWorkTaskTypeZeroIndex();
     }
 
     public boolean checkForSelfOverlap(CycleSubspanGroup cycleSubspanGroup) {
-        Set<CycleSubspan> cycleSubspansCache = this.workProjectSeries.getCycleSubspanSetView();
-        Set<CycleSubspan> cycleSubSpans = cycleSubspanGroup.getCycleSubSpans();
-        for (CycleSubspan cycleSubSpan : cycleSubSpans) {
-            if (cycleSubspansCache.contains(cycleSubSpan))
-                return true;
-        }
+        // TODO : reimplemet using Set/Bitset
         return false;
     }
 
     @Override
-    public List<WorkTaskType> getWorkTaskTypesForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        return List.of(workProjectSeriesSchema.getWorkTaskType());
+    public List<Integer> getWorkTaskTypeZeroIndicesForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        return List.of(getWorkTaskTypeZeroIndex());
     }
 
     @Override
-    public List<WorkProjectSeriesAssignment> mapToAssignment(BiFunction<WorkProjectSeries, WorkSchemaNode, WorkProjectSeriesAssignment> assignmentMapper) {
-        return List.of(assignmentMapper.apply(workProjectSeries, getWorkSchemaNode()));
-    }
-
-
-    public int getBaselineBandwidth() {
-        return getWorkProjectSeriesSchema().getProviderRequirementCount();
+    public List<WorkProjectSeriesAssignment> mapToAssignment(BiFunction<WorkProjectSeriesFactory, com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto, WorkProjectSeriesAssignment> assignmentMapper) {
+        return List.of(assignmentMapper.apply(this, getWorkSchemaNode()));
     }
 
     @Override
     public void signalQueueStepBegin() {
         voidCostFunctionList();
+        if (isDomainConstrained()) {
+            QueueProcessInterceptor queueProcessInterceptor = getQueueProcessInterceptor();
+            if (queueProcessInterceptor != null) {
+                int availableDomains = workerDomainManager.getUnusedDomains().size();
+                int requiredDomains = getEntryTokenManager().countPendingTokens();
+                if (availableDomains < requiredDomains) {
+                    queueProcessInterceptor.setAllowProcessForwards(false);
+                }
+
+            }
+
+        }
+
+    }
+
+    public Set<CycleSubspanGroupIndexDto> getAllocationSet() {
+        return Set.copyOf(allocationSet);
+    }
+
+    public Set<Integer> getCycleSubspanIndexAllocationSet() {
+        return getAllocationSet().stream().map(CycleSubspanGroupIndexDto::getCycleSubspanIndexIntSetZeroIndexed).flatMap(Collection::stream).collect(Collectors.toSet());
+    }
+
+    public boolean addAllocation(CycleSubspanGroupIndexDto cycleSubSpanGroup) {
+        return allocationSet.add(cycleSubSpanGroup);
+    }
+
+
+    public int getAssetClassificationZeroIndex() {
+        return allocationContext.getAssetClassificationZeroIndexForWorkTaskTypeIndex(getWorkTaskTypeZeroIndex());
+    }
+
+    public int getProviderClassificationZeroIndex() {
+        return allocationContext.getPartyClassificationZeroIndexForWorkTaskTypeIndex(getWorkTaskTypeZeroIndex());
+    }
+
+    public boolean removeAllocation(CycleSubspanGroupIndexDto cycleSubSpanGroup) {
+        return allocationSet.remove(cycleSubSpanGroup);
     }
 }

@@ -37,11 +37,11 @@ public class CostFunctionCreatorFactory {
     public static List<String> getDefaultList() {
         return List.of(
 //                PARTY_CYCLE_SUBSPAN_CONCURRENCY,
+                RESOURCE_FLOW_ASSETS,
+                RESOURCE_FLOW_PARTIES,
                 CAPTIVE_TIME,
                 DELTA_OVERLAPS,
-                PHASE_DIFFERENCE_FROM_IDEAL,
-                RESOURCE_FLOW_PARTIES,
-                RESOURCE_FLOW_ASSETS
+                PHASE_DIFFERENCE_FROM_IDEAL
         );
     }
 

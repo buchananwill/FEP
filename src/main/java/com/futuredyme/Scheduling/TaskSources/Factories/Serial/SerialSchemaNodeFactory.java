@@ -4,19 +4,20 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryTokenManager;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
+import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomainManager;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
+import com.futuredyme.Algorithms.QueueTree.QueueProcessInterceptor;
 import com.futuredyme.Algorithms.QueueTree.QueueProcessObserver;
-import com.futuredyme.Algorithms.Tessellation.CanTessellate;
+import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
+import com.futuredyme.Scheduling.Cache.AllocationContext;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.AbstractSchemaNodeFactory;
 import com.futuredyme.Scheduling.TaskSources.Factories.Carousel.AggregatingEntryTokenManager;
@@ -50,25 +51,25 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
     private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskRequestToInnerRequestMap = new HashMap<>();
     private final SerialDomainManager serialDomainManager = new SerialDomainManager(this);
     private final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> entryTokenManager;
-    private final AggregateCycleTessellatable aggregateCycleTessellatable = new AggregateCycleTessellatable(this::getEntryTokenManager);
+    private final AggregateCycleTessellatable aggregateCycleTessellatable = new AggregateCycleTessellatable();
     private final TreeSet<WorkSchemaNodeTaskSource> taskSourceTreeSet = new TreeSet<>(getTaskSourceComparator());
 
-    public SerialSchemaNodeFactory(List<WorkSchemaNodeTaskSource> workSchemaNodeTaskSources, WorkSchemaNode workSchemaNode) {
-        super(workSchemaNode);
+    public SerialSchemaNodeFactory(List<WorkSchemaNodeTaskSource> workSchemaNodeTaskSources, WorkSchemaNodeDto workSchemaNode, AllocationContext allocationContext) {
+        super(workSchemaNode, allocationContext);
         this.taskSourceSet = new HashSet<>(workSchemaNodeTaskSources);
 
         entryTokenManager = new AggregatingEntryTokenManager(this, taskSourceSet);
         taskSourceTreeSet.addAll(taskSourceSet);
-        shareWorkTaskTypeMapWithDescendants(taskSourceSet, getTaskRequestToWorkTaskTypeBandwidthMap());
+        shareWorkTaskTypeMapWithDescendants(taskSourceSet, getWorkTaskTypeIndexBandwidthMapForTaskRequest());
     }
 
     @Override
-    public void setWorkTaskTypeBandwidthMap(Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> workTaskTypeBandwidthMap) {
+    public void setWorkTaskTypeBandwidthMap(Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTaskTypeBandwidthMap) {
         super.setWorkTaskTypeBandwidthMap(workTaskTypeBandwidthMap);
         shareWorkTaskTypeMapWithDescendants(taskSourceSet, workTaskTypeBandwidthMap);
     }
 
-    private void shareWorkTaskTypeMapWithDescendants(Set<WorkSchemaNodeTaskSource> taskSources, Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkTaskType, Integer>> workTaskTypeBandwidthMap) {
+    private void shareWorkTaskTypeMapWithDescendants(Set<WorkSchemaNodeTaskSource> taskSources, Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTaskTypeBandwidthMap) {
         for (WorkSchemaNodeTaskSource taskSource : taskSources) {
             taskSource.setWorkTaskTypeBandwidthMap(workTaskTypeBandwidthMap);
         }
@@ -83,7 +84,7 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
     }
 
     @Override
-    public List<WorkProjectSeriesAssignment> mapToAssignment(BiFunction<WorkProjectSeries, WorkSchemaNode, WorkProjectSeriesAssignment> assignmentMapper) {
+    public List<WorkProjectSeriesAssignment> mapToAssignment(BiFunction<WorkProjectSeriesFactory, WorkSchemaNodeDto, WorkProjectSeriesAssignment> assignmentMapper) {
         return taskSourceSet.stream().map(source -> source.mapToAssignment(assignmentMapper)).flatMap(List::stream).toList();
     }
 
@@ -97,8 +98,8 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
 
             int releasedTaskVolume1 = getReleasedTaskTokenVolume(source1);
             int releasedTaskVolume2 = getReleasedTaskTokenVolume(source2);
-            WorkSchemaNode workSchemaNode1 = source1.getWorkSchemaNode();
-            WorkSchemaNode workSchemaNode2 = source2.getWorkSchemaNode();
+            WorkSchemaNodeDto workSchemaNode1 = source1.getWorkSchemaNode();
+            WorkSchemaNodeDto workSchemaNode2 = source2.getWorkSchemaNode();
 
             Float priority1 = workSchemaNode1.getPriority();
             Float priority2 = workSchemaNode2.getPriority();
@@ -129,8 +130,8 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
     }
 
     @Override
-    public List<WorkTaskType> getWorkTaskTypesForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        return new DelegateFunction<>(WorkSchemaNodeTaskSource::getWorkTaskTypesForRequest).delegateRequestToInnerSource(taskRequest);
+    public List<Integer> getWorkTaskTypeZeroIndicesForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        return new DelegateFunction<>(WorkSchemaNodeTaskSource::getWorkTaskTypeZeroIndicesForRequest).delegateRequestToInnerSource(taskRequest);
     }
 
     private TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> getInnerRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
@@ -212,13 +213,6 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
         return coalesceSourceStream(getWorkSchemaNodeTaskSources(), WorkSchemaNodeTaskSource::getUnusedTokenList).toList();
     }
 
-    @Override
-    public List<WorkProjectSeries> build() {
-        return coalesceSourceStream(getWorkSchemaNodeTaskSources(), (source) -> {
-            if (source instanceof AbstractSchemaNodeFactory concreteChild) return concreteChild.build();
-            else return new ArrayList<>();
-        }).toList();
-    }
 
     @Override
     public void setAllocationCostFunctionGenerator(AllocationCostFunctionGenerator allocationCostFunctionGenerator) {
@@ -248,7 +242,7 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
     }
 
     @Override
-    public void setWorkTaskTypeBandwidthsForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest, Map<WorkTaskType, Integer> workTaskTypeBandwidthMap) {
+    public void setWorkTaskTypeBandwidthsForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest, Map<Integer, Integer> workTaskTypeBandwidthMap) {
         new DelegateFunction<>((source, request) -> {
             source.setWorkTaskTypeBandwidthsForRequest(request, workTaskTypeBandwidthMap);
             return true;
@@ -256,8 +250,8 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
     }
 
     @Override
-    protected CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> getCanTessellate() {
-        return aggregateCycleTessellatable;
+    protected Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> getCanTessellate() {
+        return aggregateCycleTessellatable.getShape();
     }
 
     @Override
@@ -283,6 +277,12 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
 
     protected Deque<WorkSchemaNodeTaskSource> getTaskSourceDeque() {
         return taskSourceDeque;
+    }
+
+    @Override
+    public void setQueueProcessInterceptor(QueueProcessInterceptor queueProcessInterceptor) {
+        super.setQueueProcessInterceptor(queueProcessInterceptor);
+        taskSourceSet.forEach(ts -> setQueueProcessInterceptor(queueProcessInterceptor));
     }
 
     @Override

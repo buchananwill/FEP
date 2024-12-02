@@ -20,7 +20,4 @@ public interface CanTessellate<T extends TaskSource<T,W>, W extends WorkerGroupi
      */
     int getSize();
 
-    boolean getCompletedStatus();
-
-    boolean overlaps(CanTessellate<T,W> otherTessellatable);
 }

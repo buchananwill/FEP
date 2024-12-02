@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 @Table(name = "party")
 @Inheritance(strategy = InheritanceType.JOINED)
 @Audited
-public abstract class Party implements Nameable, LongIdentifiable, ResourceWithAvailability<ProviderRole> {
+public abstract class Party implements Nameable, LongIdentifiable, ResourceWithAvailability {
     public static final String CAMEL_CASE = "party";
     @Id
     @GeneratedValue
@@ -69,12 +69,12 @@ public abstract class Party implements Nameable, LongIdentifiable, ResourceWithA
     }
 
     @Override
-    public List<RoleAvailability<ProviderRole>> getRoleAvailabilities() {
+    public List<RoleAvailability> getRoleAvailabilities() {
         return new ArrayList<>(providerRoleAvailability);
     }
 
     @Override
-    public List<RoleAvailability<ProviderRole>> getRoleAvailabilities(ResourceRequirementItemWithClassification<ProviderRole> requirementItemWithClassification) {
+    public List<RoleAvailability> getRoleAvailabilities(ResourceRequirementItemWithClassification requirementItemWithClassification) {
         Long resourceRoleTypeId = requirementItemWithClassification.getResourceRoleTypeId();
         List<ProviderRoleAvailability> list = getProviderRoleAvailabilities()
                 .stream()
@@ -120,7 +120,7 @@ public abstract class Party implements Nameable, LongIdentifiable, ResourceWithA
      * TODO: This is currently assuming that we could make a party available for any of its roles at any time it is available for any role, i.e role availability can be re-allocated within the roles of any single party.
      * */
     public boolean isAvailable(Set<CycleSubspan> cycleSubspans) {
-        return providerRoleAvailability.stream().map(ProviderRoleAvailability::getCycleSubspan).collect(Collectors.toSet()).containsAll(cycleSubspans);
+        return providerRoleAvailability.stream().map(ProviderRoleAvailability::getCycleSubspanId).collect(Collectors.toSet()).containsAll(cycleSubspans);
     }
 
     public String getNameDateOfBirthString() {

@@ -40,7 +40,9 @@ public class WorkTaskTypeMatrixHandler {
                                                 knowledgeDomainDto,
                                                 knowledgeLevelDto,
                                                 null,
-                                                null, null
+                                                null,
+                                                null,
+                                                null
                                         )
                                 )
                         )).toList();

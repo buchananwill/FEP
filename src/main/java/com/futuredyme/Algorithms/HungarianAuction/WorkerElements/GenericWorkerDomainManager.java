@@ -27,7 +27,6 @@ public class GenericWorkerDomainManager<T extends DomainConstrainedTaskSource<T,
             unusedWorkerDomains.addAll(domainsWithAvailability);
             unusedWorkerDomains.removeAll(usedDomainMap.values().stream().flatMap(Set::stream).collect(Collectors.toSet()));
         }
-
     }
 
     @Override

@@ -18,7 +18,7 @@ public class AuctionHouseStateShort {
         }
     }
 
-    public static boolean indexExceedsRange(long index) {
+    public static boolean indexExceedsShortRange(long index) {
         return index > 0xFFFF;
     }
 

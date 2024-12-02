@@ -49,7 +49,7 @@ public class ProviderRolePostRequestHandler extends RolePostRequestHandler<Perso
 
     @Override
     protected void postAvailabilityCreation(List<ProviderRoleAvailability> providerRoleAvailabilities) {
-        Map<ProviderRole, List<ProviderRoleAvailability>> providerRoleListMap = providerRoleAvailabilities.stream().collect(Collectors.groupingBy(RoleAvailability::getEntityA));
+        Map<ProviderRole, List<ProviderRoleAvailability>> providerRoleListMap = providerRoleAvailabilities.stream().collect(Collectors.groupingBy(ProviderRoleAvailability::getProviderRole));
         Map<ProviderRole, Optional<Duration>> providerRoleOptionalMap = MappingFunctions.replaceValuesKeepKeys(providerRoleListMap, list -> list.stream().map(ProviderRoleAvailability::getCycleSubspan).map(CycleSubspan::getDuration).reduce(Duration::plus));
         providerRoleOptionalMap.forEach((role, duration) -> role.setMaximumWeeklyHours(duration.map(Duration::getSeconds).map(seconds -> (double) seconds / SECONDS_PER_HOUR).map(Double::floatValue).orElse(0F)));
         super.postAvailabilityCreation(providerRoleAvailabilities);

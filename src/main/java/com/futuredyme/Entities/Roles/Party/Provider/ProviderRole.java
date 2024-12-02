@@ -231,12 +231,12 @@ public class ProviderRole
     }
 
     @Override
-    public Set<CycleSubspan> getAllowableCycleSubspans() {
+    public Set<Long> getAllowableCycleSubspansIdList() {
         return roleCycleSubspanManager.getAllowableCycleSubspans();
     }
 
     @Override
-    public Set<CycleSubspan> getAllocatedCycleSubspans(Schedule schedule) {
+    public Set<Long> getAllocatedCycleSubspansIdList(Schedule schedule) {
         return roleCycleSubspanManager.getAllocatedCycleSubspans(schedule);
     }
 }

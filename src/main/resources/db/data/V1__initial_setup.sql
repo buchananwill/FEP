@@ -3475,17 +3475,13 @@ alter table relevant_provider_role_suitabilities
     owner to postgres;
 
 create view individual_classifications_on_provider_role_suitability
-            (work_task_type_id, resource_requirement_item_id, provider_role_type_id, party_subset,
-             classification_set_id, available_party_count)
+            (work_task_type_id, resource_requirement_item_id, provider_role_type_id, party_subset)
 as
 SELECT rri.work_task_type_id,
        rri.id                                                                                            AS resource_requirement_item_id,
        rri.provider_role_type_id,
        COALESCE(STRING_AGG(rt_wtt_s.party_id::TEXT, ','::TEXT ORDER BY rt_wtt_s.party_id),
-                'NULL'::TEXT)                                                                            AS party_subset,
-       DENSE_RANK() OVER (ORDER BY (COALESCE(STRING_AGG(rt_wtt_s.party_id::TEXT, ','::TEXT ORDER BY rt_wtt_s.party_id),
-                                             'NULL'::TEXT)))                                             AS classification_set_id,
-       COUNT(DISTINCT rt_wtt_s.party_id)                                                                 AS available_party_count
+                'NULL'::TEXT)                                                                            AS party_subset
 FROM resource_requirement_item rri
          LEFT JOIN provider_role_type_work_task_type_suitability rt_wtt_s
                    ON rri.provider_role_type_id = rt_wtt_s.provider_role_type_id AND
@@ -3536,17 +3532,13 @@ alter table relevant_asset_role_suitabilities
     owner to postgres;
 
 create view individual_classifications_on_asset_role_suitability
-            (work_task_type_id, resource_requirement_item_id, asset_role_type_id, asset_subset, classification_set_id,
-             available_asset_count)
+            (work_task_type_id, resource_requirement_item_id, asset_role_type_id, asset_subset)
 as
 SELECT rri.work_task_type_id,
        rri.id                                                                                            AS resource_requirement_item_id,
        rri.asset_role_type_id,
        COALESCE(STRING_AGG(rt_wtt_s.asset_id::TEXT, ','::TEXT ORDER BY rt_wtt_s.asset_id),
-                'NULL'::TEXT)                                                                            AS asset_subset,
-       DENSE_RANK() OVER (ORDER BY (COALESCE(STRING_AGG(rt_wtt_s.asset_id::TEXT, ','::TEXT ORDER BY rt_wtt_s.asset_id),
-                                             'NULL'::TEXT)))                                             AS classification_set_id,
-       COUNT(DISTINCT rt_wtt_s.asset_id)                                                                 AS available_asset_count
+                'NULL'::TEXT)                                                                            AS asset_subset
 FROM resource_requirement_item rri
          LEFT JOIN asset_role_work_task_suitability rt_wtt_s
                    ON rri.asset_role_type_id = rt_wtt_s.asset_role_type_id AND
@@ -4014,8 +4006,9 @@ alter table work_schema_node_leaves_and_root_roll_ups
     owner to postgres;
 
 create view cycle_subspan_index(cycle_subspan_index, id) as
-SELECT ROW_NUMBER() OVER (PARTITION BY cycle_id ORDER BY zero_indexed_cycle_day, start_time) AS cycle_subspan_index,
-       id
+SELECT CAST(ROW_NUMBER() OVER (PARTITION BY cycle_id ORDER BY zero_indexed_cycle_day, start_time) AS INT) AS cycle_subspan_index,
+       id,
+       cycle_id
 FROM cycle_subspan_start_end_time_view cssev
 ORDER BY start_time;
 

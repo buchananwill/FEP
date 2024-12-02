@@ -10,7 +10,6 @@ import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesResourceRequirementItem;
 import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTaskUtilization;
 import com.futuredyme.Entities.Time.Cycle;
-import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.ui.Color;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -144,13 +143,13 @@ public class AssetRole implements SelfSerializing<AssetRole, AssetRoleDto, Long>
     }
 
     @Override
-    public Set<CycleSubspan> getAllowableCycleSubspans() {
+    public Set<Long> getAllowableCycleSubspansIdList() {
         return roleCycleSubspanManager.getAllowableCycleSubspans();
 
     }
 
     @Override
-    public Set<CycleSubspan> getAllocatedCycleSubspans(Schedule schedule) {
+    public Set<Long> getAllocatedCycleSubspansIdList(Schedule schedule) {
         return roleCycleSubspanManager.getAllocatedCycleSubspans(schedule);
     }
 

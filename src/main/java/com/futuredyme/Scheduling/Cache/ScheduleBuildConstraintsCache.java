@@ -3,34 +3,38 @@ package com.futuredyme.Scheduling.Cache;
 import com.futuredyme.Entities.Roles.ResourceWithAvailability;
 import com.futuredyme.EntityViews.ResourceRequirementItemWithClassification;
 import com.futuredyme.EntityViews.ResourceRoleSuitability;
+import lombok.Getter;
 
 import java.util.*;
 
-public class ScheduleBuildConstraintsCache<T> {
+public class ScheduleBuildConstraintsCache {
 
-    private final Map<Long, List<ResourceRoleSuitability<T>>> workTaskTypeIdToSuitabilityListMap;
+    @Getter
+    private final Map<Integer, List<ResourceRoleSuitability>> workTaskTypeIndexToSuitabilityListMap;
 
-    private final Map<Long, ResourceWithAvailability<T>> resourceIdToResourceMap;
+    @Getter
+    private final Map<Long, ResourceWithAvailability> resourceIdToResourceMap;
 
-    private final Map<Long, List<ResourceRequirementItemWithClassification<T>>> workTaskTypeIdToRequirementListMap;
+    @Getter
+    private final Map<Integer, List<ResourceRequirementItemWithClassification>> workTaskTypeIndexToRequirementListMap;
 
-    public ScheduleBuildConstraintsCache(Map<Long, List<ResourceRoleSuitability<T>>> workTaskTypeIdToSuitabilityListMap, Map<Long, ResourceWithAvailability<T>> resourceIdToResourceMap, Map<Long, List<ResourceRequirementItemWithClassification<T>>> workTaskTypeIdToRequirementListMap) {
-        this.workTaskTypeIdToSuitabilityListMap = Map.copyOf(workTaskTypeIdToSuitabilityListMap);
+    public ScheduleBuildConstraintsCache(Map<Integer, List<ResourceRoleSuitability>> workTaskTypeIndexToSuitabilityListMap, Map<Long, ResourceWithAvailability> resourceIdToResourceMap, Map<Integer, List<ResourceRequirementItemWithClassification>> workTaskTypeIndexToRequirementListMap) {
+        this.workTaskTypeIndexToSuitabilityListMap = Map.copyOf(workTaskTypeIndexToSuitabilityListMap);
         this.resourceIdToResourceMap = resourceIdToResourceMap;
-        this.workTaskTypeIdToRequirementListMap = workTaskTypeIdToRequirementListMap;
+        this.workTaskTypeIndexToRequirementListMap = workTaskTypeIndexToRequirementListMap;
     }
 
 
-    public List<ResourceRoleSuitability<T>> getSuitabilityList(Set<Long> workTaskTypeIdList) {
-        return workTaskTypeIdList
+    public List<ResourceRoleSuitability> getSuitabilityList(Collection<Integer> workTaskTypeIndexList) {
+        return workTaskTypeIndexList
                 .stream()
-                .map(workTaskTypeIdToSuitabilityListMap::get)
+                .map(workTaskTypeIndexToSuitabilityListMap::get)
                 .filter(Objects::nonNull)
                 .flatMap(Collection::stream)
                 .toList();
     }
 
-    public List<ResourceRequirementItemWithClassification<T>> getRequirementList(Set<Long> workTaskTypeIdSet) {
-        return workTaskTypeIdSet.stream().map(workTaskTypeIdToRequirementListMap::get).filter(Objects::nonNull).flatMap(Collection::stream).toList();
+    public List<ResourceRequirementItemWithClassification> getRequirementList(Collection<Integer> workTaskTypeIndexCollection) {
+        return workTaskTypeIndexCollection.stream().map(workTaskTypeIndexToRequirementListMap::get).filter(Objects::nonNull).flatMap(Collection::stream).toList();
     }
 }

@@ -2,58 +2,39 @@ package com.futuredyme.Scheduling.TaskSources.Artifacts;
 
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 
 import java.util.*;
 
 public class CycleTessellatable implements CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> {
-    private final WorkProjectSeries workProjectSeries;
+    private final Set<CycleWorker> cycleWorkerSet;
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         CycleTessellatable that = (CycleTessellatable) o;
-        return Objects.equals(workProjectSeries, that.workProjectSeries);
+        return Objects.equals(cycleWorkerSet, that.cycleWorkerSet);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(workProjectSeries);
+        return Objects.hash(cycleWorkerSet);
     }
 
-    public CycleTessellatable(WorkProjectSeries workProjectSeries) {
-        this.workProjectSeries = workProjectSeries;
-    }
-
-    public WorkProjectSeries getServiceProductSeries() {
-        return workProjectSeries;
+    public CycleTessellatable(Set<CycleWorker> cycleWorkerSet) {
+        this.cycleWorkerSet = cycleWorkerSet;
     }
 
 
     @Override
     public Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> getShape() {
-        Set<CycleWorker> cycleWorkers = new HashSet<>();
-        workProjectSeries.getCycleSubspanSetView().stream().map(CycleWorker::new).forEach(cycleWorkers::add);
-        return new HashSet<>(cycleWorkers);
+        return Set.copyOf(cycleWorkerSet);
     }
 
     @Override
     public int getSize() {
-        return workProjectSeries.getCycleSubspanSetView().size();
+        return cycleWorkerSet.size();
     }
 
-    @Override
-    public boolean getCompletedStatus() {
-        return workProjectSeries.getCompletedStatus();
-    }
-
-    @Override
-    public boolean overlaps(CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> otherTessellatable) {
-        Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> shape = this.getShape();
-        Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> shape2 = otherTessellatable.getShape();
-
-        return shape2.stream().anyMatch(shape::contains);
-    }
 }

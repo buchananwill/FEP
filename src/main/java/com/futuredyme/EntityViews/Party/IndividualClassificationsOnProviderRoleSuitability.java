@@ -1,8 +1,6 @@
 package com.futuredyme.EntityViews.Party;
 
-import com.futuredyme.Entities.Interfaces.LongIdentifiable;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
-import com.futuredyme.EntityViews.ResourceRequirementItemWithClassification;
+import com.futuredyme.Utils.Maths;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -10,6 +8,8 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.Immutable;
+
+import java.util.List;
 
 /**
  * Mapping for DB view
@@ -19,7 +19,7 @@ import org.hibernate.annotations.Immutable;
 @Entity
 @Immutable
 @Table(name = "individual_classifications_on_provider_role_suitability")
-public class IndividualClassificationsOnProviderRoleSuitability implements LongIdentifiable, ResourceRequirementItemWithClassification<ProviderRole> {
+public class IndividualClassificationsOnProviderRoleSuitability implements ResourceRequirementItemWithoutIndex {
     @Id
     @Column(name = "resource_requirement_item_id")
     private Long resourceRequirementItemId;
@@ -27,26 +27,23 @@ public class IndividualClassificationsOnProviderRoleSuitability implements LongI
     @Column(name = "work_task_type_id")
     private Long workTaskTypeId;
 
+
+
     @Column(name = "provider_role_type_id")
     private Long providerRoleTypeId;
 
     @Column(name = "party_subset", length = Integer.MAX_VALUE)
     private String partySubset;
 
-    @Column(name = "classification_set_id")
-    private Long classificationSetId;
-
-    @Column(name = "available_party_count")
-    private Long availablePartyCount;
-
     @Override
     public Long getId() {
         return resourceRequirementItemId;
     }
 
+
     @Override
-    public Long getClassificationSetId() {
-        return classificationSetId;
+    public List<Long> getBaseEntitySubsetIdList() {
+        return Maths.getLongList(partySubset);
     }
 
     @Override
@@ -54,10 +51,12 @@ public class IndividualClassificationsOnProviderRoleSuitability implements LongI
         return resourceRequirementItemId;
     }
 
+
     @Override
     public Long getWorkTaskTypeId() {
         return workTaskTypeId;
     }
+
 
     @Override
     public Long getResourceRoleTypeId() {

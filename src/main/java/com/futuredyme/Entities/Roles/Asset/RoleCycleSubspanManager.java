@@ -13,32 +13,33 @@ import java.util.stream.Collectors;
 
 public class RoleCycleSubspanManager {
 
-    private final Supplier<Collection<? extends RoleAvailability<?>>> roleAvailabilities;
+    private final Supplier<Collection<? extends RoleAvailability>> roleAvailabilities;
 
     private final Supplier<Collection<WorkTaskSeriesResourceRequirementItem>> workTaskSeriesResourceRequirementItems;
 
-    public RoleCycleSubspanManager(Supplier<Collection<? extends RoleAvailability<?>>> roleAvailabilities, Supplier<Collection<WorkTaskSeriesResourceRequirementItem>> workTaskSeriesResourceRequirementItems) {
+    public RoleCycleSubspanManager(Supplier<Collection<? extends RoleAvailability>> roleAvailabilities, Supplier<Collection<WorkTaskSeriesResourceRequirementItem>> workTaskSeriesResourceRequirementItems) {
         this.roleAvailabilities = roleAvailabilities;
         this.workTaskSeriesResourceRequirementItems = workTaskSeriesResourceRequirementItems;
     }
 
 
 
-    public Set<CycleSubspan> getAllowableCycleSubspans() {
+    public Set<Long> getAllowableCycleSubspans() {
         return roleAvailabilities.get().stream()
                 .filter(RoleAvailability::isAvailable)
-                .map(RoleAvailability::getCycleSubspan)
+                .map(RoleAvailability::getCycleSubspanId)
                 .collect(Collectors.toSet());
     }
 
 
-    public Set<CycleSubspan> getAllocatedCycleSubspans(Schedule schedule) {
+    public Set<Long> getAllocatedCycleSubspans(Schedule schedule) {
         return workTaskSeriesResourceRequirementItems.get()
                 .stream()
                 .map(WorkTaskSeriesResourceRequirementItem::getWorkTaskSeries)
                 .filter(wts -> wts.getSchedule().equals(schedule))
                 .map(WorkTaskSeries::getCycleSubspans)
                 .flatMap(Collection::stream)
+                .map(CycleSubspan::getId)
                 .collect(Collectors.toSet());
     }
 }

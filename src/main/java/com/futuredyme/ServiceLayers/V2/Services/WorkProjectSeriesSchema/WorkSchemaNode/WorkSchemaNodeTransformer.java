@@ -148,7 +148,7 @@ public class WorkSchemaNodeTransformer {
                 null, workTaskTypeName.getName(),
                 knowledgeDomainDto,
                 knowledgeLevel.convertToDto(),
-                null, null, null);
+                null, null, null, null);
         WorkSchemaNode bundleWorkSchemaNode = getOrCreateTWithCustomKey(() -> WorkSchemaNodeDto.builder().name(bundleName).build(), workSchemaNodeMap, workSchemaNodeService::getOrCreateEntity, bundleName);
         clearPreviousChildren(bundleWorkSchemaNode);
         bundleWorkSchemaNode.setKnowledgeLevel(knowledgeLevel);

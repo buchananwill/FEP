@@ -3,9 +3,9 @@ package com.futuredyme.ServiceLayers.V2.Services.Tenancy;
 import com.futuredyme.Dto.FlywayOperationRequest;
 import com.futuredyme.Dto.TenancyDto;
 import com.futuredyme.Dto.mapping.TenancyMapper;
-import com.futuredyme.Dto.mapping.TenancyMapperImpl;
 import com.futuredyme.Entities.Init.InitJsonTemplate;
 import com.futuredyme.Entities.Public.Tenancy;
+import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import com.futuredyme.ServiceLayers.Flyway.FlywayConfig;
 import com.futuredyme.ServiceLayers.Repositories.InitJsonTemplateRepository;
 import com.futuredyme.ServiceLayers.Repositories.TenancyRepository;
@@ -13,14 +13,12 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
 import org.flywaydb.core.Flyway;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.file.AccessDeniedException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -30,7 +28,7 @@ public class TenancyService {
     // Define the regex pattern
     private static final Pattern SCHEMA_NAME_PATTERN = Pattern.compile("^org_[A-Za-z0-9_]*$");
     private static final String DATA_MIGRATIONS = System.getenv("MIGRATIONS");
-    private final TenancyMapperImpl tenancyMapperImpl;
+
     private final FlywayConfig flywayConfig;
     private final InitJsonTemplateRepository initJsonTemplateRepository;
 
@@ -50,13 +48,12 @@ public class TenancyService {
 
 
     public TenancyService(EntityManager entityManager,
-                          TenancyRepository tenancyRepository, TenancyMapperImpl tenancyMapperImpl, FlywayConfig flywayConfig,
+                          TenancyRepository tenancyRepository, FlywayConfig flywayConfig,
                           TenancyMapper tenancyMapper, InitJsonTemplateRepository initJsonTemplateRepository) {
 
         this.entityManager = entityManager;
 
         this.tenancyRepository = tenancyRepository;
-        this.tenancyMapperImpl = tenancyMapperImpl;
         this.flywayConfig = flywayConfig;
         this.tenancyMapper = tenancyMapper;
         this.initJsonTemplateRepository = initJsonTemplateRepository;
@@ -92,7 +89,7 @@ public class TenancyService {
 
             Tenancy tenancySaved = tenancyRepository.saveAndFlush(tenancy);
 
-            return tenancyMapperImpl.toDto(tenancySaved);
+            return MapperProvider.getMapper(TenancyMapper.class).toDto(tenancySaved);
 
         } else {
             throw new IllegalArgumentException("Schema name invalid");
@@ -101,8 +98,8 @@ public class TenancyService {
     }
 
     @Transactional
-    @Async
-    public CompletableFuture<Boolean> performFlywayOperations(FlywayOperationRequest operationRequest) throws AccessDeniedException {
+//    @Async
+    public Boolean performFlywayOperations(FlywayOperationRequest operationRequest) throws AccessDeniedException {
         String schemaName = operationRequest.schemaName();
         if (!isValidDataSchemaName(schemaName)) throw new AccessDeniedException("API only permitted to migrate user-data schemas.");
         FlywayOperation beginWith = operationRequest.beginWith();
@@ -119,7 +116,7 @@ public class TenancyService {
             operations.get(i).run();
         }
 
-        return CompletableFuture.completedFuture(true);
+        return true;//CompletableFuture.completedFuture(true);
     }
 
     public TenancyDto getTenancy(String email) {

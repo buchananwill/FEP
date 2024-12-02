@@ -29,7 +29,7 @@ public abstract class AbstractGraphService<
         Dto extends DtoWrapper<Entity, Dto, Long> & LongIdentifiable,
         EntityClosure extends Closure<Entity, EntityClosure>> implements GraphService<Dto> {
 
-    private void attachEntitiesToParents(@NotNull NestedDto<Dto> nestedDto, @NotNull Map<Dto, Entity> dtoEntityMap) {
+    protected void attachEntitiesToParents(@NotNull NestedDto<Dto> nestedDto, @NotNull Map<Dto, Entity> dtoEntityMap) {
         Entity parentEntity = dtoEntityMap.get(nestedDto.getData());
         for (NestedDto<Dto> child : nestedDto.getChildren()) {
             Entity childEntity = dtoEntityMap.get(child.getData());
@@ -72,8 +72,13 @@ public abstract class AbstractGraphService<
         return getBaseService().getRepository().findAll().stream().map(this::toGenericNestedEntity).toList();
     }
 
-    private GenericNestedDto<Dto> toGenericNestedEntity(Entity entity) {
-        List<GenericNestedDto<Dto>> list = entity.getClosuresAsParent().stream().filter(c -> c.getDepth().equals(1)).map(Closure::getChild).map(this::toGenericNestedEntity).toList();
+    protected GenericNestedDto<Dto> toGenericNestedEntity(Entity entity) {
+        List<GenericNestedDto<Dto>> list = entity.getClosuresAsParent()
+                .stream()
+                .filter(c -> c.getDepth().equals(1))
+                .map(Closure::getChild)
+                .map(this::toGenericNestedEntity)
+                .toList();
         return new GenericNestedDto<>(entity.convertToDto(), list);
     }
 

@@ -11,7 +11,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.Getter;
 
-
 import javax.annotation.Nullable;
 import java.io.Serializable;
 import java.util.Optional;
@@ -37,17 +36,21 @@ public class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType, Work
 
     @Nullable
     private final ValidationTypeDto validationType;
-    @Nullable
-    private final Long partyClassificationSetId;
-    private final Long assetClassificationSetId;
+    @org.jetbrains.annotations.Nullable
+    private final Integer partyClassificationSetId;
+    @org.jetbrains.annotations.Nullable
+    private final Integer assetClassificationSetId;
+    @org.jetbrains.annotations.Nullable
+    private final Integer workTaskTypeIndex;
 
     public WorkTaskTypeDto(
             Long id, String name,
             KnowledgeDomainDto knowledgeDomain,
             @Nullable KnowledgeLevelDto knowledgeLevel,
             @Nullable ValidationTypeDto validationType,
-            @Nullable Long partyClassificationSetId,
-            Long assetClassificationSetId) {
+            @org.jetbrains.annotations.Nullable Integer partyClassificationSetId,
+            @org.jetbrains.annotations.Nullable Integer assetClassificationSetId,
+            @org.jetbrains.annotations.Nullable Integer workTaskTypeIndex) {
         this.name = name;
         this.id = id;
         this.knowledgeDomain = knowledgeDomain;
@@ -55,6 +58,7 @@ public class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType, Work
         this.validationType = validationType;
         this.partyClassificationSetId = partyClassificationSetId;
         this.assetClassificationSetId = assetClassificationSetId;
+        this.workTaskTypeIndex = workTaskTypeIndex;
     }
 
     @Override

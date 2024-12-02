@@ -1,13 +1,12 @@
 package com.futuredyme.ServiceLayers.V2.ResourceFlowQueries;
 
+import org.jetbrains.annotations.NotNull;
 import org.jgrapht.Graph;
 import org.jgrapht.alg.flow.EdmondsKarpMFImpl;
 import org.jgrapht.graph.DefaultDirectedWeightedGraph;
 import org.jgrapht.graph.DefaultWeightedEdge;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class ResourceFlowGraph implements ResourceFlowGraphInterface {
@@ -18,6 +17,17 @@ public class ResourceFlowGraph implements ResourceFlowGraphInterface {
     private final Map<Long, Integer> taskIndexMap = new HashMap<>();
     private final int sourceIndex;
     private final int sinkIndex;
+    private Set<DefaultWeightedEdge> edgeAccessCache = new HashSet<>(0);
+
+    @Override
+    public void resetEdgeAccessCache() {
+        edgeAccessCache.clear();
+    }
+
+    @Override
+    public void setCachedEdgesToWeightZero() {
+        edgeAccessCache.forEach(edge -> graph.setEdgeWeight(edge, 0));
+    }
 
     public ResourceFlowGraph() {
         sourceIndex = nextInternalIndex();
@@ -29,6 +39,23 @@ public class ResourceFlowGraph implements ResourceFlowGraphInterface {
 
     private int nextInternalIndex() {
         return internalIndexCounter.incrementAndGet();
+    }
+
+    @Override
+    public void setTaskLoad(Long taskId, double load) {
+        Integer taskIndex = taskIndexMap.get(taskId);
+        DefaultWeightedEdge edge = graph.getEdge(sourceIndex, taskIndex);
+        graph.setEdgeWeight(edge, load);
+        edgeAccessCache.add(edge);
+    }
+
+    @Override
+    public void addResourceIfNotPresent(Long baseResourceId, int capacity) {
+        if (resourceIndexMap.containsKey(baseResourceId)) {
+            setMaxResourceCapacity(baseResourceId, capacity);
+        } else {
+            addResource(baseResourceId, capacity);
+        }
     }
 
     @Override
@@ -69,12 +96,18 @@ public class ResourceFlowGraph implements ResourceFlowGraphInterface {
     public void addTaskResourcePath(Long taskId, Long resourceId, double capacity) {
         Integer taskIndex = taskIndexMap.get(taskId);
         Integer resourceIndex = resourceIndexMap.get(resourceId);
-        DefaultWeightedEdge defaultWeightedEdge = graph.addEdge(taskIndex, resourceIndex);
+        DefaultWeightedEdge defaultWeightedEdge = null;
+        try {
+            defaultWeightedEdge = graph.addEdge(taskIndex, resourceIndex);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
         graph.setEdgeWeight(defaultWeightedEdge, capacity);
     }
 
     @Override
-    public void addTaskResourcePath(Long taskId, Long resourceId) {
+    public void addTaskResourcePath(@NotNull Long taskId, @NotNull Long resourceId) {
+        if (taskId == null || resourceId == null) throw new IllegalArgumentException("task and resource IDs mus be non-null.");
         addTaskResourcePath(taskId, resourceId, 1);
     }
 

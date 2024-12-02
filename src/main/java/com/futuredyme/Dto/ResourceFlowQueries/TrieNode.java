@@ -8,14 +8,14 @@ import java.util.TreeMap;
 
 @Getter
 public class TrieNode {
-    private final Long taskTypeId;
+    private final Integer taskTypeId;
     private final int taskCount;
-    private final Map<Long, TrieNode> children; // Directly use Long as the key for task type ID
+    private final Map<Integer, TrieNode> children; // Directly use Long as the key for task type ID
     @Setter
-    private ResourceFlowQuery query; // Only set at leaf nodes
+    private ResourceFlowQueryMapRecord query; // Only set at leaf nodes
 
-    public TrieNode(Long taskTypeId, int taskCount) {
-        this.taskTypeId = taskTypeId;
+    public TrieNode(Integer taskTypeIndex, int taskCount) {
+        this.taskTypeId = taskTypeIndex;
         this.taskCount = taskCount;
         this.children = new TreeMap<>(); // Use TreeMap for ordered traversal
         this.query = null; // Leaf nodes will have this set

@@ -98,17 +98,18 @@ public class CycleSubspanService extends AbstractBaseWithTypeService<
         List<CycleSubspanGroupViewDto> groupViewList = cycleSubspanGroupService.getGroupViewList(cycleId);
         Map<Long, CycleSubspanGroupViewDto> longCycleSubspanGroupViewDtoMap = MappingFunctions.mapIdsToEntities(groupViewList);
         List<CycleSubspanView> cycleSubspanViews = cycleSubspanViewRepository.findByCycleId(cycleId);
-        Map<Long, List<CycleSubspanGroupViewDto.CycleSubspanJoinViewLeanDto>> cycleSubspanIdToLeanJoinList = groupViewList.stream().map(CycleSubspanGroupViewDto::cycleSubspanJoinViewLeanDtos)
-                .flatMap(Collection::stream)
-                .collect(Collectors.groupingBy(CycleSubspanGroupViewDto.CycleSubspanJoinViewLeanDto::cycleSubspanId));
-        return cycleSubspanViews
-                .stream()
-                .map(vcsView -> CycleSubspanWithJoinsListDto.extract(
-                        vcsView,
-                        cycleSubspanIdToLeanJoinList.getOrDefault(vcsView.getId(), new ArrayList<>()),
-                        longCycleSubspanGroupViewDtoMap)
-                )
-                .toList();
+        return null;
+//        Map<Long, List<CycleSubspanGroupViewDto.CycleSubspanJoinViewLeanDto>> cycleSubspanIdToLeanJoinList = groupViewList.stream().map(CycleSubspanGroupViewDto::cycleSubspanJoinViewLeanDtos)
+//                .flatMap(Collection::stream)
+//                .collect(Collectors.groupingBy(CycleSubspanGroupViewDto.CycleSubspanJoinViewLeanDto::cycleSubspanId));
+//        return cycleSubspanViews
+//                .stream()
+//                .map(vcsView -> CycleSubspanWithJoinsListDto.extract(
+//                        vcsView,
+//                        cycleSubspanIdToLeanJoinList.getOrDefault(vcsView.getId(), new ArrayList<>()),
+//                        longCycleSubspanGroupViewDtoMap)
+//                )
+//                .toList();
     }
 
 

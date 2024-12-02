@@ -29,7 +29,8 @@ import java.util.*;
         attributeNodes = {
                 @NamedAttributeNode("name"),
                 @NamedAttributeNode(value = "workSchemaNodeAssignment", subgraph = "workSchemaNodeAssignmentSubgraph"),
-                @NamedAttributeNode(value = "type", subgraph = "organizationTypeSubgraph")
+                @NamedAttributeNode(value = "type", subgraph = "organizationTypeSubgraph"),
+                @NamedAttributeNode(value = "closuresAsParent", subgraph = "Organization.closuresAsParentSubgraph")
         },
         subgraphs = {
                 @NamedSubgraph(
@@ -42,6 +43,15 @@ import java.util.*;
                         name = "organizationTypeSubgraph",
                         attributeNodes = {
                                 @NamedAttributeNode("name")
+                        }
+                ),
+                @NamedSubgraph(
+                        name = "Organization.closuresAsParentSubgraph",
+                        attributeNodes = {
+                                @NamedAttributeNode("child"),
+                                @NamedAttributeNode("parent"),
+                                @NamedAttributeNode("depth"),
+                                @NamedAttributeNode("weighting")
                         }
                 )
         }

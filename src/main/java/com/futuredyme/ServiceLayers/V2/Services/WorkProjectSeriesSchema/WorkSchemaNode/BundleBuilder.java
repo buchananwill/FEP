@@ -9,7 +9,7 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGr
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeTypes;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import org.jetbrains.annotations.NotNull;
 
@@ -77,14 +77,14 @@ public class BundleBuilder {
             aggregateDeliveryAllocations = Carousel.getAggregateDeliveryAllocations(carousel.getWorkProjectSeriesSchemas());
             knowledgeDomainDtoList = Carousel.getKnowledgeDomainDtoList(carousel.getWorkProjectSeriesSchemas());
         } else {
-            Map<WorkSchemaNodeTypes, List<WorkSchemaNode>> collect = carouselNode.getClosureManager()
+            Map<WorkSchemaNodeType, List<WorkSchemaNode>> collect = carouselNode.getClosureManager()
                     .getChildren(1)
                     .stream()
                     .collect(Collectors.groupingBy(WorkSchemaNode::getResolutionMode));
             if (collect.size() > 1) {
                 throw new UnsupportedOperationException("Not yet implemented generic carousels with anything other than leaf nodes");
             }
-            Set<WorkProjectSeriesSchema> workProjectSeriesSchemas = collect.get(WorkSchemaNodeTypes.LEAF)
+            Set<WorkProjectSeriesSchema> workProjectSeriesSchemas = collect.get(WorkSchemaNodeType.LEAF)
                     .stream()
                     .map(WorkSchemaNode::getWorkProjectSeriesSchema)
                     .collect(Collectors.toSet());
@@ -107,11 +107,11 @@ public class BundleBuilder {
     }
 
     public Bundle<DeliveryAllocationList> build() {
-        WorkSchemaNodeTypes resolutionMode = rootNode.getResolutionMode();
+        WorkSchemaNodeType resolutionMode = rootNode.getResolutionMode();
         Bundle<DeliveryAllocationList> bundle;
-        if (resolutionMode.equals(WorkSchemaNodeTypes.CAROUSEL_GROUP)) {
+        if (resolutionMode.equals(WorkSchemaNodeType.CAROUSEL_GROUP)) {
             bundle = createBundle(rootNode.getCarouselGroup());
-        } else if (resolutionMode.equals(WorkSchemaNodeTypes.OPEN)) {
+        } else if (resolutionMode.equals(WorkSchemaNodeType.OPEN)) {
             bundle = createBundle(rootNode);
         } else throw new IllegalArgumentException("Only supporting bundles.");
         bundle.normalizePaths(null, null);

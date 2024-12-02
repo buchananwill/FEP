@@ -91,4 +91,9 @@ public class GenericEntryTokenManager<T extends TaskSource<T,W>, W extends Worke
                 .reduce(Integer::sum)
                 .orElse(0);
     }
+
+    @Override
+    public int countPendingTokens() {
+        return tokenTaskRequestLinkedHashMap.size();
+    }
 }

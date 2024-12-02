@@ -84,7 +84,7 @@ public class VoidOrderComparatorBuilder<T extends TaskSource<T, W>, W extends Wo
     private TreeSet<Assignment<T, W>> putAssignmentsInRowColumnSumOrder(Set<Assignment<T, W>> assignmentSet) {
         Comparator<Assignment<T, W>> assignmentComparator = new AssignmentComparatorBuilder<>(this.workerGroupings, this.taskRequests).build();
         TreeSet<Assignment<T, W>> assignmentTreeSet = new TreeSet<>(assignmentComparator);
-        Set<Assignment<T, W>> actualTaskAssignments = assignmentSet.stream().filter(CostMatrixSolver::doNothingTaskFilter).collect(Collectors.toSet());
+        Set<Assignment<T, W>> actualTaskAssignments = assignmentSet.stream().filter(AssignmentProblemSolver::doNothingTaskFilter).collect(Collectors.toSet());
         assignmentTreeSet.addAll(actualTaskAssignments);
         return assignmentTreeSet;
     }

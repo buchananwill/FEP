@@ -29,7 +29,7 @@ public abstract class RolePostRequestHandler<
         BaseEntity extends HasName,
         RoleEntity,
         Suitability extends RatingEntity,
-        Availability extends RoleAvailability<RoleEntity>, RoleDto,
+        Availability extends RoleAvailability, RoleDto,
         RoleType
         > {
 

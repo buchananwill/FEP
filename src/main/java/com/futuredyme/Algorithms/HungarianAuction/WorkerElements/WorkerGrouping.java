@@ -11,7 +11,7 @@ import java.util.Set;
  * Or is it best to keep it lean?
  * */
 public interface WorkerGrouping<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
-    Set<Worker<T, W>> getWorkers();
+    Set<? extends Worker<T, W>> getWorkers();
     int getSize();
 
     void setScarcityFactor(double scarcityFactor);

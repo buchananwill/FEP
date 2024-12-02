@@ -3,6 +3,7 @@ package com.futuredyme.Scheduling.Build.Managers;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
+import com.futuredyme.Scheduling.Build.Boxes.PartyBoxCache;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesAssignmentRepository;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
@@ -27,12 +28,16 @@ public class OrganizationWorkAssignmentMapper implements WorkAssignmentMapper {
         this.workProjectSeriesAssignmentRepository = workProjectSeriesAssignmentRepository;
     }
 
+    /**
+     * TODO: Re-implement after the new scheduling algorithm is finished.
+     * */
     @Override
-    public void assignWork(TaskSourceBoxCache taskSourceBoxCache) {
+    public void assignWork(TaskSourceBoxCache taskSourceBoxCache, PartyBoxCache partyBoxCache) {
+        /*
         List<NoOverlapDomainBox> boxList = taskSourceBoxCache.getBoxList();
         List<WorkProjectSeriesAssignment> masterList = new ArrayList<>();
         for (NoOverlapDomainBox noOverlapDomainBox : boxList) {
-            Organization owner = noOverlapDomainBox.getOwner();
+            Organization owner = partyBoxCache.getOwner(noOverlapDomainBox);
             BiFunction<WorkProjectSeries, WorkSchemaNode, WorkProjectSeriesAssignment> assignmentMapper = (wps, wsn) -> new WorkProjectSeriesAssignment(wps, owner, wsn);
             Function<WorkSchemaNodeTaskSource, List<WorkProjectSeriesAssignment>> sourceMapper = source -> source.mapToAssignment(assignmentMapper);
             List<WorkSchemaNodeTaskSource> taskSourceList = taskSourceBoxCache.getTaskSourceList(noOverlapDomainBox);
@@ -54,5 +59,7 @@ public class OrganizationWorkAssignmentMapper implements WorkAssignmentMapper {
             workProjectSeriesAssignmentRepository.saveAll(batch);
         }
         workProjectSeriesAssignmentRepository.flush();
+
+         */
     }
 }

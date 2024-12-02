@@ -9,7 +9,10 @@ import java.io.Serializable;
 /**
  * DTO for {@link AutoBuildParameters}
  */
-public record AutoBuildParametersDto(@Max(72000000) @Positive Integer multiStepUndoTimeoutMs,
-                                     @Max(20) @Positive Integer multiUndoIncrement, boolean saveBuild,
-                                     boolean forceSaveMetrics) implements Serializable {
+public record AutoBuildParametersDto(
+        @Max(72000000) @Positive Integer multiStepUndoTimeoutMs,
+        @Max(20) @Positive Integer multiUndoIncrement,
+        boolean saveBuild,
+        boolean forceSaveMetrics
+) implements Serializable {
 }

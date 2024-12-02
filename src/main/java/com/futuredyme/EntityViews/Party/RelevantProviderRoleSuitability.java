@@ -1,7 +1,6 @@
 package com.futuredyme.EntityViews.Party;
 
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
-import com.futuredyme.EntityViews.ResourceRoleSuitability;
+import com.futuredyme.EntityViews.ResourceRoleSuitabilityWithoutIndex;
 import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
@@ -18,7 +17,7 @@ import org.hibernate.annotations.Immutable;
 @Entity
 @Immutable
 @Table(name = "relevant_provider_role_suitabilities")
-public class RelevantProviderRoleSuitability implements ResourceRoleSuitability<ProviderRole> {
+public class RelevantProviderRoleSuitability implements ResourceRoleSuitabilityWithoutIndex {
     @EmbeddedId
     private RelevantProviderRoleSuitabilityId id;
 
@@ -32,17 +31,17 @@ public class RelevantProviderRoleSuitability implements ResourceRoleSuitability<
     @Column(name = "provider_role_type_id")
     private Long providerRoleTypeId;
 
-    @Override
+
     public Long getResourceRequirementItemId() {
         return getId().getResourceRequirementItemId();
     }
 
-    @Override
+
     public Long getBaseResourceId() {
         return getPartyId();
     }
 
-    @Override
+
     public Long getRoleTypeId() {
         return getProviderRoleTypeId();
     }

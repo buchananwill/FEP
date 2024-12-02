@@ -38,4 +38,6 @@ public interface ClosureManagerInterface<N extends ClosureNode<N, C>, C extends 
     Set<N> getChildren(int i);
 
     Set<N> getParents(int i);
+
+    boolean isNonSelfAncestorOf(N n);
 }

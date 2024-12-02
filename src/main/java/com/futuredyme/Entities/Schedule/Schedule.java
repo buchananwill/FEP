@@ -1,6 +1,9 @@
 package com.futuredyme.Entities.Schedule;
 
+import com.futuredyme.Dto.CostParameterDto;
 import com.futuredyme.Dto.ScheduleDto;
+import com.futuredyme.Dto.mapping.AutoBuildParametersMapper;
+import com.futuredyme.Dto.mapping.CostParameterMapper;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
@@ -9,7 +12,9 @@ import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollme
 import com.futuredyme.Entities.Scheduling.Series.ReportStatus;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.CostFunctionCreatorFactory;
+import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.*;
+import lombok.Setter;
 import org.hibernate.envers.Audited;
 
 import java.time.LocalDateTime;
@@ -18,6 +23,7 @@ import java.util.*;
 @Entity
 @Audited
 public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
+    @Setter
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -30,6 +36,7 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
     @Column(name = "status", nullable = false)
     private ReportStatus status = ReportStatus.PENDING;
 
+    @Setter
     @Column(name = "creation_date_time", nullable = false)
     private LocalDateTime creationDateTime;
 
@@ -40,6 +47,7 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
     @Column(name = "thru_date")
     private LocalDateTime thruDate;
 
+    @Setter
     @Column(name = "active", nullable = false)
     private Boolean active = false;
 
@@ -116,20 +124,9 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
         return creationDateTime;
     }
 
-    public void setCreationDateTime(LocalDateTime creationDateTime) {
-        this.creationDateTime = creationDateTime;
-    }
-
-    protected void setId(Long id) {
-        this.id = id;
-    }
-
-    public void setActive(Boolean active) {
-        this.active = active;
-    }
-
     @Override
     public ScheduleDto convertToDto() {
+        CostParameterMapper mapper = MapperProvider.getMapper(CostParameterMapper.class);
         return new ScheduleDto(
                 getId(),
                 getCreationDateTime(),
@@ -137,7 +134,9 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
                 getThruDate(),
                 isActive(),
                 getCycle().getId(),
-                getStatus().toString()
+                getStatus().toString(),
+                MapperProvider.getMapper(AutoBuildParametersMapper.class).toDto(autoBuildParameters),
+                getCostParameters().stream().map(mapper::toDto).sorted(Comparator.comparing(CostParameterDto::position)).toList()
         );
     }
 

@@ -1,58 +1,38 @@
 package com.futuredyme.Scheduling.Cache;
 
-/*
- * AllocationData Class Review:
- *
- * 1. Immutability:
- *    - The class currently allows all its member fields to be changed via setters.
- *      This could make the object mutable, possibly causing thread-safety issues or logical errors.
- *      Consider initializing these values via the constructor to make them final, or at least reduce the number of setters.
- *
- * 2. Consistent Initialization:
- *    - You initialize LessonCycleRegistry and TimetableQuery in the constructor but have setters for
- *      other fields like CourseRegistry and StudentRegistry.
- *      It might be good to align these strategies unless there's a specific reason to differ.
- *
- * 3. Access Control:
- *    - All your methods are public. While this may be necessary, ensure you're not exposing more
- *      than you intend to. Also, it's good practice to minimize the visibility of classes and members
- *      until they actually need to be exposed.
- *
- * 4. Validation:
- *    - There doesn't appear to be any validation when setting the fields. Depending on the integrity
- *      requirements of your application, you may want to validate the inputs before setting them.
- *
- * 5. Null Safety:
- *    - The setters and constructors don't seem to have any null checks. If these fields should not be null,
- *      then these checks could add another layer of security to your data object.
- *
- * 6. Documentation:
- *    - I don't see any comments or Javadoc. As this class serves a nexus role for the whole scheduling
- *      subsystem, some explanatory comments might help future developers understand its role and usage.
- *
- * 7. Method Organization:
- *    - Typically, Java convention is to keep constructors at the top, followed by public methods and then private methods.
- *      However, this is more of a style guide convention, so not a high-priority issue.
- */
 
-
-import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
+import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
+import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.EntityViews.WorkSchemaNode.ParallelWpsNeededForCarouselOptionDto;
+import com.futuredyme.EntityViews.WorkTaskTypeAreaRankDto;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.ResourceType;
+import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
 import lombok.Setter;
+import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 public class AllocationData implements AllocationContext {
 
+    private final Map<ResourceType, ResourceFlowQueryHandler> resourceFlowQueryHandlerMap;
+    private final Map<Long, ParallelWpsNeededForCarouselOptionDto> optionMap;
+    private final Map<Long, WorkProjectSeriesSchemaDto> schemaDtoMap;
     @Setter
     private SchedulingWorkProjectSeriesCache masterAllocationStateTracker;
     @Setter
     private TimetableQuery timetableQuery;
 
-    private Map<ResourceType, ResourceFlowQueryHandler> resourceFlowQueryHandlerMap;
+    @Override
+    public WorkProjectSeriesSchemaDto getWorkProjectSeriesSchemaDto(Long workProjectSeriesSchemaId) {
+        return schemaDtoMap.get(workProjectSeriesSchemaId);
+    }
 
-    public AllocationData(SchedulingWorkProjectSeriesCache masterAllocationStateTracker, TimetableQuery timetableQuery, Map<ResourceType, ResourceFlowQueryHandler> resourceFlowQueryHandlerMap) {
+    public AllocationData(SchedulingWorkProjectSeriesCache masterAllocationStateTracker, TimetableQuery timetableQuery, Map<ResourceType, ResourceFlowQueryHandler> resourceFlowQueryHandlerMap, Map<Long, ParallelWpsNeededForCarouselOptionDto> optionMap, Map<Long, WorkProjectSeriesSchemaDto> schemaDtoMap) {
         this.resourceFlowQueryHandlerMap = resourceFlowQueryHandlerMap;
+        this.optionMap = optionMap;
+        this.schemaDtoMap = schemaDtoMap;
         setMasterAllocationStateTracker(masterAllocationStateTracker);
         setTimetableQuery(timetableQuery);
     }
@@ -68,9 +48,47 @@ public class AllocationData implements AllocationContext {
     }
 
     @Override
+    public @NotNull Integer getAssetClassificationZeroIndexForWorkTaskTypeIndex(@NotNull Integer workTaskTypeZeroIndex) {
+        return masterAllocationStateTracker.getAssetClassificationIndex(workTaskTypeZeroIndex);
+    }
+
+    @Override
+    public @NotNull Integer getPartyClassificationZeroIndexForWorkTaskTypeIndex(@NotNull Integer workTaskTypeZeroIndex) {
+        return masterAllocationStateTracker.getPartyClassificationIndex(workTaskTypeZeroIndex);
+    }
+
+    @Override
+    public CycleSubspanGroupIndexDto getCycleSubspanGroupIndexDto(Long cycleSubspanGroupId) {
+        return timetableQuery.getCycleSubspanGroupIndexDto(cycleSubspanGroupId);
+    }
+
+    @Override
+    public Map<Integer, List<CycleSubspanGroupIndexDto>> getCacheOfSmallerCycleSubspanGroups(Integer cycleSubspanGroupZeroIndex) {
+        return timetableQuery.getCacheOfSmallerCycleSubspanGroups(cycleSubspanGroupZeroIndex);
+    }
+
+    @Override
+    public Integer getProviderRequirementCount(int workTaskTypeZeroIndex) {
+        return masterAllocationStateTracker.getWorkTaskTypeAreaRankDto(workTaskTypeZeroIndex).providerRolesRequiredPerTask().intValue();
+    }
+
+    @Override
+    public WorkTaskTypeAreaRankDto getWorkTaskTypeIndexFromId(Long id) {
+        return masterAllocationStateTracker.getWorkTaskTypeAreaRankDto(id);
+    }
+
+    @Override
+    public int getCarouselOptionCoursesNeeded(Long carouselOptionId) {
+        return Optional.ofNullable(optionMap.get(carouselOptionId))
+                .map(ParallelWpsNeededForCarouselOptionDto::coursesNeeded)
+                .map(Math::ceil)
+                .map(Double::longValue)
+                .map(Long::intValue)
+                .orElse(0);
+    }
+
+    @Override
     public SchedulingWorkProjectSeriesCache getWorkProjectSeriesCache() {
         return masterAllocationStateTracker;
     }
-
-
 }

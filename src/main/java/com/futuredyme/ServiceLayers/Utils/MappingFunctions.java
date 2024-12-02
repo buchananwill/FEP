@@ -167,4 +167,12 @@ public class MappingFunctions {
                 t -> t.getParentNames().stream().map(nameToDtoMap::get).filter(Objects::nonNull).collect(Collectors.toSet())
         ));
     }
+
+    public static int nullToNegativeOne(Integer nullableInteger) {
+        return nullableInteger == null ? -1 : nullableInteger;
+    }
+
+    public static <T> T getLastInList(List<T> list) {
+        return list.get(list.size() - 1);
+    }
 }

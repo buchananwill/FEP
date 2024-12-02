@@ -7,6 +7,7 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.Formula;
 import org.hibernate.annotations.Immutable;
 
 /**
@@ -21,6 +22,13 @@ public class TaskAreaPerWorkTaskType {
     @Id
     @Column(name = "id")
     private Long id;
+
+    @Formula("""
+            (SELECT wttai.work_task_type_index FROM work_task_type_area_index wttai
+            where wttai.id = id)
+            """)
+    private Integer workTaskTypeIndex;
+
 
     @Column(name = "task_area")
     private Double taskArea;
