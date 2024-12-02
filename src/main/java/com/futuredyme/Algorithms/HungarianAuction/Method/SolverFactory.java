@@ -10,6 +10,6 @@ import java.util.List;
 public class SolverFactory {
 
     public static <T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> AssignmentProblemSolver<T,W> create(List<WorkerGrouping<T, W>> workers, List<TaskRequest<T, W>> taskRequests, int taskSize) {
-        return new CostMatrixSolver<>(workers, taskRequests, taskSize);
+        return new CostMatrixSolver<T,W>(workers, taskRequests, taskSize);
     }
 }
