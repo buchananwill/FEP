@@ -4,7 +4,6 @@ import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.WorkValidationType;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeDomainRepository;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeLevelRepository;
 import com.futuredyme.ServiceLayers.Repositories.ValidationTypeRepository;
@@ -47,7 +46,6 @@ public class WorkTaskTypeBatchService extends AbstractBatchService<
 
     private Map<Long, WorkTaskType> createNewWorkTaskTypesFromDtoList(List<WorkTaskTypeDto> workTaskTypeDtoList) {
 
-        Map<Long, WorkValidationType> idToValidationTypeMap = getIdToValidationTypeMap(workTaskTypeDtoList);
         Map<Long, KnowledgeDomain> idToKnowledgeDomainMap = getIdToKnowledgeDomainMap(workTaskTypeDtoList);
         Map<Long, KnowledgeLevel> idToKnowledgeLevelMap = getIdToKnowledgeLevelMap(workTaskTypeDtoList);
         Map<Long, WorkTaskType> newWorkTaskTypeMap = new HashMap<>();
@@ -73,12 +71,6 @@ public class WorkTaskTypeBatchService extends AbstractBatchService<
     private @NotNull Map<Long, KnowledgeDomain> getIdToKnowledgeDomainMap(List<WorkTaskTypeDto> workTaskTypeDtoList) {
         List<Long> knowledgeDomainIdList = workTaskTypeDtoList.stream().map(WorkTaskTypeDto::getKnowledgeDomainId).distinct().toList();
         List<KnowledgeDomain> allById = knowledgeDomainRepository.findAllById(knowledgeDomainIdList);
-        return MappingFunctions.mapIdsToEntities(allById);
-    }
-
-    private @NotNull Map<Long, WorkValidationType> getIdToValidationTypeMap(List<WorkTaskTypeDto> workTaskTypeDtoList) {
-        List<Long> deliveryValidationTypeIds = workTaskTypeDtoList.stream().map(WorkTaskTypeDto::getDeliveryValidationTypeId).distinct().toList();
-        List<WorkValidationType> allById = validationTypeRepository.findAllById(deliveryValidationTypeIds);
         return MappingFunctions.mapIdsToEntities(allById);
     }
 

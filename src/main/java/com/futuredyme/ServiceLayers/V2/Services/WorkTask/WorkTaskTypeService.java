@@ -124,7 +124,6 @@ public class WorkTaskTypeService extends AbstractBaseService<
         return spec
                 .and(WorkTaskTypeSpec.hasKnowledgeLevelOrdinal(workTaskTypeDto.getKnowledgeLevelLevelOrdinal()))
                 .and(WorkTaskTypeSpec.hasKnowledgeDomainName(workTaskTypeDto.getKnowledgeDomainName()))
-                .and(WorkTaskTypeSpec.hasValidationTypeName(workTaskTypeDto.getDeliveryValidationTypeName()))
                 .and(WorkTaskTypeSpec.hasName(workTaskTypeDto.getName()));
     }
 
