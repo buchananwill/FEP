@@ -43,7 +43,7 @@ public class EntryToken<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(31, id);
     }
 
     @Override

@@ -12,8 +12,10 @@ import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Map;
+import java.util.stream.IntStream;
 
 /**
  * This is a good implementation: it doesn't know or care about what constrains the resource flow.
@@ -39,7 +41,7 @@ public class ResourceFlowAnalysisCostFunction extends AllocationCostFunction{
         this.loadThisFactoryThisRequest = loadThisFactoryThisRequest;
         this.resourceFlowQueryHandler = resourceFlowQueryHandler;
         queryMapRecord = new ResourceFlowQueryMapRecord(loadThisFactoryThisRequest);
-        ResourceFlowQueryArray tempQueryArray = new ResourceFlowQueryArray(new int[0]);
+        ResourceFlowQueryArray tempQueryArray = new ResourceFlowQueryArray(new int[0], IntStream.empty());
         queryArray = tempQueryArray.mergeWith(queryMapRecord);
     }
 

@@ -8,6 +8,8 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 
+import java.util.BitSet;
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -17,13 +19,23 @@ public class CycleWorkerGrouping implements WorkerGrouping<WorkProjectSeriesFact
     // TODO Swap the CycleSubspanGroup for Long, i.e. CSG.id
     private final CycleSubspanGroupIndexDto cycleSubspanGroupIndexDto;
     private final Set<CycleWorker> workerSet;
+    private final BitSet workerBitSet;
     private Double scarcityFactor = 1D;
 
     // TODO add field for the Set/Bitset of CycleWorkers.
 
     public CycleWorkerGrouping(CycleSubspanGroupIndexDto cycleSubspanGroupIndexDto) {
         this.cycleSubspanGroupIndexDto = cycleSubspanGroupIndexDto;
-        workerSet = cycleSubspanGroupIndexDto.getCycleSubspanIndexIntSetZeroIndexed().stream().map(CycleWorker::new).collect(Collectors.toSet());
+        Set<CycleWorker> set = new HashSet<>();
+        int maxIndex = 0;
+        for (Integer i : cycleSubspanGroupIndexDto.getCycleSubspanIndexIntSetZeroIndexed()) {
+            CycleWorker cycleWorker = new CycleWorker(i);
+            set.add(cycleWorker);
+            maxIndex = Math.max(i, maxIndex);
+        }
+        workerSet = set;
+        workerBitSet = new BitSet(maxIndex+1);
+        set.forEach(cw -> workerBitSet.set(cw.getIndex()));
     }
 
     @Override
@@ -34,6 +46,11 @@ public class CycleWorkerGrouping implements WorkerGrouping<WorkProjectSeriesFact
     @Override
     public Set<? extends Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> getWorkers() {
         return workerSet;
+    }
+
+    @Override
+    public BitSet getWorkerBitSet() {
+        return (BitSet) workerBitSet.clone();
     }
 
     @Override

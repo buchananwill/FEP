@@ -4,6 +4,7 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskCost;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
 
+import java.util.BitSet;
 import java.util.Set;
 
 /**
@@ -12,6 +13,11 @@ import java.util.Set;
  * */
 public interface WorkerGrouping<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> {
     Set<? extends Worker<T, W>> getWorkers();
+
+    /**
+     * Returns a copy of the Worker BitSet.
+     * */
+    BitSet getWorkerBitSet();
     int getSize();
 
     void setScarcityFactor(double scarcityFactor);

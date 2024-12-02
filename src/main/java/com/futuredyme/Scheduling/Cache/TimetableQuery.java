@@ -6,7 +6,7 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
-public class TimetableQuery {
+public class TimetableQuery implements TimetableQueryInterface {
 
     private final List<Integer> periodSeedList = new ArrayList<>();
 
@@ -45,7 +45,8 @@ public class TimetableQuery {
         periodSeedList.addAll(integers);
     }
 
-    public Integer getNextIdealPeriod() {
+    @Override
+    public Integer getNextIdealCycleSubspan() {
         int nextSeed = seed.incrementAndGet();
         if (nextSeed >= periodSeedList.size()) {
             nextSeed = nextSeed % periodSeedList.size();
@@ -55,26 +56,40 @@ public class TimetableQuery {
 
     }
 
-    public double getPhaseDifference(int period1ZeroIndexed, Integer period2ZeroIndexed) {
-        if (period2ZeroIndexed == null)
+    @Override
+    public double getPhaseDifference(int cycleSubspanIndex, Integer cycleSubspanIndex2) {
+        if (cycleSubspanIndex2 == null)
             throw new IllegalArgumentException("Cannot check null periods.");
 
-        double period1Phase = (double) (period1ZeroIndexed+1) / (maxCycleSubspanIndexZeroIndexed+1);
-        double period2Phase = (double) (period2ZeroIndexed+1) / (maxCycleSubspanIndexZeroIndexed+1);
+        double period1Phase = (double) (cycleSubspanIndex+1) / (maxCycleSubspanIndexZeroIndexed+1);
+        double period2Phase = (double) (cycleSubspanIndex2+1) / (maxCycleSubspanIndexZeroIndexed+1);
         return Math.min(Math.abs(period1Phase - period2Phase), Math.abs(period2Phase - period1Phase));
     }
 
+    @Override
     public CycleSubspanGroupIndexDto getCycleSubspanGroupIndexDto(Long cycleSubspanGroupId) {
         return idToGroupIndexMap.get(cycleSubspanGroupId);
     }
 
+    @Override
     public Map<Integer, List<CycleSubspanGroupIndexDto>> getCacheOfSmallerCycleSubspanGroups(Integer cycleSubspanGroupIndex) {
         return cacheOfSmallerCycleSubspanGroups.computeIfAbsent(cycleSubspanGroupIndex,
                 k -> cycleSubspanGroupIndexDtos[cycleSubspanGroupIndex].getCycleSubspanGroupSubsetIdList().stream().map(idToGroupIndexMap::get).collect(Collectors.groupingBy(CycleSubspanGroupIndexDto::size)));
     }
 
+    @Override
     public CycleSubspanGroupIndexDto[] getAllCycleSubspanGroupIndexDtos() {
         return cycleSubspanGroupIndexDtos;
+    }
+
+    @Override
+    public int getCycleSubspanGroupIndexCount() {
+        return getAllCycleSubspanGroupIndexDtos().length;
+    }
+
+    @Override
+    public CycleSubspanGroupIndexDto getCycleSubspanGroupIndexDto(int index) {
+        return cycleSubspanGroupIndexDtos[index];
     }
 
 }

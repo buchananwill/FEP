@@ -1,6 +1,7 @@
 package com.futuredyme.Scheduling.TaskSources.Factories.Managers;
 
 import com.futuredyme.Scheduling.Cache.TimetableQuery;
+import com.futuredyme.Scheduling.Cache.TimetableQueryInterface;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -11,9 +12,9 @@ public class IdealCycleSubspanManager {
 
     private final Deque<Integer> idealCycleSubspanIndexDeque = new ArrayDeque<>();
     private final Deque<Integer> assignedIdealCycleSubspansIndexDeque = new ArrayDeque<>();
-    protected final TimetableQuery timetableQuery;
+    protected final TimetableQueryInterface timetableQuery;
 
-    public IdealCycleSubspanManager(TimetableQuery timetableQuery) {
+    public IdealCycleSubspanManager(TimetableQueryInterface timetableQuery) {
         this.timetableQuery = timetableQuery;
     }
 
@@ -25,7 +26,7 @@ public class IdealCycleSubspanManager {
 
 
         for (int idealLessonIndex = 0; idealLessonIndex < lessonAllocationTokens.size(); idealLessonIndex++) {
-            this.add(timetableQuery.getNextIdealPeriod());
+            this.add(timetableQuery.getNextIdealCycleSubspan());
         }
     }
 

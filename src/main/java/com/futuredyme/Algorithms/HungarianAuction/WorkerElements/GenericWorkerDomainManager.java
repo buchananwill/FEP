@@ -71,8 +71,7 @@ public class GenericWorkerDomainManager<T extends DomainConstrainedTaskSource<T,
     @Override
     public boolean workerGroupingIsDomainFeasible(W workerGrouping) {
         if (!taskSource.isDomainConstrained()) return true;
-//        return cycleSubSpanGroup.streamPeriods().allMatch(tP ->
-//                unusedWorkerDomains.stream().anyMatch(domain -> domain.workersInThisDomain().stream().map().contains(new CycleWorker(tP)))
+
         return unusedWorkerDomains.stream().anyMatch(domain -> domain.getAllSubDomains().stream().anyMatch(wg -> wg.boxedWorkerGroupingIsEqual(workerGrouping)));
 
     }

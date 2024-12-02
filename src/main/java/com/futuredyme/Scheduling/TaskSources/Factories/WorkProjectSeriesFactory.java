@@ -57,7 +57,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     // TODO instead of instantiating the WorkProjectSeries directly, and delegating the assignments, use a dedicated manager class.
     // TODO Replace this with a manager class that has a reference to the Master array of CycleWorkerGroupings, and a Bitset to represent the allocated CWGs.
     protected final CycleTessellatable cycleTessellatable;
-    private final Set<CycleSubspanGroupIndexDto> allocationSet = new HashSet<>();
+    private final BitSet cycleSubspanGroupIndexAllocations;
     protected final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> tokenManager;
     private final SchedulingWorkProjectSeriesCache workProjectSeriesCache;
     private final IdealCycleSubspanManager idealCycleSubspanManager;
@@ -72,6 +72,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         super(workSchemaNode, allocationContext);
         this.workProjectSeriesCache = allocationContext.getWorkProjectSeriesCache();
         idealCycleSubspanManager = new IdealCycleSubspanManager(allocationContext.getTimetableQuery());
+        cycleSubspanGroupIndexAllocations = new BitSet(allocationContext.getTimetableQuery().getCycleSubspanGroupIndexCount());
         this.allocationContext = allocationContext;
         workTaskTypeZeroIndex = allocationContext.getWorkTaskTypeIndexFromId(workProjectSeriesSchema.workTaskType().getId()).getIndex();
         this.workProjectSeriesCache.addEntry(this);
@@ -325,15 +326,24 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     }
 
     public Set<CycleSubspanGroupIndexDto> getAllocationSet() {
-        return Set.copyOf(allocationSet);
+        return cycleSubspanGroupIndexAllocations.stream().mapToObj(this::getCycleSubspanGroup).collect(Collectors.toSet());
     }
 
     public Set<Integer> getCycleSubspanIndexAllocationSet() {
         return getAllocationSet().stream().map(CycleSubspanGroupIndexDto::getCycleSubspanIndexIntSetZeroIndexed).flatMap(Collection::stream).collect(Collectors.toSet());
     }
 
+    /**
+     * Returns true iff a modification occurred.
+     */
     public boolean addAllocation(CycleSubspanGroupIndexDto cycleSubSpanGroup) {
-        return allocationSet.add(cycleSubSpanGroup);
+        int zeroIndexed = cycleSubSpanGroup.getZeroIndexed();
+        if (cycleSubspanGroupIndexAllocations.get(zeroIndexed)) {
+            return false;
+        } else {
+            cycleSubspanGroupIndexAllocations.set(zeroIndexed);
+            return true;
+        }
     }
 
 
@@ -345,7 +355,16 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         return allocationContext.getPartyClassificationZeroIndexForWorkTaskTypeIndex(getWorkTaskTypeZeroIndex());
     }
 
+    /**
+     * Returns true iff a modification occurred.
+     */
     public boolean removeAllocation(CycleSubspanGroupIndexDto cycleSubSpanGroup) {
-        return allocationSet.remove(cycleSubSpanGroup);
+        int zeroIndexed = cycleSubSpanGroup.getZeroIndexed();
+        if (cycleSubspanGroupIndexAllocations.get(zeroIndexed)) {
+            cycleSubspanGroupIndexAllocations.clear(zeroIndexed);
+            return true;
+        }
+        return false;
+
     }
 }

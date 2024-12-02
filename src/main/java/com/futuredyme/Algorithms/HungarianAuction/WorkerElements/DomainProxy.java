@@ -10,12 +10,14 @@ import java.util.stream.Collectors;
 public class DomainProxy<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> implements WorkerGrouping<T, W> {
     private final int proxySize;
     private final Set<WorkerGrouping<T,W>> proxySet;
+    private final BitSet workerProxyBitSet = new BitSet();
     Map<TaskRequest<T, W>, WorkerGrouping<T, W>> optimalWorkerMap = new HashMap<>();
     Map<TaskRequest<T, W>, TaskCost> bestCostMap = new HashMap<>();
 
     public DomainProxy(Set<WorkerGrouping<T,W>> proxySet, int proxySize) {
         this.proxySet = Set.copyOf(proxySet);
         this.proxySize = proxySize;
+        proxySet.forEach(wg -> workerProxyBitSet.or(wg.getWorkerBitSet()));
     }
 
     @Override
@@ -55,6 +57,10 @@ public class DomainProxy<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W
         return proxySet.stream().map(WorkerGrouping::getWorkers).flatMap(Set::stream).collect(Collectors.toSet());
     }
 
+    @Override
+    public BitSet getWorkerBitSet() {
+        return (BitSet) workerProxyBitSet.clone();
+    }
 
 
     @Override

@@ -91,7 +91,7 @@ public class GraphModifyingQueryHandler implements ResourceFlowQueryHandler {
     }
 
     private ResourceFlowNodesData getInputData(ResourceFlowQueryInterface query) {
-        Collection<Integer> workTaskTypeIndexSet = query.getNonZeroWorkTaskTypeIndexCollection();
+        List<Integer> workTaskTypeIndexSet = query.getNonZeroWorkTaskTypeIndexCollection().boxed().toList();
         ScheduleBuildConstraintsCache scheduleBuildConstraintsCache = getScheduleBuildConstraintsCache();
         List<ResourceRequirementItemWithClassification> requirementList = scheduleBuildConstraintsCache.getRequirementList(workTaskTypeIndexSet);
         List<ResourceRoleSuitability> suitabilityList = scheduleBuildConstraintsCache.getSuitabilityList(workTaskTypeIndexSet);

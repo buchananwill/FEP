@@ -10,6 +10,7 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.QueueTree.QueueProcessInterceptor;
 import com.futuredyme.Algorithms.Tessellation.ResourceMonitor;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
+import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
@@ -74,9 +75,8 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
 
     protected void assignWorkerInBox(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping) {
         if (boxToConstrainCycle != null) {
-            Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> availableWorkers;
-            availableWorkers = boxToConstrainCycle.getUnAssignedWorkersFullHierarchy();
-            if (availableWorkers.containsAll(workerGrouping.getWorkers())) {
+            boolean workerGroupingAvailable = boxToConstrainCycle.areAllAvailable(workerGrouping);
+            if (workerGroupingAvailable) {
                 boxToConstrainCycle.assignWorkerGrouping(workerGrouping);
             } else {
                 throw new IllegalArgumentException(String.format("Worker not available for assignment: %s, factory: %s", workerGrouping, this));
@@ -187,7 +187,7 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
     }
 
     private void removeCanTessellateFromBox(Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> canTessellate, TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> boxConstrainingCycle) {
-            boxConstrainingCycle.remove(canTessellate);
+            boxConstrainingCycle.unassignSet(canTessellate);
     }
 
     public ResourceMonitor getResourceMonitor() {
@@ -252,5 +252,9 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
 
     protected AllocationContext getAllocationContext() {
         return allocationContext;
+    }
+
+    public CycleSubspanGroupIndexDto getCycleSubspanGroup(int i) {
+        return getAllocationContext().getTimetableQuery().getCycleSubspanGroupIndexDto(i);
     }
 }

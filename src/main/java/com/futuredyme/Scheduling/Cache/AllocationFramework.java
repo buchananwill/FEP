@@ -12,7 +12,7 @@ import java.util.Map;
 
 public interface AllocationFramework {
 
-    TimetableQuery getTimetableQuery();
+    TimetableQueryInterface getTimetableQuery();
 
     ResourceFlowQueryHandler getResourceFlowQueryHandler(ResourceType resourceType);
 
