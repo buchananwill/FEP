@@ -5,7 +5,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Interfaces.TypeDto;
-import com.futuredyme.Dto.ValidationTypeDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -34,31 +33,17 @@ public class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType, Work
     @Nullable
     private final KnowledgeLevelDto knowledgeLevel;
 
-    @Nullable
-    private final ValidationTypeDto validationType;
-    @org.jetbrains.annotations.Nullable
-    private final Integer partyClassificationSetId;
-    @org.jetbrains.annotations.Nullable
-    private final Integer assetClassificationSetId;
-    @org.jetbrains.annotations.Nullable
-    private final Integer workTaskTypeIndex;
+
 
     public WorkTaskTypeDto(
             Long id, String name,
             KnowledgeDomainDto knowledgeDomain,
-            @Nullable KnowledgeLevelDto knowledgeLevel,
-            @Nullable ValidationTypeDto validationType,
-            @org.jetbrains.annotations.Nullable Integer partyClassificationSetId,
-            @org.jetbrains.annotations.Nullable Integer assetClassificationSetId,
-            @org.jetbrains.annotations.Nullable Integer workTaskTypeIndex) {
+            @Nullable KnowledgeLevelDto knowledgeLevel) {
         this.name = name;
         this.id = id;
         this.knowledgeDomain = knowledgeDomain;
         this.knowledgeLevel = knowledgeLevel;
-        this.validationType = validationType;
-        this.partyClassificationSetId = partyClassificationSetId;
-        this.assetClassificationSetId = assetClassificationSetId;
-        this.workTaskTypeIndex = workTaskTypeIndex;
+
     }
 
     @Override
@@ -94,18 +79,6 @@ public class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType, Work
     public Long getKnowledgeLevelId() {
         return getKnowledgeLevel() != null ? getKnowledgeLevel().getId() : null;
     }
-
-    @JsonIgnore
-    public String getDeliveryValidationTypeName() {
-        return getValidationType() != null ? getValidationType().name() : null;
-    }
-
-    @JsonIgnore
-    public Long getDeliveryValidationTypeId() {
-        return getValidationType() != null ? getValidationType().id() : null;
-    }
-
-
 
 
 }

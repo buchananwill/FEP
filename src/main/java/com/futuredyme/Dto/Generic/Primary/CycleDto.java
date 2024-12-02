@@ -16,7 +16,6 @@ import java.util.Objects;
  * DTO for {@link Cycle}
  */
 @Getter
-
 public class CycleDto implements Serializable, DtoWrapper<Cycle, CycleDto, Long> {
 
     private final Long id;
