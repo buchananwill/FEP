@@ -21,11 +21,7 @@ public interface WorkTaskTypeMapper {
     @Mapping(target = "id", source = "id")
     @Mapping(target = "knowledgeDomain", source = "knowledgeDomain")
     @Mapping(target = "knowledgeLevel", source = "knowledgeLevel")
-    @Mapping(target = "validationType", source = "workValidationType")
     WorkTaskTypeDto toDto(WorkTaskType workTaskType);
-
-    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-    WorkTaskType partialUpdate(WorkTaskTypeDto workTaskTypeDto, @MappingTarget WorkTaskType workTaskType);
 
     @Mapping(target = "knowledgeLevelName", source = "id.knowledgeLevelName")
     @Mapping(target = "knowledgeDomainName", source = "id.knowledgeDomainName")

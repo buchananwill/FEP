@@ -10,8 +10,12 @@ import java.io.Serializable;
 /**
  * DTO for {@link InitJsonTemplate}
  */
-public record InitJsonTemplateDto(Long id, @NotNull String name, @NotNull String content,
-                                  @NotNull InitDataTypeDto dataType) implements Serializable, DtoWrapper<InitJsonTemplate, InitJsonTemplateDto, Long>, LongIdentifiable {
+public record InitJsonTemplateDto(
+        Long id,
+        @NotNull String name,
+        @NotNull String content,
+        @NotNull InitDataTypeDto dataType
+) implements Serializable, DtoWrapper<InitJsonTemplate, InitJsonTemplateDto, Long>, LongIdentifiable {
   @Override
   public InitJsonTemplateDto unWrapDto() {
     return this;
