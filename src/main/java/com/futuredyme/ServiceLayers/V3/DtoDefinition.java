@@ -29,12 +29,9 @@ import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.StaticDe
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.*;
-import com.futuredyme.ServiceLayers.V2.Services.WorkTask.ResourceRequirementItemBatchService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkTask.ResourceRequirementItemService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkTask.*;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.AssetRoleSuitabilityService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.ProviderRoleSuitabilityService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeBatchService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.ui.UserGuideMarkdownBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.ui.UserGuideMarkdownGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.ui.UserGuideMarkdownService;
@@ -434,6 +431,15 @@ WorkSchemaNodeAssignmentBatchService.class
                     () -> new TypeReference<>() {},
                     WorkTaskTypeService.class,
 WorkTaskTypeBatchService.class
+            )
+    ),
+
+    WORK_TASK_TYPE_NAME(
+            new DtoProcessingContext<>(
+                    () -> new TypeReference<>() {},
+                    () -> new TypeReference<>() {},
+                    WorkTaskTypeNameService.class,
+                    WorkTaskTypeNameBatchService.class
             )
     );
 
