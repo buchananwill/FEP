@@ -1,13 +1,11 @@
 package com.futuredyme.Scheduling.Build.Managers;
 
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
-import com.futuredyme.Algorithms.QueueTree.BuildMetricExtractor;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.Dto.*;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Dto.ScheduleBom.ScheduleBom;
-import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItem;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
@@ -50,17 +48,10 @@ import java.util.stream.Collectors;
 @Scope("prototype")
 public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
-    private final BuildMetricExtractor<WorkProjectSeriesFactory, CycleWorkerGrouping, BuildMetric> metricExtractor;
-    private final WorkTaskTypeClassificationBasedState workProjectSeriesCache;
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
     private final WorkSchemaNodeGraphService workSchemaNodeGraphService;
     private final StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository;
     private final ScheduleBomService scheduleBomService;
-    private TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> taskQueueBuilder;
-    private AssignmentForestGrower assignmentForestGrower;
-    private AssignmentResolver<Supplier<Long>> assignmentResolverConcrete;
-    private PartyBoxCache partyBoxCache;
-    private TaskSourceBoxCache taskBoxSourceCache;
 
     public ModularScheduleBuilder(
             WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository,
@@ -69,54 +60,18 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
             ScheduleBomService scheduleBomService
     ) {
 
-        workProjectSeriesCache = new WorkTaskTypeClassificationBasedState();
-        metricExtractor = new CycleBuildMetricExtractor();
+
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.workSchemaNodeGraphService = workSchemaNodeGraphService;
         this.staticDeliveryAllocationItemRepository = staticDeliveryAllocationItemRepository;
         this.scheduleBomService = scheduleBomService;
     }
 
-    private void createTaskQueue(ScheduleDto scheduleDto, WorkTaskTypeClassificationBasedState typeClassificationBasedCache) {
-        if (taskQueueBuilder != null) return;
-        TaskSourceBoxCache taskBoxSourceCache = getTaskSourceBoxCache(scheduleDto, typeClassificationBasedCache);
-
-        taskQueueBuilder = new TaskForestQueueBuilder(
-                taskBoxSourceCache,
-                typeClassificationBasedCache.getScheduleBom(),
-                typeClassificationBasedCache::getStateChunked,
-                partyBoxCache
-        );
-
-    }
-
-    private TaskSourceBoxCache getTaskSourceBoxCache(ScheduleDto scheduleDto, WorkTaskTypeClassificationBasedState typeClassificationBasedCache) {
-        if (taskBoxSourceCache == null) {
-            AssignmentResolver<Supplier<Long>> assignmentResolverConcrete = getAssignmentResolver(scheduleDto, typeClassificationBasedCache);
-            PartyBoxCache partyBoxCache = getPartyBoxCache(typeClassificationBasedCache.getScheduleBom());
-            AssignmentForestGrower assignmentForestGrower = getAssignmentForestGrower(partyBoxCache, assignmentResolverConcrete);
-            taskBoxSourceCache = assignmentForestGrower.getTaskSourceBoxCache();
-            assignmentForestGrower.growForest(typeClassificationBasedCache.getScheduleBom());
-        }
-        return taskBoxSourceCache;
-    }
-
-
-    private WorkTaskTypeClassificationBasedState initializeLiveState(ScheduleDto scheduleDto) {
-        ScheduleBom scheduleBom = scheduleBomService.getScheduleBom(scheduleDto);
-        workProjectSeriesCache.initializeLiveState(scheduleBom);
-        return workProjectSeriesCache;
-    }
-
-
-
-
     @Override
-//    @Transactional
     public void completeScheduling(ScheduleDto scheduleDto) {
         WorkTaskTypeClassificationBasedState workTaskTypeClassificationBasedState = initializeLiveState(scheduleDto);
-        createTaskQueue(scheduleDto, workTaskTypeClassificationBasedState);
-        ProcessBuild processBuild = new ProcessBuild(taskQueueBuilder, metricExtractor);
+        TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> taskQueueBuilder = createTaskQueueBuilder(scheduleDto, workTaskTypeClassificationBasedState);
+        ProcessBuild processBuild = new ProcessBuild(taskQueueBuilder, new CycleBuildMetricExtractor());
         AutoBuildParametersDto autoBuildParametersDto = scheduleDto.autoBuildParameters();
         boolean isSuccess = processBuild.doBuild(autoBuildParametersDto.multiUndoIncrement(), autoBuildParametersDto.multiStepUndoTimeoutMs()) == Auction.AuctionState.SUCCESS;
         if (autoBuildParametersDto.saveBuild()) {
@@ -127,18 +82,50 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         }
     }
 
-    private void saveMetrics() {
+    private WorkTaskTypeClassificationBasedState initializeLiveState(ScheduleDto scheduleDto) {
+        ScheduleBom scheduleBom = scheduleBomService.getScheduleBom(scheduleDto);
+        WorkTaskTypeClassificationBasedState workTaskTypeClassificationBasedState = new WorkTaskTypeClassificationBasedState();
+        workTaskTypeClassificationBasedState.initializeLiveState(scheduleBom);
+        return workTaskTypeClassificationBasedState;
+    }
 
+    private TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> createTaskQueueBuilder(ScheduleDto scheduleDto, WorkTaskTypeClassificationBasedState typeClassificationBasedCache) {
+        PartyBoxCache partyBoxCache = getPartyBoxCache(typeClassificationBasedCache.getScheduleBom());
+        TaskSourceBoxCache taskBoxSourceCache = getTaskSourceBoxCache(scheduleDto, typeClassificationBasedCache, partyBoxCache);
+
+        return new TaskForestQueueBuilder(
+                taskBoxSourceCache,
+                typeClassificationBasedCache.getScheduleBom(),
+                typeClassificationBasedCache::getStateChunked,
+                partyBoxCache
+        );
     }
 
     private void saveSchedule(boolean success) {
 
     }
 
+    private void saveMetrics() {
+
+    }
+
+    private @NotNull PartyBoxCache getPartyBoxCache(ScheduleBom scheduleBom) {
+        return new HashMapOrganizationBoxCache(new BoxSupplier(new CycleDomainFactory(new TimetableQuery(scheduleBom.getCycleData().getCycleSubspanGroupIndexDtos()))));
+    }
+
+    private TaskSourceBoxCache getTaskSourceBoxCache(ScheduleDto scheduleDto, WorkTaskTypeClassificationBasedState typeClassificationBasedCache, PartyBoxCache partyBoxCache) {
+        AssignmentResolver<Supplier<Long>> assignmentResolverConcrete = getAssignmentResolver(scheduleDto, typeClassificationBasedCache);
+        AssignmentForestGrower assignmentForestGrower = getAssignmentForestGrower(partyBoxCache, assignmentResolverConcrete);
+        assignmentForestGrower.growForest(typeClassificationBasedCache.getScheduleBom());
+        return assignmentForestGrower.getTaskSourceBoxCache();
+    }
+
+    private AssignmentForestGrower getAssignmentForestGrower(PartyBoxCache partyBoxCache, AssignmentResolver<Supplier<Long>> assignmentResolverConcrete) {
+        return new AssignmentForestGrower(partyBoxCache, assignmentResolverConcrete);
+    }
 
     private @NotNull AssignmentResolver<Supplier<Long>> getAssignmentResolver(ScheduleDto scheduleDto, WorkTaskTypeClassificationBasedState typeClassificationBasedCache) {
 
-        if (assignmentResolverConcrete == null) {
             Map<ResourceType, ResourceFlowQueryHandler> queryHandlerMap = getResourceFlowQueryHandlerMap(typeClassificationBasedCache);
             Map<Long, ParallelWpsNeededForCarouselOptionDto> carouselOptionDtoMap = typeClassificationBasedCache.getScheduleBom().getWorkPlanData().getWorkSchemaNodeIdToCarouselOptionDataMap();
             TimetableQuery timetableQuery = new TimetableQuery(typeClassificationBasedCache.getScheduleBom().getCycleData().getCycleSubspanGroupIndexDtos());
@@ -153,20 +140,17 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
                             StaticDeliveryAllocationItemDto::getWorkProjectSeriesSchemaId
 
                     ));
-            SchedulingContext schedulingContext = new SchedulingData(workProjectSeriesCache, timetableQuery, queryHandlerMap, carouselOptionDtoMap, schemaDtoMap);
-            assignmentResolverConcrete = new AssignmentResolverEntity(
+        SchedulingContext schedulingContext = new SchedulingData(typeClassificationBasedCache, timetableQuery, queryHandlerMap, carouselOptionDtoMap, schemaDtoMap);
+        return new AssignmentResolverEntity(
                     genericNestedDtoMap,
                     schedulingContext,
                     new CostFunctionFactory(schedulingContext, getCreators(scheduleDto)),
                     workProjectSeriesSchemaIdToStaticAllocationMap
             );
-        }
-        return assignmentResolverConcrete;
+
     }
 
-    private List<CostFunctionCreator> getCreators(ScheduleDto scheduleDto) {
-        return getCreators(scheduleDto.costParameters().stream().map(CostParameterDto::name).toList());
-    }
+
 
     private @NotNull Map<ResourceType, ResourceFlowQueryHandler> getResourceFlowQueryHandlerMap(WorkTaskTypeClassificationBasedState typeClassificationBasedCache) {
 
@@ -174,19 +158,13 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         ScheduleBuildConstraintsCache assetConstraintsCache = typeClassificationBasedCache.getScheduleBom().getAssetRoleData();
 
         return Map.of(
-                ResourceType.PARTY, new SimpleCacheResourceQueryHandler<>(providerConstraintsCache), //new GraphModifyingQueryHandler(typeClassificationBasedCache.getScheduleBom(), ResourceType.PARTY),
+                ResourceType.PARTY, new SimpleCacheResourceQueryHandler<>(providerConstraintsCache),
                 ResourceType.ASSET, new SimpleCacheResourceQueryHandler<>(assetConstraintsCache)
         );
     }
 
-    private @NotNull PartyBoxCache getPartyBoxCache(ScheduleBom scheduleBom) {
-        if (partyBoxCache == null) partyBoxCache = new HashMapOrganizationBoxCache(new BoxSupplier(new CycleDomainFactory(new TimetableQuery(scheduleBom.getCycleData().getCycleSubspanGroupIndexDtos()))));
-        return partyBoxCache;
-    }
-
-    private AssignmentForestGrower getAssignmentForestGrower(PartyBoxCache partyBoxCache, AssignmentResolver<Supplier<Long>> assignmentResolverConcrete) {
-        if (assignmentForestGrower == null) assignmentForestGrower = new AssignmentForestGrower(partyBoxCache, assignmentResolverConcrete);
-        return assignmentForestGrower;
+    private List<CostFunctionCreator> getCreators(ScheduleDto scheduleDto) {
+        return getCreators(scheduleDto.costParameters().stream().map(CostParameterDto::name).toList());
     }
 
     private List<CostFunctionCreator> getCreators(List<String> costFunctionKeys) {
