@@ -2,7 +2,7 @@ package com.futuredyme.Entities.Scheduling.Series.SchemaGraph;
 
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Dto.GenericNestedDto;
-import com.futuredyme.Scheduling.Cache.AllocationContext;
+import com.futuredyme.Scheduling.Cache.SchedulingContext;
 import com.futuredyme.Scheduling.TaskSources.Factories.Carousel.CarouselSchemaNodeFactory;
 import com.futuredyme.Scheduling.TaskSources.Factories.Serial.SerialSchemaNodeFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
@@ -24,7 +24,7 @@ public class WorkSchemaNodeDtoResolver implements WorkSchemaNodeDtoToTaskSourceR
 
 
     @Override
-    public List<WorkSchemaNodeTaskSource> resolve(Function<WorkSchemaNodeDto, WorkSchemaNodeTaskSource> baseResolverFunction, AllocationContext allocationContext, WorkSchemaNodeResolutionState currentPathState) {
+    public List<WorkSchemaNodeTaskSource> resolve(Function<WorkSchemaNodeDto, WorkSchemaNodeTaskSource> baseResolverFunction, SchedulingContext schedulingContext, WorkSchemaNodeResolutionState currentPathState) {
 
         WorkSchemaNodeType baseType = workSchemaNode.getResolutionMode();
 
@@ -40,7 +40,7 @@ public class WorkSchemaNodeDtoResolver implements WorkSchemaNodeDtoToTaskSourceR
         */
         // If CarouselOption is not null
         if (carouselOptionId != null) {
-            int repeatedOptions = allocationContext.getCarouselOptionCoursesNeeded(carouselOptionId);
+            int repeatedOptions = schedulingContext.getCarouselOptionCoursesNeeded(carouselOptionId);
             List<WorkSchemaNodeTaskSource> sources = new ArrayList<>();
             for (int i = 0; i < repeatedOptions; i++) {
                 sources.add(
@@ -59,27 +59,27 @@ public class WorkSchemaNodeDtoResolver implements WorkSchemaNodeDtoToTaskSourceR
              BRANCH RETURN PATHS:
         */
         // Otherwise, resolve children with propagated bundle permission.
-        List<WorkSchemaNodeTaskSource> childTaskSourceList = resolveChildren(baseResolverFunction, allocationContext, nextState);
+        List<WorkSchemaNodeTaskSource> childTaskSourceList = resolveChildren(baseResolverFunction, schedulingContext, nextState);
 
         switch (nextState.getNodeType()) {
             case OPEN -> {
                 return childTaskSourceList;
             }
             case SERIAL -> {
-                return List.of(new SerialSchemaNodeFactory(childTaskSourceList, workSchemaNode, allocationContext));
+                return List.of(new SerialSchemaNodeFactory(childTaskSourceList, workSchemaNode, schedulingContext));
             }
             case CAROUSEL -> {
-                return List.of(new CarouselSchemaNodeFactory(new HashSet<>(childTaskSourceList), workSchemaNode, allocationContext));
+                return List.of(new CarouselSchemaNodeFactory(new HashSet<>(childTaskSourceList), workSchemaNode, schedulingContext));
             }
         }
         throw new IllegalStateException(String.format("Unable to match type %s with resolution branch.", nextState.getNodeType()));
 
     }
 
-    private List<WorkSchemaNodeTaskSource> resolveChildren(Function<WorkSchemaNodeDto, WorkSchemaNodeTaskSource> resolverFunction, AllocationContext allocationContext, WorkSchemaNodeResolutionState nextState) {
+    private List<WorkSchemaNodeTaskSource> resolveChildren(Function<WorkSchemaNodeDto, WorkSchemaNodeTaskSource> resolverFunction, SchedulingContext schedulingContext, WorkSchemaNodeResolutionState nextState) {
         return children.stream()
                 .map(WorkSchemaNodeDtoResolver::new)
-                .map(resolver -> resolver.resolve(resolverFunction, allocationContext, nextState))
+                .map(resolver -> resolver.resolve(resolverFunction, schedulingContext, nextState))
                 .flatMap(List::stream)
                 .toList();
     }

@@ -19,7 +19,7 @@ import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
-import com.futuredyme.Scheduling.Cache.AllocationContext;
+import com.futuredyme.Scheduling.Cache.SchedulingContext;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.FlexibleEntryToken;
 import com.futuredyme.Scheduling.TaskSources.Factories.AbstractSchemaNodeFactory;
@@ -59,8 +59,8 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     private final WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> workerDomainManager;
     private final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> entryTokenManager;
 
-    public CarouselSchemaNodeFactory(Set<WorkSchemaNodeTaskSource> taskSources, WorkSchemaNodeDto workSchemaNode, AllocationContext allocationContext) {
-        super(workSchemaNode, allocationContext);
+    public CarouselSchemaNodeFactory(Set<WorkSchemaNodeTaskSource> taskSources, WorkSchemaNodeDto workSchemaNode, SchedulingContext schedulingContext) {
+        super(workSchemaNode, schedulingContext);
         this.taskSources = taskSources;
 
         shareWorkTaskTypeMapWithDescendants(taskSources, getWorkTaskTypeIndexBandwidthMapForTaskRequest());

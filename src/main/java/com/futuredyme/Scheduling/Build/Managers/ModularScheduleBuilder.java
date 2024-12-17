@@ -150,11 +150,11 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
                             StaticDeliveryAllocationItemDto::getWorkProjectSeriesSchemaId
 
                     ));
-            AllocationContext allocationContext = new AllocationData(workProjectSeriesCache, timetableQuery, queryHandlerMap, carouselOptionDtoMap, schemaDtoMap);
+            SchedulingContext schedulingContext = new SchedulingData(workProjectSeriesCache, timetableQuery, queryHandlerMap, carouselOptionDtoMap, schemaDtoMap);
             assignmentResolverConcrete = new AssignmentResolverEntity(
                     genericNestedDtoMap,
-                    allocationContext,
-                    new CostFunctionFactory(allocationContext, getCreators(scheduleDto)),
+                    schedulingContext,
+                    new CostFunctionFactory(schedulingContext, getCreators(scheduleDto)),
                     workProjectSeriesSchemaIdToStaticAllocationMap
             );
         }
@@ -187,7 +187,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     }
 
     @Override
-    public SchedulingWorkProjectSeriesCache getSchedulingCache() {
+    public SchedulingLiveState getSchedulingCache() {
         return workProjectSeriesCache;
     }
 

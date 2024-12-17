@@ -14,13 +14,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-public class AllocationData implements AllocationContext {
+public class SchedulingData implements SchedulingContext {
 
     private final Map<ResourceType, ResourceFlowQueryHandler> resourceFlowQueryHandlerMap;
     private final Map<Long, ParallelWpsNeededForCarouselOptionDto> optionMap;
     private final Map<Long, WorkProjectSeriesSchemaDto> schemaDtoMap;
     @Setter
-    private SchedulingWorkProjectSeriesCache masterAllocationStateTracker;
+    private SchedulingLiveState masterAllocationStateTracker;
     @Setter
     private TimetableQuery timetableQuery;
 
@@ -29,7 +29,7 @@ public class AllocationData implements AllocationContext {
         return schemaDtoMap.get(workProjectSeriesSchemaId);
     }
 
-    public AllocationData(SchedulingWorkProjectSeriesCache masterAllocationStateTracker, TimetableQuery timetableQuery, Map<ResourceType, ResourceFlowQueryHandler> resourceFlowQueryHandlerMap, Map<Long, ParallelWpsNeededForCarouselOptionDto> optionMap, Map<Long, WorkProjectSeriesSchemaDto> schemaDtoMap) {
+    public SchedulingData(SchedulingLiveState masterAllocationStateTracker, TimetableQuery timetableQuery, Map<ResourceType, ResourceFlowQueryHandler> resourceFlowQueryHandlerMap, Map<Long, ParallelWpsNeededForCarouselOptionDto> optionMap, Map<Long, WorkProjectSeriesSchemaDto> schemaDtoMap) {
         this.resourceFlowQueryHandlerMap = resourceFlowQueryHandlerMap;
         this.optionMap = optionMap;
         this.schemaDtoMap = schemaDtoMap;
@@ -88,7 +88,7 @@ public class AllocationData implements AllocationContext {
     }
 
     @Override
-    public SchedulingWorkProjectSeriesCache getWorkProjectSeriesCache() {
+    public SchedulingLiveState getWorkProjectSeriesCache() {
         return masterAllocationStateTracker;
     }
 }

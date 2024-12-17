@@ -12,7 +12,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Set;
 
-public interface SchedulingWorkProjectSeriesCache {
+public interface SchedulingLiveState {
 
     Integer getPartyClassificationIndex(Integer index);
 

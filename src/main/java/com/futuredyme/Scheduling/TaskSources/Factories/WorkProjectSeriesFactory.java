@@ -19,8 +19,8 @@ import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
-import com.futuredyme.Scheduling.Cache.AllocationContext;
-import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
+import com.futuredyme.Scheduling.Cache.SchedulingContext;
+import com.futuredyme.Scheduling.Cache.SchedulingLiveState;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleTessellatable;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.CycleSubspanGroupCostFunction;
@@ -59,22 +59,22 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     protected final CycleTessellatable cycleTessellatable;
     private final BitSet cycleSubspanGroupIndexAllocations;
     protected final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> tokenManager;
-    private final SchedulingWorkProjectSeriesCache workProjectSeriesCache;
+    private final SchedulingLiveState workProjectSeriesCache;
     private final IdealCycleSubspanManager idealCycleSubspanManager;
-    private final AllocationContext allocationContext;
+    private final SchedulingContext schedulingContext;
     private final FactoryMetricManager factoryMetricManager;
     private final WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> workerDomainManager;
     private AllocationCostFunctionGenerator allocationCostFunctionGenerator;
     private List<CycleSubspanGroupCostFunction> allocationCostFunctionList;
     private final Integer workTaskTypeZeroIndex;
 
-    public WorkProjectSeriesFactory(WorkProjectSeriesSchemaDto workProjectSeriesSchema, WorkSchemaNodeDto workSchemaNode, AllocationContext allocationContext, @NotNull List<StaticDeliveryAllocationItemDto> staticDeliveryAllocationItemDtos, @NotNull List<DeliveryAllocationDto> deliveryAllocations) {
-        super(workSchemaNode, allocationContext);
-        this.workProjectSeriesCache = allocationContext.getWorkProjectSeriesCache();
-        idealCycleSubspanManager = new IdealCycleSubspanManager(allocationContext.getTimetableQuery());
-        cycleSubspanGroupIndexAllocations = new BitSet(allocationContext.getTimetableQuery().getCycleSubspanGroupIndexCount());
-        this.allocationContext = allocationContext;
-        workTaskTypeZeroIndex = allocationContext.getWorkTaskTypeIndexFromId(workProjectSeriesSchema.workTaskType().getId()).getIndex();
+    public WorkProjectSeriesFactory(WorkProjectSeriesSchemaDto workProjectSeriesSchema, WorkSchemaNodeDto workSchemaNode, SchedulingContext schedulingContext, @NotNull List<StaticDeliveryAllocationItemDto> staticDeliveryAllocationItemDtos, @NotNull List<DeliveryAllocationDto> deliveryAllocations) {
+        super(workSchemaNode, schedulingContext);
+        this.workProjectSeriesCache = schedulingContext.getWorkProjectSeriesCache();
+        idealCycleSubspanManager = new IdealCycleSubspanManager(schedulingContext.getTimetableQuery());
+        cycleSubspanGroupIndexAllocations = new BitSet(schedulingContext.getTimetableQuery().getCycleSubspanGroupIndexCount());
+        this.schedulingContext = schedulingContext;
+        workTaskTypeZeroIndex = schedulingContext.getWorkTaskTypeIndexFromId(workProjectSeriesSchema.workTaskType().getId()).getIndex();
         this.workProjectSeriesCache.addEntry(this);
 
 
@@ -108,7 +108,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
      * */
     private void removeTokensForPreviouslyFulfilledAllocations(List<StaticDeliveryAllocationItemDto> staticAllocations) {
         for (StaticDeliveryAllocationItemDto staticDeliveryAllocationItemDto : staticAllocations) {
-            CycleSubspanGroupIndexDto cycleSubspanGroupIndexDto = allocationContext.getCycleSubspanGroupIndexDto(staticDeliveryAllocationItemDto.cycleSubspanGroupId());
+            CycleSubspanGroupIndexDto cycleSubspanGroupIndexDto = schedulingContext.getCycleSubspanGroupIndexDto(staticDeliveryAllocationItemDto.cycleSubspanGroupId());
             TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest = getTaskRequest(cycleSubspanGroupIndexDto.size().intValue());
             tokenManager.setTokenCompleted(taskRequest.getEntryToken());
             super.receiveWorkerGrouping(new CycleWorkerGrouping(cycleSubspanGroupIndexDto), taskRequest);
@@ -167,7 +167,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     }
 
     private Integer getProviderRequirementCount() {
-        return allocationContext.getProviderRequirementCount(getWorkTaskTypeZeroIndex());
+        return schedulingContext.getProviderRequirementCount(getWorkTaskTypeZeroIndex());
     }
 
     @Override
@@ -348,11 +348,11 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
 
 
     public int getAssetClassificationZeroIndex() {
-        return allocationContext.getAssetClassificationZeroIndexForWorkTaskTypeIndex(getWorkTaskTypeZeroIndex());
+        return schedulingContext.getAssetClassificationZeroIndexForWorkTaskTypeIndex(getWorkTaskTypeZeroIndex());
     }
 
     public int getProviderClassificationZeroIndex() {
-        return allocationContext.getPartyClassificationZeroIndexForWorkTaskTypeIndex(getWorkTaskTypeZeroIndex());
+        return schedulingContext.getPartyClassificationZeroIndexForWorkTaskTypeIndex(getWorkTaskTypeZeroIndex());
     }
 
     /**

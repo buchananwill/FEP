@@ -3,8 +3,7 @@ package com.futuredyme.Scheduling.TaskSources.CostFunctions;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
-import com.futuredyme.Scheduling.Cache.AllocationContext;
-import com.futuredyme.Scheduling.Cache.TimetableQuery;
+import com.futuredyme.Scheduling.Cache.SchedulingContext;
 import com.futuredyme.Scheduling.Cache.TimetableQueryInterface;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
@@ -27,8 +26,8 @@ public class PhaseCostFunction extends AllocationCostFunction{
     public static class Creator implements CostFunctionCreator {
 
         @Override
-        public CycleSubspanGroupCostFunction createWith(AllocationContext allocationContext, WorkProjectSeriesFactory workProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-            return new PhaseCostFunction(() -> workProjectSeriesFactory.getIdealCycleSubspanManager().peekIdealPeriod(), allocationContext.getTimetableQuery());
+        public CycleSubspanGroupCostFunction createWith(SchedulingContext schedulingContext, WorkProjectSeriesFactory workProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+            return new PhaseCostFunction(() -> workProjectSeriesFactory.getIdealCycleSubspanManager().peekIdealPeriod(), schedulingContext.getTimetableQuery());
         }
     }
 

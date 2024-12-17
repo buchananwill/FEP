@@ -5,15 +5,13 @@ import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryArray;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryInterface;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryMapRecord;
-import com.futuredyme.Scheduling.Cache.AllocationContext;
-import com.futuredyme.Scheduling.Cache.SchedulingWorkProjectSeriesCache;
+import com.futuredyme.Scheduling.Cache.SchedulingContext;
+import com.futuredyme.Scheduling.Cache.SchedulingLiveState;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Map;
 import java.util.stream.IntStream;
 
@@ -29,13 +27,13 @@ import java.util.stream.IntStream;
 public class ResourceFlowAnalysisCostFunction extends AllocationCostFunction{
 
 
-    private final SchedulingWorkProjectSeriesCache workProjectSeriesCache;
+    private final SchedulingLiveState workProjectSeriesCache;
     private final Map<Integer, Integer> loadThisFactoryThisRequest;
     private final ResourceFlowQueryHandler resourceFlowQueryHandler;
     private final ResourceFlowQueryMapRecord queryMapRecord;
     private final ResourceFlowQueryArray queryArray;
 
-    public ResourceFlowAnalysisCostFunction(SchedulingWorkProjectSeriesCache workProjectSeriesCache, Map<Integer, Integer> loadThisFactoryThisRequest, ResourceFlowQueryHandler resourceFlowQueryHandler) {
+    public ResourceFlowAnalysisCostFunction(SchedulingLiveState workProjectSeriesCache, Map<Integer, Integer> loadThisFactoryThisRequest, ResourceFlowQueryHandler resourceFlowQueryHandler) {
 
         this.workProjectSeriesCache = workProjectSeriesCache;
         this.loadThisFactoryThisRequest = loadThisFactoryThisRequest;
@@ -72,8 +70,8 @@ public class ResourceFlowAnalysisCostFunction extends AllocationCostFunction{
         }
 
         @Override
-        public CycleSubspanGroupCostFunction createWith(AllocationContext allocationContext, WorkProjectSeriesFactory workProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-            ResourceFlowQueryHandler resourceFlowQueryHandler = allocationContext.getResourceFlowQueryHandler(resourceType);
+        public CycleSubspanGroupCostFunction createWith(SchedulingContext schedulingContext, WorkProjectSeriesFactory workProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+            ResourceFlowQueryHandler resourceFlowQueryHandler = schedulingContext.getResourceFlowQueryHandler(resourceType);
             if (resourceFlowQueryHandler == null) {
                 if (notYetLogged) {
                     log.error("Resource flow query handler was null.");
@@ -81,7 +79,7 @@ public class ResourceFlowAnalysisCostFunction extends AllocationCostFunction{
                 }
                 return null;
             }
-            SchedulingWorkProjectSeriesCache workProjectSeriesCache = allocationContext.getWorkProjectSeriesCache();
+            SchedulingLiveState workProjectSeriesCache = schedulingContext.getWorkProjectSeriesCache();
             Map<Integer, Integer> loadThisFactoryThisRequest = workProjectSeriesFactory.getWorkTaskTypeIndexBandwidthMapForTaskRequest(taskRequest);
             return new ResourceFlowAnalysisCostFunction(workProjectSeriesCache, loadThisFactoryThisRequest, resourceFlowQueryHandler);
         }

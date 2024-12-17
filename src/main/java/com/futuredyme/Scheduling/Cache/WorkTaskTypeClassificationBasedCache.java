@@ -24,7 +24,7 @@ import java.util.function.Function;
 
 import static com.futuredyme.DataStructures.AuctionHouseStateShort.indexExceedsShortRange;
 
-public class WorkTaskTypeClassificationBasedCache implements SchedulingWorkProjectSeriesCache {
+public class WorkTaskTypeClassificationBasedCache implements SchedulingLiveState {
 
     private static final Logger logger = LoggerFactory.getLogger(WorkTaskTypeClassificationBasedCache.class);
 

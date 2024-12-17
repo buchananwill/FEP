@@ -4,7 +4,7 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryTokenManager;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
-import com.futuredyme.Scheduling.Cache.AllocationContext;
+import com.futuredyme.Scheduling.Cache.SchedulingContext;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.FlexibleEntryToken;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
@@ -17,9 +17,9 @@ public class CarouselFactoryFeeManager {
 
     private final CarouselSchemaNodeFactory carouselSchemaNodeFactory;
     // TODO make this final and constructor injection.
-    private final Supplier<AllocationContext> allocationContextSupplier;
+    private final Supplier<SchedulingContext> allocationContextSupplier;
 
-    public CarouselFactoryFeeManager(CarouselSchemaNodeFactory carouselSchemaNodeFactory, Supplier<AllocationContext> allocationContextSupplier) {
+    public CarouselFactoryFeeManager(CarouselSchemaNodeFactory carouselSchemaNodeFactory, Supplier<SchedulingContext> allocationContextSupplier) {
         this.carouselSchemaNodeFactory = carouselSchemaNodeFactory;
         this.allocationContextSupplier = allocationContextSupplier;
     }

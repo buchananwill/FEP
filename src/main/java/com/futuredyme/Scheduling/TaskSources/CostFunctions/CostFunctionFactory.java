@@ -1,11 +1,9 @@
 package com.futuredyme.Scheduling.TaskSources.CostFunctions;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
-import com.futuredyme.Entities.Party.Party;
-import com.futuredyme.Scheduling.Cache.AllocationContext;
+import com.futuredyme.Scheduling.Cache.SchedulingContext;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
-import com.futuredyme.Scheduling.TaskSources.CostFunctions.CaptiveTime.CaptiveTimeCostFunction;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
 
@@ -40,10 +38,10 @@ import java.util.function.Function;
  * */
 public class CostFunctionFactory implements AllocationCostFunctionGenerator {
 
-    private final AllocationContext allocationData;
+    private final SchedulingContext allocationData;
     private final List<CostFunctionCreator> creatorList;
 
-    public CostFunctionFactory(AllocationContext registriesWithAllocationData, List<CostFunctionCreator> creatorList) {
+    public CostFunctionFactory(SchedulingContext registriesWithAllocationData, List<CostFunctionCreator> creatorList) {
         this.allocationData = registriesWithAllocationData;
         this.creatorList = creatorList;
     }

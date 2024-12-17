@@ -4,7 +4,7 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryArray;
 import com.futuredyme.Entities.Party.Party;
-import com.futuredyme.Scheduling.Cache.AllocationContext;
+import com.futuredyme.Scheduling.Cache.SchedulingContext;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.AllocationCostFunction;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.CostFunctionCreator;
@@ -31,20 +31,20 @@ public class CaptiveTimeCostFunction extends AllocationCostFunction {
     }
 
     public static class Creator implements CostFunctionCreator {
-        private final Function<AllocationContext, WorkTaskTypeConcurrencySnapshot<Party>> snapshotFunction;
+        private final Function<SchedulingContext, WorkTaskTypeConcurrencySnapshot<Party>> snapshotFunction;
         Map<ResourceFlowQueryArray, CaptiveTimeOutliers> outliersCacheMap = new HashMap<>();
 
-        public Creator(Function<AllocationContext, WorkTaskTypeConcurrencySnapshot<Party>> snapshotFunction) {
+        public Creator(Function<SchedulingContext, WorkTaskTypeConcurrencySnapshot<Party>> snapshotFunction) {
             this.snapshotFunction = snapshotFunction;
         }
 
         @Override
-        public CycleSubspanGroupCostFunction createWith(AllocationContext allocationContext, WorkProjectSeriesFactory workProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        public CycleSubspanGroupCostFunction createWith(SchedulingContext schedulingContext, WorkProjectSeriesFactory workProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
             Supplier<CaptiveTimeOutliers> outliersSupplier = () -> {
-            WorkTaskTypeConcurrencySnapshot<Party> partySnapshot = snapshotFunction.apply(allocationContext);
+            WorkTaskTypeConcurrencySnapshot<Party> partySnapshot = snapshotFunction.apply(schedulingContext);
             Integer workTaskTypeThisRequest = workProjectSeriesFactory.getWorkTaskTypeIndex(taskRequest);
             List<CycleSubspanGroupIndexDto> cycleSubspanGroupList = partySnapshot.getAllAllocatedCycleSubspanGroups(workTaskTypeThisRequest);
-            int[] outliersCacheArray = new int[(allocationContext.getTimetableQuery().getAllCycleSubspanGroupIndexDtos().length)];
+            int[] outliersCacheArray = new int[(schedulingContext.getTimetableQuery().getAllCycleSubspanGroupIndexDtos().length)];
             BitSet nonZeroIndices = new BitSet();
             for (CycleSubspanGroupIndexDto cycleSubspanGroupIndexDto : cycleSubspanGroupList) {
                 outliersCacheArray[cycleSubspanGroupIndexDto.getZeroIndexed()]++;

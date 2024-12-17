@@ -17,7 +17,7 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGr
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
-import com.futuredyme.Scheduling.Cache.AllocationContext;
+import com.futuredyme.Scheduling.Cache.SchedulingContext;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.AbstractSchemaNodeFactory;
 import com.futuredyme.Scheduling.TaskSources.Factories.Carousel.AggregatingEntryTokenManager;
@@ -54,8 +54,8 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
     private final AggregateCycleTessellatable aggregateCycleTessellatable = new AggregateCycleTessellatable();
     private final TreeSet<WorkSchemaNodeTaskSource> taskSourceTreeSet = new TreeSet<>(getTaskSourceComparator());
 
-    public SerialSchemaNodeFactory(List<WorkSchemaNodeTaskSource> workSchemaNodeTaskSources, WorkSchemaNodeDto workSchemaNode, AllocationContext allocationContext) {
-        super(workSchemaNode, allocationContext);
+    public SerialSchemaNodeFactory(List<WorkSchemaNodeTaskSource> workSchemaNodeTaskSources, WorkSchemaNodeDto workSchemaNode, SchedulingContext schedulingContext) {
+        super(workSchemaNode, schedulingContext);
         this.taskSourceSet = new HashSet<>(workSchemaNodeTaskSources);
 
         entryTokenManager = new AggregatingEntryTokenManager(this, taskSourceSet);

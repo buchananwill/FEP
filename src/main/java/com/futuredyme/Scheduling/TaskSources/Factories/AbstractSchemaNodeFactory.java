@@ -16,7 +16,7 @@ import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
-import com.futuredyme.Scheduling.Cache.AllocationContext;
+import com.futuredyme.Scheduling.Cache.SchedulingContext;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
@@ -34,7 +34,7 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
     private static final Logger log = LoggerFactory.getLogger(AbstractSchemaNodeFactory.class);
     private final Integer id = factoryIdCounter.incrementAndGet();
     private final WorkSchemaNodeDto workSchemaNode;
-    private final AllocationContext allocationContext;
+    private final SchedulingContext schedulingContext;
     protected ResourceMonitor resourceMonitor;
     protected NoOverlapDomainBox boxToConstrainCycle;
 
@@ -46,9 +46,9 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
     private Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTaskTypeBandwidthMap = new HashMap<>();
     private boolean costConstraints = true;
     private boolean domainConstraint = true;
-    protected AbstractSchemaNodeFactory(WorkSchemaNodeDto workSchemaNode, AllocationContext allocationContext) {
+    protected AbstractSchemaNodeFactory(WorkSchemaNodeDto workSchemaNode, SchedulingContext schedulingContext) {
         this.workSchemaNode = workSchemaNode;
-        this.allocationContext = allocationContext;
+        this.schedulingContext = schedulingContext;
     }
 
     @Override
@@ -250,8 +250,8 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
         return Objects.equals(id, that.id);
     }
 
-    protected AllocationContext getAllocationContext() {
-        return allocationContext;
+    protected SchedulingContext getAllocationContext() {
+        return schedulingContext;
     }
 
     public CycleSubspanGroupIndexDto getCycleSubspanGroup(int i) {

@@ -4,7 +4,7 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
-import com.futuredyme.Scheduling.Cache.AllocationContext;
+import com.futuredyme.Scheduling.Cache.SchedulingContext;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
@@ -91,9 +91,9 @@ public class DeltaOverlapClassificationCostFunction<T extends LongIdentifiable> 
     public static class Creator<T extends LongIdentifiable> implements CostFunctionCreator{
 
 
-        private final Function<AllocationContext, WorkTaskTypeConcurrencySnapshot<T>> snapshotFunction;
+        private final Function<SchedulingContext, WorkTaskTypeConcurrencySnapshot<T>> snapshotFunction;
 
-        public Creator(Function<AllocationContext, WorkTaskTypeConcurrencySnapshot<T>> snapshotFunction) {
+        public Creator(Function<SchedulingContext, WorkTaskTypeConcurrencySnapshot<T>> snapshotFunction) {
 
             this.snapshotFunction = snapshotFunction;
         }
@@ -101,8 +101,8 @@ public class DeltaOverlapClassificationCostFunction<T extends LongIdentifiable> 
 
 
         @Override
-        public CycleSubspanGroupCostFunction createWith(AllocationContext allocationContext, WorkProjectSeriesFactory workProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-            WorkTaskTypeConcurrencySnapshot<T> partySnapshot = snapshotFunction.apply(allocationContext);
+        public CycleSubspanGroupCostFunction createWith(SchedulingContext schedulingContext, WorkProjectSeriesFactory workProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+            WorkTaskTypeConcurrencySnapshot<T> partySnapshot = snapshotFunction.apply(schedulingContext);
             return new DeltaOverlapClassificationCostFunction<>(workProjectSeriesFactory, partySnapshot, 1D );
 
         }

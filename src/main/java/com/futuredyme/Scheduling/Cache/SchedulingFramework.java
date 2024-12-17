@@ -10,7 +10,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 import java.util.Map;
 
-public interface AllocationFramework {
+public interface SchedulingFramework {
 
     TimetableQueryInterface getTimetableQuery();
 
