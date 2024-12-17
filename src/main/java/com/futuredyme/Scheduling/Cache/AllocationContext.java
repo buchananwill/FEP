@@ -1,4 +1,6 @@
 package com.futuredyme.Scheduling.Cache;
 
-public interface AllocationContext extends AllocationLiveData, AllocationFramework{
+public interface AllocationContext extends  AllocationFramework{
+
+    SchedulingWorkProjectSeriesCache getWorkProjectSeriesCache();
 }
