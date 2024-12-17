@@ -24,9 +24,9 @@ import java.util.function.Function;
 
 import static com.futuredyme.DataStructures.AuctionHouseStateShort.indexExceedsShortRange;
 
-public class WorkTaskTypeClassificationBasedCache implements SchedulingLiveState {
+public class WorkTaskTypeClassificationBasedState implements SchedulingLiveState {
 
-    private static final Logger logger = LoggerFactory.getLogger(WorkTaskTypeClassificationBasedCache.class);
+    private static final Logger logger = LoggerFactory.getLogger(WorkTaskTypeClassificationBasedState.class);
 
     private final BandwidthClassificationGraphManager<Party> partyClassificationManager;
     private final BandwidthClassificationGraphManager<Asset> assetClassificationManager;
@@ -39,7 +39,7 @@ public class WorkTaskTypeClassificationBasedCache implements SchedulingLiveState
     private AuctionHouseStateShort liveStateForIndividualWorkTaskTypes = null;
     private ResourceFlowQueryArray[] cycleSubspanGroupIndexQueryCache = null;
 
-    public WorkTaskTypeClassificationBasedCache() {
+    public WorkTaskTypeClassificationBasedState() {
         partyClassificationManager = new BandwidthClassificationGraphManager<>(this::getPartyClassificationIndex);
         assetClassificationManager = new BandwidthClassificationGraphManager<>(this::getAssetClassificationIndex);
     }

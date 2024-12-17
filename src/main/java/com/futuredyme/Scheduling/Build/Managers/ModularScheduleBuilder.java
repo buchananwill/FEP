@@ -47,7 +47,7 @@ import java.util.stream.Collectors;
 public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     private final BuildMetricExtractor<WorkProjectSeriesFactory, CycleWorkerGrouping, BuildMetric> metricExtractor;
-    private final WorkTaskTypeClassificationBasedCache workProjectSeriesCache;
+    private final WorkTaskTypeClassificationBasedState workProjectSeriesCache;
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
     private final WorkSchemaNodeGraphService workSchemaNodeGraphService;
     private final StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository;
@@ -65,7 +65,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
             ScheduleBomService scheduleBomService
     ) {
 
-        workProjectSeriesCache = new WorkTaskTypeClassificationBasedCache();
+        workProjectSeriesCache = new WorkTaskTypeClassificationBasedState();
         metricExtractor = new CycleBuildMetricExtractor();
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.workSchemaNodeGraphService = workSchemaNodeGraphService;
@@ -73,7 +73,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         this.scheduleBomService = scheduleBomService;
     }
 
-    private void createTaskQueue(ScheduleDto scheduleDto, WorkTaskTypeClassificationBasedCache typeClassificationBasedCache) {
+    private void createTaskQueue(ScheduleDto scheduleDto, WorkTaskTypeClassificationBasedState typeClassificationBasedCache) {
         if (taskQueueBuilder != null) return;
         TaskSourceBoxCache taskBoxSourceCache = getTaskSourceBoxCache(scheduleDto, typeClassificationBasedCache);
 
@@ -87,7 +87,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     }
 
     @Override
-    public TaskSourceBoxCache getTaskSourceBoxCache(ScheduleDto scheduleDto, WorkTaskTypeClassificationBasedCache typeClassificationBasedCache) {
+    public TaskSourceBoxCache getTaskSourceBoxCache(ScheduleDto scheduleDto, WorkTaskTypeClassificationBasedState typeClassificationBasedCache) {
         if (taskBoxSourceCache == null) {
             AssignmentResolver<Supplier<Long>> assignmentResolverConcrete = getAssignmentResolver(scheduleDto, typeClassificationBasedCache);
             PartyBoxCache partyBoxCache = getPartyBoxCache(typeClassificationBasedCache.getScheduleBom());
@@ -99,7 +99,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     }
 
 
-    private WorkTaskTypeClassificationBasedCache initializeLiveState(ScheduleDto scheduleDto) {
+    private WorkTaskTypeClassificationBasedState initializeLiveState(ScheduleDto scheduleDto) {
         ScheduleBom scheduleBom = scheduleBomService.getScheduleBom(scheduleDto.cycleId());
         workProjectSeriesCache.initializeLiveState(scheduleBom);
         return workProjectSeriesCache;
@@ -111,8 +111,8 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     @Override
 //    @Transactional
     public void completeScheduling(ScheduleDto scheduleDto) {
-        WorkTaskTypeClassificationBasedCache workTaskTypeClassificationBasedCache = initializeLiveState(scheduleDto);
-        createTaskQueue(scheduleDto, workTaskTypeClassificationBasedCache);
+        WorkTaskTypeClassificationBasedState workTaskTypeClassificationBasedState = initializeLiveState(scheduleDto);
+        createTaskQueue(scheduleDto, workTaskTypeClassificationBasedState);
         ProcessBuild processBuild = new ProcessBuild(taskQueueBuilder, metricExtractor);
         AutoBuildParametersDto autoBuildParametersDto = scheduleDto.autoBuildParameters();
         boolean isSuccess = processBuild.doBuild(autoBuildParametersDto.multiUndoIncrement(), autoBuildParametersDto.multiStepUndoTimeoutMs()) == Auction.AuctionState.SUCCESS;
@@ -133,7 +133,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     }
 
 
-    private @NotNull AssignmentResolver<Supplier<Long>> getAssignmentResolver(ScheduleDto scheduleDto, WorkTaskTypeClassificationBasedCache typeClassificationBasedCache) {
+    private @NotNull AssignmentResolver<Supplier<Long>> getAssignmentResolver(ScheduleDto scheduleDto, WorkTaskTypeClassificationBasedState typeClassificationBasedCache) {
 
         if (assignmentResolverConcrete == null) {
             Map<ResourceType, ResourceFlowQueryHandler> queryHandlerMap = getResourceFlowQueryHandlerMap(typeClassificationBasedCache);
@@ -165,7 +165,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         return getCreators(scheduleDto.costParameters().stream().map(CostParameterDto::name).toList());
     }
 
-    private @NotNull Map<ResourceType, ResourceFlowQueryHandler> getResourceFlowQueryHandlerMap(WorkTaskTypeClassificationBasedCache typeClassificationBasedCache) {
+    private @NotNull Map<ResourceType, ResourceFlowQueryHandler> getResourceFlowQueryHandlerMap(WorkTaskTypeClassificationBasedState typeClassificationBasedCache) {
 
         ScheduleBuildConstraintsCache providerConstraintsCache = typeClassificationBasedCache.getScheduleBom().getProviderRoleData();
         ScheduleBuildConstraintsCache assetConstraintsCache = typeClassificationBasedCache.getScheduleBom().getAssetRoleData();
