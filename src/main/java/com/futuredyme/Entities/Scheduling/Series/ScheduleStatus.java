@@ -1,5 +1,5 @@
 package com.futuredyme.Entities.Scheduling.Series;
 
-public enum ReportStatus {
+public enum ScheduleStatus {
     PENDING, PASS, FAIL
 }

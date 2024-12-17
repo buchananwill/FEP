@@ -8,6 +8,7 @@ import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.HashSet;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -19,7 +20,7 @@ public class FactoryToEntityMapper implements Function<WorkProjectSeriesFactory,
 
     public FactoryToEntityMapper(Schedule schedule, Map<Long, WorkProjectSeriesSchema> idToSchemaMap) {
         this.schedule = schedule;
-        idToCycleSubspanGroupMap = MappingFunctions.mapIdsToEntities(schedule.getCycle().getValidCycleSubspanGroups());
+        idToCycleSubspanGroupMap = MappingFunctions.mapIdsToEntities(new HashSet<>(schedule.getCycle().getValidCycleSubspanGroups()));
 
         this.idToSchemaMap = idToSchemaMap;
     }

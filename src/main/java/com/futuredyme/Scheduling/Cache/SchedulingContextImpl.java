@@ -5,8 +5,15 @@ import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Dto.ScheduleBom.ScheduleBom;
+import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.EntityViews.WorkSchemaNode.ParallelWpsNeededForCarouselOptionDto;
 import com.futuredyme.EntityViews.WorkTaskTypeAreaRankDto;
+import com.futuredyme.Scheduling.Build.Boxes.BoxSupplier;
+import com.futuredyme.Scheduling.Build.Boxes.CycleDomainFactory;
+import com.futuredyme.Scheduling.Build.Boxes.HashMapOrganizationBoxCache;
+import com.futuredyme.Scheduling.Build.Boxes.PartyBoxCache;
+import com.futuredyme.Scheduling.Build.TasksWithBoxes.MapTaskSourceBoxCache;
+import com.futuredyme.Scheduling.Build.TasksWithBoxes.TaskSourceBoxCache;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.ResourceType;
 import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
 import lombok.Getter;
@@ -20,19 +27,27 @@ import java.util.Set;
 public class SchedulingContextImpl implements SchedulingContext {
 
     private final Map<ResourceType, ResourceFlowQueryHandler> resourceFlowQueryHandlerMap;
+    private final ScheduleDto scheduleDto;
     private final Map<Long, ParallelWpsNeededForCarouselOptionDto> optionMap;
     private final Map<Long, WorkProjectSeriesSchemaDto> schemaDtoMap;
-
     private final SchedulingLiveState schedulingLiveState;
+    @Getter
+    private final TaskSourceBoxCache taskSourceBoxCache = new MapTaskSourceBoxCache();
     @Getter
     private final ScheduleBom scheduleBom;
     private final TimetableQuery timetableQuery;
+    private final PartyBoxCache partyBoxCache;
     @Getter
     private Auction.AuctionState outcome;
-
-    @Override
-    public WorkProjectSeriesSchemaDto getWorkProjectSeriesSchemaDto(Long workProjectSeriesSchemaId) {
-        return schemaDtoMap.get(workProjectSeriesSchemaId);
+    public SchedulingContextImpl(SchedulingLiveState masterAllocationStateTracker, Map<ResourceType, ResourceFlowQueryHandler> resourceFlowQueryHandlerMap, ScheduleDto scheduleDto, Map<Long, ParallelWpsNeededForCarouselOptionDto> optionMap, Map<Long, WorkProjectSeriesSchemaDto> schemaDtoMap, ScheduleBom scheduleBom) {
+        this.resourceFlowQueryHandlerMap = resourceFlowQueryHandlerMap;
+        this.scheduleDto = scheduleDto;
+        this.optionMap = optionMap;
+        this.schemaDtoMap = schemaDtoMap;
+        this.schedulingLiveState = masterAllocationStateTracker;
+        this.timetableQuery = new TimetableQuery(scheduleBom.getCycleData().getCycleSubspanGroupIndexDtos());
+        this.scheduleBom = scheduleBom;
+        this.partyBoxCache = new HashMapOrganizationBoxCache(new BoxSupplier(new CycleDomainFactory(this.timetableQuery)));
     }
 
     @Override
@@ -40,13 +55,14 @@ public class SchedulingContextImpl implements SchedulingContext {
         return schemaDtoMap.keySet();
     }
 
-    public SchedulingContextImpl(SchedulingLiveState masterAllocationStateTracker, TimetableQuery timetableQuery, Map<ResourceType, ResourceFlowQueryHandler> resourceFlowQueryHandlerMap, Map<Long, ParallelWpsNeededForCarouselOptionDto> optionMap, Map<Long, WorkProjectSeriesSchemaDto> schemaDtoMap, ScheduleBom scheduleBom) {
-        this.resourceFlowQueryHandlerMap = resourceFlowQueryHandlerMap;
-        this.optionMap = optionMap;
-        this.schemaDtoMap = schemaDtoMap;
-        this.schedulingLiveState = masterAllocationStateTracker;
-        this.timetableQuery = timetableQuery;
-        this.scheduleBom = scheduleBom;
+    @Override
+    public SchedulingLiveState getSchedulingLiveState() {
+        return schedulingLiveState;
+    }
+
+    @Override
+    public void setOutcome(Auction.AuctionState auctionState) {
+        this.outcome = auctionState;
     }
 
     @Override
@@ -100,13 +116,13 @@ public class SchedulingContextImpl implements SchedulingContext {
     }
 
     @Override
-    public SchedulingLiveState getSchedulingLiveState() {
-        return schedulingLiveState;
+    public WorkProjectSeriesSchemaDto getWorkProjectSeriesSchemaDto(Long workProjectSeriesSchemaId) {
+        return schemaDtoMap.get(workProjectSeriesSchemaId);
     }
 
     @Override
-    public void setOutcome(Auction.AuctionState auctionState) {
-        this.outcome = auctionState;
+    public PartyBoxCache getPartyBoxCache() {
+        return this.partyBoxCache;
     }
 
 }

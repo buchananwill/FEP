@@ -100,7 +100,7 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
         this.schedule = schedule;
         schedule.getWorkProjectSeries().add(this);
         this.id = UUID.randomUUID();
-        retrieveStaticAllocations();
+//        retrieveStaticAllocations();
     }
 
     private void retrieveStaticAllocations() {

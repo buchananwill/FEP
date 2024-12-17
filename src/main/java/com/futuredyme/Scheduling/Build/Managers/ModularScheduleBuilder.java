@@ -10,9 +10,6 @@ import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItem;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.EntityViews.WorkSchemaNode.ParallelWpsNeededForCarouselOptionDto;
-import com.futuredyme.Scheduling.Build.Boxes.BoxSupplier;
-import com.futuredyme.Scheduling.Build.Boxes.CycleDomainFactory;
-import com.futuredyme.Scheduling.Build.Boxes.HashMapOrganizationBoxCache;
 import com.futuredyme.Scheduling.Build.Boxes.PartyBoxCache;
 import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
 import com.futuredyme.Scheduling.Build.Process.ProcessBuild;
@@ -20,6 +17,7 @@ import com.futuredyme.Scheduling.Build.TaskBatchQueue.TaskForestQueueBuilder;
 import com.futuredyme.Scheduling.Build.Tasks.AssignmentResolver;
 import com.futuredyme.Scheduling.Build.Tasks.AssignmentResolverDto;
 import com.futuredyme.Scheduling.Build.TasksWithBoxes.AssignmentForestGrower;
+import com.futuredyme.Scheduling.Build.TasksWithBoxes.MapTaskSourceBoxCache;
 import com.futuredyme.Scheduling.Build.TasksWithBoxes.TaskSourceBoxCache;
 import com.futuredyme.Scheduling.Cache.*;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
@@ -70,7 +68,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     @Override
     public SchedulingContext attemptScheduling(ScheduleDto scheduleDto) {
         WorkTaskTypeClassificationBasedState workTaskTypeClassificationBasedState = initializeLiveState(scheduleDto);
-        SchedulingContext schedulingContext = getSchedulingContext(workTaskTypeClassificationBasedState);
+        SchedulingContext schedulingContext = getSchedulingContext(workTaskTypeClassificationBasedState, scheduleDto);
         TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> taskQueueBuilder = createTaskQueueBuilder(scheduleDto, schedulingContext);
         ProcessBuild processBuild = new ProcessBuild(taskQueueBuilder, new CycleBuildMetricExtractor());
         AutoBuildParametersDto autoBuildParametersDto = scheduleDto.autoBuildParameters();
@@ -87,14 +85,13 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     }
 
     private TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> createTaskQueueBuilder(ScheduleDto scheduleDto, @NotNull SchedulingContext schedulingContext) {
-        PartyBoxCache partyBoxCache = getPartyBoxCache(schedulingContext.getTimetableQuery());
-        TaskSourceBoxCache taskBoxSourceCache = growAssignmentForestAndReturnTaskSourceBoxCache(scheduleDto, partyBoxCache, schedulingContext);
+        growAssignmentForest(scheduleDto, schedulingContext);
 
         return new TaskForestQueueBuilder(
-                taskBoxSourceCache,
+                schedulingContext.getTaskSourceBoxCache(),
                 schedulingContext.getScheduleBom(),
                 schedulingContext.getSchedulingLiveState()::getStateChunked,
-                partyBoxCache
+                schedulingContext.getPartyBoxCache()
         );
     }
 
@@ -106,23 +103,12 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     }
 
-    private @NotNull PartyBoxCache getPartyBoxCache(TimetableQueryInterface timetableQueryInterface) {
-        return new HashMapOrganizationBoxCache(new BoxSupplier(new CycleDomainFactory(timetableQueryInterface)));
-    }
-
-    private static @NotNull TimetableQuery getTimetableQuery(ScheduleBom scheduleBom) {
-        return new TimetableQuery(scheduleBom.getCycleData().getCycleSubspanGroupIndexDtos());
-    }
-
-    private TaskSourceBoxCache growAssignmentForestAndReturnTaskSourceBoxCache(ScheduleDto scheduleDto, PartyBoxCache partyBoxCache, @NotNull SchedulingContext schedulingContext) {
+    private void growAssignmentForest(ScheduleDto scheduleDto, @NotNull SchedulingContext schedulingContext) {
         AssignmentResolver<Supplier<Long>> assignmentResolverConcrete = createAssignmentResolver(scheduleDto, schedulingContext);
-        AssignmentForestGrower assignmentForestGrower = createAssignmentForestGrower(partyBoxCache, assignmentResolverConcrete);
+        PartyBoxCache partyBoxCache = schedulingContext.getPartyBoxCache();
+        MapTaskSourceBoxCache taskSourceBoxCache = schedulingContext.getTaskSourceBoxCache();
+        AssignmentForestGrower assignmentForestGrower = new AssignmentForestGrower(partyBoxCache, assignmentResolverConcrete, taskSourceBoxCache);
         assignmentForestGrower.growForest(schedulingContext.getScheduleBom());
-        return assignmentForestGrower.getTaskSourceBoxCache();
-    }
-
-    private AssignmentForestGrower createAssignmentForestGrower(PartyBoxCache partyBoxCache, AssignmentResolver<Supplier<Long>> assignmentResolverConcrete) {
-        return new AssignmentForestGrower(partyBoxCache, assignmentResolverConcrete);
     }
 
     private @NotNull AssignmentResolver<Supplier<Long>> createAssignmentResolver(ScheduleDto scheduleDto, SchedulingContext schedulingContext) {
@@ -146,12 +132,11 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     }
 
-    private @NotNull SchedulingContext getSchedulingContext(WorkTaskTypeClassificationBasedState typeClassificationBasedCache) {
+    private @NotNull SchedulingContext getSchedulingContext(WorkTaskTypeClassificationBasedState typeClassificationBasedCache, ScheduleDto scheduleDto) {
         Map<ResourceType, ResourceFlowQueryHandler> queryHandlerMap = getResourceFlowQueryHandlerMap(typeClassificationBasedCache);
         Map<Long, ParallelWpsNeededForCarouselOptionDto> carouselOptionDtoMap = typeClassificationBasedCache.getScheduleBom().getWorkPlanData().getWorkSchemaNodeIdToCarouselOptionDataMap();
-        TimetableQuery timetableQuery = getTimetableQuery(typeClassificationBasedCache.getScheduleBom());
         Map<Long, WorkProjectSeriesSchemaDto> schemaDtoMap = MappingFunctions.mapIdsToEntities(workProjectSeriesSchemaRepository.findAll().stream().map(WorkProjectSeriesSchema::convertToDto).collect(Collectors.toList()));
-        return new SchedulingContextImpl(typeClassificationBasedCache, timetableQuery, queryHandlerMap, carouselOptionDtoMap, schemaDtoMap, typeClassificationBasedCache.getScheduleBom());
+        return new SchedulingContextImpl(typeClassificationBasedCache, queryHandlerMap, scheduleDto, carouselOptionDtoMap, schemaDtoMap, typeClassificationBasedCache.getScheduleBom());
     }
 
 

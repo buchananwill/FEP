@@ -9,11 +9,12 @@ import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
-import com.futuredyme.Entities.Scheduling.Series.ReportStatus;
+import com.futuredyme.Entities.Scheduling.Series.ScheduleStatus;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.CostFunctionCreatorFactory;
 import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.*;
+import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.envers.Audited;
 
@@ -34,7 +35,7 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
-    private ReportStatus status = ReportStatus.PENDING;
+    private ScheduleStatus status = ScheduleStatus.PENDING;
 
     @Setter
     @Column(name = "creation_date_time", nullable = false)
@@ -55,14 +56,15 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
     @JoinColumn(name = "cycle_id", nullable = false)
     private Cycle cycle;
 
-    @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "schedule", cascade = CascadeType.REMOVE, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<WorkTaskSeriesUnitEnrollment> workTaskSeriesUnitEnrollments = new ArrayList<>();
 
-    @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-
+    @OneToMany(mappedBy = "schedule", cascade = CascadeType.REMOVE, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<WorkTaskSeriesUnit> workTaskSeriesUnits = new ArrayList<>();
 
-    @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Setter
+    @Getter
+    @OneToMany(mappedBy = "schedule", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Set<WorkProjectSeries> workProjectSeries = new LinkedHashSet<>();
 
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -156,11 +158,11 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
         return cycle;
     }
 
-    public ReportStatus getStatus() {
+    public ScheduleStatus getStatus() {
         return status;
     }
 
-    public void setStatus(ReportStatus status) {
+    public void setStatus(ScheduleStatus status) {
         this.status = status;
     }
 
@@ -205,14 +207,6 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
                 .map(WorkProjectSeries::getWorkTaskSeriesSetView)
                 .flatMap(Collection::stream)
                 .toList();
-    }
-
-    public Set<WorkProjectSeries> getWorkProjectSeries() {
-        return workProjectSeries;
-    }
-
-    public void setWorkProjectSeries(Set<WorkProjectSeries> workProjectSeries) {
-        this.workProjectSeries = workProjectSeries;
     }
 
     public void addCostParameters(List<String> stringList) {
