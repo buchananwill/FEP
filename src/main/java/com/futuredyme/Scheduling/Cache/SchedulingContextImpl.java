@@ -18,6 +18,8 @@ import com.futuredyme.Scheduling.TaskSources.CostFunctions.ResourceType;
 import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Map;
@@ -26,6 +28,7 @@ import java.util.Set;
 
 public class SchedulingContextImpl implements SchedulingContext {
 
+    private static final Logger log = LoggerFactory.getLogger(SchedulingContextImpl.class);
     private final Map<ResourceType, ResourceFlowQueryHandler> resourceFlowQueryHandlerMap;
     @Getter
     private final ScheduleDto scheduleDto;
@@ -64,6 +67,9 @@ public class SchedulingContextImpl implements SchedulingContext {
     @Override
     public void setOutcome(Auction.AuctionState auctionState) {
         this.outcome = auctionState;
+        resourceFlowQueryHandlerMap.values().forEach(handler -> {
+            log.info("Number of queries cached: {}", handler.getCacheSize());
+        });
     }
 
     @Override

@@ -44,4 +44,9 @@ public class SimpleCacheResourceQueryHandler<T> implements ResourceFlowQueryHand
         );
 
     }
+
+    @Override
+    public int getCacheSize() {
+        return queryCache.size();
+    };
 }

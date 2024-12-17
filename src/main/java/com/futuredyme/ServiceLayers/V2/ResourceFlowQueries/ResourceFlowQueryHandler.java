@@ -8,4 +8,6 @@ import org.jetbrains.annotations.NotNull;
 public interface ResourceFlowQueryHandler {
     @NotNull
     ResourceFlowResponse getResourceFlowResponse(ResourceFlowQueryInterface resourceFlowQuery);
+
+    int getCacheSize();
 }

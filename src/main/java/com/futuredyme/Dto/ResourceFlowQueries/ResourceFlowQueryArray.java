@@ -6,7 +6,7 @@ import java.util.stream.IntStream;
 public class ResourceFlowQueryArray implements ResourceFlowQueryInterface {
 
     private final int[] loadArray;
-    private Integer hashCodeCache = null;
+    private volatile Integer hashCodeCache = null;
     private final BitSet nonZeroValueBitset;
 
     public ResourceFlowQueryArray(int[] loadArray, IntStream nonZeroIndices) {
@@ -21,7 +21,7 @@ public class ResourceFlowQueryArray implements ResourceFlowQueryInterface {
             int result = nonZeroValueBitset.hashCode();
             for (int i = nonZeroValueBitset.nextSetBit(0); i >= 0; i = nonZeroValueBitset.nextSetBit(i + 1)) {
                 // operate on index i here
-                result = 31 * result + loadArray[i];
+                result = (result << 5) - result + loadArray[i]; // Use bit shifting (x * 31 == (x << 5) - x)
                 if (i == Integer.MAX_VALUE) {
                     break; // or (i+1) would overflow
                 }
@@ -35,7 +35,7 @@ public class ResourceFlowQueryArray implements ResourceFlowQueryInterface {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ResourceFlowQueryArray that)) return false;
-        if (!nonZeroValueBitset.equals(that.nonZeroValueBitset)) return false;
+        if (bitsetsAreNotEqual(that)) return false;
         for (int i = nonZeroValueBitset.nextSetBit(0); i >= 0; i = nonZeroValueBitset.nextSetBit(i + 1)) {
             // operate on index i here
             if (loadArray[i] != that.loadArray[i]) return false;
@@ -44,6 +44,10 @@ public class ResourceFlowQueryArray implements ResourceFlowQueryInterface {
             }
         }
         return true;
+    }
+
+    private boolean bitsetsAreNotEqual(ResourceFlowQueryArray that) {
+        return !nonZeroValueBitset.equals(that.nonZeroValueBitset);
     }
 
     @Override

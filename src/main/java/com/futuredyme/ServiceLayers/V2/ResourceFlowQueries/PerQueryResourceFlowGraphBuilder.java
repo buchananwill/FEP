@@ -58,4 +58,9 @@ public class PerQueryResourceFlowGraphBuilder<T> implements ResourceFlowQueryHan
         );
     }
 
+    @Override
+    public int getCacheSize() {
+        return 0;
+    }
+
 }

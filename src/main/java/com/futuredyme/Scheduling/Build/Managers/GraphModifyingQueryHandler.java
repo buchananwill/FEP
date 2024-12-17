@@ -61,6 +61,11 @@ public class GraphModifyingQueryHandler implements ResourceFlowQueryHandler {
         return queryCache.computeIfAbsent(resourceFlowQuery, k -> computeNewFlowAnalysis(resourceFlowQuery));
     }
 
+    @Override
+    public int getCacheSize() {
+        return queryCache.size();
+    }
+
     private ResourceFlowResponse computeNewFlowAnalysis(ResourceFlowQueryInterface resourceFlowQuery) {
         ResourceFlowNodesData inputData = getInputData(resourceFlowQuery);
         int totalLoad = 0;
