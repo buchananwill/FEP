@@ -27,12 +27,10 @@ import com.futuredyme.Scheduling.TaskSources.CostFunctions.CostFunctionCreatorFa
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.CostFunctionFactory;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.ResourceType;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
-import com.futuredyme.ServiceLayers.Repositories.OrganizationLeafTotalAllocationFeasibilityRepository;
 import com.futuredyme.ServiceLayers.Repositories.StaticDeliveryAllocationItemRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
-import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationService;
 import com.futuredyme.ServiceLayers.V2.Services.ScheduleBom.ScheduleBomService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeGraphService;
 import org.jetbrains.annotations.NotNull;
@@ -50,8 +48,6 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     private final BuildMetricExtractor<WorkProjectSeriesFactory, CycleWorkerGrouping, BuildMetric> metricExtractor;
     private final WorkTaskTypeClassificationBasedCache workProjectSeriesCache;
-    private final OrganizationService organizationService;
-    private final OrganizationLeafTotalAllocationFeasibilityRepository organizationLeafTotalAllocationFeasibilityRepository;
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
     private final WorkSchemaNodeGraphService workSchemaNodeGraphService;
     private final StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository;
@@ -63,15 +59,14 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private TaskSourceBoxCache taskBoxSourceCache;
 
     public ModularScheduleBuilder(
-            OrganizationService organizationService,
-            OrganizationLeafTotalAllocationFeasibilityRepository organizationLeafTotalAllocationFeasibilityRepository,
             WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository,
-            WorkSchemaNodeGraphService workSchemaNodeGraphService, StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository, ScheduleBomService scheduleBomService) {
-        this.organizationService = organizationService;
+            WorkSchemaNodeGraphService workSchemaNodeGraphService,
+            StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository,
+            ScheduleBomService scheduleBomService
+    ) {
 
         workProjectSeriesCache = new WorkTaskTypeClassificationBasedCache();
         metricExtractor = new CycleBuildMetricExtractor();
-        this.organizationLeafTotalAllocationFeasibilityRepository = organizationLeafTotalAllocationFeasibilityRepository;
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
         this.workSchemaNodeGraphService = workSchemaNodeGraphService;
         this.staticDeliveryAllocationItemRepository = staticDeliveryAllocationItemRepository;
@@ -123,7 +118,6 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         boolean isSuccess = processBuild.doBuild(autoBuildParametersDto.multiUndoIncrement(), autoBuildParametersDto.multiStepUndoTimeoutMs()) == Auction.AuctionState.SUCCESS;
         if (autoBuildParametersDto.saveBuild()) {
             saveSchedule(isSuccess);
-//            fulfillWorkTaskSeries(schedule);
         }
         if (!isSuccess || autoBuildParametersDto.forceSaveMetrics()) {
             saveMetrics();
@@ -131,21 +125,11 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     }
 
     private void saveMetrics() {
-//        BuildMetric buildMetric = metricExtractor.getBuildMetric();
-//        buildMetric.setSchedule(schedule);
-//        buildMetricRepository.saveAndFlush(buildMetric);
+
     }
 
-//    private void fulfillWorkTaskSeries(Schedule schedule) {
-//        List<WorkTaskSeries> workTaskSeries = schedule.getWorkTaskSeries();
-//        SimpleWorkTaskSeriesResourceAssigner simpleWorkTaskSeriesResourceAssigner = new SimpleWorkTaskSeriesResourceAssigner();
-//        simpleWorkTaskSeriesResourceAssigner.assignFulfillments(new HashSet<>(workTaskSeries));
-//    }
-
     private void saveSchedule(boolean success) {
-//        workAssignmentMapper.assignWork(taskBoxSourceCache, partyBoxCache);
-//        schedule.setStatus(success ? ReportStatus.PASS : ReportStatus.FAIL);
-//        scheduleRepository.saveAndFlush(this.schedule);
+
     }
 
 
