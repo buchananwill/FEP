@@ -20,14 +20,14 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> {
     public static final int ZERO_TOKEN_SIZE = 0;
     private final TaskSourceBoxCache taskSourceBoxCache;
     private final Factory taskBatchComparatorFactory;
     private final Supplier<AuctionHouseStateChunked> stateChunkedSupplier;
-    private final Set<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchSortedSet;
-    private final Map<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>, NoOverlapDomainBox> taskBatchBoxMap = new HashMap<>();
+    private final Map<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>, NoOverlapDomainBox> taskBatchBoxMap = new LinkedHashMap<>();
     private FactoryWorkerPoolManager factoryWorkerPoolManager;
 
 
@@ -35,20 +35,26 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
         this.taskSourceBoxCache = taskSourceBoxCache;
         this.stateChunkedSupplier = stateChunkedSupplier;
         taskBatchComparatorFactory = new Factory(scheduleBom, partyBoxCache, taskBatchBoxMap);
-        taskBatchSortedSet = initializeTaskBatchTreeSet();
         taskSourceBoxCache.getBoxList().forEach(this::retrieveSourceListAndQueueBatches);
     }
 
     private @NotNull Set<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> initializeTaskBatchTreeSet() {
-        Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchComparator = Arrays.stream(BatchComparator.values()).map(taskBatchComparatorFactory::get).reduce(Comparator::thenComparing).orElseThrow();
+        Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchComparator = getTaskBatchComparator();
 
 
         return new TreeSet<>(taskBatchComparator);
     }
 
+    private @NotNull Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> getTaskBatchComparator() {
+        return Arrays.stream(BatchComparator.values())
+                .map(taskBatchComparatorFactory::get)
+                .reduce(Comparator::thenComparing)
+                .orElseThrow();
+    }
+
     @Override
     public Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> getTaskBatchForwardsDeque() {
-        return new ArrayDeque<>(taskBatchSortedSet);
+        return taskBatchBoxMap.keySet().stream().sorted(getTaskBatchComparator()).collect(Collectors.toCollection(ArrayDeque::new));
     }
 
 
@@ -82,7 +88,6 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
 
             TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryTaskBatch = new TaskBatch<>(taskRequestList, degreeOfNesting, currentTokenSize, stateChunkedSupplier);
             taskBatchBoxMap.put(cycleFactoryTaskBatch, noOverlapDomainBox);
-            taskBatchSortedSet.add(cycleFactoryTaskBatch);
         }
 
     }
