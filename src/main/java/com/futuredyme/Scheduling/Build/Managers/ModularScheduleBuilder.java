@@ -12,7 +12,10 @@ import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItem;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.EntityViews.WorkSchemaNode.ParallelWpsNeededForCarouselOptionDto;
-import com.futuredyme.Scheduling.Build.Boxes.*;
+import com.futuredyme.Scheduling.Build.Boxes.BoxSupplier;
+import com.futuredyme.Scheduling.Build.Boxes.CycleDomainFactory;
+import com.futuredyme.Scheduling.Build.Boxes.HashMapOrganizationBoxCache;
+import com.futuredyme.Scheduling.Build.Boxes.PartyBoxCache;
 import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
 import com.futuredyme.Scheduling.Build.Process.ProcessBuild;
 import com.futuredyme.Scheduling.Build.TaskBatchQueue.TaskForestQueueBuilder;
@@ -37,7 +40,8 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import java.util.*;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -86,8 +90,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     }
 
-    @Override
-    public TaskSourceBoxCache getTaskSourceBoxCache(ScheduleDto scheduleDto, WorkTaskTypeClassificationBasedState typeClassificationBasedCache) {
+    private TaskSourceBoxCache getTaskSourceBoxCache(ScheduleDto scheduleDto, WorkTaskTypeClassificationBasedState typeClassificationBasedCache) {
         if (taskBoxSourceCache == null) {
             AssignmentResolver<Supplier<Long>> assignmentResolverConcrete = getAssignmentResolver(scheduleDto, typeClassificationBasedCache);
             PartyBoxCache partyBoxCache = getPartyBoxCache(typeClassificationBasedCache.getScheduleBom());
@@ -186,13 +189,8 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         return assignmentForestGrower;
     }
 
-    @Override
-    public SchedulingLiveState getSchedulingCache() {
-        return workProjectSeriesCache;
-    }
-
-    private List<CostFunctionCreator> getCreators(List<String> costFunctionKeys1) {
+    private List<CostFunctionCreator> getCreators(List<String> costFunctionKeys) {
         CostFunctionCreatorFactory costFunctionCreatorFactory = new CostFunctionCreatorFactory();
-        return costFunctionCreatorFactory.create(costFunctionKeys1);
+        return costFunctionCreatorFactory.create(costFunctionKeys);
     }
 }
