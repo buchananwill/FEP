@@ -1,6 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Services.ScheduleBom;
 
 import com.futuredyme.Dto.ScheduleBom.*;
+import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.Scheduling.Cache.ScheduleBuildConstraintsCache;
 import com.futuredyme.ServiceLayers.V2.Services.Schedules.ScheduleConstraintService;
 import org.springframework.stereotype.Service;
@@ -39,4 +40,8 @@ public class ScheduleBomService {
     }
 
 
+    @Transactional
+    public ScheduleBom getScheduleBom(ScheduleDto scheduleDto) {
+        return getScheduleBom(scheduleDto.cycleId());
+    }
 }

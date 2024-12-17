@@ -103,7 +103,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
 
     private WorkTaskTypeClassificationBasedState initializeLiveState(ScheduleDto scheduleDto) {
-        ScheduleBom scheduleBom = scheduleBomService.getScheduleBom(scheduleDto.cycleId());
+        ScheduleBom scheduleBom = scheduleBomService.getScheduleBom(scheduleDto);
         workProjectSeriesCache.initializeLiveState(scheduleBom);
         return workProjectSeriesCache;
     }
