@@ -5,7 +5,6 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.Algorithms.QueueTree.WorkerPoolManager;
 import com.futuredyme.DataStructures.AuctionHouseStateChunked;
-import com.futuredyme.Dto.ScheduleBom.OrganizationWorkPlanDto;
 import com.futuredyme.Dto.ScheduleBom.ScheduleBom;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.Build.Boxes.PartyBoxCache;
@@ -36,13 +35,6 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
         this.stateChunkedSupplier = stateChunkedSupplier;
         taskBatchComparatorFactory = new Factory(scheduleBom, partyBoxCache, taskBatchBoxMap);
         taskSourceBoxCache.getBoxList().forEach(this::retrieveSourceListAndQueueBatches);
-    }
-
-    private @NotNull Set<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> initializeTaskBatchTreeSet() {
-        Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchComparator = getTaskBatchComparator();
-
-
-        return new TreeSet<>(taskBatchComparator);
     }
 
     private @NotNull Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> getTaskBatchComparator() {
