@@ -106,7 +106,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private void growAssignmentForest(ScheduleDto scheduleDto, @NotNull SchedulingContext schedulingContext) {
         AssignmentResolver<Supplier<Long>> assignmentResolverConcrete = createAssignmentResolver(scheduleDto, schedulingContext);
         PartyBoxCache partyBoxCache = schedulingContext.getPartyBoxCache();
-        MapTaskSourceBoxCache taskSourceBoxCache = schedulingContext.getTaskSourceBoxCache();
+        TaskSourceBoxCache taskSourceBoxCache = schedulingContext.getTaskSourceBoxCache();
         AssignmentForestGrower assignmentForestGrower = new AssignmentForestGrower(partyBoxCache, assignmentResolverConcrete, taskSourceBoxCache);
         assignmentForestGrower.growForest(schedulingContext.getScheduleBom());
     }

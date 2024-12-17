@@ -27,6 +27,7 @@ import java.util.Set;
 public class SchedulingContextImpl implements SchedulingContext {
 
     private final Map<ResourceType, ResourceFlowQueryHandler> resourceFlowQueryHandlerMap;
+    @Getter
     private final ScheduleDto scheduleDto;
     private final Map<Long, ParallelWpsNeededForCarouselOptionDto> optionMap;
     private final Map<Long, WorkProjectSeriesSchemaDto> schemaDtoMap;

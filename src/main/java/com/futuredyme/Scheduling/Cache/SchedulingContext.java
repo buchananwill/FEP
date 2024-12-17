@@ -1,7 +1,7 @@
 package com.futuredyme.Scheduling.Cache;
 
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
-import com.futuredyme.Scheduling.Build.TasksWithBoxes.MapTaskSourceBoxCache;
+import com.futuredyme.Scheduling.Build.TasksWithBoxes.TaskSourceBoxCache;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
@@ -17,5 +17,5 @@ public interface SchedulingContext extends SchedulingFramework {
     @Nullable
     Auction.AuctionState getOutcome();
 
-    MapTaskSourceBoxCache getTaskSourceBoxCache();
+    TaskSourceBoxCache getTaskSourceBoxCache();
 }

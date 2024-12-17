@@ -23,7 +23,7 @@ public class AssignmentForestGrower {
     private final AssignmentResolver<Supplier<Long>> assignmentResolver;
     private static final Logger logger = LoggerFactory.getLogger(AssignmentForestGrower.class);
 
-    public AssignmentForestGrower(PartyBoxCache partyBoxCache, AssignmentResolver<Supplier<Long>> assignmentResolver, MapTaskSourceBoxCache taskSourceBoxCache) {
+    public AssignmentForestGrower(PartyBoxCache partyBoxCache, AssignmentResolver<Supplier<Long>> assignmentResolver, TaskSourceBoxCache taskSourceBoxCache) {
         this.partyBoxCache = partyBoxCache;
         this.assignmentResolver = assignmentResolver;
         this.taskSourceBoxCache = taskSourceBoxCache;
