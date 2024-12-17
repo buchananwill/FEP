@@ -31,7 +31,7 @@ public class AsyncBuildCompleter {
 //        } else {
             ScheduleBuilderBean builderBean = scheduleBuilderBeanSupplier.get();
                 try {
-                    builderBean.completeScheduling(scheduleDto);
+                    builderBean.attemptScheduling(scheduleDto);
                 } catch (Exception e) {
                     log.error(e.getMessage());
                     log.error(Arrays.toString(e.getStackTrace()));

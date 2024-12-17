@@ -5,6 +5,7 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Scheduling.Cache.TimetableQuery;
+import com.futuredyme.Scheduling.Cache.TimetableQueryInterface;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorker;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
@@ -19,9 +20,9 @@ import java.util.stream.Collectors;
 public class CycleDomainFactory {
     private final Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> workerDomains = new HashSet<>();
 
-    private final TimetableQuery timetableQuery;
+    private final TimetableQueryInterface timetableQuery;
 
-    public CycleDomainFactory(TimetableQuery timetableQuery) {
+    public CycleDomainFactory(TimetableQueryInterface timetableQuery) {
         this.timetableQuery = timetableQuery;
     }
 

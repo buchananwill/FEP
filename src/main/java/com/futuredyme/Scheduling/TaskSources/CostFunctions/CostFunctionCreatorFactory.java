@@ -18,13 +18,13 @@ public class CostFunctionCreatorFactory {
     public static final String RESOURCE_FLOW_ASSETS = "RESOURCE_FLOW_ASSETS";
 
     public CostFunctionCreatorFactory() {
-        CostFunctionCreator deltaCreator = new DeltaOverlapClassificationCostFunction.Creator<>(allocationContext -> allocationContext.getWorkProjectSeriesCache().getPartySnapshot());
+        CostFunctionCreator deltaCreator = new DeltaOverlapClassificationCostFunction.Creator<>(allocationContext -> allocationContext.getSchedulingLiveState().getPartySnapshot());
         costFunctionCreatorMap.put(DELTA_OVERLAPS, deltaCreator);
 
         CostFunctionCreator phaseCostFunction = new PhaseCostFunction.Creator();
         costFunctionCreatorMap.put(PHASE_DIFFERENCE_FROM_IDEAL, phaseCostFunction);
 
-        CostFunctionCreator captiveTimeCostFunction = new CaptiveTimeCostFunction.Creator(allocationContext -> allocationContext.getWorkProjectSeriesCache().getPartySnapshot());
+        CostFunctionCreator captiveTimeCostFunction = new CaptiveTimeCostFunction.Creator(allocationContext -> allocationContext.getSchedulingLiveState().getPartySnapshot());
         costFunctionCreatorMap.put(CAPTIVE_TIME, captiveTimeCostFunction);
 
         CostFunctionCreator resourceFlowCostFunction = new ResourceFlowAnalysisCostFunction.Creator(ResourceType.PARTY);

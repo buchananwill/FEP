@@ -2,6 +2,7 @@ package com.futuredyme.Scheduling.Cache;
 
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.Dto.ScheduleBom.ScheduleBom;
 import com.futuredyme.EntityViews.WorkTaskTypeAreaRankDto;
 import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.ResourceType;
@@ -33,4 +34,7 @@ public interface SchedulingFramework {
     int getCarouselOptionCoursesNeeded(Long carouselOptionId);
 
     WorkProjectSeriesSchemaDto getWorkProjectSeriesSchemaDto(Long workProjectSeriesSchemaId);
+
+    ScheduleBom getScheduleBom();
+
 }

@@ -3,38 +3,47 @@ package com.futuredyme.Scheduling.Cache;
 
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.Dto.ScheduleBom.ScheduleBom;
 import com.futuredyme.EntityViews.WorkSchemaNode.ParallelWpsNeededForCarouselOptionDto;
 import com.futuredyme.EntityViews.WorkTaskTypeAreaRankDto;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.ResourceType;
 import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
-import lombok.Setter;
+import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
-public class SchedulingData implements SchedulingContext {
+public class SchedulingContextImpl implements SchedulingContext {
 
     private final Map<ResourceType, ResourceFlowQueryHandler> resourceFlowQueryHandlerMap;
     private final Map<Long, ParallelWpsNeededForCarouselOptionDto> optionMap;
     private final Map<Long, WorkProjectSeriesSchemaDto> schemaDtoMap;
-    @Setter
-    private SchedulingLiveState masterAllocationStateTracker;
-    @Setter
-    private TimetableQuery timetableQuery;
+
+    private final SchedulingLiveState schedulingLiveState;
+    @Getter
+    private final ScheduleBom scheduleBom;
+    private final TimetableQuery timetableQuery;
 
     @Override
     public WorkProjectSeriesSchemaDto getWorkProjectSeriesSchemaDto(Long workProjectSeriesSchemaId) {
         return schemaDtoMap.get(workProjectSeriesSchemaId);
     }
 
-    public SchedulingData(SchedulingLiveState masterAllocationStateTracker, TimetableQuery timetableQuery, Map<ResourceType, ResourceFlowQueryHandler> resourceFlowQueryHandlerMap, Map<Long, ParallelWpsNeededForCarouselOptionDto> optionMap, Map<Long, WorkProjectSeriesSchemaDto> schemaDtoMap) {
+    @Override
+    public Set<Long> getWorkProjectSeriesSchemaIdSet() {
+        return schemaDtoMap.keySet();
+    }
+
+    public SchedulingContextImpl(SchedulingLiveState masterAllocationStateTracker, TimetableQuery timetableQuery, Map<ResourceType, ResourceFlowQueryHandler> resourceFlowQueryHandlerMap, Map<Long, ParallelWpsNeededForCarouselOptionDto> optionMap, Map<Long, WorkProjectSeriesSchemaDto> schemaDtoMap, ScheduleBom scheduleBom) {
         this.resourceFlowQueryHandlerMap = resourceFlowQueryHandlerMap;
         this.optionMap = optionMap;
         this.schemaDtoMap = schemaDtoMap;
-        setMasterAllocationStateTracker(masterAllocationStateTracker);
-        setTimetableQuery(timetableQuery);
+        this.schedulingLiveState = masterAllocationStateTracker;
+        this.timetableQuery = timetableQuery;
+        this.scheduleBom = scheduleBom;
     }
 
     @Override
@@ -49,12 +58,12 @@ public class SchedulingData implements SchedulingContext {
 
     @Override
     public @NotNull Integer getAssetClassificationZeroIndexForWorkTaskTypeIndex(@NotNull Integer workTaskTypeZeroIndex) {
-        return masterAllocationStateTracker.getAssetClassificationIndex(workTaskTypeZeroIndex);
+        return schedulingLiveState.getAssetClassificationIndex(workTaskTypeZeroIndex);
     }
 
     @Override
     public @NotNull Integer getPartyClassificationZeroIndexForWorkTaskTypeIndex(@NotNull Integer workTaskTypeZeroIndex) {
-        return masterAllocationStateTracker.getPartyClassificationIndex(workTaskTypeZeroIndex);
+        return schedulingLiveState.getPartyClassificationIndex(workTaskTypeZeroIndex);
     }
 
     @Override
@@ -69,12 +78,12 @@ public class SchedulingData implements SchedulingContext {
 
     @Override
     public Integer getProviderRequirementCount(int workTaskTypeZeroIndex) {
-        return masterAllocationStateTracker.getWorkTaskTypeAreaRankDto(workTaskTypeZeroIndex).providerRolesRequiredPerTask().intValue();
+        return schedulingLiveState.getWorkTaskTypeAreaRankDto(workTaskTypeZeroIndex).providerRolesRequiredPerTask().intValue();
     }
 
     @Override
     public WorkTaskTypeAreaRankDto getWorkTaskTypeIndexFromId(Long id) {
-        return masterAllocationStateTracker.getWorkTaskTypeAreaRankDto(id);
+        return schedulingLiveState.getWorkTaskTypeAreaRankDto(id);
     }
 
     @Override
@@ -88,7 +97,7 @@ public class SchedulingData implements SchedulingContext {
     }
 
     @Override
-    public SchedulingLiveState getWorkProjectSeriesCache() {
-        return masterAllocationStateTracker;
+    public SchedulingLiveState getSchedulingLiveState() {
+        return schedulingLiveState;
     }
 }

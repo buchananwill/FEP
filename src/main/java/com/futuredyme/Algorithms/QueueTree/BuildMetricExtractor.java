@@ -14,7 +14,7 @@ public interface BuildMetricExtractor<T extends TaskSource<T,W>, W extends Worke
 
     void incrementTotalAllocationLoops();
 
-    void extractBuildMetrics(Auction.AuctionState taskQueueResult, Deque<TaskBatch<T, W>> forwardsQueue, Deque<TaskBatch<T, W>> backwardsQueue, List<Integer> queueProgress);
+    void cacheTaskQueueResult(Auction.AuctionState taskQueueResult, Deque<TaskBatch<T, W>> forwardsQueue, Deque<TaskBatch<T, W>> backwardsQueue, List<Integer> queueProgress);
 
     int getTotalAllocationLoops();
 }

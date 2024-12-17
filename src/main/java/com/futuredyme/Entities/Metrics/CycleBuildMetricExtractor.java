@@ -15,8 +15,10 @@ public class CycleBuildMetricExtractor implements BuildMetricExtractor<WorkProje
 
     private final Map<Integer, Integer> successMap = new HashMap<>();
     private final Map<Integer, Integer> failureMap = new HashMap<>();
+    private Auction.AuctionState taskQueueResult;
     private Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> forwardsQueue;
     private Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> backwardsQueue;
+    private List<Integer> queueProgress;
 
 
     @Override
@@ -32,9 +34,15 @@ public class CycleBuildMetricExtractor implements BuildMetricExtractor<WorkProje
 
 
     @Override
-    public void extractBuildMetrics(Auction.AuctionState taskQueueResult, Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> forwardsQueue, Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> backwardsQueue, List<Integer> queueProgress) {
+    public void cacheTaskQueueResult(Auction.AuctionState taskQueueResult, Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> forwardsQueue, Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> backwardsQueue, List<Integer> queueProgress) {
+        this.taskQueueResult = taskQueueResult;
         this.forwardsQueue = forwardsQueue;
         this.backwardsQueue = backwardsQueue;
+        this.queueProgress = queueProgress;
+    }
+
+    @Override
+    public BuildMetric getBuildMetric() {
         buildMetric.setFinalState(taskQueueResult);
         Integer previousNode = null;
         for (Integer node : queueProgress) {
@@ -52,11 +60,6 @@ public class CycleBuildMetricExtractor implements BuildMetricExtractor<WorkProje
         }
 
         logFinalQueueMetrics();
-
-    }
-
-    @Override
-    public BuildMetric getBuildMetric() {
         return buildMetric;
     }
 

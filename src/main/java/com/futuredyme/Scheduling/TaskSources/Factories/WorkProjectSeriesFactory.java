@@ -70,7 +70,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
 
     public WorkProjectSeriesFactory(WorkProjectSeriesSchemaDto workProjectSeriesSchema, WorkSchemaNodeDto workSchemaNode, SchedulingContext schedulingContext, @NotNull List<StaticDeliveryAllocationItemDto> staticDeliveryAllocationItemDtos, @NotNull List<DeliveryAllocationDto> deliveryAllocations) {
         super(workSchemaNode, schedulingContext);
-        this.workProjectSeriesCache = schedulingContext.getWorkProjectSeriesCache();
+        this.workProjectSeriesCache = schedulingContext.getSchedulingLiveState();
         idealCycleSubspanManager = new IdealCycleSubspanManager(schedulingContext.getTimetableQuery());
         cycleSubspanGroupIndexAllocations = new BitSet(schedulingContext.getTimetableQuery().getCycleSubspanGroupIndexCount());
         this.schedulingContext = schedulingContext;

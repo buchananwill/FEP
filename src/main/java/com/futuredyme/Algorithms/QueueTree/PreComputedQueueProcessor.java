@@ -65,7 +65,7 @@ public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends Work
 
     public Auction.AuctionState processTaskBatchQueue(int multiUndoIncrement, int timeOutInMs) {
         Auction.AuctionState taskQueueResult = getTaskQueueResult(multiUndoIncrement, timeOutInMs);
-        buildMetricExtractor.extractBuildMetrics(taskQueueResult, forwardsQueue, backwardsQueue, queueProgress);
+        buildMetricExtractor.cacheTaskQueueResult(taskQueueResult, forwardsQueue, backwardsQueue, queueProgress);
         return taskQueueResult;
     }
 

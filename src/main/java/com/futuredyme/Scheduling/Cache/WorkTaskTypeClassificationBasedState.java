@@ -31,17 +31,19 @@ public class WorkTaskTypeClassificationBasedState implements SchedulingLiveState
     private final BandwidthClassificationGraphManager<Party> partyClassificationManager;
     private final BandwidthClassificationGraphManager<Asset> assetClassificationManager;
     @Getter
-    @Setter
-    private ScheduleBom scheduleBom;
+    private final ScheduleBom scheduleBom;
     // TODO Make this final and re-work the modular schedule builder.
     @Getter
     private AuctionHouseStateShort liveStateForClassification = null;
     private AuctionHouseStateShort liveStateForIndividualWorkTaskTypes = null;
     private ResourceFlowQueryArray[] cycleSubspanGroupIndexQueryCache = null;
+    private final Set<WorkProjectSeriesFactory> factories = new HashSet<>();
 
-    public WorkTaskTypeClassificationBasedState() {
+    public WorkTaskTypeClassificationBasedState(ScheduleBom scheduleBom) {
+        this.scheduleBom = scheduleBom;
         partyClassificationManager = new BandwidthClassificationGraphManager<>(this::getPartyClassificationIndex);
         assetClassificationManager = new BandwidthClassificationGraphManager<>(this::getAssetClassificationIndex);
+        initializeLiveState();
     }
 
     @Override
@@ -55,8 +57,9 @@ public class WorkTaskTypeClassificationBasedState implements SchedulingLiveState
     }
 
     @Override
-    public void addEntry(@NotNull WorkProjectSeriesFactory workProjectSeries) {
-        propagateToManagers(manager -> manager.addEntry(workProjectSeries));
+    public void addEntry(@NotNull WorkProjectSeriesFactory workProjectSeriesFactory) {
+        factories.add(workProjectSeriesFactory);
+        propagateToManagers(manager -> manager.addEntry(workProjectSeriesFactory));
     }
 
     private void propagateToManagers(Consumer<BandwidthClassificationGraphManager<?>> consumer) {
@@ -175,8 +178,7 @@ public class WorkTaskTypeClassificationBasedState implements SchedulingLiveState
         return scheduleBom.getWorkTaskTypeData().getWorkTaskTypeAreaRankDtos();
     }
 
-    public void initializeLiveState(ScheduleBom scheduleBom) {
-        setScheduleBom(scheduleBom);
+    private void initializeLiveState() {
         int workTaskTypeArrayLength = getWorkTaskTypeAreaRankDtos().length;
         int cycleSubspanArrayLength = this.scheduleBom.getCycleData().getCycleSubspanArrayLength();
         if (workTaskTypeArrayLength > 0xFFFFL) throw new IllegalArgumentException("Task type count exceeded permitted amount. Limited to short range (~32k) for performance reasons.");
