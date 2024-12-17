@@ -18,7 +18,7 @@ import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
 import com.futuredyme.Scheduling.Build.Process.ProcessBuild;
 import com.futuredyme.Scheduling.Build.TaskBatchQueue.TaskForestQueueBuilder;
 import com.futuredyme.Scheduling.Build.Tasks.AssignmentResolver;
-import com.futuredyme.Scheduling.Build.Tasks.AssignmentResolverEntity;
+import com.futuredyme.Scheduling.Build.Tasks.AssignmentResolverDto;
 import com.futuredyme.Scheduling.Build.TasksWithBoxes.AssignmentForestGrower;
 import com.futuredyme.Scheduling.Build.TasksWithBoxes.TaskSourceBoxCache;
 import com.futuredyme.Scheduling.Cache.*;
@@ -91,7 +91,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     private TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> createTaskQueueBuilder(ScheduleDto scheduleDto, WorkTaskTypeClassificationBasedState typeClassificationBasedCache) {
         PartyBoxCache partyBoxCache = getPartyBoxCache(typeClassificationBasedCache.getScheduleBom());
-        TaskSourceBoxCache taskBoxSourceCache = getTaskSourceBoxCache(scheduleDto, typeClassificationBasedCache, partyBoxCache);
+        TaskSourceBoxCache taskBoxSourceCache = growAssignmentForestAndReturnTaskSourceBoxCache(scheduleDto, typeClassificationBasedCache, partyBoxCache);
 
         return new TaskForestQueueBuilder(
                 taskBoxSourceCache,
@@ -113,18 +113,18 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         return new HashMapOrganizationBoxCache(new BoxSupplier(new CycleDomainFactory(new TimetableQuery(scheduleBom.getCycleData().getCycleSubspanGroupIndexDtos()))));
     }
 
-    private TaskSourceBoxCache getTaskSourceBoxCache(ScheduleDto scheduleDto, WorkTaskTypeClassificationBasedState typeClassificationBasedCache, PartyBoxCache partyBoxCache) {
-        AssignmentResolver<Supplier<Long>> assignmentResolverConcrete = getAssignmentResolver(scheduleDto, typeClassificationBasedCache);
-        AssignmentForestGrower assignmentForestGrower = getAssignmentForestGrower(partyBoxCache, assignmentResolverConcrete);
+    private TaskSourceBoxCache growAssignmentForestAndReturnTaskSourceBoxCache(ScheduleDto scheduleDto, WorkTaskTypeClassificationBasedState typeClassificationBasedCache, PartyBoxCache partyBoxCache) {
+        AssignmentResolver<Supplier<Long>> assignmentResolverConcrete = createAssignmentResolver(scheduleDto, typeClassificationBasedCache);
+        AssignmentForestGrower assignmentForestGrower = createAssignmentForestGrower(partyBoxCache, assignmentResolverConcrete);
         assignmentForestGrower.growForest(typeClassificationBasedCache.getScheduleBom());
         return assignmentForestGrower.getTaskSourceBoxCache();
     }
 
-    private AssignmentForestGrower getAssignmentForestGrower(PartyBoxCache partyBoxCache, AssignmentResolver<Supplier<Long>> assignmentResolverConcrete) {
+    private AssignmentForestGrower createAssignmentForestGrower(PartyBoxCache partyBoxCache, AssignmentResolver<Supplier<Long>> assignmentResolverConcrete) {
         return new AssignmentForestGrower(partyBoxCache, assignmentResolverConcrete);
     }
 
-    private @NotNull AssignmentResolver<Supplier<Long>> getAssignmentResolver(ScheduleDto scheduleDto, WorkTaskTypeClassificationBasedState typeClassificationBasedCache) {
+    private @NotNull AssignmentResolver<Supplier<Long>> createAssignmentResolver(ScheduleDto scheduleDto, WorkTaskTypeClassificationBasedState typeClassificationBasedCache) {
 
             Map<ResourceType, ResourceFlowQueryHandler> queryHandlerMap = getResourceFlowQueryHandlerMap(typeClassificationBasedCache);
             Map<Long, ParallelWpsNeededForCarouselOptionDto> carouselOptionDtoMap = typeClassificationBasedCache.getScheduleBom().getWorkPlanData().getWorkSchemaNodeIdToCarouselOptionDataMap();
@@ -141,7 +141,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
                     ));
         SchedulingContext schedulingContext = new SchedulingData(typeClassificationBasedCache, timetableQuery, queryHandlerMap, carouselOptionDtoMap, schemaDtoMap);
-        return new AssignmentResolverEntity(
+        return new AssignmentResolverDto(
                     genericNestedDtoMap,
                     schedulingContext,
                     new CostFunctionFactory(schedulingContext, getCreators(scheduleDto)),

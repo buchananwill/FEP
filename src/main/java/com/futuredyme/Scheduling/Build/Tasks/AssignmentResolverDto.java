@@ -16,14 +16,14 @@ import org.jetbrains.annotations.NotNull;
 import java.util.*;
 import java.util.function.Supplier;
 
-public class AssignmentResolverEntity implements AssignmentResolver<Supplier<Long>> {
+public class AssignmentResolverDto implements AssignmentResolver<Supplier<Long>> {
 
     private final AllocationCostFunctionGenerator costFunctionGenerator;
     private final Map<Long, List<StaticDeliveryAllocationItemDto>> workProjectSeriesSchemaIdToStaticAllocationMap;
     private final Map<Long, GenericNestedDto<WorkSchemaNodeDto>> workSchemaNodeDtoMap;
     private final SchedulingContext schedulingContext;
 
-    public AssignmentResolverEntity(
+    public AssignmentResolverDto(
             Map<Long, GenericNestedDto<WorkSchemaNodeDto>> workSchemaNodeDtoMap,
             SchedulingContext schedulingContext, CostFunctionFactory costFunctionGeneratorParam, Map<Long, List<StaticDeliveryAllocationItemDto>> workProjectSeriesSchemaIdToStaticAllocationMap) {
         this.workSchemaNodeDtoMap = workSchemaNodeDtoMap;
