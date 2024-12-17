@@ -9,9 +9,11 @@ import com.futuredyme.Dto.GenericNestedDto;
 import com.futuredyme.EntityViews.WorkSchemaNode.ParallelWpsNeededForCarouselOptionDto;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import lombok.Getter;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class WorkPlanData {
 
@@ -36,14 +38,22 @@ public class WorkPlanData {
     @JsonIgnore
     public List<Long> getWorkProjectSeriesSchemaIdList() {
         if (schemaIdListCache == null) {
-            schemaIdListCache = workSchemaNodeRoots.values().stream().map(this::flattenToList).flatMap(Collection::stream).map(GenericNestedDto::data).map(WorkSchemaNodeDto::getWorkProjectSeriesSchemaId).filter(Objects::nonNull).distinct().toList();
+            schemaIdListCache = getWorkSchemaNodeDtoStream().map(WorkSchemaNodeDto::getWorkProjectSeriesSchemaId).filter(Objects::nonNull).distinct().toList();
         }
         return schemaIdListCache;
     }
 
+    private @NotNull Stream<WorkSchemaNodeDto> getWorkSchemaNodeDtoStream() {
+        return workSchemaNodeRoots.values().stream().map(this::flattenToList).flatMap(Collection::stream).map(GenericNestedDto::data);
+    }
+
 
     private List<GenericNestedDto<WorkSchemaNodeDto>> flattenToList(GenericNestedDto<WorkSchemaNodeDto> workSchemaNodeDtoGenericNestedDto) {
-        List<GenericNestedDto<WorkSchemaNodeDto>> collected = workSchemaNodeDtoGenericNestedDto.children().stream().map(this::flattenToList).flatMap(Collection::stream).collect(Collectors.toCollection(ArrayList::new));
+        List<GenericNestedDto<WorkSchemaNodeDto>> collected = workSchemaNodeDtoGenericNestedDto.children()
+                .stream()
+                .map(this::flattenToList)
+                .flatMap(Collection::stream)
+                .collect(Collectors.toCollection(ArrayList::new));
         collected.add(workSchemaNodeDtoGenericNestedDto);
         return collected;
     }
@@ -77,5 +87,9 @@ public class WorkPlanData {
 
     public List<OrganizationWorkPlanDto> getChildren(Long id) {
         return getParentToChildMap().getOrDefault(id, new ArrayList<>());
+    }
+    @JsonIgnore
+    public List<WorkSchemaNodeDto> getAllWorkSchemaNodes() {
+        return getWorkSchemaNodeDtoStream().distinct().toList();
     }
 }

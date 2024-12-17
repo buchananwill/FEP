@@ -10,6 +10,7 @@ import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BiFunction;
 
 public interface WorkSchemaNodeTaskSource extends DomainConstrainedTaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, Observer {
@@ -28,4 +29,6 @@ public interface WorkSchemaNodeTaskSource extends DomainConstrainedTaskSource<Wo
     int getTotalExpectedAllocationVolume();
 
     List<WorkProjectSeriesAssignment> mapToAssignment(BiFunction<WorkProjectSeriesFactory, WorkSchemaNodeDto, WorkProjectSeriesAssignment> assignmentMapper);
+
+
 }

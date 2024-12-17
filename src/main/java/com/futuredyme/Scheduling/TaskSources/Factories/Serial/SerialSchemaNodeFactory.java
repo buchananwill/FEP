@@ -88,6 +88,7 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
         return taskSourceSet.stream().map(source -> source.mapToAssignment(assignmentMapper)).flatMap(List::stream).toList();
     }
 
+
     private Comparator<WorkSchemaNodeTaskSource> getTaskSourceComparator() {
         return (source1, source2) -> {
             if (source1.equals(source2)) return 0;
