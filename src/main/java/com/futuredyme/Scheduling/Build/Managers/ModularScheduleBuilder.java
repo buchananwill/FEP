@@ -68,20 +68,17 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     }
 
     @Override
-    public void attemptScheduling(ScheduleDto scheduleDto) {
+    public SchedulingContext attemptScheduling(ScheduleDto scheduleDto) {
         WorkTaskTypeClassificationBasedState workTaskTypeClassificationBasedState = initializeLiveState(scheduleDto);
         SchedulingContext schedulingContext = getSchedulingContext(workTaskTypeClassificationBasedState);
         TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> taskQueueBuilder = createTaskQueueBuilder(scheduleDto, schedulingContext);
         ProcessBuild processBuild = new ProcessBuild(taskQueueBuilder, new CycleBuildMetricExtractor());
         AutoBuildParametersDto autoBuildParametersDto = scheduleDto.autoBuildParameters();
-        boolean isSuccess = processBuild.doBuild(autoBuildParametersDto.multiUndoIncrement(), autoBuildParametersDto.multiStepUndoTimeoutMs()) == Auction.AuctionState.SUCCESS;
-        if (autoBuildParametersDto.saveBuild()) {
-            saveSchedule(isSuccess);
-            System.out.println("Is success?" + isSuccess);
-        }
-        if (!isSuccess || autoBuildParametersDto.forceSaveMetrics()) {
-            saveMetrics();
-        }
+        Auction.AuctionState auctionState = processBuild.doBuild(autoBuildParametersDto.multiUndoIncrement(), autoBuildParametersDto.multiStepUndoTimeoutMs());
+        schedulingContext.setOutcome(auctionState);
+
+        return schedulingContext;
+
     }
 
     private WorkTaskTypeClassificationBasedState initializeLiveState(ScheduleDto scheduleDto) {

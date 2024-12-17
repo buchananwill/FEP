@@ -91,8 +91,8 @@ public class WorkTaskTypeClassificationBasedState implements SchedulingLiveState
     }
 
     @Override
-    public Set<WorkProjectSeriesFactory> getWorkProjectSeriesSet() {
-        return partyClassificationManager.getWorkProjectSeriesSet();
+    public Set<WorkProjectSeriesFactory> getFactories() {
+        return factories;
     }
 
     @Override

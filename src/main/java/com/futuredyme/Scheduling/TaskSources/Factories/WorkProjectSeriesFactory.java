@@ -28,6 +28,7 @@ import com.futuredyme.Scheduling.TaskSources.Factories.Managers.DeliveryAllocati
 import com.futuredyme.Scheduling.TaskSources.Factories.Managers.FactoryMetricManager;
 import com.futuredyme.Scheduling.TaskSources.Factories.Managers.IdealCycleSubspanManager;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
+import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -59,6 +60,8 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     protected final CycleTessellatable cycleTessellatable;
     private final BitSet cycleSubspanGroupIndexAllocations;
     protected final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> tokenManager;
+    @Getter
+    private final WorkProjectSeriesSchemaDto workProjectSeriesSchema;
     private final SchedulingLiveState workProjectSeriesCache;
     private final IdealCycleSubspanManager idealCycleSubspanManager;
     private final SchedulingContext schedulingContext;
@@ -70,6 +73,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
 
     public WorkProjectSeriesFactory(WorkProjectSeriesSchemaDto workProjectSeriesSchema, WorkSchemaNodeDto workSchemaNode, SchedulingContext schedulingContext, @NotNull List<StaticDeliveryAllocationItemDto> staticDeliveryAllocationItemDtos, @NotNull List<DeliveryAllocationDto> deliveryAllocations) {
         super(workSchemaNode, schedulingContext);
+        this.workProjectSeriesSchema = workProjectSeriesSchema;
         this.workProjectSeriesCache = schedulingContext.getSchedulingLiveState();
         idealCycleSubspanManager = new IdealCycleSubspanManager(schedulingContext.getTimetableQuery());
         cycleSubspanGroupIndexAllocations = new BitSet(schedulingContext.getTimetableQuery().getCycleSubspanGroupIndexCount());

@@ -24,7 +24,7 @@ public interface SchedulingLiveState {
 
     boolean addCycleSubspanGroupToSeries(CycleSubspanGroupIndexDto cycleSubSpanGroup, WorkProjectSeriesFactory workProjectSeries);
 
-    Set<WorkProjectSeriesFactory> getWorkProjectSeriesSet();
+    Set<WorkProjectSeriesFactory> getFactories();
 
     WorkTaskTypeConcurrencySnapshot<Party> getPartySnapshot();
 

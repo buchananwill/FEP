@@ -1,6 +1,7 @@
 package com.futuredyme.Scheduling.Cache;
 
 
+import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Dto.ScheduleBom.ScheduleBom;
@@ -26,6 +27,8 @@ public class SchedulingContextImpl implements SchedulingContext {
     @Getter
     private final ScheduleBom scheduleBom;
     private final TimetableQuery timetableQuery;
+    @Getter
+    private Auction.AuctionState outcome;
 
     @Override
     public WorkProjectSeriesSchemaDto getWorkProjectSeriesSchemaDto(Long workProjectSeriesSchemaId) {
@@ -100,4 +103,10 @@ public class SchedulingContextImpl implements SchedulingContext {
     public SchedulingLiveState getSchedulingLiveState() {
         return schedulingLiveState;
     }
+
+    @Override
+    public void setOutcome(Auction.AuctionState auctionState) {
+        this.outcome = auctionState;
+    }
+
 }
