@@ -164,7 +164,7 @@ public class MappingFunctions {
         Map<String, T> nameToDtoMap = getNameToEntityMap(tList);
         return tList.stream().collect(Collectors.toMap(
                 Function.identity(),
-                t -> t.getParentNames().stream().map(nameToDtoMap::get).filter(Objects::nonNull).collect(Collectors.toSet())
+                t -> t.getParentNamesList().stream().map(nameToDtoMap::get).filter(Objects::nonNull).collect(Collectors.toSet())
         ));
     }
 

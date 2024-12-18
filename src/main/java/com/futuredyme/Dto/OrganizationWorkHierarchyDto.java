@@ -23,7 +23,7 @@ public record OrganizationWorkHierarchyDto(
 
     @JsonIgnore
     @Override
-    public List<String> getParentNames() {
+    public List<String> getParentNamesList() {
         return MappingFunctions.parseCsvToStringList(parentNames);
     }
 }
