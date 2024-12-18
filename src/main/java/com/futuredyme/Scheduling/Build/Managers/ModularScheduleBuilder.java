@@ -17,7 +17,6 @@ import com.futuredyme.Scheduling.Build.TaskBatchQueue.TaskForestQueueBuilder;
 import com.futuredyme.Scheduling.Build.Tasks.AssignmentResolver;
 import com.futuredyme.Scheduling.Build.Tasks.AssignmentResolverDto;
 import com.futuredyme.Scheduling.Build.TasksWithBoxes.AssignmentForestGrower;
-import com.futuredyme.Scheduling.Build.TasksWithBoxes.MapTaskSourceBoxCache;
 import com.futuredyme.Scheduling.Build.TasksWithBoxes.TaskSourceBoxCache;
 import com.futuredyme.Scheduling.Cache.*;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
@@ -86,13 +85,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     private TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> createTaskQueueBuilder(ScheduleDto scheduleDto, @NotNull SchedulingContext schedulingContext) {
         growAssignmentForest(scheduleDto, schedulingContext);
-
-        return new TaskForestQueueBuilder(
-                schedulingContext.getTaskSourceBoxCache(),
-                schedulingContext.getScheduleBom(),
-                schedulingContext.getSchedulingLiveState()::getStateChunked,
-                schedulingContext.getPartyBoxCache()
-        );
+        return new TaskForestQueueBuilder(schedulingContext);
     }
 
     private void saveSchedule(boolean success) {

@@ -43,18 +43,24 @@ public enum BatchComparator {
                 return id;
             },
             false),
+
+    // TODO IMPLEMENT
     NETWORK_SIZE(
             factory -> {
-                Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> networkSize = Comparator.comparing(TaskBatch::getId);
+                Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> networkSize = Comparator.comparing(factory::getNetworkSize);
                 return networkSize.reversed();
             },
             false),
+
+    // TODO IMPLEMENT
     BOX_MAX_TASK_SIZE(
             factory -> {
                 Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> boxMaxTaskSize = Comparator.comparing(TaskBatch::getId);
                 return boxMaxTaskSize.reversed();
             },
             false),
+
+    // TODO IMPLEMENT
     BOX_GENERATION(
             factory -> {
                 Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> boxHierarchy = (batch1, batch2) -> {
@@ -65,6 +71,8 @@ public enum BatchComparator {
                 return boxHierarchy;
             },
             false),
+
+    // TODO IMPLEMENT
     BOX_DESCENDANTS(
             factory -> {
                 Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> descendantsCount = Comparator.comparing(batch -> factory.getNumberOfDescendantsOfOwner(batch));
@@ -72,9 +80,12 @@ public enum BatchComparator {
             },
             false
     ),
+
+    // TODO IMPLEMENT
     BOX_TOTAL_TASK_COUNT(
             factory -> Comparator.comparing(factory::getTotalBoxTaskCount),
             false),
+
     WORK_TASK_TYPE_INDEX(
             factory -> {
                 Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> workTaskTypeIndex = (batch1, batch2) -> {

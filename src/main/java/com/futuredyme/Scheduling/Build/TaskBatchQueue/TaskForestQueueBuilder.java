@@ -1,15 +1,15 @@
 package com.futuredyme.Scheduling.Build.TaskBatchQueue;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskBatch;
+import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskBatchGeneric;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.Algorithms.QueueTree.WorkerPoolManager;
 import com.futuredyme.DataStructures.AuctionHouseStateChunked;
-import com.futuredyme.Dto.ScheduleBom.ScheduleBom;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
-import com.futuredyme.Scheduling.Build.Boxes.PartyBoxCache;
 import com.futuredyme.Scheduling.Build.Managers.FactoryWorkerPoolManager;
 import com.futuredyme.Scheduling.Build.TasksWithBoxes.TaskSourceBoxCache;
+import com.futuredyme.Scheduling.Cache.SchedulingContext;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Comparators.BatchComparator;
 import com.futuredyme.Scheduling.TaskSources.Comparators.Factory;
@@ -25,16 +25,18 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
     public static final int ZERO_TOKEN_SIZE = 0;
     private final TaskSourceBoxCache taskSourceBoxCache;
     private final Factory taskBatchComparatorFactory;
+    private final SchedulingContext schedulingContext;
     private final Supplier<AuctionHouseStateChunked> stateChunkedSupplier;
     private final Map<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>, NoOverlapDomainBox> taskBatchBoxMap = new LinkedHashMap<>();
     private FactoryWorkerPoolManager factoryWorkerPoolManager;
 
 
-    public TaskForestQueueBuilder(TaskSourceBoxCache taskSourceBoxCache, ScheduleBom scheduleBom, Supplier<AuctionHouseStateChunked> stateChunkedSupplier, PartyBoxCache partyBoxCache) {
-        this.taskSourceBoxCache = taskSourceBoxCache;
-        this.stateChunkedSupplier = stateChunkedSupplier;
-        taskBatchComparatorFactory = new Factory(scheduleBom, partyBoxCache, taskBatchBoxMap);
-        taskSourceBoxCache.getBoxList().forEach(this::retrieveSourceListAndQueueBatches);
+    public TaskForestQueueBuilder(@NotNull SchedulingContext schedulingContext) {
+        this.taskSourceBoxCache = schedulingContext.getTaskSourceBoxCache();
+        this.stateChunkedSupplier = schedulingContext.getSchedulingLiveState()::getStateChunked;
+        taskBatchComparatorFactory = new Factory(schedulingContext);
+        this.schedulingContext = schedulingContext;
+        this.taskSourceBoxCache.getBoxList().forEach(this::retrieveSourceListAndQueueBatches);
     }
 
     private @NotNull Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> getTaskBatchComparator() {
@@ -78,7 +80,8 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
                 taskRequestList.add(taskOfSize);
             }
 
-            TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryTaskBatch = new TaskBatch<>(taskRequestList, degreeOfNesting, currentTokenSize, stateChunkedSupplier);
+            TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryTaskBatch = new TaskBatchGeneric<>(taskRequestList, degreeOfNesting, currentTokenSize, stateChunkedSupplier);
+            new BoxOwnerAwareTaskBatch(cycleFactoryTaskBatch, noOverlapDomainBox, schedulingContext.getPartyBoxCache().getOwner(noOverlapDomainBox));
             taskBatchBoxMap.put(cycleFactoryTaskBatch, noOverlapDomainBox);
         }
 

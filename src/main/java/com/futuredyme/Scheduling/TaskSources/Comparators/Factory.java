@@ -6,6 +6,7 @@ import com.futuredyme.Dto.ScheduleBom.OrganizationWorkPlanDto;
 import com.futuredyme.Dto.ScheduleBom.ScheduleBom;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.Build.Boxes.PartyBoxCache;
+import com.futuredyme.Scheduling.Cache.SchedulingContext;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 
@@ -15,14 +16,13 @@ import java.util.List;
 import java.util.Map;
 
 public class Factory {
-    protected final ScheduleBom scheduleBom;
-    protected final PartyBoxCache partyBoxCache;
-    protected final Map<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>, NoOverlapDomainBox> taskBatchBoxMap;
 
-    public Factory(ScheduleBom scheduleBom, PartyBoxCache partyBoxCache, Map<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>, NoOverlapDomainBox> taskbatchBoxMap) {
-        this.scheduleBom = scheduleBom;
-        this.partyBoxCache = partyBoxCache;
-        this.taskBatchBoxMap = taskbatchBoxMap;
+    protected final SchedulingContext schedulingContext;
+
+
+    public Factory(SchedulingContext schedulingContext) {
+
+        this.schedulingContext = schedulingContext;
     }
 
     public Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> get(BatchComparator batchComparator) {
@@ -30,7 +30,8 @@ public class Factory {
     }
 
     protected OrganizationWorkPlanDto getOwner(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> taskBatch) {
-        return partyBoxCache.getOwner(this.taskBatchBoxMap.get(taskBatch));
+        schedulingContext.getTaskSourceBoxCache().
+        return schedulingContext.getPartyBoxCache().getOwner(this.taskBatchBoxMap.get(taskBatch));
     }
 
     public int getRelativeGeneration(OrganizationWorkPlanDto owner1, OrganizationWorkPlanDto owner2) {
@@ -53,7 +54,12 @@ public class Factory {
     }
 
     public int getNumberOfDescendantsOfOwner(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> batch) {
+
         // TODO: implement...
+        return 0;
+    }
+
+    public int getNetworkSize(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> taskBatch) {
         return 0;
     }
     /*
