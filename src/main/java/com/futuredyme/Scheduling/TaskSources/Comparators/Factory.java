@@ -3,9 +3,6 @@ package com.futuredyme.Scheduling.TaskSources.Comparators;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskBatch;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Dto.ScheduleBom.OrganizationWorkPlanDto;
-import com.futuredyme.Dto.ScheduleBom.ScheduleBom;
-import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
-import com.futuredyme.Scheduling.Build.Boxes.PartyBoxCache;
 import com.futuredyme.Scheduling.Cache.SchedulingContext;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
@@ -13,7 +10,6 @@ import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 
 public class Factory {
 
@@ -29,14 +25,9 @@ public class Factory {
         return batchComparator.creator.apply(this);
     }
 
-    protected OrganizationWorkPlanDto getOwner(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> taskBatch) {
-        schedulingContext.getTaskSourceBoxCache().
-        return schedulingContext.getPartyBoxCache().getOwner(this.taskBatchBoxMap.get(taskBatch));
-    }
-
     public int getRelativeGeneration(OrganizationWorkPlanDto owner1, OrganizationWorkPlanDto owner2) {
         // TODO: Implement this with JGraphT.
-        return scheduleBom.getWorkPlanData().getRelativeGeneration(owner1, owner2);
+        return schedulingContext.getScheduleBom().getWorkPlanData().getRelativeGeneration(owner1, owner2);
     }
 
     public int getTotalBoxTaskCount(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> taskBatch) {

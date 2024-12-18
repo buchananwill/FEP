@@ -2,6 +2,7 @@ package com.futuredyme.Scheduling.TaskSources.Comparators;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskBatch;
 import com.futuredyme.Dto.ScheduleBom.OrganizationWorkPlanDto;
+import com.futuredyme.Scheduling.Build.TaskBatchQueue.BoxOwnerAwareTaskBatch;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import lombok.Getter;
@@ -64,9 +65,13 @@ public enum BatchComparator {
     BOX_GENERATION(
             factory -> {
                 Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> boxHierarchy = (batch1, batch2) -> {
-                    OrganizationWorkPlanDto owner1 = factory.getOwner(batch1);
-                    OrganizationWorkPlanDto owner2 = factory.getOwner(batch2);
+                    if (batch1 instanceof BoxOwnerAwareTaskBatch boxedBatch1 && batch2 instanceof BoxOwnerAwareTaskBatch boxedBatch2) {
+                    OrganizationWorkPlanDto owner1 = boxedBatch1.getOrganizationWorkPlanDto();
+                    OrganizationWorkPlanDto owner2 = boxedBatch2.getOrganizationWorkPlanDto();
                     return factory.getRelativeGeneration(owner1, owner2);
+                    } else {
+                        return 0;
+                    }
                 };
                 return boxHierarchy;
             },
