@@ -3,6 +3,7 @@ package com.futuredyme.Scheduling.TaskSources.Comparators;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskBatch;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Dto.ScheduleBom.OrganizationWorkPlanDto;
+import com.futuredyme.Scheduling.Build.TaskBatchQueue.BoxOwnerAwareTaskBatch;
 import com.futuredyme.Scheduling.Cache.SchedulingContext;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
@@ -14,20 +15,26 @@ import java.util.List;
 public class Factory {
 
     protected final SchedulingContext schedulingContext;
-
+    private OrganizationHierarchyQueryHandler organizationHierarchyQueryHandler = null;
 
     public Factory(SchedulingContext schedulingContext) {
 
         this.schedulingContext = schedulingContext;
     }
 
+    private OrganizationHierarchyQueryHandler getOrganizationHierarchyQueryHandler() {
+        if (organizationHierarchyQueryHandler == null) {
+            organizationHierarchyQueryHandler = new OrganizationHierarchyQueryHandlerImpl(schedulingContext.getScheduleBom().getWorkPlanData().getOrganizationDtoGraphDto());
+        }
+        return organizationHierarchyQueryHandler;
+    }
+
     public Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> get(BatchComparator batchComparator) {
         return batchComparator.creator.apply(this);
     }
 
-    public int getRelativeGeneration(OrganizationWorkPlanDto owner1, OrganizationWorkPlanDto owner2) {
-        // TODO: Implement this with JGraphT.
-        return schedulingContext.getScheduleBom().getWorkPlanData().getRelativeGeneration(owner1, owner2);
+    public int getTopologicalIndex(OrganizationWorkPlanDto owner1) {
+        return getOrganizationHierarchyQueryHandler().getTopologicalIndex(owner1);
     }
 
     public int getTotalBoxTaskCount(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> taskBatch) {
@@ -35,13 +42,12 @@ public class Factory {
         return 0;
     }
 
-    public List<Integer> getWorkTaskTypeIndexList(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        // TODO: implement...
-        return List.of(0);
-    }
-
     public List<Integer> getAggregatedIndexList(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> batch1) {
         return batch1.getTasks().stream().map(this::getWorkTaskTypeIndexList).flatMap(Collection::stream).sorted(Integer::compareTo).toList();
+    }
+
+    private List<Integer> getWorkTaskTypeIndexList(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        return taskRequest.getTaskSource().getNodeLinks().stream().map(WorkProjectSeriesFactory::getWorkTaskTypeZeroIndex).toList();
     }
 
     public int getNumberOfDescendantsOfOwner(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> batch) {
@@ -51,6 +57,9 @@ public class Factory {
     }
 
     public int getNetworkSize(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> taskBatch) {
+        if (taskBatch instanceof BoxOwnerAwareTaskBatch ownedBatch) {
+            return getOrganizationHierarchyQueryHandler().getNetworkSize(ownedBatch.getOrganizationWorkPlanDto());
+        }
         return 0;
     }
     /*

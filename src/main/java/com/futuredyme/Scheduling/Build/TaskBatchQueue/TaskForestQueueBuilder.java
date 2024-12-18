@@ -81,8 +81,8 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
             }
 
             TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryTaskBatch = new TaskBatchGeneric<>(taskRequestList, degreeOfNesting, currentTokenSize, stateChunkedSupplier);
-            new BoxOwnerAwareTaskBatch(cycleFactoryTaskBatch, noOverlapDomainBox, schedulingContext.getPartyBoxCache().getOwner(noOverlapDomainBox));
-            taskBatchBoxMap.put(cycleFactoryTaskBatch, noOverlapDomainBox);
+            BoxOwnerAwareTaskBatch boxOwnerAwareTaskBatch = new BoxOwnerAwareTaskBatch(cycleFactoryTaskBatch, noOverlapDomainBox, schedulingContext.getPartyBoxCache().getOwner(noOverlapDomainBox));
+            taskBatchBoxMap.put(boxOwnerAwareTaskBatch, noOverlapDomainBox);
         }
 
     }

@@ -14,12 +14,36 @@ import java.util.function.Function;
 
 public enum BatchComparator {
 
+
+
     TASK_SIZE(
             factory -> {
                 Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskSize = Comparator.comparing(TaskBatch::getTaskSize);
                 return taskSize.reversed();
             },
             false),
+
+
+
+    NETWORK_SIZE(
+            factory -> Comparator.comparing(factory::getNetworkSize),
+            false),
+
+    BOX_TOPOLOGICAL_SORT(
+            factory -> (batch1, batch2) -> {
+                if (batch1 instanceof BoxOwnerAwareTaskBatch boxedBatch1 && batch2 instanceof BoxOwnerAwareTaskBatch boxedBatch2) {
+                    OrganizationWorkPlanDto owner1 = boxedBatch1.getOrganizationWorkPlanDto();
+                    OrganizationWorkPlanDto owner2 = boxedBatch2.getOrganizationWorkPlanDto();
+                    Comparator<OrganizationWorkPlanDto> topologyComparator = Comparator.comparing(factory::getTopologicalIndex);
+                    return topologyComparator.compare(owner1, owner2);
+                } else {
+                    return 0;
+                }
+            },
+            false),
+
+
+
     BATCH_SIZE(
             factory -> {
                 Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> size = Comparator.comparing(TaskBatch::getBatchSize);
@@ -45,13 +69,7 @@ public enum BatchComparator {
             },
             false),
 
-    // TODO IMPLEMENT
-    NETWORK_SIZE(
-            factory -> {
-                Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> networkSize = Comparator.comparing(factory::getNetworkSize);
-                return networkSize.reversed();
-            },
-            false),
+
 
     // TODO IMPLEMENT
     BOX_MAX_TASK_SIZE(
@@ -61,21 +79,7 @@ public enum BatchComparator {
             },
             false),
 
-    // TODO IMPLEMENT
-    BOX_GENERATION(
-            factory -> {
-                Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> boxHierarchy = (batch1, batch2) -> {
-                    if (batch1 instanceof BoxOwnerAwareTaskBatch boxedBatch1 && batch2 instanceof BoxOwnerAwareTaskBatch boxedBatch2) {
-                    OrganizationWorkPlanDto owner1 = boxedBatch1.getOrganizationWorkPlanDto();
-                    OrganizationWorkPlanDto owner2 = boxedBatch2.getOrganizationWorkPlanDto();
-                    return factory.getRelativeGeneration(owner1, owner2);
-                    } else {
-                        return 0;
-                    }
-                };
-                return boxHierarchy;
-            },
-            false),
+
 
     // TODO IMPLEMENT
     BOX_DESCENDANTS(
@@ -90,24 +94,27 @@ public enum BatchComparator {
     BOX_TOTAL_TASK_COUNT(
             factory -> Comparator.comparing(factory::getTotalBoxTaskCount),
             false),
-
     WORK_TASK_TYPE_INDEX(
             factory -> {
-                Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> workTaskTypeIndex = (batch1, batch2) -> {
-                    List<Integer> integerList1 = new LinkedList<>(factory.getAggregatedIndexList(batch1));
-                    List<Integer> integerList2 = new LinkedList<>(factory.getAggregatedIndexList(batch2));
-                    int result = 0;
-                    while (result == 0 && !integerList1.isEmpty() && !integerList2.isEmpty()) {
-                        Integer integer1 = integerList1.remove(0);
-                        Integer integer2 = integerList2.remove(0);
-                        if (integer1 < integer2) result = -1;
-                        if (integer2 < integer1) result = 1;
-                    }
-                    return result;
-                };
-                return workTaskTypeIndex;
-            },
-            false);
+        Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> workTaskTypeIndex = (batch1, batch2) -> {
+            if (batch1.equals(batch2)) return 0;
+            List<Integer> integerList1 = new LinkedList<>(factory.getAggregatedIndexList(batch1));
+            List<Integer> integerList2 = new LinkedList<>(factory.getAggregatedIndexList(batch2));
+            int result = 0;
+            while (result == 0 && !integerList1.isEmpty() && !integerList2.isEmpty()) {
+                Integer integer1 = integerList1.remove(0);
+                Integer integer2 = integerList2.remove(0);
+                if (integer1 < integer2) result = -1;
+                if (integer2 < integer1) result = 1;
+            }
+            return result;
+        };
+        return workTaskTypeIndex;
+    },
+            false),
+    ;
+
+
 
 
     protected final Function<Factory, Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>>> creator;
