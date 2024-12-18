@@ -28,8 +28,7 @@ public enum BatchComparator {
     NETWORK_SIZE(
             factory -> (batch1, batch2) -> {
                 if (batch1 instanceof BoxOwnerAwareTaskBatch ownedBatch && batch2 instanceof BoxOwnerAwareTaskBatch ownedBatch2) {
-                    Comparator<BoxOwnerAwareTaskBatch> networkComparator = Comparator.comparing(factory::getNetworkSize);
-                    return networkComparator.compare(ownedBatch, ownedBatch2);
+                    return factory.getNetworkSize(ownedBatch) - factory.getNetworkSize(ownedBatch2);
                 } else {
                     return 0;
                 }
@@ -41,8 +40,7 @@ public enum BatchComparator {
                 if (batch1 instanceof BoxOwnerAwareTaskBatch boxedBatch1 && batch2 instanceof BoxOwnerAwareTaskBatch boxedBatch2) {
                     OrganizationWorkPlanDto owner1 = boxedBatch1.getOrganizationWorkPlanDto();
                     OrganizationWorkPlanDto owner2 = boxedBatch2.getOrganizationWorkPlanDto();
-                    Comparator<OrganizationWorkPlanDto> topologyComparator = Comparator.comparing(factory::getTopologicalIndex);
-                    return topologyComparator.compare(owner1, owner2);
+                    return factory.getTopologicalIndex(owner1) - factory.getTopologicalIndex(owner2);
                 } else {
                     return 0;
                 }

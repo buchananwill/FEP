@@ -5,6 +5,8 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskBatchGeneric;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.Algorithms.QueueTree.WorkerPoolManager;
+import com.futuredyme.Algorithms.Sorting.WeightedComparator;
+import com.futuredyme.Algorithms.Sorting.WeightedComparatorPipeline;
 import com.futuredyme.DataStructures.AuctionHouseStateChunked;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.Build.Managers.FactoryWorkerPoolManager;
@@ -40,16 +42,25 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
     }
 
     private @NotNull Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> getTaskBatchComparator() {
-        List<BatchComparator> list = List.of(
-                BatchComparator.TASK_SIZE,
-                BatchComparator.NETWORK_SIZE,
-                BatchComparator.BOX_TOPOLOGICAL_SORT,
-                BatchComparator.ID
+        Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskSizeComparator = taskBatchComparatorFactory.get(BatchComparator.TASK_SIZE);
+        Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> idTieBreaker = taskBatchComparatorFactory.get(BatchComparator.ID);
+
+        Map<BatchComparator, Float> weightingMap = Map.of(
+                BatchComparator.NETWORK_SIZE, 1F,
+                BatchComparator.BOX_TOPOLOGICAL_SORT, 1F
         );
-        return list.stream()
-                .map(taskBatchComparatorFactory::get)
-                .reduce(Comparator::thenComparing)
-                .orElseThrow();
+
+        List<WeightedComparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>>> taskBatchComparatorList = weightingMap.entrySet().stream()
+                .map(batchComparatorFloatEntry -> {
+                    Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> batchComparator = taskBatchComparatorFactory.get(batchComparatorFloatEntry.getKey());
+                    return new WeightedComparator<>(batchComparator, batchComparatorFloatEntry.getValue());
+                })
+                .toList();
+        WeightedComparatorPipeline<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> weightedComparatorPipeline = new WeightedComparatorPipeline<>(taskBatchComparatorList);
+
+        return taskSizeComparator
+                .thenComparing(weightedComparatorPipeline)
+                .thenComparing(idTieBreaker);
     }
 
     @Override
