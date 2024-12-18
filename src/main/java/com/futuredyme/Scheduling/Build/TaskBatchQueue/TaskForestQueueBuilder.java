@@ -47,7 +47,10 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
 
         Map<BatchComparator, Float> weightingMap = Map.of(
                 BatchComparator.NETWORK_SIZE, 1F,
-                BatchComparator.BOX_TOPOLOGICAL_SORT, 1F
+                BatchComparator.BOX_TOPOLOGICAL_SORT, 1F,
+                BatchComparator.BATCH_SIZE, 0F,
+                BatchComparator.TOTAL_BANDWIDTH, 0F,
+                BatchComparator.WORK_TASK_TYPE_INDEX, 0F
         );
 
         List<WeightedComparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>>> taskBatchComparatorList = weightingMap.entrySet().stream()
