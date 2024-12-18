@@ -8,10 +8,7 @@ import org.jgrapht.graph.DefaultEdge;
 import org.jgrapht.traverse.BreadthFirstIterator;
 import org.jgrapht.traverse.TopologicalOrderIterator;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class OrganizationHierarchyQueryHandlerImpl implements OrganizationHierarchyQueryHandler {
 
@@ -49,18 +46,25 @@ public class OrganizationHierarchyQueryHandlerImpl implements OrganizationHierar
     public int getNetworkSize(OrganizationWorkPlanDto organizationWorkPlanDto) {
         Long organizationWorkPlanDtoId = organizationWorkPlanDto.getId();
         if (!networkSizeMap.containsKey(organizationWorkPlanDtoId)) {
-            computeNetworkSize(organizationWorkPlanDtoId);
+            computeNetworkSizes();
         }
         return networkSizeMap.get(organizationWorkPlanDtoId);
 
     }
 
-    private void computeNetworkSize(Long startingVertex) {
-        List<Long> vertexList = new ArrayList<>();
-        BreadthFirstIterator<Long, DefaultEdge> breadthFirstIterator = new BreadthFirstIterator<>(organizationGraph, startingVertex);
-        breadthFirstIterator.forEachRemaining(vertexList::add);
-        int networkSize = vertexList.size();
-        vertexList.forEach(v -> networkSizeMap.put(v, networkSize));
+    private void computeNetworkSizes() {
+        LinkedHashSet<Long> vertices = new LinkedHashSet<>(getTopologicalOrder());
+        for (Long vertex : vertices) {
+            if (networkSizeMap.containsKey(vertex)) continue;
+
+            List<Long> verticesThisComponent = new ArrayList<>();
+            BreadthFirstIterator<Long, DefaultEdge> breadthFirstIterator = new BreadthFirstIterator<>(organizationGraph, vertex);
+            breadthFirstIterator.forEachRemaining(verticesThisComponent::add);
+
+            int networkSize = verticesThisComponent.size();
+            verticesThisComponent.forEach(v -> networkSizeMap.put(v, networkSize));
+
+        }
     }
 
     private void initializeTopologicalOrderMap() {

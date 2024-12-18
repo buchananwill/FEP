@@ -56,11 +56,10 @@ public class Factory {
         return 0;
     }
 
-    public int getNetworkSize(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> taskBatch) {
-        if (taskBatch instanceof BoxOwnerAwareTaskBatch ownedBatch) {
-            return getOrganizationHierarchyQueryHandler().getNetworkSize(ownedBatch.getOrganizationWorkPlanDto());
-        }
-        return 0;
+    public int getNetworkSize(BoxOwnerAwareTaskBatch taskBatch) {
+
+            return getOrganizationHierarchyQueryHandler().getNetworkSize(taskBatch.getOrganizationWorkPlanDto());
+
     }
     /*
     *     private Comparator<OrganizationWorkPlanDto> getComparingTotalAllocationAsc(Long cycleId) {

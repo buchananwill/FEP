@@ -40,7 +40,13 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
     }
 
     private @NotNull Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> getTaskBatchComparator() {
-        return Arrays.stream(BatchComparator.values())
+        List<BatchComparator> list = List.of(
+                BatchComparator.TASK_SIZE,
+                BatchComparator.NETWORK_SIZE,
+                BatchComparator.BOX_TOPOLOGICAL_SORT,
+                BatchComparator.ID
+        );
+        return list.stream()
                 .map(taskBatchComparatorFactory::get)
                 .reduce(Comparator::thenComparing)
                 .orElseThrow();
