@@ -10,4 +10,9 @@ public record GenericTableRow<T>(
     public static String createId(Identifiable<?> entity, String entityClass) {
         return String.format("%s:%s", entityClass, entity.getId().toString());
     }
+
+    public static String createIdWithSuffix(Identifiable<?> entity, String entityClass, Integer suffix) {
+        return String.format("%s:%s:%s", entityClass, entity.getId().toString(), suffix);
+    }
+
 }
