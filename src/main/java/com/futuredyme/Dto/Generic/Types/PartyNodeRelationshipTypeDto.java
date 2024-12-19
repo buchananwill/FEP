@@ -59,8 +59,4 @@ public class PartyNodeRelationshipTypeDto implements Serializable, TypeDto<Party
                 "hierarchical = " + hierarchical + ")";
     }
 
-    @Override
-    public PartyNodeRelationshipTypeDto unWrapDto() {
-        return this;
-    }
 }

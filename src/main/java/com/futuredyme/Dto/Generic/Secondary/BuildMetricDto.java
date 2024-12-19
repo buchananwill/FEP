@@ -7,7 +7,6 @@ import com.futuredyme.Entities.Metrics.BuildMetric;
 import java.io.Serializable;
 import java.util.List;
 import java.util.Objects;
-import java.util.UUID;
 
 /**
  * DTO for {@link com.futuredyme.Entities.Metrics.BuildMetric}
@@ -71,8 +70,4 @@ public class BuildMetricDto implements Serializable, DtoWrapper<BuildMetric, Bui
         return scheduleId;
     }
 
-    @Override
-    public BuildMetricDto unWrapDto() {
-        return this;
-    }
 }

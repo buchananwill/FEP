@@ -93,8 +93,4 @@ public class AssetRoleDto implements Serializable, DtoWrapper<AssetRole, AssetRo
                 "id = " + id + ")";
     }
 
-    @Override
-    public AssetRoleDto unWrapDto() {
-        return this;
-    }
 }

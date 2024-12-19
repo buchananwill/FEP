@@ -49,11 +49,6 @@ public class CycleSubspanDto implements Serializable, DtoWrapper<CycleSubspan, C
         return dayOrdinal;
     }
 
-    @Override
-    public CycleSubspanDto unWrapDto() {
-        return this;
-    }
-
     public Long getId() {
         return id;
     }

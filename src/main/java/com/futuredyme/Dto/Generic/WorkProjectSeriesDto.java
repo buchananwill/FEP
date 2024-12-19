@@ -32,12 +32,7 @@ public record WorkProjectSeriesDto(
     );
   }
 
-  @Override
-  public WorkProjectSeriesDto unWrapDto() {
-    return this;
-  }
-
-  @Override
+    @Override
   public UUID getId() {
     return id();
   }

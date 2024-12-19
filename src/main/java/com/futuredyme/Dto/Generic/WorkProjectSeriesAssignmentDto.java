@@ -26,11 +26,6 @@ public record WorkProjectSeriesAssignmentDto(
     }
 
     @Override
-    public WorkProjectSeriesAssignmentDto unWrapDto() {
-        return this;
-    }
-
-    @Override
     public Long getId() {
         return id();
     }

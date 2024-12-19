@@ -51,11 +51,6 @@ public record ProviderRoleAvailabilityDto(
     }
 
     @Override
-    public ProviderRoleAvailabilityDto unWrapDto() {
-        return this;
-    }
-
-    @Override
     public Long getIdEntityA() {
         return providerRoleId();
     }

@@ -60,9 +60,4 @@ public class CycleDto implements Serializable, DtoWrapper<Cycle, CycleDto, Long>
                 "cycleDayZero = " + cycleDayZero + ")";
     }
 
-    @Override
-    public CycleDto unWrapDto() {
-        return this;
-    }
-
 }

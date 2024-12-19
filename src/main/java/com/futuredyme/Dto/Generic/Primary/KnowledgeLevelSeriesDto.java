@@ -8,10 +8,8 @@ import lombok.Builder;
 
 import javax.annotation.Nullable;
 import java.io.Serializable;
-import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 /**
  * DTO for {@link KnowledgeLevelSeries}
@@ -71,11 +69,6 @@ public class KnowledgeLevelSeriesDto implements Serializable, DtoWrapper<Knowled
                 "name = " + name + ", " +
                 "id = " + id + ", " +
                 "knowledgeLevelDescriptor = " + knowledgeLevelDescriptor + ")";
-    }
-
-    @Override
-    public KnowledgeLevelSeriesDto unWrapDto() {
-        return this;
     }
 
 

@@ -5,7 +5,6 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocation
 
 
 import java.io.Serializable;
-import java.util.UUID;
 
 /**
  * DTO for {@link StaticDeliveryAllocationItem}
@@ -16,10 +15,6 @@ public record StaticDeliveryAllocationItemDto(
         Long cycleSubspanGroupId,
         StaticDeliveryAllocationDto staticDeliveryAllocation
 ) implements Serializable, DtoWrapper<StaticDeliveryAllocationItem, StaticDeliveryAllocationItemDto, Long> {
-    @Override
-    public StaticDeliveryAllocationItemDto unWrapDto() {
-        return this;
-    }
 
     @Override
     public Long getId() {

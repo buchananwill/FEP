@@ -16,12 +16,8 @@ public record InitJsonTemplateDto(
         @NotNull String content,
         @NotNull InitDataTypeDto dataType
 ) implements Serializable, DtoWrapper<InitJsonTemplate, InitJsonTemplateDto, Long>, LongIdentifiable {
-  @Override
-  public InitJsonTemplateDto unWrapDto() {
-    return this;
-  }
 
-  @Override
+    @Override
   public Long getId() {
     return id;
   }

@@ -4,13 +4,11 @@ import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Interfaces.IntersectionDto;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 
 
 import javax.annotation.Nullable;
 import java.io.Serializable;
 import java.util.Objects;
-import java.util.Optional;
 
 /**
  * DTO for {@link WorkSchemaNodeAssignment}
@@ -70,11 +68,6 @@ public class WorkSchemaNodeAssignmentDto implements Serializable, DtoWrapper<Wor
                 "id = " + id + ", " +
                 "partyId = " + organizationId + ", " +
                 "workSeriesSchemaBundleId = " + workSchemaNodeId + ")";
-    }
-
-    @Override
-    public WorkSchemaNodeAssignmentDto unWrapDto() {
-        return this;
     }
 
     @Override

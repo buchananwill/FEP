@@ -1,8 +1,6 @@
 package com.futuredyme.Dto.Generic.Types;
 
 import com.futuredyme.Dto.Interfaces.TypeDto;
-import com.futuredyme.Entities.Interfaces.HasName;
-import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
 import lombok.Builder;
 
@@ -53,8 +51,4 @@ public class UserRoleTypeDto implements Serializable, TypeDto<UserRoleType, User
                 "name = " + name + ")";
     }
 
-    @Override
-    public UserRoleTypeDto unWrapDto() {
-        return this;
-    }
 }

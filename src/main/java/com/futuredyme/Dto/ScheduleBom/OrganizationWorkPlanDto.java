@@ -15,10 +15,6 @@ public record OrganizationWorkPlanDto(
         Long workSchemaNodeId,
         Long typeId
 ) implements Serializable, DtoWrapper<OrganizationWorkPlan, OrganizationWorkPlanDto, Long> {
-    @Override
-    public OrganizationWorkPlanDto unWrapDto() {
-        return this;
-    }
 
     @Override
     public Long getId() {

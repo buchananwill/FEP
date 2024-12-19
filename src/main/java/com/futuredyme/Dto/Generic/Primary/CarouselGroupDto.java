@@ -14,7 +14,6 @@ import java.io.Serializable;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
@@ -88,11 +87,6 @@ public class CarouselGroupDto implements Serializable, DtoWrapper<CarouselGroup,
                 "name = " + name + ", " +
                 "carousels = " + carousels + ", " +
                 "carouselGroupOptions = " + carouselGroupOptions + ")";
-    }
-
-    @Override
-    public CarouselGroupDto unWrapDto() {
-        return this;
     }
 
     @Override

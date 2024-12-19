@@ -36,8 +36,4 @@ public record WorkTaskTypeAreaRankDto(
         return id;
     }
 
-    @Override
-    public WorkTaskTypeAreaRankDto unWrapDto() {
-        return this;
-    }
 }

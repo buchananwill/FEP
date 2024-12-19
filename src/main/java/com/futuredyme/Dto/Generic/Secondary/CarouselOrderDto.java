@@ -82,11 +82,6 @@ public class CarouselOrderDto implements Serializable, DtoWrapper<CarouselOrder,
     }
 
     @Override
-    public CarouselOrderDto unWrapDto() {
-        return this;
-    }
-
-    @Override
     @JsonIgnore
     public List<CarouselOrderItemDto> getItemDtoList() {
         return carouselOrderItems.values().stream().toList();

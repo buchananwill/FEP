@@ -54,8 +54,4 @@ public class TimeDivisionDto implements Serializable, DtoWrapper<TimeDivision, T
                 "instant = " + instant + ")";
     }
 
-    @Override
-    public TimeDivisionDto unWrapDto() {
-        return this;
-    }
 }

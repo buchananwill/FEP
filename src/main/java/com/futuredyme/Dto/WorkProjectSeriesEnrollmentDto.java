@@ -27,12 +27,7 @@ public record WorkProjectSeriesEnrollmentDto(
     );
   }
 
-  @Override
-  public WorkProjectSeriesEnrollmentDto unWrapDto() {
-    return this;
-  }
-
-  @Override
+    @Override
   public Long getId() {
     return id();
   }

@@ -39,11 +39,6 @@ public record WorkProjectSeriesSchemaDto(
     }
 
     @Override
-    public WorkProjectSeriesSchemaDto unWrapDto() {
-        return this;
-    }
-
-    @Override
     public Long getId() {
         return id;
     }

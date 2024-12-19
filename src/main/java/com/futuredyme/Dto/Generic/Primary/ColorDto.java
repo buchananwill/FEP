@@ -38,12 +38,7 @@ public record ColorDto(
     );
   }
 
-  @Override
-  public ColorDto unWrapDto() {
-    return this;
-  }
-
-  public Color toEntity() {
+    public Color toEntity() {
     return new Color(this);
   }
 

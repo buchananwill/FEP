@@ -19,12 +19,8 @@ public record ResourceRequirementItemDto(
         AssetRoleTypeDto assetRoleType,
         Long id
 ) implements Serializable, DtoWrapper<ResourceRequirementItem, ResourceRequirementItemDto, Long> {
-  @Override
-  public ResourceRequirementItemDto unWrapDto() {
-    return this;
-  }
 
-  @Override
+    @Override
   public Long getId() {
     return id();
   }

@@ -10,7 +10,6 @@ import java.io.Serializable;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
@@ -89,8 +88,4 @@ public class CarouselDto implements Serializable, CollectionDto<CarouselOptionDt
         return carouselOptionDtos;
     }
 
-    @Override
-    public CarouselDto unWrapDto() {
-        return this;
-    }
 }

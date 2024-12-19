@@ -25,8 +25,4 @@ public record WorkTaskTypeNameDto(
         return id();
     }
 
-    @Override
-    public WorkTaskTypeNameDto unWrapDto() {
-        return this;
-    }
 }

@@ -122,11 +122,6 @@ public class AssetRoleTypeWorkTaskTypeSuitabilityDto implements
     }
 
     @Override
-    public AssetRoleTypeWorkTaskTypeSuitabilityDto unWrapDto() {
-        return this;
-    }
-
-    @Override
     public Long getIdEntityA() {
         return getAssetId();
     }

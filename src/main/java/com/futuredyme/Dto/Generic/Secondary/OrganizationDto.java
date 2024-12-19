@@ -25,11 +25,6 @@ public class OrganizationDto implements Serializable, DtoWrapper<Organization, O
     @Nullable
     private final WorkSchemaNodeAssignmentDto workSchemaNodeAssignment;
 
-    @Override
-    public OrganizationDto unWrapDto() {
-        return this;
-    }
-
     public OrganizationDto(Long id, String name, OrganizationTypeDto type,
                            WorkSchemaNodeAssignmentDto workSchemaNodeAssignment) {
         this.id = id;

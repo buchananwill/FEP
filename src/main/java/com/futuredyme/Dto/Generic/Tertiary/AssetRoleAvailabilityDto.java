@@ -39,12 +39,7 @@ public record AssetRoleAvailabilityDto(
     return cycleSubspanId();
   }
 
-  @Override
-  public AssetRoleAvailabilityDto unWrapDto() {
-    return this;
-  }
-
-  @Override
+    @Override
   public Long getId() {
     return id();
   }

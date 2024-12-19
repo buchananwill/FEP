@@ -48,11 +48,6 @@ public record ProviderRoleDto(
 
 
     @Override
-    public ProviderRoleDto unWrapDto() {
-        return this;
-    }
-
-    @Override
     public Long getId() {
         return id();
     }

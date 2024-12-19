@@ -59,8 +59,4 @@ public class AssetTypeDto implements Serializable, TypeDto<AssetType, AssetTypeD
                 "isMoveable = " + isMoveable + ")";
     }
 
-    @Override
-    public AssetTypeDto unWrapDto() {
-        return this;
-    }
 }

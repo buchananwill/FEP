@@ -74,8 +74,4 @@ public class KnowledgeLevelDto implements Serializable, DtoWrapper<KnowledgeLeve
         );
     }
 
-    @Override
-    public KnowledgeLevelDto unWrapDto() {
-        return this;
-    }
 }

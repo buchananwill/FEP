@@ -1,15 +1,12 @@
 package com.futuredyme.Dto.Generic.Secondary;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
-import com.futuredyme.Dto.Interfaces.IntersectionDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 
 
 import java.io.Serializable;
 import java.util.Optional;
-import java.util.UUID;
 
 /**
  * DTO for {@link DeliveryAllocation}
@@ -28,11 +25,6 @@ public record DeliveryAllocationDto(
                 deliveryAllocation.getCount(),
                 Optional.ofNullable(deliveryAllocation.getWorkProjectSeriesSchema()).map(WorkProjectSeriesSchema::getId).orElse(null)
         );
-    }
-
-    @Override
-    public DeliveryAllocationDto unWrapDto() {
-        return this;
     }
 
 

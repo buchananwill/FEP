@@ -2,7 +2,6 @@ package com.futuredyme.Dto.Generic.Primary;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
-import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -10,7 +9,6 @@ import lombok.Getter;
 
 import javax.annotation.Nullable;
 import java.io.Serializable;
-import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -42,11 +40,6 @@ public class KnowledgeDomainDto implements Serializable, DtoWrapper<KnowledgeDom
         return getClass().getSimpleName() + "(" +
                 "id = " + id + ", " +
                 "name = " + name + ")";
-    }
-
-    @Override
-    public KnowledgeDomainDto unWrapDto() {
-        return this;
     }
 
     @Nullable

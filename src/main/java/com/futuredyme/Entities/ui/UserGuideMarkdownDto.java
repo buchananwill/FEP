@@ -15,12 +15,8 @@ public record UserGuideMarkdownDto(
         Integer blockPosition,
         Integer level
 ) implements Serializable, DtoWrapper<UserGuideMarkdown, UserGuideMarkdownDto, Long>, LongIdentifiable {
-  @Override
-  public UserGuideMarkdownDto unWrapDto() {
-    return this;
-  }
 
-  @Override
+    @Override
   public Long getId() {
     return id;
   }

@@ -20,12 +20,8 @@ public record ScheduleDto(
         Boolean active,
         Long cycleId,
         String status, AutoBuildParametersDto autoBuildParameters, List<CostParameterDto> costParameters) implements Serializable, DtoWrapper<Schedule, ScheduleDto, Long> {
-  @Override
-  public ScheduleDto unWrapDto() {
-    return this;
-  }
 
-  @Override
+    @Override
   public Long getId() {
     return id();
   }

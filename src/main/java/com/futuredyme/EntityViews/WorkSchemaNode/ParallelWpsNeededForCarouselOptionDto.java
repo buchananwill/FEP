@@ -19,8 +19,4 @@ public record ParallelWpsNeededForCarouselOptionDto(
     return carouselOptionId;
   }
 
-  @Override
-  public ParallelWpsNeededForCarouselOptionDto unWrapDto() {
-    return this;
-  }
 }

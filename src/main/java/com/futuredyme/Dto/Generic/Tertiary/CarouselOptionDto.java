@@ -75,8 +75,4 @@ public class CarouselOptionDto implements Serializable, IntersectionDto<Long, Lo
         return id;
     }
 
-    @Override
-    public CarouselOptionDto unWrapDto() {
-        return this;
-    }
 }

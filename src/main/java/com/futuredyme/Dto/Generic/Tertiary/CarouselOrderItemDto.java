@@ -98,11 +98,6 @@ public class CarouselOrderItemDto implements Serializable, LongIdentifiable, Dto
                 "carouselOptionId = " + carouselOptionId + ")";
     }
 
-    @Override
-    public CarouselOrderItemDto unWrapDto() {
-        return this;
-    }
-
     /**
      * CarouselOrder
      * */

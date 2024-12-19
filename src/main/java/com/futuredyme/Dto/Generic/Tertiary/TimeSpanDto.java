@@ -128,8 +128,4 @@ public class TimeSpanDto implements Serializable, TypeDto<TimeSpan, TimeSpanDto>
                 "name = " + name + ")";
     }
 
-    @Override
-    public TimeSpanDto unWrapDto() {
-        return this;
-    }
 }

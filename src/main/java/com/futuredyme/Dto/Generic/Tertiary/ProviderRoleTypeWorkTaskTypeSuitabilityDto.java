@@ -7,8 +7,6 @@ import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.Min;
 
-import org.springframework.validation.annotation.Validated;
-
 import java.io.Serializable;
 
 /**
@@ -55,11 +53,6 @@ public record ProviderRoleTypeWorkTaskTypeSuitabilityDto (
     @Override
     public Long getId() {
         return id;
-    }
-
-    @Override
-    public ProviderRoleTypeWorkTaskTypeSuitabilityDto unWrapDto() {
-        return this;
     }
 
     @Override

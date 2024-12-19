@@ -46,11 +46,6 @@ public class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType, Work
 
     }
 
-    @Override
-    public WorkTaskTypeDto unWrapDto() {
-        return this;
-    }
-
     public @Nullable Long getKnowledgeLevelSeriesId() {
         return Optional.ofNullable(knowledgeLevel).map(KnowledgeLevelDto::getKnowledgeLevelSeriesId).orElse(null);
     }

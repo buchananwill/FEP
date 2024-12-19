@@ -52,11 +52,6 @@ public record UserRoleDto(
     }
 
     @Override
-    public UserRoleDto unWrapDto() {
-        return this;
-    }
-
-    @Override
     public Long getId() {
         return id();
     }

@@ -1,6 +1,5 @@
 package com.futuredyme.Dto.Generic.Secondary;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.futuredyme.Dto.Generic.Types.AssetTypeDto;
 import com.futuredyme.Entities.Interfaces.HasName;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
@@ -51,11 +50,6 @@ public record AssetDto(
     @Override
     public Long getId() {
         return id();
-    }
-
-    @Override
-    public AssetDto unWrapDto() {
-        return this;
     }
 
     @Override

@@ -9,7 +9,6 @@ import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 
 import java.io.Serializable;
 import java.util.Objects;
-import java.util.UUID;
 
 /**
  * DTO for {@link CarouselGroupOption}
@@ -62,11 +61,6 @@ public class CarouselGroupOptionDto implements Serializable, DtoWrapper<Carousel
                 "carouselGroupId = " + carouselGroupId + ", " +
 
                 "workProjectSeriesSchemaId = " + workProjectSeriesSchemaId + ")";
-    }
-
-    @Override
-    public CarouselGroupOptionDto unWrapDto() {
-        return this;
     }
 
     /**

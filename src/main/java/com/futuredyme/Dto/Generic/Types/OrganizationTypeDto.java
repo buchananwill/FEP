@@ -2,7 +2,6 @@ package com.futuredyme.Dto.Generic.Types;
 
 import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
-import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import lombok.Builder;
 
 
@@ -50,11 +49,6 @@ public class OrganizationTypeDto implements Serializable, TypeDto<OrganizationTy
         return getClass().getSimpleName() + "(" +
                 "name = " + name + ", " +
                 "getId = " + id + ")";
-    }
-
-    @Override
-    public OrganizationTypeDto unWrapDto() {
-        return this;
     }
 
     public static OrganizationTypeDto extract(OrganizationType organizationType) {

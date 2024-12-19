@@ -53,8 +53,4 @@ public class ProviderRoleTypeDto implements Serializable, TypeDto<ProviderRoleTy
                 "id = " + id + ")";
     }
 
-    @Override
-    public ProviderRoleTypeDto unWrapDto() {
-        return this;
-    }
 }

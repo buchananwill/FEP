@@ -113,10 +113,5 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
                 ")";
     }
 
-    @Override
-    public WorkSchemaNodeDto unWrapDto() {
-        return this;
-    }
-
 
 }

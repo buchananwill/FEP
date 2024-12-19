@@ -68,11 +68,6 @@ public class CycleSubspanJoinDto implements Serializable, DtoWrapper<CycleSubspa
         return Objects.hash(id, cycleSubspanGroupId, cycleSubspanGroupSize, joinOrdinal, cycleSubspanId, cycleSubspanDescription);
     }
 
-    @Override
-    public CycleSubspanJoinDto unWrapDto() {
-        return this;
-    }
-
     public Integer getCycleSubspanGroupSize() {
         return cycleSubspanGroupSize;
     }

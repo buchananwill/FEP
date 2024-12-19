@@ -142,11 +142,6 @@ public final class CycleSubspanGroupIndexDto implements Serializable, DtoWrapper
     }
 
     @Override
-    public CycleSubspanGroupIndexDto unWrapDto() {
-        return this;
-    }
-
-    @Override
     public Long getId() {
         return cycleSubspanGroupId;
     }

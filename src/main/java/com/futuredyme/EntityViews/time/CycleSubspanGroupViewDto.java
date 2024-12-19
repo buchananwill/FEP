@@ -27,12 +27,6 @@ public record CycleSubspanGroupViewDto(
     }
 
 
-
-    @Override
-    public CycleSubspanGroupViewDto unWrapDto() {
-        return this;
-    }
-
     @Override
     public Long getId() {
         return id();
