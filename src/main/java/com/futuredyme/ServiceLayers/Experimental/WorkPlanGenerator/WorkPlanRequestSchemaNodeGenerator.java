@@ -9,6 +9,7 @@ import com.futuredyme.ServiceLayers.Repositories.CarouselGroupRepository;
 import com.futuredyme.ServiceLayers.Repositories.CarouselRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeRepository;
+import com.futuredyme.Utils.Maths;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -94,7 +95,7 @@ public class WorkPlanRequestSchemaNodeGenerator {
     private static List<WorkSchemaNode> generateChildNodes(String parentName, int childCount) {
         List<WorkSchemaNode> nodes = new ArrayList<>();
         for (int i = 0; i < childCount; i++) {
-            nodes.add(new WorkSchemaNode(String.format("%s.%d", parentName, i)));
+            nodes.add(new WorkSchemaNode(String.format("%s.%d", parentName, Maths.offsetToOneIndexing(i))));
         }
         return nodes;
     }
@@ -114,12 +115,12 @@ public class WorkPlanRequestSchemaNodeGenerator {
         Map<Long, List<WorkSchemaNode>> workSchemaIdToLeafListMap = new HashMap<>();
 
         Consumer<WorkProjectSeriesSchema> processSchema = (schema) -> {
-            WorkSchemaNode carouselNode = new WorkSchemaNode(String.format("%s::%s", parallelWorkPlanRequest.name(), schema.getName()));
+            WorkSchemaNode carouselNode = new WorkSchemaNode(String.format("%s::%s", parallelWorkPlanRequest.name(), schema.getKnowledgeDomain().getName())); // TODO: add validation to ensure only one Knowledge domain per request, or otherwise fix.
             carouselNode.setChildrenAs(ChildrenCollectionType.CAROUSEL);
             allNodes.add(carouselNode);
             List<WorkSchemaNode> workSchemaNodeLeaves = new ArrayList<>();
             Consumer<WorkSchemaNode> processNode = node -> {
-                getNodeNamer(carouselNode.getName()).accept(node);
+                node.setWorkProjectSeriesSchema(schema);
                 workSchemaNodeLeaves.add(node);
             };
 
@@ -159,7 +160,7 @@ public class WorkPlanRequestSchemaNodeGenerator {
     }
 
     private Consumer<WorkSchemaNode> getNodeNamer(String parentNode) {
-        return node -> node.setName(String.format("%s::%s", parentNode, node.getWorkProjectSeriesSchemaName()));
+        return node -> node.setName(String.format("%s::%s", parentNode, node.getKnowledgeDomainName()));
     }
 
     private static int calculateLeafNodesNeeded(ParallelWorkPlanRequest parallelWorkPlanRequest, WorkProjectSeriesSchema schema) {

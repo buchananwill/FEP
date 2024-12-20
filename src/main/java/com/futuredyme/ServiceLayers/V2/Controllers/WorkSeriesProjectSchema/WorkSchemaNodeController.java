@@ -33,7 +33,7 @@ public class WorkSchemaNodeController {
         return ResponseEntity.ok(workSchemaNodeService.getDtoListWithSelfParentAndNoAssignment());
     }
 
-    @GetMapping("/generateWorkPlan")
+    @PostMapping("/generateWorkPlan")
     public ResponseEntity<WorkPlanResponse> generateWorkPlanResponse(@RequestBody WorkPlanRequest workPlanRequest) {
         return ResponseEntity.ok(workPlanGeneratorService.generateWorkPlan(workPlanRequest));
     }

@@ -145,7 +145,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<WorkSchemaClosure> closuresAsParent = new ArrayList<>();
     @Getter
-    @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "child", cascade = CascadeType.REMOVE, fetch = FetchType.LAZY)
     private List<WorkSchemaClosure> closuresAsChild = new ArrayList<>();
     @Getter
     @OneToMany(mappedBy = "sourceNode", orphanRemoval = true)
@@ -357,7 +357,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         return getClosureManager().findFurthestAncestor();
     }
 
-    public String getWorkProjectSeriesSchemaName() {
-        return Optional.ofNullable(workProjectSeriesSchema).map(WorkProjectSeriesSchema::getName).orElse(String.format("No Schema %d", getId()));
+    public String getKnowledgeDomainName() {
+        return Optional.ofNullable(workProjectSeriesSchema).map(WorkProjectSeriesSchema::getKnowledgeDomain).map(KnowledgeDomain::getName).orElse(String.format("No Schema %d", getId()));
     }
 }
