@@ -1,9 +1,11 @@
 package com.futuredyme.ServiceLayers.Experimental.WorkPlanGenerator;
 
-import com.futuredyme.Dto.OrganizationWorkHierarchyDto;
-import com.futuredyme.Dto.WorkSchemaNodeManualDefinitionDto;
+import com.futuredyme.Dto.Generic.Graph.GraphDto;
+import com.futuredyme.Dto.Generic.Secondary.OrganizationDto;
+import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
+import com.futuredyme.Dto.GenericNestedDto;
 
-import java.util.List;
+import java.util.Map;
 
-public record WorkPlanResponse(List<OrganizationWorkHierarchyDto> organizations, List<WorkSchemaNodeManualDefinitionDto> workSchemaNodes) {
+public record WorkPlanResponse(GraphDto<OrganizationDto> organizations, Map<Long, GenericNestedDto<WorkSchemaNodeDto>> workSchemaNodeRoots) {
 }
