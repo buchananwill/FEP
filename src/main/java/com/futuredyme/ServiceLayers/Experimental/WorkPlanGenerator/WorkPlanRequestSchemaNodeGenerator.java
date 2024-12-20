@@ -13,10 +13,7 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -54,7 +51,7 @@ public class WorkPlanRequestSchemaNodeGenerator {
     }
 
     @Transactional
-    protected Map<Long, ParallelWorkPlanRequest> generateParallelWorkPlans(List<ParallelWorkPlanRequest> parallelWorkPlanRequests) {
+    protected Map<Long, ParallelWorkPlanRequest> generateParallelWorkPlans(Collection<ParallelWorkPlanRequest> parallelWorkPlanRequests) {
         return parallelWorkPlanRequests.stream().collect(Collectors.toMap(
                 this::processParallelWorkRequest,
                 Function.identity()
@@ -166,7 +163,7 @@ public class WorkPlanRequestSchemaNodeGenerator {
     }
 
     private static int calculateLeafNodesNeeded(ParallelWorkPlanRequest parallelWorkPlanRequest, WorkProjectSeriesSchema schema) {
-        return (int) Math.round(Math.ceil((float) parallelWorkPlanRequest.userCount() / (schema.getUserToProviderRatio() * parallelWorkPlanRequest.repeatCount())));
+        return (int) Math.round(Math.ceil((float) parallelWorkPlanRequest.userCount() / (schema.getUserToProviderRatio() * parallelWorkPlanRequest.organizationRepeatCount())));
     }
 
     private @NotNull WorkSchemaNode attachCarouselToIntermediateForMixedSplitSizes(Map<Integer, WorkSchemaNode> splitOutcomeToIntermediateNodeMap, int size, WorkSchemaNode carouselNode) {

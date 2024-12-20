@@ -13,7 +13,7 @@ import java.util.List;
  *                  - A value greater than 1 results in a {@link com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup}
  *                    containing the indicated number of Carousels. In this case, work schemas are added as
  *                    {@link com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroupOption}, not directly assigned nodes.
- * @param repeatCount Indicates whether the associated organizations will attend as a single block or
+ * @param organizationRepeatCount Indicates whether the associated organizations will attend as a single block or
  *                    as duplicate independent parallel blocks.
  * @param userCount For single Carousels, the user count is required along with the repeat count
  *                  to determine the number of child nodes each Carousel needs.
@@ -22,7 +22,7 @@ public record ParallelWorkPlanRequest(
         String name,
         List<Long> workSchemaList,
         int userCount,
-        int repeatCount,
+        int organizationRepeatCount,
         int groupSize
 ) {
 }

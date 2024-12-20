@@ -9,16 +9,18 @@ import java.util.Map;
 public class WorkPlanGeneratorService {
 
     private final WorkPlanRequestSchemaNodeGenerator workPlanRequestSchemaNodeGenerator;
+    private final WorkPlanRequestOrganizationGenerator workPlanRequestOrganizationGenerator;
 
-    public WorkPlanGeneratorService(WorkPlanRequestSchemaNodeGenerator workPlanRequestSchemaNodeGenerator) {
+    public WorkPlanGeneratorService(WorkPlanRequestSchemaNodeGenerator workPlanRequestSchemaNodeGenerator, WorkPlanRequestOrganizationGenerator workPlanRequestOrganizationGenerator) {
         this.workPlanRequestSchemaNodeGenerator = workPlanRequestSchemaNodeGenerator;
+        this.workPlanRequestOrganizationGenerator = workPlanRequestOrganizationGenerator;
     }
 
 
     public WorkPlanResponse generateWorkPlan(WorkPlanRequest workPlanRequest) {
         Long independentSchemaNodesRootId = workPlanRequestSchemaNodeGenerator.generateIndependentSchemaNodes(workPlanRequest.independentWorkSchemas(), workPlanRequest.planName());
-        Map<Long, ParallelWorkPlanRequest> rootNodeIdToRequestMap = workPlanRequestSchemaNodeGenerator.generateParallelWorkPlans(workPlanRequest.parallelWorkPlanRequests());
-//        List<Long> organizationIdList =
+        Map<Long, ParallelWorkPlanRequest> rootNodeIdToRequestMap = workPlanRequestSchemaNodeGenerator.generateParallelWorkPlans(workPlanRequest.repeatCountToParallelWorkPlanRequests().values());
+        List<Long> organizationIdList = workPlanRequestOrganizationGenerator.generateWorkGroupOrganizations(workPlanRequest, independentSchemaNodesRootId, rootNodeIdToRequestMap);
 
         return  new WorkPlanResponse(null, null);
     }

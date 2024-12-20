@@ -15,6 +15,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 
 public interface WorkProjectSeriesSchemaRepository extends JpaRepository<WorkProjectSeriesSchema, Long>, JpaSpecificationExecutor<WorkProjectSeriesSchema> {
@@ -41,4 +42,9 @@ public interface WorkProjectSeriesSchemaRepository extends JpaRepository<WorkPro
     @NotNull
     @EntityGraph(WorkProjectSeriesSchema.CAMEL_CASE)
     List<WorkProjectSeriesSchema> findAll();
+
+    @Query("select w from WorkProjectSeriesSchema w where w.id in ?1 order by w.userToProviderRatio")
+    WorkProjectSeriesSchemaInfo findByIdInOrderByUserToProviderRatioAsc(Collection<Long> ids);
+
+    Stream<WorkProjectSeriesSchemaUserToProviderRatio> findDistinctByIdInOrderByUserToProviderRatioAsc(Collection<Long> ids);
 }

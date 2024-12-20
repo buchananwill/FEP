@@ -1,0 +1,104 @@
+package com.futuredyme.ServiceLayers.Experimental.WorkPlanGenerator;
+
+import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
+import com.futuredyme.Entities.Party.Organization.Organization;
+import com.futuredyme.Entities.Party.Organization.OrganizationType;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
+import com.futuredyme.ServiceLayers.Repositories.OrganizationRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaUserToProviderRatio;
+import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
+import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationTypeService;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+@Component
+public class WorkPlanRequestOrganizationGenerator {
+    private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
+    private final OrganizationTypeService organizationTypeService;
+    private final OrganizationRepository organizationRepository;
+
+    public WorkPlanRequestOrganizationGenerator(WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, OrganizationTypeService organizationTypeService, OrganizationRepository organizationRepository) {
+        this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
+        this.organizationTypeService = organizationTypeService;
+        this.organizationRepository = organizationRepository;
+    }
+
+    @Transactional
+    public List<Long> generateWorkGroupOrganizations(
+            WorkPlanRequest workPlanRequest,
+            Long independentSchemaNodesRootId,
+            Map<Long, ParallelWorkPlanRequest> rootNodeIdToRequestMap
+    ) {
+        String organizationTypeName = workPlanRequest.organizationTypeName();
+        OrganizationType organizationType = organizationTypeService.getOrCreateEntity(new OrganizationTypeDto(null, organizationTypeName));
+        String rootName = String.format("%s - Root", workPlanRequest.planName());
+        Organization rootOrganization = null;
+
+        Float lowestUserToProviderRatio = workProjectSeriesSchemaRepository.findDistinctByIdInOrderByUserToProviderRatioAsc(workPlanRequest.independentWorkSchemas()).findFirst().map(WorkProjectSeriesSchemaUserToProviderRatio::getUserToProviderRatio).orElse(1F);
+        int independentWorkGroupsNeeded = (int) Math.round(Math.ceil((float) workPlanRequest.numberOfUsers() / lowestUserToProviderRatio));
+
+        List<Organization> leafOrganizations = new ArrayList<>(generateOrganizations(independentWorkGroupsNeeded, organizationTypeName, workPlanRequest.planName()));
+        List<Organization> allOrganizations = new ArrayList<>(leafOrganizations);
+
+        Map<Long, List<Organization>> intermediateOrganizations = rootNodeIdToRequestMap.entrySet()
+                .stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        parallelWorkPlanRequest -> generateOrganizations(parallelWorkPlanRequest.getValue().organizationRepeatCount(), organizationTypeName, parallelWorkPlanRequest.getValue().name()))
+                );
+
+
+        intermediateOrganizations.values().forEach(allOrganizations::addAll);
+
+        List<Organization> rootList = intermediateOrganizations.values().stream().filter(list -> list.size() == 1).findFirst().orElse(new ArrayList<>());
+        if (rootList.isEmpty()) {
+            rootOrganization = new Organization(rootName);
+            allOrganizations.add(rootOrganization);
+        } else {
+            if (rootList.size() > 1) {
+                throw new IllegalStateException("Multiple root nodes created from request.");
+            }
+            rootOrganization = rootList.get(0);
+            rootOrganization.setName(rootName);
+        }
+        allOrganizations.forEach(org -> org.setType(organizationType));
+        organizationRepository.saveAllAndFlush(allOrganizations);
+
+
+        for (int i = 0; i < leafOrganizations.size(); i++) {
+            Organization leaf = leafOrganizations.get(i);
+            for (List<Organization> intermediateOrganizationSublist : intermediateOrganizations.values()) {
+                if (intermediateOrganizationSublist.size() == 1) continue;
+                Organization intermediateOrganization = intermediateOrganizationSublist.get(i % intermediateOrganizationSublist.size());
+                leaf.getClosureManager().attachToParent(intermediateOrganization);
+            }
+            new WorkSchemaNodeAssignment(leaf, independentSchemaNodesRootId);
+        }
+        for (Map.Entry<Long, List<Organization>> entry : intermediateOrganizations.entrySet()) {
+            Long workSchemaNodeId = entry.getKey();
+            List<Organization> intermediateOrganizationSubList = entry.getValue();
+            for (Organization organization : intermediateOrganizationSubList) {
+                new WorkSchemaNodeAssignment(organization, workSchemaNodeId);
+                if (organization.equals(rootOrganization)) continue;
+                organization.getClosureManager().attachToParent(rootOrganization);
+            }
+        }
+
+        return MappingFunctions.getIds(allOrganizations);
+    }
+
+    private static List<Organization> generateOrganizations(int organizationsNeeded, String organizationTypeName, String prefix) {
+        List<Organization> organizations = new ArrayList<>();
+        for (int i = 0; i < organizationsNeeded; i++) {
+            Organization organization = new Organization(String.format("%s - %s %d", prefix, organizationTypeName, i));
+            organizations.add(organization);
+        }
+        return organizations;
+    }
+}
