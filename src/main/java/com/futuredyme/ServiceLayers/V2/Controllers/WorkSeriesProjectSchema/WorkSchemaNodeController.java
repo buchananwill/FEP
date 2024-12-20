@@ -4,6 +4,9 @@ import com.futuredyme.Dto.AutoCarouselGroupOptionDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Dto.DataSummaries.WorkSchemaNodeRootTotalDeliveryAllocationRollupDto;
 import com.futuredyme.Dto.WorkSchemaNodeManualDefinitionDto;
+import com.futuredyme.ServiceLayers.Experimental.WorkPlanGenerator.WorkPlanGeneratorService;
+import com.futuredyme.ServiceLayers.Experimental.WorkPlanGenerator.WorkPlanRequest;
+import com.futuredyme.ServiceLayers.Experimental.WorkPlanGenerator.WorkPlanResponse;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeService;
 import org.springframework.http.ResponseEntity;
@@ -16,16 +19,23 @@ import java.util.List;
 public class WorkSchemaNodeController {
 
     private final WorkSchemaNodeService workSchemaNodeService;
+    private final WorkPlanGeneratorService workPlanGeneratorService;
 
 
-    public WorkSchemaNodeController(WorkSchemaNodeService workSchemaNodeService) {
+    public WorkSchemaNodeController(WorkSchemaNodeService workSchemaNodeService, WorkPlanGeneratorService workPlanGeneratorService) {
         this.workSchemaNodeService = workSchemaNodeService;
+        this.workPlanGeneratorService = workPlanGeneratorService;
     }
 
 
     @GetMapping("/rootNodesWithNoAssignments")
     public ResponseEntity<List<WorkSchemaNodeDto>> getRootNodesWithNoAssignments() {
         return ResponseEntity.ok(workSchemaNodeService.getDtoListWithSelfParentAndNoAssignment());
+    }
+
+    @GetMapping("/generateWorkPlan")
+    public ResponseEntity<WorkPlanResponse> generateWorkPlanResponse(@RequestBody WorkPlanRequest workPlanRequest) {
+        return ResponseEntity.ok(workPlanGeneratorService.generateWorkPlan(workPlanRequest));
     }
 
     @GetMapping("/rootRodesWithRollUps")
