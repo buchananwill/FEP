@@ -357,4 +357,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         return getClosureManager().findFurthestAncestor();
     }
 
+    public String getWorkProjectSeriesSchemaName() {
+        return Optional.ofNullable(workProjectSeriesSchema).map(WorkProjectSeriesSchema::getName).orElse(String.format("No Schema %d", getId()));
+    }
 }
