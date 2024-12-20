@@ -4,6 +4,8 @@ import com.futuredyme.Dto.Generic.Graph.GraphDto;
 import com.futuredyme.Dto.Generic.Secondary.OrganizationDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Dto.GenericNestedDto;
+import com.futuredyme.Dto.WorkPlanRequest;
+import com.futuredyme.Dto.WorkPlanResponse;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeGraphService;
 import org.springframework.stereotype.Service;

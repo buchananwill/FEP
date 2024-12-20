@@ -1,6 +1,7 @@
 package com.futuredyme.ServiceLayers.Experimental.WorkPlanGenerator;
 
 import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
+import com.futuredyme.Dto.WorkPlanRequest;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;

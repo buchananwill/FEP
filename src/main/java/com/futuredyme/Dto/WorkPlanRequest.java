@@ -1,4 +1,6 @@
-package com.futuredyme.ServiceLayers.Experimental.WorkPlanGenerator;
+package com.futuredyme.Dto;
+
+import com.futuredyme.ServiceLayers.Experimental.WorkPlanGenerator.ParallelWorkPlanRequest;
 
 import java.util.List;
 import java.util.Map;
