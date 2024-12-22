@@ -1,16 +1,17 @@
 package com.futuredyme.ServiceLayers.Experimental.WorkPlanGenerator;
 
+import com.futuredyme.Dto.WorkPlanRequest;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.ChildrenCollectionType;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
-import com.futuredyme.ServiceLayers.Repositories.CarouselGroupRepository;
-import com.futuredyme.ServiceLayers.Repositories.CarouselRepository;
-import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
-import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeRepository;
+import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.Utils.Maths;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.data.domain.Example;
+import org.springframework.data.domain.ExampleMatcher;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,9 +37,10 @@ public class WorkPlanRequestSchemaNodeGenerator {
 
     @Transactional
     protected Long generateIndependentSchemaNodes(List<Long> schemaIds, String planName) {
+        String rootNodeNameForIndependentSchemas = getRootNodeNameForIndependentSchemas(planName);
         List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = workProjectSeriesSchemaRepository.findAllById(schemaIds);
         List<WorkSchemaNode> workSchemaNodes = workProjectSeriesSchemaList.stream().map(WorkSchemaNode::new).collect(Collectors.toCollection(ArrayList::new));
-        WorkSchemaNode rootNode = new WorkSchemaNode(String.format("%s::Independent Nodes", planName));
+        WorkSchemaNode rootNode = new WorkSchemaNode(rootNodeNameForIndependentSchemas);
         workSchemaNodes.add(rootNode);
         Consumer<WorkSchemaNode> updateNodeName = this.getNodeNamer(planName);
         workSchemaNodeRepository.saveAllAndFlush(workSchemaNodes);
@@ -49,6 +51,34 @@ public class WorkPlanRequestSchemaNodeGenerator {
             }
         });
         return rootNode.getId();
+    }
+
+    public void checkNames(WorkPlanRequest workPlanRequest) {
+        String rootNodeNameForIndependentSchemas = getRootNodeNameForIndependentSchemas(workPlanRequest.planName());
+        List<String> parallelNames = workPlanRequest.repeatCountToParallelWorkPlanRequests().values()
+                .stream()
+                .map(ParallelWorkPlanRequest::name)
+                .toList();
+        ArrayList<String> combinedList = new ArrayList<>(parallelNames);
+        combinedList.add(rootNodeNameForIndependentSchemas);
+        checkNames(combinedList);
+    }
+
+    private void checkNames(List<String> names) {
+        Specification<WorkSchemaNode> nodeSpec = names.stream().map(name -> {
+                    Specification<WorkSchemaNode> spec = SpecificationUtils.createSpecification(root -> root.get("name"), name);
+                    return spec;
+                })
+                .reduce(Specification::or)
+                .orElseThrow();
+
+        if (workSchemaNodeRepository.exists(nodeSpec)) {
+            throw new IllegalArgumentException("Root node with this name already exists");
+        };
+    }
+
+    private static @NotNull String getRootNodeNameForIndependentSchemas(String planName) {
+        return String.format("%s::Independent Nodes", planName);
     }
 
     @Transactional

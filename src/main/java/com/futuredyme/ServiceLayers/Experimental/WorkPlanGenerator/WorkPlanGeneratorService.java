@@ -32,7 +32,12 @@ public class WorkPlanGeneratorService {
     }
 
 
+    /**
+     * TODO: Needs to be able to generate all the names up front and throw an error if any are duplicates
+     * */
     public WorkPlanResponse generateWorkPlan(WorkPlanRequest workPlanRequest) {
+        workPlanRequestSchemaNodeGenerator.checkNames(workPlanRequest);
+        workPlanRequestOrganizationGenerator.checkRootNodeName(workPlanRequest);
         Long independentSchemaNodesRootId = workPlanRequestSchemaNodeGenerator.generateIndependentSchemaNodes(workPlanRequest.independentWorkSchemas(), workPlanRequest.planName());
         Map<Long, ParallelWorkPlanRequest> rootNodeIdToRequestMap = workPlanRequestSchemaNodeGenerator.generateParallelWorkPlans(workPlanRequest.repeatCountToParallelWorkPlanRequests().values());
         List<Long> organizationIdList = workPlanRequestOrganizationGenerator.generateWorkGroupOrganizations(workPlanRequest, independentSchemaNodesRootId, rootNodeIdToRequestMap);

@@ -4,12 +4,16 @@ import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
 import com.futuredyme.Dto.WorkPlanRequest;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaUserToProviderRatio;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationTypeService;
+import org.jetbrains.annotations.NotNull;
+import org.springframework.data.domain.Example;
+import org.springframework.data.domain.ExampleMatcher;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,9 +40,10 @@ public class WorkPlanRequestOrganizationGenerator {
             Long independentSchemaNodesRootId,
             Map<Long, ParallelWorkPlanRequest> rootNodeIdToRequestMap
     ) {
+        String rootName = getOrganizationRootName(workPlanRequest);
+        checkRootNodeName(rootName);
         String organizationTypeName = workPlanRequest.organizationTypeName();
         OrganizationType organizationType = organizationTypeService.getOrCreateEntity(new OrganizationTypeDto(null, organizationTypeName));
-        String rootName = String.format("%s - Root", workPlanRequest.planName());
         Organization rootOrganization = null;
 
         Float lowestUserToProviderRatio = workProjectSeriesSchemaRepository.findDistinctByIdInOrderByUserToProviderRatioAsc(workPlanRequest.independentWorkSchemas()).findFirst().map(WorkProjectSeriesSchemaUserToProviderRatio::getUserToProviderRatio).orElse(1F);
@@ -92,6 +97,23 @@ public class WorkPlanRequestOrganizationGenerator {
         }
 
         return MappingFunctions.getIds(allOrganizations);
+    }
+
+    private void checkRootNodeName(String rootName) {
+        ExampleMatcher withName = ExampleMatcher.matching()
+                .withMatcher("name", ExampleMatcher.GenericPropertyMatchers.exact())
+                .withIgnoreNullValues();
+        if (organizationRepository.exists(Example.of(new Organization(rootName), withName))) {
+            throw new IllegalArgumentException("Root node with this name already exists");
+        };
+    }
+
+    public void checkRootNodeName(WorkPlanRequest workPlanRequest) {
+        checkRootNodeName(getOrganizationRootName(workPlanRequest));
+    }
+
+    private static @NotNull String getOrganizationRootName(WorkPlanRequest workPlanRequest) {
+        return String.format("%s - Root", workPlanRequest.planName());
     }
 
     private static List<Organization> generateOrganizations(int organizationsNeeded, String organizationTypeName, String prefix) {
