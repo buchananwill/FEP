@@ -8,7 +8,6 @@ import com.futuredyme.ServiceLayers.V2.Services.Tenancy.TenancyService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
