@@ -6,6 +6,7 @@ import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.ChildrenCollectionType;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
 import jakarta.persistence.*;
@@ -131,6 +132,7 @@ public class CarouselGroup implements
 
     public Carousel addCarousel(WorkSchemaNode workSchemaNode) {
         Carousel carousel = new Carousel(this, workSchemaNode);
+        workSchemaNode.setChildrenAs(ChildrenCollectionType.CAROUSEL);
         carousels.add(carousel);
         carousel.setCarouselOrdinal(carousels.size());
         workSchemaNode.getClosureManager().attachToParent(this.workSchemaNode);

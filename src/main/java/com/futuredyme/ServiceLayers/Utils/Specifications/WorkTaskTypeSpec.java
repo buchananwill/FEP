@@ -29,4 +29,8 @@ public class WorkTaskTypeSpec {
     public static Specification<WorkTaskType> hasName(String name) {
         return createSpecification(root -> root.get("name").get("name"), name);
     }
+
+    public static Specification<WorkTaskType> hasKnowledgeLevelName(String knowledgeLevelName) {
+        return createSpecification(workTaskTypeRoot -> workTaskTypeRoot.get("knowledgeLevel").get("name"), knowledgeLevelName);
+    }
 }
