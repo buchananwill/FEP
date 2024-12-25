@@ -9,15 +9,12 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.Utils.Maths;
 import org.jetbrains.annotations.NotNull;
-import org.springframework.data.domain.Example;
-import org.springframework.data.domain.ExampleMatcher;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.function.Consumer;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Component
@@ -55,9 +52,9 @@ public class WorkPlanRequestSchemaNodeGenerator {
 
     public void checkNames(WorkPlanRequest workPlanRequest) {
         String rootNodeNameForIndependentSchemas = getRootNodeNameForIndependentSchemas(workPlanRequest.planName());
-        List<String> parallelNames = workPlanRequest.repeatCountToParallelWorkPlanRequests().values()
+        List<String> parallelNames = workPlanRequest.synchronizedWorkPlanRequests()
                 .stream()
-                .map(ParallelWorkPlanRequest::name)
+                .map(SynchronizedWorkPlanRequest::name)
                 .toList();
         ArrayList<String> combinedList = new ArrayList<>(parallelNames);
         combinedList.add(rootNodeNameForIndependentSchemas);
@@ -82,27 +79,73 @@ public class WorkPlanRequestSchemaNodeGenerator {
     }
 
     @Transactional
-    protected Map<Long, ParallelWorkPlanRequest> generateParallelWorkPlans(Collection<ParallelWorkPlanRequest> parallelWorkPlanRequests) {
-        return parallelWorkPlanRequests.stream().collect(Collectors.toMap(
-                this::processParallelWorkRequest,
-                Function.identity()
+    protected Map<Long, SynchronizedWorkPlanRequest> generateParallelWorkPlans(Collection<SynchronizedWorkPlanRequest> synchronizedWorkPlanRequests) {
+        Map<Integer, List<SynchronizedWorkPlanRequest>> repeatCountToPlanRequestMap = synchronizedWorkPlanRequests.stream()
+                .sorted(Comparator.comparing(SynchronizedWorkPlanRequest::groupSize))
+                .collect(Collectors.groupingBy(SynchronizedWorkPlanRequest::organizationRepeatCount));
+        return repeatCountToPlanRequestMap.entrySet().stream().collect(Collectors.toMap(
+                this::processSynchronizedWorkRequestList,
+                this::aggregateMultipleRequests
         ));
 
     }
 
-    private Long processParallelWorkRequest(ParallelWorkPlanRequest parallelWorkPlanRequest) {
-        if (parallelWorkPlanRequest.groupSize() == 1) {
-            return createSingleParallelNode(parallelWorkPlanRequest);
+    private Long processSynchronizedWorkRequestList(Map.Entry<Integer, List<SynchronizedWorkPlanRequest>> integerListEntry) {
+        List<SynchronizedWorkPlanRequest> planRequests = integerListEntry.getValue();
+        int size = planRequests.size();
+        if (size == 1) {
+            return processSynchronizedWorkRequest(planRequests.get(0)).getId();
         } else {
-            return createParallelNodeGroup(parallelWorkPlanRequest);
+            return wrapMatchingPlanRequestsWithRootNode(planRequests);
         }
     }
 
-    private Long createParallelNodeGroup(ParallelWorkPlanRequest parallelWorkPlanRequest) {
-        WorkSchemaNode groupNode = new WorkSchemaNode(parallelWorkPlanRequest.name());
+    private Long wrapMatchingPlanRequestsWithRootNode(List<SynchronizedWorkPlanRequest> requestList) {
+        WorkSchemaNode workSchemaNode = workSchemaNodeRepository.saveAndFlush(new WorkSchemaNode(String.format("Root - %s", requestList.get(0).name())));
+        requestList.stream().map(this::processSynchronizedWorkRequest)
+                .map(WorkSchemaNode::getClosureManager)
+                .forEach(cm -> cm.attachToParent(workSchemaNode));
+        return workSchemaNode.getId();
+    }
+
+    private SynchronizedWorkPlanRequest aggregateMultipleRequests(Map.Entry<Integer, List<SynchronizedWorkPlanRequest>> listEntry) {
+
+
+        List<SynchronizedWorkPlanRequest> planRequests = listEntry.getValue();
+        int numberOfRequests = planRequests.size();
+        if (numberOfRequests == 0) {
+            throw new IllegalStateException("Empty list received.");
+        }
+        SynchronizedWorkPlanRequest firstRequest = planRequests.get(0);
+        if (numberOfRequests == 1) {
+            return firstRequest;
+        } else {
+            List<Long> allSchemaIds = planRequests.stream().map(SynchronizedWorkPlanRequest::workSchemaList)
+                    .flatMap(Collection::stream)
+                    .toList();
+            return new SynchronizedWorkPlanRequest(
+                    firstRequest.name(),
+                    allSchemaIds,
+                    firstRequest.userCount(),
+                    firstRequest.organizationRepeatCount(),
+                    firstRequest.groupSize()
+            );
+        }
+    }
+
+    private WorkSchemaNode processSynchronizedWorkRequest(SynchronizedWorkPlanRequest synchronizedWorkPlanRequest) {
+        if (synchronizedWorkPlanRequest.groupSize() == 1) {
+            return createSingleParallelNode(synchronizedWorkPlanRequest);
+        } else {
+            return createParallelNodeGroup(synchronizedWorkPlanRequest);
+        }
+    }
+
+    private WorkSchemaNode createParallelNodeGroup(SynchronizedWorkPlanRequest synchronizedWorkPlanRequest) {
+        WorkSchemaNode groupNode = new WorkSchemaNode(synchronizedWorkPlanRequest.name());
         List<WorkSchemaNode> workSchemaNodes = new ArrayList<>();
         workSchemaNodes.add(groupNode);
-        workSchemaNodes.addAll(generateChildNodes(parallelWorkPlanRequest.name(), parallelWorkPlanRequest.groupSize()));
+        workSchemaNodes.addAll(generateChildNodes(synchronizedWorkPlanRequest.name(), synchronizedWorkPlanRequest.groupSize()));
 
         workSchemaNodeRepository.saveAllAndFlush(workSchemaNodes);
         CarouselGroup carouselGroup = new CarouselGroup(groupNode);
@@ -117,9 +160,9 @@ public class WorkPlanRequestSchemaNodeGenerator {
 
         carouselRepository.saveAllAndFlush(carousels);
 
-        processSchemas(parallelWorkPlanRequest, carouselGroup::addItem);
+        processSchemas(synchronizedWorkPlanRequest, carouselGroup::addItem);
 
-        return groupNode.getId();
+        return groupNode;
     }
 
     private static List<WorkSchemaNode> generateChildNodes(String parentName, int childCount) {
@@ -130,14 +173,14 @@ public class WorkPlanRequestSchemaNodeGenerator {
         return nodes;
     }
 
-    private void processSchemas(ParallelWorkPlanRequest parallelWorkPlanRequest, Consumer<WorkProjectSeriesSchema> processSchema) {
-        workProjectSeriesSchemaRepository.findAllById(parallelWorkPlanRequest.workSchemaList()).forEach(processSchema);
+    private void processSchemas(SynchronizedWorkPlanRequest synchronizedWorkPlanRequest, Consumer<WorkProjectSeriesSchema> processSchema) {
+        workProjectSeriesSchemaRepository.findAllById(synchronizedWorkPlanRequest.workSchemaList()).forEach(processSchema);
     }
 
-    private Long createSingleParallelNode(ParallelWorkPlanRequest parallelWorkPlanRequest) {
+    private WorkSchemaNode createSingleParallelNode(SynchronizedWorkPlanRequest synchronizedWorkPlanRequest) {
         List<WorkSchemaNode> allNodes = new ArrayList<>();
 
-        WorkSchemaNode rootNode = new WorkSchemaNode(parallelWorkPlanRequest.name());
+        WorkSchemaNode rootNode = new WorkSchemaNode(synchronizedWorkPlanRequest.name());
         allNodes.add(rootNode);
 
         Map<Integer, WorkSchemaNode> splitOutcomeToIntermediateNodeMap = new HashMap<>();
@@ -145,7 +188,7 @@ public class WorkPlanRequestSchemaNodeGenerator {
         Map<Long, List<WorkSchemaNode>> workSchemaIdToLeafListMap = new HashMap<>();
 
         Consumer<WorkProjectSeriesSchema> processSchema = (schema) -> {
-            WorkSchemaNode carouselNode = new WorkSchemaNode(String.format("%s::%s", parallelWorkPlanRequest.name(), schema.getKnowledgeDomain().getName())); // TODO: add validation to ensure only one Knowledge domain per request, or otherwise fix.
+            WorkSchemaNode carouselNode = new WorkSchemaNode(String.format("%s::%s", synchronizedWorkPlanRequest.name(), schema.getKnowledgeDomain().getName())); // TODO: add validation to ensure only one Knowledge domain per request, or otherwise fix.
             carouselNode.setChildrenAs(ChildrenCollectionType.CAROUSEL);
             allNodes.add(carouselNode);
             List<WorkSchemaNode> workSchemaNodeLeaves = new ArrayList<>();
@@ -154,7 +197,7 @@ public class WorkPlanRequestSchemaNodeGenerator {
                 workSchemaNodeLeaves.add(node);
             };
 
-            int totalLeafNodesNeeded = calculateLeafNodesNeeded(parallelWorkPlanRequest, schema);
+            int totalLeafNodesNeeded = calculateLeafNodesNeeded(synchronizedWorkPlanRequest, schema);
             generateChildNodes(carouselNode.getName(), totalLeafNodesNeeded).forEach(processNode);
             Long schemaId = schema.getId();
             workSchemaIdToLeafListMap.put(schemaId, workSchemaNodeLeaves);
@@ -163,9 +206,9 @@ public class WorkPlanRequestSchemaNodeGenerator {
             allNodes.addAll(workSchemaNodeLeaves);
         };
 
-        processSchemas(parallelWorkPlanRequest, processSchema);
+        processSchemas(synchronizedWorkPlanRequest, processSchema);
         if (splitOutcomeToIntermediateNodeMap.size() > 1) {
-            new ArrayList<>(splitOutcomeToIntermediateNodeMap.keySet()).forEach(size -> splitOutcomeToIntermediateNodeMap.put(size, new WorkSchemaNode(String.format("%s::%d-parallel", parallelWorkPlanRequest.name(), size))));
+            new ArrayList<>(splitOutcomeToIntermediateNodeMap.keySet()).forEach(size -> splitOutcomeToIntermediateNodeMap.put(size, new WorkSchemaNode(String.format("%s::%d-parallel", synchronizedWorkPlanRequest.name(), size))));
             allNodes.addAll(splitOutcomeToIntermediateNodeMap.values());
         }
         workSchemaNodeRepository.saveAllAndFlush(allNodes);
@@ -186,15 +229,15 @@ public class WorkPlanRequestSchemaNodeGenerator {
         });
 
 
-        return rootNode.getId();
+        return rootNode;
     }
 
     private Consumer<WorkSchemaNode> getNodeNamer(String parentNode) {
         return node -> node.setName(String.format("%s::%s", parentNode, node.getKnowledgeDomainName()));
     }
 
-    private static int calculateLeafNodesNeeded(ParallelWorkPlanRequest parallelWorkPlanRequest, WorkProjectSeriesSchema schema) {
-        return (int) Math.round(Math.ceil((float) parallelWorkPlanRequest.userCount() / (schema.getUserToProviderRatio() * parallelWorkPlanRequest.organizationRepeatCount())));
+    private static int calculateLeafNodesNeeded(SynchronizedWorkPlanRequest synchronizedWorkPlanRequest, WorkProjectSeriesSchema schema) {
+        return (int) Math.round(Math.ceil((float) synchronizedWorkPlanRequest.userCount() / (schema.getUserToProviderRatio() * synchronizedWorkPlanRequest.organizationRepeatCount())));
     }
 
     private @NotNull WorkSchemaNode attachCarouselToIntermediateForMixedSplitSizes(Map<Integer, WorkSchemaNode> splitOutcomeToIntermediateNodeMap, int size, WorkSchemaNode carouselNode) {

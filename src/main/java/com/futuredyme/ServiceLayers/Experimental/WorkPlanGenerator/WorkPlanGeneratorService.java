@@ -39,7 +39,7 @@ public class WorkPlanGeneratorService {
         workPlanRequestSchemaNodeGenerator.checkNames(workPlanRequest);
         workPlanRequestOrganizationGenerator.checkRootNodeName(workPlanRequest);
         Long independentSchemaNodesRootId = workPlanRequestSchemaNodeGenerator.generateIndependentSchemaNodes(workPlanRequest.independentWorkSchemas(), workPlanRequest.planName());
-        Map<Long, ParallelWorkPlanRequest> rootNodeIdToRequestMap = workPlanRequestSchemaNodeGenerator.generateParallelWorkPlans(workPlanRequest.repeatCountToParallelWorkPlanRequests().values());
+        Map<Long, SynchronizedWorkPlanRequest> rootNodeIdToRequestMap = workPlanRequestSchemaNodeGenerator.generateParallelWorkPlans(workPlanRequest.synchronizedWorkPlanRequests());
         List<Long> organizationIdList = workPlanRequestOrganizationGenerator.generateWorkGroupOrganizations(workPlanRequest, independentSchemaNodesRootId, rootNodeIdToRequestMap);
         GraphDto<OrganizationDto> graph = organizationGraphService.getGraph(organizationIdList);
         List<Long> workSchemaRootNodes = new ArrayList<>(rootNodeIdToRequestMap.keySet());

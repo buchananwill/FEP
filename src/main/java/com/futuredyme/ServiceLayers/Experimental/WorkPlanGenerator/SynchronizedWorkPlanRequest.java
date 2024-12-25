@@ -7,7 +7,7 @@ import java.util.List;
  *
  * @param name The name of the parallel work plan, serving as a unique identifier or descriptor.
  * @param workSchemaList A list of IDs from which the child nodes will be generated.
- * @param groupSize Specifies the group size for parallel processing:
+ * @param groupSize Specifies the group size for synchronized processing:
  *                  - A value of 1 results in a single separate {@link com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel}
  *                    for each work schema.
  *                  - A value greater than 1 results in a {@link com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup}
@@ -18,7 +18,7 @@ import java.util.List;
  * @param userCount For single Carousels, the user count is required along with the repeat count
  *                  to determine the number of child nodes each Carousel needs.
  */
-public record ParallelWorkPlanRequest(
+public record SynchronizedWorkPlanRequest(
         String name,
         List<Long> workSchemaList,
         int userCount,

@@ -1,13 +1,12 @@
 package com.futuredyme.Dto;
 
-import com.futuredyme.ServiceLayers.Experimental.WorkPlanGenerator.ParallelWorkPlanRequest;
+import com.futuredyme.ServiceLayers.Experimental.WorkPlanGenerator.SynchronizedWorkPlanRequest;
 
 import java.util.List;
-import java.util.Map;
 
 
 /**
- * @param repeatCountToParallelWorkPlanRequests Use of a map prevents ambiguity about the root node and
+ * @param synchronizedWorkPlanRequests Use of a map prevents ambiguity about the root node and
  *                                              forces compressing equal repeat counts into shared WorkSchemaNode graphs.
  */
 public record WorkPlanRequest(
@@ -15,6 +14,6 @@ public record WorkPlanRequest(
         String organizationTypeName,
         int numberOfUsers,
         List<Long> independentWorkSchemas,
-        Map<Integer, ParallelWorkPlanRequest> repeatCountToParallelWorkPlanRequests
+        List<SynchronizedWorkPlanRequest> synchronizedWorkPlanRequests
 ) {
 }

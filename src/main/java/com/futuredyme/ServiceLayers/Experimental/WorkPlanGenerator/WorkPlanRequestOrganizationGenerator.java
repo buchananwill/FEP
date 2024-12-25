@@ -4,7 +4,6 @@ import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
 import com.futuredyme.Dto.WorkPlanRequest;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
@@ -38,7 +37,7 @@ public class WorkPlanRequestOrganizationGenerator {
     public List<Long> generateWorkGroupOrganizations(
             WorkPlanRequest workPlanRequest,
             Long independentSchemaNodesRootId,
-            Map<Long, ParallelWorkPlanRequest> rootNodeIdToRequestMap
+            Map<Long, SynchronizedWorkPlanRequest> rootNodeIdToRequestMap
     ) {
         String rootName = getOrganizationRootName(workPlanRequest);
         checkRootNodeName(rootName);
