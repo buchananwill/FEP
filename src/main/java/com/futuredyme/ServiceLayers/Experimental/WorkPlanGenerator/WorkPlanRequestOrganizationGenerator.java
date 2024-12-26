@@ -91,6 +91,7 @@ public class WorkPlanRequestOrganizationGenerator {
             } else {
             for (List<Organization> intermediateOrganizationSublist : intermediateOrganizations.values()) {
                 if (intermediateOrganizationSublist.size() == 1) continue;
+                // TODO Fix this distribution: it needs to minimize mixing of lines of inheritance. May have to pre-compute how many leaves per intermediary, then "fill a bucket and move on"?
                 Organization intermediateOrganization = intermediateOrganizationSublist.get(i % intermediateOrganizationSublist.size());
                 leaf.getClosureManager().attachToParent(intermediateOrganization);
             }
