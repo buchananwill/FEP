@@ -32,6 +32,10 @@ public class WorkPlanRequestSchemaNodeGenerator {
         this.carouselRepository = carouselRepository;
     }
 
+    /**
+     * Returns a root bundle even if the list of schemas is empty.
+     * To avoid creating 1 Organization for every User, provide a schema with no Delivery Allocations.
+     * */
     @Transactional
     protected Long generateIndependentSchemaNodes(List<Long> schemaIds, String planName) {
         String rootNodeNameForIndependentSchemas = getRootNodeNameForIndependentSchemas(planName);
