@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -33,6 +34,9 @@ public class WorkPlanRequestOrganizationGenerator {
         this.organizationRepository = organizationRepository;
     }
 
+    /**
+     * TODO Check through this logic again and re-write for readability and covering edge cases properly. (Consult expected graph types enum.)
+     * */
     @Transactional
     public List<Long> generateWorkGroupOrganizations(
             WorkPlanRequest workPlanRequest,
@@ -58,7 +62,6 @@ public class WorkPlanRequestOrganizationGenerator {
                         parallelWorkPlanRequest -> generateOrganizations(parallelWorkPlanRequest.getValue().organizationRepeatCount(), organizationTypeName, parallelWorkPlanRequest.getValue().name()))
                 );
 
-
         intermediateOrganizations.values().forEach(allOrganizations::addAll);
 
         List<Organization> rootList = intermediateOrganizations.values().stream().filter(list -> list.size() == 1).findFirst().orElse(new ArrayList<>());
@@ -75,13 +78,22 @@ public class WorkPlanRequestOrganizationGenerator {
         allOrganizations.forEach(org -> org.setType(organizationType));
         organizationRepository.saveAllAndFlush(allOrganizations);
 
+        WorkPlanGraphType graphType = getGraphType(allOrganizations.size(), intermediateOrganizations.values().stream().mapToInt(Collection::size).sum());
+        // Desired outcome:
+        // 1. Single unique root, regardless of how many leaves,
+        // 2. If there are no intermediate organizations, attach the leaves directly to the root.
+        // 3. If there are any intermediate organizations, attach the leaves to the intermediate organizations.
 
         for (int i = 0; i < leafOrganizations.size(); i++) {
             Organization leaf = leafOrganizations.get(i);
+            if (graphType.equals(WorkPlanGraphType.TWO_GENERATIONS)) {
+                leaf.getClosureManager().attachToParent(rootOrganization);
+            } else {
             for (List<Organization> intermediateOrganizationSublist : intermediateOrganizations.values()) {
                 if (intermediateOrganizationSublist.size() == 1) continue;
                 Organization intermediateOrganization = intermediateOrganizationSublist.get(i % intermediateOrganizationSublist.size());
                 leaf.getClosureManager().attachToParent(intermediateOrganization);
+            }
             }
             new WorkSchemaNodeAssignment(leaf, independentSchemaNodesRootId);
         }
@@ -96,6 +108,13 @@ public class WorkPlanRequestOrganizationGenerator {
         }
 
         return MappingFunctions.getIds(allOrganizations);
+    }
+
+    private WorkPlanGraphType getGraphType(int allNodes, int nonLeafNodes) {
+        if (allNodes < 1) throw new IllegalArgumentException("Cannot create empty Work Plan graph");
+        if (allNodes == 1) return WorkPlanGraphType.SINGLE_NODE;
+        if (nonLeafNodes == 1) return WorkPlanGraphType.TWO_GENERATIONS;
+        else return WorkPlanGraphType.THREE_GENERATIONS;
     }
 
     private void checkRootNodeName(String rootName) {
