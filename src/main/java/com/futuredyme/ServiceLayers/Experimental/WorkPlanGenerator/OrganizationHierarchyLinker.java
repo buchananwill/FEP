@@ -11,13 +11,8 @@ import java.util.Map;
  */
 @Component
 public class OrganizationHierarchyLinker {
-    public void linkHierarchy(OrganizationNodes nodes) {
-        WorkPlanGraphType graphType = determineGraphType(
-                nodes.getAllOrganizations().size(),
-                nodes.getIntermediateNodesCount()
-        );
-
-        switch (graphType) {
+    public void linkHierarchy(OrganizationNodes nodes, RequestGraphRequirements graphRequirements) {
+        switch (graphRequirements.graphType()) {
             case SINGLE_NODE -> handleSingleNode(nodes);
             case TWO_GENERATIONS -> linkTwoGenerations(nodes);
             case THREE_GENERATIONS -> linkThreeGenerations(nodes);

@@ -5,8 +5,6 @@ import com.futuredyme.Dto.WorkPlanRequest;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Party.Organization.OrganizationType;
 import com.futuredyme.ServiceLayers.Repositories.OrganizationRepository;
-import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
-import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaUserToProviderRatio;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationTypeService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.domain.Example;
@@ -23,22 +21,19 @@ import java.util.stream.IntStream;
  */
 @Component
 public class OrganizationNodeGenerator {
-    private final WorkProjectSeriesSchemaRepository schemaRepository;
     private final OrganizationTypeService organizationTypeService;
     private final OrganizationRepository organizationRepository;
 
     public OrganizationNodeGenerator(
-            WorkProjectSeriesSchemaRepository schemaRepository,
             OrganizationTypeService organizationTypeService,
             OrganizationRepository organizationRepository) {
-        this.schemaRepository = schemaRepository;
         this.organizationTypeService = organizationTypeService;
         this.organizationRepository = organizationRepository;
     }
 
     public OrganizationNodes generateNodes(
             WorkPlanRequest workPlanRequest,
-            Map<Long, SynchronizedWorkPlanRequest> rootNodeIdToRequestMap) {
+            Map<Long, SynchronizedWorkPlanRequest> rootNodeIdToRequestMap, RequestGraphRequirements graphRequirements) {
 
         // Validate and create organization type
         String organizationTypeName = workPlanRequest.organizationTypeName();
@@ -47,7 +42,7 @@ public class OrganizationNodeGenerator {
         );
 
         // Calculate required leaf nodes
-        int leafCount = calculateRequiredLeafCount(workPlanRequest);
+        int leafCount = graphRequirements.leafNodesRequired();
         List<Organization> leafNodes = createOrganizations(
                 leafCount,
                 organizationTypeName,
@@ -66,9 +61,7 @@ public class OrganizationNodeGenerator {
                 ));
 
         // Create root node
-        String rootName = getRootName(workPlanRequest);
-        validateRootName(rootName);
-        Organization rootNode = new Organization(rootName);
+        Organization rootNode = createRootNode(workPlanRequest, intermediateNodes, graphRequirements);
 
         // Set type for all organizations
         OrganizationNodes nodes = new OrganizationNodes(leafNodes, intermediateNodes, rootNode);
@@ -80,19 +73,37 @@ public class OrganizationNodeGenerator {
         return nodes;
     }
 
+    private Organization createRootNode(
+            WorkPlanRequest workPlanRequest,
+            Map<Long, List<Organization>> intermediateNodes,
+            RequestGraphRequirements requirements) {
+
+        if (requirements.canUseExistingRoot()) {
+            return findExistingRoot(intermediateNodes);
+        }
+
+        return createNewRoot(workPlanRequest);
+    }
+
+    private Organization findExistingRoot(Map<Long, List<Organization>> intermediateNodes) {
+        return intermediateNodes.values().stream()
+                .filter(list -> list.size() == 1)
+                .findFirst()
+                .map(list -> list.get(0))
+                .orElseThrow(() -> new IllegalStateException("Expected to find existing root node"));
+    }
+
+    private Organization createNewRoot(WorkPlanRequest workPlanRequest) {
+        String rootName = String.format("%s - Root", workPlanRequest.planName());
+        validateRootName(rootName);
+        return new Organization(rootName);
+    }
+
     private static @NotNull String getRootName(WorkPlanRequest workPlanRequest) {
         return String.format("%s - Root", workPlanRequest.planName());
     }
 
-    private int calculateRequiredLeafCount(WorkPlanRequest workPlanRequest) {
-        Float lowestRatio = schemaRepository
-                .findDistinctByIdInOrderByUserToProviderRatioAsc(workPlanRequest.independentWorkSchemas())
-                .findFirst()
-                .map(WorkProjectSeriesSchemaUserToProviderRatio::getUserToProviderRatio)
-                .orElse(1F);
 
-        return (int) Math.round(Math.ceil((float) workPlanRequest.numberOfUsers() / lowestRatio));
-    }
 
     private void validateRootName(String rootName) {
         ExampleMatcher matcher = ExampleMatcher.matching()
