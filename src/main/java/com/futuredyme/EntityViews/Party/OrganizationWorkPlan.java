@@ -19,7 +19,7 @@ import org.hibernate.annotations.Immutable;
 @Setter
 @Entity
 @Immutable
-@Table(name = "organization_work_plan", schema = "org_some_data")
+@Table(name = "organization_work_plan")
 public class OrganizationWorkPlan implements SelfSerializing<OrganizationWorkPlan, OrganizationWorkPlanDto, Long> {
     @Id
     @Column(name = "id")

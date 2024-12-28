@@ -18,7 +18,7 @@ import org.hibernate.annotations.Immutable;
 @Setter
 @Entity
 @Immutable
-@Table(name = "parallel_wps_needed_for_carousel_options", schema = "org_some_data")
+@Table(name = "parallel_wps_needed_for_carousel_options")
 public class ParallelWpsNeededForCarouselOption implements SelfSerializing<ParallelWpsNeededForCarouselOption, ParallelWpsNeededForCarouselOptionDto, Long> {
     @Id
     @Column(name = "carousel_option_id")
