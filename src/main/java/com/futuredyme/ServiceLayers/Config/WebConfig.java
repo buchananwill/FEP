@@ -39,7 +39,7 @@ public class WebConfig implements WebMvcConfigurer {
     public FilterRegistrationBean<JwtSchemaFilter> jwtSchemaFilterFilterRegistrationBean() {
         FilterRegistrationBean<JwtSchemaFilter> registrationBean = new FilterRegistrationBean<>();
         registrationBean.setFilter(new JwtSchemaFilter());
-        registrationBean.setOrder(1);  // Set the order if required
+        registrationBean.setOrder(3);  // Set the order if required
         return registrationBean;
     }
 
@@ -54,7 +54,7 @@ public class WebConfig implements WebMvcConfigurer {
     public FilterRegistrationBean<RetrieveSchemaFilter> retrieveSchemaFilterRegistrationBean() {
         FilterRegistrationBean<RetrieveSchemaFilter> registrationBean = new FilterRegistrationBean<>();
         registrationBean.setFilter(new RetrieveSchemaFilter());
-        registrationBean.setOrder(1);  // Set the order if required
+        registrationBean.setOrder(2);  // Set the order if required
         return registrationBean;
     }
 
@@ -62,9 +62,8 @@ public class WebConfig implements WebMvcConfigurer {
     public FilterRegistrationBean<EmailHookAuthorization> sendGridAuthorizationFilterRegistrationBean() {
         FilterRegistrationBean<EmailHookAuthorization> registrationBean = new FilterRegistrationBean<>();
         registrationBean.setFilter(new EmailHookAuthorization());
-        registrationBean.setOrder(2);
+        registrationBean.setOrder(4);
 
-        // Specify the URL patterns for the controllers
         registrationBean.addUrlPatterns(ApiV2.API_V_2 +"/send/*");
 
         return registrationBean;
