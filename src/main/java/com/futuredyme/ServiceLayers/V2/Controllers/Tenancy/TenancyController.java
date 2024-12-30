@@ -1,9 +1,10 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Tenancy;
 
+import com.futuredyme.Dto.FlywayOperationRequest;
+import com.futuredyme.Dto.SchemaRequestDto;
 import com.futuredyme.Dto.TenancyDto;
 import com.futuredyme.ServiceLayers.Utils.jwt.JwtUtil;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
-import com.futuredyme.Dto.FlywayOperationRequest;
 import com.futuredyme.ServiceLayers.V2.Services.Tenancy.FlywayOperation;
 import com.futuredyme.ServiceLayers.V2.Services.Tenancy.Init.InitDataPipelineService;
 import com.futuredyme.ServiceLayers.V2.Services.Tenancy.TenancyService;
@@ -18,7 +19,6 @@ import org.springframework.web.bind.annotation.*;
 import java.nio.file.AccessDeniedException;
 import java.time.Duration;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
 
 import static com.futuredyme.ServiceLayers.Security.JwtSchemaFilter.SCHEMA_NAME_CLAIM;
 
@@ -27,6 +27,7 @@ import static com.futuredyme.ServiceLayers.Security.JwtSchemaFilter.SCHEMA_NAME_
 @RequestMapping(ApiV2.API_V_2 + "/tenancy")
 public class TenancyController {
 
+    public static final String CREATE_SCHEMA_KEY = "CREATE_SCHEMA_KEY";
     private final Bucket bucket;
 
     private final TenancyService tenancyService;
@@ -52,26 +53,24 @@ public class TenancyController {
     }
 
     @PostMapping("/createSchema")
-    public ResponseEntity<TenancyDto> createSchema(HttpServletRequest request, @RequestBody String schemaName) {
+    public ResponseEntity<String> createSchema(@RequestBody SchemaRequestDto schemaName) {
         if (!bucket.tryConsume(1)) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
         } else {
-            boolean validSchemaName = tenancyService.checkSchemaNameAvailable(schemaName);
+            boolean validSchemaName = tenancyService.checkSchemaNameAvailable(schemaName.schemaName());
             if (!validSchemaName) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
             }
         }
 
-        String authorization = request.getHeader("authorization");
-        if (authorization != null) {
-            Claims claims = JwtUtil.extractClaims(authorization.split(" ")[1].trim());
-            String email = claims.get("email", String.class);
-            TenancyDto tenancyDto = tenancyService.createSchema(schemaName, email);
-            return ResponseEntity.status(HttpStatus.CREATED).body(tenancyDto);
-        } else {
-            log.info("Unauthenticated schema creation request: {}", schemaName);
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+        TenancyDto tenancyDto = tenancyService.createSchema(schemaName);
+        String tenancyJwt = tenancyService.generateTenancyJwt(tenancyDto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(tenancyJwt);
+    }
+
+    @PostMapping("/generateJwt")
+    public ResponseEntity<String> generateJwt(@RequestBody String email) {
+        return ResponseEntity.ok((tenancyService.generateTenancyJwt(email)));
     }
 
     @PostMapping("/migrate")
@@ -88,10 +87,10 @@ public class TenancyController {
 //                    CompletableFuture<Boolean> completableFuture = tenancyService.performFlywayOperations(operationRequest);
                     Boolean outcome = tenancyService.performFlywayOperations(operationRequest);
 //                    completableFuture.thenAccept((outcome) -> {
-                        log.info(outcome.toString());
-                        if (outcome && operationRequest.targetTemplateId() != null && Set.of(FlywayOperation.BASELINE, FlywayOperation.CLEAN).contains(operationRequest.beginWith())) {
-                            initDataPipelineService.processInitialization(operationRequest.targetTemplateId());
-                        }
+                    log.info(outcome.toString());
+                    if (outcome && operationRequest.targetTemplateId() != null && Set.of(FlywayOperation.BASELINE, FlywayOperation.CLEAN).contains(operationRequest.beginWith())) {
+                        initDataPipelineService.processInitialization(operationRequest.targetTemplateId());
+                    }
 //                    });
                     return ResponseEntity.status(HttpStatus.CREATED).body("Migration begun to latest version.");
                 }

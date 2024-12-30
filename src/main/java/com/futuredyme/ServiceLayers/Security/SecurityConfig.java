@@ -15,11 +15,18 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     private final JwtSchemaFilter jwtSchemaFilter;
+    private final RetrieveSchemaFilter retrieveSchemaFilter;
+    private final CreateSchemaFilter createSchemaFilter;
 
     private final EmailHookAuthorization emailHookAuthorization;
 
-    public SecurityConfig(JwtSchemaFilter customRequestFilter, EmailHookAuthorization emailHookAuthorization) {
+    public SecurityConfig(
+            JwtSchemaFilter customRequestFilter,
+            RetrieveSchemaFilter retrieveSchemaFilter, CreateSchemaFilter createSchemaFilter,
+            EmailHookAuthorization emailHookAuthorization) {
         this.jwtSchemaFilter = customRequestFilter;
+        this.retrieveSchemaFilter = retrieveSchemaFilter;
+        this.createSchemaFilter = createSchemaFilter;
         this.emailHookAuthorization = emailHookAuthorization;
     }
 
@@ -27,6 +34,8 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(authorizeRequests -> authorizeRequests.anyRequest().permitAll())
                 // Add the custom filter before another filter, e.g., UsernamePasswordAuthenticationFilter
+                .addFilterBefore(createSchemaFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(retrieveSchemaFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(jwtSchemaFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(emailHookAuthorization, UsernamePasswordAuthenticationFilter.class);
 

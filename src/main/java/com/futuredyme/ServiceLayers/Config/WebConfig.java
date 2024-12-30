@@ -1,5 +1,7 @@
 package com.futuredyme.ServiceLayers.Config;
+import com.futuredyme.ServiceLayers.Security.CreateSchemaFilter;
 import com.futuredyme.ServiceLayers.Security.JwtSchemaFilter;
+import com.futuredyme.ServiceLayers.Security.RetrieveSchemaFilter;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.SendGrid.EmailHookAuthorization;
 import org.springframework.beans.factory.annotation.Value;
@@ -33,16 +35,25 @@ public class WebConfig implements WebMvcConfigurer {
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "HEAD");
     }
 
-
-//    @Bean
-//    public OncePerRequestFilter jwtSchemaFilter() {
-//        return new JwtSchemaFilter();
-//    }
-
     @Bean
     public FilterRegistrationBean<JwtSchemaFilter> jwtSchemaFilterFilterRegistrationBean() {
         FilterRegistrationBean<JwtSchemaFilter> registrationBean = new FilterRegistrationBean<>();
         registrationBean.setFilter(new JwtSchemaFilter());
+        registrationBean.setOrder(1);  // Set the order if required
+        return registrationBean;
+    }
+
+    @Bean
+    public FilterRegistrationBean<CreateSchemaFilter> createSchemaFilterRegistrationBean() {
+        FilterRegistrationBean<CreateSchemaFilter> registrationBean = new FilterRegistrationBean<>();
+        registrationBean.setFilter(new CreateSchemaFilter());
+        registrationBean.setOrder(1);  // Set the order if required
+        return registrationBean;
+    }
+    @Bean
+    public FilterRegistrationBean<RetrieveSchemaFilter> retrieveSchemaFilterRegistrationBean() {
+        FilterRegistrationBean<RetrieveSchemaFilter> registrationBean = new FilterRegistrationBean<>();
+        registrationBean.setFilter(new RetrieveSchemaFilter());
         registrationBean.setOrder(1);  // Set the order if required
         return registrationBean;
     }

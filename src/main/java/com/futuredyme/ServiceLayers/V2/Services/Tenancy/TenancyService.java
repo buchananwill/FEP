@@ -1,6 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Services.Tenancy;
 
 import com.futuredyme.Dto.FlywayOperationRequest;
+import com.futuredyme.Dto.SchemaRequestDto;
 import com.futuredyme.Dto.TenancyDto;
 import com.futuredyme.Dto.mapping.TenancyMapper;
 import com.futuredyme.Entities.Init.InitJsonTemplate;
@@ -13,6 +14,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
 import org.flywaydb.core.Flyway;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -74,18 +76,18 @@ public class TenancyService {
     }
 
     @Transactional
-    public TenancyDto createSchema(String schemaName, String email) {
-        if (isValidDataSchemaName(schemaName)) {
-        String sql = "CREATE SCHEMA " + schemaName;
+    public TenancyDto createSchema(SchemaRequestDto schemaName) {
+        if (isValidDataSchemaName(schemaName.schemaName())) {
+            String sql = "CREATE SCHEMA " + schemaName.schemaName();
 
-        Query query = entityManager.createNativeQuery(sql);
+            Query query = entityManager.createNativeQuery(sql);
 
-        query.executeUpdate();
+            query.executeUpdate();
 
             Tenancy tenancy = new Tenancy();
             tenancy.setActive(true);
-            tenancy.setEmail(email);
-            tenancy.setSchemaName(schemaName);
+            tenancy.setEmail(schemaName.email());
+            tenancy.setSchemaName(schemaName.schemaName());
 
             Tenancy tenancySaved = tenancyRepository.saveAndFlush(tenancy);
 
@@ -101,7 +103,8 @@ public class TenancyService {
 //    @Async
     public Boolean performFlywayOperations(FlywayOperationRequest operationRequest) throws AccessDeniedException {
         String schemaName = operationRequest.schemaName();
-        if (!isValidDataSchemaName(schemaName)) throw new AccessDeniedException("API only permitted to migrate user-data schemas.");
+        if (!isValidDataSchemaName(schemaName))
+            throw new AccessDeniedException("API only permitted to migrate user-data schemas.");
         FlywayOperation beginWith = operationRequest.beginWith();
         FlywayOperation finishWith = operationRequest.finishWith();
         if (beginWith.ordinal() > finishWith.ordinal()) throw new IllegalArgumentException("Operations not in order");
@@ -130,4 +133,11 @@ public class TenancyService {
     }
 
 
+    public String generateTenancyJwt(TenancyDto tenancyDto) {
+        throw new IllegalArgumentException("Not implemented");
+    }
+
+    public String generateTenancyJwt(String email) {
+        return generateTenancyJwt(getTenancy(email));
+    }
 }
