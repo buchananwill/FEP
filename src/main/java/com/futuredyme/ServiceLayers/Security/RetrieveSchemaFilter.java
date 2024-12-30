@@ -14,22 +14,12 @@ import java.io.IOException;
 
 @Component
 public class RetrieveSchemaFilter extends OncePerRequestFilter {
-    private static final String RETRIEVE_SCHEMA_KEY = System.getenv("RETRIEVE_SCHEMA_KEY");
+    private final SecretFilterHandler secretFilterHandler = new SecretFilterHandler("retrieve-schema");
 
     @Override
     protected void doFilterInternal(@NotNull HttpServletRequest request, @NotNull HttpServletResponse response, @NotNull FilterChain filterChain)
             throws ServletException, IOException {
-        if (request.getRequestURI().contains("generateJwt")) {
-            String authorizationHeader = request.getHeader("retrieve-schema-key");
-
-            if (authorizationHeader == null) {
-                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Missing or invalid retrieve schema key header");
-            }
-
-            if (!RETRIEVE_SCHEMA_KEY.equals(authorizationHeader)) {
-                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Invalid token");
-            }
-        }
+        secretFilterHandler.filterRequest(request);
 
         filterChain.doFilter(request, response);
 

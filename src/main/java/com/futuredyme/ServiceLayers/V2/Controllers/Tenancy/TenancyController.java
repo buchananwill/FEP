@@ -52,7 +52,7 @@ public class TenancyController {
         return ResponseEntity.ok(tenancyService.checkSchemaNameAvailable(schemaName));
     }
 
-    @PostMapping("/createSchema")
+    @PostMapping("/create-schema")
     public ResponseEntity<String> createSchema(@RequestBody SchemaRequestDto schemaName) {
         if (!bucket.tryConsume(1)) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
