@@ -1,6 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Tenancy;
 
 import com.futuredyme.Dto.FlywayOperationRequest;
+import com.futuredyme.Dto.SchemaAccessJwt;
 import com.futuredyme.Dto.SchemaRequestDto;
 import com.futuredyme.Dto.TenancyDto;
 import com.futuredyme.ServiceLayers.Utils.jwt.JwtUtil;
@@ -53,7 +54,7 @@ public class TenancyController {
     }
 
     @PostMapping("/create-schema")
-    public ResponseEntity<String> createSchema(@RequestBody SchemaRequestDto schemaName) {
+    public ResponseEntity<SchemaAccessJwt> createSchema(@RequestBody SchemaRequestDto schemaName) {
         if (!bucket.tryConsume(1)) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
         } else {
@@ -64,13 +65,13 @@ public class TenancyController {
         }
 
         TenancyDto tenancyDto = tenancyService.createSchema(schemaName);
-        String tenancyJwt = tenancyService.generateTenancyJwt(tenancyDto);
+        String tenancyJwt = tenancyService.createSchemaAccessJwt(tenancyDto);
         return ResponseEntity.status(HttpStatus.CREATED).body(tenancyJwt);
     }
 
     @PostMapping("/generateJwt")
-    public ResponseEntity<String> generateJwt(@RequestBody String email) {
-        return ResponseEntity.ok((tenancyService.generateTenancyJwt(email)));
+    public ResponseEntity<SchemaAccessJwt> generateJwt(@RequestBody String email) {
+        return ResponseEntity.ok((tenancyService.createSchemaAccessJwt(email)));
     }
 
     @PostMapping("/migrate")

@@ -1,6 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Services.Tenancy;
 
 import com.futuredyme.Dto.FlywayOperationRequest;
+import com.futuredyme.Dto.SchemaAccessJwt;
 import com.futuredyme.Dto.SchemaRequestDto;
 import com.futuredyme.Dto.TenancyDto;
 import com.futuredyme.Dto.mapping.TenancyMapper;
@@ -10,11 +11,11 @@ import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import com.futuredyme.ServiceLayers.Flyway.FlywayConfig;
 import com.futuredyme.ServiceLayers.Repositories.InitJsonTemplateRepository;
 import com.futuredyme.ServiceLayers.Repositories.TenancyRepository;
+import com.futuredyme.ServiceLayers.Utils.jwt.JwtUtil;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
 import org.flywaydb.core.Flyway;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -133,11 +134,21 @@ public class TenancyService {
     }
 
 
-    public String generateTenancyJwt(TenancyDto tenancyDto) {
-        throw new IllegalArgumentException("Not implemented");
+    public SchemaAccessJwt createSchemaAccessJwt(TenancyDto tenancyDto) {
+        // Create access token
+        String schemaAccessJwt = JwtUtil.createSchemaAccessJwt(tenancyDto);
+
+        // Create + save refresh token
+        String refreshToken = this.createRefreshToken(tenancyDto);
+
+        return  new SchemaAccessJwt(schemaAccessJwt, refreshToken);
     }
 
-    public String generateTenancyJwt(String email) {
-        return generateTenancyJwt(getTenancy(email));
+    private String createRefreshToken(TenancyDto tenancyDto) {
+        return null;
+    }
+
+    public SchemaAccessJwt createSchemaAccessJwt(String email) {
+        return createSchemaAccessJwt(getTenancy(email));
     }
 }
