@@ -1,5 +1,6 @@
-package com.futuredyme.Entities.Auth;
+package com.futuredyme.Dto;
 
+import com.futuredyme.Entities.Auth.User;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Size;
 

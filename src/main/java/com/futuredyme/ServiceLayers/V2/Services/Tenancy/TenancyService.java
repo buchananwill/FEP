@@ -145,7 +145,7 @@ public class TenancyService {
     }
 
     private String createRefreshToken(TenancyDto tenancyDto) {
-        return null;
+
     }
 
     public SchemaAccessJwt createSchemaAccessJwt(String email) {

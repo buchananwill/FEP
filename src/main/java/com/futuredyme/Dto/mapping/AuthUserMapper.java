@@ -1,6 +1,6 @@
 package com.futuredyme.Dto.mapping;
 
-import com.futuredyme.Entities.Auth.AuthUserDto;
+import com.futuredyme.Dto.AuthUserDto;
 import com.futuredyme.Entities.Auth.User;
 import org.mapstruct.*;
 
