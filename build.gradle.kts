@@ -136,7 +136,7 @@ tasks {
         jsonLibrary = JsonLibrary.jackson2
         outputKind = TypeScriptOutputKind.module
         outputFileType = TypeScriptFileType.implementationFile
-        outputFile = "D:\\Coding\\FEP\\out\\typescript\\generated-types.ts"
+        outputFile = "C:\\Users\\thele\\Documents\\GitHub\\FEP\\out\\typescript\\generated-types.ts"
         optionalAnnotations = mutableListOf("javax.annotation.Nullable")
         optionalPropertiesDeclaration = OptionalPropertiesDeclaration.questionMark
         mapDate = DateMapping.asString

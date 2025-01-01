@@ -29,9 +29,9 @@ public class SecretFilterHandler {
         }
     }
 
-    private void validateSecret(String authorizationHeader) {
-        if (!secret.equals(authorizationHeader)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Invalid token");
+    private void validateSecret(String header) {
+        if (!secret.equals(header)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Invalid header");
         }
     }
 

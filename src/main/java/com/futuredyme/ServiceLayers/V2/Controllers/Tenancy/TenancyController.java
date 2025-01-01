@@ -68,11 +68,6 @@ public class TenancyController {
         return ResponseEntity.status(HttpStatus.CREATED).body(tenancyDto);
     }
 
-    @PostMapping("/generateJwt")
-    public ResponseEntity<SchemaAccessTokenDto> generateJwt(@RequestBody String email) {
-        return ResponseEntity.ok((tenancyService.createSchemaAccessJwt(email)));
-    }
-
     @PostMapping("/migrate")
     public ResponseEntity<String> migrateSchema(HttpServletRequest request, @RequestBody FlywayOperationRequest operationRequest) throws AccessDeniedException {
         String schemaName = operationRequest.schemaName();
@@ -119,8 +114,13 @@ public class TenancyController {
             log.info("Unauthorized tenancy request");
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-
     }
+
+    @PostMapping("/retrieve-schema")
+    public ResponseEntity<SchemaAccessTokenDto> generateJwt(@RequestBody String email) {
+        return ResponseEntity.ok((tenancyService.createSchemaAccessJwt(email)));
+    }
+
 
     @PostMapping("/refresh")
     public ResponseEntity<SchemaAccessTokenDto> refreshAccessToken(@RequestHeader("Authorization") String refreshTokenHeader) {

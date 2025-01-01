@@ -18,8 +18,8 @@ import java.util.UUID;
 @Table(name = "refresh_tokens", schema = "admin")
 public class RefreshToken {
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "refresh_tokens_id_gen")
-    @SequenceGenerator(name = "refresh_tokens_id_gen", sequenceName = "refresh_tokens_id_seq", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @ColumnDefault("nextval('refresh_tokens_id_seq'::regclass)")
     @Column(name = "id", nullable = false)
     private Long id;
 
@@ -61,7 +61,7 @@ public class RefreshToken {
 
     public static class Factory {
         public static RefreshToken withRawTokenAndEmail(String token, String email) {
-            RefreshToken refreshToken = new RefreshToken();
+            RefreshToken refreshToken = createNewRefreshToken();
             refreshToken.setUserId(email);
 
             String hashedToken = JwtUtil.hashToken(token);
@@ -70,8 +70,9 @@ public class RefreshToken {
             return refreshToken;
         }
 
+
         public static RefreshToken withParentToken(String refreshJwt, RefreshToken parentToken) {
-            RefreshToken refreshToken = new RefreshToken();
+            RefreshToken refreshToken = createNewRefreshToken();
             refreshToken.setParent(parentToken.getToken());
             refreshToken.setUserId(parentToken.userId);
             refreshToken.setToken(JwtUtil.hashToken(refreshJwt));
@@ -79,6 +80,17 @@ public class RefreshToken {
             parentToken.setRevoked(true);
 
             return refreshToken;
+        }
+
+        private static @org.jetbrains.annotations.NotNull RefreshToken createNewRefreshToken() {
+            RefreshToken refreshToken = new RefreshToken();
+            setDefaultTimestamps(refreshToken);
+            return refreshToken;
+        }
+
+        private static void setDefaultTimestamps(RefreshToken refreshToken) {
+            refreshToken.createdAt = OffsetDateTime.now();
+            refreshToken.updatedAt = OffsetDateTime.now();
         }
     }
 

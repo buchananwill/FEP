@@ -61,7 +61,7 @@ public class JwtUtil {
                 .subject(tenancyDto.email())
                 .id(UUID.randomUUID().toString())
                 .issuedAt(Date.from(issuedAt))
-                .expiration(Date.from(issuedAt.plus(1, ChronoUnit.WEEKS)))
+                .expiration(Date.from(issuedAt.plus(7, ChronoUnit.DAYS)))
                 .signWith(SHA_REFRESH_KEY)
                 .compact();
     }
