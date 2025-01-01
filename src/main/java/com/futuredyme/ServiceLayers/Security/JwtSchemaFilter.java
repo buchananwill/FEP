@@ -23,18 +23,20 @@ public class JwtSchemaFilter extends OncePerRequestFilter {
     protected void doFilterInternal(@NotNull HttpServletRequest request, @NotNull HttpServletResponse response, @NotNull FilterChain filterChain)
             throws ServletException, IOException {
 
-        Optional<Claims> claims = Optional.ofNullable(extractClaimsFromRequest(request));
+        if (!request.getRequestURI().contains("/tenancy/refresh")) {
+            Optional<Claims> claims = Optional.ofNullable(extractClaimsFromRequest(request));
 
-        claims.map(claims1 -> claims1.get(SCHEMA_NAME_CLAIM, String.class))
-                .ifPresentOrElse(
-                        (schemaName) -> {
-                            System.out.println(schemaName);
-                            SchemaContextHolder.setSchema(schemaName);
-                        },
-                        () -> {
-                            SchemaContextHolder.setSchema(PUBLIC_SCHEMA);
-                            logger.info(String.format("Using '%s' for unauthenticated access", PUBLIC_SCHEMA));
-                        });
+            claims.map(claims1 -> claims1.get(SCHEMA_NAME_CLAIM, String.class))
+                    .ifPresentOrElse(
+                            (schemaName) -> {
+                                System.out.println(schemaName);
+                                SchemaContextHolder.setSchema(schemaName);
+                            },
+                            () -> {
+                                SchemaContextHolder.setSchema(PUBLIC_SCHEMA);
+                                logger.info(String.format("Using '%s' for unauthenticated access", PUBLIC_SCHEMA));
+                            });
+        }
         try {
             filterChain.doFilter(request, response);
         } finally {
@@ -50,9 +52,9 @@ public class JwtSchemaFilter extends OncePerRequestFilter {
                 return JwtUtil.extractClaims(authorization.split(" ")[1].trim());
             } catch (Exception e) {
                 if (e instanceof MalformedJwtException) {
-                logger.info(e);
+                    logger.info(e);
                 } else {
-                throw new RuntimeException(e);
+                    throw new RuntimeException(e);
                 }
             }
         }
