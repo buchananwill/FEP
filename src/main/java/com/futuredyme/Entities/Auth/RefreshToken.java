@@ -1,8 +1,10 @@
 package com.futuredyme.Entities.Auth;
 
+import com.futuredyme.ServiceLayers.Utils.jwt.JwtUtil;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.ColumnDefault;
@@ -24,7 +26,7 @@ public class RefreshToken {
     @Size(max = 255)
     @NotNull
     @Column(name = "token", nullable = false)
-    private String token;
+    private String token; // stored in hashed form
 
     @Size(max = 255)
     @NotNull
@@ -52,5 +54,22 @@ public class RefreshToken {
 
     @Column(name = "session_id")
     private UUID sessionId;
+
+
+    protected RefreshToken() {
+    }
+
+    public static class Factory {
+        public static RefreshToken withRawTokenAndEmail(String token, String email) {
+            RefreshToken refreshToken = new RefreshToken();
+            refreshToken.setUserId(email);
+
+            String hashedToken = JwtUtil.hashToken(token);
+            refreshToken.setToken(hashedToken);
+
+            return refreshToken;
+        }
+    }
+
 
 }

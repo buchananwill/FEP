@@ -1,15 +1,17 @@
 package com.futuredyme.ServiceLayers.V2.Services.Tenancy;
 
 import com.futuredyme.Dto.FlywayOperationRequest;
-import com.futuredyme.Dto.SchemaAccessJwt;
+import com.futuredyme.Dto.SchemaAccessTokenDto;
 import com.futuredyme.Dto.SchemaRequestDto;
 import com.futuredyme.Dto.TenancyDto;
 import com.futuredyme.Dto.mapping.TenancyMapper;
+import com.futuredyme.Entities.Auth.RefreshToken;
 import com.futuredyme.Entities.Init.InitJsonTemplate;
 import com.futuredyme.Entities.Public.Tenancy;
 import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import com.futuredyme.ServiceLayers.Flyway.FlywayConfig;
 import com.futuredyme.ServiceLayers.Repositories.InitJsonTemplateRepository;
+import com.futuredyme.ServiceLayers.Repositories.RefreshTokenRepository;
 import com.futuredyme.ServiceLayers.Repositories.TenancyRepository;
 import com.futuredyme.ServiceLayers.Utils.jwt.JwtUtil;
 import jakarta.persistence.EntityManager;
@@ -48,11 +50,13 @@ public class TenancyService {
     public static final String DATA_SCHEMA_PREFIX = "org_";
     private final TenancyRepository tenancyRepository;
     private final TenancyMapper tenancyMapper;
+    private final RefreshTokenRepository refreshTokenRepository;
 
 
     public TenancyService(EntityManager entityManager,
                           TenancyRepository tenancyRepository, FlywayConfig flywayConfig,
-                          TenancyMapper tenancyMapper, InitJsonTemplateRepository initJsonTemplateRepository) {
+                          TenancyMapper tenancyMapper, InitJsonTemplateRepository initJsonTemplateRepository,
+                          RefreshTokenRepository refreshTokenRepository) {
 
         this.entityManager = entityManager;
 
@@ -60,6 +64,7 @@ public class TenancyService {
         this.flywayConfig = flywayConfig;
         this.tenancyMapper = tenancyMapper;
         this.initJsonTemplateRepository = initJsonTemplateRepository;
+        this.refreshTokenRepository = refreshTokenRepository;
     }
 
     public Boolean checkSchemaNameAvailable(String schemaName) {
@@ -134,21 +139,29 @@ public class TenancyService {
     }
 
 
-    public SchemaAccessJwt createSchemaAccessJwt(TenancyDto tenancyDto) {
+    @Transactional
+    public SchemaAccessTokenDto createSchemaAccessJwt(TenancyDto tenancyDto) {
         // Create access token
         String schemaAccessJwt = JwtUtil.createSchemaAccessJwt(tenancyDto);
 
         // Create + save refresh token
         String refreshToken = this.createRefreshToken(tenancyDto);
+        saveRefreshToken(refreshToken, tenancyDto);
 
-        return  new SchemaAccessJwt(schemaAccessJwt, refreshToken);
+        return new SchemaAccessTokenDto(schemaAccessJwt, refreshToken);
+    }
+
+    private void saveRefreshToken(String refreshToken, TenancyDto tenancyDto) {
+        RefreshToken token = RefreshToken.Factory.withRawTokenAndEmail(refreshToken, tenancyDto.email());
+        refreshTokenRepository.saveAndFlush(token);
     }
 
     private String createRefreshToken(TenancyDto tenancyDto) {
-
+        return JwtUtil.createSchemaRefreshJwt(tenancyDto);
     }
 
-    public SchemaAccessJwt createSchemaAccessJwt(String email) {
+    @Transactional
+    public SchemaAccessTokenDto createSchemaAccessJwt(String email) {
         return createSchemaAccessJwt(getTenancy(email));
     }
 }
