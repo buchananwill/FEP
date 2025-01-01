@@ -89,4 +89,11 @@ public class JwtUtil {
             throw new RuntimeException("SHA-256 algorithm not available", e);
         }
     }
+
+    public static void checkRefreshIsNotExpired(String refreshToken) {
+        Claims claims = parseRefreshToken(refreshToken);
+        if (claims.getExpiration().before(Date.from(Instant.now()))) {
+            throw new IllegalArgumentException("Invalid or expired token"); // TODO: add a custom exception(s) to handle token failure scenarios
+        };
+    }
 }

@@ -76,6 +76,8 @@ public class RefreshToken {
             refreshToken.setUserId(parentToken.userId);
             refreshToken.setToken(JwtUtil.hashToken(refreshJwt));
 
+            parentToken.setRevoked(true);
+
             return refreshToken;
         }
     }

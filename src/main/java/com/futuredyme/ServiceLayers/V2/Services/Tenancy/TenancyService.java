@@ -168,6 +168,8 @@ public class TenancyService {
 
     @Transactional
     public SchemaAccessTokenDto redeemRefreshToken(String refreshToken) {
+        JwtUtil.checkRefreshIsNotExpired(refreshToken);
+
         String hashedToken = JwtUtil.hashToken(refreshToken);
         RefreshToken refreshTokenEntity = getRefreshToken(hashedToken);
 
@@ -187,7 +189,7 @@ public class TenancyService {
     private @NotNull RefreshToken getRefreshToken(String hashedToken) {
         RefreshToken refreshTokenEntity = refreshTokenRepository.findByToken(hashedToken).orElseThrow(() -> new NoSuchElementException("Token not found in database"));
         if (refreshTokenEntity.getRevoked()) {
-            throw new IllegalArgumentException("Refresh token has been revoked");
+            throw new IllegalArgumentException("Invalid or expired token");
         }
         return refreshTokenEntity;
     }
