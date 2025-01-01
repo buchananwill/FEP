@@ -50,7 +50,7 @@ public class RefreshToken {
 
     @Size(max = 255)
     @Column(name = "parent")
-    private String parent;
+    private String parent; // hash of previous token (connects to "token" field)
 
     @Column(name = "session_id")
     private UUID sessionId;
@@ -66,6 +66,15 @@ public class RefreshToken {
 
             String hashedToken = JwtUtil.hashToken(token);
             refreshToken.setToken(hashedToken);
+
+            return refreshToken;
+        }
+
+        public static RefreshToken withParentToken(String refreshJwt, RefreshToken parentToken) {
+            RefreshToken refreshToken = new RefreshToken();
+            refreshToken.setParent(parentToken.getToken());
+            refreshToken.setUserId(parentToken.userId);
+            refreshToken.setToken(JwtUtil.hashToken(refreshJwt));
 
             return refreshToken;
         }

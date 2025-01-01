@@ -18,12 +18,14 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
 import org.flywaydb.core.Flyway;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.file.AccessDeniedException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -139,29 +141,61 @@ public class TenancyService {
     }
 
 
-    @Transactional
-    public SchemaAccessTokenDto createSchemaAccessJwt(TenancyDto tenancyDto) {
-        // Create access token
+    
+    private SchemaAccessTokenDto createSchemaAccessJwt(TenancyDto tenancyDto) {
         String schemaAccessJwt = JwtUtil.createSchemaAccessJwt(tenancyDto);
 
-        // Create + save refresh token
-        String refreshToken = this.createRefreshToken(tenancyDto);
-        saveRefreshToken(refreshToken, tenancyDto);
+        String refreshToken = this.createAndSaveRootRefreshToken(tenancyDto);
 
         return new SchemaAccessTokenDto(schemaAccessJwt, refreshToken);
     }
 
-    private void saveRefreshToken(String refreshToken, TenancyDto tenancyDto) {
+    private void saveRootRefreshToken(String refreshToken, TenancyDto tenancyDto) {
         RefreshToken token = RefreshToken.Factory.withRawTokenAndEmail(refreshToken, tenancyDto.email());
         refreshTokenRepository.saveAndFlush(token);
     }
 
-    private String createRefreshToken(TenancyDto tenancyDto) {
-        return JwtUtil.createSchemaRefreshJwt(tenancyDto);
+    private String createAndSaveRootRefreshToken(TenancyDto tenancyDto) {
+        String refreshJwt = JwtUtil.createSchemaRefreshJwt(tenancyDto);
+        saveRootRefreshToken(refreshJwt, tenancyDto);
+        return refreshJwt;
     }
 
     @Transactional
     public SchemaAccessTokenDto createSchemaAccessJwt(String email) {
         return createSchemaAccessJwt(getTenancy(email));
+    }
+
+    @Transactional
+    public SchemaAccessTokenDto redeemRefreshToken(String refreshToken) {
+        String hashedToken = JwtUtil.hashToken(refreshToken);
+        RefreshToken refreshTokenEntity = getRefreshToken(hashedToken);
+
+        TenancyDto tenancyDto = getTenancyDto(refreshTokenEntity);
+
+        String nextAccessToken = JwtUtil.createSchemaAccessJwt(tenancyDto);
+        String nextRefresh = rotateRefreshToken(refreshTokenEntity, tenancyDto);
+
+        return new SchemaAccessTokenDto(nextAccessToken, nextRefresh);
+    }
+
+    private TenancyDto getTenancyDto(RefreshToken refreshTokenEntity) {
+        String userId = refreshTokenEntity.getUserId();
+        return getTenancy(userId);
+    }
+
+    private @NotNull RefreshToken getRefreshToken(String hashedToken) {
+        RefreshToken refreshTokenEntity = refreshTokenRepository.findByToken(hashedToken).orElseThrow(() -> new NoSuchElementException("Token not found in database"));
+        if (refreshTokenEntity.getRevoked()) {
+            throw new IllegalArgumentException("Refresh token has been revoked");
+        }
+        return refreshTokenEntity;
+    }
+
+    private String rotateRefreshToken(RefreshToken parentToken, TenancyDto tenancyDto) {
+        String refreshJwt = JwtUtil.createSchemaRefreshJwt(tenancyDto);
+        RefreshToken nextTokenEntity = RefreshToken.Factory.withParentToken(refreshJwt, parentToken);
+        refreshTokenRepository.saveAndFlush(nextTokenEntity);
+        return refreshJwt;
     }
 }

@@ -54,7 +54,7 @@ public class TenancyController {
     }
 
     @PostMapping("/create-schema")
-    public ResponseEntity<SchemaAccessTokenDto> createSchema(@RequestBody SchemaRequestDto schemaName) {
+    public ResponseEntity<TenancyDto> createSchema(@RequestBody SchemaRequestDto schemaName) {
         if (!bucket.tryConsume(1)) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
         } else {
@@ -65,8 +65,7 @@ public class TenancyController {
         }
 
         TenancyDto tenancyDto = tenancyService.createSchema(schemaName);
-        String tenancyJwt = tenancyService.createSchemaAccessJwt(tenancyDto);
-        return ResponseEntity.status(HttpStatus.CREATED).body(tenancyJwt);
+        return ResponseEntity.status(HttpStatus.CREATED).body(tenancyDto);
     }
 
     @PostMapping("/generateJwt")
@@ -121,6 +120,13 @@ public class TenancyController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<SchemaAccessTokenDto> refreshAccessToken(@RequestHeader("Authorization") String refreshTokenHeader) {
+        String refreshToken = refreshTokenHeader.replace("Bearer ", "");
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(tenancyService.redeemRefreshToken(refreshToken));
     }
 
 }

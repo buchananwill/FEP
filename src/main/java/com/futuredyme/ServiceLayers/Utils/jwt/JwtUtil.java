@@ -34,7 +34,14 @@ public class JwtUtil {
                 .build()
                 .parseSignedClaims(jwt)
                 .getPayload();
+    }
 
+    public static Claims parseRefreshToken(String refreshToken) {
+        return Jwts.parser()
+                .verifyWith(SHA_REFRESH_KEY)
+                .build()
+                .parseSignedClaims(refreshToken)
+                .getPayload();
     }
 
     public static String createSchemaAccessJwt(TenancyDto tenancyDto) {
