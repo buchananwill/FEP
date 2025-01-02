@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services.Tenancy.Init;
 
+import com.futuredyme.Dto.InitJsonTemplateDto;
 import com.futuredyme.Entities.Init.InitJsonTemplate;
 import com.futuredyme.ServiceLayers.Repositories.InitJsonTemplateRepository;
 import org.slf4j.Logger;
@@ -25,8 +26,8 @@ public class InitDataPipelineService {
 
 
     // TODO: Handle scenario of template not found (and other sad pathways).
-    @Transactional
     @Async
+    @Transactional
     public void processInitialization(Long templateId) {
         // Retrieve the entire pathway (ancestor to descendant)
         Comparator<InitJsonTemplate> templateComparator = (temp1, temp2) -> {
@@ -36,9 +37,9 @@ public class InitDataPipelineService {
             if (i != 0) return i;
             else return Math.toIntExact(temp1.getId() - temp2.getId());
         };
-        List<InitJsonTemplate> templates = null;
+        List<InitJsonTemplateDto> templates = null;
         try {
-            templates = repository.findPathwayByTemplateId(templateId).stream().sorted(templateComparator).toList();
+            templates = repository.findPathwayByTemplateId(templateId).stream().sorted(templateComparator).map(InitJsonTemplate::convertToDto).toList();
         } catch (Exception e) {
             log.error(e.getMessage());
             throw new RuntimeException(e);

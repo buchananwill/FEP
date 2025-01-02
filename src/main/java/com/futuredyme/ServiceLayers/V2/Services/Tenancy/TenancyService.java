@@ -19,6 +19,7 @@ import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
 import org.flywaydb.core.Flyway;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +27,7 @@ import java.nio.file.AccessDeniedException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -108,11 +110,9 @@ public class TenancyService {
     }
 
     @Transactional
-//    @Async
-    public Boolean performFlywayOperations(FlywayOperationRequest operationRequest) throws AccessDeniedException {
-        String schemaName = operationRequest.schemaName();
-        if (!isValidDataSchemaName(schemaName))
-            throw new AccessDeniedException("API only permitted to migrate user-data schemas.");
+    @Async
+    public CompletableFuture<Boolean> performFlywayOperations(FlywayOperationRequest operationRequest) {
+
         FlywayOperation beginWith = operationRequest.beginWith();
         FlywayOperation finishWith = operationRequest.finishWith();
         if (beginWith.ordinal() > finishWith.ordinal()) throw new IllegalArgumentException("Operations not in order");
@@ -127,7 +127,7 @@ public class TenancyService {
             operations.get(i).run();
         }
 
-        return true;//CompletableFuture.completedFuture(true);
+        return CompletableFuture.completedFuture(true);
     }
 
     public TenancyDto getTenancy(String email) {

@@ -20,8 +20,7 @@ import org.springframework.web.bind.annotation.*;
 import java.nio.file.AccessDeniedException;
 import java.time.Duration;
 import java.util.Set;
-
-import static com.futuredyme.ServiceLayers.Security.JwtSchemaFilter.SCHEMA_NAME_CLAIM;
+import java.util.concurrent.CompletableFuture;
 
 @Slf4j
 @RestController
@@ -69,30 +68,19 @@ public class TenancyController {
     }
 
     @PostMapping("/migrate")
-    public ResponseEntity<String> migrateSchema(HttpServletRequest request, @RequestBody FlywayOperationRequest operationRequest) throws AccessDeniedException {
-        String schemaName = operationRequest.schemaName();
+    public ResponseEntity<String> migrateSchema(@RequestBody FlywayOperationRequest operationRequest) {
         if (!bucket.tryConsume(1)) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
         } else {
-            String authorization = request.getHeader("authorization");
-            if (authorization != null) {
-                Claims claims = JwtUtil.extractClaims(authorization.split(" ")[1].trim());
-                String schemaNameFromClaim = claims.get(SCHEMA_NAME_CLAIM, String.class);
-                if (schemaNameFromClaim.equals(schemaName)) {
-//                    CompletableFuture<Boolean> completableFuture = tenancyService.performFlywayOperations(operationRequest);
-                    Boolean outcome = tenancyService.performFlywayOperations(operationRequest);
-//                    completableFuture.thenAccept((outcome) -> {
-                    log.info(outcome.toString());
-                    if (outcome && operationRequest.targetTemplateId() != null && Set.of(FlywayOperation.BASELINE, FlywayOperation.CLEAN).contains(operationRequest.beginWith())) {
-                        initDataPipelineService.processInitialization(operationRequest.targetTemplateId());
-                    }
-//                    });
-                    return ResponseEntity.status(HttpStatus.CREATED).body("Migration begun to latest version.");
+            CompletableFuture<Boolean> completableFuture = tenancyService.performFlywayOperations(operationRequest);
+            completableFuture.thenAccept((outcome) -> {
+                log.info(outcome.toString());
+                if (outcome && operationRequest.targetTemplateId() != null && Set.of(FlywayOperation.BASELINE, FlywayOperation.CLEAN).contains(operationRequest.beginWith())) {
+                    initDataPipelineService.processInitialization(operationRequest.targetTemplateId());
                 }
-            }
+            });
+            return ResponseEntity.status(HttpStatus.CREATED).body("Migration begun to latest version.");
         }
-        log.info("Unauthenticated schema migration request: {}", schemaName);
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(String.format("Claimant not authorized to migrate the requested schema: %s", schemaName));
     }
 
 

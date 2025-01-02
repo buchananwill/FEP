@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.V2.Services.Tenancy.Init;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.futuredyme.Dto.InitJsonTemplateDto;
 import com.futuredyme.Entities.Init.InitJsonTemplate;
 import com.futuredyme.ServiceLayers.Security.SchemaContextHolder;
 import com.futuredyme.ServiceLayers.V2.Services.Tenancy.TenancyService;
@@ -28,18 +29,16 @@ public class InitDataProcessor {
         this.tenancyService = tenancyService;
     }
 
-
-//    @Async
-    public void process(List<InitJsonTemplate> templates) {
+    public void process(List<InitJsonTemplateDto> templates) {
 
         try {
-            for (InitJsonTemplate template : templates) {
-                InitDataTypeEnum dataType = template.getDataTypeEnum();
-                boolean processed = processTemplate(dataType.getContext(), template.getContent());
+            for (InitJsonTemplateDto template : templates) {
+                InitDataTypeEnum dataType = InitDataTypeEnum.fromName(template.dataType().name());;
+                boolean processed = processTemplate(dataType.getContext(), template.content());
                 if (processed) {
-                    log.info("Processed template: {}", template.getName());
+                    log.info("Processed template: {}", template.name());
                 }
-                tenancyService.setTenancyBaseline(SchemaContextHolder.getSchema(), template.getName());
+                tenancyService.setTenancyBaseline(SchemaContextHolder.getSchema(), template.name());
             }
         } catch (Exception e) {
             log.error(e.getMessage());
