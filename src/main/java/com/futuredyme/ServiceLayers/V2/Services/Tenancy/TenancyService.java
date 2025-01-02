@@ -143,6 +143,9 @@ public class TenancyService {
 
     
     private SchemaAccessTokenDto createSchemaAccessJwt(TenancyDto tenancyDto) {
+        if (tenancyDto.schemaName() == null) {
+            return new SchemaAccessTokenDto(null, null);
+        }
         String schemaAccessJwt = JwtUtil.createSchemaAccessJwt(tenancyDto);
 
         String refreshToken = this.createAndSaveRootRefreshToken(tenancyDto);
