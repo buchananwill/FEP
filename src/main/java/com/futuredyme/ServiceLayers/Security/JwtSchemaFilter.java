@@ -24,9 +24,9 @@ public class JwtSchemaFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
 
         if (!request.getRequestURI().contains("/tenancy/refresh")) {
-            Optional<Claims> claims = Optional.ofNullable(extractClaimsFromRequest(request));
+            Optional<Claims> optionalClaims = extractClaimsFromRequest(request);
 
-            claims.map(claims1 -> claims1.get(SCHEMA_NAME_CLAIM, String.class))
+            optionalClaims.map(claims -> claims.get(SCHEMA_NAME_CLAIM, String.class))
                     .ifPresentOrElse(
                             (schemaName) -> {
                                 System.out.println(schemaName);
@@ -45,11 +45,11 @@ public class JwtSchemaFilter extends OncePerRequestFilter {
         }
     }
 
-    private Claims extractClaimsFromRequest(HttpServletRequest request) {
+    private Optional<Claims> extractClaimsFromRequest(HttpServletRequest request) {
         String authorization = request.getHeader("authorization");
         if (authorization != null) {
             try {
-                return JwtUtil.extractClaims(authorization.split(" ")[1].trim());
+                return Optional.of(JwtUtil.extractClaims(authorization.split(" ")[1].trim()));
             } catch (Exception e) {
                 if (e instanceof MalformedJwtException) {
                     logger.info(e);
@@ -58,7 +58,7 @@ public class JwtSchemaFilter extends OncePerRequestFilter {
                 }
             }
         }
-        return null;
+        return Optional.empty();
     }
 
 }
