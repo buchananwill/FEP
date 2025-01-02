@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.time.OffsetDateTime;
 
@@ -16,8 +17,8 @@ import java.time.OffsetDateTime;
 @Table(name = "tenancy", schema = "public")
 public class Tenancy {
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "tenancy_id_gen")
-    @SequenceGenerator(name = "tenancy_id_gen", sequenceName = "tenancy_id_seq")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "tenancy_id_seq_gen")
+    @SequenceGenerator(name = "tenancy_id_seq_gen", sequenceName = "public.tenancy_id_seq", allocationSize = 1)
     @Column(name = "id", nullable = false)
     private Long id;
 

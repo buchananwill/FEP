@@ -4,6 +4,7 @@ import com.futuredyme.Entities.Init.InitJsonTemplate;
 import com.futuredyme.ServiceLayers.Repositories.InitJsonTemplateRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,6 +26,7 @@ public class InitDataPipelineService {
 
     // TODO: Handle scenario of template not found (and other sad pathways).
     @Transactional
+    @Async
     public void processInitialization(Long templateId) {
         // Retrieve the entire pathway (ancestor to descendant)
         Comparator<InitJsonTemplate> templateComparator = (temp1, temp2) -> {
