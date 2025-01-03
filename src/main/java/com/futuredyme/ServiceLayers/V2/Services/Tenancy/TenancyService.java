@@ -110,6 +110,12 @@ public class TenancyService {
 
     }
 
+    @Async
+    public CompletableFuture<Boolean> resetSession() {
+        entityManager.createNativeQuery("DISCARD ALL");
+        return CompletableFuture.completedFuture(true);
+    }
+
     @Transactional
     @Async
     public CompletableFuture<Boolean> performFlywayOperations(FlywayOperationRequest operationRequest) {

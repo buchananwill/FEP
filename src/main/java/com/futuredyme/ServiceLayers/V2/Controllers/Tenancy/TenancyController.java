@@ -69,8 +69,15 @@ public class TenancyController {
         if (!bucket.tryConsume(1)) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
         } else {
-            CompletableFuture<Boolean> completableFuture = tenancyService.performFlywayOperations(operationRequest);
-            completableFuture.thenAccept((outcome) -> {
+            CompletableFuture<Boolean> completableFutureFlyway = tenancyService.performFlywayOperations(operationRequest);
+            CompletableFuture<Boolean> completableFutureSession = completableFutureFlyway.thenCompose((outcome) -> {
+                if (outcome) {
+                    return tenancyService.resetSession();
+                } else {
+                    return CompletableFuture.completedFuture(false);
+                }
+            });
+            completableFutureSession.thenAccept((outcome) -> {
                 log.info(outcome.toString());
                 if (outcome && operationRequest.targetTemplateId() != null && Set.of(FlywayOperation.BASELINE, FlywayOperation.CLEAN).contains(operationRequest.beginWith())) {
                     initDataPipelineService.processInitialization(operationRequest.targetTemplateId());
