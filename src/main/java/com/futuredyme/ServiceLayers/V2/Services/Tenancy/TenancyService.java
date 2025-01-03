@@ -16,13 +16,16 @@ import com.futuredyme.ServiceLayers.V2.Services.Tenancy.Init.InitJsonTemplatePat
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
+import lombok.extern.slf4j.Slf4j;
 import org.flywaydb.core.Flyway;
+import org.hibernate.Session;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -30,6 +33,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+@Slf4j
 @Service
 public class TenancyService {
 
@@ -112,7 +116,26 @@ public class TenancyService {
 
     @Async
     public CompletableFuture<Boolean> resetSession() {
-        entityManager.createNativeQuery("DISCARD ALL");
+        log.info("Resetting session");
+//        entityManager.createNativeQuery("DISCARD ALL");
+        // Execute DISCARD ALL using JDBC
+        entityManager.unwrap(Session.class).doWork(connection -> {
+            try (Statement statement = connection.createStatement()) {
+                statement.execute("DISCARD ALL");
+            }
+        });
+//        entityManager.unwrap(Session.class).doWork(connection -> {
+//            try (Statement statement = connection.createStatement()) {
+//                statement.execute("SELECT setval('revinfo_seq', (SELECT COALESCE(MAX(rev), 1) FROM revinfo), true);");
+//            }
+//        });
+
+        entityManager.clear();
+
+        entityManager.getEntityManagerFactory().getCache().evictAll();
+
+        entityManager.unwrap(Session.class).getSessionFactory().getCache().evictAllRegions();
+        log.info("Caches evicted");
         return CompletableFuture.completedFuture(true);
     }
 

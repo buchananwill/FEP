@@ -67,7 +67,8 @@ public class CycleSubspan implements
     @Getter
     @Basic
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "cycle_subspan_seq")
+    @SequenceGenerator(name = "cycle_subspan_seq", sequenceName = "cycle_subspan_seq", allocationSize = 1)
     private Long id;
 
     @Setter
