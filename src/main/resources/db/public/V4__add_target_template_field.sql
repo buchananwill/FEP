@@ -1,0 +1,1 @@
+alter table tenancy add column target_init_json_template bigint references init_json_template(id)

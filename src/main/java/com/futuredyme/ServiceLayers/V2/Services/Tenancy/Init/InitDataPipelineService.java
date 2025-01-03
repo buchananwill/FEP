@@ -18,33 +18,21 @@ public class InitDataPipelineService {
     private static final Logger log = LoggerFactory.getLogger(InitDataPipelineService.class);
     private final InitDataProcessor initDataProcessor;
     private final InitJsonTemplateRepository repository;
+    private final InitJsonTemplatePathwayHelper initJsonTemplatePathwayHelper;
 
-    public InitDataPipelineService(InitDataProcessor initDataProcessor, InitJsonTemplateRepository repository) {
+    public InitDataPipelineService(InitDataProcessor initDataProcessor, InitJsonTemplateRepository repository, InitJsonTemplatePathwayHelper initJsonTemplatePathwayHelper) {
         this.initDataProcessor = initDataProcessor;
         this.repository = repository;
+        this.initJsonTemplatePathwayHelper = initJsonTemplatePathwayHelper;
     }
 
 
     // TODO: Handle scenario of template not found (and other sad pathways).
     @Async
-    @Transactional
     public void processInitialization(Long templateId) {
-        // Retrieve the entire pathway (ancestor to descendant)
-        Comparator<InitJsonTemplate> templateComparator = (temp1, temp2) -> {
-            if (temp1.getClosureManager().isNonSelfAncestorOf(temp2)) return -1;
-            else if (temp2.getClosureManager().isNonSelfAncestorOf(temp1)) return 1;
-            int i =  temp2.getClosuresAsParent().size() - temp1.getClosuresAsParent().size();
-            if (i != 0) return i;
-            else return Math.toIntExact(temp1.getId() - temp2.getId());
-        };
-        List<InitJsonTemplateDto> templates = null;
-        try {
-            templates = repository.findPathwayByTemplateId(templateId).stream().sorted(templateComparator).map(InitJsonTemplate::convertToDto).toList();
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            throw new RuntimeException(e);
-        }
-        System.out.println(templates.size());
+
+
+        List<InitJsonTemplateDto> templates = initJsonTemplatePathwayHelper.getTopologicallySortedPathway(templateId);
 
         // Process the templates
         initDataProcessor.process(templates);

@@ -1,9 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Tenancy;
 
-import com.futuredyme.Dto.FlywayOperationRequest;
-import com.futuredyme.Dto.SchemaAccessTokenDto;
-import com.futuredyme.Dto.SchemaRequestDto;
-import com.futuredyme.Dto.TenancyDto;
+import com.futuredyme.Dto.*;
 import com.futuredyme.ServiceLayers.Utils.jwt.JwtUtil;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Services.Tenancy.FlywayOperation;
@@ -81,6 +78,11 @@ public class TenancyController {
             });
             return ResponseEntity.status(HttpStatus.CREATED).body("Migration begun to latest version.");
         }
+    }
+
+    @GetMapping("/initialization-status")
+    public ResponseEntity<TemplateProgress> getTemplateInitializationProgress() {
+        return ResponseEntity.ok(tenancyService.getTemplateProgress());
     }
 
 

@@ -6,24 +6,31 @@ import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.ServiceLayers.Config.MapperProvider;
+import com.futuredyme.ServiceLayers.Repositories.InitJsonTemplateRepository;
 import com.futuredyme.ServiceLayers.V2.Services.Tenancy.Init.InitDataTypeEnum;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.NoSuchElementException;
 
+@Slf4j
 @NamedEntityGraph(
         name = InitJsonTemplate.INIT_JSON_TEMPLATE_GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "name"),
                 @NamedAttributeNode(value = "content"),
                 @NamedAttributeNode(value = "dataType", subgraph = "dataType.subgraph"),
+                @NamedAttributeNode(value = "closuresAsParent")
         },
         subgraphs = {
                 @NamedSubgraph(
@@ -81,6 +88,8 @@ public class InitJsonTemplate implements ClosureNode<InitJsonTemplate, InitJsonT
         this.content = content;
         closureManager.addRecursiveRelationship();
     }
+
+
 
     @Override
     public List<InitJsonTemplateClosure> getClosuresAsParent() {

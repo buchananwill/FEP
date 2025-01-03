@@ -1,9 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services.Tenancy;
 
-import com.futuredyme.Dto.FlywayOperationRequest;
-import com.futuredyme.Dto.SchemaAccessTokenDto;
-import com.futuredyme.Dto.SchemaRequestDto;
-import com.futuredyme.Dto.TenancyDto;
+import com.futuredyme.Dto.*;
 import com.futuredyme.Dto.mapping.TenancyMapper;
 import com.futuredyme.Entities.Auth.RefreshToken;
 import com.futuredyme.Entities.Init.InitJsonTemplate;
@@ -13,17 +10,19 @@ import com.futuredyme.ServiceLayers.Flyway.FlywayConfig;
 import com.futuredyme.ServiceLayers.Repositories.InitJsonTemplateRepository;
 import com.futuredyme.ServiceLayers.Repositories.RefreshTokenRepository;
 import com.futuredyme.ServiceLayers.Repositories.TenancyRepository;
+import com.futuredyme.ServiceLayers.Security.SchemaContextHolder;
 import com.futuredyme.ServiceLayers.Utils.jwt.JwtUtil;
+import com.futuredyme.ServiceLayers.V2.Services.Tenancy.Init.InitJsonTemplatePathwayHelper;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
 import org.flywaydb.core.Flyway;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.file.AccessDeniedException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -40,6 +39,7 @@ public class TenancyService {
 
     private final FlywayConfig flywayConfig;
     private final InitJsonTemplateRepository initJsonTemplateRepository;
+    private final InitJsonTemplatePathwayHelper initJsonTemplatePathwayHelper;
 
 
     // Method to validate schema name
@@ -60,7 +60,7 @@ public class TenancyService {
     public TenancyService(EntityManager entityManager,
                           TenancyRepository tenancyRepository, FlywayConfig flywayConfig,
                           TenancyMapper tenancyMapper, InitJsonTemplateRepository initJsonTemplateRepository,
-                          RefreshTokenRepository refreshTokenRepository) {
+                          RefreshTokenRepository refreshTokenRepository, InitJsonTemplatePathwayHelper initJsonTemplatePathwayHelper) {
 
         this.entityManager = entityManager;
 
@@ -69,6 +69,7 @@ public class TenancyService {
         this.tenancyMapper = tenancyMapper;
         this.initJsonTemplateRepository = initJsonTemplateRepository;
         this.refreshTokenRepository = refreshTokenRepository;
+        this.initJsonTemplatePathwayHelper = initJsonTemplatePathwayHelper;
     }
 
     public Boolean checkSchemaNameAvailable(String schemaName) {
@@ -135,9 +136,9 @@ public class TenancyService {
     }
 
     @Transactional
-    public void setTenancyBaseline(String schema, String name) {
-        InitJsonTemplate byName = initJsonTemplateRepository.findByName(name);
-        tenancyRepository.findBySchemaName(schema).forEach(tenancy -> tenancy.setInitJsonTemplateBaseline(byName));
+    public void setTenancyBaseline(@Nullable String name) {
+        InitJsonTemplate byName = name != null ? initJsonTemplateRepository.findByName(name) : null;
+        tenancyRepository.findBySchemaName(SchemaContextHolder.getSchema()).forEach(tenancy -> tenancy.setInitJsonTemplateBaseline(byName));
     }
 
 
@@ -202,5 +203,34 @@ public class TenancyService {
         RefreshToken nextTokenEntity = RefreshToken.Factory.withParentToken(refreshJwt, parentToken);
         refreshTokenRepository.saveAndFlush(nextTokenEntity);
         return refreshJwt;
+    }
+
+    public TemplateProgress getTemplateProgress() {
+        String schema = SchemaContextHolder.getSchema();
+        List<Tenancy> bySchemaName = tenancyRepository.findBySchemaName(schema);
+        Tenancy tenancy = bySchemaName.get(0);
+        Long currentTemplateId = tenancy.getInitJsonTemplateBaseline().getId();
+        Long targetTemplateId = tenancy.getTargetInitJsonTemplate().getId();
+        List<InitJsonTemplateDto> topologicallySortedPathway = initJsonTemplatePathwayHelper.getTopologicallySortedPathway(targetTemplateId);
+        List<String> completedTemplates = new ArrayList<>();
+        List<String> queuedTemplates = new ArrayList<>();
+        boolean nextQueued = currentTemplateId == null;
+        for (InitJsonTemplateDto initJsonTemplateDto : topologicallySortedPathway) {
+            String name = initJsonTemplateDto.name();
+            if (!nextQueued) {
+                completedTemplates.add(name);
+            } else {
+                queuedTemplates.add(name);
+            }
+            nextQueued = nextQueued || initJsonTemplateDto.id().equals(currentTemplateId);
+        }
+        return new TemplateProgress(completedTemplates, queuedTemplates);
+    }
+
+    @Transactional
+    public void setTenancyTargetTemplate(InitJsonTemplateDto initJsonTemplateDto) {
+        InitJsonTemplate initJsonTemplate = initJsonTemplateRepository.findById(initJsonTemplateDto.id()).orElseThrow(NoSuchElementException::new);
+        tenancyRepository.findBySchemaName(SchemaContextHolder.getSchema())
+                .forEach(tenancy -> tenancy.setTargetInitJsonTemplate(initJsonTemplate));
     }
 }

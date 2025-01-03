@@ -40,4 +40,8 @@ public class Tenancy {
     @JoinColumn(name = "init_json_template_baseline")
     private InitJsonTemplate initJsonTemplateBaseline;
 
+    @ManyToOne
+    @JoinColumn(name = "target_init_json_template")
+    private InitJsonTemplate targetInitJsonTemplate;
+
 }

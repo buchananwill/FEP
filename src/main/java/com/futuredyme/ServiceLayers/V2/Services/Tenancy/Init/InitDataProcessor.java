@@ -30,7 +30,8 @@ public class InitDataProcessor {
     }
 
     public void process(List<InitJsonTemplateDto> templates) {
-
+        tenancyService.setTenancyBaseline(null);
+        tenancyService.setTenancyTargetTemplate(templates.get(templates.size()-1));
         try {
             for (InitJsonTemplateDto template : templates) {
                 InitDataTypeEnum dataType = InitDataTypeEnum.fromName(template.dataType().name());;
@@ -38,7 +39,7 @@ public class InitDataProcessor {
                 if (processed) {
                     log.info("Processed template: {}", template.name());
                 }
-                tenancyService.setTenancyBaseline(SchemaContextHolder.getSchema(), template.name());
+                tenancyService.setTenancyBaseline(template.name());
             }
         } catch (Exception e) {
             log.error(e.getMessage());
