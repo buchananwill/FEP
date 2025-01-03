@@ -16,13 +16,18 @@ import com.futuredyme.ServiceLayers.V2.Services.Tenancy.Init.InitJsonTemplatePat
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
+import lombok.extern.slf4j.Slf4j;
 import org.flywaydb.core.Flyway;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -30,9 +35,22 @@ import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+@Slf4j
 @Service
 public class TenancyService {
 
+    public static final String TRUNCATE_QUERY = """
+            DO $$ 
+            DECLARE
+                table_name RECORD;
+            BEGIN
+                FOR table_name IN
+                    SELECT tablename FROM pg_tables WHERE schemaname = :schemaName
+                LOOP
+                    EXECUTE format('TRUNCATE TABLE %I.%I CASCADE', :schemaName, table_name.tablename);
+                END LOOP;
+            END $$;
+            """;
     // Define the regex pattern
     private static final Pattern SCHEMA_NAME_PATTERN = Pattern.compile("^org_[A-Za-z0-9_]*$");
     private static final String DATA_MIGRATIONS = System.getenv("MIGRATIONS");
@@ -112,7 +130,21 @@ public class TenancyService {
 
     @Async
     public CompletableFuture<Boolean> resetSession() {
-        entityManager.createNativeQuery("DISCARD ALL");
+        log.info("Resetting session");
+//        entityManager.createNativeQuery("DISCARD ALL");
+        // Execute DISCARD ALL using JDBC
+        entityManager.unwrap(Session.class).doWork(connection -> {
+            try (Statement statement = connection.createStatement()) {
+                statement.execute("DISCARD ALL");
+            }
+        });
+
+        entityManager.clear();
+
+        entityManager.getEntityManagerFactory().getCache().evictAll();
+
+        entityManager.unwrap(Session.class).getSessionFactory().getCache().evictAllRegions();
+        log.info("Caches evicted");
         return CompletableFuture.completedFuture(true);
     }
 
@@ -139,6 +171,27 @@ public class TenancyService {
 
     public TenancyDto getTenancy(String email) {
         return tenancyRepository.findByActiveTrueAndEmail(email).map(tenancyMapper::toDto).orElse(TenancyDto.builder().email(email).build());
+    }
+
+    @Async
+    public CompletableFuture<Boolean> truncateAllTables() {
+        String schemaName = SchemaContextHolder.getSchema(); // Set the schema name dynamically
+
+        SessionFactory sessionFactory = entityManager.unwrap(Session.class).getSessionFactory();
+        try (Session session = sessionFactory.openSession()) {
+            Transaction transaction = session.beginTransaction();
+            try {
+
+                session.createNativeQuery(TRUNCATE_QUERY, Object.class)
+                        .setParameter("schemaName", schemaName)
+                        .executeUpdate();
+                transaction.commit();
+            } catch (Exception e) {
+                transaction.rollback();
+                throw e;
+            }
+        }
+        return CompletableFuture.completedFuture(true);
     }
 
     @Transactional

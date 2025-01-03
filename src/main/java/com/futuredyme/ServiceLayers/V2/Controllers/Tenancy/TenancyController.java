@@ -86,6 +86,28 @@ public class TenancyController {
             return ResponseEntity.status(HttpStatus.CREATED).body("Migration begun to latest version.");
         }
     }
+    @PostMapping("/re-initialize")
+    public ResponseEntity<String> reInitializeSchema(@RequestBody Long targetTemplateId) {
+        if (!bucket.tryConsume(1)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
+        } else {
+            CompletableFuture<Boolean> completableFutureFlyway = tenancyService.truncateAllTables();
+            CompletableFuture<Boolean> completableFutureSession = completableFutureFlyway.thenCompose((outcome) -> {
+                if (outcome) {
+                    return tenancyService.resetSession();
+                } else {
+                    return CompletableFuture.completedFuture(false);
+                }
+            });
+            completableFutureSession.thenAccept((outcome) -> {
+                log.info(outcome.toString());
+                if (outcome && targetTemplateId != null) {
+                    initDataPipelineService.processInitialization(targetTemplateId);
+                }
+            });
+            return ResponseEntity.status(HttpStatus.CREATED).body("Migration begun to latest version.");
+        }
+    }
 
     @GetMapping("/initialization-status")
     public ResponseEntity<TemplateProgress> getTemplateInitializationProgress() {
