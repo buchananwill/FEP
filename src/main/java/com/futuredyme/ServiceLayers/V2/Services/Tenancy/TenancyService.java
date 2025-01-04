@@ -39,15 +39,20 @@ import java.util.regex.Pattern;
 @Service
 public class TenancyService {
 
-    public static final String TRUNCATE_QUERY = """
-            DO $$ 
+    public static final String TRUNCATE_QUERY_TEMPLATE = """
+            DO $$
             DECLARE
                 table_name RECORD;
             BEGIN
                 FOR table_name IN
-                    SELECT tablename FROM pg_tables WHERE schemaname = :schemaName
+                    SELECT tablename FROM pg_tables WHERE schemaname = '%s'
                 LOOP
-                    EXECUTE format('TRUNCATE TABLE %I.%I CASCADE', :schemaName, table_name.tablename);
+                    IF table_name.tablename = 'flyway_schema_history' THEN
+                        RAISE NOTICE 'Skipping table: %%', table_name.tablename;
+                        CONTINUE;
+                    END IF;
+                    RAISE NOTICE 'Processing table: %%', table_name.tablename;
+                    EXECUTE format('TRUNCATE TABLE %%I.%%I CASCADE', '%s', table_name.tablename);
                 END LOOP;
             END $$;
             """;
@@ -181,12 +186,11 @@ public class TenancyService {
         try (Session session = sessionFactory.openSession()) {
             Transaction transaction = session.beginTransaction();
             try {
-
-                session.createNativeQuery(TRUNCATE_QUERY, Object.class)
-                        .setParameter("schemaName", schemaName)
+                session.createNativeQuery(String.format(TRUNCATE_QUERY_TEMPLATE, schemaName, schemaName), Object.class)
                         .executeUpdate();
                 transaction.commit();
             } catch (Exception e) {
+                log.error(e.getMessage());
                 transaction.rollback();
                 throw e;
             }
