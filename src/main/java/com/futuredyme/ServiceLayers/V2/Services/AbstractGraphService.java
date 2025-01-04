@@ -24,6 +24,12 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+/**
+ * Procedural code makes it easy to add new functions without changing the existing data structures.
+ * OO code, on the other hand, makes it easy to new classes without changing existing functions.
+ * Procedural code makes it hard to add new data structures, because all the functions must change.
+ * OO code makes it hard to add new functions, because all the classes must change.
+ * */
 public abstract class AbstractGraphService<
         Entity extends SelfSerializing<Entity, Dto, Long> & ClosureNode<Entity, EntityClosure>,
         Dto extends DtoWrapper<Entity, Dto, Long> & LongIdentifiable,

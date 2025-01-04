@@ -41,4 +41,5 @@ public interface GraphService<
 
     @Transactional(readOnly = true)
     GraphDto<Dto> getGraph(List<Long> idList);
+
 }

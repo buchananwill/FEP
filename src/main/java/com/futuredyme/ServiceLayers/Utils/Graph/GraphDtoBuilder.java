@@ -8,6 +8,7 @@ import com.futuredyme.Dto.Generic.Graph.ClosureDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Generic.Graph.DataNodeDto;
 import com.futuredyme.Dto.Generic.Graph.GraphDto;
+import com.futuredyme.ServiceLayers.V2.Services.Tenancy.Init.ClosureNodeComparatorMaker;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -20,6 +21,8 @@ public class GraphDtoBuilder<
         C extends Closure<N, C>,
         W extends DtoWrapper<N, W, Long>
         > {
+    private final Comparator<N> topologicalComparator =  new ClosureNodeComparatorMaker<N, C>().get();
+
     public GraphDto<W> getExhaustiveGraphDto(Collection<N> nodes) {
         Set<N> allNodes = new HashSet<>(nodes);
         Set<C> allClosures = allNodes.stream()
@@ -40,31 +43,17 @@ public class GraphDtoBuilder<
     @NotNull
     public GraphDto<W> getGraphDto(Set<C> allClosures, Set<N> allNodes) {
         List<ClosureDto> closureDtoList = allClosures.stream().map(ClosureDto::extractWithLongId).toList();
-        List<W> nodeDtoWrapperList = allNodes.stream().map(N::convertToDto).toList();
-        Map<Long, Integer> numberOfChildrenMap = getNumberOfChildrenMap(allClosures);
+        List<W> nodeDtoWrapperList = allNodes.stream().sorted(topologicalComparator).map(N::convertToDto).toList();
 
         Function<W, DataNodeDto<W>> nodeMappingFunction = getNodeMappingFunction();
-        List<DataNodeDto<W>> dataNodeDtoList = nodeDtoWrapperList.stream().map(nodeMappingFunction)
-//                .sorted((n1, n2) -> {
-//            int childrenComparison = numberOfChildrenMap.get(n2.data().getId()) - numberOfChildrenMap.get(n1.data().getId());
-//            return childrenComparison != 0 ? childrenComparison : n1.hashCode() - n2.hashCode();
-//        })
+        List<DataNodeDto<W>> dataNodeDtoList = nodeDtoWrapperList.stream()
+                .map(nodeMappingFunction)
                 .toList();
         return new GraphDto<>(dataNodeDtoList, closureDtoList);
     }
 
     private Function<W, DataNodeDto<W>> getNodeMappingFunction() {
         return (W data) -> new DataNodeDto<>(data, data.getId());
-    }
-
-    private Map<Long, Integer> getNumberOfChildrenMap(Set<C> allClosures) {
-        Map<Long, Integer> numberOfChildrenMap = new HashMap<>();
-        allClosures.forEach(closure -> {
-            N parent = closure.getParent();
-            numberOfChildrenMap.compute(parent.getId(), (k, v) -> v == null ? 1 : v+1 );
-                }
-        );
-        return numberOfChildrenMap;
     }
 
     public Stream<C> getClosureStream(N parent, Integer depth, String depthOp){
