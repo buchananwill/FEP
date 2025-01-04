@@ -24,7 +24,7 @@ import java.util.concurrent.CompletableFuture;
 @RequestMapping(ApiV2.API_V_2 + "/tenancy")
 public class TenancyController {
 
-    public static final String CREATE_SCHEMA_KEY = "CREATE_SCHEMA_KEY";
+
     private final Bucket bucket;
 
     private final TenancyService tenancyService;
@@ -105,7 +105,7 @@ public class TenancyController {
                     initDataPipelineService.processInitialization(targetTemplateId);
                 }
             });
-            return ResponseEntity.status(HttpStatus.CREATED).body("Migration begun to latest version.");
+            return ResponseEntity.status(HttpStatus.CREATED).body("Re-initialization begun.");
         }
     }
 
