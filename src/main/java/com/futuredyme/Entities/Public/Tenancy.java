@@ -2,14 +2,17 @@ package com.futuredyme.Entities.Public;
 
 import com.futuredyme.Entities.Auth.User;
 import com.futuredyme.Entities.Init.InitJsonTemplate;
+import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.ColumnDefault;
+import org.jetbrains.annotations.Nullable;
 
 import java.time.OffsetDateTime;
+import java.util.Optional;
 
 @Getter
 @Setter
@@ -44,4 +47,14 @@ public class Tenancy {
     @JoinColumn(name = "target_init_json_template")
     private InitJsonTemplate targetInitJsonTemplate;
 
+    @Nullable
+    public Long getBaselineId() {
+        return Optional.ofNullable(getInitJsonTemplateBaseline()).map(LongIdentifiable::getId).orElse(null);
+    }
+
+    @Nullable
+    public Long getTargetId() {
+        return Optional.ofNullable(getTargetInitJsonTemplate()).map(LongIdentifiable::getId).orElse(null);
+
+    }
 }

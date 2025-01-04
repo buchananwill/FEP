@@ -205,7 +205,6 @@ public class TenancyService {
     }
 
 
-    
     private SchemaAccessTokenDto createSchemaAccessJwt(TenancyDto tenancyDto) {
         if (tenancyDto.schemaName() == null) {
             return new SchemaAccessTokenDto(null, null);
@@ -272,20 +271,22 @@ public class TenancyService {
         String schema = SchemaContextHolder.getSchema();
         List<Tenancy> bySchemaName = tenancyRepository.findBySchemaName(schema);
         Tenancy tenancy = bySchemaName.get(0);
-        Long currentTemplateId = tenancy.getInitJsonTemplateBaseline().getId();
-        Long targetTemplateId = tenancy.getTargetInitJsonTemplate().getId();
-        List<InitJsonTemplateDto> topologicallySortedPathway = initJsonTemplatePathwayHelper.getTopologicallySortedPathway(targetTemplateId);
+        Long currentTemplateId = tenancy.getBaselineId();
+        Long targetTemplateId = tenancy.getTargetId();
         List<String> completedTemplates = new ArrayList<>();
         List<String> queuedTemplates = new ArrayList<>();
-        boolean nextQueued = currentTemplateId == null;
-        for (InitJsonTemplateDto initJsonTemplateDto : topologicallySortedPathway) {
-            String name = initJsonTemplateDto.name();
-            if (!nextQueued) {
-                completedTemplates.add(name);
-            } else {
-                queuedTemplates.add(name);
+        if (targetTemplateId != null) {
+            List<InitJsonTemplateDto> topologicallySortedPathway = initJsonTemplatePathwayHelper.getTopologicallySortedPathway(targetTemplateId);
+            boolean nextQueued = currentTemplateId == null;
+            for (InitJsonTemplateDto initJsonTemplateDto : topologicallySortedPathway) {
+                String name = initJsonTemplateDto.name();
+                if (!nextQueued) {
+                    completedTemplates.add(name);
+                } else {
+                    queuedTemplates.add(name);
+                }
+                nextQueued = nextQueued || initJsonTemplateDto.id().equals(currentTemplateId);
             }
-            nextQueued = nextQueued || initJsonTemplateDto.id().equals(currentTemplateId);
         }
         return new TemplateProgress(completedTemplates, queuedTemplates);
     }
