@@ -10,18 +10,27 @@ import java.util.function.Supplier;
 @Component
 public class EnvironmentVariables {
 
-    private static final String SEND_GRID_API_KEY = "SEND_GRID_API_KEY";
+    // DB access
     private static final String DB_PASSWORD = "DB_PASSWORD";
     private static final String DB_USERNAME = "DB_USERNAME";
     private static final String DB_URL = "DB_URL";
+
+    // Classpath resources
+    private static final String DATA_MIGRATIONS = "MIGRATIONS";
+
+    // Schema names
     private static final String DEFAULT_SCHEMA_NAME = "DEFAULT_SCHEMA_NAME";
     private static final String PUBLIC_SCHEMA = "PUBLIC_SCHEMA";
+
+    // 1st Party API secrets
     private static final String JWT_SECRET = "JWT_SECRET";
     private static final String REFRESH_SECRET = "REFRESH_SECRET";
     private static final String CREATE_SCHEMA = "CREATE_SCHEMA";
     private static final String RETRIEVE_SCHEMA = "RETRIEVE_SCHEMA";
+
+    // 3rd Party API secrets
+    private static final String SEND_GRID_API_KEY = "SEND_GRID_API_KEY";
     private static final String SEND_GRID_INCOMING_KEY = "SEND_GRID_INCOMING_KEY";
-    private static final String DATA_MIGRATIONS = "MIGRATIONS";
 
     // Only used by the INIT Spring Profiles to load database content.
     private static final String INIT_TARGET_TEMPLATE = "init_target_template";
