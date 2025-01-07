@@ -14,7 +14,7 @@ public class EnvironmentVariables {
     private static final String DB_PASSWORD = "DB_PASSWORD";
     private static final String DB_USERNAME = "DB_USERNAME";
     private static final String DB_URL = "DB_URL";
-    private static final String SCHEMA_NAME = "SCHEMA_NAME";
+    private static final String DEFAULT_SCHEMA_NAME = "DEFAULT_SCHEMA_NAME";
     private static final String PUBLIC_SCHEMA = "PUBLIC_SCHEMA";
     private static final String JWT_SECRET = "JWT_SECRET";
     private static final String REFRESH_SECRET = "REFRESH_SECRET";
@@ -34,7 +34,9 @@ public class EnvironmentVariables {
                 EnvironmentVariables::getDatabaseUrl,
                 EnvironmentVariables::getRefreshKey,
                 EnvironmentVariables::getSecretKey,
-                EnvironmentVariables::getMigrations
+                EnvironmentVariables::getMigrations,
+                EnvironmentVariables::getCreateSchemaSecret,
+                EnvironmentVariables::getRetrieveSchemaSecret
         );
         requiredVariables.forEach(Supplier::get);
     }
@@ -56,7 +58,7 @@ public class EnvironmentVariables {
     }
 
     public static String getDefaultSchemaName() {
-        return getVariable(SCHEMA_NAME);
+        return getVariable(DEFAULT_SCHEMA_NAME);
     }
 
     public static String getPublicSchemaName() {
