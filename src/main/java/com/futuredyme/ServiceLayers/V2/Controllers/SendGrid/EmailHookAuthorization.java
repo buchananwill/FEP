@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.SendGrid;
 
+import com.futuredyme.Utils.EnvironmentVariables;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -11,11 +12,12 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
+import java.util.function.Supplier;
 
 @Component
 public class EmailHookAuthorization extends OncePerRequestFilter {
 
-    private static final String expectedSecretKey = System.getenv("SEND_GRID_INCOMING_KEY");
+    private static final Supplier<String> expectedSecretKey = EnvironmentVariables::getEmailHookSecretKey;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, @NotNull HttpServletResponse response, @NotNull FilterChain filterChain) throws ServletException, IOException {

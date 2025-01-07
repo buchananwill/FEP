@@ -7,18 +7,19 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 public class SecretFilterHandler {
 
     private final Predicate<String> requestUriPredicate;
     private final String headerKey;
-    private final String secret;
+    private final Supplier<String> secretSupplier;
 
 
-    public SecretFilterHandler(String scope) {
+    public SecretFilterHandler(String scope, Supplier<String> secretSupplier) {
         this.requestUriPredicate = str -> str.contains(scope);
         this.headerKey = scope;
-        this.secret = System.getenv(StringConventionFormatter.kebabToUpperSnakeCase(scope));
+        this.secretSupplier = secretSupplier;
     }
 
     public void filterRequest(@NotNull HttpServletRequest request) {
@@ -30,7 +31,7 @@ public class SecretFilterHandler {
     }
 
     private void validateSecret(String header) {
-        if (!secret.equals(header)) {
+        if (!secretSupplier.get().equals(header)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Invalid header");
         }
     }

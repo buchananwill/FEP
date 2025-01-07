@@ -1,6 +1,7 @@
 package com.futuredyme.ServiceLayers.Security;
 
 import com.futuredyme.ServiceLayers.Utils.jwt.JwtUtil;
+import com.futuredyme.Utils.EnvironmentVariables;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.MalformedJwtException;
 import jakarta.servlet.FilterChain;
@@ -16,25 +17,25 @@ import java.util.Optional;
 
 @Component
 public class JwtSchemaFilter extends OncePerRequestFilter {
-    private static final String PUBLIC_SCHEMA = System.getenv("PUBLIC_SCHEMA");
     public static final String SCHEMA_NAME_CLAIM = "schemaName";
 
     @Override
     protected void doFilterInternal(@NotNull HttpServletRequest request, @NotNull HttpServletResponse response, @NotNull FilterChain filterChain)
             throws ServletException, IOException {
 
+        // TODO add other excluded end points e.g. generating initial tokens?
         if (!request.getRequestURI().contains("/tenancy/refresh")) {
             Optional<Claims> optionalClaims = extractClaimsFromRequest(request);
 
             optionalClaims.map(claims -> claims.get(SCHEMA_NAME_CLAIM, String.class))
                     .ifPresentOrElse(
                             (schemaName) -> {
-                                System.out.println(schemaName);
+                                logger.info(String.format("Using '%s' for authenticated access", schemaName));
                                 SchemaContextHolder.setSchema(schemaName);
                             },
                             () -> {
-                                SchemaContextHolder.setSchema(PUBLIC_SCHEMA);
-                                logger.info(String.format("Using '%s' for unauthenticated access", PUBLIC_SCHEMA));
+                                SchemaContextHolder.setSchema(EnvironmentVariables.getPublicSchemaName());
+                                logger.info(String.format("Using '%s' for unauthenticated access", EnvironmentVariables.getPublicSchemaName()));
                             });
         }
         try {

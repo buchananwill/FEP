@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.Security;
 
+import com.futuredyme.Utils.EnvironmentVariables;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -12,7 +13,7 @@ import java.io.IOException;
 
 @Component
 public class CreateSchemaFilter extends OncePerRequestFilter {
-    private final SecretFilterHandler secretFilterHandler = new SecretFilterHandler("create-schema");
+    private final SecretFilterHandler secretFilterHandler = new SecretFilterHandler("create-schema", EnvironmentVariables::getCreateSchemaSecret);
 
     @Override
     protected void doFilterInternal(@NotNull HttpServletRequest request, @NotNull HttpServletResponse response, @NotNull FilterChain filterChain)

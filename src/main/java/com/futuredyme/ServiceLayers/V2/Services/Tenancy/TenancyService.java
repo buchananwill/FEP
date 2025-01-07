@@ -13,6 +13,7 @@ import com.futuredyme.ServiceLayers.Repositories.TenancyRepository;
 import com.futuredyme.ServiceLayers.Security.SchemaContextHolder;
 import com.futuredyme.ServiceLayers.Utils.jwt.JwtUtil;
 import com.futuredyme.ServiceLayers.V2.Services.Tenancy.Init.InitJsonTemplatePathwayHelper;
+import com.futuredyme.Utils.EnvironmentVariables;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
@@ -58,7 +59,7 @@ public class TenancyService {
             """;
     // Define the regex pattern
     private static final Pattern SCHEMA_NAME_PATTERN = Pattern.compile("^org_[A-Za-z0-9_]*$");
-    private static final String DATA_MIGRATIONS = System.getenv("MIGRATIONS");
+
 
     private final FlywayConfig flywayConfig;
     private final InitJsonTemplateRepository initJsonTemplateRepository;
@@ -161,7 +162,7 @@ public class TenancyService {
         FlywayOperation finishWith = operationRequest.finishWith();
         if (beginWith.ordinal() > finishWith.ordinal()) throw new IllegalArgumentException("Operations not in order");
         List<Runnable> operations = new ArrayList<>();
-        Flyway flyway = flywayConfig.flyway(DATA_MIGRATIONS);
+        Flyway flyway = flywayConfig.flyway(EnvironmentVariables.getMigrations());
 
         operations.add(flyway::baseline);
         operations.add(flyway::clean);
