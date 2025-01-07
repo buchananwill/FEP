@@ -23,6 +23,9 @@ public class EnvironmentVariables {
     private static final String SEND_GRID_INCOMING_KEY = "SEND_GRID_INCOMING_KEY";
     private static final String DATA_MIGRATIONS = "MIGRATIONS";
 
+    // Only used by the INIT Spring Profiles to load database content.
+    private static final String INIT_TARGET_TEMPLATE = "init_target_template";
+
     @PostConstruct
     public void checkVariables() {
         List<Supplier<String>> requiredVariables = List.of(
@@ -50,7 +53,7 @@ public class EnvironmentVariables {
     }
 
     public static Long getInitTargetTemplate() {
-        return getParsedLong("init_target_template");
+        return getParsedLong(INIT_TARGET_TEMPLATE);
     }
 
     public static String getDatabaseUsername() {
