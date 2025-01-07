@@ -24,8 +24,8 @@ public class TaskAreaPerWorkTaskType {
     private Long id;
 
     @Formula("""
-            (SELECT wttai.work_task_type_index FROM work_task_type_area_index wttai
-            where wttai.id = id)
+            (SELECT wttar.work_task_type_rank FROM work_task_type_task_area_rank wttar
+            where wttar.id = id)
             """)
     private Integer workTaskTypeIndex;
 

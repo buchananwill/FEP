@@ -96,7 +96,7 @@ public class WorkProjectSeriesMetricService extends AbstractBaseService<WorkProj
                 uuidMapMap,
                 innerMap -> MappingFunctions.replaceValuesKeepKeys(innerMap, list -> new ArrayList<>(new HashSet<>(MappingFunctions.listToOtherList(list, WorkProjectSeriesMetric::getId))))
         );
-        List<CycleSubspanWithJoinsListDto> columnList = MappingFunctions.listToOtherList(new ArrayList<>(idToCycleSubspanMap.values()), CycleSubspanWithJoinsListDto::extractWithMinimalTimeSpan);
+        List<CycleSubspanWithJoinsListDto> columnList = MappingFunctions.listToOtherList(new ArrayList<>(idToCycleSubspanMap.values()), CycleSubspanWithJoinsListDto::extractWithTimeSpanId);
         Comparator<CycleSubspanWithJoinsListDto> csComparator = Comparator.comparing(CycleSubspanWithJoinsListDto::zeroIndexedCycleDay).thenComparing(CycleSubspanWithJoinsListDto::dayOrdinal);
         if (!columnList.isEmpty()) columnList.sort(csComparator);
         Map<UUID, WorkProjectSeriesWithSchemaLabelsDto> uuidWorkProjectSeriesDtoMap = MappingFunctions.mapIdsToEntities(workProjectSeriesDtos);

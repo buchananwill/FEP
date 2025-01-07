@@ -3,8 +3,6 @@ package com.futuredyme.Dto;
 import com.futuredyme.Dto.Generic.Tertiary.TimeSpanDto;
 import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Time.CycleSubspan;
-import com.futuredyme.EntityViews.time.CycleSubspanGroupViewDto;
-import com.futuredyme.EntityViews.time.CycleSubspanView;
 import jakarta.validation.constraints.NotNull;
 
 import org.jetbrains.annotations.Nullable;
@@ -64,7 +62,7 @@ public record CycleSubspanWithJoinsListDto(
     return createDto(cycleSubspan, timeSpanDto);
   }
 
-  public static CycleSubspanWithJoinsListDto extractWithMinimalTimeSpan(CycleSubspan cycleSubspan) {
+  public static CycleSubspanWithJoinsListDto extractWithTimeSpanId(CycleSubspan cycleSubspan) {
     TimeSpanDto timeSpanDto = new TimeSpanDto(cycleSubspan.getTimeSpan().getId());
     return createDto(cycleSubspan, timeSpanDto);
   }

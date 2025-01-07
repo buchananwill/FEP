@@ -15,6 +15,7 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -44,7 +45,7 @@ public class ResourceFlowGraphService {
 
     }
 
-        // Disabling until the punch card system is fully re-designed.
+        // Disabling until the punch card system is fully re-designed TODO: Re-implement.
     private @NotNull ResourceFlowNodesData getResourceFlowInputData(ResourceFlowQueryInterface query1) {
 //        Map<Integer, Integer> resourceFlowQuery = query1.workTaskTypeIndexToLoadMap();
 
@@ -53,7 +54,7 @@ public class ResourceFlowGraphService {
 
 //        List<RelevantProviderRoleSuitability> byIdResourceRequirementItemIdIn = relevantProviderRoleSuitabilityRepository.findById_ResourceRequirementItemIdIn(rriIdList);
 
-        return new ResourceFlowNodesData(null, null
+        return new ResourceFlowNodesData(Collections.emptyList(), Collections.emptyList()
         //        byIdResourceRequirementItemIdIn, resourceRequirementItems
         );
     }

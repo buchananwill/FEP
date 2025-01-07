@@ -1,4 +1,4 @@
-package com.futuredyme.Dto.DataSummaries;
+package com.futuredyme.EntityViews;
 
 import com.futuredyme.Entities.ui.Color;
 import jakarta.persistence.*;

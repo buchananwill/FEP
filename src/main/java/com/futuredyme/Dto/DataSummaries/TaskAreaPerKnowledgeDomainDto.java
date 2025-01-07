@@ -1,6 +1,7 @@
 package com.futuredyme.Dto.DataSummaries;
 
 import com.futuredyme.Dto.Generic.Primary.ColorDto;
+import com.futuredyme.EntityViews.TaskAreaPerKnowledgeDomain;
 import jakarta.validation.constraints.Size;
 
 import java.io.Serializable;

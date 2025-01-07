@@ -1,6 +1,6 @@
 package com.futuredyme.Dto.mapping;
 
-import com.futuredyme.Dto.DataSummaries.TaskAreaPerKnowledgeDomain;
+import com.futuredyme.EntityViews.TaskAreaPerKnowledgeDomain;
 import com.futuredyme.Dto.DataSummaries.TaskAreaPerKnowledgeDomainDto;
 import org.mapstruct.*;
 
