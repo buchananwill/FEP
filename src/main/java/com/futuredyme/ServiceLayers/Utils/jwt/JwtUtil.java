@@ -27,7 +27,7 @@ public class JwtUtil {
 
     }
 
-    public static Claims extractClaims(String jwt) {
+    public static Claims extractAccessClaims(String jwt) {
         return Jwts.parser()
                 .verifyWith(getShaKey())
                 .build()
@@ -37,7 +37,7 @@ public class JwtUtil {
 
     public static Claims parseRefreshToken(String refreshToken) {
         return Jwts.parser()
-                .verifyWith(getShaKey())
+                .verifyWith(getShaRefreshKey())
                 .build()
                 .parseSignedClaims(refreshToken)
                 .getPayload();

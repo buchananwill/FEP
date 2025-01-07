@@ -50,7 +50,7 @@ public class JwtSchemaFilter extends OncePerRequestFilter {
         String authorization = request.getHeader("authorization");
         if (authorization != null) {
             try {
-                return Optional.of(JwtUtil.extractClaims(authorization.split(" ")[1].trim()));
+                return Optional.of(JwtUtil.extractAccessClaims(authorization.split(" ")[1].trim()));
             } catch (Exception e) {
                 if (e instanceof MalformedJwtException) {
                     logger.info(e);

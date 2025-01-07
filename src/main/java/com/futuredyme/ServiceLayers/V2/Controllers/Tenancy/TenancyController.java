@@ -14,7 +14,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.nio.file.AccessDeniedException;
 import java.time.Duration;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -125,7 +124,7 @@ public class TenancyController {
     public ResponseEntity<TenancyDto> getTenancy(HttpServletRequest request) {
         String authorization = request.getHeader("authorization");
         if (authorization != null) {
-            Claims claims = JwtUtil.extractClaims(authorization.split(" ")[1].trim());
+            Claims claims = JwtUtil.extractAccessClaims(authorization.split(" ")[1].trim());
             String email = claims.get("email", String.class);
             TenancyDto tenancyDto = tenancyService.getTenancy(email);
             return ResponseEntity.status(HttpStatus.CREATED).body(tenancyDto);

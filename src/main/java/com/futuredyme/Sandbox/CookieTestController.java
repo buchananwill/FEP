@@ -43,7 +43,7 @@ public class CookieTestController {
 
         String authorization = request.getHeader("authorization");
         if (authorization != null) {
-            Claims claims = JwtUtil.extractClaims(authorization.split(" ")[1].trim());
+            Claims claims = JwtUtil.extractAccessClaims(authorization.split(" ")[1].trim());
 
             System.out.println(claims);
 
