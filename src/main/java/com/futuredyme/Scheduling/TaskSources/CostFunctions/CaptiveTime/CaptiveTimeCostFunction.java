@@ -42,8 +42,8 @@ public class CaptiveTimeCostFunction extends AllocationCostFunction {
         public CycleSubspanGroupCostFunction createWith(SchedulingContext schedulingContext, WorkProjectSeriesFactory workProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
             Supplier<CaptiveTimeOutliers> outliersSupplier = () -> {
             WorkTypeConcurrencySnapshot<Party> partySnapshot = snapshotFunction.apply(schedulingContext);
-            Integer workTaskTypeThisRequest = workProjectSeriesFactory.getWorkTaskTypeIndex(taskRequest);
-            List<CycleSubspanGroupIndexDto> cycleSubspanGroupList = partySnapshot.getAllAllocatedCycleSubspanGroups(workTaskTypeThisRequest);
+            Integer workTypeThisRequest = workProjectSeriesFactory.getWorkTypeIndex(taskRequest);
+            List<CycleSubspanGroupIndexDto> cycleSubspanGroupList = partySnapshot.getAllAllocatedCycleSubspanGroups(workTypeThisRequest);
             int[] outliersCacheArray = new int[(schedulingContext.getTimetableQuery().getAllCycleSubspanGroupIndexDtos().length)];
             BitSet nonZeroIndices = new BitSet();
             for (CycleSubspanGroupIndexDto cycleSubspanGroupIndexDto : cycleSubspanGroupList) {
@@ -51,8 +51,7 @@ public class CaptiveTimeCostFunction extends AllocationCostFunction {
                 nonZeroIndices.set(cycleSubspanGroupIndexDto.getZeroIndexed());
             }
                 ResourceFlowQueryArray resourceFlowQueryArray = new ResourceFlowQueryArray(outliersCacheArray, nonZeroIndices.stream());
-                CaptiveTimeOutliers captiveTimeOutliers = outliersCacheMap.computeIfAbsent(resourceFlowQueryArray, k -> CaptiveTimeOutliersFactory.create(cycleSubspanGroupList));
-                return captiveTimeOutliers;
+                return outliersCacheMap.computeIfAbsent(resourceFlowQueryArray, k -> CaptiveTimeOutliersFactory.create(cycleSubspanGroupList));
 
             };
             return new CaptiveTimeCostFunction(outliersSupplier, 1D);

@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes;
 
-import com.futuredyme.Dto.mapping.WorkTaskTypeNameMapper;
+import com.futuredyme.Dto.mapping.WorkTypeCategoryMapper;
 import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.Validation.WorkValidationType;
@@ -46,6 +46,6 @@ public class WorkTypeCategory implements SelfSerializing<WorkTypeCategory, WorkT
 
     @Override
     public WorkTypeCategoryDto convertToDto() {
-        return MapperProvider.getMapper(WorkTaskTypeNameMapper.class).toDto(this);
+        return MapperProvider.getMapper(WorkTypeCategoryMapper.class).toDto(this);
     }
 }

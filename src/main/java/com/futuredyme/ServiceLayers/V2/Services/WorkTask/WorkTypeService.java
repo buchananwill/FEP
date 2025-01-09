@@ -139,36 +139,36 @@ public class WorkTypeService extends AbstractBaseService<
                 )
         );
         List<WorkType> workTypes = workTypeRepository.findAllById(existingWttMap.values().stream().map(WorkTypeView::getWorkTypeTypeId).collect(Collectors.toSet()));
-        Map<Long, WorkType> longWorkTaskTypeMap = MappingFunctions.mapIdsToEntities(workTypes);
+        Map<Long, WorkType> longWorkTypeMap = MappingFunctions.mapIdsToEntities(workTypes);
 
 
         // Pair up existing WTTs
-        Map<WorkTypeViewId, WorkType> workTaskTypeMap = existingWttMap.entrySet()
+        Map<WorkTypeViewId, WorkType> workTypeMap = existingWttMap.entrySet()
                 .stream()
-                .filter(entry -> longWorkTaskTypeMap.containsKey(entry.getValue().getWorkTypeTypeId()))
+                .filter(entry -> longWorkTypeMap.containsKey(entry.getValue().getWorkTypeTypeId()))
                 .collect(Collectors.toMap(
                         Map.Entry::getKey,
-                        entry -> ((Function<WorkTypeView, WorkType>) value -> longWorkTaskTypeMap.get(value.getWorkTypeTypeId())).apply(entry.getValue())
+                        entry -> ((Function<WorkTypeView, WorkType>) value -> longWorkTypeMap.get(value.getWorkTypeTypeId())).apply(entry.getValue())
                 ));
 
         // Filter and create new WTTs
-        List<WorkTypeViewId> newWorkTaskTypesNeeded = collect.stream()
-                .filter(id -> !workTaskTypeMap.containsKey(id))
+        List<WorkTypeViewId> newWorkTypesNeeded = collect.stream()
+                .filter(id -> !workTypeMap.containsKey(id))
                 .toList();
-        Set<String> knowledgeDomainNames = newWorkTaskTypesNeeded.stream().map(WorkTypeViewId::getKnowledgeDomainName).collect(Collectors.toSet());
-        Set<String> knowledgeLevelNames = newWorkTaskTypesNeeded.stream().map(WorkTypeViewId::getKnowledgeLevelName).collect(Collectors.toSet());
-        Set<String> workTaskTypeNames = newWorkTaskTypesNeeded.stream().map(WorkTypeViewId::getTaskTypeName).collect(Collectors.toSet());
+        Set<String> knowledgeDomainNames = newWorkTypesNeeded.stream().map(WorkTypeViewId::getKnowledgeDomainName).collect(Collectors.toSet());
+        Set<String> knowledgeLevelNames = newWorkTypesNeeded.stream().map(WorkTypeViewId::getKnowledgeLevelName).collect(Collectors.toSet());
+        Set<String> workTypeCategories = newWorkTypesNeeded.stream().map(WorkTypeViewId::getWorkTypeCategory).collect(Collectors.toSet());
         Map<String, KnowledgeDomain> nameToKdMap = knowledgeDomainService.getEntitiesByName(knowledgeDomainNames);
         Map<String, KnowledgeLevel> nameToKlMap = knowledgeLevelService.getEntitiesByName(knowledgeLevelNames);
-        Map<String, WorkTypeCategory> nameToWttnMap = MappingFunctions.getNameToEntityMap(workTypeCategoryRepository.findByNameIn(workTaskTypeNames));
+        Map<String, WorkTypeCategory> nameToWttnMap = MappingFunctions.getNameToEntityMap(workTypeCategoryRepository.findByNameIn(workTypeCategories));
         Function<WorkTypeViewId, WorkType> viewIdToWttFunction = viewId -> {
             KnowledgeDomain knowledgeDomain = nameToKdMap.get(viewId.getKnowledgeDomainName());
             KnowledgeLevel knowledgeLevel = nameToKlMap.get(viewId.getKnowledgeLevelName());
-            WorkTypeCategory workTypeCategory = nameToWttnMap.get(viewId.getTaskTypeName());
+            WorkTypeCategory workTypeCategory = nameToWttnMap.get(viewId.getWorkTypeCategory());
             return new WorkType(workTypeCategory, knowledgeDomain, knowledgeLevel);
         };
 
-        Map<WorkTypeViewId, WorkType> viewIdsToNewWorkTaskType = newWorkTaskTypesNeeded.stream().collect(Collectors.toMap(
+        Map<WorkTypeViewId, WorkType> viewIdsToNewWorkTaskType = newWorkTypesNeeded.stream().collect(Collectors.toMap(
                 Function.identity(),
                 viewIdToWttFunction
         ));
@@ -177,7 +177,7 @@ public class WorkTypeService extends AbstractBaseService<
         // Collect together
         Map<WorkTypeViewId, WorkType> responseMap = new HashMap<>();
         responseMap.putAll(viewIdsToNewWorkTaskType);
-        responseMap.putAll(workTaskTypeMap);
+        responseMap.putAll(workTypeMap);
         return responseMap;
     }
 
@@ -198,10 +198,10 @@ public class WorkTypeService extends AbstractBaseService<
     }
 
     public WorkType getWorkTaskType(SuitabilitySummaryDto viewId) {
-        return getOrCreateFromViewId(Set.of(getWorkTaskTypeViewId(viewId))).values().stream().findFirst().orElseThrow();
+        return getOrCreateFromViewId(Set.of(getWorkTypeViewId(viewId))).values().stream().findFirst().orElseThrow();
     }
 
-    public WorkTypeViewId getWorkTaskTypeViewId(SuitabilitySummaryDto viewId) {
+    public WorkTypeViewId getWorkTypeViewId(SuitabilitySummaryDto viewId) {
         return workTypeMapper.toWorkTypeViewId(viewId);
     }
 }

@@ -7,5 +7,5 @@ import java.util.Collection;
 import java.util.List;
 
 public interface RelevantAssetRoleSuitabilityRepository extends EntityGraphJpaRepository<RelevantAssetRoleSuitability, RelevantAssetRoleSuitabilityId>, JpaSpecificationExecutor<RelevantAssetRoleSuitability> {
-  List<RelevantAssetRoleSuitability> findByWorkTaskTypeIdIn(Collection<Long> workTaskTypeIds);
+  List<RelevantAssetRoleSuitability> findByWorkTypeIdIn(Collection<Long> workTypeIds);
 }

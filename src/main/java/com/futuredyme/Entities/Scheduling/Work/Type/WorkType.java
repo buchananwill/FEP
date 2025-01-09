@@ -27,8 +27,7 @@ import java.util.stream.Collectors;
 import static com.futuredyme.Utils.Maths.correctToZeroIndexing;
 
 /**
- * To allow flexibility in structuring and categorizing WorkTaskTypes, the ID field alone is used for identity.<br>
- * <strong>New WorkTaskTypes must therefore be immediately persisted, before adding to a graph or otherwise processing.</strong>
+ * To allow flexibility in structuring and categorizing WorkTypes, the ID field alone is used for identity.<br>
  * */
 @NamedEntityGraph(
         name = WorkType.CAMEL_CASE,
@@ -116,7 +115,7 @@ public class WorkType implements
 
     @Getter
     @OneToMany(mappedBy = "workType", cascade = CascadeType.REMOVE, orphanRemoval = true)
-    private Collection<ProviderRoleTypeWorkTypeSuitability> providerRoleTypeWorkTaskTypeSuitabilities = new ArrayList<>();
+    private Collection<ProviderRoleTypeWorkTypeSuitability> providerRoleTypeWorkTypeSuitabilities = new ArrayList<>();
 
     @OneToMany(mappedBy = "type")
     private Collection<WorkTask> workTasks = new ArrayList<>();

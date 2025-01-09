@@ -39,7 +39,7 @@ import java.util.stream.Stream;
         name = WorkProjectSeriesSchema.CAMEL_CASE,
         attributeNodes = {
                 @NamedAttributeNode(value = "userToProviderRatio"),
-                @NamedAttributeNode(value = "workType", subgraph = "workTaskType.subgraph"),
+                @NamedAttributeNode(value = "workType", subgraph = "workType.subgraph"),
                 @NamedAttributeNode(value = "deliveryAllocations", subgraph = "subgraph.deliveryAllocations")
         },
         subgraphs = {
@@ -50,15 +50,15 @@ import java.util.stream.Stream;
                         }
                 ),
                 @NamedSubgraph(
-                        name = "workTaskType.subgraph",
+                        name = "workType.subgraph",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "name", subgraph = "workTaskType.name"),
+                                @NamedAttributeNode(value = "workTypeCategory", subgraph = "workType.workTypeCategory"),
                                 @NamedAttributeNode(value = "knowledgeDomain", subgraph = "knowledgeDomain.subgraph"),
                                 @NamedAttributeNode(value = "knowledgeLevel", subgraph = "knowledgeLevel.subgraph"),
                         }
                 ),
                 @NamedSubgraph(
-                        name = "workTaskType.name",
+                        name = "workType.workTypeCategory",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "name"),
                                 @NamedAttributeNode(value = "color")
@@ -96,7 +96,7 @@ import java.util.stream.Stream;
 public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, SelfSerializing<WorkProjectSeriesSchema, WorkProjectSeriesSchemaDto, Long> {
 
     public static final String CAMEL_CASE = "workProjectSeriesSchema";
-    public static final String WORK_PROJECT_SERIES_SCHEMA_FIND_BY_SERVICE_PRODUCT_TYPE = "WorkProjectSeriesSchema.findByWorkTaskType";
+    public static final String WORK_PROJECT_SERIES_SCHEMA_FIND_BY_SERVICE_PRODUCT_TYPE = "WorkProjectSeriesSchema.findByWorkType";
     public static final String WORK_PROJECT_SERIES_SCHEMA_FIND_BY_ID_SET = "WorkProjectSeriesSchema.findByIdSet";
 
     @Id

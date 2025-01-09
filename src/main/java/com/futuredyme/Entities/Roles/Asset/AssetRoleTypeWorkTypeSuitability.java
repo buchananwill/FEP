@@ -56,9 +56,9 @@ public class AssetRoleTypeWorkTypeSuitability implements
         this.workType = workType;
         this.asset = asset;
         this.id = asset.getId() * _32_BIT_RANGE + assetRoleType.getId() * _16_BIT_RANGE + workType.getId();
-        assetRoleType.getAssetRoleWorkTaskSuitabilities().add(this);
+        assetRoleType.getAssetRoleWorkTypeSuitabilities().add(this);
         workType.getAssetRoleTypeWorkTypeSuitabilities().add(this);
-        asset.getAssetRoleTypeWorkTaskTypeSuitabilities().add(this);
+        asset.getAssetRoleTypeWorkTypeSuitabilities().add(this);
     }
 
     @Override

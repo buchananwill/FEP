@@ -52,10 +52,10 @@ public class WorkSchemaNodeTransformer {
     private final CycleSubspanService cycleSubspanService;
     private final CycleSubspanGroupService cycleSubspanGroupService;
     private final WorkSchemaNodeGraphService workSchemaNodeGraphService;
-    private Map<String, WorkType> workTaskTypeMap;
+    private Map<String, WorkType> workTypeMap;
     private KnowledgeLevelSeries knowledgeLevelSeries;
     private Map<String, WorkSchemaNode> workSchemaNodeMap;
-    private Map<String, WorkTypeCategory> workTaskTypeNameMap;
+    private Map<String, WorkTypeCategory> workTypeCategoryMap;
     private Map<String, KnowledgeLevel> levelMap;
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
     private Map<Integer, Map<LocalTime, CycleSubspanWithJoinsListDto>> zicdToTimeToCycleSubspanMapMap;
@@ -81,15 +81,15 @@ public class WorkSchemaNodeTransformer {
 
     public List<WorkSchemaNode> apply(KnowledgeLevelSeriesGroup<DeliveryAllocationList> knowledgeLevelSeriesGroup) {
         levelMap = new HashMap<>();
-        workTaskTypeNameMap = new HashMap<>();
-        workTaskTypeMap = new HashMap<>();
+        workTypeCategoryMap = new HashMap<>();
+        workTypeMap = new HashMap<>();
         workSchemaNodeMap = new HashMap<>();
         knowledgeLevelSeries = knowledgeLevelSeriesService.getOrCreateEntity(knowledgeLevelSeriesGroup.getKnowledgeLevelSeries());
         Long knowledgeLevelSeriesId = knowledgeLevelSeries.getId();
         List<WorkSchemaNode> workSchemaNodeList = new ArrayList<>();
         CycleDto cycleDto = knowledgeLevelSeriesGroup.getCycle();
         Function<WorkTypeCategoryDto, WorkTypeCategory> utNameFunction = (WorkTypeCategoryDto dto) -> workTypeCategoryRepository.findByName(dto.name()).orElseGet(() -> workTypeCategoryRepository.saveAndFlush(new WorkTypeCategory(dto.name())));
-        WorkTypeCategory workTypeCategory = getOrCreateT(knowledgeLevelSeriesGroup::getWorkTypeCategoryDto, workTaskTypeNameMap, utNameFunction);
+        WorkTypeCategory workTypeCategory = getOrCreateT(knowledgeLevelSeriesGroup::getWorkTypeCategoryDto, workTypeCategoryMap, utNameFunction);
         List<CycleSubspanWithJoinsListDto> cycleSubspanWithJoinsListDtos = Optional.ofNullable(cycleDto).map(CycleDto::getId).map(cycleSubspanService::getCycleSubspansWithJoinsListDtos).orElseGet(ArrayList::new);
 
         for (KnowledgeLevelGroup<DeliveryAllocationList> child : knowledgeLevelSeriesGroup.getChildren()) {
@@ -157,7 +157,7 @@ public class WorkSchemaNodeTransformer {
                 List<WorkType> list = knowledgeDomainGroup.getKnowledgeDomains().stream()
                         .map(knowledgeDomainDto -> getOrCreateTWithCustomKey(
                                 () -> workTaskTypeDtoFunction.apply(knowledgeDomainDto),
-                                workTaskTypeMap,
+                                workTypeMap,
                                 workTypeService::getOrCreateEntity,
                                 String.format("%s:%s", knowledgeDomainDto.getName(), knowledgeLevel.getLevelOrdinal())
                         ))

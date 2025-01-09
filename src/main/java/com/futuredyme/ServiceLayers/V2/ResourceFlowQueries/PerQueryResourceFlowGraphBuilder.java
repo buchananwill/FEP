@@ -38,7 +38,7 @@ public class PerQueryResourceFlowGraphBuilder<T> implements ResourceFlowQueryHan
 
         // Add RRI nodes and edges from Source to RRI nodes
         for (ResourceRequirementItemWithClassification queryItem : resourceRequirementItems) {
-            Integer countForThisRri = resourceFlowQuery.getLoad(queryItem.getWorkTaskTypeIndex());
+            Integer countForThisRri = resourceFlowQuery.getLoad(queryItem.getWorkTypeIndex());
             if (countForThisRri == 0) continue;
             resourceFlowGraph.addTask(queryItem.getResourceRequirementItemId(), countForThisRri);
             totalResourcesRequired += countForThisRri;

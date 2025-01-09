@@ -50,7 +50,7 @@ public abstract class Party implements Nameable, LongIdentifiable, ResourceWithA
 
     @Getter
     @OneToMany(mappedBy = "party", cascade = CascadeType.REMOVE, orphanRemoval = true)
-    private List<ProviderRoleTypeWorkTypeSuitability> workTaskTypeProviderRoleTypeSuitabilities = new ArrayList<>();
+    private List<ProviderRoleTypeWorkTypeSuitability> workTypeProviderRoleTypeSuitabilities = new ArrayList<>();
 
     public List<ProviderRoleAvailability> getProviderRoleAvailabilities(ProviderRoleType providerRoleType) {
         Predicate<ProviderRoleAvailability> predicate = ProviderRoleAvailability.getProviderRoleTypePredicate(providerRoleType);
@@ -83,8 +83,8 @@ public abstract class Party implements Nameable, LongIdentifiable, ResourceWithA
         return new ArrayList<>(list);
     }
 
-    protected void setWorkTaskTypeProviderRoleTypeSuitabilities(List<ProviderRoleTypeWorkTypeSuitability> workTaskTypeProviderRoleTypeSuitabilities) {
-        this.workTaskTypeProviderRoleTypeSuitabilities = workTaskTypeProviderRoleTypeSuitabilities;
+    protected void setWorkTypeProviderRoleTypeSuitabilities(List<ProviderRoleTypeWorkTypeSuitability> workTypeProviderRoleTypeSuitabilities) {
+        this.workTypeProviderRoleTypeSuitabilities = workTypeProviderRoleTypeSuitabilities;
     }
 
     public List<PartyNode> getPartyGraphNodes() {

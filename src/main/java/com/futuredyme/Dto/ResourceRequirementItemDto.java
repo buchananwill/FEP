@@ -12,7 +12,7 @@ import java.io.Serializable;
  * DTO for {@link ResourceRequirementItem}
  */
 public record ResourceRequirementItemDto(
-        Long workTaskTypeId,
+        Long workTypeId,
         @Nullable
         ProviderRoleTypeDto providerRoleType,
         @Nullable

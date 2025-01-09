@@ -71,15 +71,15 @@ public class AssetRoleSuitabilityService extends AbstractTriIntersectionService<
         String assetName = assetRoleTypeWorkTypeSuitabilityDto.getAssetName();
         Long assetRoleTypeId = assetRoleTypeWorkTypeSuitabilityDto.getAssetRoleTypeId();
         String assetRoleTypeName = assetRoleTypeWorkTypeSuitabilityDto.getAssetRoleTypeName();
-        Long workTaskTypeId = assetRoleTypeWorkTypeSuitabilityDto.getWorkTypeId();
-        String workTaskTypeName = assetRoleTypeWorkTypeSuitabilityDto.getWorkTypeCategory();
+        Long workTypeId = assetRoleTypeWorkTypeSuitabilityDto.getWorkTypeId();
+        String workTypeCategoryName = assetRoleTypeWorkTypeSuitabilityDto.getWorkTypeCategory();
         Float rating = assetRoleTypeWorkTypeSuitabilityDto.getRating();
         Specification<AssetRoleTypeWorkTypeSuitability> specAssId = SpecificationUtils.createSpecification(root -> root.get("asset").get("id"), assetId);
         Specification<AssetRoleTypeWorkTypeSuitability> specAssName = SpecificationUtils.createSpecification(root -> root.get("asset").get("name"), assetName);
         Specification<AssetRoleTypeWorkTypeSuitability> specRoleTypeId = SpecificationUtils.createSpecification(root -> root.get("assetRoleType").get("id"), assetRoleTypeId);
         Specification<AssetRoleTypeWorkTypeSuitability> specRoleTypeName = SpecificationUtils.createSpecification(root -> root.get("assetRoleType").get("name"), assetRoleTypeName);
-        Specification<AssetRoleTypeWorkTypeSuitability> specTaskTypeId = SpecificationUtils.createSpecification(root -> root.get("workTaskType").get("id"), workTaskTypeId);
-        Specification<AssetRoleTypeWorkTypeSuitability> specTaskTypeName = SpecificationUtils.createSpecification(root -> root.get("workTaskType").get("name"), workTaskTypeName);
+        Specification<AssetRoleTypeWorkTypeSuitability> specTaskTypeId = SpecificationUtils.createSpecification(root -> root.get("workType").get("id"), workTypeId);
+        Specification<AssetRoleTypeWorkTypeSuitability> specTaskTypeName = SpecificationUtils.createSpecification(root -> root.get("workType").get("name"), workTypeCategoryName);
         Specification<AssetRoleTypeWorkTypeSuitability> specRating = SpecificationUtils.createSpecification(root -> root.get("rating"), rating);
         return specAssId.and(specAssName).and(specRoleTypeId).and(specRoleTypeName).and(specTaskTypeId).and(specTaskTypeName).and(specRating);
     }

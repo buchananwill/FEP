@@ -292,7 +292,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     }
 
 
-    public Integer getWorkTaskTypeIndex(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+    public Integer getWorkTypeIndex(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         return getWorkTypeZeroIndex();
     }
 

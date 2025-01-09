@@ -43,11 +43,11 @@ public class ResourceRequirementItemService extends AbstractBaseService<Resource
     @Override
     protected Function<ResourceRequirementItemDto, ResourceRequirementItem> getEntityCreationFunction() {
         return (resourceRequirementItemDto -> {
-            Optional<WorkType> workTaskTypeOptional = workTypeRepository.findById(resourceRequirementItemDto.workTaskTypeId());
-            if (workTaskTypeOptional.isEmpty()) throw new IllegalArgumentException("Could not find WorkTaskType for supplied ID to create requirement");
+            Optional<WorkType> workTypeOptional = workTypeRepository.findById(resourceRequirementItemDto.workTypeId());
+            if (workTypeOptional.isEmpty()) throw new IllegalArgumentException("Could not find WorkType for supplied ID to create requirement");
             ProviderRoleType providerRoleType = Optional.ofNullable(resourceRequirementItemDto.providerRoleType()).map(providerRoleTypeService::getOrCreateEntity).orElse(null);
             AssetRoleType assetRoleType = Optional.ofNullable(resourceRequirementItemDto.assetRoleType()).map(assetRoleTypeService::getOrCreateEntity).orElse(null);
-            return workTaskTypeOptional.get().addResourceRequirementItem(providerRoleType, assetRoleType);
+            return workTypeOptional.get().addResourceRequirementItem(providerRoleType, assetRoleType);
         });
     }
 
@@ -82,10 +82,10 @@ public class ResourceRequirementItemService extends AbstractBaseService<Resource
 
 
         Specification<ResourceRequirementItem> providerRoleTypeNameSpec = SpecificationUtils.createSpecificationWithOptional(root -> root.get("providerRoleType").get("name"), providerRoleTypeName);
-        Specification<ResourceRequirementItem> workTaskTypeId = SpecificationUtils.createSpecification(root -> root.get("workTaskType").get("id"), resourceRequirementItemDto.workTaskTypeId());
+        Specification<ResourceRequirementItem> workTypeId = SpecificationUtils.createSpecification(root -> root.get("workType").get("id"), resourceRequirementItemDto.workTypeId());
         Specification<ResourceRequirementItem> assetRoleTypeNameSpec = SpecificationUtils.createSpecificationWithOptional(root -> root.get("assetRoleType").get("name"), assetRoleTypeName);
 
-        return providerRoleTypeNameSpec.and(assetRoleTypeNameSpec).and(workTaskTypeId);
+        return providerRoleTypeNameSpec.and(assetRoleTypeNameSpec).and(workTypeId);
     }
 
     @Override

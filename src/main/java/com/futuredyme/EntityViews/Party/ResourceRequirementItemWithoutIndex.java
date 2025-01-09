@@ -12,7 +12,7 @@ public interface ResourceRequirementItemWithoutIndex extends LongIdentifiable {
 
     Long getResourceRequirementItemId();
 
-    Long getWorkTaskTypeId();
+    Long getWorkTypeId();
 
     Long getResourceRoleTypeId();
 }

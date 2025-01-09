@@ -56,7 +56,7 @@ public class AssetRoleType implements LongIdentifiable, ClosureNode<AssetRoleTyp
         closureManager.addRecursiveRelationship();
     }
 
-    public List<AssetRoleTypeWorkTypeSuitability> getAssetRoleWorkTaskSuitabilities() {
+    public List<AssetRoleTypeWorkTypeSuitability> getAssetRoleWorkTypeSuitabilities() {
         return assetRoleWorkTaskSuitabilities;
     }
 

@@ -23,7 +23,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.util.*;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -75,18 +74,8 @@ public class ProviderRolePostRequestHandler extends RolePostRequestHandler<Perso
     }
 
     @Override
-    protected Function<PersonDto, Person> baseEntityDtoPersister() {
-        return personService::getOrCreateEntity;
-    }
-
-    @Override
     protected Function<List<PersonDto>, List<Person>> baseEntityDtoListPersister() {
         return list -> personRepository.saveAllAndFlush(list.stream().map(Person::new).toList());
-    }
-
-    @Override
-    protected Map<String, ProviderRoleType> getStringToRoleTypeMap(RolePostRequest<PersonDto> request) {
-        return getStringToRoleTypeMap(List.of(request));
     }
 
     @Override
@@ -110,7 +99,7 @@ public class ProviderRolePostRequestHandler extends RolePostRequestHandler<Perso
     }
 
     @Override
-    protected WorkTypeService workTaskTypeService() {
+    protected WorkTypeService workTypeService() {
         return workTypeService;
     }
 
@@ -135,19 +124,6 @@ public class ProviderRolePostRequestHandler extends RolePostRequestHandler<Perso
         providerRoleRepository.saveAllAndFlush(list);
 
         return personMapHashMap;
-    }
-
-    @Override
-    protected BiFunction<Person, String, ProviderRole> roleEntityFromBaseAndTypeName() {
-        return (person, str) -> providerRoleService.getOrCreateEntity(new ProviderRoleDto(
-                null,
-                null,
-                null,
-                person.getId(),
-                null,
-                null,
-                new ProviderRoleTypeDto(null, str)
-        ));
     }
 
     @Override

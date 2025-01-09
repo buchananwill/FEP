@@ -44,7 +44,7 @@ public class WorkTypeBatchService extends AbstractBatchService<
 
 
 
-    private Map<Long, WorkType> createNewWorkTaskTypesFromDtoList(List<WorkTypeDto> workTypeDtoList) {
+    private Map<Long, WorkType> createNewWorkTypesFromDtoList(List<WorkTypeDto> workTypeDtoList) {
 
         Map<Long, KnowledgeDomain> idToKnowledgeDomainMap = getIdToKnowledgeDomainMap(workTypeDtoList);
         Map<Long, KnowledgeLevel> idToKnowledgeLevelMap = getIdToKnowledgeLevelMap(workTypeDtoList);
@@ -81,13 +81,13 @@ public class WorkTypeBatchService extends AbstractBatchService<
 
     @Override
     protected @NotNull List<WorkType> updateEntities(List<WorkTypeDto> workTypeDtos) {
-        return updateWorkTaskTypesFromDtoList(workTypeDtos);
+        return updateWorkTypesFromDtoList(workTypeDtos);
     }
 
     /**
      * Only updates the name, because all other fields are treated as immutable.
      * */
-    private List<WorkType> updateWorkTaskTypesFromDtoList(List<WorkTypeDto> workTypeDtoList) {
+    private List<WorkType> updateWorkTypesFromDtoList(List<WorkTypeDto> workTypeDtoList) {
         List<Long> existingWorkTaskTypeIdList = workTypeDtoList.stream().map(WorkTypeDto::getId).distinct().toList();
         List<WorkType> allById = workTypeRepository.findAllById(existingWorkTaskTypeIdList);
         Map<Long, WorkType> longWorkTaskTypeMap = MappingFunctions.mapIdsToEntities(allById);
@@ -101,7 +101,7 @@ public class WorkTypeBatchService extends AbstractBatchService<
 
     @Override
     public @NotNull List<WorkType> createAndSaveEntities(List<WorkTypeDto> entityDto) {
-        return createNewWorkTaskTypesFromDtoList(entityDto).values().stream().toList();
+        return createNewWorkTypesFromDtoList(entityDto).values().stream().toList();
     }
 
     @Override

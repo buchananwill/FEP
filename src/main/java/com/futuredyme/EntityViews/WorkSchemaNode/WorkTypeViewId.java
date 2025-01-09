@@ -17,7 +17,7 @@ public class WorkTypeViewId implements Serializable {
     private static final long serialVersionUID = -5957713839110503671L;
     @Size(max = 255)
     @Column(name = "task_type_name")
-    private String taskTypeName;
+    private String workTypeCategory;
 
     @Size(max = 255)
     @Column(name = "knowledge_domain_name")
@@ -27,8 +27,8 @@ public class WorkTypeViewId implements Serializable {
     @Column(name = "knowledge_level_name")
     private String knowledgeLevelName;
 
-    public WorkTypeViewId(String taskTypeName, String knowledgeDomainName, String knowledgeLevelName) {
-        this.taskTypeName = taskTypeName;
+    public WorkTypeViewId(String workTypeCategory, String knowledgeDomainName, String knowledgeLevelName) {
+        this.workTypeCategory = workTypeCategory;
         this.knowledgeDomainName = knowledgeDomainName;
         this.knowledgeLevelName = knowledgeLevelName;
     }
@@ -43,12 +43,12 @@ public class WorkTypeViewId implements Serializable {
         WorkTypeViewId entity = (WorkTypeViewId) o;
         return Objects.equals(this.knowledgeLevelName, entity.knowledgeLevelName) &&
                 Objects.equals(this.knowledgeDomainName, entity.knowledgeDomainName) &&
-                Objects.equals(this.taskTypeName, entity.taskTypeName);
+                Objects.equals(this.workTypeCategory, entity.workTypeCategory);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(knowledgeLevelName, knowledgeDomainName, taskTypeName);
+        return Objects.hash(knowledgeLevelName, knowledgeDomainName, workTypeCategory);
     }
 
 }

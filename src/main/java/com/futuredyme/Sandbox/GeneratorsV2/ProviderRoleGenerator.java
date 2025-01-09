@@ -114,11 +114,11 @@ public class ProviderRoleGenerator {
 
     @NotNull
     private Function<WorkType, ProviderRoleTypeWorkTypeSuitability> getSuitabilityFunction(Person person, ProviderRoleType namedRoleType) {
-        return (workTaskType -> {
+        return (workType -> {
             ProviderRoleTypeWorkTypeSuitability suitability = new ProviderRoleTypeWorkTypeSuitability(
                     person, // base entity - same on each loop
                     namedRoleType, // reference 1 - same on each loop
-                    workTaskType // reference 2
+                    workType // reference 2
             );
             suitability.setRating(4F);
             return suitability;

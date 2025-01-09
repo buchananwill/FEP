@@ -55,8 +55,8 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
         return getClassification(workTypeIndex);
     }
 
-    protected Integer getClassification(Integer workTaskTypeIndex) {
-        return workTypeToClassificationIndexFunction.apply(workTaskTypeIndex);
+    protected Integer getClassification(Integer workTypeIndex) {
+        return workTypeToClassificationIndexFunction.apply(workTypeIndex);
     }
 
     private void buildSnapshot() {
@@ -97,8 +97,7 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
                 new HashSet<>(getWorkProjectSeriesSet()),
                 Collections.unmodifiableMap(bandwidthClassificationWorkProjectSeriesMap), // <- this gives us the workProjectSeries within a given classification
                 new HashMap<>(updatedAllocationCache),
-                // <- this gives us the classification for a given workTaskType
-                workTypeToClassificationIndexFunction
+                workTypeToClassificationIndexFunction // <- this gives us the classification for a given workType
         );
     }
 

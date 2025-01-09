@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 /**
- * Describes that the given ProviderRole is performing the given WorkTaskType for the given UserRole.
+ * Describes that the given ProviderRole is performing the given WorkType for the given UserRole.
  * */
 @Table(name = "party_role_relationship", uniqueConstraints = {
         @UniqueConstraint(columnNames = {"from_party_role", "to_party_role", "service_product_type", "name"})

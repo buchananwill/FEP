@@ -13,6 +13,8 @@ import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
@@ -52,7 +54,7 @@ public class WorkTaskSeries {
     private Long id;
 
     /**
-     * Allows the <strong>WorkTaskType</strong> to be overridden for a specific WorkTaskSeries. Otherwise, defers to the project.
+     * Allows the <strong>WorkType</strong> to be overridden for a specific WorkTaskSeries. Otherwise, defers to the project.
      * */
     @ManyToOne
     @JoinColumn(name = "work_task_type_id")
@@ -70,29 +72,23 @@ public class WorkTaskSeries {
     @Fetch(FetchMode.SUBSELECT)
     private List<WorkTaskSeriesUnit> workTaskSeriesUnits = new ArrayList<>();
 
+    @Setter
+    @Getter
     @OneToMany(mappedBy = "workTaskSeries", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkTaskSeriesResourceRequirementItem> workTaskSeriesResourceRequirementItems = new LinkedHashSet<>();
 
+    @Getter
+    @Setter
     @OneToMany(mappedBy = "workTaskSeries", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Set<WorkTaskSeriesEnrollment> workTaskSeriesEnrollments = new LinkedHashSet<>();
-
-    public Set<WorkTaskSeriesEnrollment> getWorkTaskSeriesEnrollments() {
-        return workTaskSeriesEnrollments;
-    }
-
-    public void setWorkTaskSeriesEnrollments(Set<WorkTaskSeriesEnrollment> workTaskSeriesEnrollments) {
-        this.workTaskSeriesEnrollments = workTaskSeriesEnrollments;
-    }
 
     protected WorkTaskSeries() {
     }
 
-
-
     public WorkTaskSeries(CycleSubspanGroup cycleSubspanGroup, WorkProjectSeries workProjectSeries) {
         this.workProjectSeries = workProjectSeries;
         this.cycleSubspanGroup = cycleSubspanGroup;
-        setWorkTaskType(workProjectSeries.getWorkType());
+        setWorkType(workProjectSeries.getWorkType());
     }
 
     private void addResourceRequirementItem(ResourceRequirementItem resourceRequirementItem) {
@@ -100,16 +96,8 @@ public class WorkTaskSeries {
     }
 
     public WorkTaskSeries(WorkType workType, CycleSubspanGroup cycleSubspanGroup) {
-        setWorkTaskType(workType);
+        setWorkType(workType);
         this.cycleSubspanGroup = cycleSubspanGroup;
-    }
-
-    public Set<WorkTaskSeriesResourceRequirementItem> getWorkTaskSeriesResourceRequirementItems() {
-        return workTaskSeriesResourceRequirementItems;
-    }
-
-    public void setWorkTaskSeriesResourceRequirementItems(Set<WorkTaskSeriesResourceRequirementItem> workTaskSeriesResourceRequirementItems) {
-        this.workTaskSeriesResourceRequirementItems = workTaskSeriesResourceRequirementItems;
     }
 
 
@@ -135,7 +123,7 @@ public class WorkTaskSeries {
     /**
      * Immutable
      */
-    protected void setWorkTaskType(WorkType workType) {
+    protected void setWorkType(WorkType workType) {
         this.workType = workType;
         workType.getResourceRequirementItems()
                 .forEach(this::addResourceRequirementItem);

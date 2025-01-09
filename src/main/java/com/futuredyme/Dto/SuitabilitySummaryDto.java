@@ -2,7 +2,7 @@ package com.futuredyme.Dto;
 
 public record SuitabilitySummaryDto(
         String roleTypeName,
-        String taskTypeName,
+        String workTypeCategory,
         String knowledgeLevelName,
         String knowledgeDomainName,
         Float rating

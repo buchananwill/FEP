@@ -26,11 +26,11 @@ public class CycleLayer {
     @OneToMany(mappedBy = "cycleLayer", cascade = {CascadeType.MERGE, CascadeType.REMOVE, CascadeType.REFRESH, CascadeType.DETACH}, orphanRemoval = true)
     private List<WorkTypeCycleLayerExclusion> workTypeCycleLayerExclusions = new ArrayList<>();
 
-    public List<WorkTypeCycleLayerExclusion> getWorkTaskTypeCycleLayerPermissions() {
+    public List<WorkTypeCycleLayerExclusion> getWorkTypeCycleLayerPermissions() {
         return workTypeCycleLayerExclusions;
     }
 
-    public void setWorkTaskTypeCycleLayerPermissions(List<WorkTypeCycleLayerExclusion> workTypeCycleLayerExclusions) {
+    public void setWorkTypeCycleLayerPermissions(List<WorkTypeCycleLayerExclusion> workTypeCycleLayerExclusions) {
         this.workTypeCycleLayerExclusions = workTypeCycleLayerExclusions;
     }
 

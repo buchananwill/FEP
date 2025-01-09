@@ -22,7 +22,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -31,11 +30,6 @@ public class AssetRolePostRequestHandler extends RolePostRequestHandler<AssetDto
     private final AssetService assetService;
     private final WorkTypeService workTypeService;
     private final AssetRoleTypeService assetRoleTypeService;
-
-    @Override
-    protected Map<String, AssetRoleType> getStringToRoleTypeMap(RolePostRequest<AssetDto> request) {
-        return getStringToRoleTypeMap(List.of(request));
-    }
 
     @Override
     protected Map<String, AssetRoleType> getStringToRoleTypeMap(List<RolePostRequest<AssetDto>> rolePostRequests) {
@@ -80,11 +74,6 @@ public class AssetRolePostRequestHandler extends RolePostRequestHandler<AssetDto
     }
 
     @Override
-    protected Function<AssetDto, Asset> baseEntityDtoPersister() {
-        return assetService::getOrCreateEntity;
-    }
-
-    @Override
     protected Function<List<AssetDto>, List<Asset>> baseEntityDtoListPersister() {
         return list -> {
             Map<String, AssetType> assetTypeMap = list.stream()
@@ -100,7 +89,7 @@ public class AssetRolePostRequestHandler extends RolePostRequestHandler<AssetDto
     }
 
     @Override
-    protected WorkTypeService workTaskTypeService() {
+    protected WorkTypeService workTypeService() {
         return workTypeService;
     }
 
@@ -113,21 +102,6 @@ public class AssetRolePostRequestHandler extends RolePostRequestHandler<AssetDto
     @Override
     protected JpaRepository<AssetRoleTypeWorkTypeSuitability, ?> getSuitabilityRepository() {
         return assetRoleWorkTypeSuitabilityRepository;
-    }
-
-    @Override
-    protected BiFunction<Asset, String, AssetRole> roleEntityFromBaseAndTypeName() {
-        return ((asset, assetRoleTypeName) -> {
-            AssetRoleType assetRoleType = assetRoleTypeService.getOrCreateEntity(new AssetRoleTypeDto(null, assetRoleTypeName));
-            return assetRoleService.getOrCreateEntity(new AssetRoleDto(
-                    null,
-                    assetRoleType.convertToDto(),
-                    null,
-                    asset.getId(),
-                    null,
-                    asset.getName()
-            ));
-        });
     }
 
     @Override

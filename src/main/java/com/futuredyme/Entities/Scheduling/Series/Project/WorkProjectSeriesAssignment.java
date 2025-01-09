@@ -28,7 +28,7 @@ import org.hibernate.envers.Audited;
                 @NamedSubgraph(
                         name = "workTaskSeries.subgraph",
                         attributeNodes = {
-                                @NamedAttributeNode("workTaskType"),
+                                @NamedAttributeNode("workType"),
                                 @NamedAttributeNode(value = "cycleSubspanGroup", subgraph = "cycleSubspanGroup.subgraph"),
                                 @NamedAttributeNode(value = "workTaskSeriesUnits", subgraph = "workTaskSeriesUnits.subgraph")
                         }

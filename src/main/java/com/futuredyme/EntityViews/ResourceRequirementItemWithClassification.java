@@ -5,9 +5,9 @@ public interface ResourceRequirementItemWithClassification {
 
     Long getResourceRequirementItemId();
 
-    Long getWorkTaskTypeId();
+    Long getWorkTypeId();
 
     Long getResourceRoleTypeId();
 
-    Integer getWorkTaskTypeIndex();
+    Integer getWorkTypeIndex();
 }

@@ -4,11 +4,10 @@ import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryInterface;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryMapRecord;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowResponse;
 import com.futuredyme.Entities.Party.Party;
-import com.futuredyme.EntityViews.Party.IndividualClassificationsOnProviderRoleSuitability;
 import com.futuredyme.EntityViews.ResourceRoleSuitability;
 import com.futuredyme.ServiceLayers.Repositories.IndividualClassificationsOnProviderRoleSuitabilityRepository;
 import com.futuredyme.ServiceLayers.Repositories.RelevantProviderRoleSuitabilityRepository;
-import com.futuredyme.EntityViews.TaskAreaPerWorkTaskType;
+import com.futuredyme.EntityViews.TaskAreaPerWorkType;
 import com.futuredyme.ServiceLayers.Repositories.TaskAreaPerWorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
@@ -55,9 +54,9 @@ public class ResourceFlowGraphService {
     }
 
 
-    private static @NotNull ResourceFlowQueryMapRecord getResourceFlowQuery(List<TaskAreaPerWorkTaskType> taskAreaList) {
+    private static @NotNull ResourceFlowQueryMapRecord getResourceFlowQuery(List<TaskAreaPerWorkType> taskAreaList) {
         Map<Integer, Integer> items = taskAreaList.stream().collect(Collectors.toMap(
-                        TaskAreaPerWorkTaskType::getWorkTaskTypeIndex,
+                        TaskAreaPerWorkType::getWorkTaskTypeIndex,
                         taskArea -> (int) Math.round(taskArea.getTaskArea())
                 )
         );
@@ -76,8 +75,8 @@ public class ResourceFlowGraphService {
 
 
     @Transactional(readOnly = true)
-    public ResourceFlowResponse flowTestWorkTaskTypeArea(List<TaskAreaPerWorkTaskType> taskAreaPerWorkTaskTypes) {
-        ResourceFlowQueryMapRecord resourceFlowQuery = getResourceFlowQuery(taskAreaPerWorkTaskTypes);
+    public ResourceFlowResponse flowTestWorkTaskTypeArea(List<TaskAreaPerWorkType> taskAreaPerWorkTypes) {
+        ResourceFlowQueryMapRecord resourceFlowQuery = getResourceFlowQuery(taskAreaPerWorkTypes);
         return testResourceFlowWithAllProviderAvailabilities(resourceFlowQuery);
     }
 }

@@ -105,7 +105,7 @@ public class Asset implements
         this.type.getEntities().add(this);
     }
 
-    public List<AssetRoleTypeWorkTypeSuitability> getAssetRoleTypeWorkTaskTypeSuitabilities() {
+    public List<AssetRoleTypeWorkTypeSuitability> getAssetRoleTypeWorkTypeSuitabilities() {
         return assetRoleTypeWorkTaskTypeSuitabilities;
     }
 

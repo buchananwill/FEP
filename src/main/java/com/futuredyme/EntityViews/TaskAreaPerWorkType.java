@@ -18,7 +18,7 @@ import org.hibernate.annotations.Immutable;
 @Entity
 @Immutable
 @Table(name = "task_area_per_work_task_type")
-public class TaskAreaPerWorkTaskType {
+public class TaskAreaPerWorkType {
     @Id
     @Column(name = "id")
     private Long id;

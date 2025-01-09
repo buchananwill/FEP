@@ -65,7 +65,7 @@ public class GenericResourceRequirementItem implements ResourceRequirementItemWi
 
     public static <T> Function<ResourceRequirementItemWithoutIndex, ResourceRequirementItemWithClassification> getFactoryFunction(Function<Integer, Integer> workTaskTypeZeroIndexedToClassificationZeroIndexed, Function<Long, Integer> workTaskTypeIdToZeroIndexed) {
         return dto -> {
-            int wttIndex = workTaskTypeIdToZeroIndexed.apply(dto.getWorkTaskTypeId());
+            int wttIndex = workTaskTypeIdToZeroIndexed.apply(dto.getWorkTypeId());
             return new GenericResourceRequirementItem(
                     wttIndex,
                     dto.getId(),

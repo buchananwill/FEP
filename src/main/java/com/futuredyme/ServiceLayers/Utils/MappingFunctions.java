@@ -107,10 +107,10 @@ public class MappingFunctions {
                 ));
     }
 
-    private static <T, U> Map<Set<U>, Set<T>> pivotMatchingSets(Map<T, Set<U>> workTaskTypeSetMap) {
+    private static <T, U> Map<Set<U>, Set<T>> pivotMatchingSets(Map<T, Set<U>> tSetMap) {
         Map<Set<U>, Set<T>> setUsetTMap = new HashMap<>();
-        for (Map.Entry<T, Set<U>> workTaskTypeSetEntry : workTaskTypeSetMap.entrySet()) {
-            setUsetTMap.computeIfAbsent(workTaskTypeSetEntry.getValue(), k -> new HashSet<>()).add(workTaskTypeSetEntry.getKey());
+        for (Map.Entry<T, Set<U>> tSetEntry : tSetMap.entrySet()) {
+            setUsetTMap.computeIfAbsent(tSetEntry.getValue(), k -> new HashSet<>()).add(tSetEntry.getKey());
         }
         return setUsetTMap;
     }

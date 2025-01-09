@@ -11,7 +11,7 @@ import org.mapstruct.*;
         unmappedTargetPolicy = ReportingPolicy.IGNORE,
         componentModel = MappingConstants.ComponentModel.SPRING,
         uses = {
-                WorkTaskTypeNameMapper.class,
+                WorkTypeCategoryMapper.class,
                 KnowledgeDomainMapper.class,
                 KnowledgeLevelMapper.class
         })
@@ -25,12 +25,12 @@ public interface WorkTypeMapper {
 
     @Mapping(target = "knowledgeLevelName", source = "id.knowledgeLevelName")
     @Mapping(target = "knowledgeDomainName", source = "id.knowledgeDomainName")
-    @Mapping(target = "taskTypeName", source = "id.taskTypeName")
+    @Mapping(target = "taskTypeName", source = "id.getWorkTypeCategory")
     WorkTypeViewId toWorkTypeViewId(WorkProjectSeriesSchemaSummary workProjectSeriesSchemaSummary);
 
     @Mapping(target = "knowledgeLevelName", source = "knowledgeLevelName")
     @Mapping(target = "knowledgeDomainName", source = "knowledgeDomainName")
-    @Mapping(target = "taskTypeName", source = "taskTypeName")
+    @Mapping(target = "taskTypeName", source = "workTypeCategory")
     WorkTypeViewId toWorkTypeViewId(SuitabilitySummaryDto suitabilitySummaryDto);
 
 }

@@ -22,7 +22,7 @@ public class RelevantAssetRoleSuitability implements ResourceRoleSuitabilityWith
     private RelevantAssetRoleSuitabilityId id;
 
     @Column(name = "work_task_type_id")
-    private Long workTaskTypeId;
+    private Long workTypeId;
 
     @Column(name = "asset_role_type_id")
     private Long assetRoleTypeId;

@@ -86,10 +86,10 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
 
 
 
-    public GenericNestedNode<KnowledgeLevelSeriesGroup<DeliveryAllocationList>> getKnowledgeLevelSeriesGroupAndWorkTaskTypeName(Long id, String workTaskTypeName) {
-        List<WorkSchemaNode> workSchemaNodes = workSchemaNodeRepository.findByWorkProjectSeriesSchema_WorkTaskType_KnowledgeLevel_KnowledgeLevelSeries_IdAndWorkProjectSeriesSchema_WorkTaskType_Name_Name(id,workTaskTypeName);
+    public GenericNestedNode<KnowledgeLevelSeriesGroup<DeliveryAllocationList>> getKnowledgeLevelSeriesGroupAndWorkTypeCategory(Long id, String workTypeCategory) {
+        List<WorkSchemaNode> workSchemaNodes = workSchemaNodeRepository.findByWorkProjectSeriesSchema_WorkType_KnowledgeLevel_KnowledgeLevelSeries_IdAndWorkProjectSeriesSchema_WorkType_WorkTypeCategory_Name(id,workTypeCategory);
         KnowledgeLevelSeries knowledgeLevelSeries = knowledgeLevelSeriesService.getEntityById(id);
-        Optional<WorkTypeCategory> workTaskTypeNameRepositoryByName = workTypeCategoryRepository.findByName(workTaskTypeName);
+        Optional<WorkTypeCategory> workTypeNameRepositoryByName = workTypeCategoryRepository.findByName(workTypeCategory);
         List<KnowledgeLevelGroup<DeliveryAllocationList>> knowledgeLevelGroupList = workSchemaNodes.stream()
                 .collect(Collectors.groupingBy(wsn -> wsn.getWorkProjectSeriesSchema().getWorkType().getKnowledgeLevel()))
                 .entrySet().stream()
@@ -111,7 +111,7 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
                 knowledgeLevelSeries.convertToDto(),
                 null,
                 knowledgeLevelGroupList,
-                workTaskTypeNameRepositoryByName.map(WorkTypeCategory::convertToDto).orElseThrow(NoSuchElementException::new),
+                workTypeNameRepositoryByName.map(WorkTypeCategory::convertToDto).orElseThrow(NoSuchElementException::new),
                 null
         );
         knowledgeLevelSeriesGroup.normalizePaths(null, 0);

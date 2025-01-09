@@ -69,9 +69,9 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
         shareWorkTypeMapWithDescendants(taskSourceSet, workTypeIndexToBandwidthMap);
     }
 
-    private void shareWorkTypeMapWithDescendants(Set<WorkSchemaNodeTaskSource> taskSources, Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTaskTypeBandwidthMap) {
+    private void shareWorkTypeMapWithDescendants(Set<WorkSchemaNodeTaskSource> taskSources, Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTypeBandwidthMap) {
         for (WorkSchemaNodeTaskSource taskSource : taskSources) {
-            taskSource.setWorkTypeBandwidthMap(workTaskTypeBandwidthMap);
+            taskSource.setWorkTypeBandwidthMap(workTypeBandwidthMap);
         }
     }
 

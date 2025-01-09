@@ -26,7 +26,7 @@ public class RelevantProviderRoleSuitability implements ResourceRoleSuitabilityW
     }
 
     @Column(name = "work_task_type_id")
-    private Long workTaskTypeId;
+    private Long workTypeId;
 
     @Column(name = "provider_role_type_id")
     private Long providerRoleTypeId;

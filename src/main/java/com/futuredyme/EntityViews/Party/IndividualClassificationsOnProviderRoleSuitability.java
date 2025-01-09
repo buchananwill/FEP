@@ -25,7 +25,7 @@ public class IndividualClassificationsOnProviderRoleSuitability implements Resou
     private Long resourceRequirementItemId;
 
     @Column(name = "work_task_type_id")
-    private Long workTaskTypeId;
+    private Long workTypeId;
 
 
 
@@ -52,9 +52,8 @@ public class IndividualClassificationsOnProviderRoleSuitability implements Resou
     }
 
 
-    @Override
-    public Long getWorkTaskTypeId() {
-        return workTaskTypeId;
+    public Long getWorkTypeId() {
+        return workTypeId;
     }
 
 

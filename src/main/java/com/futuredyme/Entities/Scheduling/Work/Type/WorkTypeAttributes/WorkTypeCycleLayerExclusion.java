@@ -32,11 +32,11 @@ public class WorkTypeCycleLayerExclusion {
         this.cycleLayer = cycleLayer;
     }
 
-    public WorkType getWorkTaskType() {
+    public WorkType getWorkType() {
         return workType;
     }
 
-    public void setWorkTaskType(WorkType workType) {
+    public void setWorkType(WorkType workType) {
         this.workType = workType;
     }
 

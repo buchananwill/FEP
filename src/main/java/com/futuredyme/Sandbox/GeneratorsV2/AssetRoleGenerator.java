@@ -5,7 +5,6 @@ import com.futuredyme.Dto.Generic.Secondary.AssetDto;
 import com.futuredyme.Dto.Generic.Types.AssetRoleTypeDto;
 import com.futuredyme.Dto.Generic.Types.AssetTypeDto;
 import com.futuredyme.Entities.Asset.Asset;
-import com.futuredyme.ServiceLayers.Repositories.AssetRepository;
 import com.futuredyme.Entities.Asset.AssetType;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
@@ -37,11 +36,11 @@ public class AssetRoleGenerator {
     private final WorkTypeService workTypeService;
     private final AssetService assetService;
 
-    public AssetRoleGenerator(AssetRoleTypeService assetRoleTypeService, KnowledgeDomainService knowledgeDomainService, AssetRoleRepository assetRoleRepository, AssetRoleWorkTypeSuitabilityRepository assetRoleTypeWorkTaskTypeSuitabilityRepository1, AssetRepository assetRepository, AssetTypeService assetTypeService, WorkTypeService workTypeService, AssetService assetService) {
+    public AssetRoleGenerator(AssetRoleTypeService assetRoleTypeService, KnowledgeDomainService knowledgeDomainService, AssetRoleRepository assetRoleRepository, AssetRoleWorkTypeSuitabilityRepository assetRoleTypeWorkTypeSuitabilityRepository, AssetTypeService assetTypeService, WorkTypeService workTypeService, AssetService assetService) {
         this.assetRoleTypeService = assetRoleTypeService;
         this.knowledgeDomainService = knowledgeDomainService;
         this.assetRoleRepository = assetRoleRepository;
-        this.assetRoleWorkTypeSuitabilityRepository = assetRoleTypeWorkTaskTypeSuitabilityRepository1;
+        this.assetRoleWorkTypeSuitabilityRepository = assetRoleTypeWorkTypeSuitabilityRepository;
         this.assetTypeService = assetTypeService;
         this.workTypeService = workTypeService;
         this.assetService = assetService;
@@ -104,11 +103,11 @@ public class AssetRoleGenerator {
 
     @NotNull
     private Function<WorkType, AssetRoleTypeWorkTypeSuitability> getSuitabilityFunction(Asset asset, AssetRoleType namedRoleType) {
-        return (workTaskType -> {
+        return (workType -> {
             AssetRoleTypeWorkTypeSuitability suitability = new AssetRoleTypeWorkTypeSuitability(
                     asset, // base entity - same on each loop
                     namedRoleType, // reference 1 - same on each loop
-                    workTaskType // reference 2
+                    workType // reference 2
             );
             suitability.setRating(4F);
             return suitability;

@@ -8,5 +8,5 @@ import java.util.Collection;
 import java.util.List;
 
 public interface ResourceRequirementItemRepository extends EntityGraphJpaRepository<ResourceRequirementItem, Long>, EntityGraphJpaSpecificationExecutor<ResourceRequirementItem> {
-    List<ResourceRequirementItem> findByWorkTaskType_IdIn(Collection<Long> ids);
+    List<ResourceRequirementItem> findByWorkType_IdIn(Collection<Long> ids);
 }

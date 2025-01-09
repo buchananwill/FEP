@@ -38,7 +38,7 @@ public class SimpleWorkTaskSeriesResourceAssigner implements WorkTaskSeriesResou
         if (assetRoleType != null) {
             workType.getAssetRoleTypeWorkTypeSuitabilities()
                     .stream()
-                    .filter(assetRoleTypeWorkTaskTypeSuitability -> assetRoleTypeWorkTaskTypeSuitability.getAssetRoleType().equals(assetRoleType))
+                    .filter(assetRoleTypeWorkTypeSuitability -> assetRoleTypeWorkTypeSuitability.getAssetRoleType().equals(assetRoleType))
                     .sorted(Comparator.comparing(AssetRoleTypeWorkTypeSuitability::getRating).reversed())
                     .map(AssetRoleTypeWorkTypeSuitability::getAsset)
                     .map(asset -> asset.getAssetRole(assetRoleType))
@@ -49,9 +49,9 @@ public class SimpleWorkTaskSeriesResourceAssigner implements WorkTaskSeriesResou
                     .ifPresent(workTaskSeriesResourceRequirementItem::setAssetRoleFulfillment);
         }
         if (providerRoleType != null) {
-            workType.getProviderRoleTypeWorkTaskTypeSuitabilities()
+            workType.getProviderRoleTypeWorkTypeSuitabilities()
                     .stream()
-                    .filter(providerRoleTypeWorkTaskTypeSuitability -> providerRoleTypeWorkTaskTypeSuitability.getProviderRoleType().equals(providerRoleType))
+                    .filter(providerRoleTypeWorkTypeSuitability -> providerRoleTypeWorkTypeSuitability.getProviderRoleType().equals(providerRoleType))
                     .sorted(Comparator.comparing(ProviderRoleTypeWorkTypeSuitability::getRating).reversed())
                     .map(ProviderRoleTypeWorkTypeSuitability::getParty)
                     .map(party -> party.getProviderRole(providerRoleType))

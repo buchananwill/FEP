@@ -5,7 +5,7 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.WorkTypeC
 import org.mapstruct.*;
 
 @Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE, componentModel = MappingConstants.ComponentModel.SPRING)
-public interface WorkTaskTypeNameMapper {
+public interface WorkTypeCategoryMapper {
     WorkTypeCategory toEntity(WorkTypeCategoryDto workTypeCategoryDto);
 
     WorkTypeCategoryDto toDto(WorkTypeCategory workTypeCategory);

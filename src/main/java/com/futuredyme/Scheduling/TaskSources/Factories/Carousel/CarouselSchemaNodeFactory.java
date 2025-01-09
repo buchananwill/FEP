@@ -63,7 +63,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         super(workSchemaNode, schedulingContext);
         this.taskSources = taskSources;
 
-        shareWorkTaskTypeMapWithDescendants(taskSources, getWorkTypeIndexBandwidthMapForTaskRequest());
+        shareWorkTypeMapWithDescendants(taskSources, getWorkTypeIndexBandwidthMapForTaskRequest());
 
         workerDomainManager = new GenericWorkerDomainManager<>(this);
         entryTokenManager = new AggregatingEntryTokenManager(this, taskSources);
@@ -72,12 +72,12 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     @Override
     public void setWorkTypeBandwidthMap(Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTypeIndexToBandwidthMap) {
         super.setWorkTypeBandwidthMap(workTypeIndexToBandwidthMap);
-        shareWorkTaskTypeMapWithDescendants(taskSources, workTypeIndexToBandwidthMap);
+        shareWorkTypeMapWithDescendants(taskSources, workTypeIndexToBandwidthMap);
     }
 
-    private void shareWorkTaskTypeMapWithDescendants(Set<WorkSchemaNodeTaskSource> taskSources, Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTaskTypeBandwidthMap) {
+    private void shareWorkTypeMapWithDescendants(Set<WorkSchemaNodeTaskSource> taskSources, Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTypeBandwidthMap) {
         for (WorkSchemaNodeTaskSource taskSource : taskSources) {
-            taskSource.setWorkTypeBandwidthMap(workTaskTypeBandwidthMap);
+            taskSource.setWorkTypeBandwidthMap(workTypeBandwidthMap);
         }
     }
 

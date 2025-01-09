@@ -17,7 +17,7 @@ public class WorkProjectSeriesSchemaSummaryId implements Serializable {
     private static final long serialVersionUID = 7003219745964951493L;
     @Size(max = 255)
     @Column(name = "task_type_name")
-    private String taskTypeName;
+    private String workTypeCategory;
 
     @Size(max = 255)
     @Column(name = "knowledge_domain_name")
@@ -30,8 +30,8 @@ public class WorkProjectSeriesSchemaSummaryId implements Serializable {
     @Column(name = "allocation_list")
     private String allocationList;
 
-    public WorkProjectSeriesSchemaSummaryId(String taskTypeName, String knowledgeDomainName, String knowledgeLevelName, String allocationList) {
-        this.taskTypeName = taskTypeName;
+    public WorkProjectSeriesSchemaSummaryId(String workTypeCategory, String knowledgeDomainName, String knowledgeLevelName, String allocationList) {
+        this.workTypeCategory = workTypeCategory;
         this.knowledgeDomainName = knowledgeDomainName;
         this.knowledgeLevelName = knowledgeLevelName;
         this.allocationList = allocationList;
@@ -47,13 +47,13 @@ public class WorkProjectSeriesSchemaSummaryId implements Serializable {
         WorkProjectSeriesSchemaSummaryId entity = (WorkProjectSeriesSchemaSummaryId) o;
         return Objects.equals(this.knowledgeLevelName, entity.knowledgeLevelName) &&
                 Objects.equals(this.knowledgeDomainName, entity.knowledgeDomainName) &&
-                Objects.equals(this.taskTypeName, entity.taskTypeName) &&
+                Objects.equals(this.workTypeCategory, entity.workTypeCategory) &&
                 Objects.equals(this.allocationList, entity.allocationList);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(knowledgeLevelName, knowledgeDomainName, taskTypeName, allocationList);
+        return Objects.hash(knowledgeLevelName, knowledgeDomainName, workTypeCategory, allocationList);
     }
 
 }

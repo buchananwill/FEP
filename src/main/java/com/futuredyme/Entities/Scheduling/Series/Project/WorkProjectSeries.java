@@ -36,13 +36,13 @@ import java.util.*;
                 @NamedSubgraph(
                         name = "workProjectSeriesSchema.subgraph",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "workTaskType", subgraph = "workTaskType.subgraph")
+                                @NamedAttributeNode(value = "workType", subgraph = "workType.subgraph")
                         }
                 ),
                 @NamedSubgraph(
-                        name = "workTaskType.subgraph",
+                        name = "workType.subgraph",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "name"),
+                                @NamedAttributeNode(value = "workTypeCategory"),
                                 @NamedAttributeNode(value = "knowledgeDomain", subgraph = "knowledgeDomain.subgraph"),
                                 @NamedAttributeNode(value = "knowledgeLevel", subgraph = "knowledgeLevel.subgraph")
                         }

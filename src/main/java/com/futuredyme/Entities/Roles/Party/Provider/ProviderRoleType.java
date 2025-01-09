@@ -149,7 +149,7 @@ public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderR
         this.id = id;
     }
 
-    public List<ProviderRoleTypeWorkTypeSuitability> getWorkTaskTypeProviderRoleTypeSuitabilities() {
+    public List<ProviderRoleTypeWorkTypeSuitability> getWorkTypeProviderRoleTypeSuitabilities() {
         return workTaskTypeProviderRoleTypeSuitabilities;
     }
 

@@ -5,7 +5,7 @@ public interface ResourceRoleSuitabilityWithoutIndex {
 
     Long getResourceRequirementItemId();
 
-    Long getWorkTaskTypeId();
+    Long getWorkTypeId();
 
     Long getRoleTypeId();
 }

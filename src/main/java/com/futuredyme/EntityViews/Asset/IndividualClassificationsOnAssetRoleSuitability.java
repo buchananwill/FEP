@@ -1,9 +1,7 @@
 package com.futuredyme.EntityViews.Asset;
 
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
-import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.EntityViews.Party.ResourceRequirementItemWithoutIndex;
-import com.futuredyme.EntityViews.ResourceRequirementItemWithClassification;
 import com.futuredyme.Utils.Maths;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -11,7 +9,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
-import org.hibernate.annotations.Formula;
 import org.hibernate.annotations.Immutable;
 
 import java.util.List;
@@ -30,7 +27,7 @@ public class IndividualClassificationsOnAssetRoleSuitability implements LongIden
     private Long resourceRequirementItemId;
 
     @Column(name = "work_task_type_id")
-    private Long workTaskTypeId;
+    private Long workTypeId;
 
     @Column(name = "asset_role_type_id")
     private Long assetRoleTypeId;

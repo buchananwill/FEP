@@ -1,9 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Services.Schedules;
 
-import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleAvailability;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleAvailabilityRepository;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Roles.Party.Provider.RoleAvailability;
 import com.futuredyme.Entities.Roles.ResourceWithAvailability;
 import com.futuredyme.EntityViews.*;
@@ -58,8 +56,8 @@ public class ScheduleConstraintService {
     }
 
     public ScheduleBuildConstraintsCache getAssetConstraintsCache(Function<Long, Integer> workTaskTypeIdToZeroIndexed, Collection<Long> workTaskTypeIdList, Function<Integer, Integer> workTaskTypeZeroIndexedToAssetRoleClassificationZeroIndexed) {
-        List<RelevantAssetRoleSuitability> assetRoleSuitabilityList = relevantAssetRoleSuitabilityRepository.findByWorkTaskTypeIdIn(workTaskTypeIdList);
-        List<IndividualClassificationsOnAssetRoleSuitability> classifications = individualClassificationsOnAssetRoleSuitabilityRepository.findByWorkTaskTypeIdIn(workTaskTypeIdList);
+        List<RelevantAssetRoleSuitability> assetRoleSuitabilityList = relevantAssetRoleSuitabilityRepository.findByWorkTypeIdIn(workTaskTypeIdList);
+        List<IndividualClassificationsOnAssetRoleSuitability> classifications = individualClassificationsOnAssetRoleSuitabilityRepository.findByWorkTypeIdIn(workTaskTypeIdList);
         Function<ResourceRoleSuitabilityWithoutIndex, GenericRoleSuitabilityItem> factoryFunction = GenericRoleSuitabilityItem.getFactoryFunction(workTaskTypeIdToZeroIndexed);
         List<GenericRoleSuitabilityItem> list = assetRoleSuitabilityList.stream().map(factoryFunction).toList();
         Set<Long> baseEntityIdSet = getBaseEntityIdSet(list);
@@ -89,7 +87,7 @@ public class ScheduleConstraintService {
     }
 
     private static @NotNull Map<Integer, List<ResourceRequirementItemWithClassification>> getWorkTaskTypeIdToRequirementListMap(List<? extends ResourceRequirementItemWithClassification> classifications) {
-        return classifications.stream().collect(Collectors.groupingBy(ResourceRequirementItemWithClassification::getWorkTaskTypeIndex));
+        return classifications.stream().collect(Collectors.groupingBy(ResourceRequirementItemWithClassification::getWorkTypeIndex));
     }
 
     private static @NotNull Map<Long, ResourceWithAvailability> getIdToResourceMap(List<ResourceWithAvailability> resourceList) {
@@ -102,7 +100,7 @@ public class ScheduleConstraintService {
 
     private static @NotNull Map<Integer, List<ResourceRoleSuitability>> getWorkTaskTypeIndexToSuitabilityListMap(List<? extends ResourceRoleSuitability> suitabilities) {
         return suitabilities.stream()
-                .collect(Collectors.groupingBy(ResourceRoleSuitability::getWorkTaskTypeIndex));
+                .collect(Collectors.groupingBy(ResourceRoleSuitability::getWorkTypeIndex));
     }
 
 }

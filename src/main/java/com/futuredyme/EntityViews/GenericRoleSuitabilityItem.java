@@ -21,9 +21,9 @@ public class GenericRoleSuitabilityItem implements ResourceRoleSuitability {
         return suitability -> new GenericRoleSuitabilityItem(
                 suitability.getBaseResourceId(),
                 suitability.getResourceRequirementItemId(),
-                suitability.getWorkTaskTypeId(),
+                suitability.getWorkTypeId(),
                 suitability.getRoleTypeId(),
-                workTaskTypeIdToZeroIndexed.apply(suitability.getWorkTaskTypeId())
+                workTaskTypeIdToZeroIndexed.apply(suitability.getWorkTypeId())
         );
     }
 
@@ -38,7 +38,7 @@ public class GenericRoleSuitabilityItem implements ResourceRoleSuitability {
     }
 
     @Override
-    public Long getWorkTaskTypeId() {
+    public Long getWorkTypeId() {
         return workTaskTypeId;
     }
 
@@ -48,7 +48,7 @@ public class GenericRoleSuitabilityItem implements ResourceRoleSuitability {
     }
 
     @Override
-    public Integer getWorkTaskTypeIndex() {
+    public Integer getWorkTypeIndex() {
         return workTaskTypeIndex;
     }
 }

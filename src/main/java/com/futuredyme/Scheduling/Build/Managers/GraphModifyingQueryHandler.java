@@ -88,7 +88,7 @@ public class GraphModifyingQueryHandler implements ResourceFlowQueryHandler {
 
     private int updateEdgeWeights(ResourceFlowQueryInterface resourceFlowQuery, ResourceFlowNodesData inputData, int totalLoad) {
         for (ResourceRequirementItemWithClassification resourceRequirementItem : inputData.resourceRequirementItems()) {
-            int load = resourceFlowQuery.getLoad(resourceRequirementItem.getWorkTaskTypeIndex());
+            int load = resourceFlowQuery.getLoad(resourceRequirementItem.getWorkTypeIndex());
             totalLoad += load;
             flowGraphInterface.setTaskLoad(resourceRequirementItem.getResourceRequirementItemId(), load);
         }
