@@ -7,7 +7,7 @@ import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Dto.ScheduleBom.ScheduleBom;
 import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.EntityViews.WorkSchemaNode.ParallelWpsNeededForCarouselOptionDto;
-import com.futuredyme.EntityViews.WorkTaskTypeAreaRankDto;
+import com.futuredyme.EntityViews.WorkTypeAreaRankDto;
 import com.futuredyme.Scheduling.Build.Boxes.BoxSupplier;
 import com.futuredyme.Scheduling.Build.Boxes.CycleDomainFactory;
 import com.futuredyme.Scheduling.Build.Boxes.HashMapOrganizationBoxCache;
@@ -83,13 +83,13 @@ public class SchedulingContextImpl implements SchedulingContext {
     }
 
     @Override
-    public @NotNull Integer getAssetClassificationZeroIndexForWorkTaskTypeIndex(@NotNull Integer workTaskTypeZeroIndex) {
-        return schedulingLiveState.getAssetClassificationIndex(workTaskTypeZeroIndex);
+    public @NotNull Integer getAssetClassificationZeroIndexForWorkTypeIndex(@NotNull Integer workTypeZeroIndex) {
+        return schedulingLiveState.getAssetClassificationIndex(workTypeZeroIndex);
     }
 
     @Override
-    public @NotNull Integer getPartyClassificationZeroIndexForWorkTaskTypeIndex(@NotNull Integer workTaskTypeZeroIndex) {
-        return schedulingLiveState.getPartyClassificationIndex(workTaskTypeZeroIndex);
+    public @NotNull Integer getPartyClassificationZeroIndexForWorkTypeIndex(@NotNull Integer workTypeZeroIndex) {
+        return schedulingLiveState.getPartyClassificationIndex(workTypeZeroIndex);
     }
 
     @Override
@@ -103,13 +103,13 @@ public class SchedulingContextImpl implements SchedulingContext {
     }
 
     @Override
-    public Integer getProviderRequirementCount(int workTaskTypeZeroIndex) {
-        return schedulingLiveState.getWorkTaskTypeAreaRankDto(workTaskTypeZeroIndex).providerRolesRequiredPerTask().intValue();
+    public Integer getProviderRequirementCount(int workTypeZeroIndex) {
+        return schedulingLiveState.getWorkTypeAreaRankDto(workTypeZeroIndex).providerRolesRequiredPerTask().intValue();
     }
 
     @Override
-    public WorkTaskTypeAreaRankDto getWorkTypeIndexFromId(Long id) {
-        return schedulingLiveState.getWorkTaskTypeAreaRankDto(id);
+    public WorkTypeAreaRankDto getWorkTypeIndexFromId(Long id) {
+        return schedulingLiveState.getWorkTypeAreaRankDto(id);
     }
 
     @Override

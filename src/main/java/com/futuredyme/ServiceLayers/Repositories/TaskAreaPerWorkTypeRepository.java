@@ -4,5 +4,5 @@ import com.cosium.spring.data.jpa.entity.graph.repository.EntityGraphJpaReposito
 import com.futuredyme.EntityViews.TaskAreaPerWorkType;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
-public interface TaskAreaPerWorkTaskTypeRepository extends EntityGraphJpaRepository<TaskAreaPerWorkType, Long>, JpaSpecificationExecutor<TaskAreaPerWorkType> {
+public interface TaskAreaPerWorkTypeRepository extends EntityGraphJpaRepository<TaskAreaPerWorkType, Long>, JpaSpecificationExecutor<TaskAreaPerWorkType> {
 }

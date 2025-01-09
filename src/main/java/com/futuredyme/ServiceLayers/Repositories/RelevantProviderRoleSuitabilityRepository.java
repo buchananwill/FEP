@@ -9,9 +9,9 @@ import java.util.Collection;
 import java.util.List;
 
 public interface RelevantProviderRoleSuitabilityRepository extends EntityGraphJpaRepository<RelevantProviderRoleSuitability, RelevantProviderRoleSuitabilityId>, JpaSpecificationExecutor<RelevantProviderRoleSuitability> {
-  List<RelevantProviderRoleSuitability> findByWorkTaskTypeIdAndProviderRoleTypeId(Long workTaskTypeId, Long providerRoleTypeId);
+  List<RelevantProviderRoleSuitability> findByWorkTypeIdAndProviderRoleTypeId(Long workTypeId, Long providerRoleTypeId);
 
   List<RelevantProviderRoleSuitability> findById_ResourceRequirementItemIdIn(Collection<Long> resourceRequirementItemIds);
 
-  List<RelevantProviderRoleSuitability> findByWorkTaskTypeIdIn(Collection<Long> workTaskTypeIds);
+  List<RelevantProviderRoleSuitability> findByWorkTypeIdIn(Collection<Long> workTypeIds);
 }

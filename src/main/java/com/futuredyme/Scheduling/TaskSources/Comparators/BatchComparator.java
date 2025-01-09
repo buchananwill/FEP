@@ -101,7 +101,7 @@ public enum BatchComparator {
             false),
     WORK_TASK_TYPE_INDEX(
             factory -> {
-        Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> workTaskTypeIndex = (batch1, batch2) -> {
+        Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> workTypeIndex = (batch1, batch2) -> {
             if (batch1.equals(batch2)) return 0;
             List<Integer> integerList1 = new LinkedList<>(factory.getAggregatedIndexList(batch1));
             List<Integer> integerList2 = new LinkedList<>(factory.getAggregatedIndexList(batch2));
@@ -114,7 +114,7 @@ public enum BatchComparator {
             }
             return result;
         };
-        return workTaskTypeIndex;
+        return workTypeIndex;
     },
             false),
     ;

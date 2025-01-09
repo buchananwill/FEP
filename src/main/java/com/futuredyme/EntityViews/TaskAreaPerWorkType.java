@@ -24,10 +24,10 @@ public class TaskAreaPerWorkType {
     private Long id;
 
     @Formula("""
-            (SELECT wttar.work_task_type_rank FROM work_task_type_task_area_rank wttar
+            (SELECT wttar.work_type_rank FROM work_type_task_area_rank wttar
             where wttar.id = id)
             """)
-    private Integer workTaskTypeIndex;
+    private Integer workTypeIndex;
 
 
     @Column(name = "task_area")

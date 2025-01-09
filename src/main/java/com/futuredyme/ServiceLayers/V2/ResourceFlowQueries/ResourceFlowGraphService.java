@@ -8,7 +8,7 @@ import com.futuredyme.EntityViews.ResourceRoleSuitability;
 import com.futuredyme.ServiceLayers.Repositories.IndividualClassificationsOnProviderRoleSuitabilityRepository;
 import com.futuredyme.ServiceLayers.Repositories.RelevantProviderRoleSuitabilityRepository;
 import com.futuredyme.EntityViews.TaskAreaPerWorkType;
-import com.futuredyme.ServiceLayers.Repositories.TaskAreaPerWorkTaskTypeRepository;
+import com.futuredyme.ServiceLayers.Repositories.TaskAreaPerWorkTypeRepository;
 import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import org.jetbrains.annotations.NotNull;
@@ -26,24 +26,24 @@ public class ResourceFlowGraphService {
 
     private final RelevantProviderRoleSuitabilityRepository relevantProviderRoleSuitabilityRepository;
     private final IndividualClassificationsOnProviderRoleSuitabilityRepository individualClassificationsOnProviderRoleSuitabilityRepository;
-    private final TaskAreaPerWorkTaskTypeRepository taskAreaPerWorkTaskTypeRepository;
+    private final TaskAreaPerWorkTypeRepository taskAreaPerWorkTypeRepository;
     private final PartyRepository partyRepository;
 
     public ResourceFlowGraphService(RelevantProviderRoleSuitabilityRepository relevantProviderRoleSuitabilityRepository,
                                     IndividualClassificationsOnProviderRoleSuitabilityRepository individualClassificationsOnProviderRoleSuitabilityRepository,
-                                    TaskAreaPerWorkTaskTypeRepository taskAreaPerWorkTaskTypeRepository, PartyRepository partyRepository) {
+                                    TaskAreaPerWorkTypeRepository taskAreaPerWorkTypeRepository, PartyRepository partyRepository) {
         this.relevantProviderRoleSuitabilityRepository = relevantProviderRoleSuitabilityRepository;
         this.individualClassificationsOnProviderRoleSuitabilityRepository = individualClassificationsOnProviderRoleSuitabilityRepository;
-        this.taskAreaPerWorkTaskTypeRepository = taskAreaPerWorkTaskTypeRepository;
+        this.taskAreaPerWorkTypeRepository = taskAreaPerWorkTypeRepository;
         this.partyRepository = partyRepository;
     }
 
 
         // Disabling until the punch card system is fully re-designed TODO: Re-implement.
     private @NotNull ResourceFlowNodesData getResourceFlowInputData(ResourceFlowQueryInterface query1) {
-//        Map<Integer, Integer> resourceFlowQuery = query1.workTaskTypeIndexToLoadMap();
+//        Map<Integer, Integer> resourceFlowQuery = query1.workTypeIndexToLoadMap();
 
-//        List<IndividualClassificationsOnProviderRoleSuitability> resourceRequirementItems = individualClassificationsOnProviderRoleSuitabilityRepository.findByWorkTaskTypeIndexIn(query1.getWorkTaskTypeIndexSet());
+//        List<IndividualClassificationsOnProviderRoleSuitability> resourceRequirementItems = individualClassificationsOnProviderRoleSuitabilityRepository.findByWorkTypeIndexIn(query1.getWorkTypeIndexSet());
 //        List<Long> rriIdList = MappingFunctions.listToOtherList(resourceRequirementItems, IndividualClassificationsOnProviderRoleSuitability::getResourceRequirementItemId);
 
 //        List<RelevantProviderRoleSuitability> byIdResourceRequirementItemIdIn = relevantProviderRoleSuitabilityRepository.findById_ResourceRequirementItemIdIn(rriIdList);
@@ -56,7 +56,7 @@ public class ResourceFlowGraphService {
 
     private static @NotNull ResourceFlowQueryMapRecord getResourceFlowQuery(List<TaskAreaPerWorkType> taskAreaList) {
         Map<Integer, Integer> items = taskAreaList.stream().collect(Collectors.toMap(
-                        TaskAreaPerWorkType::getWorkTaskTypeIndex,
+                        TaskAreaPerWorkType::getWorkTypeIndex,
                         taskArea -> (int) Math.round(taskArea.getTaskArea())
                 )
         );
@@ -75,7 +75,7 @@ public class ResourceFlowGraphService {
 
 
     @Transactional(readOnly = true)
-    public ResourceFlowResponse flowTestWorkTaskTypeArea(List<TaskAreaPerWorkType> taskAreaPerWorkTypes) {
+    public ResourceFlowResponse flowTestWorkTypeArea(List<TaskAreaPerWorkType> taskAreaPerWorkTypes) {
         ResourceFlowQueryMapRecord resourceFlowQuery = getResourceFlowQuery(taskAreaPerWorkTypes);
         return testResourceFlowWithAllProviderAvailabilities(resourceFlowQuery);
     }

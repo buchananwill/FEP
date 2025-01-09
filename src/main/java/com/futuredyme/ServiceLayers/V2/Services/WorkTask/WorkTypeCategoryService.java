@@ -11,10 +11,10 @@ import org.springframework.stereotype.Service;
 
 import java.util.function.Function;
 @Service
-public class WorkTaskTypeNameService extends AbstractBaseService<WorkTypeCategory, WorkTypeCategoryDto> {
+public class WorkTypeCategoryService extends AbstractBaseService<WorkTypeCategory, WorkTypeCategoryDto> {
     private final WorkTypeCategoryRepository workTypeCategoryRepository;
 
-    public WorkTaskTypeNameService(WorkTypeCategoryRepository workTypeCategoryRepository) {
+    public WorkTypeCategoryService(WorkTypeCategoryRepository workTypeCategoryRepository) {
         super();
         this.workTypeCategoryRepository = workTypeCategoryRepository;
     }
@@ -26,9 +26,9 @@ public class WorkTaskTypeNameService extends AbstractBaseService<WorkTypeCategor
 
     @Override
     protected PatchFromDto<WorkTypeCategory, WorkTypeCategoryDto> getPatchingFunction() {
-        return (workTaskTypeName, workTaskTypeNameDto) -> {
-            workTaskTypeName.setName(workTaskTypeNameDto.name());
-            return workTaskTypeName;
+        return (workTypeName, workTypeNameDto) -> {
+            workTypeName.setName(workTypeNameDto.name());
+            return workTypeName;
         };
     }
 

@@ -62,7 +62,7 @@ public class ResourceFlowQueryArray implements ResourceFlowQueryInterface {
     }
 
     public ResourceFlowQueryArray mergeWith(ResourceFlowQueryInterface otherQuery) {
-        IntStream indexStream = otherQuery.getNonZeroWorkTaskTypeIndexCollection();
+        IntStream indexStream = otherQuery.getNonZeroWorkTypeIndexCollection();
         int otherSize = otherQuery.getSize();
         int arrayLength = Math.max(this.getSize(), otherSize);
 
@@ -81,7 +81,7 @@ public class ResourceFlowQueryArray implements ResourceFlowQueryInterface {
     }
 
     @Override
-    public IntStream getNonZeroWorkTaskTypeIndexCollection() {
+    public IntStream getNonZeroWorkTypeIndexCollection() {
         return nonZeroValueBitset.stream();
     }
 }

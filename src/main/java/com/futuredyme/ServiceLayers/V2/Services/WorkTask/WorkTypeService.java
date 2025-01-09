@@ -168,15 +168,15 @@ public class WorkTypeService extends AbstractBaseService<
             return new WorkType(workTypeCategory, knowledgeDomain, knowledgeLevel);
         };
 
-        Map<WorkTypeViewId, WorkType> viewIdsToNewWorkTaskType = newWorkTypesNeeded.stream().collect(Collectors.toMap(
+        Map<WorkTypeViewId, WorkType> viewIdsToNewWorkType = newWorkTypesNeeded.stream().collect(Collectors.toMap(
                 Function.identity(),
                 viewIdToWttFunction
         ));
-        workTypeRepository.saveAllAndFlush(viewIdsToNewWorkTaskType.values());
+        workTypeRepository.saveAllAndFlush(viewIdsToNewWorkType.values());
 
         // Collect together
         Map<WorkTypeViewId, WorkType> responseMap = new HashMap<>();
-        responseMap.putAll(viewIdsToNewWorkTaskType);
+        responseMap.putAll(viewIdsToNewWorkType);
         responseMap.putAll(workTypeMap);
         return responseMap;
     }
@@ -188,16 +188,16 @@ public class WorkTypeService extends AbstractBaseService<
         Map<String, ProviderRoleType> providerRoleTypeMap = MappingFunctions.getNameToEntityMap(providerRoleTypeService.findByName(providerRoleTypeNameSet));
         Map<String, AssetRoleType> assetRoleTypeMap = MappingFunctions.getNameToEntityMap(assetRoleTypeService.findByName(assetRoleTypeNameSet));
         Map<WorkTypeViewId, List<ResourceRequirementItemSummary>> taskTypeViewIdListMap = dtoList.stream().map(resourceRequirementItemSummaryMapper::toEntity).collect(Collectors.groupingBy(ResourceRequirementItemSummary::getWorkTypeViewId));
-        Map<WorkTypeViewId, WorkType> viewIdToWorkTaskType = getOrCreateFromViewId(taskTypeViewIdListMap.keySet());
-        Map<WorkType, List<ResourceRequirementItemSummary>> workTaskTypeListMap = MappingFunctions.joinMapsOnCommonKey(viewIdToWorkTaskType, taskTypeViewIdListMap);
-        workTaskTypeListMap.forEach((wtt, rriList) -> {
+        Map<WorkTypeViewId, WorkType> viewIdToWorkType = getOrCreateFromViewId(taskTypeViewIdListMap.keySet());
+        Map<WorkType, List<ResourceRequirementItemSummary>> workTypeListMap = MappingFunctions.joinMapsOnCommonKey(viewIdToWorkType, taskTypeViewIdListMap);
+        workTypeListMap.forEach((wtt, rriList) -> {
             rriList.forEach(rri -> wtt.addResourceRequirementItem(providerRoleTypeMap.get(rri.getProviderRoleTypeName()), assetRoleTypeMap.get(rri.getAssetRoleTypeName())));
         });
         workTypeRepository.flush();
-        return workTaskTypeListMap.keySet().stream().map(workTypeMapper::toDto).toList();
+        return workTypeListMap.keySet().stream().map(workTypeMapper::toDto).toList();
     }
 
-    public WorkType getWorkTaskType(SuitabilitySummaryDto viewId) {
+    public WorkType getWorkType(SuitabilitySummaryDto viewId) {
         return getOrCreateFromViewId(Set.of(getWorkTypeViewId(viewId))).values().stream().findFirst().orElseThrow();
     }
 

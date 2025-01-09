@@ -13,29 +13,29 @@ public class ScheduleBomService {
     private final CycleDataService cycleDataService;
     private final ScheduleConstraintService scheduleConstraintService;
     private final WorkPlanDataService workPlanDataService;
-    private final WorkTaskTypeDataService workTaskTypeDataService;
+    private final WorkTypeDataService workTypeDataService;
 
-    public ScheduleBomService(CycleDataService cycleDataService, ScheduleConstraintService scheduleConstraintService, WorkPlanDataService workPlanDataService, WorkTaskTypeDataService workTaskTypeDataService) {
+    public ScheduleBomService(CycleDataService cycleDataService, ScheduleConstraintService scheduleConstraintService, WorkPlanDataService workPlanDataService, WorkTypeDataService workTypeDataService) {
         this.cycleDataService = cycleDataService;
         this.scheduleConstraintService = scheduleConstraintService;
         this.workPlanDataService = workPlanDataService;
-        this.workTaskTypeDataService = workTaskTypeDataService;
+        this.workTypeDataService = workTypeDataService;
     }
 
     @Transactional(readOnly = true)
     public ScheduleBom getScheduleBom(Long cycleId) {
         CycleData cycleData = cycleDataService.getCycleData(cycleId);
         WorkPlanData workPlanData = workPlanDataService.getWorkPlanData();
-        WorkTaskTypeData workTaskTypeData = workTaskTypeDataService.getWorkTaskTypeData(workPlanData.getWorkProjectSeriesSchemaIdList());
-        ScheduleBuildConstraintsCache providerConstraintsCache = scheduleConstraintService.getProviderConstraintsCache(workTaskTypeData::getWorkTaskTypeIndexFromId, workTaskTypeData.getWorkTaskTypeIdCollection(), workTaskTypeData::getWorkTaskTypeProviderRoleClassificationZeroIndex);
-        ScheduleBuildConstraintsCache assetConstraintsCache = scheduleConstraintService.getAssetConstraintsCache(workTaskTypeData::getWorkTaskTypeIndexFromId, workTaskTypeData.getWorkTaskTypeIdCollection(), workTaskTypeData::getWorkTaskTypeAssetRoleClassificationZeroIndex);
+        WorkTypeData workTypeData = workTypeDataService.getWorkTypeData(workPlanData.getWorkProjectSeriesSchemaIdList());
+        ScheduleBuildConstraintsCache providerConstraintsCache = scheduleConstraintService.getProviderConstraintsCache(workTypeData::getWorkTypeIndexFromId, workTypeData.getWorkTypeIdCollection(), workTypeData::getWorkTypeProviderRoleClassificationZeroIndex);
+        ScheduleBuildConstraintsCache assetConstraintsCache = scheduleConstraintService.getAssetConstraintsCache(workTypeData::getWorkTypeIndexFromId, workTypeData.getWorkTypeIdCollection(), workTypeData::getWorkTypeAssetRoleClassificationZeroIndex);
 
         return new ScheduleBom(
                 cycleData,
                 providerConstraintsCache,
                 assetConstraintsCache,
                 workPlanData,
-                workTaskTypeData
+                workTypeData
         );
     }
 

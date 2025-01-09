@@ -88,12 +88,12 @@ public class WorkTypeBatchService extends AbstractBatchService<
      * Only updates the name, because all other fields are treated as immutable.
      * */
     private List<WorkType> updateWorkTypesFromDtoList(List<WorkTypeDto> workTypeDtoList) {
-        List<Long> existingWorkTaskTypeIdList = workTypeDtoList.stream().map(WorkTypeDto::getId).distinct().toList();
-        List<WorkType> allById = workTypeRepository.findAllById(existingWorkTaskTypeIdList);
-        Map<Long, WorkType> longWorkTaskTypeMap = MappingFunctions.mapIdsToEntities(allById);
+        List<Long> existingWorkTypeIdList = workTypeDtoList.stream().map(WorkTypeDto::getId).distinct().toList();
+        List<WorkType> allById = workTypeRepository.findAllById(existingWorkTypeIdList);
+        Map<Long, WorkType> longWorkTypeMap = MappingFunctions.mapIdsToEntities(allById);
 
         for (WorkTypeDto workTypeDto : workTypeDtoList) {
-            WorkType workType = longWorkTaskTypeMap.get(workTypeDto.getId());
+            WorkType workType = longWorkTypeMap.get(workTypeDto.getId());
            workType.setWorkTypeCategory(workTypeDto.getName());
         }
         return allById;

@@ -5,7 +5,7 @@ import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowResponse;
 import com.futuredyme.Dto.ScheduleBom.ScheduleBom;
 import com.futuredyme.EntityViews.ResourceRequirementItemWithClassification;
 import com.futuredyme.EntityViews.ResourceRoleSuitability;
-import com.futuredyme.EntityViews.WorkTaskTypeAreaRankDto;
+import com.futuredyme.EntityViews.WorkTypeAreaRankDto;
 import com.futuredyme.Scheduling.Cache.ScheduleBuildConstraintsCache;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.ResourceType;
 import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowGraph;
@@ -34,8 +34,8 @@ public class GraphModifyingQueryHandler implements ResourceFlowQueryHandler {
         ScheduleBuildConstraintsCache scheduleBuildConstraintsCache = getScheduleBuildConstraintsCache();
 
         // Set up all possible task nodes.
-        WorkTaskTypeAreaRankDto[] workTaskTypeIdCollection = scheduleBom.getWorkTaskTypeData().getWorkTaskTypeAreaRankDtos();
-        List<Integer> integerList = IntStream.range(0, workTaskTypeIdCollection.length).boxed().toList();
+        WorkTypeAreaRankDto[] workTypeIdCollection = scheduleBom.getWorkTypeData().getWorkTypeAreaRankDtos();
+        List<Integer> integerList = IntStream.range(0, workTypeIdCollection.length).boxed().toList();
         List<ResourceRequirementItemWithClassification> requirementList = scheduleBuildConstraintsCache.getRequirementList(integerList);
         for (ResourceRequirementItemWithClassification resourceRequirementItemWithClassification : requirementList) {
             Long taskId = resourceRequirementItemWithClassification.getResourceRequirementItemId();
@@ -96,10 +96,10 @@ public class GraphModifyingQueryHandler implements ResourceFlowQueryHandler {
     }
 
     private ResourceFlowNodesData getInputData(ResourceFlowQueryInterface query) {
-        List<Integer> workTaskTypeIndexSet = query.getNonZeroWorkTaskTypeIndexCollection().boxed().toList();
+        List<Integer> workTypeIndexSet = query.getNonZeroWorkTypeIndexCollection().boxed().toList();
         ScheduleBuildConstraintsCache scheduleBuildConstraintsCache = getScheduleBuildConstraintsCache();
-        List<ResourceRequirementItemWithClassification> requirementList = scheduleBuildConstraintsCache.getRequirementList(workTaskTypeIndexSet);
-        List<ResourceRoleSuitability> suitabilityList = scheduleBuildConstraintsCache.getSuitabilityList(workTaskTypeIndexSet);
+        List<ResourceRequirementItemWithClassification> requirementList = scheduleBuildConstraintsCache.getRequirementList(workTypeIndexSet);
+        List<ResourceRoleSuitability> suitabilityList = scheduleBuildConstraintsCache.getSuitabilityList(workTypeIndexSet);
         return new ResourceFlowNodesData(
                 suitabilityList,
                 requirementList

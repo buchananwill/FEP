@@ -68,7 +68,7 @@ public class Asset implements
     private List<AssetClosure> closuresAsChild = new ArrayList<>();
 
     @OneToMany(mappedBy = "asset", cascade = CascadeType.REMOVE, orphanRemoval = true)
-    private List<AssetRoleTypeWorkTypeSuitability> assetRoleTypeWorkTaskTypeSuitabilities = new ArrayList<>();
+    private List<AssetRoleTypeWorkTypeSuitability> assetRoleTypeWorkTypeSuitabilities = new ArrayList<>();
     @Getter
     @OneToMany(mappedBy = "asset")
     private Collection<AssetRole> assetRoles = new ArrayList<>();
@@ -106,11 +106,11 @@ public class Asset implements
     }
 
     public List<AssetRoleTypeWorkTypeSuitability> getAssetRoleTypeWorkTypeSuitabilities() {
-        return assetRoleTypeWorkTaskTypeSuitabilities;
+        return assetRoleTypeWorkTypeSuitabilities;
     }
 
-    public void setAssetRoleTypeWorkTaskTypeSuitabilities(List<AssetRoleTypeWorkTypeSuitability> assetRoleTypeWorkTaskTypeSuitabilities) {
-        this.assetRoleTypeWorkTaskTypeSuitabilities = assetRoleTypeWorkTaskTypeSuitabilities;
+    public void setAssetRoleTypeWorkTypeSuitabilities(List<AssetRoleTypeWorkTypeSuitability> assetRoleTypeWorkTypeSuitabilities) {
+        this.assetRoleTypeWorkTypeSuitabilities = assetRoleTypeWorkTypeSuitabilities;
     }
 
     public String getAssetCode() {

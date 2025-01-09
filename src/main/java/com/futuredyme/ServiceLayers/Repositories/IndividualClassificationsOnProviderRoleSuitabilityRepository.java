@@ -8,7 +8,7 @@ import java.util.Collection;
 import java.util.List;
 
 public interface IndividualClassificationsOnProviderRoleSuitabilityRepository extends EntityGraphJpaRepository<IndividualClassificationsOnProviderRoleSuitability, Long>, JpaSpecificationExecutor<IndividualClassificationsOnProviderRoleSuitability> {
-  List<IndividualClassificationsOnProviderRoleSuitability> findByWorkTaskTypeIdIn(Collection<Long> workTaskTypeIds);
+  List<IndividualClassificationsOnProviderRoleSuitability> findByWorkTypeIdIn(Collection<Long> workTypeIds);
 
 
 }

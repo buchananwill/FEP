@@ -261,11 +261,11 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     @Override
     protected TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> processTaskRequestQuery(@Nullable Integer size) {
         TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest = size == null ? getEntryTokenManager().getNextUnallocatedTask() : getEntryTokenManager().getTaskOfSize(size);
-        Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTaskTypeBandwidthMap = getWorkTypeIndexBandwidthMapForTaskRequest();
-        HashSet<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskRequests = new HashSet<>(workTaskTypeBandwidthMap.keySet());
-        int sizeBefore = workTaskTypeBandwidthMap.size();
-        Map<Integer, Integer> baselineBandwidthMap = workTaskTypeBandwidthMap.computeIfAbsent(taskRequest, k -> new HashMap<>());
-        int sizeAfter = workTaskTypeBandwidthMap.size();
+        Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTypeBandwidthMap = getWorkTypeIndexBandwidthMapForTaskRequest();
+        HashSet<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskRequests = new HashSet<>(workTypeBandwidthMap.keySet());
+        int sizeBefore = workTypeBandwidthMap.size();
+        Map<Integer, Integer> baselineBandwidthMap = workTypeBandwidthMap.computeIfAbsent(taskRequest, k -> new HashMap<>());
+        int sizeAfter = workTypeBandwidthMap.size();
         if (sizeBefore == sizeAfter) {
             throw new IllegalStateException("Why didn't the map increase in size?");
         }
@@ -352,11 +352,11 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
 
 
     public int getAssetClassificationZeroIndex() {
-        return schedulingContext.getAssetClassificationZeroIndexForWorkTaskTypeIndex(getWorkTypeZeroIndex());
+        return schedulingContext.getAssetClassificationZeroIndexForWorkTypeIndex(getWorkTypeZeroIndex());
     }
 
     public int getProviderClassificationZeroIndex() {
-        return schedulingContext.getPartyClassificationZeroIndexForWorkTaskTypeIndex(getWorkTypeZeroIndex());
+        return schedulingContext.getPartyClassificationZeroIndexForWorkTypeIndex(getWorkTypeZeroIndex());
     }
 
     /**

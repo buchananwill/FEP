@@ -10,13 +10,13 @@ public class ScheduleBom {
     private final ScheduleBuildConstraintsCache providerRoleData;
     private final ScheduleBuildConstraintsCache assetRoleData;
     private final WorkPlanData workPlanData;
-    private final WorkTaskTypeData workTaskTypeData;
+    private final WorkTypeData workTypeData;
 
-    public ScheduleBom(CycleData cycleData, ScheduleBuildConstraintsCache providerRoleData, ScheduleBuildConstraintsCache assetRoleData, WorkPlanData workPlanData, WorkTaskTypeData workTaskTypeData) {
+    public ScheduleBom(CycleData cycleData, ScheduleBuildConstraintsCache providerRoleData, ScheduleBuildConstraintsCache assetRoleData, WorkPlanData workPlanData, WorkTypeData workTypeData) {
         this.cycleData = cycleData;
         this.providerRoleData = providerRoleData;
         this.assetRoleData = assetRoleData;
         this.workPlanData = workPlanData;
-        this.workTaskTypeData = workTaskTypeData;
+        this.workTypeData = workTypeData;
     }
 }

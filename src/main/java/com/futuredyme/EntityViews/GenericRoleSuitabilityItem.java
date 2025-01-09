@@ -5,25 +5,25 @@ import java.util.function.Function;
 public class GenericRoleSuitabilityItem implements ResourceRoleSuitability {
     private final Long baseResourceId;
     private final Long resourceRequirementItemId;
-    private final Long workTaskTypeId;
+    private final Long workTypeId;
     private final Long roleTypeId;
-    private final Integer workTaskTypeIndex;
+    private final Integer workTypeIndex;
 
-    public GenericRoleSuitabilityItem(Long baseResourceId, Long resourceRequirementItemId, Long workTaskTypeId, Long roleTypeId, Integer workTaskTypeIndex) {
+    public GenericRoleSuitabilityItem(Long baseResourceId, Long resourceRequirementItemId, Long workTypeId, Long roleTypeId, Integer workTypeIndex) {
         this.baseResourceId = baseResourceId;
         this.resourceRequirementItemId = resourceRequirementItemId;
-        this.workTaskTypeId = workTaskTypeId;
+        this.workTypeId = workTypeId;
         this.roleTypeId = roleTypeId;
-        this.workTaskTypeIndex = workTaskTypeIndex;
+        this.workTypeIndex = workTypeIndex;
     }
 
-    public static <T> Function<ResourceRoleSuitabilityWithoutIndex, GenericRoleSuitabilityItem> getFactoryFunction(Function<Long, Integer> workTaskTypeIdToZeroIndexed) {
+    public static <T> Function<ResourceRoleSuitabilityWithoutIndex, GenericRoleSuitabilityItem> getFactoryFunction(Function<Long, Integer> workTypeIdToZeroIndexed) {
         return suitability -> new GenericRoleSuitabilityItem(
                 suitability.getBaseResourceId(),
                 suitability.getResourceRequirementItemId(),
                 suitability.getWorkTypeId(),
                 suitability.getRoleTypeId(),
-                workTaskTypeIdToZeroIndexed.apply(suitability.getWorkTypeId())
+                workTypeIdToZeroIndexed.apply(suitability.getWorkTypeId())
         );
     }
 
@@ -39,7 +39,7 @@ public class GenericRoleSuitabilityItem implements ResourceRoleSuitability {
 
     @Override
     public Long getWorkTypeId() {
-        return workTaskTypeId;
+        return workTypeId;
     }
 
     @Override
@@ -49,6 +49,6 @@ public class GenericRoleSuitabilityItem implements ResourceRoleSuitability {
 
     @Override
     public Integer getWorkTypeIndex() {
-        return workTaskTypeIndex;
+        return workTypeIndex;
     }
 }

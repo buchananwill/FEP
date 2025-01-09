@@ -93,12 +93,6 @@ public class ProviderRolePostRequestHandler extends RolePostRequestHandler<Perso
     }
 
     @Override
-    protected ProviderRoleTypeWorkTypeSuitability suitabilityPipelineWithoutSave(Person person, String roleTypeName, WorkType workType) {
-        ProviderRoleType orCreateEntity = providerRoleTypeService.getOrCreateEntity(new ProviderRoleTypeDto(null, roleTypeName));
-        return new ProviderRoleTypeWorkTypeSuitability(person, orCreateEntity, workType);
-    }
-
-    @Override
     protected WorkTypeService workTypeService() {
         return workTypeService;
     }

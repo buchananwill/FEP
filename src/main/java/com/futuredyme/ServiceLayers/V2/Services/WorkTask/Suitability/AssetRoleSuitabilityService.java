@@ -116,7 +116,7 @@ public class AssetRoleSuitabilityService extends AbstractTriIntersectionService<
 
     @Override
     protected BiFunction<WorkType, Asset, AssetRoleTypeWorkTypeSuitability> getIntersectionMapper(AssetRoleType layerContext) {
-        return ((workTaskType, asset) -> new AssetRoleTypeWorkTypeSuitability(asset, layerContext, workTaskType));
+        return ((workType, asset) -> new AssetRoleTypeWorkTypeSuitability(asset, layerContext, workType));
     }
 
     @Override

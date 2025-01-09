@@ -45,15 +45,15 @@ public class ResourceFlowAnalysisCostFunction extends AllocationCostFunction{
 
     @Override
     public Double apply(CycleSubspanGroupIndexDto cycleSubspanGroup) {
-        ResourceFlowQueryInterface currentWorkTaskLoad = workProjectSeriesCache.getCurrentWorkTaskLoadByWorkTaskTypeIndex(cycleSubspanGroup);
-//        Collection<Integer> workTaskTypeIndexCollection = currentWorkTaskLoad.getNonZeroWorkTaskTypeIndexCollection();
-//        int[] mergedLoad = new int[workTaskTypeIndexCollection.size()];
+        ResourceFlowQueryInterface currentWorkTaskLoad = workProjectSeriesCache.getCurrentWorkTaskLoadByWorkTypeIndex(cycleSubspanGroup);
+//        Collection<Integer> workTypeIndexCollection = currentWorkTaskLoad.getNonZeroWorkTypeIndexCollection();
+//        int[] mergedLoad = new int[workTypeIndexCollection.size()];
 //        for (int i = 0; i < mergedLoad.length; i++) {
 //            mergedLoad[i] = loadThisFactoryThisRequest.getOrDefault(i, 0) + currentWorkTaskLoad.getLoad(i);
 //        }
-//        for (Map.Entry<Integer, Integer> workTaskTypeIntegerEntry : loadThisFactoryThisRequest.entrySet()) {
-//            Integer index = workTaskTypeIntegerEntry.getKey();
-//            Integer value = workTaskTypeIntegerEntry.getValue();
+//        for (Map.Entry<Integer, Integer> workTypeIntegerEntry : loadThisFactoryThisRequest.entrySet()) {
+//            Integer index = workTypeIntegerEntry.getKey();
+//            Integer value = workTypeIntegerEntry.getValue();
 //            currentWorkTaskLoad.merge(index, value, Integer::sum);
 //        }
 

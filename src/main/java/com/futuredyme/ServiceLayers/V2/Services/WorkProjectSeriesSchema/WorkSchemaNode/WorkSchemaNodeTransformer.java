@@ -144,7 +144,7 @@ public class WorkSchemaNodeTransformer {
 
     private List<WorkSchemaNode> resolve(Bundle<DeliveryAllocationList> bundle, KnowledgeLevel knowledgeLevel, WorkTypeCategory workTypeCategory) {
         String bundleName = bundle.getName() != null ? bundle.getName() : bundle.getType() + bundle.getPath();
-        Function<KnowledgeDomainDto, WorkTypeDto> workTaskTypeDtoFunction = (knowledgeDomainDto) -> new WorkTypeDto(
+        Function<KnowledgeDomainDto, WorkTypeDto> workTypeDtoFunction = (knowledgeDomainDto) -> new WorkTypeDto(
                 null, workTypeCategory.getName(),
                 knowledgeDomainDto,
                 knowledgeLevel.convertToDto()
@@ -156,7 +156,7 @@ public class WorkSchemaNodeTransformer {
 
                 List<WorkType> list = knowledgeDomainGroup.getKnowledgeDomains().stream()
                         .map(knowledgeDomainDto -> getOrCreateTWithCustomKey(
-                                () -> workTaskTypeDtoFunction.apply(knowledgeDomainDto),
+                                () -> workTypeDtoFunction.apply(knowledgeDomainDto),
                                 workTypeMap,
                                 workTypeService::getOrCreateEntity,
                                 String.format("%s:%s", knowledgeDomainDto.getName(), knowledgeLevel.getLevelOrdinal())

@@ -162,7 +162,7 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
             return SpecificationUtils.matchNothing();
         } else {
                 return entitiesFromDtoExampleList.stream()
-                .map(wtt -> SpecificationUtils.<WorkProjectSeriesSchema, WorkType>createSpecification(root -> root.get("workTaskType"), wtt))
+                .map(wtt -> SpecificationUtils.<WorkProjectSeriesSchema, WorkType>createSpecification(root -> root.get("workType"), wtt))
                 .reduce(Specification::or)
                 .orElse(SpecificationUtils.matchNothing());
         }
@@ -172,9 +172,9 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
         return workProjectSeriesSchemaRepository.findAll();
     }
 
-    public List<WorkProjectSeriesSchemaDto> getWorkProjectSeriesSchemasByWorkTaskTypeIdList(List<Long> workTaskTypeIdList) {
-        Specification<WorkProjectSeriesSchema> specificationInWorkTaskTypeIdList = SpecificationUtils.createSpecificationIn(root -> root.get("workTaskType").get("id"), workTaskTypeIdList);
-        return getSpecificationExecutor().findAll(specificationInWorkTaskTypeIdList).stream().map(WorkProjectSeriesSchema::convertToDto).toList();
+    public List<WorkProjectSeriesSchemaDto> getWorkProjectSeriesSchemasByWorkTypeIdList(List<Long> workTypeIdList) {
+        Specification<WorkProjectSeriesSchema> specificationInWorkTypeIdList = SpecificationUtils.createSpecificationIn(root -> root.get("workType").get("id"), workTypeIdList);
+        return getSpecificationExecutor().findAll(specificationInWorkTypeIdList).stream().map(WorkProjectSeriesSchema::convertToDto).toList();
     }
 
     @Transactional

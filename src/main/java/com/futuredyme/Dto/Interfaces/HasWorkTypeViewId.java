@@ -1,7 +1,7 @@
 package com.futuredyme.Dto.Interfaces;
 
-public interface HasWorkTaskTypeViewId {
-    String taskTypeName();
+public interface HasWorkTypeViewId {
+    String workTypeCategory();
 
     String knowledgeLevelName();
 

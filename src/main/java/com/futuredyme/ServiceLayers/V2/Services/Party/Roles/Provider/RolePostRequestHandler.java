@@ -72,7 +72,7 @@ public abstract class RolePostRequestHandler<
                 .flatMap(Collection::stream)
                 .map(workTypeService::getWorkTypeViewId)
                 .collect(Collectors.toSet());
-        Map<WorkTypeViewId, WorkType> viewIdToWorkTaskTypeMap = workTypeService.getOrCreateFromViewId(workTypeViewIdSet);
+        Map<WorkTypeViewId, WorkType> viewIdToWorkTypeMap = workTypeService.getOrCreateFromViewId(workTypeViewIdSet);
 
         List<Suitability> suitabilities = requests.stream().map(request -> {
                     BaseEntity baseEntity = baseEntityDtoBaseEntityMap.get(request.getBaseEntity());
@@ -80,7 +80,7 @@ public abstract class RolePostRequestHandler<
                             .map(RolePostRequest.RoleData::suitabilities)
                             .flatMap(Collection::stream)
                             .map(dto -> {
-                                Suitability suitability = this.createSuitability(baseEntity, stringToRoleTypeMap.get(dto.roleTypeName()), viewIdToWorkTaskTypeMap.get(workTypeService.getWorkTypeViewId(dto)));
+                                Suitability suitability = this.createSuitability(baseEntity, stringToRoleTypeMap.get(dto.roleTypeName()), viewIdToWorkTypeMap.get(workTypeService.getWorkTypeViewId(dto)));
                                 suitability.setRating(dto.rating());
                                 return suitability;
                             })

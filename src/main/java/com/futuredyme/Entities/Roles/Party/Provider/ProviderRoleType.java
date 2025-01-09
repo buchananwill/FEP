@@ -62,7 +62,7 @@ public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderR
     private List<ProviderRoleTypeClosure> closuresAsChild = new ArrayList<>();
 
     @OneToMany(mappedBy = "providerRoleType", cascade = CascadeType.REMOVE, orphanRemoval = true)
-    private List<ProviderRoleTypeWorkTypeSuitability> workTaskTypeProviderRoleTypeSuitabilities = new ArrayList<>();
+    private List<ProviderRoleTypeWorkTypeSuitability> workTypeProviderRoleTypeSuitabilities = new ArrayList<>();
 
     @OneToMany(mappedBy = "type")
     private Collection<ProviderRole> entities = new ArrayList<>();
@@ -150,11 +150,11 @@ public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderR
     }
 
     public List<ProviderRoleTypeWorkTypeSuitability> getWorkTypeProviderRoleTypeSuitabilities() {
-        return workTaskTypeProviderRoleTypeSuitabilities;
+        return workTypeProviderRoleTypeSuitabilities;
     }
 
-    protected void setWorkTaskTypeProviderRoleTypeSuitabilities(List<ProviderRoleTypeWorkTypeSuitability> workTaskTypeProviderRoleTypeSuitabilities) {
-        this.workTaskTypeProviderRoleTypeSuitabilities = workTaskTypeProviderRoleTypeSuitabilities;
+    protected void setWorkTypeProviderRoleTypeSuitabilities(List<ProviderRoleTypeWorkTypeSuitability> workTypeProviderRoleTypeSuitabilities) {
+        this.workTypeProviderRoleTypeSuitabilities = workTypeProviderRoleTypeSuitabilities;
     }
 
     public Collection<ProviderRole> getEntities() {

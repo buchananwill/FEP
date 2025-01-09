@@ -41,7 +41,7 @@ public class AddRandomProviderSuitabilities implements Consumer<Float> {
 
         RandomFromList<ProviderRoleType> providerRoleTypeRandomFromList = new RandomFromList<>(providerRoleTypes);
         RandomFromList<Party> partyRandomFromList = new RandomFromList<>(partyList);
-        RandomFromList<WorkType> workTaskTypeRandomFromList = new RandomFromList<>(workTypeList);
+        RandomFromList<WorkType> workTypeRandomFromList = new RandomFromList<>(workTypeList);
 
         int maxSpace = providerRoleTypes.size() * partyList.size() * workTypeList.size();
         int totalToCreate = (int) (maxSpace * percentOfSpace);
@@ -51,7 +51,7 @@ public class AddRandomProviderSuitabilities implements Consumer<Float> {
 
         for (int i = 0; i < totalToCreate; i++) {
             Party party = partyRandomFromList.get();
-            WorkType workType = workTaskTypeRandomFromList.get();
+            WorkType workType = workTypeRandomFromList.get();
             ProviderRoleType providerRoleType = providerRoleTypeRandomFromList.get();
             Set<Object> objects = Set.of(party, workType, providerRoleType);
             if (!combinationSet.contains(objects)) {

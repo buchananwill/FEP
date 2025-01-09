@@ -7,20 +7,20 @@ import com.futuredyme.Utils.Maths;
 import java.io.Serializable;
 
 /**
- * DTO for {@link WorkTaskTypeAreaRank}
+ * DTO for {@link WorkTypeAreaRank}
  */
-public record WorkTaskTypeAreaRankDto(
+public record WorkTypeAreaRankDto(
         Long id,
         Double taskArea,
-        Integer workTaskTypeRank,
+        Integer workTypeRank,
         Long assetRolesRequiredPerTask,
         Long providerRolesRequiredPerTask,
         Integer assetClassificationRank,
         Integer providerClassificationRank
-) implements Serializable, LongIdentifiable, DtoWrapper<WorkTaskTypeAreaRank, WorkTaskTypeAreaRankDto, Long> {
+) implements Serializable, LongIdentifiable, DtoWrapper<WorkTypeAreaRank, WorkTypeAreaRankDto, Long> {
 
     public int getIndex() {
-        return Maths.correctToZeroIndexing(workTaskTypeRank());
+        return Maths.correctToZeroIndexing(workTypeRank());
     }
 
     public int getAssetClassificationIndex() {

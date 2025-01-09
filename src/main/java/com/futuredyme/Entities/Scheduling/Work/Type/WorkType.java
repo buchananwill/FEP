@@ -32,13 +32,13 @@ import static com.futuredyme.Utils.Maths.correctToZeroIndexing;
 @NamedEntityGraph(
         name = WorkType.CAMEL_CASE,
         attributeNodes = {
-                @NamedAttributeNode(value = "workTypeCategory", subgraph = "workTaskType.name"),
+                @NamedAttributeNode(value = "workTypeCategory", subgraph = "workType.name"),
                 @NamedAttributeNode(value = "knowledgeDomain", subgraph = "knowledgeDomain.subgraph"),
                 @NamedAttributeNode(value = "knowledgeLevel", subgraph = "knowledgeLevel.subgraph")
         },
         subgraphs = {
                 @NamedSubgraph(
-                        name = "workTaskType.name",
+                        name = "workType.name",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "name")
                         }
@@ -79,7 +79,7 @@ public class WorkType implements
         IntersectionEntityRead<KnowledgeDomain, KnowledgeLevel>
 {
 
-    public static final String CAMEL_CASE = "workTaskType";
+    public static final String CAMEL_CASE = "workType";
 
     @Transient
     Integer cachedHashcode = null;
@@ -142,7 +142,7 @@ public class WorkType implements
         this.knowledgeDomain = knowledgeDomain;
         this.knowledgeLevel = knowledgeLevel;
         if (knowledgeDomain != null) knowledgeDomain.getWorkTypes().add(this);
-        if (knowledgeLevel != null) knowledgeLevel.getWorkTaskTypes().add(this);
+        if (knowledgeLevel != null) knowledgeLevel.getWorkTypes().add(this);
     }
 
     public static @NotNull Set<ResourceRequirementItem> getResourceRequirementItems(Set<WorkType> workTypes) {

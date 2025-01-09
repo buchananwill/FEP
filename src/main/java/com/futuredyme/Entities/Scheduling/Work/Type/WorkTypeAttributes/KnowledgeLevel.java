@@ -167,7 +167,7 @@ public class KnowledgeLevel implements LongIdentifiable, SelfSerializing<Knowled
         this.id = subjectId;
     }
 
-    public List<WorkType> getWorkTaskTypes() {
+    public List<WorkType> getWorkTypes() {
         return workTypes;
     }
 }

@@ -6,9 +6,9 @@ import org.mapstruct.*;
 
 @Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE, componentModel = MappingConstants.ComponentModel.SPRING)
 public interface ResourceRequirementItemSummaryMapper {
-    @Mapping(source = "knowledgeLevelName", target = "workTaskTypeViewId.knowledgeLevelName")
-    @Mapping(source = "knowledgeDomainName", target = "workTaskTypeViewId.knowledgeDomainName")
-    @Mapping(source = "taskTypeName", target = "workTaskTypeViewId.taskTypeName")
+    @Mapping(source = "knowledgeLevelName", target = "workTypeViewId.knowledgeLevelName")
+    @Mapping(source = "knowledgeDomainName", target = "workTypeViewId.knowledgeDomainName")
+    @Mapping(source = "taskTypeName", target = "workTypeViewId.taskTypeName")
     ResourceRequirementItemSummary toEntity(ResourceRequirementItemSummaryDto resourceRequirementItemSummaryDto);
 
     @InheritInverseConfiguration(name = "toEntity")

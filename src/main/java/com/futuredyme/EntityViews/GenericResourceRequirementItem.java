@@ -9,23 +9,23 @@ import java.util.function.Function;
 
 @Getter
 public class GenericResourceRequirementItem implements ResourceRequirementItemWithClassification {
-    private final Integer workTaskTypeIndex;
-    private final Long workTaskTypeId;
+    private final Integer workTypeIndex;
+    private final Long workTypeId;
     private final Long resourceRequirementItemId;
     private final Long resourceRoleTypeId;
     private final List<Long> baseEntitySubset;
     private final Integer classificationSetId;
 
     public GenericResourceRequirementItem(
-            Integer workTaskTypeIndex,
-            Long workTaskTypeId,
+            Integer workTypeIndex,
+            Long workTypeId,
             Long resourceRequirementItemId,
             Long resourceRoleTypeId,
             List<Long> baseEntitySubset,
             Integer classificationSetId
     ) {
-        this.workTaskTypeIndex = workTaskTypeIndex;
-        this.workTaskTypeId = workTaskTypeId;
+        this.workTypeIndex = workTypeIndex;
+        this.workTypeId = workTypeId;
         this.resourceRequirementItemId = resourceRequirementItemId;
         this.resourceRoleTypeId = resourceRoleTypeId;
         this.baseEntitySubset = List.copyOf(baseEntitySubset);
@@ -39,8 +39,8 @@ public class GenericResourceRequirementItem implements ResourceRequirementItemWi
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
         GenericResourceRequirementItem that = (GenericResourceRequirementItem) obj;
-        return Objects.equals(this.workTaskTypeIndex, that.workTaskTypeIndex) &&
-                Objects.equals(this.workTaskTypeId, that.workTaskTypeId) &&
+        return Objects.equals(this.workTypeIndex, that.workTypeIndex) &&
+                Objects.equals(this.workTypeId, that.workTypeId) &&
                 Objects.equals(this.resourceRequirementItemId, that.resourceRequirementItemId) &&
                 Objects.equals(this.resourceRoleTypeId, that.resourceRoleTypeId) &&
                 Objects.equals(this.baseEntitySubset, that.baseEntitySubset) &&
@@ -49,30 +49,30 @@ public class GenericResourceRequirementItem implements ResourceRequirementItemWi
 
     @Override
     public int hashCode() {
-        return Objects.hash(workTaskTypeIndex, workTaskTypeId, resourceRequirementItemId, resourceRoleTypeId, baseEntitySubset, classificationSetId);
+        return Objects.hash(workTypeIndex, workTypeId, resourceRequirementItemId, resourceRoleTypeId, baseEntitySubset, classificationSetId);
     }
 
     @Override
     public String toString() {
         return "GenericResourceRequirementItemRecord[" +
-                "workTaskTypeIndex=" + workTaskTypeIndex + ", " +
-                "workTaskTypeId=" + workTaskTypeId + ", " +
+                "workTypeIndex=" + workTypeIndex + ", " +
+                "workTypeId=" + workTypeId + ", " +
                 "resourceRequirementId=" + resourceRequirementItemId + ", " +
                 "resourceRoleTypeId=" + resourceRoleTypeId + ", " +
                 "baseEntitySubset=" + baseEntitySubset + ", " +
                 "classificationSetId=" + classificationSetId + ']';
     }
 
-    public static <T> Function<ResourceRequirementItemWithoutIndex, ResourceRequirementItemWithClassification> getFactoryFunction(Function<Integer, Integer> workTaskTypeZeroIndexedToClassificationZeroIndexed, Function<Long, Integer> workTaskTypeIdToZeroIndexed) {
+    public static <T> Function<ResourceRequirementItemWithoutIndex, ResourceRequirementItemWithClassification> getFactoryFunction(Function<Integer, Integer> workTypeZeroIndexedToClassificationZeroIndexed, Function<Long, Integer> workTypeIdToZeroIndexed) {
         return dto -> {
-            int wttIndex = workTaskTypeIdToZeroIndexed.apply(dto.getWorkTypeId());
+            int wttIndex = workTypeIdToZeroIndexed.apply(dto.getWorkTypeId());
             return new GenericResourceRequirementItem(
                     wttIndex,
                     dto.getId(),
                     dto.getResourceRequirementItemId(),
                     dto.getResourceRoleTypeId(),
                     dto.getBaseEntitySubsetIdList(),
-                    workTaskTypeZeroIndexedToClassificationZeroIndexed.apply(wttIndex)
+                    workTypeZeroIndexedToClassificationZeroIndexed.apply(wttIndex)
             );
         };
     }

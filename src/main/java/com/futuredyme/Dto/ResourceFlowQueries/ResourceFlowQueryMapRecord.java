@@ -6,11 +6,11 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.stream.IntStream;
 
-public record ResourceFlowQueryMapRecord(Map<Integer, Integer> workTaskTypeIndexToLoadMap) implements ResourceFlowQueryInterface {
+public record ResourceFlowQueryMapRecord(Map<Integer, Integer> workTypeIndexToLoadMap) implements ResourceFlowQueryInterface {
 
     @Override
     public int getLoad(int index) {
-        return workTaskTypeIndexToLoadMap.getOrDefault(index, 0);
+        return workTypeIndexToLoadMap.getOrDefault(index, 0);
     }
 
     /***
@@ -18,12 +18,12 @@ public record ResourceFlowQueryMapRecord(Map<Integer, Integer> workTaskTypeIndex
      */
     @Override
     public int getSize() {
-        return getNonZeroWorkTaskTypeIndexCollection().max().orElse(0)+1;
+        return getNonZeroWorkTypeIndexCollection().max().orElse(0)+1;
     }
 
     @Override
     @JsonIgnore
-    public IntStream getNonZeroWorkTaskTypeIndexCollection() {
-        return workTaskTypeIndexToLoadMap.keySet().stream().mapToInt(Integer::intValue);
+    public IntStream getNonZeroWorkTypeIndexCollection() {
+        return workTypeIndexToLoadMap.keySet().stream().mapToInt(Integer::intValue);
     }
 }

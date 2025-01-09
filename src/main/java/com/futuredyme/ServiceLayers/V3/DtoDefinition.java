@@ -437,8 +437,8 @@ WorkTypeBatchService.class
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    WorkTaskTypeNameService.class,
-                    WorkTaskTypeNameBatchService.class
+                    WorkTypeCategoryService.class,
+                    WorkTypeCategoryBatchService.class
             )
     );
 

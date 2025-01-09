@@ -7,16 +7,16 @@ import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import org.springframework.stereotype.Service;
 
 @Service
-public class WorkTaskTypeNameBatchService extends AbstractBatchService<WorkTypeCategory, WorkTypeCategoryDto> {
-    private final WorkTaskTypeNameService workTaskTypeNameService;
+public class WorkTypeCategoryBatchService extends AbstractBatchService<WorkTypeCategory, WorkTypeCategoryDto> {
+    private final WorkTypeCategoryService workTypeCategoryService;
 
-    public WorkTaskTypeNameBatchService(WorkTaskTypeNameService workTaskTypeNameService) {
+    public WorkTypeCategoryBatchService(WorkTypeCategoryService workTypeCategoryService) {
         super();
-        this.workTaskTypeNameService = workTaskTypeNameService;
+        this.workTypeCategoryService = workTypeCategoryService;
     }
 
     @Override
     protected AbstractBaseService<WorkTypeCategory, WorkTypeCategoryDto> getAbstractBaseService() {
-        return workTaskTypeNameService;
+        return workTypeCategoryService;
     }
 }

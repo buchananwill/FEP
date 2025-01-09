@@ -137,11 +137,11 @@ public class DeliveryAllocation implements SelfSerializing<DeliveryAllocation, D
     }
 
 
-    public WorkType getWorkTaskType() {
+    public WorkType getWorkType() {
         return getWorkProjectSeriesSchema().getWorkType();
     }
 
-    public void setWorkTaskType(WorkType workType) {
+    public void setWorkType(WorkType workType) {
     }
 
 

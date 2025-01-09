@@ -112,7 +112,7 @@ public class ProviderRoleSuitabilityService extends AbstractTriIntersectionServi
 
     @Override
     protected BiFunction<WorkType, Party, ProviderRoleTypeWorkTypeSuitability> getIntersectionMapper(ProviderRoleType layerContext) {
-        return ((workTaskType, party) -> new ProviderRoleTypeWorkTypeSuitability(party, layerContext, workTaskType));
+        return ((workType, party) -> new ProviderRoleTypeWorkTypeSuitability(party, layerContext, workType));
     }
 
     @Override

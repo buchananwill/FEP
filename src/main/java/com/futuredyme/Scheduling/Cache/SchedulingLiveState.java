@@ -5,7 +5,7 @@ import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryInterface;
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Party.Party;
-import com.futuredyme.EntityViews.WorkTaskTypeAreaRankDto;
+import com.futuredyme.EntityViews.WorkTypeAreaRankDto;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTypeConcurrencySnapshot;
 import org.jetbrains.annotations.NotNull;
@@ -30,11 +30,11 @@ public interface SchedulingLiveState {
 
     WorkTypeConcurrencySnapshot<Asset> getAssetSnapshot();
 
-    ResourceFlowQueryInterface getCurrentWorkTaskLoadByWorkTaskTypeIndex(CycleSubspanGroupIndexDto cycleSubspanGroup);
+    ResourceFlowQueryInterface getCurrentWorkTaskLoadByWorkTypeIndex(CycleSubspanGroupIndexDto cycleSubspanGroup);
 
     AuctionHouseStateChunked getStateChunked();
 
-    WorkTaskTypeAreaRankDto getWorkTaskTypeAreaRankDto(int workTaskTypeIndex);
+    WorkTypeAreaRankDto getWorkTypeAreaRankDto(int workTypeIndex);
 
-    WorkTaskTypeAreaRankDto getWorkTaskTypeAreaRankDto(Long id);
+    WorkTypeAreaRankDto getWorkTypeAreaRankDto(Long id);
 }

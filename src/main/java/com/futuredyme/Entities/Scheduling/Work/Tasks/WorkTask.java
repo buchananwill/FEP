@@ -17,7 +17,7 @@ import java.util.Set;
 @Entity
 @Table(name = "work_task")
 @Audited
-public class WorkTask implements ReasonInterface<WorkTask>, EntityWithType<WorkTask, WorkType, WorkTypeDto> {
+public class WorkTask implements ReasonInterface<WorkTask>{
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -73,7 +73,6 @@ public class WorkTask implements ReasonInterface<WorkTask>, EntityWithType<WorkT
         return type;
     }
 
-    @Override
     public void setType(WorkType type) {
         this.type = type;
     }

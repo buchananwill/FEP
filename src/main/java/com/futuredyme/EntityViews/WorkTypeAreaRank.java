@@ -1,6 +1,6 @@
 package com.futuredyme.EntityViews;
 
-import com.futuredyme.Dto.mapping.WorkTaskTypeAreaIndexMapper;
+import com.futuredyme.Dto.mapping.WorkTypeAreaIndexMapper;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.Column;
@@ -19,13 +19,13 @@ import org.hibernate.annotations.Immutable;
 @Entity
 @Immutable
 @Table(name = "work_task_type_task_area_rank")
-public class WorkTaskTypeAreaRank implements SelfSerializing<WorkTaskTypeAreaRank, WorkTaskTypeAreaRankDto, Long> {
+public class WorkTypeAreaRank implements SelfSerializing<WorkTypeAreaRank, WorkTypeAreaRankDto, Long> {
     @Id
     @Column(name = "id")
     private Long id;
 
     @Column(name = "work_task_type_rank")
-    private Integer workTaskTypeRank;
+    private Integer workTypeRank;
 
     @Column(name = "task_area")
     private Double taskArea;
@@ -42,7 +42,7 @@ public class WorkTaskTypeAreaRank implements SelfSerializing<WorkTaskTypeAreaRan
     private Integer providerClassificationRank;
 
     @Override
-    public WorkTaskTypeAreaRankDto convertToDto() {
-        return MapperProvider.getMapper(WorkTaskTypeAreaIndexMapper.class).toDto(this);
+    public WorkTypeAreaRankDto convertToDto() {
+        return MapperProvider.getMapper(WorkTypeAreaIndexMapper.class).toDto(this);
     }
 }

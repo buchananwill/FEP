@@ -251,7 +251,7 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
         return workType;
     }
 
-    public void setWorkTaskType(WorkType workType) {
+    public void setWorkType(WorkType workType) {
         this.workType = workType;
     }
 }

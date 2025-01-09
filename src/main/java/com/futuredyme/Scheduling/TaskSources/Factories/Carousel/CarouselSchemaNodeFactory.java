@@ -150,7 +150,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     public int getMaxTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         int maxAssetClassBandwidth = Math.toIntExact(getWorkTypeZeroIndicesForRequest(taskRequest)
                 .stream()
-                .map(wtt -> getAllocationContext().getAssetClassificationZeroIndexForWorkTaskTypeIndex(wtt))
+                .map(wtt -> getAllocationContext().getAssetClassificationZeroIndexForWorkTypeIndex(wtt))
                 .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
                 .values().stream()
                 .reduce(Math::max)
@@ -158,7 +158,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
 
         int maxPartyClassBandwidth = Math.toIntExact(getWorkTypeZeroIndicesForRequest(taskRequest)
                 .stream()
-                .map(wtt -> getAllocationContext().getPartyClassificationZeroIndexForWorkTaskTypeIndex(wtt))
+                .map(wtt -> getAllocationContext().getPartyClassificationZeroIndexForWorkTypeIndex(wtt))
                 .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
                 .values().stream()
                 .reduce(Math::max)
@@ -380,9 +380,9 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
             if (taskTypeIntegerMap == null) {
                 throw new IllegalStateException("How is null?");
             }
-            for (Map.Entry<Integer, Integer> workTaskTypeIntegerEntry : taskTypeIntegerMap.entrySet()) {
-                Integer baselineValue = workTaskTypeIntegerEntry.getValue();
-                aggregateMap.compute(workTaskTypeIntegerEntry.getKey(), (k, v) -> v == null ? baselineValue : v + baselineValue);
+            for (Map.Entry<Integer, Integer> workTypeIntegerEntry : taskTypeIntegerMap.entrySet()) {
+                Integer baselineValue = workTypeIntegerEntry.getValue();
+                aggregateMap.compute(workTypeIntegerEntry.getKey(), (k, v) -> v == null ? baselineValue : v + baselineValue);
             }
         }
 

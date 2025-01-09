@@ -3,7 +3,7 @@ package com.futuredyme.Scheduling.Cache;
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Dto.ScheduleBom.ScheduleBom;
-import com.futuredyme.EntityViews.WorkTaskTypeAreaRankDto;
+import com.futuredyme.EntityViews.WorkTypeAreaRankDto;
 import com.futuredyme.Scheduling.Build.Boxes.PartyBoxCache;
 import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.ResourceType;
@@ -19,18 +19,18 @@ public interface SchedulingFramework {
     ResourceFlowQueryHandler getResourceFlowQueryHandler(ResourceType resourceType);
 
     @NotNull
-    Integer getAssetClassificationZeroIndexForWorkTaskTypeIndex(@NotNull Integer workTaskTypeZeroIndex);
+    Integer getAssetClassificationZeroIndexForWorkTypeIndex(@NotNull Integer workTypeZeroIndex);
 
     @NotNull
-    Integer getPartyClassificationZeroIndexForWorkTaskTypeIndex(@NotNull Integer workTaskTypeZeroIndex);
+    Integer getPartyClassificationZeroIndexForWorkTypeIndex(@NotNull Integer workTypeZeroIndex);
 
     CycleSubspanGroupIndexDto getCycleSubspanGroupIndexDto(Long cycleSubspanGroupId);
 
     Map<Integer, List<CycleSubspanGroupIndexDto>> getCacheOfSmallerCycleSubspanGroups(Integer cycleSubspanGroupZeroIndex);
 
-    Integer getProviderRequirementCount(int workTaskTypeZeroIndex);
+    Integer getProviderRequirementCount(int workTypeZeroIndex);
 
-    WorkTaskTypeAreaRankDto getWorkTypeIndexFromId(Long id);
+    WorkTypeAreaRankDto getWorkTypeIndexFromId(Long id);
 
     int getCarouselOptionCoursesNeeded(Long carouselOptionId);
 

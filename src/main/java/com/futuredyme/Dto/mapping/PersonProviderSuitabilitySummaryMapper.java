@@ -15,5 +15,5 @@ public interface PersonProviderSuitabilitySummaryMapper {
     @Mapping(target = "firstName", source = "id.firstName")
     PersonProviderSuitabilitySummaryDto toDto(PersonProviderSuitabilitySummary personProviderSuitabilitySummary);
 
-    WorkTypeViewId toWorkTaskTypeViewId(PersonProviderSuitabilitySummaryDto personProviderSuitabilitySummaryDto);
+    WorkTypeViewId toWorkTypeViewId(PersonProviderSuitabilitySummaryDto personProviderSuitabilitySummaryDto);
 }

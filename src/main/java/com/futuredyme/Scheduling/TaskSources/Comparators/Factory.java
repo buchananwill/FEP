@@ -43,10 +43,10 @@ public class Factory {
     }
 
     public List<Integer> getAggregatedIndexList(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> batch1) {
-        return batch1.getTasks().stream().map(this::getWorkTaskTypeIndexList).flatMap(Collection::stream).sorted(Integer::compareTo).toList();
+        return batch1.getTasks().stream().map(this::getWorkTypeIndexList).flatMap(Collection::stream).sorted(Integer::compareTo).toList();
     }
 
-    private List<Integer> getWorkTaskTypeIndexList(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+    private List<Integer> getWorkTypeIndexList(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         return taskRequest.getTaskSource().getNodeLinks().stream().map(WorkProjectSeriesFactory::getWorkTypeZeroIndex).toList();
     }
 

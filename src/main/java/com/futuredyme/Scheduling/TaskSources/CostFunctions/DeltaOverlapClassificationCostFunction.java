@@ -62,7 +62,7 @@ public class DeltaOverlapClassificationCostFunction<T extends LongIdentifiable> 
         return calculateExclusionIncrease(cycleSubSpanGroup);
     }
 
-    @SchedulingLogic.SchedulingConstraint("Delta for {overlaps with other workProjectSeries in this WorkTaskType classification}.")
+    @SchedulingLogic.SchedulingConstraint("Delta for {overlaps with other workProjectSeries in this WorkType classification}.")
     private double calculateExclusionIncrease(CycleSubspanGroupIndexDto prospectiveCycleSubspanGroup) {
 
         Set<WorkProjectSeriesFactory> prospectiveOverlaps = workConcurrencySnapshot.getCycleOverlapsForWorkType(

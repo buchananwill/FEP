@@ -94,12 +94,6 @@ public class AssetRolePostRequestHandler extends RolePostRequestHandler<AssetDto
     }
 
     @Override
-    protected AssetRoleTypeWorkTypeSuitability suitabilityPipelineWithoutSave(Asset asset, String roleTypeName, WorkType workType) {
-        AssetRoleType assetRoleType = assetRoleTypeService.getOrCreateEntity(new AssetRoleTypeDto(null, roleTypeName));
-        return new AssetRoleTypeWorkTypeSuitability(asset, assetRoleType, workType);
-    }
-
-    @Override
     protected JpaRepository<AssetRoleTypeWorkTypeSuitability, ?> getSuitabilityRepository() {
         return assetRoleWorkTypeSuitabilityRepository;
     }
