@@ -12,7 +12,7 @@ import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroupOption;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Entities.Time.Cycle;
@@ -39,7 +39,7 @@ import java.util.stream.Stream;
         name = WorkProjectSeriesSchema.CAMEL_CASE,
         attributeNodes = {
                 @NamedAttributeNode(value = "userToProviderRatio"),
-                @NamedAttributeNode(value = "workTaskType", subgraph = "workTaskType.subgraph"),
+                @NamedAttributeNode(value = "workType", subgraph = "workTaskType.subgraph"),
                 @NamedAttributeNode(value = "deliveryAllocations", subgraph = "subgraph.deliveryAllocations")
         },
         subgraphs = {
@@ -90,7 +90,7 @@ import java.util.stream.Stream;
 @Table(name = "work_project_series_schema")
 @NamedQueries({
         @NamedQuery(name = WorkProjectSeriesSchema.WORK_PROJECT_SERIES_SCHEMA_FIND_BY_ID_SET, query = "select s from WorkProjectSeriesSchema s where s.id in :idSet"),
-        @NamedQuery(name = WorkProjectSeriesSchema.WORK_PROJECT_SERIES_SCHEMA_FIND_BY_SERVICE_PRODUCT_TYPE, query = "select s from WorkProjectSeriesSchema s where s.workTaskType in :workTaskSeriesTypeSet")
+        @NamedQuery(name = WorkProjectSeriesSchema.WORK_PROJECT_SERIES_SCHEMA_FIND_BY_SERVICE_PRODUCT_TYPE, query = "select s from WorkProjectSeriesSchema s where s.workType in :workTaskSeriesTypeSet")
 })
 @Audited
 public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, SelfSerializing<WorkProjectSeriesSchema, WorkProjectSeriesSchemaDto, Long> {
@@ -112,7 +112,7 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
      */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "work_task_type_id", nullable = false)
-    private WorkTaskType workTaskType;
+    private WorkType workType;
 
     @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = {CascadeType.ALL}, fetch = FetchType.LAZY, orphanRemoval = true)
     private List<DeliveryAllocation> deliveryAllocations = new ArrayList<>();
@@ -141,19 +141,19 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     @NotAudited
     private Collection<WorkSchemaNode> workSchemaNodes = new ArrayList<>();
 
-    public WorkProjectSeriesSchema(String name, WorkTaskType workTaskType, float userToProviderRatio) {
+    public WorkProjectSeriesSchema(String name, WorkType workType, float userToProviderRatio) {
 
         this.name = name;
-        this.workTaskType = workTaskType;
+        this.workType = workType;
         this.userToProviderRatio = userToProviderRatio;
-        workTaskType.getWorkProjectSeriesSchemas().add(this);
+        workType.getWorkProjectSeriesSchemas().add(this);
     }
 
 
 
-    public WorkProjectSeriesSchema(@NotNull WorkTaskType workTaskType) {
-        setWorkTaskType(workTaskType);
-        workTaskType.getWorkProjectSeriesSchemas().add(this);
+    public WorkProjectSeriesSchema(@NotNull WorkType workType) {
+        setWorkType(workType);
+        workType.getWorkProjectSeriesSchemas().add(this);
     }
 
     /**
@@ -186,11 +186,11 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     }
 
     public String getShortCode() {
-        return getWorkTaskType().getShortCode();
+        return getWorkType().getShortCode();
     }
 
-    protected void setWorkTaskType(WorkTaskType serviceType) {
-        this.workTaskType = serviceType;
+    protected void setWorkType(WorkType serviceType) {
+        this.workType = serviceType;
 
     }
 
@@ -198,7 +198,7 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
      * Returns the Product Category of the ServiceProductCycleSchema immediate Type, which corresponds to the academic subject in general (e.g. Maths)
      */
     public KnowledgeDomain getKnowledgeDomain() {
-        return workTaskType.getKnowledgeDomain();
+        return workType.getKnowledgeDomain();
     }
 
     public List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> getAllocationEntryTokens() {
@@ -246,11 +246,11 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
 
     @Override
     public String toString() {
-        return "Course{" + workTaskType + ", allocationTokens=" + deliveryAllocations + '}';
+        return "Course{" + workType + ", allocationTokens=" + deliveryAllocations + '}';
     }
 
     public KnowledgeLevel getKnowledgeLevel() {
-        return workTaskType.getKnowledgeLevel();
+        return workType.getKnowledgeLevel();
     }
 
     public WorkProjectSeriesSchema shallowCopy() {
@@ -260,7 +260,7 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
         List<DeliveryAllocation> list = deliveryAllocations.stream().map(devAl -> devAl.copyTo(schema)).toList();
         schema.getDeliveryAllocations().addAll(list);
         schema.setUserToProviderRatio(getUserToProviderRatio());
-        schema.setWorkTaskType(getWorkTaskType());
+        schema.setWorkType(getWorkType());
         return schema;
     }
 
@@ -280,7 +280,7 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     }
 
     public String getSubjectNamePrefix() {
-        String wttName = getWorkTaskType().getName();
+        String wttName = getWorkType().getName();
         int colonIndex = wttName.indexOf(":");
         return colonIndex > 0 ? wttName.substring(0, colonIndex) : wttName;
     }
@@ -305,7 +305,7 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     }
 
     public int getProviderRequirementCount() {
-        return (int) getWorkTaskType().getResourceRequirementItems().stream().filter(rri -> rri.getProviderRoleType() != null).count();
+        return (int) getWorkType().getResourceRequirementItems().stream().filter(rri -> rri.getProviderRoleType() != null).count();
     }
 
     public void addDeliveryAllocations(String allocationList) {

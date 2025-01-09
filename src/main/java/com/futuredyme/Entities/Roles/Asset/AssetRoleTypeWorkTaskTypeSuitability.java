@@ -3,7 +3,7 @@ package com.futuredyme.Entities.Roles.Asset;
 import com.futuredyme.Dto.Generic.Tertiary.AssetRoleTypeWorkTaskTypeSuitabilityDto;
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Interfaces.*;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
@@ -24,9 +24,9 @@ import static com.futuredyme.ServiceLayers.V2.Services.AbstractTriIntersectionSe
 @Audited
 public class AssetRoleTypeWorkTaskTypeSuitability implements
         SelfSerializing<AssetRoleTypeWorkTaskTypeSuitability, AssetRoleTypeWorkTaskTypeSuitabilityDto, Long>,
-        TriIntersectionEntityRead<Asset, WorkTaskType, AssetRoleType>,
+        TriIntersectionEntityRead<Asset, WorkType, AssetRoleType>,
         RatingEntity,
-        SuitabilityEntity<Asset, WorkTaskType, AssetRoleType>,
+        SuitabilityEntity<Asset, WorkType, AssetRoleType>,
         IdSettable<Long>
 {
     @Id
@@ -42,7 +42,7 @@ public class AssetRoleTypeWorkTaskTypeSuitability implements
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "work_task_type_id", nullable = false)
-    private WorkTaskType workTaskType;
+    private WorkType workType;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "asset_id", nullable = false)
@@ -51,13 +51,13 @@ public class AssetRoleTypeWorkTaskTypeSuitability implements
     protected AssetRoleTypeWorkTaskTypeSuitability() {
     }
 
-    public AssetRoleTypeWorkTaskTypeSuitability(@NotNull Asset asset, @NotNull AssetRoleType assetRoleType, @NotNull WorkTaskType workTaskType) {
+    public AssetRoleTypeWorkTaskTypeSuitability(@NotNull Asset asset, @NotNull AssetRoleType assetRoleType, @NotNull WorkType workType) {
         this.assetRoleType = assetRoleType;
-        this.workTaskType = workTaskType;
+        this.workType = workType;
         this.asset = asset;
-        this.id = asset.getId() * _32_BIT_RANGE + assetRoleType.getId() * _16_BIT_RANGE + workTaskType.getId();
+        this.id = asset.getId() * _32_BIT_RANGE + assetRoleType.getId() * _16_BIT_RANGE + workType.getId();
         assetRoleType.getAssetRoleWorkTaskSuitabilities().add(this);
-        workTaskType.getAssetRoleTypeWorkTaskTypeSuitabilities().add(this);
+        workType.getAssetRoleTypeWorkTaskTypeSuitabilities().add(this);
         asset.getAssetRoleTypeWorkTaskTypeSuitabilities().add(this);
     }
 
@@ -108,16 +108,16 @@ public class AssetRoleTypeWorkTaskTypeSuitability implements
     }
 
     @Override
-    public WorkTaskType getEntityB() {
+    public WorkType getEntityB() {
         return getWorkTaskType();
     }
 
-    public WorkTaskType getWorkTaskType() {
-        return workTaskType;
+    public WorkType getWorkTaskType() {
+        return workType;
     }
 
-    public void setWorkTaskType(WorkTaskType workTaskType) {
-        this.workTaskType = workTaskType;
+    public void setWorkTaskType(WorkType workType) {
+        this.workType = workType;
     }
 
     @Override

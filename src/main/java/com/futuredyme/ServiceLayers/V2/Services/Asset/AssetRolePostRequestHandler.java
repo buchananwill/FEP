@@ -9,7 +9,7 @@ import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Asset.AssetType;
 import com.futuredyme.Entities.Roles.Asset.*;
 import com.futuredyme.Entities.Roles.AvailabilityCode;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.ServiceLayers.Repositories.AssetRepository;
 import com.futuredyme.ServiceLayers.Repositories.AssetRoleRepository;
@@ -47,8 +47,8 @@ public class AssetRolePostRequestHandler extends RolePostRequestHandler<AssetDto
     }
 
     @Override
-    protected AssetRoleTypeWorkTaskTypeSuitability createSuitability(Asset asset, AssetRoleType assetRoleType, WorkTaskType workTaskType) {
-        return new AssetRoleTypeWorkTaskTypeSuitability(asset, assetRoleType, workTaskType);
+    protected AssetRoleTypeWorkTaskTypeSuitability createSuitability(Asset asset, AssetRoleType assetRoleType, WorkType workType) {
+        return new AssetRoleTypeWorkTaskTypeSuitability(asset, assetRoleType, workType);
     }
 
     private final AssetRoleWorkTaskSuitabilityRepository assetRoleWorkTaskSuitabilityRepository;
@@ -105,9 +105,9 @@ public class AssetRolePostRequestHandler extends RolePostRequestHandler<AssetDto
     }
 
     @Override
-    protected AssetRoleTypeWorkTaskTypeSuitability suitabilityPipelineWithoutSave(Asset asset, String roleTypeName, WorkTaskType workTaskType) {
+    protected AssetRoleTypeWorkTaskTypeSuitability suitabilityPipelineWithoutSave(Asset asset, String roleTypeName, WorkType workType) {
         AssetRoleType assetRoleType = assetRoleTypeService.getOrCreateEntity(new AssetRoleTypeDto(null, roleTypeName));
-        return new AssetRoleTypeWorkTaskTypeSuitability(asset, assetRoleType, workTaskType);
+        return new AssetRoleTypeWorkTaskTypeSuitability(asset, assetRoleType, workType);
     }
 
     @Override

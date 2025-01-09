@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Interfaces.TypeDto;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.Getter;
@@ -15,12 +15,12 @@ import java.io.Serializable;
 import java.util.Optional;
 
 /**
- * DTO for {@link WorkTaskType}
+ * DTO for {@link WorkType}
  */
 @Getter
 @JsonIgnoreProperties(ignoreUnknown = true)
 
-public class WorkTaskTypeDto implements Serializable, TypeDto<WorkTaskType, WorkTaskTypeDto> {
+public class WorkTaskTypeDto implements Serializable, TypeDto<WorkType, WorkTaskTypeDto> {
 
     @NotBlank
     @NotEmpty

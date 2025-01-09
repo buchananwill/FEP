@@ -3,7 +3,7 @@ package com.futuredyme.Sandbox.SchoolGenerators;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Sandbox.GeneratorsV2.RandomFromList;
 import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleTypeRepository;
@@ -37,13 +37,13 @@ public class AddRandomProviderSuitabilities implements Consumer<Float> {
 
         List<ProviderRoleType> providerRoleTypes = providerRoleTypeRepository.findAll();
         List<Party> partyList = partyRepository.findAll().stream().filter(party -> !party.getProviderRoles().isEmpty()).toList();
-        List<WorkTaskType> workTaskTypeList = workTaskTypeRepository.findAll();
+        List<WorkType> workTypeList = workTaskTypeRepository.findAll();
 
         RandomFromList<ProviderRoleType> providerRoleTypeRandomFromList = new RandomFromList<>(providerRoleTypes);
         RandomFromList<Party> partyRandomFromList = new RandomFromList<>(partyList);
-        RandomFromList<WorkTaskType> workTaskTypeRandomFromList = new RandomFromList<>(workTaskTypeList);
+        RandomFromList<WorkType> workTaskTypeRandomFromList = new RandomFromList<>(workTypeList);
 
-        int maxSpace = providerRoleTypes.size() * partyList.size() * workTaskTypeList.size();
+        int maxSpace = providerRoleTypes.size() * partyList.size() * workTypeList.size();
         int totalToCreate = (int) (maxSpace * percentOfSpace);
 
         List<ProviderRoleTypeWorkTaskTypeSuitability> newSuitabilities = new ArrayList<>();
@@ -51,12 +51,12 @@ public class AddRandomProviderSuitabilities implements Consumer<Float> {
 
         for (int i = 0; i < totalToCreate; i++) {
             Party party = partyRandomFromList.get();
-            WorkTaskType workTaskType = workTaskTypeRandomFromList.get();
+            WorkType workType = workTaskTypeRandomFromList.get();
             ProviderRoleType providerRoleType = providerRoleTypeRandomFromList.get();
-            Set<Object> objects = Set.of(party, workTaskType, providerRoleType);
+            Set<Object> objects = Set.of(party, workType, providerRoleType);
             if (!combinationSet.contains(objects)) {
                 combinationSet.add(objects);
-                Optional<ProviderRoleTypeWorkTaskTypeSuitability> ifNotExisting = createIfNotExisting(party, workTaskType, providerRoleType);
+                Optional<ProviderRoleTypeWorkTaskTypeSuitability> ifNotExisting = createIfNotExisting(party, workType, providerRoleType);
                 ifNotExisting.map(rating -> {
                     rating.setRating(1F);
                     return rating;
@@ -69,10 +69,10 @@ public class AddRandomProviderSuitabilities implements Consumer<Float> {
 
     }
 
-    private Optional<ProviderRoleTypeWorkTaskTypeSuitability> createIfNotExisting(Party party, WorkTaskType workTaskType, ProviderRoleType providerRoleType) {
-        boolean exists = providerRoleTypeWorkTaskTypeSuitabilityRepository.existsByPartyAndWorkTaskTypeAndProviderRoleType(party, workTaskType, providerRoleType);
+    private Optional<ProviderRoleTypeWorkTaskTypeSuitability> createIfNotExisting(Party party, WorkType workType, ProviderRoleType providerRoleType) {
+        boolean exists = providerRoleTypeWorkTaskTypeSuitabilityRepository.existsByPartyAndWorkTaskTypeAndProviderRoleType(party, workType, providerRoleType);
         if (!exists) {
-            return Optional.of(new ProviderRoleTypeWorkTaskTypeSuitability(party, providerRoleType, workTaskType));
+            return Optional.of(new ProviderRoleTypeWorkTaskTypeSuitability(party, providerRoleType, workType));
         } else return Optional.empty();
     }
 

@@ -5,7 +5,7 @@ import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleTypeRepository;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleTypeWorkTaskTypeSuitabilityRepository;
@@ -28,7 +28,7 @@ public class ProviderRoleSuitabilityService extends AbstractTriIntersectionServi
         ProviderRoleTypeWorkTaskTypeSuitabilityDto,
         Party,
         Long,
-        WorkTaskType,
+        WorkType,
         Long,
         ProviderRoleType,
         Long> {
@@ -86,7 +86,7 @@ public class ProviderRoleSuitabilityService extends AbstractTriIntersectionServi
     }
 
     @Override
-    protected JpaRepository<WorkTaskType, Long> getColumnEntityJpaRepository() {
+    protected JpaRepository<WorkType, Long> getColumnEntityJpaRepository() {
         return workTaskTypeRepository;
     }
 
@@ -97,7 +97,7 @@ public class ProviderRoleSuitabilityService extends AbstractTriIntersectionServi
 
     @Override
     protected String getEntityBFieldName() {
-        return WorkTaskType.CAMEL_CASE;
+        return WorkType.CAMEL_CASE;
     }
 
     @Override
@@ -111,7 +111,7 @@ public class ProviderRoleSuitabilityService extends AbstractTriIntersectionServi
     }
 
     @Override
-    protected BiFunction<WorkTaskType, Party, ProviderRoleTypeWorkTaskTypeSuitability> getIntersectionMapper(ProviderRoleType layerContext) {
+    protected BiFunction<WorkType, Party, ProviderRoleTypeWorkTaskTypeSuitability> getIntersectionMapper(ProviderRoleType layerContext) {
         return ((workTaskType, party) -> new ProviderRoleTypeWorkTaskTypeSuitability(party, layerContext, workTaskType));
     }
 

@@ -8,7 +8,7 @@ import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;
@@ -113,7 +113,7 @@ public class ProviderRoleGenerator {
     }
 
     @NotNull
-    private Function<WorkTaskType, ProviderRoleTypeWorkTaskTypeSuitability> getSuitabilityFunction(Person person, ProviderRoleType namedRoleType) {
+    private Function<WorkType, ProviderRoleTypeWorkTaskTypeSuitability> getSuitabilityFunction(Person person, ProviderRoleType namedRoleType) {
         return (workTaskType -> {
             ProviderRoleTypeWorkTaskTypeSuitability suitability = new ProviderRoleTypeWorkTaskTypeSuitability(
                     person, // base entity - same on each loop

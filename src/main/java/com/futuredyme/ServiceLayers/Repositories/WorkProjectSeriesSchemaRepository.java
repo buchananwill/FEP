@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.Repositories;
 
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -14,7 +14,6 @@ import org.springframework.data.repository.query.Param;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.stream.Stream;
 
 
@@ -26,7 +25,7 @@ public interface WorkProjectSeriesSchemaRepository extends JpaRepository<WorkPro
     Page<WorkProjectSeriesSchema> findByKnowledgeLevelOrdinal(@Param("knowledgeLevelOrdinal") Integer knowledgeLevelOrdinal, Pageable pageable);
 
     @EntityGraph(value = WorkProjectSeriesSchema.CAMEL_CASE, type = EntityGraph.EntityGraphType.LOAD)
-    List<WorkProjectSeriesSchema> findByWorkTaskTypeIn(Collection<WorkTaskType> workTaskTypes);
+    List<WorkProjectSeriesSchema> findByWorkTaskTypeIn(Collection<WorkType> workTypes);
 
     @EntityGraph(WorkProjectSeriesSchema.CAMEL_CASE)
     @Override

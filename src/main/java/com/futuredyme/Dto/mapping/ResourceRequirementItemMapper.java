@@ -7,7 +7,7 @@ import org.mapstruct.*;
 @Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE, componentModel = MappingConstants.ComponentModel.SPRING)
 public interface ResourceRequirementItemMapper {
 
-    @Mapping(target = "workTaskTypeId", source = "workTaskType.id")
+    @Mapping(target = "workTaskTypeId", source = "getWorkType.id")
     ResourceRequirementItemDto toDto(ResourceRequirementItem resourceRequirementItem);
 
 //    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)

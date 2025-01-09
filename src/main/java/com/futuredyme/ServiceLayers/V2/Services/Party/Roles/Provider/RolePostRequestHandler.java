@@ -7,7 +7,7 @@ import com.futuredyme.Entities.Interfaces.HasName;
 import com.futuredyme.Entities.Interfaces.RatingEntity;
 import com.futuredyme.Entities.Roles.AvailabilityCode;
 import com.futuredyme.Entities.Roles.Party.Provider.RoleAvailability;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkTaskTypeViewId;
 import com.futuredyme.EntityViews.time.CycleSubspanView;
@@ -54,11 +54,11 @@ public abstract class RolePostRequestHandler<
 
     protected abstract Function<BaseEntityDto, BaseEntity> baseEntityDtoPersister();
 
-    private List<Suitability> createSuitabilities(List<SuitabilitySummaryDto> suitabilities, BaseEntity baseEntity, Function<SuitabilitySummaryDto, WorkTaskType> viewIdToWttFunction) {
+    private List<Suitability> createSuitabilities(List<SuitabilitySummaryDto> suitabilities, BaseEntity baseEntity, Function<SuitabilitySummaryDto, WorkType> viewIdToWttFunction) {
         List<Suitability> suitabilityList = new ArrayList<>();
         for (SuitabilitySummaryDto suitability : suitabilities) {
-            WorkTaskType workTaskType = viewIdToWttFunction.apply(suitability);
-            Suitability suitabilityEntity = suitabilityPipelineWithoutSave(baseEntity, suitability.roleTypeName(), workTaskType);
+            WorkType workType = viewIdToWttFunction.apply(suitability);
+            Suitability suitabilityEntity = suitabilityPipelineWithoutSave(baseEntity, suitability.roleTypeName(), workType);
             suitabilityEntity.setRating(suitability.rating());
             suitabilityList.add(suitabilityEntity);
         }
@@ -102,7 +102,7 @@ public abstract class RolePostRequestHandler<
                 .flatMap(Collection::stream)
                 .map(workTaskTypeService::getWorkTaskTypeViewId)
                 .collect(Collectors.toSet());
-        Map<WorkTaskTypeViewId, WorkTaskType> viewIdToWorkTaskTypeMap = workTaskTypeService.getOrCreateFromViewId(workTaskTypeViewIdSet);
+        Map<WorkTaskTypeViewId, WorkType> viewIdToWorkTaskTypeMap = workTaskTypeService.getOrCreateFromViewId(workTaskTypeViewIdSet);
 
         List<Suitability> suitabilities = requests.stream().map(request -> {
                     BaseEntity baseEntity = baseEntityDtoBaseEntityMap.get(request.getBaseEntity());
@@ -153,7 +153,7 @@ public abstract class RolePostRequestHandler<
 
     }
 
-    protected abstract Suitability createSuitability(BaseEntity baseEntity, RoleType roleType, WorkTaskType workTaskType);
+    protected abstract Suitability createSuitability(BaseEntity baseEntity, RoleType roleType, WorkType workType);
 
     protected abstract Map<String, RoleType> getStringToRoleTypeMap(List<RolePostRequest<BaseEntityDto>> requests);
 
@@ -168,7 +168,7 @@ public abstract class RolePostRequestHandler<
 
     protected abstract Map<BaseEntity, Map<String, RoleEntity>> getBaseEntityToStringToRoleEntityMap(Map<BaseEntityDto, BaseEntity> baseEntityDtoBaseEntityMap, List<RolePostRequest<BaseEntityDto>> requests, Map<String, RoleType> stringToRoleTypeMap);
 
-    protected abstract Suitability suitabilityPipelineWithoutSave(BaseEntity baseEntity, String roleTypeName, WorkTaskType workTaskType);
+    protected abstract Suitability suitabilityPipelineWithoutSave(BaseEntity baseEntity, String roleTypeName, WorkType workType);
 
     protected abstract JpaRepository<Suitability, ?> getSuitabilityRepository();
 

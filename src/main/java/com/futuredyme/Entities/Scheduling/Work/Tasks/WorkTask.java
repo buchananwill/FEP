@@ -2,12 +2,11 @@ package com.futuredyme.Entities.Scheduling.Work.Tasks;
 
 
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
-import com.futuredyme.Entities.Calendar.Event;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Roles.Party.Role;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Work.Projects.WorkProject;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -18,7 +17,7 @@ import java.util.Set;
 @Entity
 @Table(name = "work_task")
 @Audited
-public class WorkTask implements ReasonInterface<WorkTask>, EntityWithType<WorkTask, WorkTaskType, WorkTaskTypeDto> {
+public class WorkTask implements ReasonInterface<WorkTask>, EntityWithType<WorkTask, WorkType, WorkTaskTypeDto> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -28,7 +27,7 @@ public class WorkTask implements ReasonInterface<WorkTask>, EntityWithType<WorkT
 
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinColumn(name = "type_id")
-    private WorkTaskType type;
+    private WorkType type;
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, optional = false)
     @JoinColumn(name = "commissioning_user_id", nullable = false)
@@ -55,7 +54,7 @@ public class WorkTask implements ReasonInterface<WorkTask>, EntityWithType<WorkT
     public WorkTask() {
     }
 
-    public WorkTask(LocalDateTime dueDate, WorkTaskType type, UserRole creator) {
+    public WorkTask(LocalDateTime dueDate, WorkType type, UserRole creator) {
         this.type = type;
         this.dueDate = dueDate;
         this.createdDate = LocalDateTime.now();
@@ -70,17 +69,17 @@ public class WorkTask implements ReasonInterface<WorkTask>, EntityWithType<WorkT
         this.workTaskUtilizations = workTaskUtilizations;
     }
 
-    public WorkTaskType getType() {
+    public WorkType getType() {
         return type;
     }
 
     @Override
-    public void setType(WorkTaskType type) {
+    public void setType(WorkType type) {
         this.type = type;
     }
 
-    public void setServiceProductType(WorkTaskType workTaskType) {
-        this.type = workTaskType;
+    public void setServiceProductType(WorkType workType) {
+        this.type = workType;
     }
 
 

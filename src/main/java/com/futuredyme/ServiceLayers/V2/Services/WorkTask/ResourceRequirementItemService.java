@@ -5,7 +5,7 @@ import com.futuredyme.Entities.Interfaces.HasName;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.Dto.ResourceRequirementItemDto;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
@@ -43,7 +43,7 @@ public class ResourceRequirementItemService extends AbstractBaseService<Resource
     @Override
     protected Function<ResourceRequirementItemDto, ResourceRequirementItem> getEntityCreationFunction() {
         return (resourceRequirementItemDto -> {
-            Optional<WorkTaskType> workTaskTypeOptional = workTaskTypeRepository.findById(resourceRequirementItemDto.workTaskTypeId());
+            Optional<WorkType> workTaskTypeOptional = workTaskTypeRepository.findById(resourceRequirementItemDto.workTaskTypeId());
             if (workTaskTypeOptional.isEmpty()) throw new IllegalArgumentException("Could not find WorkTaskType for supplied ID to create requirement");
             ProviderRoleType providerRoleType = Optional.ofNullable(resourceRequirementItemDto.providerRoleType()).map(providerRoleTypeService::getOrCreateEntity).orElse(null);
             AssetRoleType assetRoleType = Optional.ofNullable(resourceRequirementItemDto.assetRoleType()).map(assetRoleTypeService::getOrCreateEntity).orElse(null);

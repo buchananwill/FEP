@@ -2,7 +2,7 @@ package com.futuredyme.Entities.Roles.Party.Provider;
 
 import com.futuredyme.Entities.Interfaces.*;
 import com.futuredyme.Entities.Party.Party;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleTypeWorkTaskTypeSuitabilityDto;
 import jakarta.persistence.*;
 import lombok.Setter;
@@ -25,9 +25,9 @@ import static com.futuredyme.ServiceLayers.V2.Services.AbstractTriIntersectionSe
 @Audited
 public class ProviderRoleTypeWorkTaskTypeSuitability implements
         SelfSerializing<ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleTypeWorkTaskTypeSuitabilityDto, Long> ,
-        TriIntersectionEntityRead<Party, WorkTaskType, ProviderRoleType>,
+        TriIntersectionEntityRead<Party, WorkType, ProviderRoleType>,
         RatingEntity,
-        SuitabilityEntity<Party, WorkTaskType, ProviderRoleType>,
+        SuitabilityEntity<Party, WorkType, ProviderRoleType>,
         IdSettable<Long>
 {
     @Id
@@ -44,7 +44,7 @@ public class ProviderRoleTypeWorkTaskTypeSuitability implements
     @ManyToOne(optional = false)
     @JoinColumn(name = "work_task_type_id", nullable = false)
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
-    private WorkTaskType workTaskType;
+    private WorkType workType;
 
     @Setter
     @Column(name = "rating", nullable = false)
@@ -65,14 +65,14 @@ public class ProviderRoleTypeWorkTaskTypeSuitability implements
     protected ProviderRoleTypeWorkTaskTypeSuitability() {
     }
 
-    public ProviderRoleTypeWorkTaskTypeSuitability(@NotNull Party party,@NotNull ProviderRoleType providerRoleType,@NotNull WorkTaskType workTaskType) {
+    public ProviderRoleTypeWorkTaskTypeSuitability(@NotNull Party party,@NotNull ProviderRoleType providerRoleType,@NotNull WorkType workType) {
         this.party = party;
         this.providerRoleType = providerRoleType;
-        this.workTaskType = workTaskType;
-        this.id = party.getId() * _32_BIT_RANGE + providerRoleType.getId() * _16_BIT_RANGE + workTaskType.getId();
+        this.workType = workType;
+        this.id = party.getId() * _32_BIT_RANGE + providerRoleType.getId() * _16_BIT_RANGE + workType.getId();
         party.getWorkTaskTypeProviderRoleTypeSuitabilities().add(this);
         providerRoleType.getWorkTaskTypeProviderRoleTypeSuitabilities().add(this);
-        workTaskType.getProviderRoleTypeWorkTaskTypeSuitabilities().add(this);
+        workType.getProviderRoleTypeWorkTaskTypeSuitabilities().add(this);
     }
 
     @Override
@@ -80,22 +80,22 @@ public class ProviderRoleTypeWorkTaskTypeSuitability implements
         if (this == o) return true;
         if (!(o instanceof ProviderRoleTypeWorkTaskTypeSuitability that)) return false;
         if (id != null && that.getId() != null) return Objects.equals(id, that.getId());
-        else return Objects.equals(party, that.getParty()) && Objects.equals(workTaskType, that.getWorkTaskType()) && Objects.equals(providerRoleType, that.getProviderRoleType());
+        else return Objects.equals(party, that.getParty()) && Objects.equals(workType, that.getWorkType()) && Objects.equals(providerRoleType, that.getProviderRoleType());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(party, workTaskType, providerRoleType);
+        return Objects.hash(party, workType, providerRoleType);
     }
 
 
 
-    public WorkTaskType getWorkTaskType() {
-        return workTaskType;
+    public WorkType getWorkType() {
+        return workType;
     }
 
-    public ProviderRoleTypeWorkTaskTypeSuitability setWorkTaskType(WorkTaskType workTaskType) {
-        this.workTaskType = workTaskType;
+    public ProviderRoleTypeWorkTaskTypeSuitability setWorkType(WorkType workType) {
+        this.workType = workType;
         return this;
     }
 
@@ -122,8 +122,8 @@ public class ProviderRoleTypeWorkTaskTypeSuitability implements
     }
 
     @Override
-    public WorkTaskType getEntityB() {
-        return getWorkTaskType();
+    public WorkType getEntityB() {
+        return getWorkType();
     }
 
     @Override

@@ -50,7 +50,7 @@ public class AddGamesStaticAllocationHelper {
 
         List<WorkProjectSeriesSchema> entitiesByIdList = workProjectSeriesSchemaService.getEntitiesByIdList(list);
         Map<Integer, WorkProjectSeriesSchema> levelOrdinalToSchemaMap = entitiesByIdList.stream().collect(Collectors.toMap(
-                workProjectSeriesSchema -> workProjectSeriesSchema.getWorkTaskType().getKnowledgeLevel().getLevelOrdinal(),
+                workProjectSeriesSchema -> workProjectSeriesSchema.getWorkType().getKnowledgeLevel().getLevelOrdinal(),
                 Function.identity()
         ));
         List<CycleSubspan> entitiesFromDtoExampleList = cycleSubspanService.getEntitiesFromDtoExampleList(List.of(new CycleSubspanDto(

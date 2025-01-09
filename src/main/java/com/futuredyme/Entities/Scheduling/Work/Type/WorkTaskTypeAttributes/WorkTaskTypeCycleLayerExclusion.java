@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes;
 
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Entities.Time.CycleLayer;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -18,7 +18,7 @@ public class WorkTaskTypeCycleLayerExclusion {
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "work_task_type_id", nullable = false)
-    private WorkTaskType workTaskType;
+    private WorkType workType;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "cycle_layer_id", nullable = false)
@@ -32,12 +32,12 @@ public class WorkTaskTypeCycleLayerExclusion {
         this.cycleLayer = cycleLayer;
     }
 
-    public WorkTaskType getWorkTaskType() {
-        return workTaskType;
+    public WorkType getWorkTaskType() {
+        return workType;
     }
 
-    public void setWorkTaskType(WorkTaskType workTaskType) {
-        this.workTaskType = workTaskType;
+    public void setWorkTaskType(WorkType workType) {
+        this.workType = workType;
     }
 
     public Long getId() {

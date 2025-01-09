@@ -12,7 +12,7 @@ import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
@@ -90,13 +90,13 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "work_task_type_id", nullable = false)
-    private WorkTaskType workTaskType;
+    private WorkType workType;
 
     private boolean completedStatus = false;
 
     public WorkProjectSeries(@NotNull WorkProjectSeriesSchema workProjectSeriesSchema, @NotNull Schedule schedule) {
         this.workProjectSeriesSchema = workProjectSeriesSchema;
-        this.workTaskType = workProjectSeriesSchema.getWorkTaskType();
+        this.workType = workProjectSeriesSchema.getWorkType();
         this.schedule = schedule;
         schedule.getWorkProjectSeries().add(this);
         this.id = UUID.randomUUID();
@@ -142,7 +142,7 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
     }
 
     public KnowledgeDomain getKnowledgeDomain() {
-        return workProjectSeriesSchema.getWorkTaskType().getKnowledgeDomain();
+        return workProjectSeriesSchema.getWorkType().getKnowledgeDomain();
     }
 
     @Override
@@ -178,7 +178,7 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
                 .map(WorkTaskSeries::getProviderRoles)
                 .flatMap(Collection::stream)
                 .distinct()
-                .forEach(providerPartyRole -> new PartyRoleRelationship(workProjectSeriesSchema.getWorkTaskType(), providerPartyRole, userRole));
+                .forEach(providerPartyRole -> new PartyRoleRelationship(workProjectSeriesSchema.getWorkType(), providerPartyRole, userRole));
         return workProjectSeriesEnrollment;
     }
 
@@ -201,7 +201,7 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
     public WorkProjectSeriesWithSchemaLabelsDto convertToWorkProjectSeriesWithLabelsDto() {
         WorkProjectSeriesSchema workProjectSeriesSchemaVariable = getWorkProjectSeriesSchema();
         WorkTaskTypeDto workTaskTypeDto = getWorkTaskType().convertToDto();
-        WorkTaskTypeDto workTaskTypeDtoOfSchema = workProjectSeriesSchemaVariable.getWorkTaskType().convertToDto();
+        WorkTaskTypeDto workTaskTypeDtoOfSchema = workProjectSeriesSchemaVariable.getWorkType().convertToDto();
         WorkProjectSeriesSchemaWithLabelsDto nestedDto = new WorkProjectSeriesSchemaWithLabelsDto(
                 workProjectSeriesSchemaVariable.getId(),
                 workProjectSeriesSchemaVariable.getName(),
@@ -247,11 +247,11 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
                 .toList();
     }
 
-    public WorkTaskType getWorkTaskType() {
-        return workTaskType;
+    public WorkType getWorkTaskType() {
+        return workType;
     }
 
-    public void setWorkTaskType(WorkTaskType workTaskType) {
-        this.workTaskType = workTaskType;
+    public void setWorkTaskType(WorkType workType) {
+        this.workType = workType;
     }
 }

@@ -4,6 +4,7 @@ import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Dto.Interfaces.TriIntersectionDto;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.Min;
 
@@ -12,7 +13,7 @@ import java.io.Serializable;
 /**
  * DTO for {@link ProviderRoleTypeWorkTaskTypeSuitability}
  * Entity A: {@link com.futuredyme.Entities.Party.Party}
- * Entity B: {@link com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType}
+ * Entity B: {@link WorkType}
  * Entity C: {@link com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType}
  */
 
@@ -45,8 +46,8 @@ public record ProviderRoleTypeWorkTaskTypeSuitabilityDto (
                 providerRoleTypeWorkTaskTypeSuitability.getParty().getId(),
                 providerRoleTypeWorkTaskTypeSuitability.getProviderRoleType().getId(),
                 providerRoleTypeWorkTaskTypeSuitability.getProviderRoleType().getName(),
-                providerRoleTypeWorkTaskTypeSuitability.getWorkTaskType().getId(),
-                providerRoleTypeWorkTaskTypeSuitability.getWorkTaskType().getName(),
+                providerRoleTypeWorkTaskTypeSuitability.getWorkType().getId(),
+                providerRoleTypeWorkTaskTypeSuitability.getWorkType().getName(),
                 false);
     }
 

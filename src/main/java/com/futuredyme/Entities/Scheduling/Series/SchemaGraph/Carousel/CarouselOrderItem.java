@@ -9,7 +9,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.envers.Audited;
-import org.hibernate.envers.NotAudited;
 
 import java.util.Objects;
 
@@ -120,7 +119,7 @@ public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, Carousel
     }
 
     public void setAssignedCarousel(Carousel assignedCarousel) {
-        setCarouselOption(assignedCarousel.getOption(workProjectSeriesSchema.getWorkTaskType()));
+        setCarouselOption(assignedCarousel.getOption(workProjectSeriesSchema.getWorkType()));
     }
 
     public Boolean isActive() {

@@ -12,7 +12,7 @@ import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.Carousel.AggregatingEntryTokenManager;
@@ -152,14 +152,14 @@ public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<
         return carouselOptions.stream().map(CarouselOption::getAssignedCarouselOrderItems).flatMap(Collection::stream).collect(Collectors.toSet());
     }
 
-    public CarouselOption getOption(WorkTaskType workTaskType) {
+    public CarouselOption getOption(WorkType workType) {
         for (CarouselOption carouselOption : carouselOptions) {
             WorkProjectSeriesSchema workProjectSeriesSchema = carouselOption.getWorkProjectSeriesSchema();
             if (workProjectSeriesSchema == null) {
                     System.out.println("about to error");
                     throw new NullPointerException();
             }
-            if (workProjectSeriesSchema.getWorkTaskType().equals(workTaskType)) {
+            if (workProjectSeriesSchema.getWorkType().equals(workType)) {
                 return Optional.of(carouselOption).get();
             }
         }

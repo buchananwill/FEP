@@ -7,7 +7,7 @@ import com.futuredyme.Dto.mapping.WorkTaskTypeMapper;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.*;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkTaskTypeView;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkTaskTypeViewId;
@@ -37,9 +37,9 @@ import java.util.stream.Collectors;
 
 @Service
 public class WorkTaskTypeService extends AbstractBaseService<
-        WorkTaskType,
+        WorkType,
         WorkTaskTypeDto
-        > implements NamedEntitySearch<WorkTaskType, WorkTaskTypeDto, Long>, BaseDtoService<WorkTaskTypeDto> {
+        > implements NamedEntitySearch<WorkType, WorkTaskTypeDto, Long>, BaseDtoService<WorkTaskTypeDto> {
 
     private final WorkTaskTypeRepository workTaskTypeRepository;
 
@@ -74,53 +74,53 @@ public class WorkTaskTypeService extends AbstractBaseService<
 
 
     @Override
-    protected Function<WorkTaskTypeDto, WorkTaskType> getEntityCreationFunction() {
+    protected Function<WorkTaskTypeDto, WorkType> getEntityCreationFunction() {
         return (dto -> {
             String name = dto.getName();
 
-            WorkTaskTypeName workTaskTypeName = findOrCreateName(name);
+            WorkTypeCategory workTypeCategory = findOrCreateName(name);
             KnowledgeDomain knowledgeDomain = Optional.ofNullable(dto.getKnowledgeDomain()).map(knowledgeDomainService::getOrCreateEntity).orElseThrow();
             KnowledgeLevel knowledgeLevel = Optional.ofNullable(dto.getKnowledgeLevel()).map(knowledgeLevelService::getOrCreateEntity).orElse(null);
 
-            return new WorkTaskType(workTaskTypeName, knowledgeDomain, knowledgeLevel);
+            return new WorkType(workTypeCategory, knowledgeDomain, knowledgeLevel);
         });
     }
 
     @Override
-    protected PatchFromDto<WorkTaskType, WorkTaskTypeDto> getPatchingFunction() {
+    protected PatchFromDto<WorkType, WorkTaskTypeDto> getPatchingFunction() {
         return (workTaskType, workTaskTypeDto) -> workTaskType;
     }
 
     @Override
-    protected JpaRepository<WorkTaskType, Long> getRepository() {
+    protected JpaRepository<WorkType, Long> getRepository() {
         return workTaskTypeRepository;
     }
 
     @Override
-    protected JpaSpecificationExecutor<WorkTaskType> getSpecificationExecutor() {
+    protected JpaSpecificationExecutor<WorkType> getSpecificationExecutor() {
         return workTaskTypeRepository;
     }
 
 
-    public @NotNull WorkTaskTypeName findOrCreateName(@NotNull String name) {
-        return workTaskTypeNameRepository.findByName(name).orElseGet(() -> workTaskTypeNameRepository.save(new WorkTaskTypeName(name)));
+    public @NotNull WorkTypeCategory findOrCreateName(@NotNull String name) {
+        return workTaskTypeNameRepository.findByName(name).orElseGet(() -> workTaskTypeNameRepository.save(new WorkTypeCategory(name)));
     }
 
     @Transactional
-    public List<WorkTaskTypeName> findOrCreateNames(@NotNull List<String> stringList) {
-        List<WorkTaskTypeName> workTaskTypeNameList = workTaskTypeNameRepository.findByNameIn(stringList);
-        Set<String> existsSet = workTaskTypeNameList.stream().map(WorkTaskTypeName::getName).collect(Collectors.toSet());
-        List<WorkTaskTypeName> workTaskTypeNames = workTaskTypeNameRepository.saveAllAndFlush(stringList.stream().filter(str -> !existsSet.contains(str)).map(WorkTaskTypeName::new).toList());
-        ArrayList<WorkTaskTypeName> responseList = new ArrayList<>(workTaskTypeNameList);
-        responseList.addAll(workTaskTypeNames);
+    public List<WorkTypeCategory> findOrCreateNames(@NotNull List<String> stringList) {
+        List<WorkTypeCategory> workTypeCategoryList = workTaskTypeNameRepository.findByNameIn(stringList);
+        Set<String> existsSet = workTypeCategoryList.stream().map(WorkTypeCategory::getName).collect(Collectors.toSet());
+        List<WorkTypeCategory> workTypeCategories = workTaskTypeNameRepository.saveAllAndFlush(stringList.stream().filter(str -> !existsSet.contains(str)).map(WorkTypeCategory::new).toList());
+        ArrayList<WorkTypeCategory> responseList = new ArrayList<>(workTypeCategoryList);
+        responseList.addAll(workTypeCategories);
         return responseList;
     }
 
 
 
     @Override
-    protected Specification<WorkTaskType> createSpecFromDto(WorkTaskTypeDto workTaskTypeDto) {
-        Specification<WorkTaskType> spec = Specification.where(null);
+    protected Specification<WorkType> createSpecFromDto(WorkTaskTypeDto workTaskTypeDto) {
+        Specification<WorkType> spec = Specification.where(null);
         return spec
                 .and(WorkTaskTypeSpec.hasKnowledgeLevelOrdinal(workTaskTypeDto.getKnowledgeLevelLevelOrdinal()))
                 .and(WorkTaskTypeSpec.hasKnowledgeLevelName(workTaskTypeDto.getKnowledgeLevelName()))
@@ -129,13 +129,13 @@ public class WorkTaskTypeService extends AbstractBaseService<
     }
 
     @Override
-    public List<WorkTaskType> getEntitiesByNameLike(String typeNameLike) {
+    public List<WorkType> getEntitiesByNameLike(String typeNameLike) {
         return workTaskTypeRepository.findByName_NameLike(typeNameLike);
     }
 
     @Override
     public List<WorkTaskTypeDto> getDtoListByNameLike(String typeNameLike) {
-        return getEntitiesByNameLike(typeNameLike).stream().map(WorkTaskType::convertToDto).toList();
+        return getEntitiesByNameLike(typeNameLike).stream().map(WorkType::convertToDto).toList();
     }
 
     public List<WorkTaskTypeNameDto> getNames() {
@@ -143,7 +143,7 @@ public class WorkTaskTypeService extends AbstractBaseService<
     }
 
 
-    public Map<WorkTaskTypeViewId, WorkTaskType> getOrCreateFromViewId(Set<WorkTaskTypeViewId> collect) {
+    public Map<WorkTaskTypeViewId, WorkType> getOrCreateFromViewId(Set<WorkTaskTypeViewId> collect) {
 
         List<WorkTaskTypeView> allById = workTaskTypeViewRepository.findAllById(collect);
         Map<WorkTaskTypeViewId, WorkTaskTypeView> existingWttMap = allById.stream().collect(Collectors.toMap(
@@ -151,17 +151,17 @@ public class WorkTaskTypeService extends AbstractBaseService<
                         Function.identity()
                 )
         );
-        List<WorkTaskType> workTaskTypes = workTaskTypeRepository.findAllById(existingWttMap.values().stream().map(WorkTaskTypeView::getWorkTypeTypeId).collect(Collectors.toSet()));
-        Map<Long, WorkTaskType> longWorkTaskTypeMap = MappingFunctions.mapIdsToEntities(workTaskTypes);
+        List<WorkType> workTypes = workTaskTypeRepository.findAllById(existingWttMap.values().stream().map(WorkTaskTypeView::getWorkTypeTypeId).collect(Collectors.toSet()));
+        Map<Long, WorkType> longWorkTaskTypeMap = MappingFunctions.mapIdsToEntities(workTypes);
 
 
         // Pair up existing WTTs
-        Map<WorkTaskTypeViewId, WorkTaskType> workTaskTypeMap = existingWttMap.entrySet()
+        Map<WorkTaskTypeViewId, WorkType> workTaskTypeMap = existingWttMap.entrySet()
                 .stream()
                 .filter(entry -> longWorkTaskTypeMap.containsKey(entry.getValue().getWorkTypeTypeId()))
                 .collect(Collectors.toMap(
                         Map.Entry::getKey,
-                        entry -> ((Function<WorkTaskTypeView, WorkTaskType>) value -> longWorkTaskTypeMap.get(value.getWorkTypeTypeId())).apply(entry.getValue())
+                        entry -> ((Function<WorkTaskTypeView, WorkType>) value -> longWorkTaskTypeMap.get(value.getWorkTypeTypeId())).apply(entry.getValue())
                 ));
 
         // Filter and create new WTTs
@@ -173,22 +173,22 @@ public class WorkTaskTypeService extends AbstractBaseService<
         Set<String> workTaskTypeNames = newWorkTaskTypesNeeded.stream().map(WorkTaskTypeViewId::getTaskTypeName).collect(Collectors.toSet());
         Map<String, KnowledgeDomain> nameToKdMap = knowledgeDomainService.getEntitiesByName(knowledgeDomainNames);
         Map<String, KnowledgeLevel> nameToKlMap = knowledgeLevelService.getEntitiesByName(knowledgeLevelNames);
-        Map<String, WorkTaskTypeName> nameToWttnMap = MappingFunctions.getNameToEntityMap(workTaskTypeNameRepository.findByNameIn(workTaskTypeNames));
-        Function<WorkTaskTypeViewId, WorkTaskType> viewIdToWttFunction = viewId -> {
+        Map<String, WorkTypeCategory> nameToWttnMap = MappingFunctions.getNameToEntityMap(workTaskTypeNameRepository.findByNameIn(workTaskTypeNames));
+        Function<WorkTaskTypeViewId, WorkType> viewIdToWttFunction = viewId -> {
             KnowledgeDomain knowledgeDomain = nameToKdMap.get(viewId.getKnowledgeDomainName());
             KnowledgeLevel knowledgeLevel = nameToKlMap.get(viewId.getKnowledgeLevelName());
-            WorkTaskTypeName workTaskTypeName = nameToWttnMap.get(viewId.getTaskTypeName());
-            return new WorkTaskType(workTaskTypeName, knowledgeDomain, knowledgeLevel);
+            WorkTypeCategory workTypeCategory = nameToWttnMap.get(viewId.getTaskTypeName());
+            return new WorkType(workTypeCategory, knowledgeDomain, knowledgeLevel);
         };
 
-        Map<WorkTaskTypeViewId, WorkTaskType> viewIdsToNewWorkTaskType = newWorkTaskTypesNeeded.stream().collect(Collectors.toMap(
+        Map<WorkTaskTypeViewId, WorkType> viewIdsToNewWorkTaskType = newWorkTaskTypesNeeded.stream().collect(Collectors.toMap(
                 Function.identity(),
                 viewIdToWttFunction
         ));
         workTaskTypeRepository.saveAllAndFlush(viewIdsToNewWorkTaskType.values());
 
         // Collect together
-        Map<WorkTaskTypeViewId, WorkTaskType> responseMap = new HashMap<>();
+        Map<WorkTaskTypeViewId, WorkType> responseMap = new HashMap<>();
         responseMap.putAll(viewIdsToNewWorkTaskType);
         responseMap.putAll(workTaskTypeMap);
         return responseMap;
@@ -201,8 +201,8 @@ public class WorkTaskTypeService extends AbstractBaseService<
         Map<String, ProviderRoleType> providerRoleTypeMap = MappingFunctions.getNameToEntityMap(providerRoleTypeService.findByName(providerRoleTypeNameSet));
         Map<String, AssetRoleType> assetRoleTypeMap = MappingFunctions.getNameToEntityMap(assetRoleTypeService.findByName(assetRoleTypeNameSet));
         Map<WorkTaskTypeViewId, List<ResourceRequirementItemSummary>> taskTypeViewIdListMap = dtoList.stream().map(resourceRequirementItemSummaryMapper::toEntity).collect(Collectors.groupingBy(ResourceRequirementItemSummary::getWorkTaskTypeViewId));
-        Map<WorkTaskTypeViewId, WorkTaskType> viewIdToWorkTaskType = getOrCreateFromViewId(taskTypeViewIdListMap.keySet());
-        Map<WorkTaskType, List<ResourceRequirementItemSummary>> workTaskTypeListMap = MappingFunctions.joinMapsOnCommonKey(viewIdToWorkTaskType, taskTypeViewIdListMap);
+        Map<WorkTaskTypeViewId, WorkType> viewIdToWorkTaskType = getOrCreateFromViewId(taskTypeViewIdListMap.keySet());
+        Map<WorkType, List<ResourceRequirementItemSummary>> workTaskTypeListMap = MappingFunctions.joinMapsOnCommonKey(viewIdToWorkTaskType, taskTypeViewIdListMap);
         workTaskTypeListMap.forEach((wtt, rriList) -> {
             rriList.forEach(rri -> wtt.addResourceRequirementItem(providerRoleTypeMap.get(rri.getProviderRoleTypeName()), assetRoleTypeMap.get(rri.getAssetRoleTypeName())));
         });
@@ -210,7 +210,7 @@ public class WorkTaskTypeService extends AbstractBaseService<
         return workTaskTypeListMap.keySet().stream().map(workTaskTypeMapper::toDto).toList();
     }
 
-    public WorkTaskType getWorkTaskType(SuitabilitySummaryDto viewId) {
+    public WorkType getWorkTaskType(SuitabilitySummaryDto viewId) {
         return getOrCreateFromViewId(Set.of(getWorkTaskTypeViewId(viewId))).values().stream().findFirst().orElseThrow();
     }
 

@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkTask;
 
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeDomainRepository;
@@ -20,7 +20,7 @@ import java.util.Map;
 
 @Service
 public class WorkTaskTypeBatchService extends AbstractBatchService<
-        WorkTaskType,
+        WorkType,
         WorkTaskTypeDto
         > {
 
@@ -44,19 +44,19 @@ public class WorkTaskTypeBatchService extends AbstractBatchService<
 
 
 
-    private Map<Long, WorkTaskType> createNewWorkTaskTypesFromDtoList(List<WorkTaskTypeDto> workTaskTypeDtoList) {
+    private Map<Long, WorkType> createNewWorkTaskTypesFromDtoList(List<WorkTaskTypeDto> workTaskTypeDtoList) {
 
         Map<Long, KnowledgeDomain> idToKnowledgeDomainMap = getIdToKnowledgeDomainMap(workTaskTypeDtoList);
         Map<Long, KnowledgeLevel> idToKnowledgeLevelMap = getIdToKnowledgeLevelMap(workTaskTypeDtoList);
-        Map<Long, WorkTaskType> newWorkTaskTypeMap = new HashMap<>();
+        Map<Long, WorkType> newWorkTaskTypeMap = new HashMap<>();
         for (WorkTaskTypeDto workTaskTypeDto : workTaskTypeDtoList) {
-            WorkTaskType newWorkTaskType = new WorkTaskType(
+            WorkType newWorkType = new WorkType(
                     workTaskTypeService.findOrCreateName(workTaskTypeDto.getName()),
                     idToKnowledgeDomainMap.get(workTaskTypeDto.getKnowledgeDomainId()),
                     idToKnowledgeLevelMap.get(workTaskTypeDto.getKnowledgeLevelId())
             );
 
-            newWorkTaskTypeMap.put(workTaskTypeDto.getId(), newWorkTaskType);
+            newWorkTaskTypeMap.put(workTaskTypeDto.getId(), newWorkType);
         }
         return newWorkTaskTypeMap;
     }
@@ -76,36 +76,36 @@ public class WorkTaskTypeBatchService extends AbstractBatchService<
 
     @Override
     public List<WorkTaskTypeDto> updateEntitiesFromDtoListAndSave(List<WorkTaskTypeDto> workTaskTypeDtos) {
-        return updateEntities(workTaskTypeDtos).stream().map(WorkTaskType::convertToDto).toList();
+        return updateEntities(workTaskTypeDtos).stream().map(WorkType::convertToDto).toList();
     }
 
     @Override
-    protected @NotNull List<WorkTaskType> updateEntities(List<WorkTaskTypeDto> workTaskTypeDtos) {
+    protected @NotNull List<WorkType> updateEntities(List<WorkTaskTypeDto> workTaskTypeDtos) {
         return updateWorkTaskTypesFromDtoList(workTaskTypeDtos);
     }
 
     /**
      * Only updates the name, because all other fields are treated as immutable.
      * */
-    private List<WorkTaskType> updateWorkTaskTypesFromDtoList(List<WorkTaskTypeDto> workTaskTypeDtoList) {
+    private List<WorkType> updateWorkTaskTypesFromDtoList(List<WorkTaskTypeDto> workTaskTypeDtoList) {
         List<Long> existingWorkTaskTypeIdList = workTaskTypeDtoList.stream().map(WorkTaskTypeDto::getId).distinct().toList();
-        List<WorkTaskType> allById = workTaskTypeRepository.findAllById(existingWorkTaskTypeIdList);
-        Map<Long, WorkTaskType> longWorkTaskTypeMap = MappingFunctions.mapIdsToEntities(allById);
+        List<WorkType> allById = workTaskTypeRepository.findAllById(existingWorkTaskTypeIdList);
+        Map<Long, WorkType> longWorkTaskTypeMap = MappingFunctions.mapIdsToEntities(allById);
 
         for (WorkTaskTypeDto workTaskTypeDto : workTaskTypeDtoList) {
-            WorkTaskType workTaskType = longWorkTaskTypeMap.get(workTaskTypeDto.getId());
-           workTaskType.setName(workTaskTypeDto.getName());
+            WorkType workType = longWorkTaskTypeMap.get(workTaskTypeDto.getId());
+           workType.setName(workTaskTypeDto.getName());
         }
         return allById;
     }
 
     @Override
-    public @NotNull List<WorkTaskType> createAndSaveEntities(List<WorkTaskTypeDto> entityDto) {
+    public @NotNull List<WorkType> createAndSaveEntities(List<WorkTaskTypeDto> entityDto) {
         return createNewWorkTaskTypesFromDtoList(entityDto).values().stream().toList();
     }
 
     @Override
-    protected AbstractBaseService<WorkTaskType, WorkTaskTypeDto> getAbstractBaseService() {
+    protected AbstractBaseService<WorkType, WorkTaskTypeDto> getAbstractBaseService() {
         return workTaskTypeService;
     }
 

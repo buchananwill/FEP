@@ -9,13 +9,13 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-public class WorkTaskTypeFeasibilityService {
+public class WorkTypeFeasibilityService {
 
 
     private final TaskAreaPerWorkTaskTypeRepository taskAreaPerWorkTaskTypeRepository;
     private final ResourceFlowGraphService resourceFlowGraphService;
 
-    public WorkTaskTypeFeasibilityService(TaskAreaPerWorkTaskTypeRepository taskAreaPerWorkTaskTypeRepository, ResourceFlowGraphService resourceFlowGraphService) {
+    public WorkTypeFeasibilityService(TaskAreaPerWorkTaskTypeRepository taskAreaPerWorkTaskTypeRepository, ResourceFlowGraphService resourceFlowGraphService) {
         this.taskAreaPerWorkTaskTypeRepository = taskAreaPerWorkTaskTypeRepository;
         this.resourceFlowGraphService = resourceFlowGraphService;
     }

@@ -2,7 +2,7 @@ package com.futuredyme.Dto.mapping;
 
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
 import com.futuredyme.Dto.SuitabilitySummaryDto;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkProjectSeriesSchemaSummary;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkTaskTypeViewId;
 import org.mapstruct.*;
@@ -21,7 +21,7 @@ public interface WorkTaskTypeMapper {
     @Mapping(target = "id", source = "id")
     @Mapping(target = "knowledgeDomain", source = "knowledgeDomain")
     @Mapping(target = "knowledgeLevel", source = "knowledgeLevel")
-    WorkTaskTypeDto toDto(WorkTaskType workTaskType);
+    WorkTaskTypeDto toDto(WorkType workType);
 
     @Mapping(target = "knowledgeLevelName", source = "id.knowledgeLevelName")
     @Mapping(target = "knowledgeDomainName", source = "id.knowledgeDomainName")

@@ -8,7 +8,7 @@ import com.futuredyme.Dto.RolePostRequest;
 import com.futuredyme.Entities.Party.Person.Person;
 import com.futuredyme.Entities.Roles.AvailabilityCode;
 import com.futuredyme.Entities.Roles.Party.Provider.*;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.ServiceLayers.Repositories.PersonRepository;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleAvailabilityRepository;
@@ -99,14 +99,14 @@ public class ProviderRolePostRequestHandler extends RolePostRequestHandler<Perso
     }
 
     @Override
-    protected ProviderRoleTypeWorkTaskTypeSuitability createSuitability(Person person, ProviderRoleType providerRoleType, WorkTaskType workTaskType) {
-        return new ProviderRoleTypeWorkTaskTypeSuitability(person, providerRoleType, workTaskType);
+    protected ProviderRoleTypeWorkTaskTypeSuitability createSuitability(Person person, ProviderRoleType providerRoleType, WorkType workType) {
+        return new ProviderRoleTypeWorkTaskTypeSuitability(person, providerRoleType, workType);
     }
 
     @Override
-    protected ProviderRoleTypeWorkTaskTypeSuitability suitabilityPipelineWithoutSave(Person person, String roleTypeName, WorkTaskType workTaskType) {
+    protected ProviderRoleTypeWorkTaskTypeSuitability suitabilityPipelineWithoutSave(Person person, String roleTypeName, WorkType workType) {
         ProviderRoleType orCreateEntity = providerRoleTypeService.getOrCreateEntity(new ProviderRoleTypeDto(null, roleTypeName));
-        return new ProviderRoleTypeWorkTaskTypeSuitability(person, orCreateEntity, workTaskType);
+        return new ProviderRoleTypeWorkTaskTypeSuitability(person, orCreateEntity, workType);
     }
 
     @Override

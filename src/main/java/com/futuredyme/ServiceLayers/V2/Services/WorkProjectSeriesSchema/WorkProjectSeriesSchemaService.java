@@ -10,7 +10,7 @@ import com.futuredyme.Dto.mapping.WorkTaskTypeMapper;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkProjectSeriesSchemaSummary;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkProjectSeriesSchemaSummaryId;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkProjectSeriesSchemaSummaryRepository;
@@ -69,12 +69,12 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
 
     private WorkProjectSeriesSchema createWithoutItems(WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto) {
 
-        WorkTaskType workTaskType = workTaskTypeService.getOrCreateEntity(workProjectSeriesSchemaDto.workTaskType());
+        WorkType workType = workTaskTypeService.getOrCreateEntity(workProjectSeriesSchemaDto.workTaskType());
 
 
                 return new WorkProjectSeriesSchema(
                         workProjectSeriesSchemaDto.name(),
-                        workTaskType,
+                        workType,
                         workProjectSeriesSchemaDto.userToProviderRatio()
                         );
 
@@ -83,11 +83,11 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
 
     @Override
     public WorkProjectSeriesSchema getOrCreateEntity(WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto) {
-        WorkTaskType workTaskType = workTaskTypeService.getOrCreateEntity(workProjectSeriesSchemaDto.workTaskType());
+        WorkType workType = workTaskTypeService.getOrCreateEntity(workProjectSeriesSchemaDto.workTaskType());
         WorkProjectSeriesSchema entity = null;
         if (workProjectSeriesSchemaDto.id() != null) {
             Optional<WorkProjectSeriesSchema> workProjectSeriesSchema = workProjectSeriesSchemaRepository.findById(workProjectSeriesSchemaDto.id());
-            if (workProjectSeriesSchema.isPresent() && workProjectSeriesSchema.get().getWorkTaskType().equals(workTaskType)) {
+            if (workProjectSeriesSchema.isPresent() && workProjectSeriesSchema.get().getWorkType().equals(workType)) {
                 entity = workProjectSeriesSchema.get();
             }
         }
@@ -109,7 +109,7 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
                      workProjectSeriesSchemaDto.name(),
                      workProjectSeriesSchemaDto.deliveryAllocations(),
                     workProjectSeriesSchemaDto.userToProviderRatio(),
-                     workTaskType.convertToDto()
+                     workType.convertToDto()
              ));
             entity = workProjectSeriesSchema.orElseGet(schemaSupplier);
         }
@@ -157,12 +157,12 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
 
     @Override
     protected Specification<WorkProjectSeriesSchema> createSpecFromDto(WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto) {
-        List<WorkTaskType> entitiesFromDtoExampleList = workTaskTypeService.getEntitiesFromDtoExampleList(List.of(workProjectSeriesSchemaDto.workTaskType()));
+        List<WorkType> entitiesFromDtoExampleList = workTaskTypeService.getEntitiesFromDtoExampleList(List.of(workProjectSeriesSchemaDto.workTaskType()));
         if (entitiesFromDtoExampleList.isEmpty()) {
             return SpecificationUtils.matchNothing();
         } else {
                 return entitiesFromDtoExampleList.stream()
-                .map(wtt -> SpecificationUtils.<WorkProjectSeriesSchema, WorkTaskType>createSpecification(root -> root.get("workTaskType"), wtt))
+                .map(wtt -> SpecificationUtils.<WorkProjectSeriesSchema, WorkType>createSpecification(root -> root.get("workTaskType"), wtt))
                 .reduce(Specification::or)
                 .orElse(SpecificationUtils.matchNothing());
         }
@@ -230,13 +230,13 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
                 .map(WorkProjectSeriesSchemaSummary::new)
                 .map(workTaskTypeMapper::toWorkTaskTypeViewId)
                 .collect(Collectors.toSet());
-        Map<WorkTaskTypeViewId, WorkTaskType> viewIdToTaskType = workTaskTypeService.getOrCreateFromViewId(collect);
+        Map<WorkTaskTypeViewId, WorkType> viewIdToTaskType = workTaskTypeService.getOrCreateFromViewId(collect);
         Map<WorkProjectSeriesSchemaSummaryId, WorkProjectSeriesSchema> responseMap = schemaSummaryIds.stream().collect(Collectors.toMap(
 
                         Function.identity(),
                         id -> {
-                            WorkTaskType workTaskType = viewIdToTaskType.get(workTaskTypeMapper.toWorkTaskTypeViewId(new WorkProjectSeriesSchemaSummary(id)));
-                            return new WorkProjectSeriesSchema(workTaskType).constructSchemaName();
+                            WorkType workType = viewIdToTaskType.get(workTaskTypeMapper.toWorkTaskTypeViewId(new WorkProjectSeriesSchemaSummary(id)));
+                            return new WorkProjectSeriesSchema(workType).constructSchemaName();
                         }
                 )
         );

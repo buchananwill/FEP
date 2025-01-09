@@ -3,12 +3,12 @@ package com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability;
 import com.futuredyme.Dto.Generic.Tertiary.AssetRoleTypeWorkTaskTypeSuitabilityDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Asset.Asset;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.ServiceLayers.Repositories.AssetRepository;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.ServiceLayers.Repositories.AssetRoleTypeRepository;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.ServiceLayers.Repositories.AssetRoleWorkTaskSuitabilityRepository;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractTriIntersectionService;
@@ -26,7 +26,7 @@ public class AssetRoleSuitabilityService extends AbstractTriIntersectionService<
         AssetRoleTypeWorkTaskTypeSuitabilityDto,
         Asset,
         Long,
-        WorkTaskType,
+        WorkType,
         Long,
         AssetRoleType,
         Long
@@ -90,7 +90,7 @@ public class AssetRoleSuitabilityService extends AbstractTriIntersectionService<
     }
 
     @Override
-    protected JpaRepository<WorkTaskType, Long> getColumnEntityJpaRepository() {
+    protected JpaRepository<WorkType, Long> getColumnEntityJpaRepository() {
         return workTaskTypeRepository;
     }
 
@@ -101,7 +101,7 @@ public class AssetRoleSuitabilityService extends AbstractTriIntersectionService<
 
     @Override
     protected String getEntityBFieldName() {
-        return WorkTaskType.CAMEL_CASE;
+        return WorkType.CAMEL_CASE;
     }
 
     @Override
@@ -115,7 +115,7 @@ public class AssetRoleSuitabilityService extends AbstractTriIntersectionService<
     }
 
     @Override
-    protected BiFunction<WorkTaskType, Asset, AssetRoleTypeWorkTaskTypeSuitability> getIntersectionMapper(AssetRoleType layerContext) {
+    protected BiFunction<WorkType, Asset, AssetRoleTypeWorkTaskTypeSuitability> getIntersectionMapper(AssetRoleType layerContext) {
         return ((workTaskType, asset) -> new AssetRoleTypeWorkTaskTypeSuitability(asset, layerContext, workTaskType));
     }
 

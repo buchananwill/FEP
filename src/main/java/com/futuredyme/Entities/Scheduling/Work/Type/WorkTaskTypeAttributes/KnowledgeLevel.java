@@ -2,13 +2,12 @@ package com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes;
 
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.mapping.KnowledgeLevelMapper;
-import com.futuredyme.Entities.Interfaces.HasName;
 import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Entities.ui.Color;
 import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.*;
@@ -64,7 +63,7 @@ public class KnowledgeLevel implements LongIdentifiable, SelfSerializing<Knowled
 
     @OneToMany(mappedBy = "knowledgeLevel", orphanRemoval = true, cascade = CascadeType.REMOVE, fetch = FetchType.LAZY)
     @Fetch(FetchMode.SUBSELECT)
-    private List<WorkTaskType> workTaskTypes = new ArrayList<>();
+    private List<WorkType> workTypes = new ArrayList<>();
 
     @OneToMany(mappedBy = "knowledgeLevel", cascade = CascadeType.REMOVE, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<CarouselGroup> carouselGroups = new ArrayList<>();
@@ -168,7 +167,7 @@ public class KnowledgeLevel implements LongIdentifiable, SelfSerializing<Knowled
         this.id = subjectId;
     }
 
-    public List<WorkTaskType> getWorkTaskTypes() {
-        return workTaskTypes;
+    public List<WorkType> getWorkTaskTypes() {
+        return workTypes;
     }
 }

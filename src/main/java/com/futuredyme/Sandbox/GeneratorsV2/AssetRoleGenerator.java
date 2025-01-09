@@ -11,7 +11,7 @@ import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
 import com.futuredyme.ServiceLayers.Repositories.AssetRoleWorkTaskSuitabilityRepository;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.ServiceLayers.Repositories.AssetRoleRepository;
 import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetRoleTypeService;
@@ -103,7 +103,7 @@ public class AssetRoleGenerator {
 
 
     @NotNull
-    private Function<WorkTaskType, AssetRoleTypeWorkTaskTypeSuitability> getSuitabilityFunction(Asset asset, AssetRoleType namedRoleType) {
+    private Function<WorkType, AssetRoleTypeWorkTaskTypeSuitability> getSuitabilityFunction(Asset asset, AssetRoleType namedRoleType) {
         return (workTaskType -> {
             AssetRoleTypeWorkTaskTypeSuitability suitability = new AssetRoleTypeWorkTaskTypeSuitability(
                     asset, // base entity - same on each loop

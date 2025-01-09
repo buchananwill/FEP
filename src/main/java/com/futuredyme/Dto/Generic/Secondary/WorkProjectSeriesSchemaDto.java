@@ -30,7 +30,7 @@ public record WorkProjectSeriesSchemaDto(
                         Function.identity()
                 )),
                 workProjectSeriesSchema.getUserToProviderRatio(),
-                workProjectSeriesSchema.getWorkTaskType().convertToDto()
+                workProjectSeriesSchema.getWorkType().convertToDto()
         );
     }
 

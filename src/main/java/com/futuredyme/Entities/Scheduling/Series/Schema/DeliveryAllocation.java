@@ -4,7 +4,7 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.DeliveryAllocationLeaf;
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
@@ -137,11 +137,11 @@ public class DeliveryAllocation implements SelfSerializing<DeliveryAllocation, D
     }
 
 
-    public WorkTaskType getWorkTaskType() {
-        return getWorkProjectSeriesSchema().getWorkTaskType();
+    public WorkType getWorkTaskType() {
+        return getWorkProjectSeriesSchema().getWorkType();
     }
 
-    public void setWorkTaskType(WorkTaskType workTaskType) {
+    public void setWorkTaskType(WorkType workType) {
     }
 
 

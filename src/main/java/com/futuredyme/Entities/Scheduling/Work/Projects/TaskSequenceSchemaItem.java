@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.Scheduling.Work.Projects;
 
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -14,7 +14,7 @@ public class TaskSequenceSchemaItem {
 
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "work_task_type_id")
-    private WorkTaskType workTaskType;
+    private WorkType workType;
 
     @Column(name = "sequence_position", nullable = false)
     private Integer sequencePosition;
@@ -39,12 +39,12 @@ public class TaskSequenceSchemaItem {
         this.taskSequenceSchema = taskSequenceSchema;
     }
 
-    public WorkTaskType getWorkTaskType() {
-        return workTaskType;
+    public WorkType getWorkTaskType() {
+        return workType;
     }
 
-    public void setWorkTaskType(WorkTaskType workTaskType) {
-        this.workTaskType = workTaskType;
+    public void setWorkTaskType(WorkType workType) {
+        this.workType = workType;
     }
 
     public Long getId() {

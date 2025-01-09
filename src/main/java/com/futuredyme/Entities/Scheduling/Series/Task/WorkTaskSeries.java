@@ -7,7 +7,7 @@ import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspan;
@@ -56,7 +56,7 @@ public class WorkTaskSeries {
      * */
     @ManyToOne
     @JoinColumn(name = "work_task_type_id")
-    private WorkTaskType workTaskType;
+    private WorkType workType;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "work_project_series_id")
@@ -99,8 +99,8 @@ public class WorkTaskSeries {
         this.workTaskSeriesResourceRequirementItems.add(new WorkTaskSeriesResourceRequirementItem(this, resourceRequirementItem));
     }
 
-    public WorkTaskSeries(WorkTaskType workTaskType, CycleSubspanGroup cycleSubspanGroup) {
-        setWorkTaskType(workTaskType);
+    public WorkTaskSeries(WorkType workType, CycleSubspanGroup cycleSubspanGroup) {
+        setWorkTaskType(workType);
         this.cycleSubspanGroup = cycleSubspanGroup;
     }
 
@@ -128,16 +128,16 @@ public class WorkTaskSeries {
         return id;
     }
 
-    public WorkTaskType getWorkTaskType() {
-        return workTaskType != null ? workTaskType : getWorkProjectSeries().getWorkProjectSeriesSchema().getWorkTaskType();
+    public WorkType getWorkTaskType() {
+        return workType != null ? workType : getWorkProjectSeries().getWorkProjectSeriesSchema().getWorkType();
     }
 
     /**
      * Immutable
      */
-    protected void setWorkTaskType(WorkTaskType workTaskType) {
-        this.workTaskType = workTaskType;
-        workTaskType.getResourceRequirementItems()
+    protected void setWorkTaskType(WorkType workType) {
+        this.workType = workType;
+        workType.getResourceRequirementItems()
                 .forEach(this::addResourceRequirementItem);
     }
 

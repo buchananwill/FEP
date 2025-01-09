@@ -5,7 +5,7 @@ import com.futuredyme.Dto.mapping.ResourceRequirementItemMapper;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -22,7 +22,7 @@ public class ResourceRequirementItem implements SelfSerializing<ResourceRequirem
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "work_task_type_id", nullable = false)
-    private WorkTaskType workTaskType;
+    private WorkType workType;
 
     @Setter
     @ManyToOne
@@ -42,23 +42,23 @@ public class ResourceRequirementItem implements SelfSerializing<ResourceRequirem
     /**
      *  For Hibernate
      * */
-    protected void setWorkTaskType(WorkTaskType workTaskType) {
-        this.workTaskType = workTaskType;
+    protected void setWorkType(WorkType workType) {
+        this.workType = workType;
     }
 
-    public ResourceRequirementItem(WorkTaskType workTaskType, ProviderRoleType providerRoleType, AssetRoleType assetRoleType) {
-        this.workTaskType = workTaskType;
+    public ResourceRequirementItem(WorkType workType, ProviderRoleType providerRoleType, AssetRoleType assetRoleType) {
+        this.workType = workType;
         this.providerRoleType = providerRoleType;
         this.assetRoleType = assetRoleType;
     }
 
-    public ResourceRequirementItem(WorkTaskType workTaskType, AssetRoleType assetRoleType) {
-        this.workTaskType = workTaskType;
+    public ResourceRequirementItem(WorkType workType, AssetRoleType assetRoleType) {
+        this.workType = workType;
         this.assetRoleType = assetRoleType;
     }
 
-    public ResourceRequirementItem(WorkTaskType workTaskType, ProviderRoleType providerRoleType) {
-        this.workTaskType = workTaskType;
+    public ResourceRequirementItem(WorkType workType, ProviderRoleType providerRoleType) {
+        this.workType = workType;
         this.providerRoleType = providerRoleType;
     }
 

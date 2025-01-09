@@ -81,7 +81,7 @@ public class CarouselOrderGenerator {
 
     @NotNull
     public static String trimToSimpleName(WorkProjectSeriesSchema wpss) {
-        String rawName = wpss.getWorkTaskType().getName();
+        String rawName = wpss.getWorkType().getName();
         int containsColon = rawName.indexOf(":");
         if (containsColon < 0) return rawName;
         else return rawName.substring(0, containsColon);

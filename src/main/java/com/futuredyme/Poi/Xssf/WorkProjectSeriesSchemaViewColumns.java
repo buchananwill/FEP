@@ -12,7 +12,7 @@ public enum WorkProjectSeriesSchemaViewColumns {
     TASK_TYPE_NAME, KNOWLEDGE_DOMAIN_NAME, KNOWLEDGE_LEVEL_NAME;
 
     public static final List<Function<WorkProjectSeriesSchema, String>> COLUMN_MAPPINGS = List.of(
-            wpss -> wpss.getWorkTaskType().getName(),
+            wpss -> wpss.getWorkType().getName(),
             wpss -> wpss.getKnowledgeDomain().getName(),
             wpss -> Optional.ofNullable(wpss.getKnowledgeLevel()).map(KnowledgeLevel::getName).orElse("")
     );

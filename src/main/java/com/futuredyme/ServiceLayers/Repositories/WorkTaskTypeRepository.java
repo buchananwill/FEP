@@ -2,10 +2,9 @@ package com.futuredyme.ServiceLayers.Repositories;
 
 import com.cosium.spring.data.jpa.entity.graph.repository.EntityGraphJpaRepository;
 import com.cosium.spring.data.jpa.entity.graph.repository.EntityGraphJpaSpecificationExecutor;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.EntityGraph;
-import org.springframework.data.jpa.repository.Query;
 
 import java.util.Collection;
 import java.util.List;
@@ -13,25 +12,25 @@ import java.util.Optional;
 import java.util.UUID;
 
 
-public interface WorkTaskTypeRepository extends EntityGraphJpaRepository<WorkTaskType, Long>, EntityGraphJpaSpecificationExecutor<WorkTaskType> {
+public interface WorkTaskTypeRepository extends EntityGraphJpaRepository<WorkType, Long>, EntityGraphJpaSpecificationExecutor<WorkType> {
 
-    List<WorkTaskType> findByWorkProjectSeriesSchemaIdList(List<UUID> idList);
-
-    @Override
-    @NotNull
-    Optional<WorkTaskType> findById(@NotNull Long aLong);
+    List<WorkType> findByWorkProjectSeriesSchemaIdList(List<UUID> idList);
 
     @Override
     @NotNull
-    @EntityGraph(WorkTaskType.CAMEL_CASE)
-    List<WorkTaskType> findAllById(@NotNull Iterable<Long> longs);
+    Optional<WorkType> findById(@NotNull Long aLong);
+
+    @Override
+    @NotNull
+    @EntityGraph(WorkType.CAMEL_CASE)
+    List<WorkType> findAllById(@NotNull Iterable<Long> longs);
 
     boolean existsByName_Name(String name);
 
-    List<WorkTaskType> findByName_NameIn(Collection<String> names);
+    List<WorkType> findByName_NameIn(Collection<String> names);
 
-        List<WorkTaskType> findByName_NameLike(String name);
+        List<WorkType> findByName_NameLike(String name);
 
-    List<WorkTaskType> findByKnowledgeDomain_Id(Long id);
+    List<WorkType> findByKnowledgeDomain_Id(Long id);
 
 }

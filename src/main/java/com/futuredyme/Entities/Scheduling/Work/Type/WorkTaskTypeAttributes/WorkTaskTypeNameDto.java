@@ -8,16 +8,16 @@ import jakarta.validation.constraints.NotEmpty;
 import java.io.Serializable;
 
 /**
- * DTO for {@link WorkTaskTypeName}
+ * DTO for {@link WorkTypeCategory}
  */
 public record WorkTaskTypeNameDto(
         Long id,
         @NotEmpty
         @NotBlank
         String name
-) implements Serializable, Identifiable<Long>, DtoWrapper<WorkTaskTypeName, WorkTaskTypeNameDto, Long> {
-    public static WorkTaskTypeNameDto extract(WorkTaskTypeName workTaskTypeName) {
-        return new WorkTaskTypeNameDto(workTaskTypeName.getId(), workTaskTypeName.getName());
+) implements Serializable, Identifiable<Long>, DtoWrapper<WorkTypeCategory, WorkTaskTypeNameDto, Long> {
+    public static WorkTaskTypeNameDto extract(WorkTypeCategory workTypeCategory) {
+        return new WorkTaskTypeNameDto(workTypeCategory.getId(), workTypeCategory.getName());
     }
 
     @Override

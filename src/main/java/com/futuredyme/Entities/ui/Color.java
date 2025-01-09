@@ -14,7 +14,7 @@ import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeName;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTypeCategory;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -93,7 +93,7 @@ public class Color implements SelfSerializing<Color, ColorDto, Long>, HasColor, 
     @Setter
     @OneToMany(mappedBy = "color", orphanRemoval = true, fetch = FetchType.LAZY)
     @NotAudited
-    private Set<WorkTaskTypeName> workTaskTypeNames = new LinkedHashSet<>();
+    private Set<WorkTypeCategory> workTypeCategories = new LinkedHashSet<>();
 
     public Color() {
 

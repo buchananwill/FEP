@@ -8,7 +8,7 @@ import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Entities.Interfaces.*;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Entities.ui.Color;
 import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.*;
@@ -60,7 +60,7 @@ public class KnowledgeDomain implements LongIdentifiable, SelfSerializing<Knowle
 
     @Getter
     @OneToMany(mappedBy = "knowledgeDomain", cascade = CascadeType.REMOVE, orphanRemoval = true)
-    private Collection<WorkTaskType> workTaskTypes = new ArrayList<>();
+    private Collection<WorkType> workTypes = new ArrayList<>();
 
     @Getter
     @OneToMany(mappedBy = "knowledgeDomain", cascade = CascadeType.REMOVE, orphanRemoval = true)

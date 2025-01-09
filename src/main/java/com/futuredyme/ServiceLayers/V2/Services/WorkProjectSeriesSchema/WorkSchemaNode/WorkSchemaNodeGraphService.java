@@ -2,12 +2,10 @@ package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSch
 
 import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.*;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
-import com.futuredyme.Dto.GenericNestedDto;
-import com.futuredyme.Entities.Closures.Closure;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeName;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTypeCategory;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeNameRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkSchemaClosureRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeRepository;
@@ -91,9 +89,9 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
     public GenericNestedNode<KnowledgeLevelSeriesGroup<DeliveryAllocationList>> getKnowledgeLevelSeriesGroupAndWorkTaskTypeName(Long id, String workTaskTypeName) {
         List<WorkSchemaNode> workSchemaNodes = workSchemaNodeRepository.findByWorkProjectSeriesSchema_WorkTaskType_KnowledgeLevel_KnowledgeLevelSeries_IdAndWorkProjectSeriesSchema_WorkTaskType_Name_Name(id,workTaskTypeName);
         KnowledgeLevelSeries knowledgeLevelSeries = knowledgeLevelSeriesService.getEntityById(id);
-        Optional<WorkTaskTypeName> workTaskTypeNameRepositoryByName = workTaskTypeNameRepository.findByName(workTaskTypeName);
+        Optional<WorkTypeCategory> workTaskTypeNameRepositoryByName = workTaskTypeNameRepository.findByName(workTaskTypeName);
         List<KnowledgeLevelGroup<DeliveryAllocationList>> knowledgeLevelGroupList = workSchemaNodes.stream()
-                .collect(Collectors.groupingBy(wsn -> wsn.getWorkProjectSeriesSchema().getWorkTaskType().getKnowledgeLevel()))
+                .collect(Collectors.groupingBy(wsn -> wsn.getWorkProjectSeriesSchema().getWorkType().getKnowledgeLevel()))
                 .entrySet().stream()
                 .map((entry) -> {
                             List<Bundle<DeliveryAllocationList>> list = entry.getValue().stream()
@@ -113,7 +111,7 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
                 knowledgeLevelSeries.convertToDto(),
                 null,
                 knowledgeLevelGroupList,
-                workTaskTypeNameRepositoryByName.map(WorkTaskTypeName::convertToDto).orElseThrow(NoSuchElementException::new),
+                workTaskTypeNameRepositoryByName.map(WorkTypeCategory::convertToDto).orElseThrow(NoSuchElementException::new),
                 null
         );
         knowledgeLevelSeriesGroup.normalizePaths(null, 0);

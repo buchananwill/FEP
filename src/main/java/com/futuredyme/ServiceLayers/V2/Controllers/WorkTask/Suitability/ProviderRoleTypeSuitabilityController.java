@@ -4,7 +4,7 @@ import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleTypeWorkTaskTypeSuitabili
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForTriIntersections;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TriIntersectionService;
@@ -21,7 +21,7 @@ public class ProviderRoleTypeSuitabilityController extends AbstractCrudControlle
         ProviderRoleTypeWorkTaskTypeSuitabilityDto,
         Party,
         Long,
-        WorkTaskType,
+        WorkType,
         Long,
         ProviderRoleType,
         Long> {
@@ -40,7 +40,7 @@ public class ProviderRoleTypeSuitabilityController extends AbstractCrudControlle
     }
 
     @Override
-    protected TriIntersectionService<ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleTypeWorkTaskTypeSuitabilityDto, Party, Long, WorkTaskType, Long, ProviderRoleType, Long> getIntersectionService() {
+    protected TriIntersectionService<ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleTypeWorkTaskTypeSuitabilityDto, Party, Long, WorkType, Long, ProviderRoleType, Long> getIntersectionService() {
         return providerRoleSuitabilityService;
     }
 

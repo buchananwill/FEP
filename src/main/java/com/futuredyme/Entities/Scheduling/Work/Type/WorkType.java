@@ -32,7 +32,7 @@ import static com.futuredyme.Utils.Maths.correctToZeroIndexing;
  * <strong>New WorkTaskTypes must therefore be immediately persisted, before adding to a graph or otherwise processing.</strong>
  * */
 @NamedEntityGraph(
-        name = WorkTaskType.CAMEL_CASE,
+        name = WorkType.CAMEL_CASE,
         attributeNodes = {
                 @NamedAttributeNode(value = "name", subgraph = "workTaskType.name"),
                 @NamedAttributeNode(value = "knowledgeDomain", subgraph = "knowledgeDomain.subgraph"),
@@ -66,9 +66,9 @@ import static com.futuredyme.Utils.Maths.correctToZeroIndexing;
         }
 )
 @NamedQuery(
-        name = "WorkTaskType.findByWorkProjectSeriesSchemaIdList",
-        query = "from WorkTaskType wtt " +
-                "join WorkProjectSeriesSchema wpss on wpss.workTaskType = wtt " +
+        name = "WorkType.findByWorkProjectSeriesSchemaIdList",
+        query = "from WorkType wtt " +
+                "join WorkProjectSeriesSchema wpss on wpss.workType = wtt " +
                 "where wpss.id in :idList"
 )
 @Entity
@@ -76,10 +76,10 @@ import static com.futuredyme.Utils.Maths.correctToZeroIndexing;
         @UniqueConstraint(name = "uc_work_task_type_name", columnNames = {"name", "knowledge_domain_id", "knowledge_level_id"})
 })
 @Audited
-public class WorkTaskType implements
-        SelfSerializing<WorkTaskType, WorkTaskTypeDto, Long>,
+public class WorkType implements
+        SelfSerializing<WorkType, WorkTaskTypeDto, Long>,
         IntersectionEntityRead<KnowledgeDomain, KnowledgeLevel>,
-        TypeFor<WorkTask, WorkTaskType, WorkTaskTypeDto>
+        TypeFor<WorkTask, WorkType, WorkTaskTypeDto>
 {
 
     public static final String CAMEL_CASE = "workTaskType";
@@ -89,7 +89,7 @@ public class WorkTaskType implements
 
     @JoinColumn(name = "name")
     @ManyToOne(cascade = CascadeType.PERSIST, optional = false)
-    private WorkTaskTypeName name;
+    private WorkTypeCategory name;
 
     @Id
     @GeneratedValue
@@ -105,52 +105,52 @@ public class WorkTaskType implements
     private KnowledgeLevel knowledgeLevel;
 
     @Getter
-    @OneToMany(mappedBy = "workTaskType")
+    @OneToMany(mappedBy = "workType")
     private Collection<WorkProjectSeriesSchema> workProjectSeriesSchemas = new HashSet<>();
 
-    @OneToMany(mappedBy = "workTaskType")
+    @OneToMany(mappedBy = "workType")
     private Collection<TaskSequenceSchemaItem> taskSequenceSchemaItems;
 
     @Getter
-    @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    @OneToMany(mappedBy = "workType", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<AssetRoleTypeWorkTaskTypeSuitability> assetRoleTypeWorkTaskTypeSuitabilities = new ArrayList<>();
 
     @Getter
-    @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    @OneToMany(mappedBy = "workType", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Collection<ProviderRoleTypeWorkTaskTypeSuitability> providerRoleTypeWorkTaskTypeSuitabilities = new ArrayList<>();
 
     @OneToMany(mappedBy = "type")
     private Collection<WorkTask> entities = new ArrayList<>();
 
     @Getter
-    @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "workType", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkTaskSeries> workTaskSeries = new LinkedHashSet<>();
 
     @Getter
-    @OneToMany(mappedBy = "workTaskType", cascade = {CascadeType.MERGE, CascadeType.REMOVE, CascadeType.REFRESH, CascadeType.DETACH}, orphanRemoval = true)
+    @OneToMany(mappedBy = "workType", cascade = {CascadeType.MERGE, CascadeType.REMOVE, CascadeType.REFRESH, CascadeType.DETACH}, orphanRemoval = true)
     private List<WorkTaskTypeCycleLayerExclusion> workTaskTypeCycleLayerExclusions = new ArrayList<>();
 
     @Getter
-    @OneToMany(mappedBy = "workTaskType", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "workType", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ResourceRequirementItem> resourceRequirementItems = new LinkedHashSet<>();
     /**
      * For <strong>Hibernate</strong>.
      */
-    protected WorkTaskType() {
+    protected WorkType() {
     }
 
-    public WorkTaskType(WorkTaskTypeName name, KnowledgeDomain knowledgeDomain, KnowledgeLevel knowledgeLevel) {
+    public WorkType(WorkTypeCategory name, KnowledgeDomain knowledgeDomain, KnowledgeLevel knowledgeLevel) {
         this.name = name;
         this.knowledgeDomain = knowledgeDomain;
         this.knowledgeLevel = knowledgeLevel;
-        if (knowledgeDomain != null) knowledgeDomain.getWorkTaskTypes().add(this);
+        if (knowledgeDomain != null) knowledgeDomain.getWorkTypes().add(this);
         if (knowledgeLevel != null) knowledgeLevel.getWorkTaskTypes().add(this);
     }
 
-    public static @NotNull Set<ResourceRequirementItem> getResourceRequirementItems(Set<WorkTaskType> workTaskTypes) {
-        return Optional.ofNullable(workTaskTypes).orElse(new HashSet<>())
+    public static @NotNull Set<ResourceRequirementItem> getResourceRequirementItems(Set<WorkType> workTypes) {
+        return Optional.ofNullable(workTypes).orElse(new HashSet<>())
                 .stream()
-                .map(WorkTaskType::getResourceRequirementItems)
+                .map(WorkType::getResourceRequirementItems)
                 .flatMap(Collection::stream)
                 .collect(Collectors.toSet());
     }
@@ -177,7 +177,7 @@ public class WorkTaskType implements
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof WorkTaskType that)) return false;
+        if (!(o instanceof WorkType that)) return false;
         return Objects.equals(id, that.getId());
     }
 
@@ -195,7 +195,7 @@ public class WorkTaskType implements
     }
 
     public void setName(String name) {
-        this.name = new WorkTaskTypeName(name);
+        this.name = new WorkTypeCategory(name);
     }
 
     public Long getId() {
@@ -236,7 +236,7 @@ public class WorkTaskType implements
     }
 
 
-    public WorkTaskTypeName getWorkTaskTypeName() {
+    public WorkTypeCategory getWorkTaskTypeName() {
         return name;
     }
 

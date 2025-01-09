@@ -10,7 +10,7 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -96,12 +96,12 @@ public class BundleBuilder {
     }
 
     private KnowledgeDomainGroup<DeliveryAllocationList> createKnowledgeDomainGroup(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        WorkTaskType workTaskType = workProjectSeriesSchema.getWorkTaskType();
+        WorkType workType = workProjectSeriesSchema.getWorkType();
         List<DeliveryAllocationList> list = workProjectSeriesSchema.getDeliveryAllocations()
                 .stream().map(DeliveryAllocation::convertToAllocationLeafList)
                 .map(DeliveryAllocationList::extract)
                 .toList();
-        List<KnowledgeDomainDto> knowledgeDomainDtos = List.of(workTaskType.getKnowledgeDomain().convertToDto());
+        List<KnowledgeDomainDto> knowledgeDomainDtos = List.of(workType.getKnowledgeDomain().convertToDto());
         return new KnowledgeDomainGroup<>(KnowledgeDomainGroup.createId(knowledgeDomainDtos), knowledgeDomainDtos, list);
 
     }

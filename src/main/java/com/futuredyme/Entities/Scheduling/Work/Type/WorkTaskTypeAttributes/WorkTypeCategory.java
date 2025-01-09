@@ -7,7 +7,6 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Valid
 import com.futuredyme.Entities.ui.Color;
 import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.Getter;
@@ -19,7 +18,7 @@ import org.hibernate.envers.Audited;
 @Entity
 @Table(name = "work_task_type_name")
 @Audited
-public class WorkTaskTypeName implements SelfSerializing<WorkTaskTypeName, WorkTaskTypeNameDto, Long>, Nameable {
+public class WorkTypeCategory implements SelfSerializing<WorkTypeCategory, WorkTaskTypeNameDto, Long>, Nameable {
     @Id
     @Column(name = "id", nullable = false)
     @GeneratedValue
@@ -38,10 +37,10 @@ public class WorkTaskTypeName implements SelfSerializing<WorkTaskTypeName, WorkT
     @JoinColumn(name = "work_validation_type_id")
     private WorkValidationType workValidationType;
 
-    public WorkTaskTypeName() {
+    public WorkTypeCategory() {
     }
 
-    public WorkTaskTypeName(String name) {
+    public WorkTypeCategory(String name) {
         this.name = name;
     }
 

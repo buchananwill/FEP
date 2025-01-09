@@ -3,7 +3,6 @@ package com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Vali
 import com.futuredyme.Dto.ValidationTypeDto;
 import com.futuredyme.Dto.mapping.ValidationTypeMapper;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
 import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.*;
 import lombok.Getter;

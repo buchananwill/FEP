@@ -3,7 +3,7 @@ package com.futuredyme.Sandbox.GeneratorsV2;
 
 import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
 import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
@@ -46,7 +46,7 @@ public class RoleSuitabilityGenerator<BaseEntity, RoleEntity, RoleSuitabilityEnt
     public List<RoleEntity> generateRoles(Integer howMany, Long knowledgeDomainId) {
         // Retrieve existing data context
         KnowledgeDomain knowledgeDomain = knowledgeDomainService.getEntityById(knowledgeDomainId);
-        List<WorkTaskType> entitiesFromDtoExampleList = workTaskTypeService.getEntitiesFromDtoExampleList(List.of(new WorkTaskTypeDto(
+        List<WorkType> entitiesFromDtoExampleList = workTaskTypeService.getEntitiesFromDtoExampleList(List.of(new WorkTaskTypeDto(
                 null, null,
                 new KnowledgeDomainDto(
                 knowledgeDomainId,
@@ -74,7 +74,7 @@ public class RoleSuitabilityGenerator<BaseEntity, RoleEntity, RoleSuitabilityEnt
         List<RoleEntity> roleEntitiesSaved = roleRepository.saveAll(roleEntities);
 
         for (BaseEntity baseEntity : baseEntityList) {
-            Function<WorkTaskType, RoleSuitabilityEntity> suitabilityFunction = curriedRoleTypeFunction.apply(baseEntity);
+            Function<WorkType, RoleSuitabilityEntity> suitabilityFunction = curriedRoleTypeFunction.apply(baseEntity);
             entitiesFromDtoExampleList.stream().map(suitabilityFunction).forEach(suitabilityList::add);
         }
 

@@ -4,7 +4,7 @@ import com.futuredyme.Dto.Generic.Tertiary.AssetRoleTypeWorkTaskTypeSuitabilityD
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForTriIntersections;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TriIntersectionService;
@@ -21,7 +21,7 @@ public class AssetRoleSuitabilityController extends AbstractCrudControllerForTri
         AssetRoleTypeWorkTaskTypeSuitabilityDto,
         Asset,
         Long,
-        WorkTaskType,
+        WorkType,
         Long,
         AssetRoleType,
         Long
@@ -41,7 +41,7 @@ public class AssetRoleSuitabilityController extends AbstractCrudControllerForTri
     }
 
     @Override
-    protected TriIntersectionService<AssetRoleTypeWorkTaskTypeSuitability, AssetRoleTypeWorkTaskTypeSuitabilityDto, Asset, Long, WorkTaskType, Long, AssetRoleType, Long> getIntersectionService() {
+    protected TriIntersectionService<AssetRoleTypeWorkTaskTypeSuitability, AssetRoleTypeWorkTaskTypeSuitabilityDto, Asset, Long, WorkType, Long, AssetRoleType, Long> getIntersectionService() {
         return assetRoleSuitabilityService;
     }
 }
