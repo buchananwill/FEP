@@ -8,6 +8,8 @@ import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.TypeFor;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.ResourceRequirementItem;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.envers.Audited;
 
 import java.util.*;
@@ -20,33 +22,42 @@ public class AssetRoleType implements LongIdentifiable, ClosureNode<AssetRoleTyp
     public static final String CAMEL_CASE = "assetRoleType";
     @Transient
     private final ClosureManager<AssetRoleType, AssetRoleTypeClosure> closureManager = new ClosureManager<>(this, AssetRoleTypeClosure::new);
+
+    @Setter
+    @Getter
     @Column(unique = true)
-    String name = "";
+    private String name = "";
+
+    @Getter
     @OneToMany(mappedBy = "type", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    Set<AssetRole> assetRoles = new HashSet<>();
+    private Set<AssetRole> assetRoles = new HashSet<>();
+
+    @Getter
+    @Setter
     @Id
     @GeneratedValue
     private Long id;
+
+    @Setter
+    @Getter
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth asc")
     private List<AssetRoleTypeClosure> closuresAsParent = new ArrayList<>();
+
+    @Setter
+    @Getter
     @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("depth asc")
     private List<AssetRoleTypeClosure> closuresAsChild = new ArrayList<>();
 
+    @Getter
     @OneToMany(mappedBy = "assetRoleType", orphanRemoval = true, cascade = CascadeType.REMOVE)
-    private List<AssetRoleTypeWorkTypeSuitability> assetRoleWorkTaskSuitabilities = new ArrayList<>();
+    private List<AssetRoleTypeWorkTypeSuitability> assetRoleWorkTypeSuitabilities = new ArrayList<>();
 
+    @Getter
+    @Setter
     @OneToMany(mappedBy = "assetRoleType", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<ResourceRequirementItem> resourceRequirementItems = new ArrayList<>();
-
-    public List<ResourceRequirementItem> getResourceRequirementItems() {
-        return resourceRequirementItems;
-    }
-
-    public void setResourceRequirementItems(List<ResourceRequirementItem> resourceRequirementItems) {
-        this.resourceRequirementItems = resourceRequirementItems;
-    }
 
     protected AssetRoleType() {
     }
@@ -56,29 +67,9 @@ public class AssetRoleType implements LongIdentifiable, ClosureNode<AssetRoleTyp
         closureManager.addRecursiveRelationship();
     }
 
-    public List<AssetRoleTypeWorkTypeSuitability> getAssetRoleWorkTypeSuitabilities() {
-        return assetRoleWorkTaskSuitabilities;
-    }
-
-    public List<AssetRoleTypeClosure> getClosuresAsParent() {
-        return closuresAsParent;
-    }
-
-    public List<AssetRoleTypeClosure> getClosuresAsChild() {
-        return closuresAsChild;
-    }
-
     @Override
     public ClosureManager<AssetRoleType, AssetRoleTypeClosure> getClosureManager() {
         return closureManager;
-    }
-
-    public void setClosuresAsChild(List<AssetRoleTypeClosure> closuresAsChild) {
-        this.closuresAsChild = closuresAsChild;
-    }
-
-    public void setClosuresAsParent(List<AssetRoleTypeClosure> closuresAsParent) {
-        this.closuresAsParent = closuresAsParent;
     }
 
     public List<AssetRoleTypeClosure> getAllClosures() {
@@ -105,10 +96,6 @@ public class AssetRoleType implements LongIdentifiable, ClosureNode<AssetRoleTyp
         return closureManager.getAllNodes();
     }
 
-    public Set<AssetRole> getAssetRoles() {
-        return assetRoles;
-    }
-
     @PrePersist
     public void setGenericName() {
         if (name.isEmpty()) name = "unnamed role type";
@@ -128,23 +115,6 @@ public class AssetRoleType implements LongIdentifiable, ClosureNode<AssetRoleTyp
         if (id != null && that.getId() != null)
             return Objects.equals(id, that.getId());
         else return Objects.equals(name, that.getName());
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-
     }
 
     @Override
