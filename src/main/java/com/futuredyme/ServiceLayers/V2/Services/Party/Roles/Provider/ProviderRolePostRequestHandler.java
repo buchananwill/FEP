@@ -13,11 +13,11 @@ import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.ServiceLayers.Repositories.PersonRepository;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleAvailabilityRepository;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleRepository;
-import com.futuredyme.ServiceLayers.Repositories.ProviderRoleTypeWorkTaskTypeSuitabilityRepository;
+import com.futuredyme.ServiceLayers.Repositories.ProviderRoleTypeWorkTypeSuitabilityRepository;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Person.PersonService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTypeService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
@@ -28,12 +28,12 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
-public class ProviderRolePostRequestHandler extends RolePostRequestHandler<PersonDto, Person, ProviderRole, ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleAvailability, ProviderRoleDto, ProviderRoleType> {
+public class ProviderRolePostRequestHandler extends RolePostRequestHandler<PersonDto, Person, ProviderRole, ProviderRoleTypeWorkTypeSuitability, ProviderRoleAvailability, ProviderRoleDto, ProviderRoleType> {
 
     public static final int SECONDS_PER_HOUR = 3600;
     private final PersonService personService;
-    private final WorkTaskTypeService workTaskTypeService;
-    private final ProviderRoleTypeWorkTaskTypeSuitabilityRepository providerRoleTypeWorkTaskTypeSuitabilityRepository;
+    private final WorkTypeService workTypeService;
+    private final ProviderRoleTypeWorkTypeSuitabilityRepository providerRoleTypeWorkTypeSuitabilityRepository;
     private final ProviderRoleTypeService providerRoleTypeService;
     private final ProviderRoleService providerRoleService;
     private final ProviderRoleAvailabilityRepository providerRoleAvailabilityRepository;
@@ -55,12 +55,12 @@ public class ProviderRolePostRequestHandler extends RolePostRequestHandler<Perso
         super.postAvailabilityCreation(providerRoleAvailabilities);
     }
 
-    public ProviderRolePostRequestHandler(PersonService personService, WorkTaskTypeService workTaskTypeService, ProviderRoleTypeWorkTaskTypeSuitabilityRepository providerRoleTypeWorkTaskTypeSuitabilityRepository, ProviderRoleTypeService providerRoleTypeService, ProviderRoleService providerRoleService,
+    public ProviderRolePostRequestHandler(PersonService personService, WorkTypeService workTypeService, ProviderRoleTypeWorkTypeSuitabilityRepository providerRoleTypeWorkTypeSuitabilityRepository, ProviderRoleTypeService providerRoleTypeService, ProviderRoleService providerRoleService,
                                           ProviderRoleAvailabilityRepository providerRoleAvailabilityRepository, CycleSubspanService cycleSubspanService,
                                           PersonRepository personRepository, ProviderRoleRepository providerRoleRepository) {
         this.personService = personService;
-        this.workTaskTypeService = workTaskTypeService;
-        this.providerRoleTypeWorkTaskTypeSuitabilityRepository = providerRoleTypeWorkTaskTypeSuitabilityRepository;
+        this.workTypeService = workTypeService;
+        this.providerRoleTypeWorkTypeSuitabilityRepository = providerRoleTypeWorkTypeSuitabilityRepository;
         this.providerRoleTypeService = providerRoleTypeService;
         this.providerRoleService = providerRoleService;
         this.providerRoleAvailabilityRepository = providerRoleAvailabilityRepository;
@@ -99,19 +99,19 @@ public class ProviderRolePostRequestHandler extends RolePostRequestHandler<Perso
     }
 
     @Override
-    protected ProviderRoleTypeWorkTaskTypeSuitability createSuitability(Person person, ProviderRoleType providerRoleType, WorkType workType) {
-        return new ProviderRoleTypeWorkTaskTypeSuitability(person, providerRoleType, workType);
+    protected ProviderRoleTypeWorkTypeSuitability createSuitability(Person person, ProviderRoleType providerRoleType, WorkType workType) {
+        return new ProviderRoleTypeWorkTypeSuitability(person, providerRoleType, workType);
     }
 
     @Override
-    protected ProviderRoleTypeWorkTaskTypeSuitability suitabilityPipelineWithoutSave(Person person, String roleTypeName, WorkType workType) {
+    protected ProviderRoleTypeWorkTypeSuitability suitabilityPipelineWithoutSave(Person person, String roleTypeName, WorkType workType) {
         ProviderRoleType orCreateEntity = providerRoleTypeService.getOrCreateEntity(new ProviderRoleTypeDto(null, roleTypeName));
-        return new ProviderRoleTypeWorkTaskTypeSuitability(person, orCreateEntity, workType);
+        return new ProviderRoleTypeWorkTypeSuitability(person, orCreateEntity, workType);
     }
 
     @Override
-    protected WorkTaskTypeService workTaskTypeService() {
-        return workTaskTypeService;
+    protected WorkTypeService workTaskTypeService() {
+        return workTypeService;
     }
 
     @Override
@@ -156,8 +156,8 @@ public class ProviderRolePostRequestHandler extends RolePostRequestHandler<Perso
     }
 
     @Override
-    protected JpaRepository<ProviderRoleTypeWorkTaskTypeSuitability, ?> getSuitabilityRepository() {
-        return providerRoleTypeWorkTaskTypeSuitabilityRepository;
+    protected JpaRepository<ProviderRoleTypeWorkTypeSuitability, ?> getSuitabilityRepository() {
+        return providerRoleTypeWorkTypeSuitabilityRepository;
     }
 
     @Override

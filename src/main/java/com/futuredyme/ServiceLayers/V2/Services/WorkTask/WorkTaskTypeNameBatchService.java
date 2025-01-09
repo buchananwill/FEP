@@ -1,13 +1,13 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkTask;
 
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTypeCategory;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeNameDto;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.WorkTypeCategory;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.WorkTypeCategoryDto;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import org.springframework.stereotype.Service;
 
 @Service
-public class WorkTaskTypeNameBatchService extends AbstractBatchService<WorkTypeCategory, WorkTaskTypeNameDto> {
+public class WorkTaskTypeNameBatchService extends AbstractBatchService<WorkTypeCategory, WorkTypeCategoryDto> {
     private final WorkTaskTypeNameService workTaskTypeNameService;
 
     public WorkTaskTypeNameBatchService(WorkTaskTypeNameService workTaskTypeNameService) {
@@ -16,7 +16,7 @@ public class WorkTaskTypeNameBatchService extends AbstractBatchService<WorkTypeC
     }
 
     @Override
-    protected AbstractBaseService<WorkTypeCategory, WorkTaskTypeNameDto> getAbstractBaseService() {
+    protected AbstractBaseService<WorkTypeCategory, WorkTypeCategoryDto> getAbstractBaseService() {
         return workTaskTypeNameService;
     }
 }

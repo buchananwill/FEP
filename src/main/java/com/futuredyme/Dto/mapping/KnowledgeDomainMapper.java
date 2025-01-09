@@ -1,7 +1,7 @@
 package com.futuredyme.Dto.mapping;
 
 import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeDomain;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;

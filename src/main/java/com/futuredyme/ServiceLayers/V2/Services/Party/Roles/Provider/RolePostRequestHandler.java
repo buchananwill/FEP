@@ -9,11 +9,11 @@ import com.futuredyme.Entities.Roles.AvailabilityCode;
 import com.futuredyme.Entities.Roles.Party.Provider.RoleAvailability;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Entities.Time.CycleSubspan;
-import com.futuredyme.EntityViews.WorkSchemaNode.WorkTaskTypeViewId;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkTypeViewId;
 import com.futuredyme.EntityViews.time.CycleSubspanView;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTypeService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
@@ -65,7 +65,7 @@ public abstract class RolePostRequestHandler<
         return suitabilityList;
     }
 
-    protected abstract WorkTaskTypeService workTaskTypeService();
+    protected abstract WorkTypeService workTaskTypeService();
 
     private Map<RoleEntity, List<Availability>> createAvailabilities(List<AvailabilitySummaryDto> availabilities, BaseEntity baseEntity, BiFunction<BaseEntity, String, RoleEntity> roleEntityFunction, Function<AvailabilitySummaryDto, List<CycleSubspan>> cycleSubspanGetter) {
 
@@ -92,17 +92,17 @@ public abstract class RolePostRequestHandler<
 
         Map<String, RoleType> stringToRoleTypeMap = getStringToRoleTypeMap(requests);
 
-        WorkTaskTypeService workTaskTypeService = workTaskTypeService();
+        WorkTypeService workTypeService = workTaskTypeService();
 
 
-        Set<WorkTaskTypeViewId> workTaskTypeViewIdSet = requests.stream().map(RolePostRequest::getRoleDataMap)
+        Set<WorkTypeViewId> workTypeViewIdSet = requests.stream().map(RolePostRequest::getRoleDataMap)
                 .map(Map::values)
                 .flatMap(Collection::stream)
                 .map(RolePostRequest.RoleData::suitabilities)
                 .flatMap(Collection::stream)
-                .map(workTaskTypeService::getWorkTaskTypeViewId)
+                .map(workTypeService::getWorkTaskTypeViewId)
                 .collect(Collectors.toSet());
-        Map<WorkTaskTypeViewId, WorkType> viewIdToWorkTaskTypeMap = workTaskTypeService.getOrCreateFromViewId(workTaskTypeViewIdSet);
+        Map<WorkTypeViewId, WorkType> viewIdToWorkTaskTypeMap = workTypeService.getOrCreateFromViewId(workTypeViewIdSet);
 
         List<Suitability> suitabilities = requests.stream().map(request -> {
                     BaseEntity baseEntity = baseEntityDtoBaseEntityMap.get(request.getBaseEntity());
@@ -110,7 +110,7 @@ public abstract class RolePostRequestHandler<
                             .map(RolePostRequest.RoleData::suitabilities)
                             .flatMap(Collection::stream)
                             .map(dto -> {
-                                Suitability suitability = this.createSuitability(baseEntity, stringToRoleTypeMap.get(dto.roleTypeName()), viewIdToWorkTaskTypeMap.get(workTaskTypeService.getWorkTaskTypeViewId(dto)));
+                                Suitability suitability = this.createSuitability(baseEntity, stringToRoleTypeMap.get(dto.roleTypeName()), viewIdToWorkTaskTypeMap.get(workTypeService.getWorkTaskTypeViewId(dto)));
                                 suitability.setRating(dto.rating());
                                 return suitability;
                             })

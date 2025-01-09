@@ -1,7 +1,7 @@
 package com.futuredyme.Dto.mapping;
 
 import com.futuredyme.Dto.ValidationTypeDto;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.WorkValidationType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.Validation.WorkValidationType;
 import org.mapstruct.*;
 
 @Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE, componentModel = MappingConstants.ComponentModel.SPRING)

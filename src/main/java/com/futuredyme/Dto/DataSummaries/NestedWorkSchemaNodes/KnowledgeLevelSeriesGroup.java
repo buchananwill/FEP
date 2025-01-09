@@ -2,7 +2,7 @@ package com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes;
 
 import com.futuredyme.Dto.Generic.Primary.CycleDto;
 import com.futuredyme.Dto.Generic.Primary.KnowledgeLevelSeriesDto;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeNameDto;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.WorkTypeCategoryDto;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -14,7 +14,7 @@ public final class KnowledgeLevelSeriesGroup<T extends KnowledgeTreeNode> implem
     @Nullable
     private final String organizationTypeName;
     private final List<KnowledgeLevelGroup<T>> children;
-    private final WorkTaskTypeNameDto workTaskTypeName;
+    private final WorkTypeCategoryDto workTypeCategoryDto;
     @Nullable
     private final CycleDto cycle;
     private String path;
@@ -22,13 +22,13 @@ public final class KnowledgeLevelSeriesGroup<T extends KnowledgeTreeNode> implem
     public KnowledgeLevelSeriesGroup(
             String path,
             KnowledgeLevelSeriesDto knowledgeLevelSeries, @Nullable String organizationTypeName,
-            List<KnowledgeLevelGroup<T>> children, WorkTaskTypeNameDto workTaskTypeName, @Nullable CycleDto cycle
+            List<KnowledgeLevelGroup<T>> children, WorkTypeCategoryDto workTypeCategoryDto, @Nullable CycleDto cycle
     ) {
         this.path = path;
         this.knowledgeLevelSeries = knowledgeLevelSeries;
         this.organizationTypeName = organizationTypeName;
         this.children = children;
-        this.workTaskTypeName = workTaskTypeName;
+        this.workTypeCategoryDto = workTypeCategoryDto;
         this.cycle = cycle;
     }
 
@@ -92,8 +92,8 @@ public final class KnowledgeLevelSeriesGroup<T extends KnowledgeTreeNode> implem
                 ']';
     }
 
-    public WorkTaskTypeNameDto getWorkTaskTypeName() {
-        return workTaskTypeName;
+    public WorkTypeCategoryDto getWorkTypeCategoryDto() {
+        return workTypeCategoryDto;
     }
 
     public CycleDto getCycle() {

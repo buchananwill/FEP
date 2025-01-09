@@ -33,7 +33,6 @@ import com.futuredyme.ServiceLayers.V2.Services.WorkTask.*;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.AssetRoleSuitabilityService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.ProviderRoleSuitabilityService;
 import com.futuredyme.ServiceLayers.V2.Services.ui.UserGuideMarkdownBatchService;
-import com.futuredyme.ServiceLayers.V2.Services.ui.UserGuideMarkdownGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.ui.UserGuideMarkdownService;
 
 import java.util.Arrays;
@@ -429,8 +428,8 @@ WorkSchemaNodeAssignmentBatchService.class
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    WorkTaskTypeService.class,
-WorkTaskTypeBatchService.class
+                    WorkTypeService.class,
+WorkTypeBatchService.class
             )
     ),
 

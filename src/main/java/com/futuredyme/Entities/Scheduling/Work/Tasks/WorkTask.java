@@ -1,7 +1,7 @@
 package com.futuredyme.Entities.Scheduling.Work.Tasks;
 
 
-import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
+import com.futuredyme.Dto.Generic.Types.WorkTypeDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Roles.Party.Role;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
@@ -17,7 +17,7 @@ import java.util.Set;
 @Entity
 @Table(name = "work_task")
 @Audited
-public class WorkTask implements ReasonInterface<WorkTask>, EntityWithType<WorkTask, WorkType, WorkTaskTypeDto> {
+public class WorkTask implements ReasonInterface<WorkTask>, EntityWithType<WorkTask, WorkType, WorkTypeDto> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)

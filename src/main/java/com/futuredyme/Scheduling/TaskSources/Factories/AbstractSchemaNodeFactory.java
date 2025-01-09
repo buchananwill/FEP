@@ -43,7 +43,7 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
     }
 
     private QueueProcessInterceptor queueProcessInterceptor;
-    private Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTaskTypeBandwidthMap = new HashMap<>();
+    private Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTypeBandwidthMap = new HashMap<>();
     private boolean costConstraints = true;
     private boolean domainConstraint = true;
     protected AbstractSchemaNodeFactory(WorkSchemaNodeDto workSchemaNode, SchedulingContext schedulingContext) {
@@ -116,13 +116,13 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
     }
 
     @Override
-    public void setWorkTaskTypeBandwidthMap(Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTaskTypeBandwidthMap) {
-        this.workTaskTypeBandwidthMap = workTaskTypeBandwidthMap;
+    public void setWorkTypeBandwidthMap(Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTypeIndexToBandwidthMap) {
+        this.workTypeBandwidthMap = workTypeIndexToBandwidthMap;
     }
 
     @Override
-    public void setWorkTaskTypeBandwidthsForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest, Map<Integer, Integer> workTaskTypeBandwidthMap) {
-        this.workTaskTypeBandwidthMap.put(taskRequest, workTaskTypeBandwidthMap);
+    public void setWorkTypeBandwidthsForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest, Map<Integer, Integer> workTypeIndexToBandwidthMap) {
+        this.workTypeBandwidthMap.put(taskRequest, workTypeIndexToBandwidthMap);
     }
 
     @Override
@@ -137,12 +137,12 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
 
     protected abstract EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> getEntryTokenManager();
 
-    protected Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> getWorkTaskTypeIndexBandwidthMapForTaskRequest() {
-        return workTaskTypeBandwidthMap;
+    protected Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> getWorkTypeIndexBandwidthMapForTaskRequest() {
+        return workTypeBandwidthMap;
     }
 
-    public Map<Integer, Integer> getWorkTaskTypeIndexBandwidthMapForTaskRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        return workTaskTypeBandwidthMap.get(taskRequest);
+    public Map<Integer, Integer> getWorkTypeIndexBandwidthMapForTaskRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        return workTypeBandwidthMap.get(taskRequest);
     }
 
     public abstract void setAllocationCostFunctionGenerator(AllocationCostFunctionGenerator allocationCostFunctionGenerator);

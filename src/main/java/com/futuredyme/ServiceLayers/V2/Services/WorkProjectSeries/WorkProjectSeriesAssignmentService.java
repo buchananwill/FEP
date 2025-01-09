@@ -16,7 +16,7 @@ import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesAssignmentRepository;
@@ -181,12 +181,12 @@ public class WorkProjectSeriesAssignmentService extends AbstractBaseService<Work
 
     public List<EventSource<KnowledgeDomainDto>> getWorkTaskSeriesAsEventsByKnowledgeDomain(Long scheduleId) {
         List<WorkTaskSeries> tasksSeriesByScheduleId = workTaskSeriesRepository.findByWorkProjectSeries_Schedule_Id(scheduleId);
-        Map<KnowledgeDomain, List<WorkTaskSeries>> knowledgeDomainListMap = tasksSeriesByScheduleId.stream().collect(Collectors.groupingBy(workTaskSeries -> workTaskSeries.getWorkTaskType().getKnowledgeDomain()));
+        Map<KnowledgeDomain, List<WorkTaskSeries>> knowledgeDomainListMap = tasksSeriesByScheduleId.stream().collect(Collectors.groupingBy(workTaskSeries -> workTaskSeries.getWorkType().getKnowledgeDomain()));
         return knowledgeDomainListMap.entrySet().stream().map(EventSource::extract).toList();
     }
     public List<EventSourceOutlook<KnowledgeDomainDto>> getWorkTaskSeriesAsOutlookEventsByKnowledgeDomain(Long scheduleId) {
         List<WorkTaskSeries> tasksSeriesByScheduleId = workTaskSeriesRepository.findByWorkProjectSeries_Schedule_Id(scheduleId);
-        Map<KnowledgeDomain, List<WorkTaskSeries>> knowledgeDomainListMap = tasksSeriesByScheduleId.stream().collect(Collectors.groupingBy(workTaskSeries -> workTaskSeries.getWorkTaskType().getKnowledgeDomain()));
+        Map<KnowledgeDomain, List<WorkTaskSeries>> knowledgeDomainListMap = tasksSeriesByScheduleId.stream().collect(Collectors.groupingBy(workTaskSeries -> workTaskSeries.getWorkType().getKnowledgeDomain()));
         return knowledgeDomainListMap.entrySet().stream().map(EventSourceOutlook::extract).toList();
     }
 }

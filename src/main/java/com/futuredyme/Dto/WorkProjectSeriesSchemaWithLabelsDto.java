@@ -1,6 +1,6 @@
 package com.futuredyme.Dto;
 
-import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
+import com.futuredyme.Dto.Generic.Types.WorkTypeDto;
 
 import java.io.Serializable;
 
@@ -10,6 +10,6 @@ import java.io.Serializable;
 public record WorkProjectSeriesSchemaWithLabelsDto(
         Long id,
         String name,
-        WorkTaskTypeDto workTaskType,
+        WorkTypeDto workTypeDto,
         float userToProviderRatio) implements Serializable {
 }

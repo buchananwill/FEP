@@ -2,11 +2,11 @@ package com.futuredyme.Sandbox.GeneratorsV2;
 
 
 import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
-import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
+import com.futuredyme.Dto.Generic.Types.WorkTypeDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeDomain;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTypeService;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.ArrayList;
@@ -29,9 +29,9 @@ public class RoleSuitabilityGenerator<BaseEntity, RoleEntity, RoleSuitabilityEnt
 
     private final KnowledgeDomainService knowledgeDomainService;
 
-    private final WorkTaskTypeService workTaskTypeService;
+    private final WorkTypeService workTypeService;
 
-    public RoleSuitabilityGenerator(JpaRepository<RoleEntity, Long> roleEntityLongJpaRepository, JpaRepository<RoleSuitabilityEntity, Long> suitabilityRepository, Function<Integer, BaseEntity> baseEntityCreatorFunction, CurriedNamedRoleType<BaseEntity, RoleSuitabilityEntity> curriedRoleTypeFunction, Function<BaseEntity, RoleEntity> roleEntityFunction, Consumer<List<RoleEntity>> postCreationRoleConsumer, KnowledgeDomainService knowledgeDomainService, WorkTaskTypeService workTaskTypeService) {
+    public RoleSuitabilityGenerator(JpaRepository<RoleEntity, Long> roleEntityLongJpaRepository, JpaRepository<RoleSuitabilityEntity, Long> suitabilityRepository, Function<Integer, BaseEntity> baseEntityCreatorFunction, CurriedNamedRoleType<BaseEntity, RoleSuitabilityEntity> curriedRoleTypeFunction, Function<BaseEntity, RoleEntity> roleEntityFunction, Consumer<List<RoleEntity>> postCreationRoleConsumer, KnowledgeDomainService knowledgeDomainService, WorkTypeService workTypeService) {
         this.roleRepository = roleEntityLongJpaRepository;
         this.roleSuitabilityRepository = suitabilityRepository;
         this.baseEntityCreatorFunction = baseEntityCreatorFunction;
@@ -40,13 +40,13 @@ public class RoleSuitabilityGenerator<BaseEntity, RoleEntity, RoleSuitabilityEnt
         this.postCreationRoleConsumer = postCreationRoleConsumer;
 
         this.knowledgeDomainService = knowledgeDomainService;
-        this.workTaskTypeService = workTaskTypeService;
+        this.workTypeService = workTypeService;
     }
 
     public List<RoleEntity> generateRoles(Integer howMany, Long knowledgeDomainId) {
         // Retrieve existing data context
         KnowledgeDomain knowledgeDomain = knowledgeDomainService.getEntityById(knowledgeDomainId);
-        List<WorkType> entitiesFromDtoExampleList = workTaskTypeService.getEntitiesFromDtoExampleList(List.of(new WorkTaskTypeDto(
+        List<WorkType> entitiesFromDtoExampleList = workTypeService.getEntitiesFromDtoExampleList(List.of(new WorkTypeDto(
                 null, null,
                 new KnowledgeDomainDto(
                 knowledgeDomainId,

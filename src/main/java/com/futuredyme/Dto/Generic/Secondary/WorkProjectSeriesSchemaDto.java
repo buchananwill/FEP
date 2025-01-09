@@ -1,6 +1,6 @@
 package com.futuredyme.Dto.Generic.Secondary;
 
-import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
+import com.futuredyme.Dto.Generic.Types.WorkTypeDto;
 import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
@@ -20,7 +20,7 @@ public record WorkProjectSeriesSchemaDto(
         String name,
         Map<Integer, DeliveryAllocationDto> deliveryAllocations,
         float userToProviderRatio,
-        WorkTaskTypeDto workTaskType) implements Serializable, DtoWrapper<WorkProjectSeriesSchema, WorkProjectSeriesSchemaDto, Long>, CollectionDto<DeliveryAllocationDto, Long> {
+        WorkTypeDto workTypeDto) implements Serializable, DtoWrapper<WorkProjectSeriesSchema, WorkProjectSeriesSchemaDto, Long>, CollectionDto<DeliveryAllocationDto, Long> {
     public static WorkProjectSeriesSchemaDto extract(WorkProjectSeriesSchema workProjectSeriesSchema) {
         return new WorkProjectSeriesSchemaDto(
                 workProjectSeriesSchema.getId(),
@@ -34,8 +34,8 @@ public record WorkProjectSeriesSchemaDto(
         );
     }
 
-    public Long workTaskTypeId() {
-        return Optional.of(workTaskType()).map(WorkTaskTypeDto::getId).orElse(null);
+    public Long workTypeId() {
+        return Optional.of(workTypeDto()).map(WorkTypeDto::getId).orElse(null);
     }
 
     @Override
@@ -50,7 +50,7 @@ public record WorkProjectSeriesSchemaDto(
 
     @Override
     public Set<Long> getElementIdSet() {
-        return workTaskTypeId() == null ? new HashSet<>() : Set.of(workTaskTypeId());
+        return workTypeId() == null ? new HashSet<>() : Set.of(workTypeId());
 
     }
 
@@ -60,7 +60,7 @@ public record WorkProjectSeriesSchemaDto(
         private Map<Integer, DeliveryAllocationDto> deliveryAllocations;
         private int workProjectBandwidth;
         private float userToProviderRatio;
-        private WorkTaskTypeDto workTaskType;
+        private WorkTypeDto workType;
 
 
         public Builder withId(Long id) {
@@ -88,8 +88,8 @@ public record WorkProjectSeriesSchemaDto(
             return this;
         }
 
-        public Builder withWorkTaskType(WorkTaskTypeDto workTaskType) {
-            this.workTaskType = workTaskType;
+        public Builder withWorkType(WorkTypeDto workType) {
+            this.workType = workType;
             return this;
         }
 
@@ -99,7 +99,7 @@ public record WorkProjectSeriesSchemaDto(
                     name,
                     deliveryAllocations,
                     userToProviderRatio,
-                    workTaskType
+                    workType
             );
         }
     }

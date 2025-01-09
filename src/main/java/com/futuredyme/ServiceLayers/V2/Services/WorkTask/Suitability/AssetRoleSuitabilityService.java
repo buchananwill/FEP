@@ -1,16 +1,16 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability;
 
-import com.futuredyme.Dto.Generic.Tertiary.AssetRoleTypeWorkTaskTypeSuitabilityDto;
+import com.futuredyme.Dto.Generic.Tertiary.AssetRoleTypeWorkTypeSuitabilityDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.ServiceLayers.Repositories.AssetRepository;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.ServiceLayers.Repositories.AssetRoleTypeRepository;
-import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
-import com.futuredyme.ServiceLayers.Repositories.AssetRoleWorkTaskSuitabilityRepository;
+import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTypeSuitability;
+import com.futuredyme.ServiceLayers.Repositories.AssetRoleWorkTypeSuitabilityRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
-import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkTypeRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractTriIntersectionService;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -22,8 +22,8 @@ import java.util.function.Predicate;
 
 @Service
 public class AssetRoleSuitabilityService extends AbstractTriIntersectionService<
-        AssetRoleTypeWorkTaskTypeSuitability,
-        AssetRoleTypeWorkTaskTypeSuitabilityDto,
+        AssetRoleTypeWorkTypeSuitability,
+        AssetRoleTypeWorkTypeSuitabilityDto,
         Asset,
         Long,
         WorkType,
@@ -32,55 +32,55 @@ public class AssetRoleSuitabilityService extends AbstractTriIntersectionService<
         Long
         > {
 
-    private final AssetRoleWorkTaskSuitabilityRepository assetRoleWorkTaskSuitabilityRepository;
+    private final AssetRoleWorkTypeSuitabilityRepository assetRoleWorkTypeSuitabilityRepository;
 
-    private final WorkTaskTypeRepository workTaskTypeRepository;
+    private final WorkTypeRepository workTypeRepository;
 
     private final AssetRoleTypeRepository assetRoleTypeRepository;
 
     private final AssetRepository assetRepository;
 
-    public AssetRoleSuitabilityService(AssetRoleWorkTaskSuitabilityRepository assetRoleWorkTaskSuitabilityRepository, WorkTaskTypeRepository workTaskTypeRepository, AssetRoleTypeRepository assetRoleTypeRepository, AssetRepository assetRepository) {
-        this.assetRoleWorkTaskSuitabilityRepository = assetRoleWorkTaskSuitabilityRepository;
-        this.workTaskTypeRepository = workTaskTypeRepository;
+    public AssetRoleSuitabilityService(AssetRoleWorkTypeSuitabilityRepository assetRoleWorkTypeSuitabilityRepository, WorkTypeRepository workTypeRepository, AssetRoleTypeRepository assetRoleTypeRepository, AssetRepository assetRepository) {
+        this.assetRoleWorkTypeSuitabilityRepository = assetRoleWorkTypeSuitabilityRepository;
+        this.workTypeRepository = workTypeRepository;
         this.assetRoleTypeRepository = assetRoleTypeRepository;
         this.assetRepository = assetRepository;
     }
 
     @Override
-    protected PatchFromDto<AssetRoleTypeWorkTaskTypeSuitability, AssetRoleTypeWorkTaskTypeSuitabilityDto> getPatchingFunction() {
-        return (assetRoleTypeWorkTaskTypeSuitability, assetRoleTypeWorkTaskTypeSuitabilityDto) -> {
-            assetRoleTypeWorkTaskTypeSuitability.setRating(assetRoleTypeWorkTaskTypeSuitabilityDto.getRating());
-            return assetRoleTypeWorkTaskTypeSuitability;
+    protected PatchFromDto<AssetRoleTypeWorkTypeSuitability, AssetRoleTypeWorkTypeSuitabilityDto> getPatchingFunction() {
+        return (assetRoleTypeWorkTypeSuitability, assetRoleTypeWorkTypeSuitabilityDto) -> {
+            assetRoleTypeWorkTypeSuitability.setRating(assetRoleTypeWorkTypeSuitabilityDto.getRating());
+            return assetRoleTypeWorkTypeSuitability;
         };
     }
 
     @Override
-    protected JpaRepository<AssetRoleTypeWorkTaskTypeSuitability, Long> getRepository() {
-        return assetRoleWorkTaskSuitabilityRepository;
+    protected JpaRepository<AssetRoleTypeWorkTypeSuitability, Long> getRepository() {
+        return assetRoleWorkTypeSuitabilityRepository;
     }
 
     @Override
-    protected JpaSpecificationExecutor<AssetRoleTypeWorkTaskTypeSuitability> getSpecificationExecutor() {
-        return assetRoleWorkTaskSuitabilityRepository;
+    protected JpaSpecificationExecutor<AssetRoleTypeWorkTypeSuitability> getSpecificationExecutor() {
+        return assetRoleWorkTypeSuitabilityRepository;
     }
 
     @Override
-    protected Specification<AssetRoleTypeWorkTaskTypeSuitability> createSpecFromDto(AssetRoleTypeWorkTaskTypeSuitabilityDto assetRoleTypeWorkTaskTypeSuitabilityDto) {
-        Long assetId = assetRoleTypeWorkTaskTypeSuitabilityDto.getAssetId();
-        String assetName = assetRoleTypeWorkTaskTypeSuitabilityDto.getAssetName();
-        Long assetRoleTypeId = assetRoleTypeWorkTaskTypeSuitabilityDto.getAssetRoleTypeId();
-        String assetRoleTypeName = assetRoleTypeWorkTaskTypeSuitabilityDto.getAssetRoleTypeName();
-        Long workTaskTypeId = assetRoleTypeWorkTaskTypeSuitabilityDto.getWorkTaskTypeId();
-        String workTaskTypeName = assetRoleTypeWorkTaskTypeSuitabilityDto.getWorkTaskTypeName();
-        Float rating = assetRoleTypeWorkTaskTypeSuitabilityDto.getRating();
-        Specification<AssetRoleTypeWorkTaskTypeSuitability> specAssId = SpecificationUtils.createSpecification(root -> root.get("asset").get("id"), assetId);
-        Specification<AssetRoleTypeWorkTaskTypeSuitability> specAssName = SpecificationUtils.createSpecification(root -> root.get("asset").get("name"), assetName);
-        Specification<AssetRoleTypeWorkTaskTypeSuitability> specRoleTypeId = SpecificationUtils.createSpecification(root -> root.get("assetRoleType").get("id"), assetRoleTypeId);
-        Specification<AssetRoleTypeWorkTaskTypeSuitability> specRoleTypeName = SpecificationUtils.createSpecification(root -> root.get("assetRoleType").get("name"), assetRoleTypeName);
-        Specification<AssetRoleTypeWorkTaskTypeSuitability> specTaskTypeId = SpecificationUtils.createSpecification(root -> root.get("workTaskType").get("id"), workTaskTypeId);
-        Specification<AssetRoleTypeWorkTaskTypeSuitability> specTaskTypeName = SpecificationUtils.createSpecification(root -> root.get("workTaskType").get("name"), workTaskTypeName);
-        Specification<AssetRoleTypeWorkTaskTypeSuitability> specRating = SpecificationUtils.createSpecification(root -> root.get("rating"), rating);
+    protected Specification<AssetRoleTypeWorkTypeSuitability> createSpecFromDto(AssetRoleTypeWorkTypeSuitabilityDto assetRoleTypeWorkTypeSuitabilityDto) {
+        Long assetId = assetRoleTypeWorkTypeSuitabilityDto.getAssetId();
+        String assetName = assetRoleTypeWorkTypeSuitabilityDto.getAssetName();
+        Long assetRoleTypeId = assetRoleTypeWorkTypeSuitabilityDto.getAssetRoleTypeId();
+        String assetRoleTypeName = assetRoleTypeWorkTypeSuitabilityDto.getAssetRoleTypeName();
+        Long workTaskTypeId = assetRoleTypeWorkTypeSuitabilityDto.getWorkTypeId();
+        String workTaskTypeName = assetRoleTypeWorkTypeSuitabilityDto.getWorkTypeCategory();
+        Float rating = assetRoleTypeWorkTypeSuitabilityDto.getRating();
+        Specification<AssetRoleTypeWorkTypeSuitability> specAssId = SpecificationUtils.createSpecification(root -> root.get("asset").get("id"), assetId);
+        Specification<AssetRoleTypeWorkTypeSuitability> specAssName = SpecificationUtils.createSpecification(root -> root.get("asset").get("name"), assetName);
+        Specification<AssetRoleTypeWorkTypeSuitability> specRoleTypeId = SpecificationUtils.createSpecification(root -> root.get("assetRoleType").get("id"), assetRoleTypeId);
+        Specification<AssetRoleTypeWorkTypeSuitability> specRoleTypeName = SpecificationUtils.createSpecification(root -> root.get("assetRoleType").get("name"), assetRoleTypeName);
+        Specification<AssetRoleTypeWorkTypeSuitability> specTaskTypeId = SpecificationUtils.createSpecification(root -> root.get("workTaskType").get("id"), workTaskTypeId);
+        Specification<AssetRoleTypeWorkTypeSuitability> specTaskTypeName = SpecificationUtils.createSpecification(root -> root.get("workTaskType").get("name"), workTaskTypeName);
+        Specification<AssetRoleTypeWorkTypeSuitability> specRating = SpecificationUtils.createSpecification(root -> root.get("rating"), rating);
         return specAssId.and(specAssName).and(specRoleTypeId).and(specRoleTypeName).and(specTaskTypeId).and(specTaskTypeName).and(specRating);
     }
 
@@ -91,12 +91,12 @@ public class AssetRoleSuitabilityService extends AbstractTriIntersectionService<
 
     @Override
     protected JpaRepository<WorkType, Long> getColumnEntityJpaRepository() {
-        return workTaskTypeRepository;
+        return workTypeRepository;
     }
 
     @Override
-    protected Predicate<AssetRoleTypeWorkTaskTypeSuitabilityDto> getSaveTransientEntityPredicate() {
-        return assetRoleTypeWorkTaskTypeSuitabilityDto -> assetRoleTypeWorkTaskTypeSuitabilityDto.getRating() > 0;
+    protected Predicate<AssetRoleTypeWorkTypeSuitabilityDto> getSaveTransientEntityPredicate() {
+        return assetRoleTypeWorkTypeSuitabilityDto -> assetRoleTypeWorkTypeSuitabilityDto.getRating() > 0;
     }
 
     @Override
@@ -115,8 +115,8 @@ public class AssetRoleSuitabilityService extends AbstractTriIntersectionService<
     }
 
     @Override
-    protected BiFunction<WorkType, Asset, AssetRoleTypeWorkTaskTypeSuitability> getIntersectionMapper(AssetRoleType layerContext) {
-        return ((workTaskType, asset) -> new AssetRoleTypeWorkTaskTypeSuitability(asset, layerContext, workTaskType));
+    protected BiFunction<WorkType, Asset, AssetRoleTypeWorkTypeSuitability> getIntersectionMapper(AssetRoleType layerContext) {
+        return ((workTaskType, asset) -> new AssetRoleTypeWorkTypeSuitability(asset, layerContext, workTaskType));
     }
 
     @Override

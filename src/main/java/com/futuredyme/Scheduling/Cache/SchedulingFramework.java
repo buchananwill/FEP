@@ -30,7 +30,7 @@ public interface SchedulingFramework {
 
     Integer getProviderRequirementCount(int workTaskTypeZeroIndex);
 
-    WorkTaskTypeAreaRankDto getWorkTaskTypeIndexFromId(Long id);
+    WorkTaskTypeAreaRankDto getWorkTypeIndexFromId(Long id);
 
     int getCarouselOptionCoursesNeeded(Long carouselOptionId);
 

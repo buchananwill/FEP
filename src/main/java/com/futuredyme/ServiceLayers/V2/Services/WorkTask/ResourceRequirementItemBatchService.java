@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkTask;
 
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.Dto.ResourceRequirementItemDto;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;

@@ -10,7 +10,7 @@ import com.futuredyme.Scheduling.TaskSources.CostFunctions.AllocationCostFunctio
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.CostFunctionCreator;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.CycleSubspanGroupCostFunction;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
-import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
+import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTypeConcurrencySnapshot;
 
 import java.util.BitSet;
 import java.util.HashMap;
@@ -31,17 +31,17 @@ public class CaptiveTimeCostFunction extends AllocationCostFunction {
     }
 
     public static class Creator implements CostFunctionCreator {
-        private final Function<SchedulingContext, WorkTaskTypeConcurrencySnapshot<Party>> snapshotFunction;
+        private final Function<SchedulingContext, WorkTypeConcurrencySnapshot<Party>> snapshotFunction;
         Map<ResourceFlowQueryArray, CaptiveTimeOutliers> outliersCacheMap = new HashMap<>();
 
-        public Creator(Function<SchedulingContext, WorkTaskTypeConcurrencySnapshot<Party>> snapshotFunction) {
+        public Creator(Function<SchedulingContext, WorkTypeConcurrencySnapshot<Party>> snapshotFunction) {
             this.snapshotFunction = snapshotFunction;
         }
 
         @Override
         public CycleSubspanGroupCostFunction createWith(SchedulingContext schedulingContext, WorkProjectSeriesFactory workProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
             Supplier<CaptiveTimeOutliers> outliersSupplier = () -> {
-            WorkTaskTypeConcurrencySnapshot<Party> partySnapshot = snapshotFunction.apply(schedulingContext);
+            WorkTypeConcurrencySnapshot<Party> partySnapshot = snapshotFunction.apply(schedulingContext);
             Integer workTaskTypeThisRequest = workProjectSeriesFactory.getWorkTaskTypeIndex(taskRequest);
             List<CycleSubspanGroupIndexDto> cycleSubspanGroupList = partySnapshot.getAllAllocatedCycleSubspanGroups(workTaskTypeThisRequest);
             int[] outliersCacheArray = new int[(schedulingContext.getTimetableQuery().getAllCycleSubspanGroupIndexDtos().length)];

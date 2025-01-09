@@ -3,7 +3,7 @@ package com.futuredyme.Dto;
 import com.futuredyme.Dto.Generic.Secondary.EventDto;
 import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeDomain;
 
 import java.util.List;
 import java.util.Map;

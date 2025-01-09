@@ -1,6 +1,6 @@
 package com.futuredyme.Dto;
 
-import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
+import com.futuredyme.Dto.Generic.Types.WorkTypeDto;
 import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 
@@ -15,7 +15,7 @@ public record WorkProjectSeriesWithSchemaLabelsDto(
         Long scheduleId,
         boolean completedStatus,
         WorkProjectSeriesSchemaWithLabelsDto workProjectSeriesSchema,
-        WorkTaskTypeDto workTaskType) implements Serializable, Identifiable<UUID> {
+        WorkTypeDto workType) implements Serializable, Identifiable<UUID> {
     @Override
     public UUID getId() {
         return id();

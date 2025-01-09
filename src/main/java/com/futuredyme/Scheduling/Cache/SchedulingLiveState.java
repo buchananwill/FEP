@@ -7,7 +7,7 @@ import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.EntityViews.WorkTaskTypeAreaRankDto;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
-import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
+import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTypeConcurrencySnapshot;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Set;
@@ -26,9 +26,9 @@ public interface SchedulingLiveState {
 
     Set<WorkProjectSeriesFactory> getFactories();
 
-    WorkTaskTypeConcurrencySnapshot<Party> getPartySnapshot();
+    WorkTypeConcurrencySnapshot<Party> getPartySnapshot();
 
-    WorkTaskTypeConcurrencySnapshot<Asset> getAssetSnapshot();
+    WorkTypeConcurrencySnapshot<Asset> getAssetSnapshot();
 
     ResourceFlowQueryInterface getCurrentWorkTaskLoadByWorkTaskTypeIndex(CycleSubspanGroupIndexDto cycleSubspanGroup);
 

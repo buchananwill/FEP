@@ -1,15 +1,15 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability;
 
-import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleTypeWorkTaskTypeSuitabilityDto;
+import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleTypeWorkTypeSuitabilityDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTypeSuitability;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleTypeRepository;
-import com.futuredyme.ServiceLayers.Repositories.ProviderRoleTypeWorkTaskTypeSuitabilityRepository;
-import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
+import com.futuredyme.ServiceLayers.Repositories.ProviderRoleTypeWorkTypeSuitabilityRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkTypeRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractTriIntersectionService;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -24,8 +24,8 @@ import java.util.function.Predicate;
 
 @Service
 public class ProviderRoleSuitabilityService extends AbstractTriIntersectionService<
-        ProviderRoleTypeWorkTaskTypeSuitability,
-        ProviderRoleTypeWorkTaskTypeSuitabilityDto,
+        ProviderRoleTypeWorkTypeSuitability,
+        ProviderRoleTypeWorkTypeSuitabilityDto,
         Party,
         Long,
         WorkType,
@@ -37,43 +37,43 @@ public class ProviderRoleSuitabilityService extends AbstractTriIntersectionServi
 
     private final PartyRepository partyRepository;
 
-    private final WorkTaskTypeRepository workTaskTypeRepository;
+    private final WorkTypeRepository workTypeRepository;
 
-    private final ProviderRoleTypeWorkTaskTypeSuitabilityRepository providerRoleTypeWorkTaskTypeSuitabilityRepository;
+    private final ProviderRoleTypeWorkTypeSuitabilityRepository providerRoleTypeWorkTypeSuitabilityRepository;
 
-    public ProviderRoleSuitabilityService(ProviderRoleTypeRepository providerRoleTypeRepository, PartyRepository partyRepository, WorkTaskTypeRepository workTaskTypeRepository, ProviderRoleTypeWorkTaskTypeSuitabilityRepository providerRoleTypeWorkTaskTypeSuitabilityRepository
+    public ProviderRoleSuitabilityService(ProviderRoleTypeRepository providerRoleTypeRepository, PartyRepository partyRepository, WorkTypeRepository workTypeRepository, ProviderRoleTypeWorkTypeSuitabilityRepository providerRoleTypeWorkTypeSuitabilityRepository
     ) {
         this.providerRoleTypeRepository = providerRoleTypeRepository;
         this.partyRepository = partyRepository;
-        this.workTaskTypeRepository = workTaskTypeRepository;
-        this.providerRoleTypeWorkTaskTypeSuitabilityRepository = providerRoleTypeWorkTaskTypeSuitabilityRepository;
+        this.workTypeRepository = workTypeRepository;
+        this.providerRoleTypeWorkTypeSuitabilityRepository = providerRoleTypeWorkTypeSuitabilityRepository;
     }
 
     @Override
-    protected PatchFromDto<ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleTypeWorkTaskTypeSuitabilityDto> getPatchingFunction() {
-        return ((providerRoleTypeWorkTaskTypeSuitability, providerRoleTypeWorkTaskTypeSuitabilityDto) -> {
-            providerRoleTypeWorkTaskTypeSuitability.setRating(providerRoleTypeWorkTaskTypeSuitabilityDto.rating());
-            return providerRoleTypeWorkTaskTypeSuitability;
+    protected PatchFromDto<ProviderRoleTypeWorkTypeSuitability, ProviderRoleTypeWorkTypeSuitabilityDto> getPatchingFunction() {
+        return ((providerRoleTypeWorkTypeSuitability, providerRoleTypeWorkTypeSuitabilityDto) -> {
+            providerRoleTypeWorkTypeSuitability.setRating(providerRoleTypeWorkTypeSuitabilityDto.rating());
+            return providerRoleTypeWorkTypeSuitability;
         });
     }
 
     @Override
-    protected JpaRepository<ProviderRoleTypeWorkTaskTypeSuitability, Long> getRepository() {
-        return providerRoleTypeWorkTaskTypeSuitabilityRepository;
+    protected JpaRepository<ProviderRoleTypeWorkTypeSuitability, Long> getRepository() {
+        return providerRoleTypeWorkTypeSuitabilityRepository;
     }
 
     @Override
-    protected JpaSpecificationExecutor<ProviderRoleTypeWorkTaskTypeSuitability> getSpecificationExecutor() {
-        return providerRoleTypeWorkTaskTypeSuitabilityRepository;
+    protected JpaSpecificationExecutor<ProviderRoleTypeWorkTypeSuitability> getSpecificationExecutor() {
+        return providerRoleTypeWorkTypeSuitabilityRepository;
     }
 
     @Override
-    protected Specification<ProviderRoleTypeWorkTaskTypeSuitability> createSpecFromDto(ProviderRoleTypeWorkTaskTypeSuitabilityDto providerRoleTypeWorkTaskTypeSuitabilityDto) {
-        Specification<ProviderRoleTypeWorkTaskTypeSuitability> specificationInRowList = getSpecificationInRowList(
-                Optional.ofNullable(providerRoleTypeWorkTaskTypeSuitabilityDto.getIdEntityA()).map(List::of).orElse(new ArrayList<>()));
-        Specification<ProviderRoleTypeWorkTaskTypeSuitability> specificationInColumnList = getSpecificationInColumnList(
-                Optional.ofNullable(providerRoleTypeWorkTaskTypeSuitabilityDto.getIdEntityB()).map(List::of).orElse(new ArrayList<>()));
-        Specification<ProviderRoleTypeWorkTaskTypeSuitability> specificationLayerId = getSpecificationLayerId(providerRoleTypeWorkTaskTypeSuitabilityDto.getIdEntityC());
+    protected Specification<ProviderRoleTypeWorkTypeSuitability> createSpecFromDto(ProviderRoleTypeWorkTypeSuitabilityDto providerRoleTypeWorkTypeSuitabilityDto) {
+        Specification<ProviderRoleTypeWorkTypeSuitability> specificationInRowList = getSpecificationInRowList(
+                Optional.ofNullable(providerRoleTypeWorkTypeSuitabilityDto.getIdEntityA()).map(List::of).orElse(new ArrayList<>()));
+        Specification<ProviderRoleTypeWorkTypeSuitability> specificationInColumnList = getSpecificationInColumnList(
+                Optional.ofNullable(providerRoleTypeWorkTypeSuitabilityDto.getIdEntityB()).map(List::of).orElse(new ArrayList<>()));
+        Specification<ProviderRoleTypeWorkTypeSuitability> specificationLayerId = getSpecificationLayerId(providerRoleTypeWorkTypeSuitabilityDto.getIdEntityC());
         return specificationLayerId
                 .and(specificationInColumnList)
                 .and(specificationInRowList);
@@ -87,12 +87,12 @@ public class ProviderRoleSuitabilityService extends AbstractTriIntersectionServi
 
     @Override
     protected JpaRepository<WorkType, Long> getColumnEntityJpaRepository() {
-        return workTaskTypeRepository;
+        return workTypeRepository;
     }
 
     @Override
-    protected Predicate<ProviderRoleTypeWorkTaskTypeSuitabilityDto> getSaveTransientEntityPredicate() {
-        return providerRoleTypeWorkTaskTypeSuitabilityDto -> providerRoleTypeWorkTaskTypeSuitabilityDto.rating() > 0;
+    protected Predicate<ProviderRoleTypeWorkTypeSuitabilityDto> getSaveTransientEntityPredicate() {
+        return providerRoleTypeWorkTypeSuitabilityDto -> providerRoleTypeWorkTypeSuitabilityDto.rating() > 0;
     }
 
     @Override
@@ -111,8 +111,8 @@ public class ProviderRoleSuitabilityService extends AbstractTriIntersectionServi
     }
 
     @Override
-    protected BiFunction<WorkType, Party, ProviderRoleTypeWorkTaskTypeSuitability> getIntersectionMapper(ProviderRoleType layerContext) {
-        return ((workTaskType, party) -> new ProviderRoleTypeWorkTaskTypeSuitability(party, layerContext, workTaskType));
+    protected BiFunction<WorkType, Party, ProviderRoleTypeWorkTypeSuitability> getIntersectionMapper(ProviderRoleType layerContext) {
+        return ((workTaskType, party) -> new ProviderRoleTypeWorkTypeSuitability(party, layerContext, workTaskType));
     }
 
     @Override

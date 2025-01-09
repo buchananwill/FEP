@@ -4,7 +4,7 @@ import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
 import com.futuredyme.Entities.Interfaces.TypeFor;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.Entities.ui.Color;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -62,7 +62,7 @@ public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderR
     private List<ProviderRoleTypeClosure> closuresAsChild = new ArrayList<>();
 
     @OneToMany(mappedBy = "providerRoleType", cascade = CascadeType.REMOVE, orphanRemoval = true)
-    private List<ProviderRoleTypeWorkTaskTypeSuitability> workTaskTypeProviderRoleTypeSuitabilities = new ArrayList<>();
+    private List<ProviderRoleTypeWorkTypeSuitability> workTaskTypeProviderRoleTypeSuitabilities = new ArrayList<>();
 
     @OneToMany(mappedBy = "type")
     private Collection<ProviderRole> entities = new ArrayList<>();
@@ -149,11 +149,11 @@ public class ProviderRoleType implements ClosureNode<ProviderRoleType, ProviderR
         this.id = id;
     }
 
-    public List<ProviderRoleTypeWorkTaskTypeSuitability> getWorkTaskTypeProviderRoleTypeSuitabilities() {
+    public List<ProviderRoleTypeWorkTypeSuitability> getWorkTaskTypeProviderRoleTypeSuitabilities() {
         return workTaskTypeProviderRoleTypeSuitabilities;
     }
 
-    protected void setWorkTaskTypeProviderRoleTypeSuitabilities(List<ProviderRoleTypeWorkTaskTypeSuitability> workTaskTypeProviderRoleTypeSuitabilities) {
+    protected void setWorkTaskTypeProviderRoleTypeSuitabilities(List<ProviderRoleTypeWorkTypeSuitability> workTaskTypeProviderRoleTypeSuitabilities) {
         this.workTaskTypeProviderRoleTypeSuitabilities = workTaskTypeProviderRoleTypeSuitabilities;
     }
 

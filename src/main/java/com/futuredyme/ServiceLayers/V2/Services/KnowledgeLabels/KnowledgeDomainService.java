@@ -4,7 +4,7 @@ import com.futuredyme.Dto.Generic.Primary.ColorDto;
 import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
 import com.futuredyme.Dto.mapping.KnowledgeDomainMapper;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.ui.Color;
 import com.futuredyme.Entities.ui.ColorDtoUtil;
 import com.futuredyme.EntityViews.WorkSchemaNode.KnowledgeDomainsWithParentAndRgbDto;

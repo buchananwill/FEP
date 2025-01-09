@@ -2,11 +2,11 @@ package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema;
 
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
-import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
+import com.futuredyme.Dto.Generic.Types.WorkTypeDto;
 import com.futuredyme.Dto.WorkSchemaNodeManualDefinitionDto;
 import com.futuredyme.Dto.mapping.WorkProjectSeriesSchemaSummaryMapper;
 import com.futuredyme.Dto.mapping.WorkSchemaNodeManualDefinitionMapper;
-import com.futuredyme.Dto.mapping.WorkTaskTypeMapper;
+import com.futuredyme.Dto.mapping.WorkTypeMapper;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
@@ -14,16 +14,16 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkProjectSeriesSchemaSummary;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkProjectSeriesSchemaSummaryId;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkProjectSeriesSchemaSummaryRepository;
-import com.futuredyme.EntityViews.WorkSchemaNode.WorkTaskTypeViewId;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkTypeViewId;
 import com.futuredyme.ServiceLayers.Repositories.DeliveryAllocationRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
-import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkTypeRepository;
 import com.futuredyme.ServiceLayers.Utils.FieldMapper;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.Utils.SelectiveCloner;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTypeService;
 import com.futuredyme.ServiceLayers.V3.BaseDtoService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
@@ -46,30 +46,30 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
 
     private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
 
-    private final WorkTaskTypeService workTaskTypeService;
+    private final WorkTypeService workTypeService;
     private final DeliveryAllocationService deliveryAllocationService;
     private final WorkSchemaNodeManualDefinitionMapper workSchemaNodeManualDefinitionMapper;
     private final WorkProjectSeriesSchemaSummaryRepository workProjectSeriesSchemaSummaryRepository;
     private final WorkProjectSeriesSchemaSummaryMapper workProjectSeriesSchemaSummaryMapper;
-    private final WorkTaskTypeMapper workTaskTypeMapper;
+    private final WorkTypeMapper workTypeMapper;
 
 
-    public WorkProjectSeriesSchemaService(WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, DeliveryAllocationRepository deliveryAllocationRepository, WorkTaskTypeRepository workTaskTypeRepository, WorkTaskTypeService workTaskTypeService, DeliveryAllocationService deliveryAllocationService,
+    public WorkProjectSeriesSchemaService(WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, DeliveryAllocationRepository deliveryAllocationRepository, WorkTypeRepository workTypeRepository, WorkTypeService workTypeService, DeliveryAllocationService deliveryAllocationService,
                                           WorkSchemaNodeManualDefinitionMapper workSchemaNodeManualDefinitionMapper,
                                           WorkProjectSeriesSchemaSummaryRepository workProjectSeriesSchemaSummaryRepository,
-                                          WorkProjectSeriesSchemaSummaryMapper workProjectSeriesSchemaSummaryMapper, WorkTaskTypeMapper workTaskTypeMapper) {
+                                          WorkProjectSeriesSchemaSummaryMapper workProjectSeriesSchemaSummaryMapper, WorkTypeMapper workTypeMapper) {
         this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
-        this.workTaskTypeService = workTaskTypeService;
+        this.workTypeService = workTypeService;
         this.deliveryAllocationService = deliveryAllocationService;
         this.workSchemaNodeManualDefinitionMapper = workSchemaNodeManualDefinitionMapper;
         this.workProjectSeriesSchemaSummaryRepository = workProjectSeriesSchemaSummaryRepository;
         this.workProjectSeriesSchemaSummaryMapper = workProjectSeriesSchemaSummaryMapper;
-        this.workTaskTypeMapper = workTaskTypeMapper;
+        this.workTypeMapper = workTypeMapper;
     }
 
     private WorkProjectSeriesSchema createWithoutItems(WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto) {
 
-        WorkType workType = workTaskTypeService.getOrCreateEntity(workProjectSeriesSchemaDto.workTaskType());
+        WorkType workType = workTypeService.getOrCreateEntity(workProjectSeriesSchemaDto.workTypeDto());
 
 
                 return new WorkProjectSeriesSchema(
@@ -83,7 +83,7 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
 
     @Override
     public WorkProjectSeriesSchema getOrCreateEntity(WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto) {
-        WorkType workType = workTaskTypeService.getOrCreateEntity(workProjectSeriesSchemaDto.workTaskType());
+        WorkType workType = workTypeService.getOrCreateEntity(workProjectSeriesSchemaDto.workTypeDto());
         WorkProjectSeriesSchema entity = null;
         if (workProjectSeriesSchemaDto.id() != null) {
             Optional<WorkProjectSeriesSchema> workProjectSeriesSchema = workProjectSeriesSchemaRepository.findById(workProjectSeriesSchemaDto.id());
@@ -93,7 +93,7 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
         }
         if (entity == null) {
             WorkProjectSeriesSchemaDto.Builder builder = new WorkProjectSeriesSchemaDto.Builder();
-            FieldMapper<WorkProjectSeriesSchemaDto, WorkTaskTypeDto, WorkProjectSeriesSchemaDto.Builder> fieldMapper = new FieldMapper<>(WorkProjectSeriesSchemaDto::workTaskType, builder::withWorkTaskType);
+            FieldMapper<WorkProjectSeriesSchemaDto, WorkTypeDto, WorkProjectSeriesSchemaDto.Builder> fieldMapper = new FieldMapper<>(WorkProjectSeriesSchemaDto::workTypeDto, builder::withWorkType);
             SelectiveCloner<WorkProjectSeriesSchemaDto, WorkProjectSeriesSchemaDto.Builder> selectiveCloner = new SelectiveCloner<>(
                     workProjectSeriesSchemaDto,
                     List.of(fieldMapper),
@@ -157,7 +157,7 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
 
     @Override
     protected Specification<WorkProjectSeriesSchema> createSpecFromDto(WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto) {
-        List<WorkType> entitiesFromDtoExampleList = workTaskTypeService.getEntitiesFromDtoExampleList(List.of(workProjectSeriesSchemaDto.workTaskType()));
+        List<WorkType> entitiesFromDtoExampleList = workTypeService.getEntitiesFromDtoExampleList(List.of(workProjectSeriesSchemaDto.workTypeDto()));
         if (entitiesFromDtoExampleList.isEmpty()) {
             return SpecificationUtils.matchNothing();
         } else {
@@ -226,16 +226,16 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
     @Transactional
     public Map<WorkProjectSeriesSchemaSummaryId, WorkProjectSeriesSchema> createFromSummaryIdCollection(Set<WorkProjectSeriesSchemaSummaryId> schemaSummaryIds) {
 
-        Set<WorkTaskTypeViewId> collect = schemaSummaryIds.stream()
+        Set<WorkTypeViewId> collect = schemaSummaryIds.stream()
                 .map(WorkProjectSeriesSchemaSummary::new)
-                .map(workTaskTypeMapper::toWorkTaskTypeViewId)
+                .map(workTypeMapper::toWorkTypeViewId)
                 .collect(Collectors.toSet());
-        Map<WorkTaskTypeViewId, WorkType> viewIdToTaskType = workTaskTypeService.getOrCreateFromViewId(collect);
+        Map<WorkTypeViewId, WorkType> viewIdToTaskType = workTypeService.getOrCreateFromViewId(collect);
         Map<WorkProjectSeriesSchemaSummaryId, WorkProjectSeriesSchema> responseMap = schemaSummaryIds.stream().collect(Collectors.toMap(
 
                         Function.identity(),
                         id -> {
-                            WorkType workType = viewIdToTaskType.get(workTaskTypeMapper.toWorkTaskTypeViewId(new WorkProjectSeriesSchemaSummary(id)));
+                            WorkType workType = viewIdToTaskType.get(workTypeMapper.toWorkTypeViewId(new WorkProjectSeriesSchemaSummary(id)));
                             return new WorkProjectSeriesSchema(workType).constructSchemaName();
                         }
                 )

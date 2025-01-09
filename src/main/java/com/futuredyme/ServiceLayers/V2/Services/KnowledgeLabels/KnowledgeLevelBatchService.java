@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels;
 
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeLevel;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import org.springframework.stereotype.Service;

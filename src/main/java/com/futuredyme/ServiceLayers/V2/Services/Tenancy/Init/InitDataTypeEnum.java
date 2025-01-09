@@ -14,7 +14,7 @@ import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRol
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleTypeGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTypeService;
 
 import java.util.Arrays;
 
@@ -86,8 +86,8 @@ public enum InitDataTypeEnum {
     WORK_TASK_TYPE_NAME_STRINGS(
             new DataProcessingContext<>(
                     () -> new TypeReference<>() {},
-                    WorkTaskTypeService.class,
-                    WorkTaskTypeService::findOrCreateNames
+                    WorkTypeService.class,
+                    WorkTypeService::findOrCreateNames
             )
     ),
 
@@ -102,8 +102,8 @@ public enum InitDataTypeEnum {
     RESOURCE_REQUIREMENT_SUMMARY_LIST(
             new DataProcessingContext<>(
                     () -> new TypeReference<>() {},
-                    WorkTaskTypeService.class,
-                    WorkTaskTypeService::createWithResourceRequirementItemSummaries
+                    WorkTypeService.class,
+                    WorkTypeService::createWithResourceRequirementItemSummaries
             )
     ),
 

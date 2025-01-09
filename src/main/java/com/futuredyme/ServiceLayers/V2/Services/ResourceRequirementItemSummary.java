@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services;
 
-import com.futuredyme.EntityViews.WorkSchemaNode.WorkTaskTypeViewId;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkTypeViewId;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -21,7 +21,7 @@ public class ResourceRequirementItemSummary {
     private Long id;
 
     @Embedded
-    private WorkTaskTypeViewId workTaskTypeViewId;
+    private WorkTypeViewId workTypeViewId;
 
     @Size(max = 255)
     @Column(name = "provider_role_type_name")

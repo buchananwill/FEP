@@ -1,20 +1,19 @@
 package com.futuredyme.Entities.Scheduling.Work.Type;
 
-import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
-import com.futuredyme.Dto.mapping.WorkTaskTypeMapper;
+import com.futuredyme.Dto.Generic.Types.WorkTypeDto;
+import com.futuredyme.Dto.mapping.WorkTypeMapper;
 import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
-import com.futuredyme.Entities.Interfaces.TypeFor;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
-import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
+import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTypeSuitability;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTypeSuitability;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchemaItem;
 import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.*;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.WorkValidationType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.*;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.Validation.WorkValidationType;
 import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -34,7 +33,7 @@ import static com.futuredyme.Utils.Maths.correctToZeroIndexing;
 @NamedEntityGraph(
         name = WorkType.CAMEL_CASE,
         attributeNodes = {
-                @NamedAttributeNode(value = "name", subgraph = "workTaskType.name"),
+                @NamedAttributeNode(value = "workTypeCategory", subgraph = "workTaskType.name"),
                 @NamedAttributeNode(value = "knowledgeDomain", subgraph = "knowledgeDomain.subgraph"),
                 @NamedAttributeNode(value = "knowledgeLevel", subgraph = "knowledgeLevel.subgraph")
         },
@@ -77,9 +76,8 @@ import static com.futuredyme.Utils.Maths.correctToZeroIndexing;
 })
 @Audited
 public class WorkType implements
-        SelfSerializing<WorkType, WorkTaskTypeDto, Long>,
-        IntersectionEntityRead<KnowledgeDomain, KnowledgeLevel>,
-        TypeFor<WorkTask, WorkType, WorkTaskTypeDto>
+        SelfSerializing<WorkType, WorkTypeDto, Long>,
+        IntersectionEntityRead<KnowledgeDomain, KnowledgeLevel>
 {
 
     public static final String CAMEL_CASE = "workTaskType";
@@ -87,9 +85,10 @@ public class WorkType implements
     @Transient
     Integer cachedHashcode = null;
 
+    @Getter
     @JoinColumn(name = "name")
     @ManyToOne(cascade = CascadeType.PERSIST, optional = false)
-    private WorkTypeCategory name;
+    private WorkTypeCategory workTypeCategory;
 
     @Id
     @GeneratedValue
@@ -113,14 +112,14 @@ public class WorkType implements
 
     @Getter
     @OneToMany(mappedBy = "workType", cascade = CascadeType.REMOVE, orphanRemoval = true)
-    private List<AssetRoleTypeWorkTaskTypeSuitability> assetRoleTypeWorkTaskTypeSuitabilities = new ArrayList<>();
+    private List<AssetRoleTypeWorkTypeSuitability> assetRoleTypeWorkTypeSuitabilities = new ArrayList<>();
 
     @Getter
     @OneToMany(mappedBy = "workType", cascade = CascadeType.REMOVE, orphanRemoval = true)
-    private Collection<ProviderRoleTypeWorkTaskTypeSuitability> providerRoleTypeWorkTaskTypeSuitabilities = new ArrayList<>();
+    private Collection<ProviderRoleTypeWorkTypeSuitability> providerRoleTypeWorkTaskTypeSuitabilities = new ArrayList<>();
 
     @OneToMany(mappedBy = "type")
-    private Collection<WorkTask> entities = new ArrayList<>();
+    private Collection<WorkTask> workTasks = new ArrayList<>();
 
     @Getter
     @OneToMany(mappedBy = "workType", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -128,7 +127,7 @@ public class WorkType implements
 
     @Getter
     @OneToMany(mappedBy = "workType", cascade = {CascadeType.MERGE, CascadeType.REMOVE, CascadeType.REFRESH, CascadeType.DETACH}, orphanRemoval = true)
-    private List<WorkTaskTypeCycleLayerExclusion> workTaskTypeCycleLayerExclusions = new ArrayList<>();
+    private List<WorkTypeCycleLayerExclusion> workTypeCycleLayerExclusions = new ArrayList<>();
 
     @Getter
     @OneToMany(mappedBy = "workType", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -139,8 +138,8 @@ public class WorkType implements
     protected WorkType() {
     }
 
-    public WorkType(WorkTypeCategory name, KnowledgeDomain knowledgeDomain, KnowledgeLevel knowledgeLevel) {
-        this.name = name;
+    public WorkType(WorkTypeCategory workTypeCategory, KnowledgeDomain knowledgeDomain, KnowledgeLevel knowledgeLevel) {
+        this.workTypeCategory = workTypeCategory;
         this.knowledgeDomain = knowledgeDomain;
         this.knowledgeLevel = knowledgeLevel;
         if (knowledgeDomain != null) knowledgeDomain.getWorkTypes().add(this);
@@ -187,15 +186,15 @@ public class WorkType implements
     }
 
     public String getNameSpaceIdentifier() {
-        return String.format("%s:%s:%s", getKnowledgeDomain().getName(), getKnowledgeLevel().getName(), getName());
+        return String.format("%s:%s:%s", getKnowledgeDomain().getName(), getKnowledgeLevel().getName(), getWorkTypeCategoryName());
     }
 
-    public String getName() {
-        return name.getName();
+    public String getWorkTypeCategoryName() {
+        return workTypeCategory.getName();
     }
 
-    public void setName(String name) {
-        this.name = new WorkTypeCategory(name);
+    public void setWorkTypeCategory(String workTypeCategory) {
+        this.workTypeCategory = new WorkTypeCategory(workTypeCategory);
     }
 
     public Long getId() {
@@ -212,13 +211,13 @@ public class WorkType implements
     }
 
     public WorkValidationType getWorkValidationType() {
-        return getWorkTaskTypeName().getWorkValidationType();
+        return getWorkTypeCategory().getWorkValidationType();
     }
 
 
     @Override
-    public WorkTaskTypeDto convertToDto() {
-        return MapperProvider.getMapper(WorkTaskTypeMapper.class).toDto(this);
+    public WorkTypeDto convertToDto() {
+        return MapperProvider.getMapper(WorkTypeMapper.class).toDto(this);
     }
 
     @Override
@@ -231,14 +230,10 @@ public class WorkType implements
         return getKnowledgeLevel();
     }
 
-    public Collection<WorkTask> getEntities() {
-        return entities;
+    public Collection<WorkTask> getWorkTasks() {
+        return workTasks;
     }
 
-
-    public WorkTypeCategory getWorkTaskTypeName() {
-        return name;
-    }
 
     public ResourceRequirementItem addResourceRequirementItem(ProviderRoleType providerRoleType, AssetRoleType assetRoleType) {
         ResourceRequirementItem resourceRequirementItem = new ResourceRequirementItem(this, providerRoleType, assetRoleType);

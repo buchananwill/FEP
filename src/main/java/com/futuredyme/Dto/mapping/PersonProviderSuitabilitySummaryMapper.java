@@ -2,7 +2,7 @@ package com.futuredyme.Dto.mapping;
 
 import com.futuredyme.Dto.PersonProviderSuitabilitySummaryDto;
 import com.futuredyme.EntityViews.Party.PersonProviderSuitabilitySummary;
-import com.futuredyme.EntityViews.WorkSchemaNode.WorkTaskTypeViewId;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkTypeViewId;
 import org.mapstruct.*;
 
 @Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE, componentModel = MappingConstants.ComponentModel.SPRING)
@@ -15,5 +15,5 @@ public interface PersonProviderSuitabilitySummaryMapper {
     @Mapping(target = "firstName", source = "id.firstName")
     PersonProviderSuitabilitySummaryDto toDto(PersonProviderSuitabilitySummary personProviderSuitabilitySummary);
 
-    WorkTaskTypeViewId toWorkTaskTypeViewId(PersonProviderSuitabilitySummaryDto personProviderSuitabilitySummaryDto);
+    WorkTypeViewId toWorkTaskTypeViewId(PersonProviderSuitabilitySummaryDto personProviderSuitabilitySummaryDto);
 }

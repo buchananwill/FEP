@@ -13,11 +13,11 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.ServiceLayers.Repositories.AssetRepository;
 import com.futuredyme.ServiceLayers.Repositories.AssetRoleRepository;
-import com.futuredyme.ServiceLayers.Repositories.AssetRoleWorkTaskSuitabilityRepository;
+import com.futuredyme.ServiceLayers.Repositories.AssetRoleWorkTypeSuitabilityRepository;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.RolePostRequestHandler;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTypeService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
@@ -27,9 +27,9 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
-public class AssetRolePostRequestHandler extends RolePostRequestHandler<AssetDto, Asset, AssetRole, AssetRoleTypeWorkTaskTypeSuitability, AssetRoleAvailability, AssetRoleDto, AssetRoleType> {
+public class AssetRolePostRequestHandler extends RolePostRequestHandler<AssetDto, Asset, AssetRole, AssetRoleTypeWorkTypeSuitability, AssetRoleAvailability, AssetRoleDto, AssetRoleType> {
     private final AssetService assetService;
-    private final WorkTaskTypeService workTaskTypeService;
+    private final WorkTypeService workTypeService;
     private final AssetRoleTypeService assetRoleTypeService;
 
     @Override
@@ -47,26 +47,26 @@ public class AssetRolePostRequestHandler extends RolePostRequestHandler<AssetDto
     }
 
     @Override
-    protected AssetRoleTypeWorkTaskTypeSuitability createSuitability(Asset asset, AssetRoleType assetRoleType, WorkType workType) {
-        return new AssetRoleTypeWorkTaskTypeSuitability(asset, assetRoleType, workType);
+    protected AssetRoleTypeWorkTypeSuitability createSuitability(Asset asset, AssetRoleType assetRoleType, WorkType workType) {
+        return new AssetRoleTypeWorkTypeSuitability(asset, assetRoleType, workType);
     }
 
-    private final AssetRoleWorkTaskSuitabilityRepository assetRoleWorkTaskSuitabilityRepository;
+    private final AssetRoleWorkTypeSuitabilityRepository assetRoleWorkTypeSuitabilityRepository;
     private final AssetRoleService assetRoleService;
     private final AssetRoleAvailabilityRepository assetRoleAvailabilityRepository;
     private final CycleSubspanService cycleSubspanService;
     private final AssetRepository assetRepository;
     private final AssetRoleRepository assetRoleRepository;
 
-    public AssetRolePostRequestHandler(AssetService assetService, WorkTaskTypeService workTaskTypeService, AssetRoleTypeService assetRoleTypeService,
-                                       AssetRoleWorkTaskSuitabilityRepository assetRoleWorkTaskSuitabilityRepository, AssetRoleService assetRoleService,
+    public AssetRolePostRequestHandler(AssetService assetService, WorkTypeService workTypeService, AssetRoleTypeService assetRoleTypeService,
+                                       AssetRoleWorkTypeSuitabilityRepository assetRoleWorkTypeSuitabilityRepository, AssetRoleService assetRoleService,
                                        AssetRoleAvailabilityRepository assetRoleAvailabilityRepository, CycleSubspanService cycleSubspanService,
                                        AssetRepository assetRepository, AssetRoleRepository assetRoleRepository) {
         super();
         this.assetService = assetService;
-        this.workTaskTypeService = workTaskTypeService;
+        this.workTypeService = workTypeService;
         this.assetRoleTypeService = assetRoleTypeService;
-        this.assetRoleWorkTaskSuitabilityRepository = assetRoleWorkTaskSuitabilityRepository;
+        this.assetRoleWorkTypeSuitabilityRepository = assetRoleWorkTypeSuitabilityRepository;
         this.assetRoleService = assetRoleService;
         this.assetRoleAvailabilityRepository = assetRoleAvailabilityRepository;
         this.cycleSubspanService = cycleSubspanService;
@@ -100,19 +100,19 @@ public class AssetRolePostRequestHandler extends RolePostRequestHandler<AssetDto
     }
 
     @Override
-    protected WorkTaskTypeService workTaskTypeService() {
-        return workTaskTypeService;
+    protected WorkTypeService workTaskTypeService() {
+        return workTypeService;
     }
 
     @Override
-    protected AssetRoleTypeWorkTaskTypeSuitability suitabilityPipelineWithoutSave(Asset asset, String roleTypeName, WorkType workType) {
+    protected AssetRoleTypeWorkTypeSuitability suitabilityPipelineWithoutSave(Asset asset, String roleTypeName, WorkType workType) {
         AssetRoleType assetRoleType = assetRoleTypeService.getOrCreateEntity(new AssetRoleTypeDto(null, roleTypeName));
-        return new AssetRoleTypeWorkTaskTypeSuitability(asset, assetRoleType, workType);
+        return new AssetRoleTypeWorkTypeSuitability(asset, assetRoleType, workType);
     }
 
     @Override
-    protected JpaRepository<AssetRoleTypeWorkTaskTypeSuitability, ?> getSuitabilityRepository() {
-        return assetRoleWorkTaskSuitabilityRepository;
+    protected JpaRepository<AssetRoleTypeWorkTypeSuitability, ?> getSuitabilityRepository() {
+        return assetRoleWorkTypeSuitabilityRepository;
     }
 
     @Override

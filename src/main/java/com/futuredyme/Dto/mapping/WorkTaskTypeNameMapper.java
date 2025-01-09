@@ -1,15 +1,15 @@
 package com.futuredyme.Dto.mapping;
 
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTypeCategory;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeNameDto;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.WorkTypeCategory;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.WorkTypeCategoryDto;
 import org.mapstruct.*;
 
 @Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE, componentModel = MappingConstants.ComponentModel.SPRING)
 public interface WorkTaskTypeNameMapper {
-    WorkTypeCategory toEntity(WorkTaskTypeNameDto workTaskTypeNameDto);
+    WorkTypeCategory toEntity(WorkTypeCategoryDto workTypeCategoryDto);
 
-    WorkTaskTypeNameDto toDto(WorkTypeCategory workTypeCategory);
+    WorkTypeCategoryDto toDto(WorkTypeCategory workTypeCategory);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-    WorkTypeCategory partialUpdate(WorkTaskTypeNameDto workTaskTypeNameDto, @MappingTarget WorkTypeCategory workTypeCategory);
+    WorkTypeCategory partialUpdate(WorkTypeCategoryDto workTypeCategoryDto, @MappingTarget WorkTypeCategory workTypeCategory);
 }

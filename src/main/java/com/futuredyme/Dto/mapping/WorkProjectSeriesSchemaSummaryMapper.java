@@ -2,7 +2,6 @@ package com.futuredyme.Dto.mapping;
 
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkProjectSeriesSchemaSummary;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkProjectSeriesSchemaSummaryDto;
-import com.futuredyme.EntityViews.WorkSchemaNode.WorkTaskTypeViewId;
 import org.mapstruct.*;
 
 @Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE, componentModel = MappingConstants.ComponentModel.SPRING)

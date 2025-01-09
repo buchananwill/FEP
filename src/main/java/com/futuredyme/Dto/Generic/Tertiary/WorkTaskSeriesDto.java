@@ -5,7 +5,6 @@ import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 
 import java.io.Serializable;
 import java.util.List;
-import java.util.UUID;
 
 /**
  * DTO for {@link WorkTaskSeries}
@@ -13,7 +12,7 @@ import java.util.UUID;
 
 public record WorkTaskSeriesDto(
         Long id,
-        Long workTaskTypeId,
+        Long workTypeId,
         Integer cycleSubSpanGroupSize,
         Long cycleSubspanGroupId,
         List<WorkTaskSeriesUnitDto> workTaskSeriesUnits

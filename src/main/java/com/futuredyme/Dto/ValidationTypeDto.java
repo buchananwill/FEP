@@ -1,6 +1,6 @@
 package com.futuredyme.Dto;
 
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.Validation.WorkValidationType;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.Validation.WorkValidationType;
 
 
 import java.io.Serial;

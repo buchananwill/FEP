@@ -47,17 +47,17 @@ public class JuddStudentsGeneratorV2 {
         return (carouselOrder -> {
             CarouselGroup carouselGroup = carouselOrder.getCarouselGroup();
             if (carouselGroup.getKnowledgeLevel().getLevelOrdinal() < 12) return true; // Pass through non-A-level orders
-            Set<String> workTaskTypeNameSet = getLessonNameSet(carouselOrder);
+            Set<String> lessonNameSet = getLessonNameSet(carouselOrder);
             /*
             * Fail conditions:
             * 1. OrderItem count == carousel count and ONLY ONE OF FM1 or FM2
             * 2. Maths && EITHER OF FM1 or FM2
             * */
-            boolean hasMaths = workTaskTypeNameSet.contains(AcademicConstants.MATHS);
-                boolean hasFM1 = workTaskTypeNameSet.contains(AcademicConstants.FURTHER_MATHS_1);
-                boolean hasFM2 = workTaskTypeNameSet.contains(AcademicConstants.FURTHER_MATHS_2);
+            boolean hasMaths = lessonNameSet.contains(AcademicConstants.MATHS);
+                boolean hasFM1 = lessonNameSet.contains(AcademicConstants.FURTHER_MATHS_1);
+                boolean hasFM2 = lessonNameSet.contains(AcademicConstants.FURTHER_MATHS_2);
             if (hasMaths) return !(hasFM2 || hasFM1);
-            if (workTaskTypeNameSet.size() == carouselGroup.getCarousels().size()) {
+            if (lessonNameSet.size() == carouselGroup.getCarousels().size()) {
                 return hasFM1 == hasFM2;
             }
             return true;
@@ -72,13 +72,13 @@ public class JuddStudentsGeneratorV2 {
             CarouselGroup carouselGroup = carouselOrder.getCarouselGroup();
             Integer levelOrdinal = carouselGroup.getKnowledgeLevel().getLevelOrdinal();
             if (levelOrdinal > 11) return true; // Pass through non-A-level orders
-            Set<String> workTaskTypeNameSet = getLessonNameSet(carouselOrder);
-            if (levelOrdinal == 11 && workTaskTypeNameSet.contains(AcademicConstants.RS)) return false;
+            Set<String> lessonNameSet = getLessonNameSet(carouselOrder);
+            if (levelOrdinal == 11 && lessonNameSet.contains(AcademicConstants.RS)) return false;
             int requiredItems = carouselGroup.getCarousels().size();
-            int currentItems = workTaskTypeNameSet.size();
+            int currentItems = lessonNameSet.size();
             if (requiredItems > (currentItems + 1)) return true; // Assume no restriction until down to the last two choices;
-            boolean languageChosen = languages.stream().anyMatch(workTaskTypeNameSet::contains);
-            boolean rsChosen = levelOrdinal == YEAR_ELEVEN_DO_NOT_CHOOSE_RS || workTaskTypeNameSet.contains(AcademicConstants.RS);
+            boolean languageChosen = languages.stream().anyMatch(lessonNameSet::contains);
+            boolean rsChosen = levelOrdinal == YEAR_ELEVEN_DO_NOT_CHOOSE_RS || lessonNameSet.contains(AcademicConstants.RS);
             if (requiredItems == (currentItems + 1)) {
             return languageChosen || rsChosen;
             }; // Assume no restriction until down to the last two choices;

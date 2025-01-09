@@ -34,7 +34,7 @@ public class WorkSchemaNodeGraphController  {
     }
 
     @GetMapping("/sunburstChart/byKnowledgeLevelSeries/{id}")
-    public ResponseEntity<GenericNestedNode<KnowledgeLevelSeriesGroup<DeliveryAllocationList>>> getByKLSGroup(@PathVariable Long id, @RequestParam String workTaskTypeName) {
-        return ResponseEntity.ok(workSchemaNodeGraphService.getKnowledgeLevelSeriesGroupAndWorkTaskTypeName(id, workTaskTypeName));
+    public ResponseEntity<GenericNestedNode<KnowledgeLevelSeriesGroup<DeliveryAllocationList>>> getByKLSGroup(@PathVariable Long id, @RequestParam String workTypeCategory) {
+        return ResponseEntity.ok(workSchemaNodeGraphService.getKnowledgeLevelSeriesGroupAndWorkTaskTypeName(id, workTypeCategory));
     }
 }

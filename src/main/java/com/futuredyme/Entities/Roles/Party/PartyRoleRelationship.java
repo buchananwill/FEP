@@ -42,7 +42,7 @@ public class PartyRoleRelationship {
 
     public PartyRoleRelationship(@NotNull WorkType workType, @NotNull ProviderRole provider, @NotNull UserRole user) {
         this.workType = workType;
-        this.name = workType.getName();
+        this.name = workType.getWorkTypeCategoryName();
         this.fromPartyRole = provider;
         this.toPartyRole = user;
         this.setFromDate(LocalDateTime.now());

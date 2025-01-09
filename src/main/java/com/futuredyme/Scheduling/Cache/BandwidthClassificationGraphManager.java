@@ -2,7 +2,7 @@ package com.futuredyme.Scheduling.Cache;
 
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
-import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
+import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTypeConcurrencySnapshot;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,11 +16,11 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
     private static final Logger log = LoggerFactory.getLogger(BandwidthClassificationGraphManager.class);
     private final Map<Integer, Set<WorkProjectSeriesFactory>> bandwidthClassificationWorkProjectSeriesMap = new HashMap<>();
     private final Map<Integer, Map<Integer, Set<WorkProjectSeriesFactory>>> classificationIndexToCyclesSubspanIndexAllocationMap = new HashMap<>();
-    private WorkTaskTypeConcurrencySnapshot<T> currentSnapshot = null;
-    private final Function<Integer, Integer> workTaskTypeToClassificationIdFunction;
+    private WorkTypeConcurrencySnapshot<T> currentSnapshot = null;
+    private final Function<Integer, Integer> workTypeToClassificationIndexFunction;
 
-    public BandwidthClassificationGraphManager(Function<Integer, Integer> workTaskTypeToClassificationIdFunction) {
-        this.workTaskTypeToClassificationIdFunction = workTaskTypeToClassificationIdFunction;
+    public BandwidthClassificationGraphManager(Function<Integer, Integer> workTypeToClassificationIndexFunction) {
+        this.workTypeToClassificationIndexFunction = workTypeToClassificationIndexFunction;
     }
 
     public void addEntry(@NotNull WorkProjectSeriesFactory workProjectSeries) {
@@ -50,13 +50,13 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
         classificationIndexToCyclesSubspanIndexAllocationMap.remove(getClassification(workProjectSeries));
     }
 
-    protected Integer getClassification(@NotNull WorkProjectSeriesFactory workProjectSeries) {
-        int workTaskTypeIndex = workProjectSeries.getWorkTaskTypeZeroIndex();
-        return getClassification(workTaskTypeIndex);
+    protected Integer getClassification(@NotNull WorkProjectSeriesFactory workProjectSeriesFactory) {
+        int workTypeIndex = workProjectSeriesFactory.getWorkTypeZeroIndex();
+        return getClassification(workTypeIndex);
     }
 
     protected Integer getClassification(Integer workTaskTypeIndex) {
-        return workTaskTypeToClassificationIdFunction.apply(workTaskTypeIndex);
+        return workTypeToClassificationIndexFunction.apply(workTaskTypeIndex);
     }
 
     private void buildSnapshot() {
@@ -93,12 +93,12 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
         }
 
         // Create a new snapshot from the updated data, and store it for use by the dependencies.
-        currentSnapshot = new WorkTaskTypeClassificationConcurrencySnapshot<>(
+        currentSnapshot = new WorkTypeClassificationConcurrencySnapshot<>(
                 new HashSet<>(getWorkProjectSeriesSet()),
                 Collections.unmodifiableMap(bandwidthClassificationWorkProjectSeriesMap), // <- this gives us the workProjectSeries within a given classification
                 new HashMap<>(updatedAllocationCache),
                 // <- this gives us the classification for a given workTaskType
-                workTaskTypeToClassificationIdFunction
+                workTypeToClassificationIndexFunction
         );
     }
 
@@ -118,7 +118,7 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
     }
 
 
-    public WorkTaskTypeConcurrencySnapshot<T> getCurrentSnapshot() {
+    public WorkTypeConcurrencySnapshot<T> getCurrentSnapshot() {
         if (currentSnapshot == null) buildSnapshot();
         return currentSnapshot;
     }

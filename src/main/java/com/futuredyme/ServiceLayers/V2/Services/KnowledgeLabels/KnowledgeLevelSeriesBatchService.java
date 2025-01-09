@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels;
 
 import com.futuredyme.Dto.Generic.Primary.KnowledgeLevelSeriesDto;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeLevelSeries;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import org.jetbrains.annotations.NotNull;

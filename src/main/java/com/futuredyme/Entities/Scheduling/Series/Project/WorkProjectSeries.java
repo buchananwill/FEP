@@ -2,7 +2,7 @@ package com.futuredyme.Entities.Scheduling.Series.Project;
 
 
 import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesDto;
-import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
+import com.futuredyme.Dto.Generic.Types.WorkTypeDto;
 import com.futuredyme.Dto.Generic.WorkProjectSeriesDto;
 import com.futuredyme.Dto.WorkProjectSeriesSchemaWithLabelsDto;
 import com.futuredyme.Dto.WorkProjectSeriesWithSchemaLabelsDto;
@@ -13,7 +13,7 @@ import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import jakarta.persistence.*;
@@ -200,12 +200,12 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
 
     public WorkProjectSeriesWithSchemaLabelsDto convertToWorkProjectSeriesWithLabelsDto() {
         WorkProjectSeriesSchema workProjectSeriesSchemaVariable = getWorkProjectSeriesSchema();
-        WorkTaskTypeDto workTaskTypeDto = getWorkTaskType().convertToDto();
-        WorkTaskTypeDto workTaskTypeDtoOfSchema = workProjectSeriesSchemaVariable.getWorkType().convertToDto();
+        WorkTypeDto workTypeDto = getWorkType().convertToDto();
+        WorkTypeDto workTypeDtoOfSchema = workProjectSeriesSchemaVariable.getWorkType().convertToDto();
         WorkProjectSeriesSchemaWithLabelsDto nestedDto = new WorkProjectSeriesSchemaWithLabelsDto(
                 workProjectSeriesSchemaVariable.getId(),
                 workProjectSeriesSchemaVariable.getName(),
-                workTaskTypeDtoOfSchema,
+                workTypeDtoOfSchema,
                 workProjectSeriesSchemaVariable.getUserToProviderRatio()
         );
         return new WorkProjectSeriesWithSchemaLabelsDto(
@@ -213,7 +213,7 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
                 getSchedule().getId(),
                 getCompletedStatus(),
                 nestedDto,
-                workTaskTypeDto
+                workTypeDto
         );
     }
 
@@ -247,7 +247,7 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
                 .toList();
     }
 
-    public WorkType getWorkTaskType() {
+    public WorkType getWorkType() {
         return workType;
     }
 

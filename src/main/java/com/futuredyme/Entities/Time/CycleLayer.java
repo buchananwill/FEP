@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.Time;
 
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeCycleLayerExclusion;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.WorkTypeCycleLayerExclusion;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -24,14 +24,14 @@ public class CycleLayer {
     private List<CycleLayerItem> cycleLayerItems = new ArrayList<>();
 
     @OneToMany(mappedBy = "cycleLayer", cascade = {CascadeType.MERGE, CascadeType.REMOVE, CascadeType.REFRESH, CascadeType.DETACH}, orphanRemoval = true)
-    private List<WorkTaskTypeCycleLayerExclusion> workTaskTypeCycleLayerExclusions = new ArrayList<>();
+    private List<WorkTypeCycleLayerExclusion> workTypeCycleLayerExclusions = new ArrayList<>();
 
-    public List<WorkTaskTypeCycleLayerExclusion> getWorkTaskTypeCycleLayerPermissions() {
-        return workTaskTypeCycleLayerExclusions;
+    public List<WorkTypeCycleLayerExclusion> getWorkTaskTypeCycleLayerPermissions() {
+        return workTypeCycleLayerExclusions;
     }
 
-    public void setWorkTaskTypeCycleLayerPermissions(List<WorkTaskTypeCycleLayerExclusion> workTaskTypeCycleLayerExclusions) {
-        this.workTaskTypeCycleLayerExclusions = workTaskTypeCycleLayerExclusions;
+    public void setWorkTaskTypeCycleLayerPermissions(List<WorkTypeCycleLayerExclusion> workTypeCycleLayerExclusions) {
+        this.workTypeCycleLayerExclusions = workTypeCycleLayerExclusions;
     }
 
     public List<CycleLayerItem> getCycleLayerItems() {

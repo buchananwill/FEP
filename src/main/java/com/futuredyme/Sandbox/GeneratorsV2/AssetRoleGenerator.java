@@ -9,16 +9,16 @@ import com.futuredyme.ServiceLayers.Repositories.AssetRepository;
 import com.futuredyme.Entities.Asset.AssetType;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
-import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
-import com.futuredyme.ServiceLayers.Repositories.AssetRoleWorkTaskSuitabilityRepository;
+import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTypeSuitability;
+import com.futuredyme.ServiceLayers.Repositories.AssetRoleWorkTypeSuitabilityRepository;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeDomain;
 import com.futuredyme.ServiceLayers.Repositories.AssetRoleRepository;
 import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetRoleTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetService;
 import com.futuredyme.ServiceLayers.V2.Services.Asset.AssetTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTypeService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Component;
 
@@ -30,20 +30,20 @@ import java.util.function.Function;
 @Component
 public class AssetRoleGenerator {
     private final AssetRoleRepository assetRoleRepository;
-    private final AssetRoleWorkTaskSuitabilityRepository assetRoleTypeWorkTaskTypeSuitabilityRepository;
+    private final AssetRoleWorkTypeSuitabilityRepository assetRoleWorkTypeSuitabilityRepository;
     private final AssetRoleTypeService assetRoleTypeService;
     private final AssetTypeService assetTypeService;
     private final KnowledgeDomainService knowledgeDomainService;
-    private final WorkTaskTypeService workTaskTypeService;
+    private final WorkTypeService workTypeService;
     private final AssetService assetService;
 
-    public AssetRoleGenerator(AssetRoleTypeService assetRoleTypeService, KnowledgeDomainService knowledgeDomainService, AssetRoleRepository assetRoleRepository, AssetRoleWorkTaskSuitabilityRepository assetRoleTypeWorkTaskTypeSuitabilityRepository1, AssetRepository assetRepository, AssetTypeService assetTypeService, WorkTaskTypeService workTaskTypeService, AssetService assetService) {
+    public AssetRoleGenerator(AssetRoleTypeService assetRoleTypeService, KnowledgeDomainService knowledgeDomainService, AssetRoleRepository assetRoleRepository, AssetRoleWorkTypeSuitabilityRepository assetRoleTypeWorkTaskTypeSuitabilityRepository1, AssetRepository assetRepository, AssetTypeService assetTypeService, WorkTypeService workTypeService, AssetService assetService) {
         this.assetRoleTypeService = assetRoleTypeService;
         this.knowledgeDomainService = knowledgeDomainService;
         this.assetRoleRepository = assetRoleRepository;
-        this.assetRoleTypeWorkTaskTypeSuitabilityRepository = assetRoleTypeWorkTaskTypeSuitabilityRepository1;
+        this.assetRoleWorkTypeSuitabilityRepository = assetRoleTypeWorkTaskTypeSuitabilityRepository1;
         this.assetTypeService = assetTypeService;
-        this.workTaskTypeService = workTaskTypeService;
+        this.workTypeService = workTypeService;
         this.assetService = assetService;
     }
 
@@ -62,7 +62,7 @@ public class AssetRoleGenerator {
             assetRole.setName(knowledgeDomain.getName() + " " + assetRole.getType().getName());
             return assetRole;
         });
-        RoleSuitabilityGenerator<Asset, AssetRole, AssetRoleTypeWorkTaskTypeSuitability> roleSuitabilityGenerator = getRoleGenerator(namedRoleType, roleFromAsset, integerAssetFunction);
+        RoleSuitabilityGenerator<Asset, AssetRole, AssetRoleTypeWorkTypeSuitability> roleSuitabilityGenerator = getRoleGenerator(namedRoleType, roleFromAsset, integerAssetFunction);
 
 
         List<AssetRole> assetRoles = roleSuitabilityGenerator.generateRoles(howMany, knowledgeDomainId);
@@ -75,21 +75,21 @@ public class AssetRoleGenerator {
     }
 
     @NotNull
-    private RoleSuitabilityGenerator<Asset, AssetRole, AssetRoleTypeWorkTaskTypeSuitability> getRoleGenerator(AssetRoleType namedRoleType, Function<Asset, AssetRole> roleFromAsset, Function<Integer, Asset> integerAssetFunction) {
-        CurriedNamedRoleType<Asset, AssetRoleTypeWorkTaskTypeSuitability> roleTypeSuitabilityFunction = getCurriedRoleTypeSuitabilityFunction(namedRoleType);
+    private RoleSuitabilityGenerator<Asset, AssetRole, AssetRoleTypeWorkTypeSuitability> getRoleGenerator(AssetRoleType namedRoleType, Function<Asset, AssetRole> roleFromAsset, Function<Integer, Asset> integerAssetFunction) {
+        CurriedNamedRoleType<Asset, AssetRoleTypeWorkTypeSuitability> roleTypeSuitabilityFunction = getCurriedRoleTypeSuitabilityFunction(namedRoleType);
 
         // Create availabilities consumer
         Consumer<List<AssetRole>> postCreationConsumer = getPostCreationConsumer();
 
         return new RoleSuitabilityGenerator<>(
                 assetRoleRepository,
-                assetRoleTypeWorkTaskTypeSuitabilityRepository,
+                assetRoleWorkTypeSuitabilityRepository,
                 integerAssetFunction,
                 roleTypeSuitabilityFunction,
                 roleFromAsset,
                 postCreationConsumer,
                 knowledgeDomainService,
-                workTaskTypeService
+                workTypeService
         );
     }
 
@@ -103,9 +103,9 @@ public class AssetRoleGenerator {
 
 
     @NotNull
-    private Function<WorkType, AssetRoleTypeWorkTaskTypeSuitability> getSuitabilityFunction(Asset asset, AssetRoleType namedRoleType) {
+    private Function<WorkType, AssetRoleTypeWorkTypeSuitability> getSuitabilityFunction(Asset asset, AssetRoleType namedRoleType) {
         return (workTaskType -> {
-            AssetRoleTypeWorkTaskTypeSuitability suitability = new AssetRoleTypeWorkTaskTypeSuitability(
+            AssetRoleTypeWorkTypeSuitability suitability = new AssetRoleTypeWorkTypeSuitability(
                     asset, // base entity - same on each loop
                     namedRoleType, // reference 1 - same on each loop
                     workTaskType // reference 2
@@ -115,7 +115,7 @@ public class AssetRoleGenerator {
         });
     }
 
-    private CurriedNamedRoleType<Asset, AssetRoleTypeWorkTaskTypeSuitability> getCurriedRoleTypeSuitabilityFunction(AssetRoleType namedRoleType) {
+    private CurriedNamedRoleType<Asset, AssetRoleTypeWorkTypeSuitability> getCurriedRoleTypeSuitabilityFunction(AssetRoleType namedRoleType) {
         return (Asset asset) -> getSuitabilityFunction(asset, namedRoleType);
     }
     

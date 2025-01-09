@@ -11,7 +11,7 @@ import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
-import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
+import com.futuredyme.Dto.Generic.Types.WorkTypeDto;
 import com.futuredyme.Entities.Closures.Closure;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Interfaces.Identifiable;
@@ -21,7 +21,7 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.ChildrenCollectionT
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.*;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.*;
 import com.futuredyme.ServiceLayers.Repositories.StaticDeliveryAllocationItemRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeRepository;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
@@ -30,7 +30,7 @@ import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSe
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanGroupService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTypeService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,8 +45,8 @@ import java.util.stream.Collectors;
 public class WorkSchemaNodeTransformer {
     private final KnowledgeLevelSeriesService knowledgeLevelSeriesService;
     private final KnowledgeLevelService knowledgeLevelService;
-    private final WorkTaskTypeService workTaskTypeService;
-    private final WorkTaskTypeNameRepository workTaskTypeNameRepository;
+    private final WorkTypeService workTypeService;
+    private final WorkTypeCategoryRepository workTypeCategoryRepository;
     private final WorkSchemaNodeService workSchemaNodeService;
     private final WorkProjectSeriesSchemaService workProjectSeriesSchemaService;
     private final CycleSubspanService cycleSubspanService;
@@ -62,13 +62,13 @@ public class WorkSchemaNodeTransformer {
     private final StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository;
     private final OrganizationTransformer organizationTransformer;
 
-    public WorkSchemaNodeTransformer(KnowledgeLevelSeriesService knowledgeLevelSeriesService, KnowledgeLevelService knowledgeLevelService, WorkTaskTypeService workTaskTypeService, WorkTaskTypeNameRepository workTaskTypeNameRepository, WorkSchemaNodeService workSchemaNodeService, WorkProjectSeriesSchemaService workProjectSeriesSchemaService,
+    public WorkSchemaNodeTransformer(KnowledgeLevelSeriesService knowledgeLevelSeriesService, KnowledgeLevelService knowledgeLevelService, WorkTypeService workTypeService, WorkTypeCategoryRepository workTypeCategoryRepository, WorkSchemaNodeService workSchemaNodeService, WorkProjectSeriesSchemaService workProjectSeriesSchemaService,
                                      WorkSchemaNodeRepository workSchemaNodeRepository, CycleSubspanService cycleSubspanService, CycleSubspanGroupService cycleSubspanGroupService,
                                      StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository, WorkSchemaNodeGraphService workSchemaNodeGraphService, OrganizationTransformer organizationTransformer) {
         this.knowledgeLevelSeriesService = knowledgeLevelSeriesService;
         this.knowledgeLevelService = knowledgeLevelService;
-        this.workTaskTypeService = workTaskTypeService;
-        this.workTaskTypeNameRepository = workTaskTypeNameRepository;
+        this.workTypeService = workTypeService;
+        this.workTypeCategoryRepository = workTypeCategoryRepository;
         this.workSchemaNodeService = workSchemaNodeService;
         this.workProjectSeriesSchemaService = workProjectSeriesSchemaService;
         this.workSchemaNodeRepository = workSchemaNodeRepository;
@@ -88,8 +88,8 @@ public class WorkSchemaNodeTransformer {
         Long knowledgeLevelSeriesId = knowledgeLevelSeries.getId();
         List<WorkSchemaNode> workSchemaNodeList = new ArrayList<>();
         CycleDto cycleDto = knowledgeLevelSeriesGroup.getCycle();
-        Function<WorkTaskTypeNameDto, WorkTypeCategory> utNameFunction = (WorkTaskTypeNameDto dto) -> workTaskTypeNameRepository.findByName(dto.name()).orElseGet(() -> workTaskTypeNameRepository.saveAndFlush(new WorkTypeCategory(dto.name())));
-        WorkTypeCategory workTypeCategory = getOrCreateT(knowledgeLevelSeriesGroup::getWorkTaskTypeName, workTaskTypeNameMap, utNameFunction);
+        Function<WorkTypeCategoryDto, WorkTypeCategory> utNameFunction = (WorkTypeCategoryDto dto) -> workTypeCategoryRepository.findByName(dto.name()).orElseGet(() -> workTypeCategoryRepository.saveAndFlush(new WorkTypeCategory(dto.name())));
+        WorkTypeCategory workTypeCategory = getOrCreateT(knowledgeLevelSeriesGroup::getWorkTypeCategoryDto, workTaskTypeNameMap, utNameFunction);
         List<CycleSubspanWithJoinsListDto> cycleSubspanWithJoinsListDtos = Optional.ofNullable(cycleDto).map(CycleDto::getId).map(cycleSubspanService::getCycleSubspansWithJoinsListDtos).orElseGet(ArrayList::new);
 
         for (KnowledgeLevelGroup<DeliveryAllocationList> child : knowledgeLevelSeriesGroup.getChildren()) {
@@ -144,7 +144,7 @@ public class WorkSchemaNodeTransformer {
 
     private List<WorkSchemaNode> resolve(Bundle<DeliveryAllocationList> bundle, KnowledgeLevel knowledgeLevel, WorkTypeCategory workTypeCategory) {
         String bundleName = bundle.getName() != null ? bundle.getName() : bundle.getType() + bundle.getPath();
-        Function<KnowledgeDomainDto, WorkTaskTypeDto> workTaskTypeDtoFunction = (knowledgeDomainDto) -> new WorkTaskTypeDto(
+        Function<KnowledgeDomainDto, WorkTypeDto> workTaskTypeDtoFunction = (knowledgeDomainDto) -> new WorkTypeDto(
                 null, workTypeCategory.getName(),
                 knowledgeDomainDto,
                 knowledgeLevel.convertToDto()
@@ -158,7 +158,7 @@ public class WorkSchemaNodeTransformer {
                         .map(knowledgeDomainDto -> getOrCreateTWithCustomKey(
                                 () -> workTaskTypeDtoFunction.apply(knowledgeDomainDto),
                                 workTaskTypeMap,
-                                workTaskTypeService::getOrCreateEntity,
+                                workTypeService::getOrCreateEntity,
                                 String.format("%s:%s", knowledgeDomainDto.getName(), knowledgeLevel.getLevelOrdinal())
                         ))
                         .toList();

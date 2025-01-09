@@ -6,19 +6,19 @@ import com.futuredyme.Entities.Party.Person.Person;
 import com.futuredyme.Entities.Roles.AvailabilityCode;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTypeSuitability;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleAvailability;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeDomain;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleRepository;
-import com.futuredyme.ServiceLayers.Repositories.ProviderRoleTypeWorkTaskTypeSuitabilityRepository;
+import com.futuredyme.ServiceLayers.Repositories.ProviderRoleTypeWorkTypeSuitabilityRepository;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Person.PersonService;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleAvailabilityRepository;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTaskTypeService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTypeService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Component;
 
@@ -31,7 +31,7 @@ import java.util.function.Function;
 @Component
 public class ProviderRoleGenerator {
     private final ProviderRoleRepository providerRoleRepository;
-    private final ProviderRoleTypeWorkTaskTypeSuitabilityRepository providerRoleTypeWorkTaskTypeSuitabilityRepository;
+    private final ProviderRoleTypeWorkTypeSuitabilityRepository providerRoleTypeWorkTypeSuitabilityRepository;
 
     private final ProviderRoleAvailabilityRepository providerRoleAvailabilityRepository;
     private final ProviderRoleTypeService providerRoleTypeService;
@@ -39,18 +39,18 @@ public class ProviderRoleGenerator {
     private final KnowledgeDomainService knowledgeDomainService;
 
     private final CycleSubspanRepository cycleSubspanRepository;
-    private final WorkTaskTypeService workTaskTypeService;
+    private final WorkTypeService workTypeService;
 
     private final PersonGenerator personGenerator;
 
-    public ProviderRoleGenerator(ProviderRoleRepository providerRoleRepository, ProviderRoleTypeWorkTaskTypeSuitabilityRepository providerRoleTypeWorkTaskTypeSuitabilityRepository, ProviderRoleAvailabilityRepository providerRoleAvailabilityRepository, ProviderRoleTypeService providerRoleTypeService, PersonService personService, KnowledgeDomainService knowledgeDomainService, CycleSubspanRepository cycleSubspanRepository, WorkTaskTypeService workTaskTypeService, PersonGenerator personGenerator) {
+    public ProviderRoleGenerator(ProviderRoleRepository providerRoleRepository, ProviderRoleTypeWorkTypeSuitabilityRepository providerRoleTypeWorkTypeSuitabilityRepository, ProviderRoleAvailabilityRepository providerRoleAvailabilityRepository, ProviderRoleTypeService providerRoleTypeService, PersonService personService, KnowledgeDomainService knowledgeDomainService, CycleSubspanRepository cycleSubspanRepository, WorkTypeService workTypeService, PersonGenerator personGenerator) {
         this.providerRoleRepository = providerRoleRepository;
-        this.providerRoleTypeWorkTaskTypeSuitabilityRepository = providerRoleTypeWorkTaskTypeSuitabilityRepository;
+        this.providerRoleTypeWorkTypeSuitabilityRepository = providerRoleTypeWorkTypeSuitabilityRepository;
         this.providerRoleAvailabilityRepository = providerRoleAvailabilityRepository;
         this.providerRoleTypeService = providerRoleTypeService;
         this.knowledgeDomainService = knowledgeDomainService;
         this.cycleSubspanRepository = cycleSubspanRepository;
-        this.workTaskTypeService = workTaskTypeService;
+        this.workTypeService = workTypeService;
         this.personGenerator = personGenerator;
     }
 
@@ -60,7 +60,7 @@ public class ProviderRoleGenerator {
         KnowledgeDomain knowledgeDomain = knowledgeDomainService.getEntityById(knowledgeDomainId);
         ProviderRoleType namedRoleType = providerRoleTypeService.getOrCreateEntity(new ProviderRoleTypeDto(null, providerRoleTypeName));
         Function<Person, ProviderRole> roleFromPerson = getRoleFromPersonFunction(knowledgeDomain, namedRoleType);
-        RoleSuitabilityGenerator<Person, ProviderRole, ProviderRoleTypeWorkTaskTypeSuitability> roleSuitabilityGenerator = getRoleGenerator(namedRoleType, roleFromPerson);
+        RoleSuitabilityGenerator<Person, ProviderRole, ProviderRoleTypeWorkTypeSuitability> roleSuitabilityGenerator = getRoleGenerator(namedRoleType, roleFromPerson);
 
 
         return roleSuitabilityGenerator.generateRoles(howMany, knowledgeDomainId);
@@ -76,21 +76,21 @@ public class ProviderRoleGenerator {
     }
 
     @NotNull
-    private RoleSuitabilityGenerator<Person, ProviderRole, ProviderRoleTypeWorkTaskTypeSuitability> getRoleGenerator(ProviderRoleType namedRoleType, Function<Person, ProviderRole> roleFromPerson) {
-        CurriedNamedRoleType<Person, ProviderRoleTypeWorkTaskTypeSuitability> roleTypeSuitabilityFunction = getCurriedRoleTypeSuitabilityFunction(namedRoleType);
+    private RoleSuitabilityGenerator<Person, ProviderRole, ProviderRoleTypeWorkTypeSuitability> getRoleGenerator(ProviderRoleType namedRoleType, Function<Person, ProviderRole> roleFromPerson) {
+        CurriedNamedRoleType<Person, ProviderRoleTypeWorkTypeSuitability> roleTypeSuitabilityFunction = getCurriedRoleTypeSuitabilityFunction(namedRoleType);
 
         // Create availabilities consumer
         Consumer<List<ProviderRole>> postCreationConsumer = getPostCreationConsumer();
 
         return new RoleSuitabilityGenerator<>(
                 providerRoleRepository,
-                providerRoleTypeWorkTaskTypeSuitabilityRepository,
+                providerRoleTypeWorkTypeSuitabilityRepository,
                 this::convertToPerson,
                 roleTypeSuitabilityFunction,
                 roleFromPerson,
                 postCreationConsumer,
                 knowledgeDomainService,
-                workTaskTypeService
+                workTypeService
         );
     }
 
@@ -113,9 +113,9 @@ public class ProviderRoleGenerator {
     }
 
     @NotNull
-    private Function<WorkType, ProviderRoleTypeWorkTaskTypeSuitability> getSuitabilityFunction(Person person, ProviderRoleType namedRoleType) {
+    private Function<WorkType, ProviderRoleTypeWorkTypeSuitability> getSuitabilityFunction(Person person, ProviderRoleType namedRoleType) {
         return (workTaskType -> {
-            ProviderRoleTypeWorkTaskTypeSuitability suitability = new ProviderRoleTypeWorkTaskTypeSuitability(
+            ProviderRoleTypeWorkTypeSuitability suitability = new ProviderRoleTypeWorkTypeSuitability(
                     person, // base entity - same on each loop
                     namedRoleType, // reference 1 - same on each loop
                     workTaskType // reference 2
@@ -125,7 +125,7 @@ public class ProviderRoleGenerator {
         });
     }
 
-    private CurriedNamedRoleType<Person, ProviderRoleTypeWorkTaskTypeSuitability> getCurriedRoleTypeSuitabilityFunction(ProviderRoleType namedRoleType) {
+    private CurriedNamedRoleType<Person, ProviderRoleTypeWorkTypeSuitability> getCurriedRoleTypeSuitabilityFunction(ProviderRoleType namedRoleType) {
         return (Person person) -> getSuitabilityFunction(person, namedRoleType);
     }
     

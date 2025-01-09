@@ -66,8 +66,8 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     @Override
     public SchedulingContext attemptScheduling(ScheduleDto scheduleDto) {
-        WorkTaskTypeClassificationBasedState workTaskTypeClassificationBasedState = initializeLiveState(scheduleDto);
-        SchedulingContext schedulingContext = getSchedulingContext(workTaskTypeClassificationBasedState, scheduleDto);
+        WorkTypeClassificationBasedState workTypeClassificationBasedState = initializeLiveState(scheduleDto);
+        SchedulingContext schedulingContext = getSchedulingContext(workTypeClassificationBasedState, scheduleDto);
         TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> taskQueueBuilder = createTaskQueueBuilder(scheduleDto, schedulingContext);
         ProcessBuild processBuild = new ProcessBuild(taskQueueBuilder, new CycleBuildMetricExtractor());
         AutoBuildParametersDto autoBuildParametersDto = scheduleDto.autoBuildParameters();
@@ -78,9 +78,9 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     }
 
-    private WorkTaskTypeClassificationBasedState initializeLiveState(ScheduleDto scheduleDto) {
+    private WorkTypeClassificationBasedState initializeLiveState(ScheduleDto scheduleDto) {
         ScheduleBom scheduleBom = scheduleBomService.getScheduleBom(scheduleDto);
-        return new WorkTaskTypeClassificationBasedState(scheduleBom);
+        return new WorkTypeClassificationBasedState(scheduleBom);
     }
 
     private TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> createTaskQueueBuilder(ScheduleDto scheduleDto, @NotNull SchedulingContext schedulingContext) {
@@ -125,7 +125,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
     }
 
-    private @NotNull SchedulingContext getSchedulingContext(WorkTaskTypeClassificationBasedState typeClassificationBasedCache, ScheduleDto scheduleDto) {
+    private @NotNull SchedulingContext getSchedulingContext(WorkTypeClassificationBasedState typeClassificationBasedCache, ScheduleDto scheduleDto) {
         Map<ResourceType, ResourceFlowQueryHandler> queryHandlerMap = getResourceFlowQueryHandlerMap(typeClassificationBasedCache);
         Map<Long, ParallelWpsNeededForCarouselOptionDto> carouselOptionDtoMap = typeClassificationBasedCache.getScheduleBom().getWorkPlanData().getWorkSchemaNodeIdToCarouselOptionDataMap();
         Map<Long, WorkProjectSeriesSchemaDto> schemaDtoMap = MappingFunctions.mapIdsToEntities(workProjectSeriesSchemaRepository.findAll().stream().map(WorkProjectSeriesSchema::convertToDto).collect(Collectors.toList()));
@@ -133,7 +133,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     }
 
 
-    private @NotNull Map<ResourceType, ResourceFlowQueryHandler> getResourceFlowQueryHandlerMap(WorkTaskTypeClassificationBasedState typeClassificationBasedCache) {
+    private @NotNull Map<ResourceType, ResourceFlowQueryHandler> getResourceFlowQueryHandlerMap(WorkTypeClassificationBasedState typeClassificationBasedCache) {
 
         ScheduleBuildConstraintsCache providerConstraintsCache = typeClassificationBasedCache.getScheduleBom().getProviderRoleData();
         ScheduleBuildConstraintsCache assetConstraintsCache = typeClassificationBasedCache.getScheduleBom().getAssetRoleData();

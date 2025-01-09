@@ -108,7 +108,7 @@ public class SchedulingContextImpl implements SchedulingContext {
     }
 
     @Override
-    public WorkTaskTypeAreaRankDto getWorkTaskTypeIndexFromId(Long id) {
+    public WorkTaskTypeAreaRankDto getWorkTypeIndexFromId(Long id) {
         return schedulingLiveState.getWorkTaskTypeAreaRankDto(id);
     }
 

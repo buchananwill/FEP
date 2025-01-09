@@ -80,7 +80,7 @@ public class ResourceFlowAnalysisCostFunction extends AllocationCostFunction{
                 return null;
             }
             SchedulingLiveState workProjectSeriesCache = schedulingContext.getSchedulingLiveState();
-            Map<Integer, Integer> loadThisFactoryThisRequest = workProjectSeriesFactory.getWorkTaskTypeIndexBandwidthMapForTaskRequest(taskRequest);
+            Map<Integer, Integer> loadThisFactoryThisRequest = workProjectSeriesFactory.getWorkTypeIndexBandwidthMapForTaskRequest(taskRequest);
             return new ResourceFlowAnalysisCostFunction(workProjectSeriesCache, loadThisFactoryThisRequest, resourceFlowQueryHandler);
         }
     }

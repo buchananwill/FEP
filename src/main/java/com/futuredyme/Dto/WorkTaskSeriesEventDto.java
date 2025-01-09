@@ -15,7 +15,7 @@ public class WorkTaskSeriesEventDto {
     private final LocalDateTime end;
     private final Long id;
     private final String title;
-    private final Long workTaskTypeId;
+    private final Long workTypeId;
     private final List<ProviderRoleDto> providerRoleList;
     private final List<AssetRoleDto> assetRoleList;
 
@@ -27,12 +27,12 @@ public class WorkTaskSeriesEventDto {
         return title;
     }
 
-    public WorkTaskSeriesEventDto(LocalDateTime start, LocalDateTime end, Long id, String title, Long workTaskTypeId, List<ProviderRoleDto> providerRoleList, List<AssetRoleDto> assetRoleList) {
+    public WorkTaskSeriesEventDto(LocalDateTime start, LocalDateTime end, Long id, String title, Long workTypeId, List<ProviderRoleDto> providerRoleList, List<AssetRoleDto> assetRoleList) {
         this.start = start;
         this.end = end;
         this.id = id;
         this.title = title;
-        this.workTaskTypeId = workTaskTypeId;
+        this.workTypeId = workTypeId;
         this.providerRoleList = providerRoleList;
         this.assetRoleList = assetRoleList;
     }
@@ -43,8 +43,8 @@ public class WorkTaskSeriesEventDto {
                 workTaskSeries.mapStartTimeToCycleBeginningThisWeek(),
                 workTaskSeries.mapEndTimeToCycleBeginningThisWeek(),
                 workTaskSeries.getId(),
-                workTaskSeries.getWorkTaskType().getNameSpaceIdentifier(),
-                workTaskSeries.getWorkTaskType().getId(),
+                workTaskSeries.getWorkType().getNameSpaceIdentifier(),
+                workTaskSeries.getWorkType().getId(),
                 workTaskSeries.getProviderRoles().stream().map(ProviderRole::convertToDto).toList(),
                 workTaskSeries.getAssetRoles().stream().map(AssetRole::convertToDto).toList()
         );
@@ -58,8 +58,8 @@ public class WorkTaskSeriesEventDto {
         return end;
     }
 
-    public Long getWorkTaskTypeId() {
-        return workTaskTypeId;
+    public Long getWorkTypeId() {
+        return workTypeId;
     }
 
     public List<ProviderRoleDto> getProviderRoleList() {

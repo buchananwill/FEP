@@ -6,6 +6,7 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOr
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrderItem;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeDomain;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -81,9 +82,6 @@ public class CarouselOrderGenerator {
 
     @NotNull
     public static String trimToSimpleName(WorkProjectSeriesSchema wpss) {
-        String rawName = wpss.getWorkType().getName();
-        int containsColon = rawName.indexOf(":");
-        if (containsColon < 0) return rawName;
-        else return rawName.substring(0, containsColon);
+       return Optional.ofNullable(wpss.getKnowledgeDomain()).map(KnowledgeDomain::getName).orElseThrow();
     }
 }

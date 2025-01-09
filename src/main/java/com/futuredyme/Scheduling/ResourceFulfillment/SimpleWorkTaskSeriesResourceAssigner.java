@@ -2,10 +2,10 @@ package com.futuredyme.Scheduling.ResourceFulfillment;
 
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
-import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
+import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTypeSuitability;
 import com.futuredyme.Entities.Roles.Asset.ResourceRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTypeSuitability;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesResourceRequirementItem;
 import com.futuredyme.Dto.WorkTaskSeriesResourceRequirementItemDto;
@@ -34,13 +34,13 @@ public class SimpleWorkTaskSeriesResourceAssigner implements WorkTaskSeriesResou
     private WorkTaskSeriesResourceRequirementItemDto fulfullRequirement(WorkTaskSeriesResourceRequirementItem workTaskSeriesResourceRequirementItem) {
         AssetRoleType assetRoleType = workTaskSeriesResourceRequirementItem.getAssetRoleType();
         ProviderRoleType providerRoleType = workTaskSeriesResourceRequirementItem.getProviderRoleType();
-        WorkType workType = workTaskSeriesResourceRequirementItem.getWorkTaskSeries().getWorkTaskType();
+        WorkType workType = workTaskSeriesResourceRequirementItem.getWorkTaskSeries().getWorkType();
         if (assetRoleType != null) {
-            workType.getAssetRoleTypeWorkTaskTypeSuitabilities()
+            workType.getAssetRoleTypeWorkTypeSuitabilities()
                     .stream()
                     .filter(assetRoleTypeWorkTaskTypeSuitability -> assetRoleTypeWorkTaskTypeSuitability.getAssetRoleType().equals(assetRoleType))
-                    .sorted(Comparator.comparing(AssetRoleTypeWorkTaskTypeSuitability::getRating).reversed())
-                    .map(AssetRoleTypeWorkTaskTypeSuitability::getAsset)
+                    .sorted(Comparator.comparing(AssetRoleTypeWorkTypeSuitability::getRating).reversed())
+                    .map(AssetRoleTypeWorkTypeSuitability::getAsset)
                     .map(asset -> asset.getAssetRole(assetRoleType))
                     .filter(Optional::isPresent)
                     .map(Optional::get)
@@ -52,8 +52,8 @@ public class SimpleWorkTaskSeriesResourceAssigner implements WorkTaskSeriesResou
             workType.getProviderRoleTypeWorkTaskTypeSuitabilities()
                     .stream()
                     .filter(providerRoleTypeWorkTaskTypeSuitability -> providerRoleTypeWorkTaskTypeSuitability.getProviderRoleType().equals(providerRoleType))
-                    .sorted(Comparator.comparing(ProviderRoleTypeWorkTaskTypeSuitability::getRating).reversed())
-                    .map(ProviderRoleTypeWorkTaskTypeSuitability::getParty)
+                    .sorted(Comparator.comparing(ProviderRoleTypeWorkTypeSuitability::getRating).reversed())
+                    .map(ProviderRoleTypeWorkTypeSuitability::getParty)
                     .map(party -> party.getProviderRole(providerRoleType))
                     .filter(Optional::isPresent)
                     .map(Optional::get)

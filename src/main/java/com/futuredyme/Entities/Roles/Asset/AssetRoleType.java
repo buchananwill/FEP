@@ -6,7 +6,7 @@ import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Interfaces.TypeFor;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.ResourceRequirementItem;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -35,7 +35,7 @@ public class AssetRoleType implements LongIdentifiable, ClosureNode<AssetRoleTyp
     private List<AssetRoleTypeClosure> closuresAsChild = new ArrayList<>();
 
     @OneToMany(mappedBy = "assetRoleType", orphanRemoval = true, cascade = CascadeType.REMOVE)
-    private List<AssetRoleTypeWorkTaskTypeSuitability> assetRoleWorkTaskSuitabilities = new ArrayList<>();
+    private List<AssetRoleTypeWorkTypeSuitability> assetRoleWorkTaskSuitabilities = new ArrayList<>();
 
     @OneToMany(mappedBy = "assetRoleType", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<ResourceRequirementItem> resourceRequirementItems = new ArrayList<>();
@@ -56,7 +56,7 @@ public class AssetRoleType implements LongIdentifiable, ClosureNode<AssetRoleTyp
         closureManager.addRecursiveRelationship();
     }
 
-    public List<AssetRoleTypeWorkTaskTypeSuitability> getAssetRoleWorkTaskSuitabilities() {
+    public List<AssetRoleTypeWorkTypeSuitability> getAssetRoleWorkTaskSuitabilities() {
         return assetRoleWorkTaskSuitabilities;
     }
 

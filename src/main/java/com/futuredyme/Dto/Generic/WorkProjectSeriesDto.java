@@ -1,6 +1,6 @@
 package com.futuredyme.Dto.Generic;
 
-import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
+import com.futuredyme.Dto.Generic.Types.WorkTypeDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesDto;
@@ -20,7 +20,7 @@ public record WorkProjectSeriesDto(
         List<WorkTaskSeriesDto> workTaskSeries,
         Long workProjectSeriesSchemaId,
         Boolean completedStatus,
-        WorkTaskTypeDto workTaskType) implements Serializable, DtoWrapper<WorkProjectSeries, WorkProjectSeriesDto, UUID> {
+        WorkTypeDto workType) implements Serializable, DtoWrapper<WorkProjectSeries, WorkProjectSeriesDto, UUID> {
   public static WorkProjectSeriesDto extract(WorkProjectSeries workProjectSeries) {
     return new WorkProjectSeriesDto(
            workProjectSeries.getId(),
@@ -28,7 +28,7 @@ public record WorkProjectSeriesDto(
            workProjectSeries.getWorkTaskSeriesDtoList(),
            workProjectSeries.getWorkProjectSeriesSchema().getId(),
             workProjectSeries.getCompletedStatus(),
-            workProjectSeries.getWorkTaskType().convertToDto()
+            workProjectSeries.getWorkType().convertToDto()
     );
   }
 

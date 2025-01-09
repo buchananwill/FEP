@@ -1,6 +1,6 @@
 package com.futuredyme.Dto.mapping;
 
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.Dto.ResourceRequirementItemDto;
 import org.mapstruct.*;
 

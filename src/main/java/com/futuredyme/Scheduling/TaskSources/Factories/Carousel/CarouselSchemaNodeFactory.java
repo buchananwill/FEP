@@ -35,12 +35,12 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * How do I collect the WorkTaskType components for this Factory, before the auction queue begins to process?
+ * How do I collect the WorkType components for this Factory, before the auction queue begins to process?
  * FOR EVERY TASK REQUEST:
- * 1. Get the WTT for every child task source.
+ * 1. Get the WT for every child task source.
  * 2. Build the local graph.
  * 3. Sum the existing bandwidths for each source.
- * 4. Update each source with the aggregate bandwidth for that WTT component.
+ * 4. Update each source with the aggregate bandwidth for that WT component.
  * */
 public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory implements ResourceMonitor  {
 
@@ -63,21 +63,21 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         super(workSchemaNode, schedulingContext);
         this.taskSources = taskSources;
 
-        shareWorkTaskTypeMapWithDescendants(taskSources, getWorkTaskTypeIndexBandwidthMapForTaskRequest());
+        shareWorkTaskTypeMapWithDescendants(taskSources, getWorkTypeIndexBandwidthMapForTaskRequest());
 
         workerDomainManager = new GenericWorkerDomainManager<>(this);
         entryTokenManager = new AggregatingEntryTokenManager(this, taskSources);
     }
 
     @Override
-    public void setWorkTaskTypeBandwidthMap(Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTaskTypeBandwidthMap) {
-        super.setWorkTaskTypeBandwidthMap(workTaskTypeBandwidthMap);
-        shareWorkTaskTypeMapWithDescendants(taskSources, workTaskTypeBandwidthMap);
+    public void setWorkTypeBandwidthMap(Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTypeIndexToBandwidthMap) {
+        super.setWorkTypeBandwidthMap(workTypeIndexToBandwidthMap);
+        shareWorkTaskTypeMapWithDescendants(taskSources, workTypeIndexToBandwidthMap);
     }
 
     private void shareWorkTaskTypeMapWithDescendants(Set<WorkSchemaNodeTaskSource> taskSources, Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTaskTypeBandwidthMap) {
         for (WorkSchemaNodeTaskSource taskSource : taskSources) {
-            taskSource.setWorkTaskTypeBandwidthMap(workTaskTypeBandwidthMap);
+            taskSource.setWorkTypeBandwidthMap(workTaskTypeBandwidthMap);
         }
     }
 
@@ -117,10 +117,10 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     }
 
     @Override
-    public List<Integer> getWorkTaskTypeZeroIndicesForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+    public List<Integer> getWorkTypeZeroIndicesForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskSourceTaskRequestMap = outerTaskToMiddleWareTaskMap.get(taskRequest);
         return taskSourceTaskRequestMap.entrySet().stream()
-                .flatMap(entry -> entry.getKey().getWorkTaskTypeZeroIndicesForRequest(entry.getValue()).stream())
+                .flatMap(entry -> entry.getKey().getWorkTypeZeroIndicesForRequest(entry.getValue()).stream())
                 .toList();
 
     }
@@ -148,7 +148,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
 
     @Override
     public int getMaxTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        int maxAssetClassBandwidth = Math.toIntExact(getWorkTaskTypeZeroIndicesForRequest(taskRequest)
+        int maxAssetClassBandwidth = Math.toIntExact(getWorkTypeZeroIndicesForRequest(taskRequest)
                 .stream()
                 .map(wtt -> getAllocationContext().getAssetClassificationZeroIndexForWorkTaskTypeIndex(wtt))
                 .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
@@ -156,7 +156,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
                 .reduce(Math::max)
                 .orElse(0L));
 
-        int maxPartyClassBandwidth = Math.toIntExact(getWorkTaskTypeZeroIndicesForRequest(taskRequest)
+        int maxPartyClassBandwidth = Math.toIntExact(getWorkTypeZeroIndicesForRequest(taskRequest)
                 .stream()
                 .map(wtt -> getAllocationContext().getPartyClassificationZeroIndexForWorkTaskTypeIndex(wtt))
                 .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
@@ -363,7 +363,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
 
     private void aggregateTaskRequestBandwidths(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> task) {
         Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> workSchemaNodeTaskSourceTaskRequestMap = outerTaskToMiddleWareTaskMap.get(task);
-        Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> taskRequestToBandwidthMap = getWorkTaskTypeIndexBandwidthMapForTaskRequest();
+        Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> taskRequestToBandwidthMap = getWorkTypeIndexBandwidthMapForTaskRequest();
         Map<Integer, Integer> aggregateMap = taskRequestToBandwidthMap.computeIfAbsent(task, k -> new HashMap<>());
         Map<WorkSchemaNodeTaskSource, FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> workSchemaNodeTaskSourceFlexibleEntryTokenMap = flexibleTaskRequestMap.get(task);
 

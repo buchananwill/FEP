@@ -6,7 +6,7 @@ import com.futuredyme.Dto.mapping.TaskAreaPerKnowledgeDomainMapper;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.ServiceLayers.Repositories.TaskAreaPerWorkTaskTypeRepository;
 import com.futuredyme.ServiceLayers.Repositories.TaskAreaPerKnowledgeDomainRepository;
-import com.futuredyme.ServiceLayers.Repositories.WorkTaskTypeRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkTypeRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -19,15 +19,15 @@ public class KnowledgeDomainFeasibilityService {
     private final TaskAreaPerKnowledgeDomainMapper taskAreaPerKnowledgeDomainMapper;
     private final WorkTypeFeasibilityService workTypeFeasibilityService;
     private final TaskAreaPerWorkTaskTypeRepository taskAreaPerWorkTaskTypeRepository;
-    private final WorkTaskTypeRepository workTaskTypeRepository;
+    private final WorkTypeRepository workTypeRepository;
 
     public KnowledgeDomainFeasibilityService(TaskAreaPerKnowledgeDomainRepository taskAreaPerKnowledgeDomainRepository,
-                                             TaskAreaPerKnowledgeDomainMapper taskAreaPerKnowledgeDomainMapper, WorkTypeFeasibilityService workTypeFeasibilityService, TaskAreaPerWorkTaskTypeRepository taskAreaPerWorkTaskTypeRepository, WorkTaskTypeRepository workTaskTypeRepository) {
+                                             TaskAreaPerKnowledgeDomainMapper taskAreaPerKnowledgeDomainMapper, WorkTypeFeasibilityService workTypeFeasibilityService, TaskAreaPerWorkTaskTypeRepository taskAreaPerWorkTaskTypeRepository, WorkTypeRepository workTypeRepository) {
         this.taskAreaPerKnowledgeDomainRepository = taskAreaPerKnowledgeDomainRepository;
         this.taskAreaPerKnowledgeDomainMapper = taskAreaPerKnowledgeDomainMapper;
         this.workTypeFeasibilityService = workTypeFeasibilityService;
         this.taskAreaPerWorkTaskTypeRepository = taskAreaPerWorkTaskTypeRepository;
-        this.workTaskTypeRepository = workTaskTypeRepository;
+        this.workTypeRepository = workTypeRepository;
     }
 
     public List<TaskAreaPerKnowledgeDomainDto> getTaskAreasPerKnowledgeDomain() {
@@ -38,7 +38,7 @@ public class KnowledgeDomainFeasibilityService {
     }
 
     public ResourceFlowResponse getResourceFlowAnalysis(Long knowledgeDomainId) {
-        List<Long> workTaskTypeIdList = workTaskTypeRepository.findByKnowledgeDomain_Id(knowledgeDomainId).stream().map(WorkType::getId).toList();
+        List<Long> workTaskTypeIdList = workTypeRepository.findByKnowledgeDomain_Id(knowledgeDomainId).stream().map(WorkType::getId).toList();
         return workTypeFeasibilityService.getResourceFlowAnalysis(workTaskTypeIdList);
     }
 }

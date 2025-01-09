@@ -4,9 +4,9 @@ import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.*;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.KnowledgeLevelSeries;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTypeCategory;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeNameRepository;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeLevelSeries;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.WorkTypeCategory;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.WorkTypeCategoryRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkSchemaClosureRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeRepository;
 import com.futuredyme.ServiceLayers.Utils.Graph.GenericClosureService;
@@ -34,18 +34,18 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
     private final GenericClosureService<WorkSchemaNode, WorkSchemaClosure> workSchemaNodeGenericClosureService;
     private final KnowledgeLevelSeriesService knowledgeLevelSeriesService;
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
-    private final WorkTaskTypeNameRepository workTaskTypeNameRepository;
+    private final WorkTypeCategoryRepository workTypeCategoryRepository;
 
 
     public WorkSchemaNodeGraphService(WorkSchemaClosureRepository workSchemaClosureRepository, WorkSchemaNodeService workSchemaNodeService, WorkSchemaNodeBatchService workSchemaNodeBatchService, GenericClosureService<WorkSchemaNode, WorkSchemaClosure> workSchemaNodeGenericClosureService, KnowledgeLevelSeriesService knowledgeLevelSeriesService,
-                                      WorkSchemaNodeRepository workSchemaNodeRepository, WorkTaskTypeNameRepository workTaskTypeNameRepository1) {
+                                      WorkSchemaNodeRepository workSchemaNodeRepository, WorkTypeCategoryRepository workTypeCategoryRepository1) {
         this.workSchemaClosureRepository = workSchemaClosureRepository;
         this.workSchemaNodeService = workSchemaNodeService;
         this.workSchemaNodeBatchService = workSchemaNodeBatchService;
         this.workSchemaNodeGenericClosureService = workSchemaNodeGenericClosureService;
         this.knowledgeLevelSeriesService = knowledgeLevelSeriesService;
         this.workSchemaNodeRepository = workSchemaNodeRepository;
-        this.workTaskTypeNameRepository = workTaskTypeNameRepository1;
+        this.workTypeCategoryRepository = workTypeCategoryRepository1;
     }
 
     @Override
@@ -89,7 +89,7 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
     public GenericNestedNode<KnowledgeLevelSeriesGroup<DeliveryAllocationList>> getKnowledgeLevelSeriesGroupAndWorkTaskTypeName(Long id, String workTaskTypeName) {
         List<WorkSchemaNode> workSchemaNodes = workSchemaNodeRepository.findByWorkProjectSeriesSchema_WorkTaskType_KnowledgeLevel_KnowledgeLevelSeries_IdAndWorkProjectSeriesSchema_WorkTaskType_Name_Name(id,workTaskTypeName);
         KnowledgeLevelSeries knowledgeLevelSeries = knowledgeLevelSeriesService.getEntityById(id);
-        Optional<WorkTypeCategory> workTaskTypeNameRepositoryByName = workTaskTypeNameRepository.findByName(workTaskTypeName);
+        Optional<WorkTypeCategory> workTaskTypeNameRepositoryByName = workTypeCategoryRepository.findByName(workTaskTypeName);
         List<KnowledgeLevelGroup<DeliveryAllocationList>> knowledgeLevelGroupList = workSchemaNodes.stream()
                 .collect(Collectors.groupingBy(wsn -> wsn.getWorkProjectSeriesSchema().getWorkType().getKnowledgeLevel()))
                 .entrySet().stream()

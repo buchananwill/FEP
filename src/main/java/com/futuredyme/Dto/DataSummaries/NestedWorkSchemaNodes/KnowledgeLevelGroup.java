@@ -1,8 +1,6 @@
 package com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes;
 
-import com.futuredyme.Dto.Generic.Primary.CycleDto;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.WorkTaskTypeNameDto;
 
 import java.util.List;
 import java.util.Objects;

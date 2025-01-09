@@ -52,7 +52,7 @@ public class EventDto implements Serializable {
     public static EventDto extract(WorkTaskSeries workTaskSeries) {
         return new EventDto(
                 UUID.randomUUID(),
-                workTaskSeries.getWorkTaskType().getNameSpaceIdentifier(),
+                workTaskSeries.getWorkType().getNameSpaceIdentifier(),
                 workTaskSeries.toString(),
                 LocalDateTime.now(),
                 new DateAndTimeAndZoneDto(workTaskSeries.mapStartTimeToCycleBeginningThisWeek(), null, ZoneId.of(EUROPE_LONDON_DEFAULT_TIME_ZONE)),

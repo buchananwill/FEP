@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.Scheduling.Series.Schema;
 
-import com.futuredyme.Dto.Generic.Types.WorkTaskTypeDto;
+import com.futuredyme.Dto.Generic.Types.WorkTypeDto;
 
 
 import java.io.Serializable;
@@ -11,7 +11,7 @@ import java.io.Serializable;
 
 public record DeliveryAllocationPostWithWorkTaskTypeDto(
         Long id,
-        WorkTaskTypeDto workTaskType,
+        WorkTypeDto workTaskType,
         Integer count,
         Integer deliveryAllocationSize
 ) implements Serializable {

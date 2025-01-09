@@ -7,7 +7,7 @@ import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Scheduling.Cache.SchedulingContext;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
-import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTaskTypeConcurrencySnapshot;
+import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTypeConcurrencySnapshot;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
@@ -31,29 +31,29 @@ public class DeltaOverlapClassificationCostFunction<T extends LongIdentifiable> 
     private static final ConcurrentHashMap<Double, Double> scaleFactorLookUpTable = new ConcurrentHashMap<>();
 
     private final WorkProjectSeriesFactory workProjectSeries;
-    private final WorkTaskTypeConcurrencySnapshot<T> workConcurrencySnapshot;
+    private final WorkTypeConcurrencySnapshot<T> workConcurrencySnapshot;
     private final Set<WorkProjectSeriesFactory> existingExclusionCache;
     private final double scaleFactor;
 
-    protected DeltaOverlapClassificationCostFunction(WorkProjectSeriesFactory workProjectSeries, WorkTaskTypeConcurrencySnapshot<T> workConcurrencySnapshot, Double strengthFactor) {
+    protected DeltaOverlapClassificationCostFunction(WorkProjectSeriesFactory workProjectSeries, WorkTypeConcurrencySnapshot<T> workConcurrencySnapshot, Double strengthFactor) {
         this.workProjectSeries = workProjectSeries;
         this.workConcurrencySnapshot = workConcurrencySnapshot;
         existingExclusionCache = Set.copyOf(getExistingExclusions(workProjectSeries, workConcurrencySnapshot));
         this.scaleFactor = strengthFactor;
     }
 
-    private Collection<WorkProjectSeriesFactory> getExistingExclusions(WorkProjectSeriesFactory workProjectSeries, WorkTaskTypeConcurrencySnapshot<T> registrySnapshot) {
+    private Collection<WorkProjectSeriesFactory> getExistingExclusions(WorkProjectSeriesFactory workProjectSeries, WorkTypeConcurrencySnapshot<T> registrySnapshot) {
 
         Collection<WorkProjectSeriesFactory> existingExclusions = new HashSet<>();
         workProjectSeries.getAllocationSet().forEach(lessonTime -> {
-            Set<WorkProjectSeriesFactory> exclusions = registrySnapshot.getCycleOverlapsForWorkTaskType(getWorkTaskTypeIndex(), lessonTime);
+            Set<WorkProjectSeriesFactory> exclusions = registrySnapshot.getCycleOverlapsForWorkType(getWorkTypeIndex(), lessonTime);
             existingExclusions.addAll(exclusions);
         });
         return existingExclusions;
     }
 
-    private int getWorkTaskTypeIndex() {
-        return Math.toIntExact(workProjectSeries.getWorkTaskTypeZeroIndex());
+    private int getWorkTypeIndex() {
+        return Math.toIntExact(workProjectSeries.getWorkTypeZeroIndex());
     }
 
     @Override
@@ -65,8 +65,8 @@ public class DeltaOverlapClassificationCostFunction<T extends LongIdentifiable> 
     @SchedulingLogic.SchedulingConstraint("Delta for {overlaps with other workProjectSeries in this WorkTaskType classification}.")
     private double calculateExclusionIncrease(CycleSubspanGroupIndexDto prospectiveCycleSubspanGroup) {
 
-        Set<WorkProjectSeriesFactory> prospectiveOverlaps = workConcurrencySnapshot.getCycleOverlapsForWorkTaskType(
-                getWorkTaskTypeIndex(),
+        Set<WorkProjectSeriesFactory> prospectiveOverlaps = workConcurrencySnapshot.getCycleOverlapsForWorkType(
+                getWorkTypeIndex(),
                 prospectiveCycleSubspanGroup
         );
 
@@ -91,9 +91,9 @@ public class DeltaOverlapClassificationCostFunction<T extends LongIdentifiable> 
     public static class Creator<T extends LongIdentifiable> implements CostFunctionCreator{
 
 
-        private final Function<SchedulingContext, WorkTaskTypeConcurrencySnapshot<T>> snapshotFunction;
+        private final Function<SchedulingContext, WorkTypeConcurrencySnapshot<T>> snapshotFunction;
 
-        public Creator(Function<SchedulingContext, WorkTaskTypeConcurrencySnapshot<T>> snapshotFunction) {
+        public Creator(Function<SchedulingContext, WorkTypeConcurrencySnapshot<T>> snapshotFunction) {
 
             this.snapshotFunction = snapshotFunction;
         }
@@ -102,7 +102,7 @@ public class DeltaOverlapClassificationCostFunction<T extends LongIdentifiable> 
 
         @Override
         public CycleSubspanGroupCostFunction createWith(SchedulingContext schedulingContext, WorkProjectSeriesFactory workProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-            WorkTaskTypeConcurrencySnapshot<T> partySnapshot = snapshotFunction.apply(schedulingContext);
+            WorkTypeConcurrencySnapshot<T> partySnapshot = snapshotFunction.apply(schedulingContext);
             return new DeltaOverlapClassificationCostFunction<>(workProjectSeriesFactory, partySnapshot, 1D );
 
         }

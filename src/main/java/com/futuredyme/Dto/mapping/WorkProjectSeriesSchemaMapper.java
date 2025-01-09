@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 @Mapper(
         unmappedTargetPolicy = ReportingPolicy.IGNORE,
         componentModel = MappingConstants.ComponentModel.SPRING,
-        uses = {WorkTaskTypeMapper.class}
+        uses = {WorkTypeMapper.class}
 )
 public interface WorkProjectSeriesSchemaMapper {
 

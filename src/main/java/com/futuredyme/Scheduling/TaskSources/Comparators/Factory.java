@@ -47,7 +47,7 @@ public class Factory {
     }
 
     private List<Integer> getWorkTaskTypeIndexList(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        return taskRequest.getTaskSource().getNodeLinks().stream().map(WorkProjectSeriesFactory::getWorkTaskTypeZeroIndex).toList();
+        return taskRequest.getTaskSource().getNodeLinks().stream().map(WorkProjectSeriesFactory::getWorkTypeZeroIndex).toList();
     }
 
     public int getNumberOfDescendantsOfOwner(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> batch) {

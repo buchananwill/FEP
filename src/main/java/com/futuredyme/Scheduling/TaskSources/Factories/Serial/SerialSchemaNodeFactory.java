@@ -60,18 +60,18 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
 
         entryTokenManager = new AggregatingEntryTokenManager(this, taskSourceSet);
         taskSourceTreeSet.addAll(taskSourceSet);
-        shareWorkTaskTypeMapWithDescendants(taskSourceSet, getWorkTaskTypeIndexBandwidthMapForTaskRequest());
+        shareWorkTypeMapWithDescendants(taskSourceSet, getWorkTypeIndexBandwidthMapForTaskRequest());
     }
 
     @Override
-    public void setWorkTaskTypeBandwidthMap(Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTaskTypeBandwidthMap) {
-        super.setWorkTaskTypeBandwidthMap(workTaskTypeBandwidthMap);
-        shareWorkTaskTypeMapWithDescendants(taskSourceSet, workTaskTypeBandwidthMap);
+    public void setWorkTypeBandwidthMap(Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTypeIndexToBandwidthMap) {
+        super.setWorkTypeBandwidthMap(workTypeIndexToBandwidthMap);
+        shareWorkTypeMapWithDescendants(taskSourceSet, workTypeIndexToBandwidthMap);
     }
 
-    private void shareWorkTaskTypeMapWithDescendants(Set<WorkSchemaNodeTaskSource> taskSources, Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTaskTypeBandwidthMap) {
+    private void shareWorkTypeMapWithDescendants(Set<WorkSchemaNodeTaskSource> taskSources, Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTaskTypeBandwidthMap) {
         for (WorkSchemaNodeTaskSource taskSource : taskSources) {
-            taskSource.setWorkTaskTypeBandwidthMap(workTaskTypeBandwidthMap);
+            taskSource.setWorkTypeBandwidthMap(workTaskTypeBandwidthMap);
         }
     }
 
@@ -131,8 +131,8 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
     }
 
     @Override
-    public List<Integer> getWorkTaskTypeZeroIndicesForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        return new DelegateFunction<>(WorkSchemaNodeTaskSource::getWorkTaskTypeZeroIndicesForRequest).delegateRequestToInnerSource(taskRequest);
+    public List<Integer> getWorkTypeZeroIndicesForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        return new DelegateFunction<>(WorkSchemaNodeTaskSource::getWorkTypeZeroIndicesForRequest).delegateRequestToInnerSource(taskRequest);
     }
 
     private TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> getInnerRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
@@ -243,9 +243,9 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
     }
 
     @Override
-    public void setWorkTaskTypeBandwidthsForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest, Map<Integer, Integer> workTaskTypeBandwidthMap) {
+    public void setWorkTypeBandwidthsForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest, Map<Integer, Integer> workTypeIndexToBandwidthMap) {
         new DelegateFunction<>((source, request) -> {
-            source.setWorkTaskTypeBandwidthsForRequest(request, workTaskTypeBandwidthMap);
+            source.setWorkTypeBandwidthsForRequest(request, workTypeIndexToBandwidthMap);
             return true;
         }).delegateRequestToInnerSource(taskRequest);
     }

@@ -8,7 +8,7 @@ import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTaskTypeAttributes.ResourceRequirementItem;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
@@ -92,7 +92,7 @@ public class WorkTaskSeries {
     public WorkTaskSeries(CycleSubspanGroup cycleSubspanGroup, WorkProjectSeries workProjectSeries) {
         this.workProjectSeries = workProjectSeries;
         this.cycleSubspanGroup = cycleSubspanGroup;
-        setWorkTaskType(workProjectSeries.getWorkTaskType());
+        setWorkTaskType(workProjectSeries.getWorkType());
     }
 
     private void addResourceRequirementItem(ResourceRequirementItem resourceRequirementItem) {
@@ -117,7 +117,7 @@ public class WorkTaskSeries {
 
         return new WorkTaskSeriesDto(
                 getId(),
-                getWorkTaskType().getId(),
+                getWorkType().getId(),
                 getCycleSubspanGroup().getSize(),
                 getCycleSubspanGroup().getId(),
                 getWorkTaskSeriesUnitDtoList()
@@ -128,7 +128,7 @@ public class WorkTaskSeries {
         return id;
     }
 
-    public WorkType getWorkTaskType() {
+    public WorkType getWorkType() {
         return workType != null ? workType : getWorkProjectSeries().getWorkProjectSeriesSchema().getWorkType();
     }
 
@@ -249,7 +249,7 @@ public class WorkTaskSeries {
     }
 
     public String getSubject() {
-        return getWorkTaskType().getNameSpaceIdentifier();
+        return getWorkType().getNameSpaceIdentifier();
     }
 
     public WorkTaskSeriesEnrollment addEnrollment(UserRole userRole) {

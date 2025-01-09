@@ -10,7 +10,7 @@ import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleAvailability;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
-import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTaskTypeSuitability;
+import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTypeSuitability;
 import com.futuredyme.Dto.Generic.Secondary.AssetDto;
 import com.futuredyme.Entities.Roles.Party.Provider.RoleAvailability;
 import com.futuredyme.Entities.Roles.ResourceWithAvailability;
@@ -68,7 +68,7 @@ public class Asset implements
     private List<AssetClosure> closuresAsChild = new ArrayList<>();
 
     @OneToMany(mappedBy = "asset", cascade = CascadeType.REMOVE, orphanRemoval = true)
-    private List<AssetRoleTypeWorkTaskTypeSuitability> assetRoleTypeWorkTaskTypeSuitabilities = new ArrayList<>();
+    private List<AssetRoleTypeWorkTypeSuitability> assetRoleTypeWorkTaskTypeSuitabilities = new ArrayList<>();
     @Getter
     @OneToMany(mappedBy = "asset")
     private Collection<AssetRole> assetRoles = new ArrayList<>();
@@ -105,11 +105,11 @@ public class Asset implements
         this.type.getEntities().add(this);
     }
 
-    public List<AssetRoleTypeWorkTaskTypeSuitability> getAssetRoleTypeWorkTaskTypeSuitabilities() {
+    public List<AssetRoleTypeWorkTypeSuitability> getAssetRoleTypeWorkTaskTypeSuitabilities() {
         return assetRoleTypeWorkTaskTypeSuitabilities;
     }
 
-    public void setAssetRoleTypeWorkTaskTypeSuitabilities(List<AssetRoleTypeWorkTaskTypeSuitability> assetRoleTypeWorkTaskTypeSuitabilities) {
+    public void setAssetRoleTypeWorkTaskTypeSuitabilities(List<AssetRoleTypeWorkTypeSuitability> assetRoleTypeWorkTaskTypeSuitabilities) {
         this.assetRoleTypeWorkTaskTypeSuitabilities = assetRoleTypeWorkTaskTypeSuitabilities;
     }
 

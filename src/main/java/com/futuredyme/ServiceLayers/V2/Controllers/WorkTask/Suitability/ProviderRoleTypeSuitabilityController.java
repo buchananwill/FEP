@@ -1,9 +1,9 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.WorkTask.Suitability;
 
-import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleTypeWorkTaskTypeSuitabilityDto;
+import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleTypeWorkTypeSuitabilityDto;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
-import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTaskTypeSuitability;
+import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTypeSuitability;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForTriIntersections;
@@ -17,8 +17,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping(ApiV2.API_V_2 + "/workTaskType/providerRoleTypeSuitabilities")
 public class ProviderRoleTypeSuitabilityController extends AbstractCrudControllerForTriIntersections<
-        ProviderRoleTypeWorkTaskTypeSuitability,
-        ProviderRoleTypeWorkTaskTypeSuitabilityDto,
+        ProviderRoleTypeWorkTypeSuitability,
+        ProviderRoleTypeWorkTypeSuitabilityDto,
         Party,
         Long,
         WorkType,
@@ -40,7 +40,7 @@ public class ProviderRoleTypeSuitabilityController extends AbstractCrudControlle
     }
 
     @Override
-    protected TriIntersectionService<ProviderRoleTypeWorkTaskTypeSuitability, ProviderRoleTypeWorkTaskTypeSuitabilityDto, Party, Long, WorkType, Long, ProviderRoleType, Long> getIntersectionService() {
+    protected TriIntersectionService<ProviderRoleTypeWorkTypeSuitability, ProviderRoleTypeWorkTypeSuitabilityDto, Party, Long, WorkType, Long, ProviderRoleType, Long> getIntersectionService() {
         return providerRoleSuitabilityService;
     }
 
