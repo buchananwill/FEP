@@ -26,7 +26,7 @@ public class IndividualClassificationsOnAssetRoleSuitability implements LongIden
     @Column(name = "resource_requirement_item_id")
     private Long resourceRequirementItemId;
 
-    @Column(name = "work_task_type_id")
+    @Column(name = "work_type_id")
     private Long workTypeId;
 
     @Column(name = "asset_role_type_id")

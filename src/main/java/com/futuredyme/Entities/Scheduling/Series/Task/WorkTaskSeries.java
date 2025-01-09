@@ -57,7 +57,7 @@ public class WorkTaskSeries {
      * Allows the <strong>WorkType</strong> to be overridden for a specific WorkTaskSeries. Otherwise, defers to the project.
      * */
     @ManyToOne
-    @JoinColumn(name = "work_task_type_id")
+    @JoinColumn(name = "work_type_id")
     private WorkType workType;
 
     @ManyToOne(fetch = FetchType.LAZY)

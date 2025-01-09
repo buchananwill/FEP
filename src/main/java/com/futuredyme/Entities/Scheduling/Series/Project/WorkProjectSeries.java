@@ -89,7 +89,7 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
     private WorkProjectSeriesSchema workProjectSeriesSchema;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "work_task_type_id", nullable = false)
+    @JoinColumn(name = "work_type_id", nullable = false)
     private WorkType workType;
 
     private boolean completedStatus = false;

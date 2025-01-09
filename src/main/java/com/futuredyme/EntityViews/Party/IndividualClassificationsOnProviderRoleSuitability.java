@@ -24,7 +24,7 @@ public class IndividualClassificationsOnProviderRoleSuitability implements Resou
     @Column(name = "resource_requirement_item_id")
     private Long resourceRequirementItemId;
 
-    @Column(name = "work_task_type_id")
+    @Column(name = "work_type_id")
     private Long workTypeId;
 
 

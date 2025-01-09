@@ -83,7 +83,7 @@ public enum InitDataTypeEnum {
             )
     ),
 
-    WORK_TASK_TYPE_NAME_STRINGS(
+    WORK_TYPE_NAME_STRINGS(
             new DataProcessingContext<>(
                     () -> new TypeReference<>() {},
                     WorkTypeService.class,

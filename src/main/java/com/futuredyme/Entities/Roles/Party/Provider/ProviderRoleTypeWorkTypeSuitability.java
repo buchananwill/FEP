@@ -19,8 +19,8 @@ import static com.futuredyme.ServiceLayers.V2.Services.AbstractTriIntersectionSe
  * Describes the suitability of a given party to perform a given role type within a given task type.
  * */
 @Entity
-@Table(name = "provider_role_type_work_task_type_suitability", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_provider_role_type_work_task_type_suitability", columnNames = {"party_id", "provider_role_type_id", "work_task_type_id"})
+@Table(name = "provider_role_type_work_type_suitability", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_provider_role_type_work_type_suitability", columnNames = {"party_id", "provider_role_type_id", "work_type_id"})
 })
 @Audited
 public class ProviderRoleTypeWorkTypeSuitability implements
@@ -42,7 +42,7 @@ public class ProviderRoleTypeWorkTypeSuitability implements
     @JoinColumn(name = "provider_role_type_id", nullable = false)
     private ProviderRoleType providerRoleType;
     @ManyToOne(optional = false)
-    @JoinColumn(name = "work_task_type_id", nullable = false)
+    @JoinColumn(name = "work_type_id", nullable = false)
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private WorkType workType;
 

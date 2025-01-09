@@ -70,8 +70,8 @@ import static com.futuredyme.Utils.Maths.correctToZeroIndexing;
                 "where wpss.id in :idList"
 )
 @Entity
-@Table(name = "work_task_type", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_work_task_type_name", columnNames = {"name", "knowledge_domain_id", "knowledge_level_id"})
+@Table(name = "work_type", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_work_type_name", columnNames = {"name", "knowledge_domain_id", "knowledge_level_id"})
 })
 @Audited
 public class WorkType implements

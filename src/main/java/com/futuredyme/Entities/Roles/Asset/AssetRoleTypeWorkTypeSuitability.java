@@ -19,7 +19,7 @@ import static com.futuredyme.ServiceLayers.V2.Services.AbstractTriIntersectionSe
  * */
 @Entity
 @Table(name = "asset_role_work_task_suitability", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_asset_role_type_work_task_type_suitability", columnNames = {"asset_role_type_id", "work_task_type_id", "asset_id"})
+        @UniqueConstraint(name = "uc_asset_role_type_work_type_suitability", columnNames = {"asset_role_type_id", "work_type_id", "asset_id"})
 })
 @Audited
 public class AssetRoleTypeWorkTypeSuitability implements
@@ -41,7 +41,7 @@ public class AssetRoleTypeWorkTypeSuitability implements
     private AssetRoleType assetRoleType;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "work_task_type_id", nullable = false)
+    @JoinColumn(name = "work_type_id", nullable = false)
     private WorkType workType;
 
     @ManyToOne(optional = false)

@@ -19,7 +19,7 @@ public class TaskSequenceSchemaItem {
     @Setter
     @Getter
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    @JoinColumn(name = "work_task_type_id")
+    @JoinColumn(name = "work_type_id")
     private WorkType workType;
 
     @Setter

@@ -21,7 +21,7 @@ public class RelevantAssetRoleSuitability implements ResourceRoleSuitabilityWith
     @EmbeddedId
     private RelevantAssetRoleSuitabilityId id;
 
-    @Column(name = "work_task_type_id")
+    @Column(name = "work_type_id")
     private Long workTypeId;
 
     @Column(name = "asset_role_type_id")

@@ -99,7 +99,7 @@ public enum BatchComparator {
     BOX_TOTAL_TASK_COUNT(
             factory -> Comparator.comparing(factory::getTotalBoxTaskCount),
             false),
-    WORK_TASK_TYPE_INDEX(
+    WORK_TYPE_INDEX(
             factory -> {
         Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> workTypeIndex = (batch1, batch2) -> {
             if (batch1.equals(batch2)) return 0;

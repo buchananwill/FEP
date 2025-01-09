@@ -323,15 +323,15 @@ create sequence work_task_series_unit_seq
 
 alter sequence work_task_series_unit_seq owner to postgres;
 
-create sequence work_task_type_cycle_layer_exclusion_seq
+create sequence work_type_cycle_layer_exclusion_seq
     increment by 50;
 
-alter sequence work_task_type_cycle_layer_exclusion_seq owner to postgres;
+alter sequence work_type_cycle_layer_exclusion_seq owner to postgres;
 
-create sequence work_task_type_seq
+create sequence work_type_seq
     increment by 50;
 
-alter sequence work_task_type_seq owner to postgres;
+alter sequence work_type_seq owner to postgres;
 
 create sequence work_task_utilization_seq
     increment by 50;
@@ -378,10 +378,10 @@ create sequence knowledge_domain_closure_seq
 
 alter sequence knowledge_domain_closure_seq owner to postgres;
 
-create sequence work_task_type_name_seq
+create sequence work_type_name_seq
     increment by 50;
 
-alter sequence work_task_type_name_seq owner to postgres;
+alter sequence work_type_name_seq owner to postgres;
 
 create sequence static_delivery_allocation_item_unit_seq
     increment by 50;
@@ -701,7 +701,7 @@ create table asset_role_work_task_suitability_aud
     rating             real,
     asset_id           bigint,
     asset_role_type_id bigint,
-    work_task_type_id  bigint,
+    work_type_id  bigint,
     primary key (rev, id)
 );
 
@@ -1172,7 +1172,7 @@ create table provider_role_type_closure_aud
 alter table provider_role_type_closure_aud
     owner to postgres;
 
-create table provider_role_type_work_task_type_suitability_aud
+create table provider_role_type_work_type_suitability_aud
 (
     id                    bigint  not null,
     rev                   integer not null
@@ -1182,11 +1182,11 @@ create table provider_role_type_work_task_type_suitability_aud
     rating                real,
     party_id              bigint,
     provider_role_type_id bigint,
-    work_task_type_id     bigint,
+    work_type_id     bigint,
     primary key (rev, id)
 );
 
-alter table provider_role_type_work_task_type_suitability_aud
+alter table provider_role_type_work_type_suitability_aud
     owner to postgres;
 
 create table resource_requirement_item_aud
@@ -1199,8 +1199,8 @@ create table resource_requirement_item_aud
     number_required                        integer,
     asset_role_type_id                     bigint,
     provider_role_type_id                  bigint,
-    work_task_type_resource_requirement_id bigint,
-    work_task_type_id                      bigint,
+    work_type_resource_requirement_id bigint,
+    work_type_id                      bigint,
     primary key (rev, id)
 );
 
@@ -1445,7 +1445,7 @@ create table task_sequence_schema_item_aud
     revtype                 smallint,
     sequence_position       integer,
     task_sequence_schema_id bigint,
-    work_task_type_id       bigint,
+    work_type_id       bigint,
     primary key (rev, id)
 );
 
@@ -1650,7 +1650,7 @@ create table work_project_series_aud
     work_project_series_assignment_id bigint,
     completed_status                  boolean,
     work_project_series_schema        bigint,
-    work_task_type_id                 bigint,
+    work_type_id                 bigint,
     primary key (rev, id)
 );
 
@@ -1716,7 +1716,7 @@ create table work_project_series_schema_aud
     name                   varchar(255),
     user_to_provider_ratio real,
     work_project_bandwidth integer,
-    work_task_type_id      bigint,
+    work_type_id      bigint,
     id                     bigint  not null,
     constraint pk_work_project_series_schema_aud
         primary key (rev, id)
@@ -1805,7 +1805,7 @@ create table work_task_series_aud
             references revinfo,
     revtype                smallint,
     work_project_series_id uuid,
-    work_task_type_id      bigint,
+    work_type_id      bigint,
     cycle_subspan_group_id bigint,
     primary key (rev, id)
 );
@@ -1850,7 +1850,7 @@ create table work_task_series_unit_enrollment_aud
 alter table work_task_series_unit_enrollment_aud
     owner to postgres;
 
-create table work_task_type_aud
+create table work_type_aud
 (
     id                                     bigint  not null,
     rev                                    integer not null
@@ -1858,17 +1858,17 @@ create table work_task_type_aud
             references revinfo,
     revtype                                smallint,
     short_code                             varchar(2),
-    work_task_type_resource_requirement_id bigint,
+    work_type_resource_requirement_id bigint,
     knowledge_domain_id                    bigint,
     knowledge_level_id                     bigint,
     name                                   bigint,
     primary key (rev, id)
 );
 
-alter table work_task_type_aud
+alter table work_type_aud
     owner to postgres;
 
-create table work_task_type_cycle_layer_exclusion_aud
+create table work_type_cycle_layer_exclusion_aud
 (
     id                bigint  not null,
     rev               integer not null
@@ -1876,11 +1876,11 @@ create table work_task_type_cycle_layer_exclusion_aud
             references revinfo,
     revtype           smallint,
     cycle_layer_id    bigint,
-    work_task_type_id bigint,
+    work_type_id bigint,
     primary key (rev, id)
 );
 
-alter table work_task_type_cycle_layer_exclusion_aud
+alter table work_type_cycle_layer_exclusion_aud
     owner to postgres;
 
 create table work_task_utilization_aud
@@ -2015,21 +2015,21 @@ create table knowledge_level_series_aud
 alter table knowledge_level_series_aud
     owner to postgres;
 
-create table work_task_type_name_aud
+create table work_type_name_aud
 (
     rev                     integer not null
-        constraint fk_work_task_type_name_aud_on_rev
+        constraint fk_work_type_name_aud_on_rev
             references revinfo,
     revtype                 smallint,
     id                      bigint  not null,
     name                    varchar(255),
     color_id                bigint,
     work_validation_type_id bigint,
-    constraint pk_work_task_type_name_aud
+    constraint pk_work_type_name_aud
         primary key (rev, id)
 );
 
-alter table work_task_type_name_aud
+alter table work_type_name_aud
     owner to postgres;
 
 create table static_delivery_allocation_item_unit_aud
@@ -2611,23 +2611,23 @@ create table knowledge_domain_closure
 alter table knowledge_domain_closure
     owner to postgres;
 
-create table work_task_type_name
+create table work_type_name
 (
     id                      bigint not null
-        constraint pk_work_task_type_name
+        constraint pk_work_type_name
             primary key,
     name                    varchar(255),
     color_id                bigint
-        constraint fk_work_task_type_name_on_color
+        constraint fk_work_type_name_on_color
             references color,
     work_validation_type_id bigint
         references work_validation_type
 );
 
-alter table work_task_type_name
+alter table work_type_name
     owner to postgres;
 
-create table work_task_type
+create table work_type
 (
     id                  bigint not null
         primary key,
@@ -2638,13 +2638,13 @@ create table work_task_type
         constraint fks6n5d3ha9w1sbeuufqv323v91
             references knowledge_level,
     name                bigint not null
-        constraint fk_work_task_type_on_name
-            references work_task_type_name,
-    constraint uc_work_task_type_name
+        constraint fk_work_type_on_name
+            references work_type_name,
+    constraint uc_work_type_name
         unique (name, knowledge_domain_id, knowledge_level_id)
 );
 
-alter table work_task_type
+alter table work_type
     owner to postgres;
 
 create table resource_requirement_item
@@ -2657,9 +2657,9 @@ create table resource_requirement_item
     provider_role_type_id bigint
         constraint fkt23n7p4l3cb79idnyo5slt11n
             references provider_role_type,
-    work_task_type_id     bigint not null
-        constraint fk_resource_requirement_item_on_work_task_type
-            references work_task_type
+    work_type_id     bigint not null
+        constraint fk_resource_requirement_item_on_work_type
+            references work_type
 );
 
 alter table resource_requirement_item
@@ -2676,11 +2676,11 @@ create table asset_role_work_task_suitability
     asset_role_type_id bigint not null
         constraint fkjme5r8phvix39sb8u5ge7gak4
             references asset_role_type,
-    work_task_type_id  bigint not null
+    work_type_id  bigint not null
         constraint fklaxtk19vl87ukey5osymw16gl
-            references work_task_type,
-    constraint uc_asset_role_type_work_task_type_suitability
-        unique (asset_role_type_id, work_task_type_id, asset_id)
+            references work_type,
+    constraint uc_asset_role_type_work_type_suitability
+        unique (asset_role_type_id, work_type_id, asset_id)
 );
 
 alter table asset_role_work_task_suitability
@@ -2699,7 +2699,7 @@ create table party_role_relationship
             references user_role,
     service_product_type       bigint
         constraint fk6jgcbc8ns3x7s5glhcsk50pme
-            references work_task_type,
+            references work_type,
     from_date                  timestamp,
     thru_date                  timestamp,
     constraint ukjorl8bf8xpcvdo485sfjcudxg
@@ -2709,7 +2709,7 @@ create table party_role_relationship
 alter table party_role_relationship
     owner to postgres;
 
-create table provider_role_type_work_task_type_suitability
+create table provider_role_type_work_type_suitability
 (
     id                    bigint not null
         primary key,
@@ -2720,14 +2720,14 @@ create table provider_role_type_work_task_type_suitability
     provider_role_type_id bigint not null
         constraint fkfbbycb2u48hw85gexoyv4jlut
             references provider_role_type,
-    work_task_type_id     bigint not null
+    work_type_id     bigint not null
         constraint fkf1ut209shlkdahc1ldibkdx5u
-            references work_task_type,
-    constraint uc_provider_role_type_work_task_type_suitability
-        unique (party_id, provider_role_type_id, work_task_type_id)
+            references work_type,
+    constraint uc_provider_role_type_work_type_suitability
+        unique (party_id, provider_role_type_id, work_type_id)
 );
 
-alter table provider_role_type_work_task_type_suitability
+alter table provider_role_type_work_type_suitability
     owner to postgres;
 
 create table task_sequence_schema_item
@@ -2738,9 +2738,9 @@ create table task_sequence_schema_item
     task_sequence_schema_id bigint  not null
         constraint fk67d7jdwomnxfdwiur1k84o028
             references task_sequence_schema,
-    work_task_type_id       bigint
+    work_type_id       bigint
         constraint fkppn9811echgu8876or47mi7bw
-            references work_task_type
+            references work_type
 );
 
 alter table task_sequence_schema_item
@@ -2750,9 +2750,9 @@ create table work_project_series_schema
 (
     name                   varchar(255),
     user_to_provider_ratio real,
-    work_task_type_id      bigint not null
+    work_type_id      bigint not null
         constraint fksmx99ng30kk1l9vjxiw3wbc7i
-            references work_task_type,
+            references work_type,
     id                     bigint not null
         primary key
 );
@@ -2962,9 +2962,9 @@ create table work_project_series
     work_project_series_schema bigint  not null
         constraint fk_work_project_series_on_work_project_series_schema
             references work_project_series_schema,
-    work_task_type_id          bigint  not null
-        constraint fk_work_project_series_on_work_task_type
-            references work_task_type
+    work_type_id          bigint  not null
+        constraint fk_work_project_series_on_work_type
+            references work_type
 );
 
 alter table work_project_series
@@ -3098,7 +3098,7 @@ create table work_task
             references role,
     type_id               bigint
         constraint fkfscpbaujvjcj4m0hfegqd8tky
-            references work_task_type,
+            references work_type,
     work_project_id       bigint
         constraint fk21wesbhvu091b77mx80xjhufj
             references work_project
@@ -3114,9 +3114,9 @@ create table work_task_series
     work_project_series_id uuid
         constraint fk1bev9snpt3subw7vghcvu49y3
             references work_project_series,
-    work_task_type_id      bigint
+    work_type_id      bigint
         constraint fk26xvrxrop6qf7phsbog8rej5b
-            references work_task_type,
+            references work_type,
     cycle_subspan_group_id bigint
         constraint fk_work_task_series_on_cycle_subspan_group
             references cycle_subspan_group,
@@ -3149,21 +3149,21 @@ create table work_task_series_unit
 alter table work_task_series_unit
     owner to postgres;
 
-create table work_task_type_cycle_layer_exclusion
+create table work_type_cycle_layer_exclusion
 (
     id                bigint not null
         primary key,
     cycle_layer_id    bigint not null
         constraint fk4k07svi17of4cfaemlmm8k31f
             references cycle_layer,
-    work_task_type_id bigint not null
+    work_type_id bigint not null
         constraint fkesrpnaubfquddkr224vy0nla7
-            references work_task_type,
-    constraint uc_work_task_type_cycle_layer_exclusion
-        unique (work_task_type_id, cycle_layer_id)
+            references work_type,
+    constraint uc_work_type_cycle_layer_exclusion
+        unique (work_type_id, cycle_layer_id)
 );
 
-alter table work_task_type_cycle_layer_exclusion
+alter table work_type_cycle_layer_exclusion
     owner to postgres;
 
 create table work_task_utilization
@@ -3437,7 +3437,7 @@ GROUP BY cy.id;
 alter table cycle_aggregate_view
     owner to postgres;
 
-create view work_task_type_view
+create view work_type_view
             (id, task_type_name, knowledge_domain_name, short_code, knowledge_level_name, level_ordinal,
              knowledge_level_series_name, work_validation_type_name)
 as
@@ -3449,92 +3449,92 @@ SELECT wtt.id,
        kl.level_ordinal,
        kls.name  AS knowledge_level_series_name,
        wvt.name  AS work_validation_type_name
-FROM work_task_type wtt
-         JOIN work_task_type_name wttn ON wtt.name = wttn.id
+FROM work_type wtt
+         JOIN work_type_name wttn ON wtt.name = wttn.id
          LEFT JOIN knowledge_level kl ON wtt.knowledge_level_id = kl.id
          LEFT JOIN knowledge_domain kd ON wtt.knowledge_domain_id = kd.id
          LEFT JOIN knowledge_level_series kls ON kl.knowledge_level_series_id = kls.id
          LEFT JOIN work_validation_type wvt ON wttn.work_validation_type_id = wvt.id;
 
-alter table work_task_type_view
+alter table work_type_view
     owner to postgres;
 
 create view relevant_provider_role_suitabilities
-            (work_task_type_id, resource_requirement_item_id, provider_role_type_id, party_id) as
-SELECT rri.work_task_type_id,
+            (work_type_id, resource_requirement_item_id, provider_role_type_id, party_id) as
+SELECT rri.work_type_id,
        rri.id AS resource_requirement_item_id,
        rri.provider_role_type_id,
        rt_wtt_s.party_id
 FROM resource_requirement_item rri
-         JOIN provider_role_type_work_task_type_suitability rt_wtt_s
+         JOIN provider_role_type_work_type_suitability rt_wtt_s
               ON rri.provider_role_type_id = rt_wtt_s.provider_role_type_id AND
-                 rri.work_task_type_id = rt_wtt_s.work_task_type_id
+                 rri.work_type_id = rt_wtt_s.work_type_id
 WHERE rt_wtt_s.rating > 0::DOUBLE PRECISION;
 
 alter table relevant_provider_role_suitabilities
     owner to postgres;
 
 create view individual_classifications_on_provider_role_suitability
-            (work_task_type_id, resource_requirement_item_id, provider_role_type_id, party_subset)
+            (work_type_id, resource_requirement_item_id, provider_role_type_id, party_subset)
 as
-SELECT rri.work_task_type_id,
+SELECT rri.work_type_id,
        rri.id                                                                                            AS resource_requirement_item_id,
        rri.provider_role_type_id,
        COALESCE(STRING_AGG(rt_wtt_s.party_id::TEXT, ','::TEXT ORDER BY rt_wtt_s.party_id),
                 'NULL'::TEXT)                                                                            AS party_subset
 FROM resource_requirement_item rri
-         LEFT JOIN provider_role_type_work_task_type_suitability rt_wtt_s
+         LEFT JOIN provider_role_type_work_type_suitability rt_wtt_s
                    ON rri.provider_role_type_id = rt_wtt_s.provider_role_type_id AND
-                      rri.work_task_type_id = rt_wtt_s.work_task_type_id AND rt_wtt_s.rating > 0::DOUBLE PRECISION
+                      rri.work_type_id = rt_wtt_s.work_type_id AND rt_wtt_s.rating > 0::DOUBLE PRECISION
 WHERE rri.provider_role_type_id IS NOT NULL
-GROUP BY rri.work_task_type_id, rri.id;
+GROUP BY rri.work_type_id, rri.id;
 
 alter table individual_classifications_on_provider_role_suitability
     owner to postgres;
 
-create view combined_classifications_on_provider_role_suitability(work_task_type_id, num_inner_sets, classification_list) as
-SELECT work_task_type_id,
+create view combined_classifications_on_provider_role_suitability(work_type_id, num_inner_sets, classification_list) as
+SELECT work_type_id,
        COUNT(resource_requirement_item_id)                                AS num_inner_sets,
        STRING_AGG(party_subset, ';'::TEXT ORDER BY provider_role_type_id) AS classification_list
 FROM individual_classifications_on_provider_role_suitability
-GROUP BY work_task_type_id;
+GROUP BY work_type_id;
 
 alter table combined_classifications_on_provider_role_suitability
     owner to postgres;
 
 create view classification_with_available_parties_count
-            (work_task_type_id, classification_list, num_inner_sets, available_parties, classification_set_id) as
-SELECT cc.work_task_type_id,
+            (work_type_id, classification_list, num_inner_sets, available_parties, classification_set_id) as
+SELECT cc.work_type_id,
        cc.classification_list,
        cc.num_inner_sets,
        COUNT(DISTINCT rs.party_id)                         AS available_parties,
        DENSE_RANK() OVER (ORDER BY cc.classification_list) AS classification_set_id
 FROM combined_classifications_on_provider_role_suitability cc
-         JOIN relevant_provider_role_suitabilities rs ON rs.work_task_type_id = cc.work_task_type_id
-GROUP BY cc.work_task_type_id, cc.classification_list, cc.num_inner_sets;
+         JOIN relevant_provider_role_suitabilities rs ON rs.work_type_id = cc.work_type_id
+GROUP BY cc.work_type_id, cc.classification_list, cc.num_inner_sets;
 
 alter table classification_with_available_parties_count
     owner to postgres;
 
 create view relevant_asset_role_suitabilities
-            (work_task_type_id, resource_requirement_item_id, asset_role_type_id, asset_id) as
-SELECT rri.work_task_type_id,
+            (work_type_id, resource_requirement_item_id, asset_role_type_id, asset_id) as
+SELECT rri.work_type_id,
        rri.id AS resource_requirement_item_id,
        rri.asset_role_type_id,
        rt_wtt_s.asset_id
 FROM resource_requirement_item rri
          JOIN asset_role_work_task_suitability rt_wtt_s
               ON rri.asset_role_type_id = rt_wtt_s.asset_role_type_id AND
-                 rri.work_task_type_id = rt_wtt_s.work_task_type_id
+                 rri.work_type_id = rt_wtt_s.work_type_id
 WHERE rt_wtt_s.rating > 0::DOUBLE PRECISION;
 
 alter table relevant_asset_role_suitabilities
     owner to postgres;
 
 create view individual_classifications_on_asset_role_suitability
-            (work_task_type_id, resource_requirement_item_id, asset_role_type_id, asset_subset)
+            (work_type_id, resource_requirement_item_id, asset_role_type_id, asset_subset)
 as
-SELECT rri.work_task_type_id,
+SELECT rri.work_type_id,
        rri.id                                                                                            AS resource_requirement_item_id,
        rri.asset_role_type_id,
        COALESCE(STRING_AGG(rt_wtt_s.asset_id::TEXT, ','::TEXT ORDER BY rt_wtt_s.asset_id),
@@ -3542,33 +3542,33 @@ SELECT rri.work_task_type_id,
 FROM resource_requirement_item rri
          LEFT JOIN asset_role_work_task_suitability rt_wtt_s
                    ON rri.asset_role_type_id = rt_wtt_s.asset_role_type_id AND
-                      rri.work_task_type_id = rt_wtt_s.work_task_type_id AND rt_wtt_s.rating > 0::DOUBLE PRECISION
+                      rri.work_type_id = rt_wtt_s.work_type_id AND rt_wtt_s.rating > 0::DOUBLE PRECISION
 WHERE rri.asset_role_type_id IS NOT NULL
-GROUP BY rri.work_task_type_id, rri.id;
+GROUP BY rri.work_type_id, rri.id;
 
 alter table individual_classifications_on_asset_role_suitability
     owner to postgres;
 
-create view combined_classifications_on_asset_role_suitability(work_task_type_id, num_inner_sets, classification_list) as
-SELECT work_task_type_id,
+create view combined_classifications_on_asset_role_suitability(work_type_id, num_inner_sets, classification_list) as
+SELECT work_type_id,
        COUNT(resource_requirement_item_id)                             AS num_inner_sets,
        STRING_AGG(asset_subset, ';'::TEXT ORDER BY asset_role_type_id) AS classification_list
 FROM individual_classifications_on_asset_role_suitability
-GROUP BY work_task_type_id;
+GROUP BY work_type_id;
 
 alter table combined_classifications_on_asset_role_suitability
     owner to postgres;
 
 create view classification_with_available_assets_count
-            (work_task_type_id, classification_list, num_inner_sets, available_assets, classification_set_id) as
-SELECT cc.work_task_type_id,
+            (work_type_id, classification_list, num_inner_sets, available_assets, classification_set_id) as
+SELECT cc.work_type_id,
        cc.classification_list,
        cc.num_inner_sets,
        COUNT(DISTINCT rs.asset_id)                         AS available_assets,
        DENSE_RANK() OVER (ORDER BY cc.classification_list) AS classification_set_id
 FROM combined_classifications_on_asset_role_suitability cc
-         JOIN relevant_asset_role_suitabilities rs ON rs.work_task_type_id = cc.work_task_type_id
-GROUP BY cc.work_task_type_id, cc.classification_list, cc.num_inner_sets;
+         JOIN relevant_asset_role_suitabilities rs ON rs.work_type_id = cc.work_type_id
+GROUP BY cc.work_type_id, cc.classification_list, cc.num_inner_sets;
 
 alter table classification_with_available_assets_count
     owner to postgres;
@@ -3677,7 +3677,7 @@ FROM work_schema_node_assignment wsna
 alter table work_schema_nodes_in_allocation_tree
     owner to postgres;
 
-create view task_area_per_work_task_type
+create view task_area_per_work_type
             (task_area, id, task_type_name, knowledge_domain_name, short_code, knowledge_level_name, level_ordinal,
              knowledge_level_series_name, delivery_validation_name)
 as
@@ -3690,15 +3690,15 @@ SELECT aggregated_data.task_area,
        wttv.level_ordinal,
        wttv.knowledge_level_series_name,
        wttv.work_validation_type_name AS delivery_validation_name
-FROM work_task_type_view wttv
-         JOIN (SELECT wpss.work_task_type_id,
+FROM work_type_view wttv
+         JOIN (SELECT wpss.work_type_id,
                       SUM(wsniat.total_allocation_area) AS task_area
                FROM work_schema_nodes_in_allocation_tree wsniat
                         JOIN work_project_series_schema wpss
                              ON wsniat.work_project_series_schema_id = wpss.id
-               GROUP BY wpss.work_task_type_id) aggregated_data ON wttv.id = aggregated_data.work_task_type_id;
+               GROUP BY wpss.work_type_id) aggregated_data ON wttv.id = aggregated_data.work_type_id;
 
-alter table task_area_per_work_task_type
+alter table task_area_per_work_type
     owner to postgres;
 
 create view task_area_per_knowledge_domain(task_area, id, name, short_code, color_id) as
@@ -3710,8 +3710,8 @@ SELECT aggregated_data.task_area,
 FROM knowledge_domain kd
          JOIN (SELECT kd_1.id,
                       SUM(wttwtaa.task_area) AS task_area
-               FROM task_area_per_work_task_type wttwtaa
-                        JOIN work_task_type wtt ON wttwtaa.id = wtt.id
+               FROM task_area_per_work_type wttwtaa
+                        JOIN work_type wtt ON wttwtaa.id = wtt.id
                         JOIN knowledge_domain kd_1 ON wtt.knowledge_domain_id = kd_1.id
                GROUP BY kd_1.id) aggregated_data ON kd.id = aggregated_data.id;
 
@@ -3728,8 +3728,8 @@ SELECT aggregated_data.task_area,
 FROM knowledge_level kl
          JOIN (SELECT kl_1.id,
                       SUM(tapwtt.task_area) AS task_area
-               FROM task_area_per_work_task_type tapwtt
-                        JOIN work_task_type wtt ON tapwtt.id = wtt.id
+               FROM task_area_per_work_type tapwtt
+                        JOIN work_type wtt ON tapwtt.id = wtt.id
                         JOIN knowledge_level kl_1 ON kl_1.id = wtt.knowledge_level_id
                GROUP BY kl_1.id) aggregated_data ON kl.id = aggregated_data.id;
 
@@ -4015,14 +4015,14 @@ ORDER BY start_time;
 alter table cycle_subspan_index
     owner to postgres;
 
-create view work_task_type_area_index(work_task_type_index, id, task_area) as
-SELECT ROW_NUMBER() OVER (ORDER BY task_area DESC) AS work_task_type_index,
+create view work_type_area_index(work_type_index, id, task_area) as
+SELECT ROW_NUMBER() OVER (ORDER BY task_area DESC) AS work_type_index,
        id,
        task_area
-FROM task_area_per_work_task_type tabwtt
+FROM task_area_per_work_type tabwtt
 ORDER BY task_area;
 
-alter table work_task_type_area_index
+alter table work_type_area_index
     owner to postgres;
 
 create view person_first_name_last_name(person_id, first_name_last_name) as
@@ -4085,7 +4085,7 @@ SELECT wpss.id,
        wttv.knowledge_level_name,
        dal.allocation_list
 FROM work_project_series_schema wpss
-         LEFT JOIN work_task_type_view wttv ON wttv.id = wpss.work_task_type_id
+         LEFT JOIN work_type_view wttv ON wttv.id = wpss.work_type_id
          LEFT JOIN delivery_allocation_lists dal ON wpss.id = dal.work_project_series_schema_id;
 
 alter table work_project_series_schema_summary
@@ -4164,8 +4164,8 @@ SELECT pn_first.value AS first_name,
        wttv.knowledge_level_name,
        wtt_prt_sv.rating
 FROM person p
-         JOIN provider_role_type_work_task_type_suitability wtt_prt_sv ON wtt_prt_sv.party_id = p.id
-         JOIN work_task_type_view wttv ON wttv.id = wtt_prt_sv.work_task_type_id
+         JOIN provider_role_type_work_type_suitability wtt_prt_sv ON wtt_prt_sv.party_id = p.id
+         JOIN work_type_view wttv ON wttv.id = wtt_prt_sv.work_type_id
          JOIN provider_role_type prt ON wtt_prt_sv.provider_role_type_id = prt.id
          LEFT JOIN person_name pn_first ON p.id = pn_first.person_id AND pn_first.name_ordinal = 1
          LEFT JOIN person_name pn_last ON p.id = pn_last.person_id AND pn_last.name_ordinal = 0;
@@ -4187,7 +4187,7 @@ SELECT ass.name,
        wtt_prt_sv.rating
 FROM asset ass
          JOIN asset_role_work_task_suitability wtt_prt_sv ON wtt_prt_sv.asset_id = ass.id
-         JOIN work_task_type_view wttv ON wttv.id = wtt_prt_sv.work_task_type_id
+         JOIN work_type_view wttv ON wttv.id = wtt_prt_sv.work_type_id
          JOIN asset_type asst ON ass.type_id = asst.id
          JOIN asset_role_type art ON wtt_prt_sv.asset_role_type_id = art.id;
 
@@ -4257,8 +4257,8 @@ SELECT rri.id,
        wttv.knowledge_level_name,
        prt.name AS provider_role_type_name,
        art.name AS asset_role_type_name
-FROM work_task_type_view wttv
-         LEFT JOIN resource_requirement_item rri ON wttv.id = rri.work_task_type_id
+FROM work_type_view wttv
+         LEFT JOIN resource_requirement_item rri ON wttv.id = rri.work_type_id
          LEFT JOIN asset_role_type art ON rri.asset_role_type_id = art.id
          LEFT JOIN provider_role_type prt ON prt.id = rri.provider_role_type_id;
 

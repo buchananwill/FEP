@@ -111,7 +111,7 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
      *  Returns the immediate type of the ServiceProductCycleSchema, which corresponds to teaching a specific subject type (e.g. Pure Maths, or Orgnanic Chemistry, distinct from Maths or Chemistry) to a specific year group.
      */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "work_task_type_id", nullable = false)
+    @JoinColumn(name = "work_type_id", nullable = false)
     private WorkType workType;
 
     @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = {CascadeType.ALL}, fetch = FetchType.LAZY, orphanRemoval = true)

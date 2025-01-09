@@ -21,7 +21,7 @@ import java.util.Optional;
 public class ResourceRequirementItem implements SelfSerializing<ResourceRequirementItem, ResourceRequirementItemDto, Long> {
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "work_task_type_id", nullable = false)
+    @JoinColumn(name = "work_type_id", nullable = false)
     private WorkType workType;
 
     @Setter

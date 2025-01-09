@@ -18,13 +18,13 @@ import org.hibernate.annotations.Immutable;
 @Setter
 @Entity
 @Immutable
-@Table(name = "work_task_type_task_area_rank")
+@Table(name = "work_type_task_area_rank")
 public class WorkTypeAreaRank implements SelfSerializing<WorkTypeAreaRank, WorkTypeAreaRankDto, Long> {
     @Id
     @Column(name = "id")
     private Long id;
 
-    @Column(name = "work_task_type_rank")
+    @Column(name = "work_type_rank")
     private Integer workTypeRank;
 
     @Column(name = "task_area")

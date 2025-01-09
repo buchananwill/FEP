@@ -13,7 +13,7 @@ import org.hibernate.annotations.Immutable;
 @Setter
 @Entity
 @Immutable
-@Table(name = "work_task_type_view")
+@Table(name = "work_type_view")
 public class WorkTypeView {
 
 

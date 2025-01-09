@@ -74,7 +74,7 @@ AssetRoleTypeBatchService.class
             )
     ),
 
-    ASSET_ROLE_TYPE_WORK_TASK_TYPE_SUITABILITY(
+    ASSET_ROLE_TYPE_WORK_TYPE_SUITABILITY(
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
@@ -285,7 +285,7 @@ ProviderRoleTypeBatchService.class
             )
     ),
 
-    PROVIDER_ROLE_TYPE_WORK_TASK_TYPE_SUITABILITY(
+    PROVIDER_ROLE_TYPE_WORK_TYPE_SUITABILITY(
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
@@ -424,7 +424,7 @@ WorkSchemaNodeAssignmentBatchService.class
             )
     ),
 
-    WORK_TASK_TYPE(
+    WORK_TYPE(
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
@@ -433,7 +433,7 @@ WorkTypeBatchService.class
             )
     ),
 
-    WORK_TASK_TYPE_NAME(
+    WORK_TYPE_NAME(
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},

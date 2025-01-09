@@ -16,7 +16,7 @@ import org.hibernate.envers.Audited;
 @Setter
 @Getter
 @Entity
-@Table(name = "work_task_type_name")
+@Table(name = "work_type_name")
 @Audited
 public class WorkTypeCategory implements SelfSerializing<WorkTypeCategory, WorkTypeCategoryDto, Long>, Nameable {
     @Id

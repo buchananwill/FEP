@@ -6,8 +6,8 @@ import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
 @Entity
-@Table(name = "work_task_type_cycle_layer_exclusion", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_work_task_type_cycle_layer_exclusion", columnNames = {"work_task_type_id", "cycle_layer_id"})
+@Table(name = "work_type_cycle_layer_exclusion", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_work_type_cycle_layer_exclusion", columnNames = {"work_type_id", "cycle_layer_id"})
 })
 @Audited
 public class WorkTypeCycleLayerExclusion {
@@ -17,7 +17,7 @@ public class WorkTypeCycleLayerExclusion {
     private Long id;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "work_task_type_id", nullable = false)
+    @JoinColumn(name = "work_type_id", nullable = false)
     private WorkType workType;
 
     @ManyToOne(optional = false)
