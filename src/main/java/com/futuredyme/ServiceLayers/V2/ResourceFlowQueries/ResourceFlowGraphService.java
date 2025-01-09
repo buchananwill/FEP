@@ -4,6 +4,7 @@ import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryInterface;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryMapRecord;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowResponse;
 import com.futuredyme.Entities.Party.Party;
+import com.futuredyme.EntityViews.Party.IndividualClassificationsOnProviderRoleSuitability;
 import com.futuredyme.EntityViews.ResourceRoleSuitability;
 import com.futuredyme.ServiceLayers.Repositories.IndividualClassificationsOnProviderRoleSuitabilityRepository;
 import com.futuredyme.ServiceLayers.Repositories.RelevantProviderRoleSuitabilityRepository;
@@ -38,12 +39,6 @@ public class ResourceFlowGraphService {
         this.partyRepository = partyRepository;
     }
 
-    @Transactional
-    public ResourceFlowResponse buildGraph(ResourceFlowQueryMapRecord query) {
-
-        return new PerQueryResourceFlowGraphBuilder<>(this::getResourceFlowInputData).getResourceFlowResponse(query);
-
-    }
 
         // Disabling until the punch card system is fully re-designed TODO: Re-implement.
     private @NotNull ResourceFlowNodesData getResourceFlowInputData(ResourceFlowQueryInterface query1) {
@@ -60,14 +55,6 @@ public class ResourceFlowGraphService {
     }
 
 
-    @Transactional(readOnly = true)
-    public ResourceFlowResponse flowTestFullPlan() {
-        List<TaskAreaPerWorkTaskType> taskAreaList = taskAreaPerWorkTaskTypeRepository.findAll();
-        ResourceFlowQueryMapRecord resourceFlowQuery = getResourceFlowQuery(taskAreaList);
-        return getResourceFlowWithAllProviderAvailabilities(resourceFlowQuery);
-
-    }
-
     private static @NotNull ResourceFlowQueryMapRecord getResourceFlowQuery(List<TaskAreaPerWorkTaskType> taskAreaList) {
         Map<Integer, Integer> items = taskAreaList.stream().collect(Collectors.toMap(
                         TaskAreaPerWorkTaskType::getWorkTaskTypeIndex,
@@ -77,8 +64,8 @@ public class ResourceFlowGraphService {
         return new ResourceFlowQueryMapRecord(items);
     }
 
-    @Transactional(readOnly = true)
-    public ResourceFlowResponse getResourceFlowWithAllProviderAvailabilities(ResourceFlowQueryMapRecord resourceFlowQuery) {
+
+    private ResourceFlowResponse testResourceFlowWithAllProviderAvailabilities(ResourceFlowQueryMapRecord resourceFlowQuery) {
         ResourceFlowNodesData resourceFlowNodesData = getResourceFlowInputData(resourceFlowQuery);
         Set<Long> partyIdSet = resourceFlowNodesData.resourceRoleSuitabilities().stream().map(ResourceRoleSuitability::getBaseResourceId).collect(Collectors.toSet());
         List<Party> partyList = partyRepository.findAllById(partyIdSet);
@@ -91,6 +78,6 @@ public class ResourceFlowGraphService {
     @Transactional(readOnly = true)
     public ResourceFlowResponse flowTestWorkTaskTypeArea(List<TaskAreaPerWorkTaskType> taskAreaPerWorkTaskTypes) {
         ResourceFlowQueryMapRecord resourceFlowQuery = getResourceFlowQuery(taskAreaPerWorkTaskTypes);
-        return getResourceFlowWithAllProviderAvailabilities(resourceFlowQuery);
+        return testResourceFlowWithAllProviderAvailabilities(resourceFlowQuery);
     }
 }
