@@ -181,7 +181,7 @@ public class WorkProjectSeriesSchemaService extends AbstractBaseService<
     public void assignSchemasToNodes(List<WorkSchemaNodeManualDefinitionDto> manualDefinitionDtoList, Map<String, WorkSchemaNode> nameToSavedNodeMap) {
         List<WorkSchemaNodeManualDefinitionDto> dtosWithSchemaDefinitions = manualDefinitionDtoList.stream()
                 .filter(dto ->
-                        Stream.of(dto.knowledgeDomainName(), dto.knowledgeLevelName(), dto.taskTypeName(), dto.allocationList())
+                        Stream.of(dto.knowledgeDomainName(), dto.knowledgeLevelName(), dto.workTypeCategory(), dto.allocationList())
                                 .noneMatch(Objects::isNull)
                 ).toList();
 

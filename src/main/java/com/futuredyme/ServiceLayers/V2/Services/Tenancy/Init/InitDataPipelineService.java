@@ -7,6 +7,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 @Service
 public class InitDataPipelineService {
@@ -23,10 +24,10 @@ public class InitDataPipelineService {
 
     // TODO: Handle scenario of template not found (and other sad pathways).
     @Async
-    public void processInitialization(Long templateId) {
+    public void processInitialization(Long templateId, Consumer<Long> onSuccessConsumeEachTemplateId) {
         List<InitJsonTemplateDto> templates = initJsonTemplatePathwayHelper.getTopologicallySortedPathway(templateId);
 
         // Process the templates
-        initDataProcessor.process(templates);
+        initDataProcessor.process(templates, onSuccessConsumeEachTemplateId);
     }
 }

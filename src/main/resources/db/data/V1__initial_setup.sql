@@ -243,20 +243,20 @@ create sequence task_sequence_schema_seq
 
 alter sequence task_sequence_schema_seq owner to postgres;
 
-create sequence task_type_classification_feasibility_seq
+create sequence work_type_classification_feasibility_seq
     increment by 50;
 
-alter sequence task_type_classification_feasibility_seq owner to postgres;
+alter sequence work_type_classification_feasibility_seq owner to postgres;
 
-create sequence task_type_classification_item_seq
+create sequence work_type_classification_item_seq
     increment by 50;
 
-alter sequence task_type_classification_item_seq owner to postgres;
+alter sequence work_type_classification_item_seq owner to postgres;
 
-create sequence task_type_classification_seq
+create sequence work_type_classification_seq
     increment by 50;
 
-alter sequence task_type_classification_seq owner to postgres;
+alter sequence work_type_classification_seq owner to postgres;
 
 create sequence time_span_seq
     increment by 50;
@@ -378,10 +378,10 @@ create sequence knowledge_domain_closure_seq
 
 alter sequence knowledge_domain_closure_seq owner to postgres;
 
-create sequence work_type_name_seq
+create sequence work_type_category_seq
     increment by 50;
 
-alter sequence work_type_name_seq owner to postgres;
+alter sequence work_type_category_seq owner to postgres;
 
 create sequence static_delivery_allocation_item_unit_seq
     increment by 50;
@@ -2015,21 +2015,21 @@ create table knowledge_level_series_aud
 alter table knowledge_level_series_aud
     owner to postgres;
 
-create table work_type_name_aud
+create table work_type_category_aud
 (
     rev                     integer not null
-        constraint fk_work_type_name_aud_on_rev
+        constraint fk_work_type_category_aud_on_rev
             references revinfo,
     revtype                 smallint,
     id                      bigint  not null,
     name                    varchar(255),
     color_id                bigint,
     work_validation_type_id bigint,
-    constraint pk_work_type_name_aud
+    constraint pk_work_type_category_aud
         primary key (rev, id)
 );
 
-alter table work_type_name_aud
+alter table work_type_category_aud
     owner to postgres;
 
 create table static_delivery_allocation_item_unit_aud
@@ -2611,20 +2611,20 @@ create table knowledge_domain_closure
 alter table knowledge_domain_closure
     owner to postgres;
 
-create table work_type_name
+create table work_type_category
 (
     id                      bigint not null
-        constraint pk_work_type_name
+        constraint pk_work_type_category
             primary key,
     name                    varchar(255),
     color_id                bigint
-        constraint fk_work_type_name_on_color
+        constraint fk_work_type_category_on_color
             references color,
     work_validation_type_id bigint
         references work_validation_type
 );
 
-alter table work_type_name
+alter table work_type_category
     owner to postgres;
 
 create table work_type
@@ -2639,8 +2639,8 @@ create table work_type
             references knowledge_level,
     name                bigint not null
         constraint fk_work_type_on_name
-            references work_type_name,
-    constraint uc_work_type_name
+            references work_type_category,
+    constraint uc_work_type_category
         unique (name, knowledge_domain_id, knowledge_level_id)
 );
 
@@ -3438,11 +3438,11 @@ alter table cycle_aggregate_view
     owner to postgres;
 
 create view work_type_view
-            (id, task_type_name, knowledge_domain_name, short_code, knowledge_level_name, level_ordinal,
+            (id, work_type_category, knowledge_domain_name, short_code, knowledge_level_name, level_ordinal,
              knowledge_level_series_name, work_validation_type_name)
 as
 SELECT wtt.id,
-       wttn.name AS task_type_name,
+       wttn.name AS work_type_category,
        kd.name   AS knowledge_domain_name,
        kd.short_code,
        kl.name   AS knowledge_level_name,
@@ -3450,7 +3450,7 @@ SELECT wtt.id,
        kls.name  AS knowledge_level_series_name,
        wvt.name  AS work_validation_type_name
 FROM work_type wtt
-         JOIN work_type_name wttn ON wtt.name = wttn.id
+         JOIN work_type_category wttn ON wtt.name = wttn.id
          LEFT JOIN knowledge_level kl ON wtt.knowledge_level_id = kl.id
          LEFT JOIN knowledge_domain kd ON wtt.knowledge_domain_id = kd.id
          LEFT JOIN knowledge_level_series kls ON kl.knowledge_level_series_id = kls.id
@@ -3678,12 +3678,12 @@ alter table work_schema_nodes_in_allocation_tree
     owner to postgres;
 
 create view task_area_per_work_type
-            (task_area, id, task_type_name, knowledge_domain_name, short_code, knowledge_level_name, level_ordinal,
+            (task_area, id, work_type_category, knowledge_domain_name, short_code, knowledge_level_name, level_ordinal,
              knowledge_level_series_name, delivery_validation_name)
 as
 SELECT aggregated_data.task_area,
        wttv.id,
-       wttv.task_type_name,
+       wttv.work_type_category,
        wttv.knowledge_domain_name,
        wttv.short_code,
        wttv.knowledge_level_name,
@@ -4078,9 +4078,9 @@ alter table delivery_allocation_lists
     owner to postgres;
 
 create view work_project_series_schema_summary
-            (id, task_type_name, knowledge_domain_name, knowledge_level_name, allocation_list) as
+            (id, work_type_category, knowledge_domain_name, knowledge_level_name, allocation_list) as
 SELECT wpss.id,
-       wttv.task_type_name,
+       wttv.work_type_category,
        wttv.knowledge_domain_name,
        wttv.knowledge_level_name,
        dal.allocation_list
@@ -4092,7 +4092,7 @@ alter table work_project_series_schema_summary
     owner to postgres;
 
 create view work_schema_node_manual_definitions
-            (name, children_as, dominance_factor, priority, task_type_name, knowledge_domain_name, knowledge_level_name,
+            (name, children_as, dominance_factor, priority, work_type_category, knowledge_domain_name, knowledge_level_name,
              allocation_list, parent_node_name, auto)
 as
 SELECT wsn.name,
@@ -4103,7 +4103,7 @@ SELECT wsn.name,
            END         AS children_as,
        wsn.dominance_factor,
        wsn.priority,
-       wpss.task_type_name,
+       wpss.work_type_category,
        wpss.knowledge_domain_name,
        wpss.knowledge_level_name,
        wpss.allocation_list,
@@ -4126,9 +4126,9 @@ alter table work_schema_node_manual_definitions
     owner to postgres;
 
 create view auto_carousel_group_options
-            (carousel_group_name, task_type_name, knowledge_domain_name, knowledge_level_name, allocation_list) as
+            (carousel_group_name, work_type_category, knowledge_domain_name, knowledge_level_name, allocation_list) as
 SELECT cg.name AS carousel_group_name,
-       wpss.task_type_name,
+       wpss.work_type_category,
        wpss.knowledge_domain_name,
        wpss.knowledge_level_name,
        wpss.allocation_list
@@ -4154,12 +4154,12 @@ alter table knowledge_domains_with_parent_and_rgb
     owner to postgres;
 
 create view person_provider_suitability_summary
-            (first_name, last_name, provider_role_type_name, task_type_name, knowledge_domain_name,
+            (first_name, last_name, provider_role_type_name, work_type_category, knowledge_domain_name,
              knowledge_level_name, rating) as
 SELECT pn_first.value AS first_name,
        pn_last.value  AS last_name,
        prt.name       AS provider_role_type_name,
-       wttv.task_type_name,
+       wttv.work_type_category,
        wttv.knowledge_domain_name,
        wttv.knowledge_level_name,
        wtt_prt_sv.rating
@@ -4174,14 +4174,14 @@ alter table person_provider_suitability_summary
     owner to postgres;
 
 create view asset_role_suitability_summary
-            (name, asset_type_name, is_moveable, asset_role_type_name, task_type_name, knowledge_domain_name,
+            (name, asset_type_name, is_moveable, asset_role_type_name, work_type_category, knowledge_domain_name,
              knowledge_level_name, rating)
 as
 SELECT ass.name,
        asst.name AS asset_type_name,
        asst.is_moveable,
        art.name  AS asset_role_type_name,
-       wttv.task_type_name,
+       wttv.work_type_category,
        wttv.knowledge_domain_name,
        wttv.knowledge_level_name,
        wtt_prt_sv.rating
@@ -4216,7 +4216,7 @@ SELECT f_name.value                                 AS f_name,
        par.date_of_birth,
        ur.id,
        cg.name                                      AS carousel_group_name,
-       STRING_AGG((((((wpss.task_type_name::TEXT || '::'::TEXT) || wpss.knowledge_domain_name::TEXT) || '::'::TEXT) ||
+       STRING_AGG((((((wpss.work_type_category::TEXT || '::'::TEXT) || wpss.knowledge_domain_name::TEXT) || '::'::TEXT) ||
                     wpss.knowledge_level_name::TEXT) || '::'::TEXT) || wpss.allocation_list, ';'::TEXT
                   ORDER BY coi.preference_position) AS order_items
 FROM carousel_order_item coi
@@ -4249,10 +4249,10 @@ alter table cycle_subspan_definitions
     owner to postgres;
 
 create view resource_requirement_item_summary
-            (id, task_type_name, knowledge_domain_name, knowledge_level_name, provider_role_type_name,
+            (id, work_type_category, knowledge_domain_name, knowledge_level_name, provider_role_type_name,
              asset_role_type_name) as
 SELECT rri.id,
-       wttv.task_type_name,
+       wttv.work_type_category,
        wttv.knowledge_domain_name,
        wttv.knowledge_level_name,
        prt.name AS provider_role_type_name,

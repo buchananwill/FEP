@@ -8,7 +8,7 @@ import org.mapstruct.*;
 public interface ResourceRequirementItemSummaryMapper {
     @Mapping(source = "knowledgeLevelName", target = "workTypeViewId.knowledgeLevelName")
     @Mapping(source = "knowledgeDomainName", target = "workTypeViewId.knowledgeDomainName")
-    @Mapping(source = "taskTypeName", target = "workTypeViewId.taskTypeName")
+    @Mapping(source = "workTypeCategory", target = "workTypeViewId.workTypeCategory")
     ResourceRequirementItemSummary toEntity(ResourceRequirementItemSummaryDto resourceRequirementItemSummaryDto);
 
     @InheritInverseConfiguration(name = "toEntity")

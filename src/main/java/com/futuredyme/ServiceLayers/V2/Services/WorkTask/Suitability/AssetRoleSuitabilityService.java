@@ -79,9 +79,9 @@ public class AssetRoleSuitabilityService extends AbstractTriIntersectionService<
         Specification<AssetRoleTypeWorkTypeSuitability> specRoleTypeId = SpecificationUtils.createSpecification(root -> root.get("assetRoleType").get("id"), assetRoleTypeId);
         Specification<AssetRoleTypeWorkTypeSuitability> specRoleTypeName = SpecificationUtils.createSpecification(root -> root.get("assetRoleType").get("name"), assetRoleTypeName);
         Specification<AssetRoleTypeWorkTypeSuitability> specTaskTypeId = SpecificationUtils.createSpecification(root -> root.get("workType").get("id"), workTypeId);
-        Specification<AssetRoleTypeWorkTypeSuitability> specTaskTypeName = SpecificationUtils.createSpecification(root -> root.get("workType").get("name"), workTypeCategoryName);
+        Specification<AssetRoleTypeWorkTypeSuitability> specWorkTypeCategory = SpecificationUtils.createSpecification(root -> root.get("workType").get("name"), workTypeCategoryName);
         Specification<AssetRoleTypeWorkTypeSuitability> specRating = SpecificationUtils.createSpecification(root -> root.get("rating"), rating);
-        return specAssId.and(specAssName).and(specRoleTypeId).and(specRoleTypeName).and(specTaskTypeId).and(specTaskTypeName).and(specRating);
+        return specAssId.and(specAssName).and(specRoleTypeId).and(specRoleTypeName).and(specTaskTypeId).and(specWorkTypeCategory).and(specRating);
     }
 
     @Override

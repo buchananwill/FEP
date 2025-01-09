@@ -83,11 +83,11 @@ public enum InitDataTypeEnum {
             )
     ),
 
-    WORK_TYPE_NAME_STRINGS(
+    WORK_TYPE_CATEGORY_STRINGS(
             new DataProcessingContext<>(
                     () -> new TypeReference<>() {},
                     WorkTypeService.class,
-                    WorkTypeService::findOrCreateNames
+                    WorkTypeService::findOrCreateCategories
             )
     ),
 

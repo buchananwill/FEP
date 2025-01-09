@@ -16,7 +16,7 @@ import java.util.Objects;
 public class WorkTypeViewId implements Serializable {
     private static final long serialVersionUID = -5957713839110503671L;
     @Size(max = 255)
-    @Column(name = "task_type_name")
+    @Column(name = "work_type_category")
     private String workTypeCategory;
 
     @Size(max = 255)

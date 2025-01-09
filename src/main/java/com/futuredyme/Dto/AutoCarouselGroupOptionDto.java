@@ -9,7 +9,7 @@ import java.io.Serializable;
  */
 public record AutoCarouselGroupOptionDto(
         @Size(max = 255) String carouselGroupName,
-        @Size(max = 255) String taskTypeName,
+        @Size(max = 255) String workTypeCategory,
         @Size(max = 255) String knowledgeDomainName,
         @Size(max = 255) String knowledgeLevelName,
         String allocationList

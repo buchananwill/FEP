@@ -433,7 +433,7 @@ WorkTypeBatchService.class
             )
     ),
 
-    WORK_TYPE_NAME(
+    WORK_TYPE_CATEGORY(
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},

@@ -200,8 +200,8 @@ public class TenancyService {
     }
 
     @Transactional
-    public void setTenancyBaseline(@Nullable String name) {
-        InitJsonTemplate byName = name != null ? initJsonTemplateRepository.findByName(name) : null;
+    public void setTenancyBaseline(@Nullable Long id) {
+        InitJsonTemplate byName = id != null ? initJsonTemplateRepository.findById(id).orElseThrow() : null;
         tenancyRepository.findBySchemaName(SchemaContextHolder.getSchema()).forEach(tenancy -> tenancy.setInitJsonTemplateBaseline(byName));
     }
 
@@ -293,8 +293,8 @@ public class TenancyService {
     }
 
     @Transactional
-    public void setTenancyTargetTemplate(InitJsonTemplateDto initJsonTemplateDto) {
-        InitJsonTemplate initJsonTemplate = initJsonTemplateRepository.findById(initJsonTemplateDto.id()).orElseThrow(NoSuchElementException::new);
+    public void setTenancyTargetTemplate(Long id) {
+        InitJsonTemplate initJsonTemplate = initJsonTemplateRepository.findById(id).orElseThrow(NoSuchElementException::new);
         tenancyRepository.findBySchemaName(SchemaContextHolder.getSchema())
                 .forEach(tenancy -> tenancy.setTargetInitJsonTemplate(initJsonTemplate));
     }

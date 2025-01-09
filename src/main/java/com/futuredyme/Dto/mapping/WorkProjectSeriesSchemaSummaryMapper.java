@@ -9,7 +9,7 @@ public interface WorkProjectSeriesSchemaSummaryMapper {
     @Mapping(source = "allocationList", target = "id.allocationList")
     @Mapping(source = "knowledgeLevelName", target = "id.knowledgeLevelName")
     @Mapping(source = "knowledgeDomainName", target = "id.knowledgeDomainName")
-    @Mapping(source = "taskTypeName", target = "id.taskTypeName")
+    @Mapping(source = "workTypeCategory", target = "id.workTypeCategory")
     WorkProjectSeriesSchemaSummary toEntity(WorkProjectSeriesSchemaSummaryDto workProjectSeriesSchemaSummaryDto);
 
     @InheritInverseConfiguration(name = "toEntity")

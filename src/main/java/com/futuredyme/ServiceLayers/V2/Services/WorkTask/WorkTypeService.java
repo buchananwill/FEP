@@ -105,7 +105,7 @@ public class WorkTypeService extends AbstractBaseService<
     }
 
     @Transactional
-    public List<WorkTypeCategory> findOrCreateNames(@NotNull List<String> stringList) {
+    public List<WorkTypeCategory> findOrCreateCategories(@NotNull List<String> stringList) {
         List<WorkTypeCategory> workTypeCategoryList = workTypeCategoryRepository.findByNameIn(stringList);
         Set<String> existsSet = workTypeCategoryList.stream().map(WorkTypeCategory::getName).collect(Collectors.toSet());
         List<WorkTypeCategory> workTypeCategories = workTypeCategoryRepository.saveAllAndFlush(stringList.stream().filter(str -> !existsSet.contains(str)).map(WorkTypeCategory::new).toList());

@@ -79,7 +79,9 @@ public class TenancyController {
             completableFutureSession.thenAccept((outcome) -> {
                 log.info(outcome.toString());
                 if (outcome && operationRequest.targetTemplateId() != null && Set.of(FlywayOperation.BASELINE, FlywayOperation.CLEAN).contains(operationRequest.beginWith())) {
-                    initDataPipelineService.processInitialization(operationRequest.targetTemplateId());
+                    tenancyService.setTenancyBaseline(null);
+                    tenancyService.setTenancyTargetTemplate(operationRequest.targetTemplateId());
+                    initDataPipelineService.processInitialization(operationRequest.targetTemplateId(), tenancyService::setTenancyBaseline);
                 }
             });
             return ResponseEntity.status(HttpStatus.CREATED).body("Migration begun to latest version.");
@@ -101,7 +103,7 @@ public class TenancyController {
             completableFutureSession.thenAccept((outcome) -> {
                 log.info(outcome.toString());
                 if (outcome && targetTemplateId != null) {
-                    initDataPipelineService.processInitialization(targetTemplateId);
+                    initDataPipelineService.processInitialization(targetTemplateId, tenancyService::setTenancyBaseline);
                 }
             });
             return ResponseEntity.status(HttpStatus.CREATED).body("Re-initialization begun.");
@@ -116,7 +118,7 @@ public class TenancyController {
 
     @PostMapping("/initializeFromTemplate/{targetTemplateId}")
     public ResponseEntity<String> initializeFromTemplates(@PathVariable Long targetTemplateId) {
-        initDataPipelineService.processInitialization(targetTemplateId);
+        initDataPipelineService.processInitialization(targetTemplateId, tenancyService::setTenancyBaseline);
         return ResponseEntity.status(HttpStatus.CREATED).body("Initializing");
     }
 

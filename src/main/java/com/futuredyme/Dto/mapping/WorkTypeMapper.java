@@ -25,12 +25,12 @@ public interface WorkTypeMapper {
 
     @Mapping(target = "knowledgeLevelName", source = "id.knowledgeLevelName")
     @Mapping(target = "knowledgeDomainName", source = "id.knowledgeDomainName")
-    @Mapping(target = "taskTypeName", source = "id.getWorkTypeCategory")
+    @Mapping(target = "workTypeCategory", source = "id.workTypeCategory")
     WorkTypeViewId toWorkTypeViewId(WorkProjectSeriesSchemaSummary workProjectSeriesSchemaSummary);
 
     @Mapping(target = "knowledgeLevelName", source = "knowledgeLevelName")
     @Mapping(target = "knowledgeDomainName", source = "knowledgeDomainName")
-    @Mapping(target = "taskTypeName", source = "workTypeCategory")
+    @Mapping(target = "workTypeCategory", source = "workTypeCategory")
     WorkTypeViewId toWorkTypeViewId(SuitabilitySummaryDto suitabilitySummaryDto);
 
 }

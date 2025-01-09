@@ -9,7 +9,7 @@ import java.util.function.Function;
 
 public enum WorkProjectSeriesSchemaViewColumns {
 
-    TASK_TYPE_NAME, KNOWLEDGE_DOMAIN_NAME, KNOWLEDGE_LEVEL_NAME;
+    WORK_TYPE_CATEGORY, KNOWLEDGE_DOMAIN_NAME, KNOWLEDGE_LEVEL_NAME;
 
     public static final List<Function<WorkProjectSeriesSchema, String>> COLUMN_MAPPINGS = List.of(
             wpss -> wpss.getWorkType().getWorkTypeCategoryName(),

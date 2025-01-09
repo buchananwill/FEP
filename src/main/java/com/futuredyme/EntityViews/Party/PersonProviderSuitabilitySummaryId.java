@@ -28,8 +28,8 @@ public class PersonProviderSuitabilitySummaryId implements Serializable {
     private String providerRoleTypeName;
 
     @Size(max = 255)
-    @Column(name = "task_type_name")
-    private String taskTypeName;
+    @Column(name = "work_type_category")
+    private String workTypeCategory;
 
     @Size(max = 255)
     @Column(name = "knowledge_domain_name")
@@ -48,13 +48,13 @@ public class PersonProviderSuitabilitySummaryId implements Serializable {
                 Objects.equals(this.lastName, entity.lastName) &&
                 Objects.equals(this.knowledgeLevelName, entity.knowledgeLevelName) &&
                 Objects.equals(this.knowledgeDomainName, entity.knowledgeDomainName) &&
-                Objects.equals(this.taskTypeName, entity.taskTypeName) &&
+                Objects.equals(this.workTypeCategory, entity.workTypeCategory) &&
                 Objects.equals(this.providerRoleTypeName, entity.providerRoleTypeName);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(firstName, lastName, knowledgeLevelName, knowledgeDomainName, taskTypeName, providerRoleTypeName);
+        return Objects.hash(firstName, lastName, knowledgeLevelName, knowledgeDomainName, workTypeCategory, providerRoleTypeName);
     }
 
 }

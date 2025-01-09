@@ -16,7 +16,7 @@ public record WorkSchemaNodeManualDefinitionDto(
         ChildrenCollectionType childrenAs,
         Float dominanceFactor,
         Float priority,
-        @Size(max = 255) String taskTypeName,
+        @Size(max = 255) String workTypeCategory,
         @Size(max = 255) String knowledgeDomainName,
         @Size(max = 255) String knowledgeLevelName,
         String allocationList,

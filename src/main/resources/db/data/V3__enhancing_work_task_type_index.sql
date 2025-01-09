@@ -95,7 +95,7 @@ CREATE VIEW work_type_ranking_criteria AS
 SELECT tapwtt.id,
        tapwtt.knowledge_domain_name,
        tapwtt.knowledge_level_name,
-       tapwtt.task_type_name,
+       tapwtt.work_type_category,
        tapwtt.task_area,
        ac_rc.asset_classification_total_task_area,
        ac_rc.assets_total,
@@ -124,7 +124,7 @@ FROM work_type_ranking_criteria wttrc;
 
 CREATE VIEW work_type_task_area_rank AS
 SELECT tapwtt.id,
-       tapwtt.task_type_name,
+       tapwtt.work_type_category,
        tapwtt.knowledge_domain_name,
        tapwtt.knowledge_level_name,
        tapwtt.task_area,

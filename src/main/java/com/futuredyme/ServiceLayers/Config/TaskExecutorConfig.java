@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 @Configuration
-@Profile({"multiThreadBuild", "update-academic"})
+@Profile({"multiThreadBuild", "update-academic", "init"})
 public class TaskExecutorConfig {
 
 

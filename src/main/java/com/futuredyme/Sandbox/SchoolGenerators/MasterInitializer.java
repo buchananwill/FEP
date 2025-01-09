@@ -34,7 +34,7 @@ public class MasterInitializer implements ApplicationListener<ContextRefreshedEv
 
         SchemaContextHolder.setSchema(EnvironmentVariables.getDefaultSchemaName());
 
-        initDataPipelineService.processInitialization(EnvironmentVariables.getInitTargetTemplate());
+        initDataPipelineService.processInitialization(EnvironmentVariables.getInitTargetTemplate(), id -> {});
     }
 
     @Override

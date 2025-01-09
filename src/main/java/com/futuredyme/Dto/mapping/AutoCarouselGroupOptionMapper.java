@@ -8,7 +8,7 @@ import org.mapstruct.*;
 public interface AutoCarouselGroupOptionMapper {
 
     @Mapping(target = "carouselGroupName", source = "id.carouselGroupName")
-    @Mapping(target = "taskTypeName", source = "id.workProjectSeriesSchemaSummary.getWorkTypeCategory")
+    @Mapping(target = "workTypeCategory", source = "id.workProjectSeriesSchemaSummary.workTypeCategory")
     @Mapping(target = "knowledgeDomainName", source = "id.workProjectSeriesSchemaSummary.knowledgeDomainName")
     @Mapping(target = "knowledgeLevelName", source = "id.workProjectSeriesSchemaSummary.knowledgeLevelName")
     @Mapping(target = "allocationList", source = "id.workProjectSeriesSchemaSummary.allocationList")

@@ -8,7 +8,7 @@ import org.mapstruct.*;
 @Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE, componentModel = MappingConstants.ComponentModel.SPRING)
 public interface WorkSchemaNodeManualDefinitionMapper {
 
-    @Mapping(target = "taskTypeName", source = "workProjectSeriesSchemaSummary.getWorkTypeCategory")
+    @Mapping(target = "workTypeCategory", source = "workProjectSeriesSchemaSummary.workTypeCategory")
     @Mapping(target = "knowledgeDomainName", source = "workProjectSeriesSchemaSummary.knowledgeDomainName")
     @Mapping(target = "knowledgeLevelName", source = "workProjectSeriesSchemaSummary.knowledgeLevelName")
     @Mapping(target = "allocationList", source = "workProjectSeriesSchemaSummary.allocationList")

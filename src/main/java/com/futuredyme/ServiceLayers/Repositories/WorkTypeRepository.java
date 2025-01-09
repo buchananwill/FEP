@@ -25,11 +25,11 @@ public interface WorkTypeRepository extends EntityGraphJpaRepository<WorkType, L
     @EntityGraph(WorkType.CAMEL_CASE)
     List<WorkType> findAllById(@NotNull Iterable<Long> longs);
 
-    boolean existsByName_Name(String name);
+    boolean existsByWorkTypeCategory_Name(String name);
 
-    List<WorkType> findByName_NameIn(Collection<String> names);
+    List<WorkType> findByWorkTypeCategory_NameIn(Collection<String> names);
 
-        List<WorkType> findByName_NameLike(String name);
+        List<WorkType> findByWorkTypeCategory_NameLike(String name);
 
     List<WorkType> findByKnowledgeDomain_Id(Long id);
 

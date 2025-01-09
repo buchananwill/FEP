@@ -16,7 +16,7 @@ import java.util.Objects;
 public class WorkProjectSeriesSchemaSummaryId implements Serializable {
     private static final long serialVersionUID = 7003219745964951493L;
     @Size(max = 255)
-    @Column(name = "task_type_name")
+    @Column(name = "work_type_category")
     private String workTypeCategory;
 
     @Size(max = 255)

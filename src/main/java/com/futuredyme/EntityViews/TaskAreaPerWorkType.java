@@ -34,8 +34,8 @@ public class TaskAreaPerWorkType {
     private Double taskArea;
 
     @Size(max = 255)
-    @Column(name = "task_type_name")
-    private String taskTypeName;
+    @Column(name = "work_type_category")
+    private String workTypeCategory;
 
     @Size(max = 255)
     @Column(name = "knowledge_domain_name")

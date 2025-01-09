@@ -9,7 +9,7 @@ import org.mapstruct.*;
 public interface PersonProviderSuitabilitySummaryMapper {
     @Mapping(target = "knowledgeLevelName", source = "id.knowledgeLevelName")
     @Mapping(target = "knowledgeDomainName", source = "id.knowledgeDomainName")
-    @Mapping(target = "workTypeCategory", source = "id.taskTypeName")
+    @Mapping(target = "workTypeCategory", source = "id.workTypeCategory")
     @Mapping(target = "providerRoleTypeName", source = "id.providerRoleTypeName")
     @Mapping(target = "lastName", source = "id.lastName")
     @Mapping(target = "firstName", source = "id.firstName")
