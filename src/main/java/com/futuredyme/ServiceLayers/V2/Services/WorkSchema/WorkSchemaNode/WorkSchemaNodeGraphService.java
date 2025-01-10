@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode;
+package com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaNode;
 
 import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.*;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
@@ -91,7 +91,7 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
         KnowledgeLevelSeries knowledgeLevelSeries = knowledgeLevelSeriesService.getEntityById(id);
         Optional<WorkTypeCategory> workTypeNameRepositoryByName = workTypeCategoryRepository.findByName(workTypeCategory);
         List<KnowledgeLevelGroup<DeliveryAllocationList>> knowledgeLevelGroupList = workSchemaNodes.stream()
-                .collect(Collectors.groupingBy(wsn -> wsn.getWorkProjectSeriesSchema().getWorkType().getKnowledgeLevel()))
+                .collect(Collectors.groupingBy(wsn -> wsn.getWorkSchema().getWorkType().getKnowledgeLevel()))
                 .entrySet().stream()
                 .map((entry) -> {
                             List<Bundle<DeliveryAllocationList>> list = entry.getValue().stream()

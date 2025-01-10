@@ -13,7 +13,7 @@ import java.util.Objects;
 @Getter
 @Setter
 @Embeddable
-public class WorkProjectSeriesSchemaSummaryId implements Serializable {
+public class WorkSchemaSummaryId implements Serializable {
     private static final long serialVersionUID = 7003219745964951493L;
     @Size(max = 255)
     @Column(name = "work_type_category")
@@ -30,21 +30,21 @@ public class WorkProjectSeriesSchemaSummaryId implements Serializable {
     @Column(name = "allocation_list")
     private String allocationList;
 
-    public WorkProjectSeriesSchemaSummaryId(String workTypeCategory, String knowledgeDomainName, String knowledgeLevelName, String allocationList) {
+    public WorkSchemaSummaryId(String workTypeCategory, String knowledgeDomainName, String knowledgeLevelName, String allocationList) {
         this.workTypeCategory = workTypeCategory;
         this.knowledgeDomainName = knowledgeDomainName;
         this.knowledgeLevelName = knowledgeLevelName;
         this.allocationList = allocationList;
     }
 
-    public WorkProjectSeriesSchemaSummaryId() {
+    public WorkSchemaSummaryId() {
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || Hibernate.getClass(this) != Hibernate.getClass(o)) return false;
-        WorkProjectSeriesSchemaSummaryId entity = (WorkProjectSeriesSchemaSummaryId) o;
+        WorkSchemaSummaryId entity = (WorkSchemaSummaryId) o;
         return Objects.equals(this.knowledgeLevelName, entity.knowledgeLevelName) &&
                 Objects.equals(this.knowledgeDomainName, entity.knowledgeDomainName) &&
                 Objects.equals(this.workTypeCategory, entity.workTypeCategory) &&

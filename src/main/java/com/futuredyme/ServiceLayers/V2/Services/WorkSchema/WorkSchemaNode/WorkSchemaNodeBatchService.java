@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode;
+package com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaNode;
 
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure;

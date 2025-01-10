@@ -5,17 +5,17 @@ import com.futuredyme.Dto.Generic.Secondary.CarouselOrderDto;
 import com.futuredyme.Dto.PersonDto;
 import com.futuredyme.Entities.Party.Person.Person;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrderItem;
-import com.futuredyme.EntityViews.WorkSchemaNode.WorkProjectSeriesSchemaSummaryId;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaSummaryId;
 import com.futuredyme.ServiceLayers.Repositories.CarouselGroupRepository;
 import com.futuredyme.ServiceLayers.Repositories.CarouselOrderRepository;
 import com.futuredyme.ServiceLayers.Repositories.PersonRepository;
 import com.futuredyme.ServiceLayers.Repositories.UserRoleRepository;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -36,15 +36,15 @@ public class CarouselOrderSummaryService {
 
     private final CarouselGroupRepository carouselGroupRepository;
     private final PersonRepository personRepository;
-    private final WorkProjectSeriesSchemaService workProjectSeriesSchemaService;
+    private final WorkSchemaService workSchemaService;
 
     public CarouselOrderSummaryService(CarouselOrderRepository carouselOrderRepository, UserRoleRepository userRoleRepository, CarouselGroupRepository carouselGroupRepository,
-                                       PersonRepository personRepository, WorkProjectSeriesSchemaService workProjectSeriesSchemaService) {
+                                       PersonRepository personRepository, WorkSchemaService workSchemaService) {
         this.carouselOrderRepository = carouselOrderRepository;
         this.userRoleRepository = userRoleRepository;
         this.carouselGroupRepository = carouselGroupRepository;
         this.personRepository = personRepository;
-        this.workProjectSeriesSchemaService = workProjectSeriesSchemaService;
+        this.workSchemaService = workSchemaService;
     }
 
 
@@ -68,18 +68,18 @@ public class CarouselOrderSummaryService {
         ));
         Map<UserRole, CarouselOrderSummaryDto> userRoleCarouselOrderSummaryDtoMap = MappingFunctions.joinMapsOnCommonKey(stringUserRoleMap, stringOrderMap);
         List<CarouselOrder> carouselOrders = carouselOrderRepository.saveAllAndFlush(userRoleCarouselOrderSummaryDtoMap.keySet().stream().map(carouselGroup::addOrder).toList());
-        Set<WorkProjectSeriesSchemaSummaryId> collect = carouselOrderSummaryDtoList.stream().map(CarouselOrderSummaryDto::getOrderItemWpssSummaryIdList)
+        Set<WorkSchemaSummaryId> collect = carouselOrderSummaryDtoList.stream().map(CarouselOrderSummaryDto::getOrderItemWpssSummaryIdList)
                 .flatMap(Collection::stream)
                 .collect(Collectors.toSet());
-        Map<WorkProjectSeriesSchemaSummaryId, WorkProjectSeriesSchema> summaryIdToWpssMap = workProjectSeriesSchemaService.getSummaryIdToWpssMap(collect);
+        Map<WorkSchemaSummaryId, WorkSchema> summaryIdToWpssMap = workSchemaService.getSummaryIdToWpssMap(collect);
 
         int size = carouselGroup.getCarousels().size();
 
         for (CarouselOrder carouselOrder : carouselOrders) {
             CarouselOrderSummaryDto carouselOrderSummaryDto = userRoleCarouselOrderSummaryDtoMap.get(carouselOrder.getUserRole());
-            for (WorkProjectSeriesSchemaSummaryId workProjectSeriesSchemaSummaryId : carouselOrderSummaryDto.getOrderItemWpssSummaryIdList()) {
-                WorkProjectSeriesSchema workProjectSeriesSchema = summaryIdToWpssMap.get(workProjectSeriesSchemaSummaryId);
-                CarouselOrderItem carouselOrderItem = carouselOrder.addItem(workProjectSeriesSchema);
+            for (WorkSchemaSummaryId workSchemaSummaryId : carouselOrderSummaryDto.getOrderItemWpssSummaryIdList()) {
+                WorkSchema workSchema = summaryIdToWpssMap.get(workSchemaSummaryId);
+                CarouselOrderItem carouselOrderItem = carouselOrder.addItem(workSchema);
                 if (carouselOrderItem.getPreferencePosition() > size) carouselOrderItem.setActive(false);
             }
         }

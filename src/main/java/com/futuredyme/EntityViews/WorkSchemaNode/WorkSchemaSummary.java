@@ -16,18 +16,18 @@ import org.hibernate.annotations.Immutable;
 @Entity
 @Immutable
 @Table(name = "work_project_series_schema_summary")
-public class WorkProjectSeriesSchemaSummary {
+public class WorkSchemaSummary {
     @EmbeddedId
-    private WorkProjectSeriesSchemaSummaryId id;
+    private WorkSchemaSummaryId id;
 
     @Column(name = "id")
     private Long workProjectSeriesSchemaId;
 
 
-    public WorkProjectSeriesSchemaSummary() {
+    public WorkSchemaSummary() {
     }
 
-    public WorkProjectSeriesSchemaSummary(WorkProjectSeriesSchemaSummaryId id) {
+    public WorkSchemaSummary(WorkSchemaSummaryId id) {
         this.id = id;
     }
 }

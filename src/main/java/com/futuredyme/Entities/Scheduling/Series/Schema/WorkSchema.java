@@ -3,9 +3,9 @@ package com.futuredyme.Entities.Scheduling.Series.Schema;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
-import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.Dto.Generic.Secondary.WorkSchemaDto;
 import com.futuredyme.Dto.StaticDeliveryAllocationItemDto;
-import com.futuredyme.Dto.mapping.WorkProjectSeriesSchemaMapper;
+import com.futuredyme.Dto.mapping.WorkSchemaMapper;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
@@ -36,7 +36,7 @@ import java.util.stream.Stream;
 
 @Getter
 @NamedEntityGraph(
-        name = WorkProjectSeriesSchema.CAMEL_CASE,
+        name = WorkSchema.CAMEL_CASE,
         attributeNodes = {
                 @NamedAttributeNode(value = "userToProviderRatio"),
                 @NamedAttributeNode(value = "workType", subgraph = "workType.subgraph"),
@@ -89,15 +89,15 @@ import java.util.stream.Stream;
 @Entity
 @Table(name = "work_project_series_schema")
 @NamedQueries({
-        @NamedQuery(name = WorkProjectSeriesSchema.WORK_PROJECT_SERIES_SCHEMA_FIND_BY_ID_SET, query = "select s from WorkProjectSeriesSchema s where s.id in :idSet"),
-        @NamedQuery(name = WorkProjectSeriesSchema.WORK_PROJECT_SERIES_SCHEMA_FIND_BY_SERVICE_PRODUCT_TYPE, query = "select s from WorkProjectSeriesSchema s where s.workType in :workTaskSeriesTypeSet")
+        @NamedQuery(name = WorkSchema.WORK_SCHEMA_FIND_BY_ID_SET, query = "select s from WorkSchema s where s.id in :idSet"),
+        @NamedQuery(name = WorkSchema.WORK_SCHEMA_FIND_BY_WORK_TYPE, query = "select s from WorkSchema s where s.workType in :workTaskSeriesTypeSet")
 })
 @Audited
-public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, SelfSerializing<WorkProjectSeriesSchema, WorkProjectSeriesSchemaDto, Long> {
+public class WorkSchema implements LongIdentifiable, Nameable, SelfSerializing<WorkSchema, WorkSchemaDto, Long> {
 
-    public static final String CAMEL_CASE = "workProjectSeriesSchema";
-    public static final String WORK_PROJECT_SERIES_SCHEMA_FIND_BY_SERVICE_PRODUCT_TYPE = "WorkProjectSeriesSchema.findByWorkType";
-    public static final String WORK_PROJECT_SERIES_SCHEMA_FIND_BY_ID_SET = "WorkProjectSeriesSchema.findByIdSet";
+    public static final String CAMEL_CASE = "workSchema";
+    public static final String WORK_SCHEMA_FIND_BY_WORK_TYPE = "WorkSchema.findByWorkType";
+    public static final String WORK_SCHEMA_FIND_BY_ID_SET = "WorkSchema.findByIdSet";
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
@@ -114,7 +114,7 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     @JoinColumn(name = "work_type_id", nullable = false)
     private WorkType workType;
 
-    @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = {CascadeType.ALL}, fetch = FetchType.LAZY, orphanRemoval = true)
+    @OneToMany(mappedBy = "workSchema", cascade = {CascadeType.ALL}, fetch = FetchType.LAZY, orphanRemoval = true)
     private List<DeliveryAllocation> deliveryAllocations = new ArrayList<>();
 
     @Formula("""
@@ -128,43 +128,43 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     @Column(name = "user_to_provider_ratio")
     private float userToProviderRatio = 30;
 
-    @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.REMOVE, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "workSchema", cascade = CascadeType.REMOVE, orphanRemoval = true, fetch = FetchType.LAZY)
     @NotAudited
     private List<CarouselGroupOption> carouselGroupOptions = new ArrayList<>();
 
-    @OneToMany(mappedBy = "workProjectSeriesSchema", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "workSchema", fetch = FetchType.LAZY)
     @NotAudited
     private Collection<CarouselOption> carouselOptions = new ArrayList<>();
 
 
-    @OneToMany(mappedBy = "workProjectSeriesSchema", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    @OneToMany(mappedBy = "workSchema", cascade = CascadeType.REMOVE, orphanRemoval = true)
     @NotAudited
     private Collection<WorkSchemaNode> workSchemaNodes = new ArrayList<>();
 
-    public WorkProjectSeriesSchema(String name, WorkType workType, float userToProviderRatio) {
+    public WorkSchema(String name, WorkType workType, float userToProviderRatio) {
 
         this.name = name;
         this.workType = workType;
         this.userToProviderRatio = userToProviderRatio;
-        workType.getWorkProjectSeriesSchemas().add(this);
+        workType.getWorkSchemas().add(this);
     }
 
 
 
-    public WorkProjectSeriesSchema(@NotNull WorkType workType) {
+    public WorkSchema(@NotNull WorkType workType) {
         setWorkType(workType);
-        workType.getWorkProjectSeriesSchemas().add(this);
+        workType.getWorkSchemas().add(this);
     }
 
     /**
      * Constructor for Hibernate
      * */
-    protected WorkProjectSeriesSchema() {
+    protected WorkSchema() {
     }
 
-    public static @org.jetbrains.annotations.NotNull Predicate<WorkProjectSeriesSchema> getDeliveryAllocationSizeAndCountPredicate(WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto) {
+    public static @org.jetbrains.annotations.NotNull Predicate<WorkSchema> getDeliveryAllocationSizeAndCountPredicate(WorkSchemaDto workSchemaDto) {
         return wpss ->
-                workProjectSeriesSchemaDto.deliveryAllocations().values().stream().allMatch(
+                workSchemaDto.deliveryAllocations().values().stream().allMatch(
                         deliveryAllocationDto ->
                                 wpss.getDeliveryAllocation(deliveryAllocationDto.deliveryAllocationSize())
                                 .map(deliveryAllocation -> deliveryAllocation.getCount().equals(deliveryAllocationDto.count()))
@@ -211,7 +211,7 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
 
     public void addDeliveryAllocations(List<Integer> lessonsTokens) {
         List<DeliveryAllocation> deliveryAllocationList = DeliveryAllocation.convertIntegerListToDeliveryAllocations(lessonsTokens);
-        deliveryAllocationList.forEach(deliveryAllocation -> deliveryAllocation.setWorkProjectSeriesSchema(this));
+        deliveryAllocationList.forEach(deliveryAllocation -> deliveryAllocation.setWorkSchema(this));
         constructSchemaName();
     }
 
@@ -239,8 +239,8 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof WorkProjectSeriesSchema workProjectSeriesSchema)) return false;
-        return Objects.equals(id, workProjectSeriesSchema.getId());
+        if (!(o instanceof WorkSchema workSchema)) return false;
+        return Objects.equals(id, workSchema.getId());
     }
 
 
@@ -253,8 +253,8 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
         return workType.getKnowledgeLevel();
     }
 
-    public WorkProjectSeriesSchema shallowCopy() {
-        WorkProjectSeriesSchema schema = new WorkProjectSeriesSchema();
+    public WorkSchema shallowCopy() {
+        WorkSchema schema = new WorkSchema();
         schema.setName(this.getName() + "(Copy)");
 
         List<DeliveryAllocation> list = deliveryAllocations.stream().map(devAl -> devAl.copyTo(schema)).toList();
@@ -265,7 +265,7 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     }
 
 
-    public WorkProjectSeriesSchema constructSchemaName() {
+    public WorkSchema constructSchemaName() {
         setName(this.toString());
         return this;
     }
@@ -275,8 +275,8 @@ public class WorkProjectSeriesSchema implements LongIdentifiable, Nameable, Self
     }
 
     @Override
-    public WorkProjectSeriesSchemaDto convertToDto() {
-        return MapperProvider.getMapper(WorkProjectSeriesSchemaMapper.class).toDto(this);
+    public WorkSchemaDto convertToDto() {
+        return MapperProvider.getMapper(WorkSchemaMapper.class).toDto(this);
     }
 
     public String getSubjectNamePrefix() {

@@ -10,7 +10,7 @@ import com.futuredyme.Dto.Generic.Utility.HeatMapDatumWithLabel;
 import com.futuredyme.Dto.Generic.Utility.HeatMapSeries;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
@@ -36,14 +36,14 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
-public class CarouselOrderService extends AbstractCollectionBatchService<CarouselOrder, CarouselOrderDto, CarouselOrderItem, WorkProjectSeriesSchema, Long, CarouselOrderItemDto> {
+public class CarouselOrderService extends AbstractCollectionBatchService<CarouselOrder, CarouselOrderDto, CarouselOrderItem, WorkSchema, Long, CarouselOrderItemDto> {
 
     public static final String KEYS = "keys";
     public static final String ENTITY_IDS = "entityIds";
     private static final Logger log = LoggerFactory.getLogger(CarouselOrderService.class);
     private final CarouselOrderRepository carouselOrderRepository;
     private final CarouselOrderItemRepository carouselOrderItemRepository;
-    private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
+    private final WorkSchemaRepository workSchemaRepository;
     private final UserRoleRepository userRoleRepository;
 
     private final CarouselOptionService carouselOptionService;
@@ -51,11 +51,11 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
     private final CarouselOrderSummaryService carouselOrderSummaryService;
     private final CarouselOptimizer carouselOptimizer;
 
-    public CarouselOrderService(CarouselOrderRepository carouselOrderRepository, CarouselOrderItemRepository carouselOrderItemRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, UserRoleRepository userRoleRepository, CarouselOptionService carouselOptionService, CarouselGroupRepository carouselGroupRepository,
+    public CarouselOrderService(CarouselOrderRepository carouselOrderRepository, CarouselOrderItemRepository carouselOrderItemRepository, WorkSchemaRepository workSchemaRepository, UserRoleRepository userRoleRepository, CarouselOptionService carouselOptionService, CarouselGroupRepository carouselGroupRepository,
                                 CarouselOrderSummaryService carouselOrderSummaryService, CarouselOptimizer carouselOptimizer) {
         this.carouselOrderRepository = carouselOrderRepository;
         this.carouselOrderItemRepository = carouselOrderItemRepository;
-        this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
+        this.workSchemaRepository = workSchemaRepository;
         this.userRoleRepository = userRoleRepository;
         this.carouselOptionService = carouselOptionService;
         this.carouselGroupRepository = carouselGroupRepository;
@@ -66,13 +66,13 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
     @Transactional(readOnly = true)
     public List<HeatMapSeries<String>> getCoAppearanceHeatMap(CarouselGroupDto carouselGroupDto) {
         List<CarouselOrder> entitiesFromDtoExampleList = getEntitiesFromDtoExampleList(List.of(CarouselOrderDto.exampleWithCarouselGroupDto(carouselGroupDto)));
-        Set<Set<WorkProjectSeriesSchema>> schemaSetSet = entitiesFromDtoExampleList.stream()
+        Set<Set<WorkSchema>> schemaSetSet = entitiesFromDtoExampleList.stream()
                 .map(CarouselOrder::getOrderItems)
-                .map(list -> list.stream().filter(CarouselOrderItem::isActive).map(CarouselOrderItem::getWorkProjectSeriesSchema).toList())
+                .map(list -> list.stream().filter(CarouselOrderItem::isActive).map(CarouselOrderItem::getWorkSchema).toList())
                 .map(HashSet::new)
                 .collect(Collectors.toSet());
-        CoAppearanceTupleMapper<WorkProjectSeriesSchema> schemaCoAppearanceTupleMapper = new CoAppearanceTupleMapper<>(schemaSetSet);
-        BiMap<WorkProjectSeriesSchema, WorkProjectSeriesSchema, AtomicInteger> coAppearanceCountMap = schemaCoAppearanceTupleMapper.getCoAppearanceCountMap();
+        CoAppearanceTupleMapper<WorkSchema> schemaCoAppearanceTupleMapper = new CoAppearanceTupleMapper<>(schemaSetSet);
+        BiMap<WorkSchema, WorkSchema, AtomicInteger> coAppearanceCountMap = schemaCoAppearanceTupleMapper.getCoAppearanceCountMap();
 
         List<HeatMapSeries<String>> heatMapSeriesList = coAppearanceCountMap.entrySet().stream()
                 .map(CarouselOrderService::convertToHeatMapSeries)
@@ -177,8 +177,8 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
     }
 
     @Override
-    protected JpaRepository<WorkProjectSeriesSchema, Long> getEntityReferencedRepository() {
-        return workProjectSeriesSchemaRepository;
+    protected JpaRepository<WorkSchema, Long> getEntityReferencedRepository() {
+        return workSchemaRepository;
     }
 
     @Override
@@ -192,7 +192,7 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
     }
 
     @Override
-    protected BiFunction<CarouselOrder, WorkProjectSeriesSchema, CarouselOrderItem> getCollectionElementItemMapper() {
+    protected BiFunction<CarouselOrder, WorkSchema, CarouselOrderItem> getCollectionElementItemMapper() {
         return CarouselOrder::addItem;
     }
 
@@ -218,12 +218,12 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
                 )).toList();
     }
 
-    private static HeatMapSeries<String> convertToHeatMapSeries(Map.Entry<WorkProjectSeriesSchema, Map<WorkProjectSeriesSchema, AtomicInteger>> outerEntry) {
-        WorkProjectSeriesSchema row = outerEntry.getKey();
-        Map<WorkProjectSeriesSchema, AtomicInteger> dataSeries = outerEntry.getValue();
+    private static HeatMapSeries<String> convertToHeatMapSeries(Map.Entry<WorkSchema, Map<WorkSchema, AtomicInteger>> outerEntry) {
+        WorkSchema row = outerEntry.getKey();
+        Map<WorkSchema, AtomicInteger> dataSeries = outerEntry.getValue();
         List<HeatMapDatumWithLabel<String>> heatMapDatumList = dataSeries.entrySet().stream()
                 .map(innerEntry -> {
-                            WorkProjectSeriesSchema column = innerEntry.getKey();
+                            WorkSchema column = innerEntry.getKey();
                             int count = innerEntry.getValue().get();
                             return new HeatMapDatumWithLabel<>(
                                     column.getId().toString(),

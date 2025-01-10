@@ -1,7 +1,7 @@
 package com.futuredyme.Entities.Scheduling.Series.SchemaGraph;
 
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Scheduling.Cache.SchedulingContext;
 import com.futuredyme.Scheduling.TaskSources.Factories.Carousel.CarouselSchemaNodeFactory;
 import com.futuredyme.Scheduling.TaskSources.Factories.Serial.SerialSchemaNodeFactory;
@@ -22,33 +22,33 @@ public class WorkSchemaNodeResolver implements WorkSchemaNodeTaskSourceResolver{
 
 
     @Override
-    public List<WorkSchemaNodeTaskSource> resolve(BiFunction<WorkProjectSeriesSchema, WorkSchemaNode, WorkSchemaNodeTaskSource> baseResolverFunction, SchedulingContext schedulingContext) {
+    public List<WorkSchemaNodeTaskSource> resolve(BiFunction<WorkSchema, WorkSchemaNode, WorkSchemaNodeTaskSource> baseResolverFunction, SchedulingContext schedulingContext) {
 
         boolean useBundle = workSchemaNode.resolveAllowBundleRollup();
 //        boolean allowBundleChildren = workSchemaNode.getResolutionMode() == WorkSchemaNodeTypes.OPEN ? allowBundleParent && allowBundleHere : allowBundleHere; // If this node has an OPEN mode, pass through the parent's restriction.
 
         boolean preferCarousel = workSchemaNode.isPreferCarousel();
         CarouselOption carouselOption = workSchemaNode.getCarouselOption();
-        WorkProjectSeriesSchema workProjectSeriesSchema = workSchemaNode.getWorkProjectSeriesSchema();
+        WorkSchema workSchema = workSchemaNode.getWorkSchema();
 
         /*
             LEAF RETURN PATHS:
         */
         // If CarouselOption is not null
         if (carouselOption != null) {
-            double repeatedOptions = Math.ceil(carouselOption.getAssignedCarouselOrderItems().size() / carouselOption.getWorkProjectSeriesSchema().getUserToProviderRatio());
+            double repeatedOptions = Math.ceil(carouselOption.getAssignedCarouselOrderItems().size() / carouselOption.getWorkSchema().getUserToProviderRatio());
             List<WorkSchemaNodeTaskSource> sources = new ArrayList<>();
             for (int i = 0; i < repeatedOptions; i++) {
                 sources.add(
-                        baseResolverFunction.apply(carouselOption.getWorkProjectSeriesSchema(), workSchemaNode)
+                        baseResolverFunction.apply(carouselOption.getWorkSchema(), workSchemaNode)
                 );
             }
             return sources;
         }
 
         // If there is a workProjectSeriesSchema, return singleton list.
-        if (workProjectSeriesSchema != null) {
-            return List.of(baseResolverFunction.apply(workSchemaNode.getWorkProjectSeriesSchema(), workSchemaNode));
+        if (workSchema != null) {
+            return List.of(baseResolverFunction.apply(workSchemaNode.getWorkSchema(), workSchemaNode));
         }
 
         /*
@@ -68,7 +68,7 @@ public class WorkSchemaNodeResolver implements WorkSchemaNodeTaskSourceResolver{
 
     }
 
-    private List<WorkSchemaNodeTaskSource> resolveChildren(BiFunction<WorkProjectSeriesSchema, WorkSchemaNode, WorkSchemaNodeTaskSource> resolverFunction, SchedulingContext schedulingContext) {
+    private List<WorkSchemaNodeTaskSource> resolveChildren(BiFunction<WorkSchema, WorkSchemaNode, WorkSchemaNodeTaskSource> resolverFunction, SchedulingContext schedulingContext) {
         return workSchemaNode.getClosureManager().getChildren(1).stream()
                 .map(child -> child.resolve(resolverFunction, schedulingContext))
                 .flatMap(List::stream)

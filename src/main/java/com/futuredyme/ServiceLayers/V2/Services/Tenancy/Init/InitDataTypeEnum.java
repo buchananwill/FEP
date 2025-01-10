@@ -13,7 +13,7 @@ import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRol
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider.ProviderRoleTypeGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleTypeGraphService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaNode.WorkSchemaNodeService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTypeService;
 
 import java.util.Arrays;

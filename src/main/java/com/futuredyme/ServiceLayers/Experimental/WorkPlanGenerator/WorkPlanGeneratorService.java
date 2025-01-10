@@ -7,7 +7,7 @@ import com.futuredyme.Dto.GenericNestedDto;
 import com.futuredyme.Dto.WorkPlanRequest;
 import com.futuredyme.Dto.WorkPlanResponse;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationGraphService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeGraphService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaNode.WorkSchemaNodeGraphService;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;

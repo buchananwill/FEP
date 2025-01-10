@@ -1,16 +1,16 @@
 package com.futuredyme.Sandbox.SchoolGenerators;
 
-import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.Dto.Generic.Secondary.WorkSchemaDto;
 import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItem;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.ServiceLayers.Repositories.StaticDeliveryAllocationItemRepository;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Entities.Time.CycleSubspanJoin;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaService;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Component;
 
@@ -27,29 +27,29 @@ import static com.futuredyme.Sandbox.CoreTypes.AcademicConstants.GAMES;
 @Component
 public class AddGamesStaticAllocationHelper {
 
-    private final WorkProjectSeriesSchemaService workProjectSeriesSchemaService;
+    private final WorkSchemaService workSchemaService;
 
     private final CycleSubspanService cycleSubspanService;
     private final StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository;
 
 
-    public AddGamesStaticAllocationHelper(WorkProjectSeriesSchemaService workProjectSeriesSchemaService, CycleService cycleService, CycleSubspanService cycleSubspanService,
+    public AddGamesStaticAllocationHelper(WorkSchemaService workSchemaService, CycleService cycleService, CycleSubspanService cycleSubspanService,
                                           StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository) {
-        this.workProjectSeriesSchemaService = workProjectSeriesSchemaService;
+        this.workSchemaService = workSchemaService;
         this.cycleSubspanService = cycleSubspanService;
         this.staticDeliveryAllocationItemRepository = staticDeliveryAllocationItemRepository;
     }
 
     @Transactional
-    public void addGamesStaticAllocations(List<WorkProjectSeriesSchemaDto> workProjectSeriesSchemas) {
+    public void addGamesStaticAllocations(List<WorkSchemaDto> workProjectSeriesSchemas) {
         List<Long> list = workProjectSeriesSchemas.stream()
                 .filter(workProjectSeriesSchemaDto -> workProjectSeriesSchemaDto.name().toLowerCase().contains(GAMES.toLowerCase()))
-                .map(WorkProjectSeriesSchemaDto::id)
+                .map(WorkSchemaDto::id)
                 .toList();
         List<StaticDeliveryAllocationItem> staticDeliveryAllocations = new ArrayList<>();
 
-        List<WorkProjectSeriesSchema> entitiesByIdList = workProjectSeriesSchemaService.getEntitiesByIdList(list);
-        Map<Integer, WorkProjectSeriesSchema> levelOrdinalToSchemaMap = entitiesByIdList.stream().collect(Collectors.toMap(
+        List<WorkSchema> entitiesByIdList = workSchemaService.getEntitiesByIdList(list);
+        Map<Integer, WorkSchema> levelOrdinalToSchemaMap = entitiesByIdList.stream().collect(Collectors.toMap(
                 workProjectSeriesSchema -> workProjectSeriesSchema.getWorkType().getKnowledgeLevel().getLevelOrdinal(),
                 Function.identity()
         ));
@@ -76,34 +76,34 @@ public class AddGamesStaticAllocationHelper {
             CycleSubspanGroup cycleSubspanGroup = doublePeriodsMappedToZICD.get(i);
             if (cycleSubspanGroup == null) continue;
             int dayOfWeekInt = i % 7;
-            WorkProjectSeriesSchema workProjectSeriesSchema = null;
+            WorkSchema workSchema = null;
             switch (dayOfWeekInt) {
                 case 0 -> {
-                    workProjectSeriesSchema = levelOrdinalToSchemaMap.get(8);
+                    workSchema = levelOrdinalToSchemaMap.get(8);
                 }
                 case 1 -> {
-                    workProjectSeriesSchema = levelOrdinalToSchemaMap.get(9);
+                    workSchema = levelOrdinalToSchemaMap.get(9);
                 }
                 case 2 -> {
                     if (i == 2) {
-                        workProjectSeriesSchema = levelOrdinalToSchemaMap.get(12);
+                        workSchema = levelOrdinalToSchemaMap.get(12);
                     } else {
-                        workProjectSeriesSchema = levelOrdinalToSchemaMap.get(13);
+                        workSchema = levelOrdinalToSchemaMap.get(13);
                     }
                 }
                 case 3 -> {
                     if (i == 3) {
-                        workProjectSeriesSchema = levelOrdinalToSchemaMap.get(10);
+                        workSchema = levelOrdinalToSchemaMap.get(10);
                     } else {
-                        workProjectSeriesSchema = levelOrdinalToSchemaMap.get(11);
+                        workSchema = levelOrdinalToSchemaMap.get(11);
                     }
                 }
                 case 4 -> {
-                    workProjectSeriesSchema = levelOrdinalToSchemaMap.get(7);
+                    workSchema = levelOrdinalToSchemaMap.get(7);
                 }
 
             }
-            if (workProjectSeriesSchema != null) staticDeliveryAllocations.add(workProjectSeriesSchema.addStaticDeliveryAllocationItem(cycleSubspanGroup));
+            if (workSchema != null) staticDeliveryAllocations.add(workSchema.addStaticDeliveryAllocationItem(cycleSubspanGroup));
         }
         staticDeliveryAllocationItemRepository.saveAllAndFlush(staticDeliveryAllocations);
 

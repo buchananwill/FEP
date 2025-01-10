@@ -5,7 +5,7 @@ import com.futuredyme.Dto.Generic.Tertiary.CarouselOrderItemDto;
 import com.futuredyme.Entities.Interfaces.CollectionEntity;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -49,7 +49,7 @@ import java.util.stream.Collectors;
         }
 )
 @Audited
-public class CarouselOrder implements CollectionEntity<CarouselOrder, CarouselOrderItem, WorkProjectSeriesSchema, UUID>, SelfSerializing<CarouselOrder, CarouselOrderDto, UUID> {
+public class CarouselOrder implements CollectionEntity<CarouselOrder, CarouselOrderItem, WorkSchema, UUID>, SelfSerializing<CarouselOrder, CarouselOrderDto, UUID> {
 
     public static final String CAMEL_CASE = "carouselOrder";
     public static final String GRAPH = "graph.carouselOrder";
@@ -116,7 +116,7 @@ public class CarouselOrder implements CollectionEntity<CarouselOrder, CarouselOr
     }
 
     @Override
-    public CarouselOrderItem addItem(WorkProjectSeriesSchema referencedEntity) {
+    public CarouselOrderItem addItem(WorkSchema referencedEntity) {
         CarouselOrderItem carouselOrderItem = new CarouselOrderItem(this, referencedEntity);
         carouselOrderItems.add(carouselOrderItem);
         carouselOrderItem.setPreferencePosition(carouselOrderItems.size());

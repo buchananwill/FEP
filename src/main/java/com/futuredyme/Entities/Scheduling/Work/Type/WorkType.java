@@ -8,7 +8,7 @@ import com.futuredyme.Entities.Roles.Asset.AssetRoleType;
 import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTypeSuitability;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTypeSuitability;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchemaItem;
 import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask;
@@ -66,7 +66,7 @@ import static com.futuredyme.Utils.Maths.correctToZeroIndexing;
 @NamedQuery(
         name = "WorkType.findByWorkProjectSeriesSchemaIdList",
         query = "from WorkType wtt " +
-                "join WorkProjectSeriesSchema wpss on wpss.workType = wtt " +
+                "join WorkSchema wpss on wpss.workType = wtt " +
                 "where wpss.id in :idList"
 )
 @Entity
@@ -104,7 +104,7 @@ public class WorkType implements
 
     @Getter
     @OneToMany(mappedBy = "workType")
-    private Collection<WorkProjectSeriesSchema> workProjectSeriesSchemas = new HashSet<>();
+    private Collection<WorkSchema> workSchemas = new HashSet<>();
 
     @OneToMany(mappedBy = "workType")
     private Collection<TaskSequenceSchemaItem> taskSequenceSchemaItems;

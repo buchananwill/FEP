@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode;
+package com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaNode;
 
 import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.Bundle;
 import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.DeliveryAllocationList;
@@ -7,7 +7,7 @@ import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
@@ -29,7 +29,7 @@ public class BundleBuilder {
     private @NotNull List<KnowledgeDomainGroup<DeliveryAllocationList>> getChildren(WorkSchemaNode node) {
         switch (node.getResolutionMode()) {
             case LEAF, CAROUSEL_OPTION -> {
-                return List.of(this.createKnowledgeDomainGroup(node.getWorkProjectSeriesSchema()));
+                return List.of(this.createKnowledgeDomainGroup(node.getWorkSchema()));
             } case CAROUSEL -> {
                 return List.of(this.createCarouselKnowledgeDomainGroup(node));
             } case CAROUSEL_GROUP -> {
@@ -84,20 +84,20 @@ public class BundleBuilder {
             if (collect.size() > 1) {
                 throw new UnsupportedOperationException("Not yet implemented generic carousels with anything other than leaf nodes");
             }
-            Set<WorkProjectSeriesSchema> workProjectSeriesSchemas = collect.get(WorkSchemaNodeType.LEAF)
+            Set<WorkSchema> workSchemas = collect.get(WorkSchemaNodeType.LEAF)
                     .stream()
-                    .map(WorkSchemaNode::getWorkProjectSeriesSchema)
+                    .map(WorkSchemaNode::getWorkSchema)
                     .collect(Collectors.toSet());
-            aggregateDeliveryAllocations = Carousel.getAggregateDeliveryAllocations(workProjectSeriesSchemas);
-            knowledgeDomainDtoList = Carousel.getKnowledgeDomainDtoList(workProjectSeriesSchemas);
+            aggregateDeliveryAllocations = Carousel.getAggregateDeliveryAllocations(workSchemas);
+            knowledgeDomainDtoList = Carousel.getKnowledgeDomainDtoList(workSchemas);
 
         }
         return new KnowledgeDomainGroup<>(KnowledgeDomainGroup.createId(knowledgeDomainDtoList), knowledgeDomainDtoList, aggregateDeliveryAllocations);
     }
 
-    private KnowledgeDomainGroup<DeliveryAllocationList> createKnowledgeDomainGroup(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        WorkType workType = workProjectSeriesSchema.getWorkType();
-        List<DeliveryAllocationList> list = workProjectSeriesSchema.getDeliveryAllocations()
+    private KnowledgeDomainGroup<DeliveryAllocationList> createKnowledgeDomainGroup(WorkSchema workSchema) {
+        WorkType workType = workSchema.getWorkType();
+        List<DeliveryAllocationList> list = workSchema.getDeliveryAllocations()
                 .stream().map(DeliveryAllocation::convertToAllocationLeafList)
                 .map(DeliveryAllocationList::extract)
                 .toList();

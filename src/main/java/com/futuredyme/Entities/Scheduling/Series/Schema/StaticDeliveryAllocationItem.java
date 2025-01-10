@@ -5,12 +5,15 @@ import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.envers.Audited;
 
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+@Getter
 @NamedEntityGraph(
         name = StaticDeliveryAllocationItem.GRAPH,
         attributeNodes = {
@@ -46,7 +49,7 @@ import java.util.Set;
                 @NamedSubgraph(
                         name = "deliveryAllocation.subgraph",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "workProjectSeriesSchema")
+                                @NamedAttributeNode(value = "workSchema")
                         }
                 )
         }
@@ -57,7 +60,8 @@ import java.util.Set;
 })
 @Audited
 public class StaticDeliveryAllocationItem implements SelfSerializing<StaticDeliveryAllocationItem, StaticDeliveryAllocationItemDto, Long> {
-    public static final String GRAPH = "StaticDeliveryAllocationItem.withCycleSubspansAndWorkProjectSeriesSchema";
+    public static final String GRAPH = "StaticDeliveryAllocationItem.withCycleSubspansAndWorkSchema";
+    @Setter
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(name = "id", nullable = false)
@@ -67,6 +71,7 @@ public class StaticDeliveryAllocationItem implements SelfSerializing<StaticDeliv
     @JoinColumn(name = "static_delivery_allocation_id", nullable = false)
     private StaticDeliveryAllocation staticDeliveryAllocation;
 
+    @Setter
     @ManyToOne(optional = false)
     @JoinColumn(name = "cycle_subspan_group_id", nullable = false)
     private CycleSubspanGroup cycleSubspanGroup;
@@ -74,18 +79,6 @@ public class StaticDeliveryAllocationItem implements SelfSerializing<StaticDeliv
     @OneToMany(mappedBy = "staticDeliveryAllocationItem", cascade = {CascadeType.PERSIST, CascadeType.REMOVE}, orphanRemoval = true)
     private Set<StaticDeliveryAllocationItemUnit> staticDeliveryAllocationItemUnits = new LinkedHashSet<>();
 
-    public Set<StaticDeliveryAllocationItemUnit> getStaticDeliveryAllocationItemUnits() {
-        return staticDeliveryAllocationItemUnits;
-    }
-
-    public void setStaticDeliveryAllocationItemUnits(Set<StaticDeliveryAllocationItemUnit> staticDeliveryAllocationItemUnits) {
-        this.staticDeliveryAllocationItemUnits = staticDeliveryAllocationItemUnits;
-    }
-
-
-    public CycleSubspanGroup getCycleSubspanGroup() {
-        return cycleSubspanGroup;
-    }
 
     protected StaticDeliveryAllocationItem() {
     }
@@ -100,29 +93,13 @@ public class StaticDeliveryAllocationItem implements SelfSerializing<StaticDeliv
         this.staticDeliveryAllocationItemUnits.add(new StaticDeliveryAllocationItemUnit(cycleSubspan, this));
     }
 
-    public void setCycleSubspanGroup(CycleSubspanGroup cycleSubspanGroup) {
-        this.cycleSubspanGroup = cycleSubspanGroup;
-    }
-
-    public StaticDeliveryAllocation getStaticDeliveryAllocation() {
-        return staticDeliveryAllocation;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     @Override
     public StaticDeliveryAllocationItemDto convertToDto() {
         return new StaticDeliveryAllocationItemDto(getId(), getCycleSubspanGroup().getId(), getStaticDeliveryAllocation().convertToDto());
     }
 
-    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
-        return this.getStaticDeliveryAllocation().getDeliveryAllocation().getWorkProjectSeriesSchema();
+    public WorkSchema getWorkSchema() {
+        return this.getStaticDeliveryAllocation().getDeliveryAllocation().getWorkSchema();
     }
 
     public List<CycleSubspan> getCycleSubspans(int fromIndex, int toIndex) {

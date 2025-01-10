@@ -4,7 +4,7 @@ import com.futuredyme.Entities.Interfaces.CollectionEntity;
 import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.ChildrenCollectionType;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
@@ -44,7 +44,7 @@ import java.util.*;
 @Table(name = "carousel_group")
 @Audited
 public class CarouselGroup implements
-        CollectionEntity<CarouselGroup, CarouselGroupOption, WorkProjectSeriesSchema, Long>,
+        CollectionEntity<CarouselGroup, CarouselGroupOption, WorkSchema, Long>,
         SelfSerializing<CarouselGroup, CarouselGroupDto, Long>,
         Nameable {
     public static final String GRAPH = "CarouselGroup.graph";
@@ -140,11 +140,11 @@ public class CarouselGroup implements
     }
 
     @Override
-    public CarouselGroupOption addItem(WorkProjectSeriesSchema workProjectSeriesSchema) {
+    public CarouselGroupOption addItem(WorkSchema workSchema) {
         if (knowledgeLevel == null) {
-            setKnowledgeLevel(workProjectSeriesSchema.getKnowledgeLevel());
+            setKnowledgeLevel(workSchema.getKnowledgeLevel());
         }
-        CarouselGroupOption carouselGroupOption = new CarouselGroupOption(this, workProjectSeriesSchema);
+        CarouselGroupOption carouselGroupOption = new CarouselGroupOption(this, workSchema);
         carouselGroupOptions.add(carouselGroupOption);
         return carouselGroupOption;
     }
@@ -157,7 +157,7 @@ public class CarouselGroup implements
         return carouselOrder;
     }
 
-    public List<WorkProjectSeriesSchema> getOptionSchemas() {
+    public List<WorkSchema> getOptionSchemas() {
         return carouselGroupOptions.stream().map(CarouselGroupOption::getWorkProjectSeriesSchema).toList();
     }
 }

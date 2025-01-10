@@ -3,12 +3,12 @@ package com.futuredyme.Scheduling.Build.Managers;
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Algorithms.QueueTree.TaskQueueBuilder;
 import com.futuredyme.Dto.*;
-import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.Dto.Generic.Secondary.WorkSchemaDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Dto.ScheduleBom.ScheduleBom;
 import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
 import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItem;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.EntityViews.WorkSchemaNode.ParallelWpsNeededForCarouselOptionDto;
 import com.futuredyme.Scheduling.Build.Boxes.PartyBoxCache;
 import com.futuredyme.Scheduling.Build.Jank.ScheduleBuilderBean;
@@ -26,11 +26,11 @@ import com.futuredyme.Scheduling.TaskSources.CostFunctions.CostFunctionFactory;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.ResourceType;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.ServiceLayers.Repositories.StaticDeliveryAllocationItemRepository;
-import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkSchemaRepository;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
 import com.futuredyme.ServiceLayers.V2.Services.ScheduleBom.ScheduleBomService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeGraphService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaNode.WorkSchemaNodeGraphService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -45,20 +45,20 @@ import java.util.stream.Collectors;
 @Scope("prototype")
 public class ModularScheduleBuilder implements ScheduleBuilderBean {
 
-    private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
+    private final WorkSchemaRepository workSchemaRepository;
     private final WorkSchemaNodeGraphService workSchemaNodeGraphService;
     private final StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository;
     private final ScheduleBomService scheduleBomService;
 
     public ModularScheduleBuilder(
-            WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository,
+            WorkSchemaRepository workSchemaRepository,
             WorkSchemaNodeGraphService workSchemaNodeGraphService,
             StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository,
             ScheduleBomService scheduleBomService
     ) {
 
 
-        this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
+        this.workSchemaRepository = workSchemaRepository;
         this.workSchemaNodeGraphService = workSchemaNodeGraphService;
         this.staticDeliveryAllocationItemRepository = staticDeliveryAllocationItemRepository;
         this.scheduleBomService = scheduleBomService;
@@ -128,7 +128,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     private @NotNull SchedulingContext getSchedulingContext(WorkTypeClassificationBasedState typeClassificationBasedCache, ScheduleDto scheduleDto) {
         Map<ResourceType, ResourceFlowQueryHandler> queryHandlerMap = getResourceFlowQueryHandlerMap(typeClassificationBasedCache);
         Map<Long, ParallelWpsNeededForCarouselOptionDto> carouselOptionDtoMap = typeClassificationBasedCache.getScheduleBom().getWorkPlanData().getWorkSchemaNodeIdToCarouselOptionDataMap();
-        Map<Long, WorkProjectSeriesSchemaDto> schemaDtoMap = MappingFunctions.mapIdsToEntities(workProjectSeriesSchemaRepository.findAll().stream().map(WorkProjectSeriesSchema::convertToDto).collect(Collectors.toList()));
+        Map<Long, WorkSchemaDto> schemaDtoMap = MappingFunctions.mapIdsToEntities(workSchemaRepository.findAll().stream().map(WorkSchema::convertToDto).collect(Collectors.toList()));
         return new SchedulingContextImpl(typeClassificationBasedCache, queryHandlerMap, scheduleDto, carouselOptionDtoMap, schemaDtoMap, typeClassificationBasedCache.getScheduleBom());
     }
 

@@ -39,7 +39,7 @@ public class CarouselOrderItemDto implements Serializable, LongIdentifiable, Dto
         return new CarouselOrderItemDto(
                 carouselOrderItem.getId(),
                 carouselOrderItem.getCarouselOrder().getId(),
-                carouselOrderItem.getWorkProjectSeriesSchema().getId(),
+                carouselOrderItem.getWorkSchema().getId(),
                 carouselOrderItem.getPreferencePosition(),
                 carouselOrderItem.isActive(),
                 Optional.ofNullable(carouselOrderItem.getCarouselOption()).map(CarouselOption::getId).orElse(null));

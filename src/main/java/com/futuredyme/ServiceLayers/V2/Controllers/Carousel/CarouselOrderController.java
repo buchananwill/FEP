@@ -5,9 +5,9 @@ import com.futuredyme.Dto.Generic.Secondary.CarouselOrderDto;
 import com.futuredyme.Dto.Generic.Tertiary.CarouselOrderItemDto;
 import com.futuredyme.Dto.Generic.Utility.ChordMapWithMetaData;
 import com.futuredyme.Dto.Generic.Utility.HeatMapSeries;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrderItem;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForCollections;
 import com.futuredyme.ServiceLayers.V2.Interfaces.CollectionBatchService;
@@ -25,7 +25,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping(value = CarouselOrderController.CAROUSEL_GROUPS_ENDPOINT + "/orders")
-public class CarouselOrderController extends AbstractCrudControllerForCollections<CarouselOrder, CarouselOrderDto, CarouselOrderItem, WorkProjectSeriesSchema, Long, CarouselOrderItemDto> {
+public class CarouselOrderController extends AbstractCrudControllerForCollections<CarouselOrder, CarouselOrderDto, CarouselOrderItem, WorkSchema, Long, CarouselOrderItemDto> {
 
     public static final String CAROUSEL_GROUPS_ENDPOINT = ApiV2.API_V_2 + "/carouselGroups";
     private final Logger logger = LoggerFactory.getLogger(CarouselOrderController.class);
@@ -42,7 +42,7 @@ public class CarouselOrderController extends AbstractCrudControllerForCollection
     }
 
     @Override
-    protected CollectionBatchService<CarouselOrder, CarouselOrderItem, WorkProjectSeriesSchema, Long, CarouselOrderDto, CarouselOrderItemDto> getCollectionBatchService() {
+    protected CollectionBatchService<CarouselOrder, CarouselOrderItem, WorkSchema, Long, CarouselOrderDto, CarouselOrderItemDto> getCollectionBatchService() {
         return carouselOrderService;
     }
 

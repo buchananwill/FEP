@@ -1,6 +1,6 @@
 package com.futuredyme.Scheduling.Carousel.Optimisation;
 
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
@@ -24,13 +24,13 @@ public class CarouselManipulation {
      * */
     private final Map<Carousel, List<CarouselOption>> carouselOptionHashMap = new HashMap<>();
 
-    private final Map<WorkProjectSeriesSchema, Integer> individualSchemaPopularityMap = new HashMap<>();
+    private final Map<WorkSchema, Integer> individualSchemaPopularityMap = new HashMap<>();
 
-    private final Map<CarouselOrder, Set<WorkProjectSeriesSchema>> orderToSchemaSetMap = new HashMap<>();
+    private final Map<CarouselOrder, Set<WorkSchema>> orderToSchemaSetMap = new HashMap<>();
 
-    private final Map<Set<WorkProjectSeriesSchema>, Integer> schemaCombinationPopularityMap = new HashMap<>();
+    private final Map<Set<WorkSchema>, Integer> schemaCombinationPopularityMap = new HashMap<>();
     private final Map<CarouselOption, Set<CarouselOrderItem>> balancedCarouselOptionMap = new HashMap<>();
-    private final Map<Set<WorkProjectSeriesSchema>, Set<Set<CarouselOption>>> fungibleOptionSetMap = new HashMap<>();
+    private final Map<Set<WorkSchema>, Set<Set<CarouselOption>>> fungibleOptionSetMap = new HashMap<>();
     private final Map<CarouselOrder, List<CarouselOrderItem>> serviceProductSeriesOrderListMap;
 
     public CarouselManipulation(List<CarouselOption> carouselOptionList, List<CarouselOrderItem> activeOrderList) {
@@ -39,10 +39,10 @@ public class CarouselManipulation {
         serviceProductSeriesOrderListMap = activeOrderList.stream().collect(Collectors.groupingBy(CarouselOrderItem::getCarouselOrder));
 
         serviceProductSeriesOrderListMap.forEach((key, value) -> {
-            Set<WorkProjectSeriesSchema> workProjectSeriesSchemas = mapOrderToSchemaSet(key);
-            orderToSchemaSetMap.put(key, workProjectSeriesSchemas);
-            schemaCombinationPopularityMap.merge(workProjectSeriesSchemas, 1, Integer::sum);
-            workProjectSeriesSchemas.forEach(schema -> individualSchemaPopularityMap.merge(schema, 1, Integer::sum));
+            Set<WorkSchema> workSchemas = mapOrderToSchemaSet(key);
+            orderToSchemaSetMap.put(key, workSchemas);
+            schemaCombinationPopularityMap.merge(workSchemas, 1, Integer::sum);
+            workSchemas.forEach(schema -> individualSchemaPopularityMap.merge(schema, 1, Integer::sum));
         });
 
 
@@ -91,13 +91,13 @@ public class CarouselManipulation {
         while (carouselOptionCartesianProduct.hasNextList()) {
             Set<CarouselOption> carouselOptionsSet = carouselOptionCartesianProduct.getNextList().stream().filter(Objects::nonNull).collect(Collectors.toSet());
             if (carouselOptionsSet.isEmpty()) continue;
-            Set<WorkProjectSeriesSchema> workProjectSeriesSchemaSet = carouselOptionsSet.stream().map(CarouselOption::getWorkProjectSeriesSchema).collect(Collectors.toSet());
-            fungibleOptionSetMap.computeIfAbsent(workProjectSeriesSchemaSet, k -> new HashSet<>()).add(carouselOptionsSet);
+            Set<WorkSchema> workSchemaSet = carouselOptionsSet.stream().map(CarouselOption::getWorkSchema).collect(Collectors.toSet());
+            fungibleOptionSetMap.computeIfAbsent(workSchemaSet, k -> new HashSet<>()).add(carouselOptionsSet);
         }
     }
 
-    private Set<WorkProjectSeriesSchema> mapOrderToSchemaSet(CarouselOrder order) {
-        return serviceProductSeriesOrderListMap.get(order).stream().map(CarouselOrderItem::getWorkProjectSeriesSchema).collect(Collectors.toSet());
+    private Set<WorkSchema> mapOrderToSchemaSet(CarouselOrder order) {
+        return serviceProductSeriesOrderListMap.get(order).stream().map(CarouselOrderItem::getWorkSchema).collect(Collectors.toSet());
     }
 
 
@@ -107,31 +107,31 @@ public class CarouselManipulation {
 
         return (order1, order2) -> {
             if (order1.equals(order2)) return 0;
-            Set<WorkProjectSeriesSchema> workProjectSeriesSchemaSet1 = orderToSchemaSetMap.get(order1);
-            Set<WorkProjectSeriesSchema> workProjectSeriesSchemaSet2 = orderToSchemaSetMap.get(order2);
+            Set<WorkSchema> workSchemaSet1 = orderToSchemaSetMap.get(order1);
+            Set<WorkSchema> workSchemaSet2 = orderToSchemaSetMap.get(order2);
 
-            if (workProjectSeriesSchemaSet1 == null || workProjectSeriesSchemaSet2 == null)
+            if (workSchemaSet1 == null || workSchemaSet2 == null)
                 throw new IllegalStateException("Why no schemas?");
 
-            Comparator<Set<WorkProjectSeriesSchema>> countFungibleAlternativesComparison = getOptionSetSizeComparison();
+            Comparator<Set<WorkSchema>> countFungibleAlternativesComparison = getOptionSetSizeComparison();
 
             // Then try comparing by the popularity of each combination.
-            Comparator<Set<WorkProjectSeriesSchema>> comparatorOnCombinationPopularity = getComparatorOnCombinationPopularity();
+            Comparator<Set<WorkSchema>> comparatorOnCombinationPopularity = getComparatorOnCombinationPopularity();
 
             // Then try comparing individual schemas
-            Comparator<Set<WorkProjectSeriesSchema>> comparatorOnHighestPopularitySchema = getComparatorOnHighestPopularitySchema();
+            Comparator<Set<WorkSchema>> comparatorOnHighestPopularitySchema = getComparatorOnHighestPopularitySchema();
 
             int compare = countFungibleAlternativesComparison
                     .thenComparing(comparatorOnCombinationPopularity)
                     .thenComparing(comparatorOnHighestPopularitySchema)
-                    .compare(workProjectSeriesSchemaSet1, workProjectSeriesSchemaSet2);
+                    .compare(workSchemaSet1, workSchemaSet2);
 
             if (compare != 0) return compare;
             return order1.hashCode() - order2.hashCode();
         };
     }
 
-    private Comparator<Set<WorkProjectSeriesSchema>> getComparatorOnCombinationPopularity() {
+    private Comparator<Set<WorkSchema>> getComparatorOnCombinationPopularity() {
         return (schemaSet1, schemaSet2) -> {
 
             Integer popularCombinationCount1 = schemaCombinationPopularityMap.get(schemaSet1);
@@ -140,7 +140,7 @@ public class CarouselManipulation {
         };
     }
 
-    private Comparator<Set<WorkProjectSeriesSchema>> getComparatorOnHighestPopularitySchema() {
+    private Comparator<Set<WorkSchema>> getComparatorOnHighestPopularitySchema() {
         return (schemaSet1, schemaSet2) -> {
             Integer highestPopularityFromSet1 = schemaSet1.stream().map(individualSchemaPopularityMap::get).max(Comparator.naturalOrder()).orElse(0);
             Integer highestPopularityFromSet2 = schemaSet2.stream().map(individualSchemaPopularityMap::get).max(Comparator.naturalOrder()).orElse(0);
@@ -148,7 +148,7 @@ public class CarouselManipulation {
         };
     }
 
-    private Comparator<Set<WorkProjectSeriesSchema>> getOptionSetSizeComparison() {
+    private Comparator<Set<WorkSchema>> getOptionSetSizeComparison() {
         return (schemaSet1, schemaSet2) -> {
             // Comparing by number of fungible alternatives available.
             Set<Set<CarouselOption>> fungibleOptionSets1 = fungibleOptionSetMap.get(schemaSet1);
@@ -171,13 +171,13 @@ public class CarouselManipulation {
         for (CarouselOrder carouselOrder : carouselOrders) {
 
             List<CarouselOrderItem> carouselOrderItems = serviceProductSeriesOrderListMap.get(carouselOrder);
-            Map<WorkProjectSeriesSchema, CarouselOrderItem> schemaOrderItemMap = carouselOrderItems.stream()
+            Map<WorkSchema, CarouselOrderItem> schemaOrderItemMap = carouselOrderItems.stream()
                     .collect(Collectors.toMap(
-                            CarouselOrderItem::getWorkProjectSeriesSchema,
+                            CarouselOrderItem::getWorkSchema,
                             item -> item
                     ));
-            Set<WorkProjectSeriesSchema> workProjectSeriesSchemas = orderToSchemaSetMap.get(carouselOrder);
-            Set<Set<CarouselOption>> sets = fungibleOptionSetMap.get(workProjectSeriesSchemas);
+            Set<WorkSchema> workSchemas = orderToSchemaSetMap.get(carouselOrder);
+            Set<Set<CarouselOption>> sets = fungibleOptionSetMap.get(workSchemas);
             if (sets.isEmpty()) throw new IllegalStateException("Should be sets. Why no sets?");
             Set<CarouselOption> carouselOptionSet;
             if (sets.size() == 1) {
@@ -188,7 +188,7 @@ public class CarouselManipulation {
                 carouselOptionSet = setArrayList.get(0);
             }
             for (CarouselOption carouselOption : carouselOptionSet) {
-                CarouselOrderItem carouselOrderItem = schemaOrderItemMap.get(carouselOption.getWorkProjectSeriesSchema());
+                CarouselOrderItem carouselOrderItem = schemaOrderItemMap.get(carouselOption.getWorkSchema());
                 balancedCarouselOptionMap.computeIfAbsent(carouselOption, k -> new HashSet<>()).add(carouselOrderItem);
             }
         }
@@ -224,7 +224,7 @@ public class CarouselManipulation {
     }
 
     @NotNull
-    private Comparator<WorkProjectSeriesSchema> getIndividualSchemaPopularityComparator() {
+    private Comparator<WorkSchema> getIndividualSchemaPopularityComparator() {
         return (schema1, schema2) -> {
             if (schema1.equals(schema2)) return 0;
             Integer popularity1 = individualSchemaPopularityMap.get(schema1);
@@ -236,13 +236,13 @@ public class CarouselManipulation {
     // Two-pence seaside arcade machine test
     private int calculateBreakPointDistance(CarouselOption carouselOption) {
         int currentOrderCount = Optional.ofNullable(balancedCarouselOptionMap.get(carouselOption)).map(Set::size).orElse(0);
-        int breakPoint = (int) carouselOption.getWorkProjectSeriesSchema().getUserToProviderRatio();
+        int breakPoint = (int) carouselOption.getWorkSchema().getUserToProviderRatio();
         return breakPoint - (currentOrderCount % breakPoint);
     }
 
     private int calculateBreakpointsCrossed(CarouselOption carouselOption) {
         int size = Optional.ofNullable(balancedCarouselOptionMap.get(carouselOption)).map(Set::size).orElse(0);
-        float breakPoint = carouselOption.getWorkProjectSeriesSchema().getUserToProviderRatio();
+        float breakPoint = carouselOption.getWorkSchema().getUserToProviderRatio();
         return (int) Math.ceil(size / breakPoint);
     }
 

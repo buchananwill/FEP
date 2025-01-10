@@ -2,7 +2,7 @@ package com.futuredyme.Dto.mapping;
 
 import com.futuredyme.Dto.AutoCarouselGroupOptionDto;
 import com.futuredyme.EntityViews.WorkSchemaNode.AutoCarouselGroupOption;
-import com.futuredyme.EntityViews.WorkSchemaNode.WorkProjectSeriesSchemaSummaryId;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaSummaryId;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingConstants;
 import org.mapstruct.ReportingPolicy;
@@ -12,5 +12,5 @@ public interface AutoCarouselGroupOptionDtoMapper {
     AutoCarouselGroupOption toEntity(AutoCarouselGroupOptionDto autoCarouselGroupOptionDto);
 
 
-    WorkProjectSeriesSchemaSummaryId toWorkProjectSchemaSeriesSummaryId(AutoCarouselGroupOptionDto autoCarouselGroupOptionDto);
+    WorkSchemaSummaryId toWorkProjectSchemaSeriesSummaryId(AutoCarouselGroupOptionDto autoCarouselGroupOptionDto);
 }

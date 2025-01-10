@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.Experimental.WorkPlanGenerator;
 
 import com.futuredyme.Dto.WorkPlanRequest;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.ChildrenCollectionType;
@@ -20,13 +20,13 @@ import java.util.stream.Collectors;
 @Component
 public class WorkPlanRequestSchemaNodeGenerator {
 
-    private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
+    private final WorkSchemaRepository workSchemaRepository;
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
     private final CarouselGroupRepository carouselGroupRepository;
     private final CarouselRepository carouselRepository;
 
-    public WorkPlanRequestSchemaNodeGenerator(WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, WorkSchemaNodeRepository workSchemaNodeRepository, CarouselGroupRepository carouselGroupRepository, CarouselRepository carouselRepository) {
-        this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
+    public WorkPlanRequestSchemaNodeGenerator(WorkSchemaRepository workSchemaRepository, WorkSchemaNodeRepository workSchemaNodeRepository, CarouselGroupRepository carouselGroupRepository, CarouselRepository carouselRepository) {
+        this.workSchemaRepository = workSchemaRepository;
         this.workSchemaNodeRepository = workSchemaNodeRepository;
         this.carouselGroupRepository = carouselGroupRepository;
         this.carouselRepository = carouselRepository;
@@ -39,8 +39,8 @@ public class WorkPlanRequestSchemaNodeGenerator {
     @Transactional
     protected Long generateIndependentSchemaNodes(List<Long> schemaIds, String planName) {
         String rootNodeNameForIndependentSchemas = getRootNodeNameForIndependentSchemas(planName);
-        List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = workProjectSeriesSchemaRepository.findAllById(schemaIds);
-        List<WorkSchemaNode> workSchemaNodes = workProjectSeriesSchemaList.stream().map(WorkSchemaNode::new).collect(Collectors.toCollection(ArrayList::new));
+        List<WorkSchema> workSchemaList = workSchemaRepository.findAllById(schemaIds);
+        List<WorkSchemaNode> workSchemaNodes = workSchemaList.stream().map(WorkSchemaNode::new).collect(Collectors.toCollection(ArrayList::new));
         WorkSchemaNode rootNode = new WorkSchemaNode(rootNodeNameForIndependentSchemas);
         workSchemaNodes.add(rootNode);
         Consumer<WorkSchemaNode> updateNodeName = this.getNodeNamer(planName);
@@ -177,8 +177,8 @@ public class WorkPlanRequestSchemaNodeGenerator {
         return nodes;
     }
 
-    private void processSchemas(SynchronizedWorkPlanRequest synchronizedWorkPlanRequest, Consumer<WorkProjectSeriesSchema> processSchema) {
-        workProjectSeriesSchemaRepository.findAllById(synchronizedWorkPlanRequest.workSchemaList()).forEach(processSchema);
+    private void processSchemas(SynchronizedWorkPlanRequest synchronizedWorkPlanRequest, Consumer<WorkSchema> processSchema) {
+        workSchemaRepository.findAllById(synchronizedWorkPlanRequest.workSchemaList()).forEach(processSchema);
     }
 
     private WorkSchemaNode createSingleParallelNode(SynchronizedWorkPlanRequest synchronizedWorkPlanRequest) {
@@ -191,13 +191,13 @@ public class WorkPlanRequestSchemaNodeGenerator {
         Map<Long, WorkSchemaNode> workSchemaIdToCarouselNodeMap = new HashMap<>();
         Map<Long, List<WorkSchemaNode>> workSchemaIdToLeafListMap = new HashMap<>();
 
-        Consumer<WorkProjectSeriesSchema> processSchema = (schema) -> {
+        Consumer<WorkSchema> processSchema = (schema) -> {
             WorkSchemaNode carouselNode = new WorkSchemaNode(String.format("%s::%s", synchronizedWorkPlanRequest.name(), schema.getKnowledgeDomain().getName())); // TODO: add validation to ensure only one Knowledge domain per request, or otherwise fix.
             carouselNode.setChildrenAs(ChildrenCollectionType.CAROUSEL);
             allNodes.add(carouselNode);
             List<WorkSchemaNode> workSchemaNodeLeaves = new ArrayList<>();
             Consumer<WorkSchemaNode> processNode = node -> {
-                node.setWorkProjectSeriesSchema(schema);
+                node.setWorkSchema(schema);
                 workSchemaNodeLeaves.add(node);
             };
 
@@ -240,7 +240,7 @@ public class WorkPlanRequestSchemaNodeGenerator {
         return node -> node.setName(String.format("%s::%s", parentNode, node.getKnowledgeDomainName()));
     }
 
-    private static int calculateLeafNodesNeeded(SynchronizedWorkPlanRequest synchronizedWorkPlanRequest, WorkProjectSeriesSchema schema) {
+    private static int calculateLeafNodesNeeded(SynchronizedWorkPlanRequest synchronizedWorkPlanRequest, WorkSchema schema) {
         return (int) Math.round(Math.ceil((float) synchronizedWorkPlanRequest.userCount() / (schema.getUserToProviderRatio() * synchronizedWorkPlanRequest.organizationRepeatCount())));
     }
 

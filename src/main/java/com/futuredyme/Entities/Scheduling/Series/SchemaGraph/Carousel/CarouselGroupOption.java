@@ -3,7 +3,7 @@ package com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel;
 import com.futuredyme.Entities.Interfaces.IdSettable;
 import com.futuredyme.Entities.Interfaces.ItemEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Dto.Generic.Tertiary.CarouselGroupOptionDto;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -15,9 +15,9 @@ import java.util.Objects;
         @UniqueConstraint(name = "uc_carousel_group_option", columnNames = {"carousel_group_id", "work_project_series_schema_id"})
 })
 @Audited
-public class CarouselGroupOption implements ItemEntityRead<CarouselGroup, CarouselGroupOption, WorkProjectSeriesSchema>, SelfSerializing<CarouselGroupOption, CarouselGroupOptionDto, Long>, IdSettable<Long> {
+public class CarouselGroupOption implements ItemEntityRead<CarouselGroup, CarouselGroupOption, WorkSchema>, SelfSerializing<CarouselGroupOption, CarouselGroupOptionDto, Long>, IdSettable<Long> {
     public static final String ENTITY_A = CarouselGroup.CAMEL_CASE;
-    public static final String ENTITY_B = WorkProjectSeriesSchema.CAMEL_CASE;
+    public static final String ENTITY_B = WorkSchema.CAMEL_CASE;
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false)
@@ -29,20 +29,20 @@ public class CarouselGroupOption implements ItemEntityRead<CarouselGroup, Carous
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "work_project_series_schema_id", nullable = false)
-    private WorkProjectSeriesSchema workProjectSeriesSchema;
+    private WorkSchema workSchema;
 
     protected CarouselGroupOption() {
     }
 
-    public CarouselGroupOption(CarouselGroup carouselGroup, WorkProjectSeriesSchema workProjectSeriesSchema) {
+    public CarouselGroupOption(CarouselGroup carouselGroup, WorkSchema workSchema) {
         this.carouselGroup = carouselGroup;
-        this.workProjectSeriesSchema = workProjectSeriesSchema;
-        this.workProjectSeriesSchema.getCarouselGroupOptions().add(this);
+        this.workSchema = workSchema;
+        this.workSchema.getCarouselGroupOptions().add(this);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(carouselGroup, workProjectSeriesSchema);
+        return Objects.hash(carouselGroup, workSchema);
     }
 
     @Override
@@ -51,7 +51,7 @@ public class CarouselGroupOption implements ItemEntityRead<CarouselGroup, Carous
         if (o == null || getClass() != o.getClass()) return false;
         CarouselGroupOption that = (CarouselGroupOption) o;
         if (id != null && that.getId() != null) return Objects.equals(id, that.getId());
-        return Objects.equals(carouselGroup, that.getCarouselGroup()) && Objects.equals(workProjectSeriesSchema, that.getWorkProjectSeriesSchema());
+        return Objects.equals(carouselGroup, that.getCarouselGroup()) && Objects.equals(workSchema, that.getWorkProjectSeriesSchema());
     }
 
     public Long getId() {
@@ -66,8 +66,8 @@ public class CarouselGroupOption implements ItemEntityRead<CarouselGroup, Carous
         return carouselGroup;
     }
 
-    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
-        return workProjectSeriesSchema;
+    public WorkSchema getWorkProjectSeriesSchema() {
+        return workSchema;
     }
 
     @Override
@@ -76,7 +76,7 @@ public class CarouselGroupOption implements ItemEntityRead<CarouselGroup, Carous
     }
 
     @Override
-    public WorkProjectSeriesSchema getEntityB() {
+    public WorkSchema getEntityB() {
         return getWorkProjectSeriesSchema();
     }
 

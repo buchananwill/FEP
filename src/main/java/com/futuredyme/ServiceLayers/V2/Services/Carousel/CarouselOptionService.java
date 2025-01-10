@@ -1,13 +1,13 @@
 package com.futuredyme.ServiceLayers.V2.Services.Carousel;
 
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
 import com.futuredyme.Dto.Generic.Tertiary.CarouselOptionDto;
 import com.futuredyme.ServiceLayers.Repositories.CarouselRepository;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.Repositories.CarouselOptionRepository;
-import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkSchemaRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBiIntersectionService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -15,23 +15,22 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Predicate;
 
 @Service
-public class CarouselOptionService extends AbstractBiIntersectionService<CarouselOption, CarouselOptionDto, Carousel, Long, WorkProjectSeriesSchema, Long> {
+public class CarouselOptionService extends AbstractBiIntersectionService<CarouselOption, CarouselOptionDto, Carousel, Long, WorkSchema, Long> {
 
     private final CarouselOptionRepository carouselOptionRepository;
 
     private final CarouselRepository carouselRepository;
 
-    private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
+    private final WorkSchemaRepository workSchemaRepository;
 
-    public CarouselOptionService(CarouselOptionRepository carouselOptionRepository, CarouselRepository carouselRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository) {
+    public CarouselOptionService(CarouselOptionRepository carouselOptionRepository, CarouselRepository carouselRepository, WorkSchemaRepository workSchemaRepository) {
         this.carouselOptionRepository = carouselOptionRepository;
         this.carouselRepository = carouselRepository;
-        this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
+        this.workSchemaRepository = workSchemaRepository;
     }
 
     @Override
@@ -50,7 +49,7 @@ public class CarouselOptionService extends AbstractBiIntersectionService<Carouse
     }
 
     @Override
-    protected BiFunction<WorkProjectSeriesSchema, Carousel, CarouselOption> getIntersectionMapper() {
+    protected BiFunction<WorkSchema, Carousel, CarouselOption> getIntersectionMapper() {
         return ((workProjectSeriesSchema, carousel) -> {throw new UnsupportedOperationException("Refactoring...");});
     }
 
@@ -60,8 +59,8 @@ public class CarouselOptionService extends AbstractBiIntersectionService<Carouse
     }
 
     @Override
-    protected JpaRepository<WorkProjectSeriesSchema, Long> getColumnEntityJpaRepository() {
-        return workProjectSeriesSchemaRepository;
+    protected JpaRepository<WorkSchema, Long> getColumnEntityJpaRepository() {
+        return workSchemaRepository;
     }
 
     @Override
@@ -77,7 +76,7 @@ public class CarouselOptionService extends AbstractBiIntersectionService<Carouse
 
     @Override
     protected String getEntityBFieldName() {
-        return WorkProjectSeriesSchema.CAMEL_CASE;
+        return WorkSchema.CAMEL_CASE;
     }
 
     @Override

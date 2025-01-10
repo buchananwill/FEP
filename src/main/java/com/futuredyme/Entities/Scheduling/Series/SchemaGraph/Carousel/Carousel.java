@@ -10,7 +10,7 @@ import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeDomain;
@@ -50,7 +50,7 @@ import java.util.stream.Collectors;
                 )}
 )
 @Audited
-public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<Carousel, CarouselOption, WorkProjectSeriesSchema, Long>, SelfSerializing<Carousel, CarouselDto, Long> {
+public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<Carousel, CarouselOption, WorkSchema, Long>, SelfSerializing<Carousel, CarouselDto, Long> {
 
     public static final String CAMEL_CASE = "carousel";
     public static final String GRAPH_CAROUSEL_WITH_ASSOCIATED_OPTIONS = "graph.carouselWithAssociatedOptions";
@@ -101,9 +101,9 @@ public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<
     }
 
 
-    public static List<DeliveryAllocationList> getAggregateDeliveryAllocations(Collection<WorkProjectSeriesSchema> workProjectSeriesSchemaList) {
-        List<LinkedList<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>>> list = workProjectSeriesSchemaList.stream()
-                .map(WorkProjectSeriesSchema::getAllocationEntryTokens)
+    public static List<DeliveryAllocationList> getAggregateDeliveryAllocations(Collection<WorkSchema> workSchemaList) {
+        List<LinkedList<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>>> list = workSchemaList.stream()
+                .map(WorkSchema::getAllocationEntryTokens)
                 .map(LinkedList::new)
                 .toList();
         List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> aggregateList = AggregatingEntryTokenManager.createAggregateList(list);
@@ -121,9 +121,9 @@ public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<
 
     }
 
-    public static List<KnowledgeDomainDto> getKnowledgeDomainDtoList(Collection<WorkProjectSeriesSchema> workProjectSeriesSchemas) {
-        return workProjectSeriesSchemas.stream()
-                .map(WorkProjectSeriesSchema::getKnowledgeDomain)
+    public static List<KnowledgeDomainDto> getKnowledgeDomainDtoList(Collection<WorkSchema> workSchemas) {
+        return workSchemas.stream()
+                .map(WorkSchema::getKnowledgeDomain)
                 .map(KnowledgeDomain::convertToDto)
                 .toList();
     }
@@ -144,8 +144,8 @@ public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<
         return id != null ? id : workSchemaNode.getId();
     }
 
-    public Set<WorkProjectSeriesSchema> getWorkProjectSeriesSchemas() {
-        return carouselOptions.stream().map(CarouselOption::getWorkProjectSeriesSchema).collect(Collectors.toSet());
+    public Set<WorkSchema> getWorkProjectSeriesSchemas() {
+        return carouselOptions.stream().map(CarouselOption::getWorkSchema).collect(Collectors.toSet());
     }
 
     public Set<CarouselOrderItem> getSubscribers() {
@@ -154,12 +154,12 @@ public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<
 
     public CarouselOption getOption(WorkType workType) {
         for (CarouselOption carouselOption : carouselOptions) {
-            WorkProjectSeriesSchema workProjectSeriesSchema = carouselOption.getWorkProjectSeriesSchema();
-            if (workProjectSeriesSchema == null) {
+            WorkSchema workSchema = carouselOption.getWorkSchema();
+            if (workSchema == null) {
                     System.out.println("about to error");
                     throw new NullPointerException();
             }
-            if (workProjectSeriesSchema.getWorkType().equals(workType)) {
+            if (workSchema.getWorkType().equals(workType)) {
                 return Optional.of(carouselOption).get();
             }
         }
@@ -189,8 +189,8 @@ public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<
         return getCarouselOptions();
     }
 
-    public CarouselOption addItem(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        CarouselOption carouselOption = new CarouselOption(this, workProjectSeriesSchema);
+    public CarouselOption addItem(WorkSchema workSchema) {
+        CarouselOption carouselOption = new CarouselOption(this, workSchema);
         carouselOptions.add(carouselOption);
         return carouselOption;
     }

@@ -4,7 +4,7 @@ import com.futuredyme.Dto.Generic.Primary.CarouselGroupDto;
 import com.futuredyme.Dto.Generic.Secondary.CarouselLeanDto;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroupOption;
@@ -35,7 +35,7 @@ public class CarouselGroupService extends AbstractBaseService<
 
     private final CarouselGroupRepository carouselGroupRepository;
 
-    private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
+    private final WorkSchemaRepository workSchemaRepository;
 
     private final CarouselRepository carouselRepository;
 
@@ -43,9 +43,9 @@ public class CarouselGroupService extends AbstractBaseService<
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
     private final CarouselGroupOptionRepository carouselGroupOptionRepository;
 
-    public CarouselGroupService(CarouselGroupRepository carouselGroupRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, WorkTypeService workTypeService, CarouselRepository carouselRepository, KnowledgeLevelService knowledgeLevelService, WorkSchemaNodeRepository workSchemaNodeRepository, CarouselGroupOptionRepository carouselGroupOptionRepository) {
+    public CarouselGroupService(CarouselGroupRepository carouselGroupRepository, WorkSchemaRepository workSchemaRepository, WorkTypeService workTypeService, CarouselRepository carouselRepository, KnowledgeLevelService knowledgeLevelService, WorkSchemaNodeRepository workSchemaNodeRepository, CarouselGroupOptionRepository carouselGroupOptionRepository) {
         this.carouselGroupRepository = carouselGroupRepository;
-        this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
+        this.workSchemaRepository = workSchemaRepository;
         this.carouselRepository = carouselRepository;
         this.knowledgeLevelService = knowledgeLevelService;
         this.workSchemaNodeRepository = workSchemaNodeRepository;
@@ -77,8 +77,8 @@ public class CarouselGroupService extends AbstractBaseService<
             dto.getCarousels().forEach(carouselLeanDto -> {
                 Factory.create(stringToNode, carouselGroup, carouselLeanDto.getCarouselOrdinal());
             });
-            List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = workProjectSeriesSchemaRepository.findAllById(dto.getElementIdSet());
-            workProjectSeriesSchemaList.forEach(carouselGroup::addItem);
+            List<WorkSchema> workSchemaList = workSchemaRepository.findAllById(dto.getElementIdSet());
+            workSchemaList.forEach(carouselGroup::addItem);
 
             return carouselGroup;
         };

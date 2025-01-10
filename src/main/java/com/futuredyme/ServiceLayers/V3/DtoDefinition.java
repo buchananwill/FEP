@@ -25,10 +25,10 @@ import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries.WorkProjectSer
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries.WorkProjectSeriesAssignmentService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries.WorkProjectSeriesMetricBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries.WorkProjectSeriesMetricService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.StaticDeliveryAllocationItemService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaBatchService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.*;
+import com.futuredyme.ServiceLayers.V2.Services.WorkSchema.StaticDeliveryAllocationItemService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaBatchService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaNode.*;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.*;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.AssetRoleSuitabilityService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.ProviderRoleSuitabilityService;
@@ -401,8 +401,8 @@ WorkProjectSeriesMetricBatchService.class
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    WorkProjectSeriesSchemaService.class,
-WorkProjectSeriesSchemaBatchService.class
+                    WorkSchemaService.class,
+WorkSchemaBatchService.class
             )
     ),
 

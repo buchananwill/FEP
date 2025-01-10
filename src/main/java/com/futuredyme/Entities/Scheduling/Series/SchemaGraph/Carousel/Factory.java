@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel;
 
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.ServiceLayers.Repositories.WorkSchemaNodeRepository;
 import org.jetbrains.annotations.NotNull;
@@ -31,9 +31,9 @@ public class Factory {
         }
     }
 
-    public static CarouselOption create(Function<String, WorkSchemaNode> stringToNodeFunction, Carousel carousel, WorkProjectSeriesSchema workProjectSeriesSchema) {
+    public static CarouselOption create(Function<String, WorkSchemaNode> stringToNodeFunction, Carousel carousel, WorkSchema workSchema) {
         WorkSchemaNode workSchemaNode = stringToNodeFunction.apply(null);
-        CarouselOption carouselOption = carousel.addItem(workProjectSeriesSchema);
+        CarouselOption carouselOption = carousel.addItem(workSchema);
         carouselOption.setWorkSchemaNode(workSchemaNode);
         return carouselOption;
     }

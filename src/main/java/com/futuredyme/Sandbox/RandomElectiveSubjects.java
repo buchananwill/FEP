@@ -1,10 +1,10 @@
 package com.futuredyme.Sandbox;
 
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrderItem;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 
@@ -76,28 +76,28 @@ public class RandomElectiveSubjects {
 
         CarouselOrder carouselOrder = carouselGroup.addOrder(userRole);
 
-        List<WorkProjectSeriesSchema> optionalCourse = carouselGroup.getOptionSchemas();
+        List<WorkSchema> optionalCourse = carouselGroup.getOptionSchemas();
 
         int yearGroupInt = knowledgeLevel.getLevelOrdinal();
 
         switch (yearGroupInt) {
             case 9, 10, 11 -> {
-                List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = new ArrayList<>();
-                for (WorkProjectSeriesSchema course : optionalCourse) {
+                List<WorkSchema> workSchemaList = new ArrayList<>();
+                for (WorkSchema course : optionalCourse) {
                     String subjectName = course.getWorkType().getKnowledgeDomain().getName();
                     if (!GCSEpools.containsKey(subjectName))
                         continue;
                     for (int i = 0; i < GCSEpools.get(subjectName); i++) {
-                        workProjectSeriesSchemaList.add(course);
+                        workSchemaList.add(course);
                     }
                 }
-                Set<WorkProjectSeriesSchema> coursesToReturn = new HashSet<>();
-                Collections.shuffle(workProjectSeriesSchemaList);
-                while (coursesToReturn.size() < optionalCourse.size() && !workProjectSeriesSchemaList.isEmpty()) {
-                    WorkProjectSeriesSchema nextWorkProjectSeriesSchema = workProjectSeriesSchemaList.remove(0);
-                    if (!coursesToReturn.contains(nextWorkProjectSeriesSchema)) {
-                        coursesToReturn.add(nextWorkProjectSeriesSchema);
-                        addToOrder(howMany /* English is now extra */, carouselOrder, nextWorkProjectSeriesSchema);
+                Set<WorkSchema> coursesToReturn = new HashSet<>();
+                Collections.shuffle(workSchemaList);
+                while (coursesToReturn.size() < optionalCourse.size() && !workSchemaList.isEmpty()) {
+                    WorkSchema nextWorkSchema = workSchemaList.remove(0);
+                    if (!coursesToReturn.contains(nextWorkSchema)) {
+                        coursesToReturn.add(nextWorkSchema);
+                        addToOrder(howMany /* English is now extra */, carouselOrder, nextWorkSchema);
                     }
                 }
 
@@ -106,7 +106,7 @@ public class RandomElectiveSubjects {
 
             case 12, 13 -> {
                 // Build a weighted list of every course;
-                List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = new ArrayList<>();
+                List<WorkSchema> workSchemaList = new ArrayList<>();
                 optionalCourse.forEach(course -> {
                             Map<String, Integer> mapContainingCourse = null;
                             String subjectName = course.getWorkType().getKnowledgeDomain().getName();
@@ -116,41 +116,41 @@ public class RandomElectiveSubjects {
                             if (mapContainingCourse != null) {
                                 if (subjectName.equalsIgnoreCase("maths")) subjectName = checkWhichKindOfMaths(course);
                                 for (int i = 0; i < mapContainingCourse.get(subjectName); i++) {
-                                    workProjectSeriesSchemaList.add(course);
+                                    workSchemaList.add(course);
                                 }
                             }
                         }
                 );
 
                 // Churn through the list until we get enough courses in our set.
-                Set<WorkProjectSeriesSchema> coursesToReturn = new LinkedHashSet<>();
-                Collections.shuffle(workProjectSeriesSchemaList);
-                while (coursesToReturn.size() < optionalCourse.size() && !workProjectSeriesSchemaList.isEmpty()) {
-                    WorkProjectSeriesSchema nextWorkProjectSeriesSchema = workProjectSeriesSchemaList.remove(0);
-                    String courseName = nextWorkProjectSeriesSchema.getName();
-                    String domainName = nextWorkProjectSeriesSchema.getKnowledgeDomain().getName();
-                    if (coursesToReturn.contains(nextWorkProjectSeriesSchema)) continue;
-                    coursesToReturn.add(nextWorkProjectSeriesSchema);
+                Set<WorkSchema> coursesToReturn = new LinkedHashSet<>();
+                Collections.shuffle(workSchemaList);
+                while (coursesToReturn.size() < optionalCourse.size() && !workSchemaList.isEmpty()) {
+                    WorkSchema nextWorkSchema = workSchemaList.remove(0);
+                    String courseName = nextWorkSchema.getName();
+                    String domainName = nextWorkSchema.getKnowledgeDomain().getName();
+                    if (coursesToReturn.contains(nextWorkSchema)) continue;
+                    coursesToReturn.add(nextWorkSchema);
                     if (domainName.equals(MATHS) && !courseName.contains("Further")) {
-                        workProjectSeriesSchemaList.removeIf(course -> {
+                        workSchemaList.removeIf(course -> {
                             String otherKnowledgeDomain = course.getKnowledgeDomain().getName();
                             return otherKnowledgeDomain.equals(MATHS);
                         });
                     } else if (domainName.equals(MATHS) && courseName.contains("Maths 1")) {
-                        workProjectSeriesSchemaList.removeIf(course -> {
+                        workSchemaList.removeIf(course -> {
                             String courseDescription = course.getName();
                             return courseDescription.contains(" " + MATHS) && !courseDescription.contains("Further");
                         });
-                        WorkProjectSeriesSchema fMaths2 = workProjectSeriesSchemaList.stream().filter(course ->
+                        WorkSchema fMaths2 = workSchemaList.stream().filter(course ->
                                         course.getName().contains(AcademicConstants.FURTHER_MATHS_2))
                                 .findFirst().orElseThrow();
                         replaceNonFMathsSubject(howMany, coursesToReturn, fMaths2);
                     } else if (domainName.equals(MATHS) && courseName.contains("Maths 2")) {
-                        workProjectSeriesSchemaList.removeIf(course -> {
+                        workSchemaList.removeIf(course -> {
                             String otherCourseName = course.getName();
                             return otherCourseName.contains(" " + MATHS) && !otherCourseName.contains("Further");
                         });
-                        WorkProjectSeriesSchema fMaths1 = workProjectSeriesSchemaList.stream().filter(course ->
+                        WorkSchema fMaths1 = workSchemaList.stream().filter(course ->
                                         course.getName().contains(AcademicConstants.FURTHER_MATHS_1))
                                 .findFirst().orElseThrow();
                         replaceNonFMathsSubject(howMany, coursesToReturn, fMaths1);
@@ -165,17 +165,17 @@ public class RandomElectiveSubjects {
         }
     }
 
-    private String checkWhichKindOfMaths(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        if (workProjectSeriesSchema.getName().toLowerCase().contains("further maths 1"))
+    private String checkWhichKindOfMaths(WorkSchema workSchema) {
+        if (workSchema.getName().toLowerCase().contains("further maths 1"))
             return AcademicConstants.FURTHER_MATHS_1;
-        if (workProjectSeriesSchema.getName().toLowerCase().contains("further maths 2"))
+        if (workSchema.getName().toLowerCase().contains("further maths 2"))
             return AcademicConstants.FURTHER_MATHS_2;
         else return MATHS;
     }
 
-    private void replaceNonFMathsSubject(int howMany, Set<WorkProjectSeriesSchema> coursesToReturn, WorkProjectSeriesSchema fMaths) {
+    private void replaceNonFMathsSubject(int howMany, Set<WorkSchema> coursesToReturn, WorkSchema fMaths) {
         if (coursesToReturn.size() <= howMany) {
-            Optional<WorkProjectSeriesSchema> courseNotMaths = coursesToReturn.stream().filter(course -> {
+            Optional<WorkSchema> courseNotMaths = coursesToReturn.stream().filter(course -> {
                 String courseDescription = course.getName();
                 return !courseDescription.contains(AcademicConstants.FURTHER_MATHS_1) && !courseDescription.contains(AcademicConstants.FURTHER_MATHS_2);
             }).findFirst();
@@ -184,8 +184,8 @@ public class RandomElectiveSubjects {
         coursesToReturn.add(fMaths);
     }
 
-    private static void addToOrder(int howMany, CarouselOrder carouselOrder, WorkProjectSeriesSchema nextWorkProjectSeriesSchema) {
-        CarouselOrderItem carouselOrderItem = carouselOrder.addItem(nextWorkProjectSeriesSchema);
+    private static void addToOrder(int howMany, CarouselOrder carouselOrder, WorkSchema nextWorkSchema) {
+        CarouselOrderItem carouselOrderItem = carouselOrder.addItem(nextWorkSchema);
 
         if (carouselOrder.getOrderItems().size() > howMany) {
             carouselOrderItem.setActive(false);

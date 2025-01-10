@@ -1,9 +1,7 @@
-package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode;
+package com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaNode;
 
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure;
 import com.futuredyme.ServiceLayers.Repositories.WorkSchemaClosureRepository;
-import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
-import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

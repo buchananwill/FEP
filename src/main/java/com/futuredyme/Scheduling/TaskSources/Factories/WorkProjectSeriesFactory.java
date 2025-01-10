@@ -11,7 +11,7 @@ import com.futuredyme.Algorithms.QueueTree.QueueProcessInterceptor;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
-import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.Dto.Generic.Secondary.WorkSchemaDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Dto.StaticDeliveryAllocationItemDto;
 import com.futuredyme.Entities.Metrics.BuildMetric;
@@ -61,7 +61,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     private final BitSet cycleSubspanGroupIndexAllocations;
     protected final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> tokenManager;
     @Getter
-    private final WorkProjectSeriesSchemaDto workProjectSeriesSchema;
+    private final WorkSchemaDto workProjectSeriesSchema;
     private final SchedulingLiveState workProjectSeriesCache;
     private final IdealCycleSubspanManager idealCycleSubspanManager;
     private final SchedulingContext schedulingContext;
@@ -71,7 +71,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     private List<CycleSubspanGroupCostFunction> allocationCostFunctionList;
     private final Integer workTypeZeroIndex;
 
-    public WorkProjectSeriesFactory(WorkProjectSeriesSchemaDto workProjectSeriesSchema, WorkSchemaNodeDto workSchemaNode, SchedulingContext schedulingContext, @NotNull List<StaticDeliveryAllocationItemDto> staticDeliveryAllocationItemDtos, @NotNull List<DeliveryAllocationDto> deliveryAllocations) {
+    public WorkProjectSeriesFactory(WorkSchemaDto workProjectSeriesSchema, WorkSchemaNodeDto workSchemaNode, SchedulingContext schedulingContext, @NotNull List<StaticDeliveryAllocationItemDto> staticDeliveryAllocationItemDtos, @NotNull List<DeliveryAllocationDto> deliveryAllocations) {
         super(workSchemaNode, schedulingContext);
         this.workProjectSeriesSchema = workProjectSeriesSchema;
         this.workProjectSeriesCache = schedulingContext.getSchedulingLiveState();

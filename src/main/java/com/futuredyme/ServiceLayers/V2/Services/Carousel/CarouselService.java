@@ -8,7 +8,7 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Factory;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -34,12 +34,12 @@ public class CarouselService extends AbstractBaseService<
 
     private final CarouselGroupService carouselGroupService;
 
-    private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
+    private final WorkSchemaRepository workSchemaRepository;
 
-    public CarouselService(CarouselRepository carouselRepository, CarouselGroupService carouselGroupService, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, WorkSchemaNodeRepository workSchemaNodeRepository) {
+    public CarouselService(CarouselRepository carouselRepository, CarouselGroupService carouselGroupService, WorkSchemaRepository workSchemaRepository, WorkSchemaNodeRepository workSchemaNodeRepository) {
         this.carouselRepository = carouselRepository;
         this.carouselGroupService = carouselGroupService;
-        this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
+        this.workSchemaRepository = workSchemaRepository;
         this.workSchemaNodeRepository = workSchemaNodeRepository;
     }
 
@@ -57,8 +57,8 @@ public class CarouselService extends AbstractBaseService<
             CarouselGroup carouselGroup = carouselGroupService.getRepository().findById(carouselDto.getId()).orElseThrow();
                 Carousel carousel = Factory.create(stringToNode, carouselGroup, carouselDto.getCarouselOrdinal());
                 Set<Long> elementIdSet = carouselDto.getElementIdSet();
-                List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = workProjectSeriesSchemaRepository.findAllById(elementIdSet);
-                workProjectSeriesSchemaList.forEach(workProjectSeriesSchema -> {
+                List<WorkSchema> workSchemaList = workSchemaRepository.findAllById(elementIdSet);
+                workSchemaList.forEach(workProjectSeriesSchema -> {
                     Factory.create(stringToNode, carousel, workProjectSeriesSchema);
                 });
                 return carousel;

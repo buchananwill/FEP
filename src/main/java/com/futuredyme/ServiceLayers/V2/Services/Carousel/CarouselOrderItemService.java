@@ -1,11 +1,11 @@
 package com.futuredyme.ServiceLayers.V2.Services.Carousel;
 
 import com.futuredyme.Dto.Generic.Tertiary.CarouselOrderItemDto;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrderItem;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBiIntersectionService;
 import jakarta.persistence.EntityNotFoundException;
@@ -25,21 +25,21 @@ import java.util.function.Predicate;
 public class CarouselOrderItemService extends AbstractBiIntersectionService<
         CarouselOrderItem, CarouselOrderItemDto, CarouselOrder,
         UUID,
-        WorkProjectSeriesSchema,
+        WorkSchema,
         Long> {
 
         private final CarouselOrderItemRepository carouselOrderItemRepository;
 
         private final CarouselOptionRepository carouselOptionRepository;
 
-        private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
+        private final WorkSchemaRepository workSchemaRepository;
 
         private final CarouselOrderRepository carouselOrderRepository;
 
-    public CarouselOrderItemService(CarouselOrderItemRepository carouselOrderItemRepository, CarouselOptionRepository carouselOptionRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository, CarouselOrderRepository carouselOrderRepository) {
+    public CarouselOrderItemService(CarouselOrderItemRepository carouselOrderItemRepository, CarouselOptionRepository carouselOptionRepository, WorkSchemaRepository workSchemaRepository, CarouselOrderRepository carouselOrderRepository) {
         this.carouselOrderItemRepository = carouselOrderItemRepository;
         this.carouselOptionRepository = carouselOptionRepository;
-        this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
+        this.workSchemaRepository = workSchemaRepository;
         this.carouselOrderRepository = carouselOrderRepository;
     }
 
@@ -93,11 +93,11 @@ public class CarouselOrderItemService extends AbstractBiIntersectionService<
     }
 
     @Override
-    protected JpaRepository<WorkProjectSeriesSchema, Long> getColumnEntityJpaRepository() {
-        return workProjectSeriesSchemaRepository;
+    protected JpaRepository<WorkSchema, Long> getColumnEntityJpaRepository() {
+        return workSchemaRepository;
     }
     @Override
-    protected BiFunction<WorkProjectSeriesSchema, CarouselOrder, CarouselOrderItem> getIntersectionMapper() {
+    protected BiFunction<WorkSchema, CarouselOrder, CarouselOrderItem> getIntersectionMapper() {
         return (workProjectSeriesSchema, carouselOrder) -> carouselOrder.addItem(workProjectSeriesSchema);
     }
 

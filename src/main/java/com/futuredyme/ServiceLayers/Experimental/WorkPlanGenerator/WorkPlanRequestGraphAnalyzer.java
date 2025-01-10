@@ -2,18 +2,18 @@ package com.futuredyme.ServiceLayers.Experimental.WorkPlanGenerator;
 
 
 import com.futuredyme.Dto.WorkPlanRequest;
-import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaRepository;
-import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesSchemaUserToProviderRatio;
+import com.futuredyme.ServiceLayers.Repositories.WorkSchemaRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkSchemaUserToProviderRatio;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
 
 @Component
 public class WorkPlanRequestGraphAnalyzer {
-    private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
+    private final WorkSchemaRepository workSchemaRepository;
 
-    public WorkPlanRequestGraphAnalyzer(WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository) {
-        this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
+    public WorkPlanRequestGraphAnalyzer(WorkSchemaRepository workSchemaRepository) {
+        this.workSchemaRepository = workSchemaRepository;
     }
 
     public RequestGraphRequirements analyze(
@@ -39,10 +39,10 @@ public class WorkPlanRequestGraphAnalyzer {
 
     private int calculateRequiredLeafCount(WorkPlanRequest workPlanRequest) {
 
-        Float lowestRatio = workProjectSeriesSchemaRepository
+        Float lowestRatio = workSchemaRepository
                 .findDistinctByIdInOrderByUserToProviderRatioAsc(workPlanRequest.independentWorkSchemas())
                 .findFirst()
-                .map(WorkProjectSeriesSchemaUserToProviderRatio::getUserToProviderRatio)
+                .map(WorkSchemaUserToProviderRatio::getUserToProviderRatio)
                 .orElse(1F);
 
         return (int) Math.round(Math.ceil((float) workPlanRequest.numberOfUsers() / lowestRatio));

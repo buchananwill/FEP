@@ -1,6 +1,6 @@
 package com.futuredyme.Scheduling.Carousel.Optimisation;
 
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.*;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Scheduling.Carousel.Matrix.CarouselElement;
@@ -28,52 +28,52 @@ public class ElectiveCarouselOptimisation {
         this.carouselOptionRepository = carouselOptionRepository;
     }
 
-    public static CarouselMatrix<WorkProjectSeriesSchema> convertElectiveRankingsToMatrix(List<CarouselOrder> carouselOrderList, CarouselGroup carouselGroup) {
-        List<List<WorkProjectSeriesSchema>> courseElectiveList = carouselOrderList.stream()
+    public static CarouselMatrix<WorkSchema> convertElectiveRankingsToMatrix(List<CarouselOrder> carouselOrderList, CarouselGroup carouselGroup) {
+        List<List<WorkSchema>> courseElectiveList = carouselOrderList.stream()
                 .map(ElectiveCarouselOptimisation::convertElectiveRankingToCourseList)
                 .toList();
 
-        Map<WorkProjectSeriesSchema, CarouselElement<WorkProjectSeriesSchema>> courseCarouselElementMap = getWorkProjectSeriesSchemaCarouselElementMap(carouselGroup);
-        List<LinkedHashSet<CarouselElement<WorkProjectSeriesSchema>>> carouselElementSetList = courseElectiveList.stream().map(courses -> courses.stream().map(courseCarouselElementMap::get).collect(Collectors.toCollection(LinkedHashSet::new))).toList();
-        Set<CarouselElement<WorkProjectSeriesSchema>> carouselElements = new HashSet<>(courseCarouselElementMap.values());
-        Map<CarouselElement<WorkProjectSeriesSchema>, Integer> carouselElementIntegerMap = getSplitPointMap(carouselElements);
+        Map<WorkSchema, CarouselElement<WorkSchema>> courseCarouselElementMap = getWorkProjectSeriesSchemaCarouselElementMap(carouselGroup);
+        List<LinkedHashSet<CarouselElement<WorkSchema>>> carouselElementSetList = courseElectiveList.stream().map(courses -> courses.stream().map(courseCarouselElementMap::get).collect(Collectors.toCollection(LinkedHashSet::new))).toList();
+        Set<CarouselElement<WorkSchema>> carouselElements = new HashSet<>(courseCarouselElementMap.values());
+        Map<CarouselElement<WorkSchema>, Integer> carouselElementIntegerMap = getSplitPointMap(carouselElements);
 
         return new GraphAffinityCarouselMatrix<>(carouselElements, carouselGroup.getCarousels().size(), carouselElementSetList, carouselElementIntegerMap);
 
     }
 
     @NotNull
-    public static Map<WorkProjectSeriesSchema, CarouselElement<WorkProjectSeriesSchema>> getWorkProjectSeriesSchemaCarouselElementMap(CarouselGroup carouselGroup) {
-        Map<WorkProjectSeriesSchema, CarouselElement<WorkProjectSeriesSchema>> courseCarouselElementMap = new HashMap<>();
-        Set<WorkProjectSeriesSchema> uniqueValues = new HashSet<>(carouselGroup.getCarouselGroupOptions().stream().map(CarouselGroupOption::getWorkProjectSeriesSchema).toList());
+    public static Map<WorkSchema, CarouselElement<WorkSchema>> getWorkProjectSeriesSchemaCarouselElementMap(CarouselGroup carouselGroup) {
+        Map<WorkSchema, CarouselElement<WorkSchema>> courseCarouselElementMap = new HashMap<>();
+        Set<WorkSchema> uniqueValues = new HashSet<>(carouselGroup.getCarouselGroupOptions().stream().map(CarouselGroupOption::getWorkProjectSeriesSchema).toList());
         uniqueValues.forEach(course -> courseCarouselElementMap.put(course, new CarouselElement<>(course)));
         return courseCarouselElementMap;
     }
 
     @NotNull
-    public static Map<CarouselElement<WorkProjectSeriesSchema>, Integer> getSplitPointMap(Set<CarouselElement<WorkProjectSeriesSchema>> carouselElements) {
+    public static Map<CarouselElement<WorkSchema>, Integer> getSplitPointMap(Set<CarouselElement<WorkSchema>> carouselElements) {
         return carouselElements.stream().collect(Collectors.toMap(
                 Function.identity(),
                 cElement -> Math.round(cElement.getMappedElement().getUserToProviderRatio())
         ));
     }
 
-    private static List<WorkProjectSeriesSchema> convertElectiveRankingToCourseList(CarouselOrder carouselOrder) {
+    private static List<WorkSchema> convertElectiveRankingToCourseList(CarouselOrder carouselOrder) {
         return carouselOrder.getOrderItems().stream()
                 .filter(CarouselOrderItem::isActive)
-                .map(CarouselOrderItem::getWorkProjectSeriesSchema).toList();
+                .map(CarouselOrderItem::getWorkSchema).toList();
 
     }
 
 
-    public void assignOrderItemsToCarousels(CarouselMatrix<WorkProjectSeriesSchema> matrix, List<CarouselOrder> carouselOrderList, List<Carousel> carousels) {
+    public void assignOrderItemsToCarousels(CarouselMatrix<WorkSchema> matrix, List<CarouselOrder> carouselOrderList, List<Carousel> carousels) {
         ArrayDeque<Carousel> carouselArrayDeque = new ArrayDeque<>(carousels);
         List<CarouselOption> allOptions = new ArrayList<>();
         int numberOfNodesNeeded = matrix.getSize();
         List<WorkSchemaNode> nodes = createNodes(numberOfNodesNeeded);
         Deque<WorkSchemaNode> workSchemaNodes = new ArrayDeque<>(nodes);
 
-        List<List<CarouselElement<WorkProjectSeriesSchema>>> fullGroupingsList = matrix.getFullGroupingsList();
+        List<List<CarouselElement<WorkSchema>>> fullGroupingsList = matrix.getFullGroupingsList();
         if (fullGroupingsList.size() != carouselArrayDeque.size()) throw new IllegalArgumentException(String.format("Carousel number and grouping number not matching: %s, %s", carouselArrayDeque, fullGroupingsList));
         fullGroupingsList.stream()
                 .map(list -> list.stream()
@@ -95,14 +95,14 @@ public class ElectiveCarouselOptimisation {
         carouselOptionRepository.saveAllAndFlush(allOptions);
 
 
-        Map<Set<WorkProjectSeriesSchema>, List<WorkProjectSeriesSchema>> carouselElementSequenceMap = matrix.getElementSequenceMap();
+        Map<Set<WorkSchema>, List<WorkSchema>> carouselElementSequenceMap = matrix.getElementSequenceMap();
 
         carouselOrderList.forEach(electiveRanking -> {
-            Set<WorkProjectSeriesSchema> workProjectSeriesSchemaSet = new HashSet<>(convertElectiveRankingToCourseList(electiveRanking));
+            Set<WorkSchema> workSchemaSet = new HashSet<>(convertElectiveRankingToCourseList(electiveRanking));
             List<CarouselOrderItem> listOfActiveCarouselOrderItems = electiveRanking.getListOfActiveElectives();
-            Map<WorkProjectSeriesSchema, CarouselOrderItem> courseElectiveMap = new HashMap<>();
-            listOfActiveCarouselOrderItems.forEach(elective -> courseElectiveMap.put(elective.getWorkProjectSeriesSchema(), elective));
-            List<WorkProjectSeriesSchema> course = carouselElementSequenceMap.get(workProjectSeriesSchemaSet);
+            Map<WorkSchema, CarouselOrderItem> courseElectiveMap = new HashMap<>();
+            listOfActiveCarouselOrderItems.forEach(elective -> courseElectiveMap.put(elective.getWorkSchema(), elective));
+            List<WorkSchema> course = carouselElementSequenceMap.get(workSchemaSet);
             if (course.stream().anyMatch(Objects::isNull)) {
                 System.out.println("About to error!");
             }

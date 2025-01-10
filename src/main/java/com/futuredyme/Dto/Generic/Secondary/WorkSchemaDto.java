@@ -3,7 +3,7 @@ package com.futuredyme.Dto.Generic.Secondary;
 import com.futuredyme.Dto.Generic.Types.WorkTypeDto;
 import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 
 
 import java.io.Serializable;
@@ -12,25 +12,25 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * DTO for {@link WorkProjectSeriesSchema}
+ * DTO for {@link WorkSchema}
  */
 
-public record WorkProjectSeriesSchemaDto(
+public record WorkSchemaDto(
         Long id,
         String name,
         Map<Integer, DeliveryAllocationDto> deliveryAllocations,
         float userToProviderRatio,
-        WorkTypeDto workTypeDto) implements Serializable, DtoWrapper<WorkProjectSeriesSchema, WorkProjectSeriesSchemaDto, Long>, CollectionDto<DeliveryAllocationDto, Long> {
-    public static WorkProjectSeriesSchemaDto extract(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        return new WorkProjectSeriesSchemaDto(
-                workProjectSeriesSchema.getId(),
-                workProjectSeriesSchema.getName(),
-                workProjectSeriesSchema.getDeliveryAllocations().stream().map(DeliveryAllocationDto::extract).collect(Collectors.toMap(
+        WorkTypeDto workTypeDto) implements Serializable, DtoWrapper<WorkSchema, WorkSchemaDto, Long>, CollectionDto<DeliveryAllocationDto, Long> {
+    public static WorkSchemaDto extract(WorkSchema workSchema) {
+        return new WorkSchemaDto(
+                workSchema.getId(),
+                workSchema.getName(),
+                workSchema.getDeliveryAllocations().stream().map(DeliveryAllocationDto::extract).collect(Collectors.toMap(
                         DeliveryAllocationDto::deliveryAllocationSize,
                         Function.identity()
                 )),
-                workProjectSeriesSchema.getUserToProviderRatio(),
-                workProjectSeriesSchema.getWorkType().convertToDto()
+                workSchema.getUserToProviderRatio(),
+                workSchema.getWorkType().convertToDto()
         );
     }
 
@@ -93,8 +93,8 @@ public record WorkProjectSeriesSchemaDto(
             return this;
         }
 
-        public WorkProjectSeriesSchemaDto build() {
-            return new WorkProjectSeriesSchemaDto(
+        public WorkSchemaDto build() {
+            return new WorkSchemaDto(
                     id,
                     name,
                     deliveryAllocations,

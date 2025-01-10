@@ -1,7 +1,7 @@
 package com.futuredyme.Sandbox.SchoolGenerators;
 
 import com.futuredyme.Dto.Generic.Secondary.CarouselOrderDto;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
@@ -50,7 +50,7 @@ public class CarouselOptimizer {
         carouselOptionService.deleteEntitiesInList(carouselOptions);
 
         // Set up new ones.
-        CarouselMatrix<WorkProjectSeriesSchema> workProjectSeriesSchemaCarouselMatrix = ElectiveCarouselOptimisation.convertElectiveRankingsToMatrix(carouselOrderList, carouselGroup);
+        CarouselMatrix<WorkSchema> workProjectSeriesSchemaCarouselMatrix = ElectiveCarouselOptimisation.convertElectiveRankingsToMatrix(carouselOrderList, carouselGroup);
         electiveCarouselOptimisation.assignOrderItemsToCarousels(workProjectSeriesSchemaCarouselMatrix, carouselOrderList, carouselGroup.getCarousels());
         List<CarouselOrderItem> orderItemList = carouselOrderList.stream()
                 .map(CarouselOrder::getOrderItems)

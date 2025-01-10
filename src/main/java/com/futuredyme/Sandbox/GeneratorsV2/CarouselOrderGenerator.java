@@ -1,11 +1,11 @@
 package com.futuredyme.Sandbox.GeneratorsV2;
 
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroupOption;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrderItem;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeDomain;
 import org.jetbrains.annotations.NotNull;
 
@@ -32,13 +32,13 @@ public class CarouselOrderGenerator {
 
         CarouselOrder carouselOrder = carouselGroup.addOrder(userRole);
         carouselOrder.setCarouselGroup(carouselGroup);
-        List<WorkProjectSeriesSchema> randomSchemaList = getRandomSchemaList(this.orderItemFrequencyMap);
-        Set<WorkProjectSeriesSchema> bannedSchemas = new HashSet<>();
-        Set<WorkProjectSeriesSchema> includedSchemas = new HashSet<>();
+        List<WorkSchema> randomSchemaList = getRandomSchemaList(this.orderItemFrequencyMap);
+        Set<WorkSchema> bannedSchemas = new HashSet<>();
+        Set<WorkSchema> includedSchemas = new HashSet<>();
         for (int i = 0; i < carouselGroup.getCarousels().size(); i++) {
             boolean findingSchema = true;
             while (findingSchema) {
-                WorkProjectSeriesSchema next = randomSchemaList.remove(0);
+                WorkSchema next = randomSchemaList.remove(0);
                 if (bannedSchemas.contains(next) || includedSchemas.contains(next)) continue;
                 CarouselOrderItem carouselOrderItem = carouselOrder.addItem(next);
                 boolean orderRemainsValid = orderValidationPredicates.stream().allMatch(pred -> pred.test(carouselOrder));
@@ -57,8 +57,8 @@ public class CarouselOrderGenerator {
 
     ;
 
-    private List<WorkProjectSeriesSchema> getRandomSchemaList(Map<String, Integer> orderItemFrequencyMap) {
-        List<WorkProjectSeriesSchema> schemaList = carouselGroup.getCarouselGroupOptions().stream()
+    private List<WorkSchema> getRandomSchemaList(Map<String, Integer> orderItemFrequencyMap) {
+        List<WorkSchema> schemaList = carouselGroup.getCarouselGroupOptions().stream()
                 .map(CarouselGroupOption::getWorkProjectSeriesSchema)
                 .collect(Collectors.toMap(
                         CarouselOrderGenerator::trimToSimpleName,
@@ -68,11 +68,11 @@ public class CarouselOrderGenerator {
                 .stream()
                 .map(entry -> {
                     int frequency = Optional.ofNullable(orderItemFrequencyMap.get(entry.getKey())).orElse(0);
-                    List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = new ArrayList<>();
+                    List<WorkSchema> workSchemaList = new ArrayList<>();
                     for (int i = 0; i < frequency; i++) {
-                        workProjectSeriesSchemaList.add(entry.getValue());
+                        workSchemaList.add(entry.getValue());
                     }
-                    return workProjectSeriesSchemaList;
+                    return workSchemaList;
                 })
                 .flatMap(List::stream)
                 .collect(Collectors.toCollection(LinkedList::new));
@@ -81,7 +81,7 @@ public class CarouselOrderGenerator {
     }
 
     @NotNull
-    public static String trimToSimpleName(WorkProjectSeriesSchema wpss) {
+    public static String trimToSimpleName(WorkSchema wpss) {
        return Optional.ofNullable(wpss.getKnowledgeDomain()).map(KnowledgeDomain::getName).orElseThrow();
     }
 }

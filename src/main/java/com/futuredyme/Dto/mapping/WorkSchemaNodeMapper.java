@@ -11,7 +11,7 @@ public interface WorkSchemaNodeMapper {
 
     WorkSchemaNodeMapper INSTANCE = Mappers.getMapper(WorkSchemaNodeMapper.class);
 
-    @Mapping(source = "workProjectSeriesSchema.id", target = "workProjectSeriesSchemaId")
+    @Mapping(source = "getWorkSchema.id", target = "workProjectSeriesSchemaId")
     @Mapping(source = "carousel.id", target = "carouselId")
     @Mapping(source = "carouselGroup.id", target = "carouselGroupId")
     @Mapping(source = "knowledgeLevel.id", target = "knowledgeLevelId")

@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode;
+package com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaNode;
 
 import com.futuredyme.Dto.AutoCarouselGroupOptionDto;
 import com.futuredyme.Dto.DataSummaries.WorkSchemaNodeRootTotalDeliveryAllocationRollupDto;
@@ -9,12 +9,12 @@ import com.futuredyme.Dto.mapping.AutoCarouselGroupOptionMapper;
 import com.futuredyme.Dto.mapping.WorkSchemaNodeManualDefinitionMapper;
 import com.futuredyme.Dto.mapping.WorkSchemaNodeRootTotalDeliveryAllocationRollupMapper;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.EntityViews.WorkSchemaNode.AutoNodeType;
-import com.futuredyme.EntityViews.WorkSchemaNode.WorkProjectSeriesSchemaSummaryId;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaSummaryId;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository;
 import com.futuredyme.Sandbox.RecordInputSource;
 import com.futuredyme.Sandbox.SchoolGenerators.UpwardsRecursingHierarchyCreator;
@@ -26,7 +26,7 @@ import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselOptionService;
 import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -41,7 +41,7 @@ import java.util.stream.Collectors;
 @Service
 public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, WorkSchemaNodeDto> {
 
-    private final WorkProjectSeriesSchemaService workProjectSeriesSchemaService;
+    private final WorkSchemaService workSchemaService;
 
     private final CarouselGroupService carouselGroupService;
 
@@ -64,7 +64,7 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
     private final CarouselRepository carouselRepository;
     private final AutoCarouselGroupOptionDtoMapper autoCarouselGroupOptionDtoMapper;
 
-    public WorkSchemaNodeService(WorkProjectSeriesSchemaService workProjectSeriesSchemaService, CarouselGroupService carouselGroupService, CarouselOptionService carouselOptionService, KnowledgeDomainService knowledgeDomainService, KnowledgeLevelService knowledgeLevelService, CarouselService carouselService, WorkSchemaNodeRepository workSchemaNodeRepository,
+    public WorkSchemaNodeService(WorkSchemaService workSchemaService, CarouselGroupService carouselGroupService, CarouselOptionService carouselOptionService, KnowledgeDomainService knowledgeDomainService, KnowledgeLevelService knowledgeLevelService, CarouselService carouselService, WorkSchemaNodeRepository workSchemaNodeRepository,
                                  WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository workSchemaNodeRootTotalDeliveryAllocationRollupRepository,
                                  WorkSchemaNodeRootTotalDeliveryAllocationRollupMapper workSchemaNodeRootTotalDeliveryAllocationRollupMapper,
                                  WorkSchemaNodeManualDefinitionRepository workSchemaNodeManualDefinitionRepository,
@@ -74,7 +74,7 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
                                  CarouselGroupRepository carouselGroupRepository,
                                  CarouselRepository carouselRepository,
                                  AutoCarouselGroupOptionDtoMapper autoCarouselGroupOptionDtoMapper) {
-        this.workProjectSeriesSchemaService = workProjectSeriesSchemaService;
+        this.workSchemaService = workSchemaService;
         this.carouselGroupService = carouselGroupService;
         this.carouselOptionService = carouselOptionService;
         this.knowledgeDomainService = knowledgeDomainService;
@@ -122,7 +122,7 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
 
     private @NotNull Function<WorkSchemaNodeDto, WorkSchemaNode> getWorkSchemaNodeDtoWorkSchemaNodeFunction(WorkSchemaNodeDto dto) {
         Function<WorkSchemaNodeDto, WorkSchemaNode> factory =
-                dto.getWorkProjectSeriesSchemaId() != null ? new WorkSchemaNodeFactory<>(WorkSchemaNodeDto::getWorkProjectSeriesSchemaId, workProjectSeriesSchemaService::getEntityById, WorkSchemaNode::new)
+                dto.getWorkProjectSeriesSchemaId() != null ? new WorkSchemaNodeFactory<>(WorkSchemaNodeDto::getWorkProjectSeriesSchemaId, workSchemaService::getEntityById, WorkSchemaNode::new)
                         : dto.getCarouselGroupId() != null ? new WorkSchemaNodeFactory<>(WorkSchemaNodeDto::getCarouselGroupId, carouselGroupService::getEntityById, WorkSchemaNode::new)
                         : dto.getCarouselId() != null ? new WorkSchemaNodeFactory<>(WorkSchemaNodeDto::getCarouselId, carouselService::getEntityById, WorkSchemaNode::new)
                         : dto.getCarouselOptionId() != null ? new WorkSchemaNodeFactory<>(WorkSchemaNodeDto::getCarouselOptionId, carouselOptionService::getEntityById, WorkSchemaNode::new)
@@ -170,7 +170,7 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
         Map<WorkSchemaNodeManualDefinitionDto, WorkSchemaNode> dtoToEntityMap = hierarchyCreator.createHierarchy(new RecordInputSource<>(dtoSet, dtoToParentSetMap));
         Map<String, WorkSchemaNode> nameToWorkSchemaNodeMap = MappingFunctions.replaceKeysKeepValues(dtoToEntityMap, WorkSchemaNodeManualDefinitionDto::name);
 
-        workProjectSeriesSchemaService.assignSchemasToNodes(manualDefinitionDtoList, nameToWorkSchemaNodeMap);
+        workSchemaService.assignSchemasToNodes(manualDefinitionDtoList, nameToWorkSchemaNodeMap);
 
         List<CarouselGroup> carouselGroups = manualDefinitionDtoList.stream()
                 .filter(dto -> dto.auto().equals(AutoNodeType.CAROUSEL_GROUP))
@@ -208,12 +208,12 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
                 .map(AutoCarouselGroupOptionDto::carouselGroupName)
                 .collect(Collectors.toSet());
         Map<String, CarouselGroup> carouselGroupMap = MappingFunctions.getNameToEntityMap(carouselGroupRepository.findByNameIn(carouselGroupNames));
-        Map<AutoCarouselGroupOptionDto, WorkProjectSeriesSchemaSummaryId> optionToWpssSummaryId = autoCarouselGroupOptionDtos.stream().collect(Collectors.toMap(
+        Map<AutoCarouselGroupOptionDto, WorkSchemaSummaryId> optionToWpssSummaryId = autoCarouselGroupOptionDtos.stream().collect(Collectors.toMap(
                 Function.identity(),
                 autoCarouselGroupOptionDtoMapper::toWorkProjectSchemaSeriesSummaryId
         ));
-        Map<WorkProjectSeriesSchemaSummaryId, WorkProjectSeriesSchema> summaryIdToWpssMap = workProjectSeriesSchemaService.getSummaryIdToWpssMap(new HashSet<>(optionToWpssSummaryId.values()));
-        Map<AutoCarouselGroupOptionDto, WorkProjectSeriesSchema> autoDtoToSchemaMap = MappingFunctions.joinMapsOnValueGoesToKey(optionToWpssSummaryId, summaryIdToWpssMap);
+        Map<WorkSchemaSummaryId, WorkSchema> summaryIdToWpssMap = workSchemaService.getSummaryIdToWpssMap(new HashSet<>(optionToWpssSummaryId.values()));
+        Map<AutoCarouselGroupOptionDto, WorkSchema> autoDtoToSchemaMap = MappingFunctions.joinMapsOnValueGoesToKey(optionToWpssSummaryId, summaryIdToWpssMap);
         Set<AutoCarouselGroupOptionDto> notDone = new HashSet<>();
         autoCarouselGroupOptionDtos.forEach(dto -> {
             Optional.ofNullable(autoDtoToSchemaMap.get(dto)).ifPresentOrElse(
@@ -221,10 +221,10 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
                     () -> notDone.add(dto)
             );
         });
-        Map<WorkProjectSeriesSchemaSummaryId, WorkProjectSeriesSchema> fromSummaryIdCollection = workProjectSeriesSchemaService.createFromSummaryIdCollection(notDone.stream().map(optionToWpssSummaryId::get).collect(Collectors.toSet()));
+        Map<WorkSchemaSummaryId, WorkSchema> fromSummaryIdCollection = workSchemaService.createFromSummaryIdCollection(notDone.stream().map(optionToWpssSummaryId::get).collect(Collectors.toSet()));
         notDone.forEach(dto -> {
             CarouselGroup carouselGroup = carouselGroupMap.get(dto.carouselGroupName());
-            WorkProjectSeriesSchema schema = fromSummaryIdCollection.get(optionToWpssSummaryId.get(dto));
+            WorkSchema schema = fromSummaryIdCollection.get(optionToWpssSummaryId.get(dto));
             carouselGroup.addItem(schema);
         });
         carouselGroupRepository.flush();
@@ -255,10 +255,10 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
             if (dto.getKnowledgeDomainId() != null) workSchemaNode.setKnowledgeDomain(knowledgeDomainService.getEntityById(dto.getKnowledgeDomainId()));
             if (dto.getKnowledgeLevelId() != null) workSchemaNode.setKnowledgeLevel(knowledgeLevelService.getEntityById(dto.getKnowledgeLevelId()));
             if (dto.getWorkProjectSeriesSchemaId() == null) {
-                workSchemaNode.setWorkProjectSeriesSchema(null);
-            } else if (Optional.ofNullable(workSchemaNode.getWorkProjectSeriesSchema()).map(WorkProjectSeriesSchema::getId).map(entityId -> !entityId.equals(dto.getWorkProjectSeriesSchemaId())).orElse(true)) {
-                WorkProjectSeriesSchema entityById = workProjectSeriesSchemaService.getEntityById(dto.getWorkProjectSeriesSchemaId());
-                workSchemaNode.setWorkProjectSeriesSchema(entityById);
+                workSchemaNode.setWorkSchema(null);
+            } else if (Optional.ofNullable(workSchemaNode.getWorkSchema()).map(WorkSchema::getId).map(entityId -> !entityId.equals(dto.getWorkProjectSeriesSchemaId())).orElse(true)) {
+                WorkSchema entityById = workSchemaService.getEntityById(dto.getWorkProjectSeriesSchemaId());
+                workSchemaNode.setWorkSchema(entityById);
             }
             return workSchemaNode;
         });

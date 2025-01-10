@@ -4,13 +4,13 @@ package com.futuredyme.Entities.Scheduling.Series.Project;
 import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesDto;
 import com.futuredyme.Dto.Generic.Types.WorkTypeDto;
 import com.futuredyme.Dto.Generic.WorkProjectSeriesDto;
-import com.futuredyme.Dto.WorkProjectSeriesSchemaWithLabelsDto;
+import com.futuredyme.Dto.WorkSchemaWithLabelsDto;
 import com.futuredyme.Dto.WorkProjectSeriesWithSchemaLabelsDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Schedule.Schedule;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeDomain;
@@ -30,7 +30,7 @@ import java.util.*;
         name = WorkProjectSeries.GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "workProjectSeriesSchema", subgraph = "workProjectSeriesSchema.subgraph")
+                @NamedAttributeNode(value = "workSchema", subgraph = "workProjectSeriesSchema.subgraph")
         },
         subgraphs = {
                 @NamedSubgraph(
@@ -86,7 +86,7 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "work_project_series_schema", nullable = false)
-    private WorkProjectSeriesSchema workProjectSeriesSchema;
+    private WorkSchema workSchema;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "work_type_id", nullable = false)
@@ -94,9 +94,9 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
 
     private boolean completedStatus = false;
 
-    public WorkProjectSeries(@NotNull WorkProjectSeriesSchema workProjectSeriesSchema, @NotNull Schedule schedule) {
-        this.workProjectSeriesSchema = workProjectSeriesSchema;
-        this.workType = workProjectSeriesSchema.getWorkType();
+    public WorkProjectSeries(@NotNull WorkSchema workSchema, @NotNull Schedule schedule) {
+        this.workSchema = workSchema;
+        this.workType = workSchema.getWorkType();
         this.schedule = schedule;
         schedule.getWorkProjectSeries().add(this);
         this.id = UUID.randomUUID();
@@ -104,7 +104,7 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
     }
 
     private void retrieveStaticAllocations() {
-        workProjectSeriesSchema.getStaticDeliveryAllocations(schedule.getCycle())
+        workSchema.getStaticDeliveryAllocations(schedule.getCycle())
                 .forEach(this::addWorkTaskSeries);
 
     }
@@ -121,8 +121,8 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
         return cycleSubspanManager.getWorkTaskSeriesSetView();
     }
 
-    protected void setServiceProductCycleSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        this.workProjectSeriesSchema = workProjectSeriesSchema;
+    protected void setServiceProductCycleSchema(WorkSchema workSchema) {
+        this.workSchema = workSchema;
     }
 
     public List<WorkProjectSeriesEnrollment> getWorkProjectSeriesEnrollments() {
@@ -142,7 +142,7 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
     }
 
     public KnowledgeDomain getKnowledgeDomain() {
-        return workProjectSeriesSchema.getWorkType().getKnowledgeDomain();
+        return workSchema.getWorkType().getKnowledgeDomain();
     }
 
     @Override
@@ -168,7 +168,7 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
     @Override
     public String toString() {
 
-        return "LessonCycle{" + workProjectSeriesSchema + getId();
+        return "LessonCycle{" + workSchema + getId();
     }
 
     public WorkProjectSeriesEnrollment addEnrollment(UserRole userRole) {
@@ -178,7 +178,7 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
                 .map(WorkTaskSeries::getProviderRoles)
                 .flatMap(Collection::stream)
                 .distinct()
-                .forEach(providerPartyRole -> new PartyRoleRelationship(workProjectSeriesSchema.getWorkType(), providerPartyRole, userRole));
+                .forEach(providerPartyRole -> new PartyRoleRelationship(workSchema.getWorkType(), providerPartyRole, userRole));
         return workProjectSeriesEnrollment;
     }
 
@@ -199,14 +199,14 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
     }
 
     public WorkProjectSeriesWithSchemaLabelsDto convertToWorkProjectSeriesWithLabelsDto() {
-        WorkProjectSeriesSchema workProjectSeriesSchemaVariable = getWorkProjectSeriesSchema();
+        WorkSchema workSchemaVariable = getWorkProjectSeriesSchema();
         WorkTypeDto workTypeDto = getWorkType().convertToDto();
-        WorkTypeDto workTypeDtoOfSchema = workProjectSeriesSchemaVariable.getWorkType().convertToDto();
-        WorkProjectSeriesSchemaWithLabelsDto nestedDto = new WorkProjectSeriesSchemaWithLabelsDto(
-                workProjectSeriesSchemaVariable.getId(),
-                workProjectSeriesSchemaVariable.getName(),
+        WorkTypeDto workTypeDtoOfSchema = workSchemaVariable.getWorkType().convertToDto();
+        WorkSchemaWithLabelsDto nestedDto = new WorkSchemaWithLabelsDto(
+                workSchemaVariable.getId(),
+                workSchemaVariable.getName(),
                 workTypeDtoOfSchema,
-                workProjectSeriesSchemaVariable.getUserToProviderRatio()
+                workSchemaVariable.getUserToProviderRatio()
         );
         return new WorkProjectSeriesWithSchemaLabelsDto(
                 getId(),
@@ -217,12 +217,12 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
         );
     }
 
-    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
-        return this.workProjectSeriesSchema;
+    public WorkSchema getWorkProjectSeriesSchema() {
+        return this.workSchema;
     }
 
-    public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        this.workProjectSeriesSchema = workProjectSeriesSchema;
+    public void setWorkProjectSeriesSchema(WorkSchema workSchema) {
+        this.workSchema = workSchema;
     }
 
     public Schedule getSchedule() {

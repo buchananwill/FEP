@@ -36,7 +36,7 @@ public class WorkSchemaNodeManualDefinition {
     private Float priority;
 
     @Embedded
-    private WorkProjectSeriesSchemaSummaryId workProjectSeriesSchemaSummary;
+    private WorkSchemaSummaryId workProjectSeriesSchemaSummary;
 
     @Size(max = 63)
     @Column(name = "parent_node_name", length = 63)

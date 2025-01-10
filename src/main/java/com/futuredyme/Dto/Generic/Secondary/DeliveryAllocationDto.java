@@ -2,7 +2,7 @@ package com.futuredyme.Dto.Generic.Secondary;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 
 
 import java.io.Serializable;
@@ -23,7 +23,7 @@ public record DeliveryAllocationDto(
                 deliveryAllocation.getId(),
                 deliveryAllocation.getSize(),
                 deliveryAllocation.getCount(),
-                Optional.ofNullable(deliveryAllocation.getWorkProjectSeriesSchema()).map(WorkProjectSeriesSchema::getId).orElse(null)
+                Optional.ofNullable(deliveryAllocation.getWorkSchema()).map(WorkSchema::getId).orElse(null)
         );
     }
 
@@ -33,8 +33,8 @@ public record DeliveryAllocationDto(
         return id();
     }
 
-    public static DeliveryAllocationDto exampleWithSchemaId(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        return new DeliveryAllocation.DtoBuilder().setSchema(workProjectSeriesSchema).build();
+    public static DeliveryAllocationDto exampleWithSchemaId(WorkSchema workSchema) {
+        return new DeliveryAllocation.DtoBuilder().setSchema(workSchema).build();
     }
 
 

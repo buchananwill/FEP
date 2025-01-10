@@ -1,13 +1,14 @@
 package com.futuredyme.Dto;
 
 import com.futuredyme.Dto.Generic.Types.WorkTypeDto;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 
 import java.io.Serializable;
 
 /**
- * DTO for {@link com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema}
+ * DTO for {@link WorkSchema}
  */
-public record WorkProjectSeriesSchemaWithLabelsDto(
+public record WorkSchemaWithLabelsDto(
         Long id,
         String name,
         WorkTypeDto workTypeDto,

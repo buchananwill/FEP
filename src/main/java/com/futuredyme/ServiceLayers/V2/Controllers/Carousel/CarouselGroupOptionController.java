@@ -1,9 +1,9 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Carousel;
 
 import com.futuredyme.Dto.Generic.Tertiary.CarouselGroupOptionDto;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroupOption;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudControllerForBiIntersections;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BiIntersectionService;
 import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselGroupOptionService;
@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping(CarouselOrderController.CAROUSEL_GROUPS_ENDPOINT + "/options")
-public class CarouselGroupOptionController extends AbstractCrudControllerForBiIntersections<CarouselGroupOption, CarouselGroupOptionDto, CarouselGroup, Long, WorkProjectSeriesSchema, Long> {
+public class CarouselGroupOptionController extends AbstractCrudControllerForBiIntersections<CarouselGroupOption, CarouselGroupOptionDto, CarouselGroup, Long, WorkSchema, Long> {
 
     private static final Logger logger = LoggerFactory.getLogger(CarouselGroupOptionController.class);
 
@@ -30,7 +30,7 @@ public class CarouselGroupOptionController extends AbstractCrudControllerForBiIn
     }
 
     @Override
-    protected BiIntersectionService<CarouselGroupOption, CarouselGroupOptionDto, CarouselGroup, Long, WorkProjectSeriesSchema, Long> getIntersectionService() {
+    protected BiIntersectionService<CarouselGroupOption, CarouselGroupOptionDto, CarouselGroup, Long, WorkSchema, Long> getIntersectionService() {
         return carouselGroupOptionService;
     }
 }

@@ -10,7 +10,7 @@ import com.futuredyme.EntityViews.WorkSchemaNode.ParallelWpsNeededForCarouselOpt
 import com.futuredyme.EntityViews.WorkSchemaNode.ParallelWpsNeededForCarouselOptionRepository;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationGraphService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeGraphService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaNode.WorkSchemaNodeGraphService;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;

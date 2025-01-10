@@ -19,7 +19,7 @@ public class StaticDeliveryAllocationItemUnit {
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "work_project_series_schema_id", nullable = false)
-    private WorkProjectSeriesSchema workProjectSeriesSchema;
+    private WorkSchema workSchema;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "cycle_subspan_id", nullable = false)
@@ -32,7 +32,7 @@ public class StaticDeliveryAllocationItemUnit {
     public StaticDeliveryAllocationItemUnit(CycleSubspan cycleSubspan, StaticDeliveryAllocationItem staticDeliveryAllocationItem) {
         this.cycleSubspan = cycleSubspan;
         this.staticDeliveryAllocationItem = staticDeliveryAllocationItem;
-        this.workProjectSeriesSchema = staticDeliveryAllocationItem.getWorkProjectSeriesSchema();
+        this.workSchema = staticDeliveryAllocationItem.getWorkSchema();
     }
 
     public StaticDeliveryAllocationItemUnit() {
@@ -47,8 +47,8 @@ public class StaticDeliveryAllocationItemUnit {
         return cycleSubspan;
     }
 
-    public WorkProjectSeriesSchema getWorkProjectSeriesSchema() {
-        return workProjectSeriesSchema;
+    public WorkSchema getWorkSchema() {
+        return workSchema;
     }
 
 
@@ -61,11 +61,11 @@ public class StaticDeliveryAllocationItemUnit {
         if (this == o) return true;
         if (!(o instanceof StaticDeliveryAllocationItemUnit that)) return false;
         if (this.getId() != null && that.getId() != null) return Objects.equals(getId(), that.getId());
-        else return Objects.equals(getWorkProjectSeriesSchema(), that.getWorkProjectSeriesSchema()) && Objects.equals(getCycleSubspan(), that.getCycleSubspan());
+        else return Objects.equals(getWorkSchema(), that.getWorkSchema()) && Objects.equals(getCycleSubspan(), that.getCycleSubspan());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getWorkProjectSeriesSchema(), getCycleSubspan());
+        return Objects.hash(getWorkSchema(), getCycleSubspan());
     }
 }

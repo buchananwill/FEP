@@ -1,6 +1,6 @@
 package com.futuredyme.Dto.mapping;
 
-import com.futuredyme.EntityViews.WorkSchemaNode.WorkProjectSeriesSchemaSummaryId;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaSummaryId;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaNodeManualDefinition;
 import com.futuredyme.Dto.WorkSchemaNodeManualDefinitionDto;
 import org.mapstruct.*;
@@ -14,6 +14,6 @@ public interface WorkSchemaNodeManualDefinitionMapper {
     @Mapping(target = "allocationList", source = "workProjectSeriesSchemaSummary.allocationList")
     WorkSchemaNodeManualDefinitionDto toDto(WorkSchemaNodeManualDefinition workSchemaNodeManualDefinition);
 
-    WorkProjectSeriesSchemaSummaryId dtoToWorkProjectSeriesSchemaSummaryId(WorkSchemaNodeManualDefinitionDto dto);
+    WorkSchemaSummaryId dtoToWorkProjectSeriesSchemaSummaryId(WorkSchemaNodeManualDefinitionDto dto);
 
 }

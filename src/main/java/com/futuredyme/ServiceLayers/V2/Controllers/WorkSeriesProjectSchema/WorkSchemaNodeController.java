@@ -8,7 +8,7 @@ import com.futuredyme.ServiceLayers.Experimental.WorkPlanGenerator.WorkPlanGener
 import com.futuredyme.Dto.WorkPlanRequest;
 import com.futuredyme.Dto.WorkPlanResponse;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaNode.WorkSchemaNodeService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 

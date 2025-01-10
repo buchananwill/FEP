@@ -3,7 +3,7 @@ package com.futuredyme.Scheduling.Cache;
 
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
-import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.Dto.Generic.Secondary.WorkSchemaDto;
 import com.futuredyme.Dto.ScheduleBom.ScheduleBom;
 import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.EntityViews.WorkSchemaNode.ParallelWpsNeededForCarouselOptionDto;
@@ -33,7 +33,7 @@ public class SchedulingContextImpl implements SchedulingContext {
     @Getter
     private final ScheduleDto scheduleDto;
     private final Map<Long, ParallelWpsNeededForCarouselOptionDto> optionMap;
-    private final Map<Long, WorkProjectSeriesSchemaDto> schemaDtoMap;
+    private final Map<Long, WorkSchemaDto> schemaDtoMap;
     private final SchedulingLiveState schedulingLiveState;
     @Getter
     private final TaskSourceBoxCache taskSourceBoxCache = new MapTaskSourceBoxCache();
@@ -43,7 +43,7 @@ public class SchedulingContextImpl implements SchedulingContext {
     private final PartyBoxCache partyBoxCache;
     @Getter
     private Auction.AuctionState outcome;
-    public SchedulingContextImpl(SchedulingLiveState masterAllocationStateTracker, Map<ResourceType, ResourceFlowQueryHandler> resourceFlowQueryHandlerMap, ScheduleDto scheduleDto, Map<Long, ParallelWpsNeededForCarouselOptionDto> optionMap, Map<Long, WorkProjectSeriesSchemaDto> schemaDtoMap, ScheduleBom scheduleBom) {
+    public SchedulingContextImpl(SchedulingLiveState masterAllocationStateTracker, Map<ResourceType, ResourceFlowQueryHandler> resourceFlowQueryHandlerMap, ScheduleDto scheduleDto, Map<Long, ParallelWpsNeededForCarouselOptionDto> optionMap, Map<Long, WorkSchemaDto> schemaDtoMap, ScheduleBom scheduleBom) {
         this.resourceFlowQueryHandlerMap = resourceFlowQueryHandlerMap;
         this.scheduleDto = scheduleDto;
         this.optionMap = optionMap;
@@ -123,7 +123,7 @@ public class SchedulingContextImpl implements SchedulingContext {
     }
 
     @Override
-    public WorkProjectSeriesSchemaDto getWorkProjectSeriesSchemaDto(Long workProjectSeriesSchemaId) {
+    public WorkSchemaDto getWorkProjectSeriesSchemaDto(Long workProjectSeriesSchemaId) {
         return schemaDtoMap.get(workProjectSeriesSchemaId);
     }
 

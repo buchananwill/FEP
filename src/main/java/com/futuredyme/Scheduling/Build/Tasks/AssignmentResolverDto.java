@@ -1,7 +1,7 @@
 package com.futuredyme.Scheduling.Build.Tasks;
 
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
-import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.Dto.Generic.Secondary.WorkSchemaDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Dto.GenericNestedDto;
 import com.futuredyme.Dto.StaticDeliveryAllocationItemDto;
@@ -39,11 +39,11 @@ public class AssignmentResolverDto implements AssignmentResolver<Supplier<Long>>
     }
 
     private WorkProjectSeriesFactory createFactory(WorkSchemaNodeDto workSchemaNode) {
-        WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto = schedulingContext.getWorkProjectSeriesSchemaDto(workSchemaNode.getWorkProjectSeriesSchemaId());
-        List<DeliveryAllocationDto> deliveryAllocations = new ArrayList<>(workProjectSeriesSchemaDto.deliveryAllocations().values());
+        WorkSchemaDto workSchemaDto = schedulingContext.getWorkProjectSeriesSchemaDto(workSchemaNode.getWorkProjectSeriesSchemaId());
+        List<DeliveryAllocationDto> deliveryAllocations = new ArrayList<>(workSchemaDto.deliveryAllocations().values());
         deliveryAllocations.sort(Comparator.comparing(DeliveryAllocationDto::deliveryAllocationSize).reversed());
         List<StaticDeliveryAllocationItemDto> staticDeliveryAllocationItemDtos = workProjectSeriesSchemaIdToStaticAllocationMap.getOrDefault(workSchemaNode.getWorkProjectSeriesSchemaId(), new ArrayList<>());
-        WorkProjectSeriesFactory workProjectSeriesFactory = new WorkProjectSeriesFactory(workProjectSeriesSchemaDto, workSchemaNode, schedulingContext, staticDeliveryAllocationItemDtos, deliveryAllocations);
+        WorkProjectSeriesFactory workProjectSeriesFactory = new WorkProjectSeriesFactory(workSchemaDto, workSchemaNode, schedulingContext, staticDeliveryAllocationItemDtos, deliveryAllocations);
         workProjectSeriesFactory.setAllocationCostFunctionGenerator(this.costFunctionGenerator);
         return workProjectSeriesFactory;
     }

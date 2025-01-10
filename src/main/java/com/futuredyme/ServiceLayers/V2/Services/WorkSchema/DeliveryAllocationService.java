@@ -1,9 +1,9 @@
-package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema;
+package com.futuredyme.ServiceLayers.V2.Services.WorkSchema;
 
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.ServiceLayers.Repositories.DeliveryAllocationRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
@@ -29,7 +29,7 @@ public class DeliveryAllocationService extends AbstractBaseService<DeliveryAlloc
 
     @Override
     protected Specification<DeliveryAllocation> createSpecFromDto(DeliveryAllocationDto deliveryAllocationDto) {
-        Specification<DeliveryAllocation> specWpssId = SpecificationUtils.createSpecification(root -> root.get(WorkProjectSeriesSchema.CAMEL_CASE).get("id"),
+        Specification<DeliveryAllocation> specWpssId = SpecificationUtils.createSpecification(root -> root.get(WorkSchema.CAMEL_CASE).get("id"),
                 deliveryAllocationDto.workProjectSeriesSchemaId()
         );
         Specification<DeliveryAllocation> specCount = SpecificationUtils.createSpecification(root -> root.get(DeliveryAllocation.ALLOCATION_AREA).get("dimensionX"),
@@ -70,8 +70,8 @@ public class DeliveryAllocationService extends AbstractBaseService<DeliveryAlloc
         return deliveryAllocationRepository;
     }
 
-    protected void applyUpdate(WorkProjectSeriesSchema workProjectSeriesSchema, Map<Integer, DeliveryAllocationDto> integerDeliveryAllocationDtoMap) {
-        Map<Integer, DeliveryAllocation> deliveryAllocationsMap = workProjectSeriesSchema.getDeliveryAllocationsMap();
+    protected void applyUpdate(WorkSchema workSchema, Map<Integer, DeliveryAllocationDto> integerDeliveryAllocationDtoMap) {
+        Map<Integer, DeliveryAllocation> deliveryAllocationsMap = workSchema.getDeliveryAllocationsMap();
         Map<Boolean, List<Integer>> trueIsUpdateFalseIsDelete = deliveryAllocationsMap.keySet().stream().collect(Collectors.partitioningBy(integerDeliveryAllocationDtoMap::containsKey));
         Map<Boolean, List<Integer>> trueIsUpdateFalseIsCreate = integerDeliveryAllocationDtoMap.keySet().stream().collect(Collectors.partitioningBy(deliveryAllocationsMap::containsKey));
 
@@ -84,12 +84,12 @@ public class DeliveryAllocationService extends AbstractBaseService<DeliveryAlloc
         List<DeliveryAllocation> createdAllocations = trueIsUpdateFalseIsCreate.get(false)
                 .stream()
                 .map(integerDeliveryAllocationDtoMap::get)
-                .map(workProjectSeriesSchema::addDeliveryAllocation)
+                .map(workSchema::addDeliveryAllocation)
                 .toList();
 
         List<DeliveryAllocation> toBeDeleted = trueIsUpdateFalseIsDelete.get(false)
                 .stream().map(deliveryAllocationsMap::get)
-                .map(workProjectSeriesSchema::removeDeliveryAllocation)
+                .map(workSchema::removeDeliveryAllocation)
                 .toList();
         deliveryAllocationRepository.deleteAll(toBeDeleted);
 

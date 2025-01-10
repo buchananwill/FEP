@@ -1,6 +1,6 @@
 package com.futuredyme.Poi.Xssf;
 
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeLevel;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.Row;
@@ -15,11 +15,11 @@ import java.util.Optional;
 
 public class CourseSummaryXlsxWriter {
 
-    private final Map<KnowledgeLevel, List<WorkProjectSeriesSchema>> levelToSchemaMap;
+    private final Map<KnowledgeLevel, List<WorkSchema>> levelToSchemaMap;
 
     private final XssfRead xslxWriter;
 
-    public CourseSummaryXlsxWriter(Map<KnowledgeLevel, List<WorkProjectSeriesSchema>> levelToSchemaMap, XssfRead xslxWriter) {
+    public CourseSummaryXlsxWriter(Map<KnowledgeLevel, List<WorkSchema>> levelToSchemaMap, XssfRead xslxWriter) {
 
         this.levelToSchemaMap = levelToSchemaMap;
         this.xslxWriter = xslxWriter;
@@ -27,18 +27,18 @@ public class CourseSummaryXlsxWriter {
 
     public void write() {
         int sheetIndex = 1;
-        List<List<WorkProjectSeriesSchema>> sortedSchemaListList = levelToSchemaMap.entrySet().stream().sorted(Comparator.comparingInt(entry -> entry.getKey().getLevelOrdinal())).map(Map.Entry::getValue).toList();
-        for (List<WorkProjectSeriesSchema> schemaList : sortedSchemaListList) {
-            schemaList.sort(Comparator.comparing(WorkProjectSeriesSchema::getName));
+        List<List<WorkSchema>> sortedSchemaListList = levelToSchemaMap.entrySet().stream().sorted(Comparator.comparingInt(entry -> entry.getKey().getLevelOrdinal())).map(Map.Entry::getValue).toList();
+        for (List<WorkSchema> schemaList : sortedSchemaListList) {
+            schemaList.sort(Comparator.comparing(WorkSchema::getName));
                 XSSFSheet sheet = xslxWriter.getSheet(sheetIndex);
             int rowIndex = 0;
-            for (WorkProjectSeriesSchema workProjectSeriesSchema : schemaList) {
+            for (WorkSchema workSchema : schemaList) {
                 int currentRow = rowIndex;
                 XSSFRow xssfRow = Optional.ofNullable(sheet.getRow(rowIndex)).orElseGet(() -> sheet.createRow(currentRow));
                 for (int i = 0; i < WorkProjectSeriesSchemaViewColumns.values().length; i++) {
                     XSSFCell cell = xssfRow.getCell(i, Row.MissingCellPolicy.CREATE_NULL_AS_BLANK);
                 cell.setCellType(CellType.STRING);
-                    cell.setCellValue(WorkProjectSeriesSchemaViewColumns.COLUMN_MAPPINGS.get(i).apply(workProjectSeriesSchema));
+                    cell.setCellValue(WorkProjectSeriesSchemaViewColumns.COLUMN_MAPPINGS.get(i).apply(workSchema));
                 }
                 rowIndex++;
             }

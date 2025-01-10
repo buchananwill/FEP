@@ -1,12 +1,12 @@
-package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema;
+package com.futuredyme.ServiceLayers.V2.Services.WorkSchema;
 
 import com.futuredyme.Dto.CycleSubspanWithJoinsListDto;
 import com.futuredyme.Dto.DataSummaries.GenericTableRecord;
-import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.Dto.Generic.Secondary.WorkSchemaDto;
 import com.futuredyme.Dto.StaticDeliveryAllocationItemDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItem;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.ServiceLayers.Repositories.StaticDeliveryAllocationItemRepository;
@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
 @Service
 public class StaticDeliveryAllocationItemService extends AbstractBaseService<StaticDeliveryAllocationItem, StaticDeliveryAllocationItemDto> {
 
-    private final WorkProjectSeriesSchemaService workProjectSeriesSchemaService;
+    private final WorkSchemaService workSchemaService;
 
     private final CycleSubspanGroupService cycleSubspanGroupService;
 
@@ -34,8 +34,8 @@ public class StaticDeliveryAllocationItemService extends AbstractBaseService<Sta
 
     private final CycleSubspanService cycleSubspanService;
 
-    public StaticDeliveryAllocationItemService(WorkProjectSeriesSchemaService workProjectSeriesSchemaService, CycleSubspanGroupService cycleSubspanGroupService, StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository, CycleSubspanService cycleSubspanService) {
-        this.workProjectSeriesSchemaService = workProjectSeriesSchemaService;
+    public StaticDeliveryAllocationItemService(WorkSchemaService workSchemaService, CycleSubspanGroupService cycleSubspanGroupService, StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository, CycleSubspanService cycleSubspanService) {
+        this.workSchemaService = workSchemaService;
         this.cycleSubspanGroupService = cycleSubspanGroupService;
         this.staticDeliveryAllocationItemRepository = staticDeliveryAllocationItemRepository;
         this.cycleSubspanService = cycleSubspanService;
@@ -45,8 +45,8 @@ public class StaticDeliveryAllocationItemService extends AbstractBaseService<Sta
     protected Function<StaticDeliveryAllocationItemDto, StaticDeliveryAllocationItem> getEntityCreationFunction() {
         return staticDeliveryAllocationItemDto -> {
             CycleSubspanGroup cycleSubspanGroup = cycleSubspanGroupService.getEntityById(staticDeliveryAllocationItemDto.cycleSubspanGroupId());
-            WorkProjectSeriesSchema workProjectSeriesSchema = workProjectSeriesSchemaService.getEntityById(staticDeliveryAllocationItemDto.getWorkProjectSeriesSchemaId());
-            return workProjectSeriesSchema.addStaticDeliveryAllocationItem(cycleSubspanGroup);
+            WorkSchema workSchema = workSchemaService.getEntityById(staticDeliveryAllocationItemDto.getWorkProjectSeriesSchemaId());
+            return workSchema.addStaticDeliveryAllocationItem(cycleSubspanGroup);
         };
     }
 
@@ -69,36 +69,36 @@ public class StaticDeliveryAllocationItemService extends AbstractBaseService<Sta
         return staticDeliveryAllocationItemRepository;
     }
 
-    public GenericTableRecord<WorkProjectSeriesSchemaDto, CycleSubspanWithJoinsListDto, StaticDeliveryAllocationItemDto, Long, Long, Long, Long> getTableDto(Long cycleId) {
+    public GenericTableRecord<WorkSchemaDto, CycleSubspanWithJoinsListDto, StaticDeliveryAllocationItemDto, Long, Long, Long, Long> getTableDto(Long cycleId) {
         List<StaticDeliveryAllocationItem> staticDeliveryAllocationItems = staticDeliveryAllocationItemRepository.findByStaticDeliveryAllocation_Cycle_Id(cycleId);
         Map<Long, StaticDeliveryAllocationItem> longStaticDeliveryAllocationItemMap = MappingFunctions.mapIdsToEntities(staticDeliveryAllocationItems);
         Map<Long, StaticDeliveryAllocationItemDto> longStaticDeliveryAllocationItemDtoMap = MappingFunctions.replaceValuesKeepKeys(longStaticDeliveryAllocationItemMap, StaticDeliveryAllocationItem::convertToDto);
         Set<Long> uuidSet = staticDeliveryAllocationItems.stream()
-                .map(StaticDeliveryAllocationItem::getWorkProjectSeriesSchema)
-                .map(WorkProjectSeriesSchema::getId)
+                .map(StaticDeliveryAllocationItem::getWorkSchema)
+                .map(WorkSchema::getId)
                 .collect(Collectors.toSet());
-        List<WorkProjectSeriesSchema> workProjectSeriesSchemaList = workProjectSeriesSchemaService.findAllWithGraph();
-        List<WorkProjectSeriesSchemaDto> workProjectSeriesSchemaDtos = new ArrayList<>(toDtoList(workProjectSeriesSchemaList));
-        workProjectSeriesSchemaDtos.sort(Comparator.comparing(WorkProjectSeriesSchemaDto::name));
+        List<WorkSchema> workSchemaList = workSchemaService.findAllWithGraph();
+        List<WorkSchemaDto> workSchemaDtos = new ArrayList<>(toDtoList(workSchemaList));
+        workSchemaDtos.sort(Comparator.comparing(WorkSchemaDto::name));
         List<CycleSubspanWithJoinsListDto> cycleSubspansWithJoinsListDtos = cycleSubspanService.getCycleSubspansWithJoinsListDtos(cycleId);
         Map<Long, CycleSubspanWithJoinsListDto> longCycleSubspanWithJoinsListDtoMap = MappingFunctions.mapIdsToEntities(cycleSubspansWithJoinsListDtos);
-        Map<WorkProjectSeriesSchema, List<StaticDeliveryAllocationItem>> schemaToStaticItemsMap = staticDeliveryAllocationItems.stream().collect(Collectors.groupingBy(StaticDeliveryAllocationItem::getWorkProjectSeriesSchema));
+        Map<WorkSchema, List<StaticDeliveryAllocationItem>> schemaToStaticItemsMap = staticDeliveryAllocationItems.stream().collect(Collectors.groupingBy(StaticDeliveryAllocationItem::getWorkSchema));
 
-        Map<WorkProjectSeriesSchema, Map<List<CycleSubspanWithJoinsListDto>, StaticDeliveryAllocationItem>> schemaStaticItemCycleSubspanMap = MappingFunctions.replaceValuesKeepKeys(schemaToStaticItemsMap,
+        Map<WorkSchema, Map<List<CycleSubspanWithJoinsListDto>, StaticDeliveryAllocationItem>> schemaStaticItemCycleSubspanMap = MappingFunctions.replaceValuesKeepKeys(schemaToStaticItemsMap,
                 list -> csListToItemMap(list, longCycleSubspanWithJoinsListDtoMap));
 
-        Map<WorkProjectSeriesSchema, Map<CycleSubspanWithJoinsListDto, StaticDeliveryAllocationItem>> flattenedReversedMap = MappingFunctions.replaceValuesKeepKeys(
+        Map<WorkSchema, Map<CycleSubspanWithJoinsListDto, StaticDeliveryAllocationItem>> flattenedReversedMap = MappingFunctions.replaceValuesKeepKeys(
                 schemaStaticItemCycleSubspanMap,
                 StaticDeliveryAllocationItemService::reverseAndFlattenMap);
-        Map<WorkProjectSeriesSchema, Map<Long, Long>> workProjectSeriesSchemaLongLongMap = MappingFunctions.replaceValuesKeepKeys(flattenedReversedMap, map -> map.entrySet().stream()
+        Map<WorkSchema, Map<Long, Long>> workProjectSeriesSchemaLongLongMap = MappingFunctions.replaceValuesKeepKeys(flattenedReversedMap, map -> map.entrySet().stream()
                 .collect(Collectors.toMap(
                         entry -> entry.getKey().getId(),
                         entry -> entry.getValue().getId()
                 )));
-        Map<Long, Map<Long, Long>> uuidLongLongMap = MappingFunctions.replaceKeysKeepValues(workProjectSeriesSchemaLongLongMap, WorkProjectSeriesSchema::getId);
+        Map<Long, Map<Long, Long>> uuidLongLongMap = MappingFunctions.replaceKeysKeepValues(workProjectSeriesSchemaLongLongMap, WorkSchema::getId);
 
         return new GenericTableRecord<>(
-                workProjectSeriesSchemaDtos, cycleSubspansWithJoinsListDtos,
+                workSchemaDtos, cycleSubspansWithJoinsListDtos,
                 uuidLongLongMap,
                 longStaticDeliveryAllocationItemDtoMap
         );

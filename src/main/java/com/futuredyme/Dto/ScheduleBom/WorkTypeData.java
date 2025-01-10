@@ -1,7 +1,7 @@
 package com.futuredyme.Dto.ScheduleBom;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.Dto.Generic.Secondary.WorkSchemaDto;
 import com.futuredyme.EntityViews.WorkTypeAreaRankDto;
 import com.futuredyme.Scheduling.Build.Tasks.ResourceClassificationType;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
@@ -14,9 +14,9 @@ public class WorkTypeData {
     @Getter
     private final WorkTypeAreaRankDto[] workTypeAreaRankDtos;
     @Getter
-    private final WorkProjectSeriesSchemaDto[] workProjectSeriesSchemaDtos;
+    private final WorkSchemaDto[] workSchemaDtos;
     @Getter
-    private final Map<Long, WorkProjectSeriesSchemaDto> idToSchemaMap = new HashMap<>();
+    private final Map<Long, WorkSchemaDto> idToSchemaMap = new HashMap<>();
     @Getter
     private final Map<Long, WorkTypeAreaRankDto> workTypeAreaIndexDtoMap = new HashMap<>();
     @Getter
@@ -24,7 +24,7 @@ public class WorkTypeData {
     private BitSet[] assetRoleClassificationBitsets = null;
     private BitSet[] providerRoleClassificationBitsets = null;
 
-    public WorkTypeData(List<WorkTypeAreaRankDto> workTypeAreaRankDtos, List<WorkProjectSeriesSchemaDto> workProjectSeriesSchemaDtos, ResourceClassificationType primaryResourceClassificationType) {
+    public WorkTypeData(List<WorkTypeAreaRankDto> workTypeAreaRankDtos, List<WorkSchemaDto> workSchemaDtos, ResourceClassificationType primaryResourceClassificationType) {
         List<WorkTypeAreaRankDto> copiedList = new ArrayList<>(workTypeAreaRankDtos);
         copiedList.sort(Comparator.comparing(WorkTypeAreaRankDto::workTypeRank));
         this.workTypeAreaRankDtos = new WorkTypeAreaRankDto[MappingFunctions.getLastInList(copiedList).workTypeRank()];
@@ -32,12 +32,12 @@ public class WorkTypeData {
             this.workTypeAreaRankDtos[workTypeAreaRankDto.getIndex()] = workTypeAreaRankDto;
             addWttToMap(workTypeAreaRankDto);
         }
-        this.workProjectSeriesSchemaDtos = new WorkProjectSeriesSchemaDto[workProjectSeriesSchemaDtos.size()];
-        for (int i = 0; i < workProjectSeriesSchemaDtos.size(); i++) {
-            this.workProjectSeriesSchemaDtos[i] = workProjectSeriesSchemaDtos.get(i);
+        this.workSchemaDtos = new WorkSchemaDto[workSchemaDtos.size()];
+        for (int i = 0; i < workSchemaDtos.size(); i++) {
+            this.workSchemaDtos[i] = workSchemaDtos.get(i);
         }
         this.primaryResourceClassificationType = primaryResourceClassificationType;
-        idToSchemaMap.putAll(MappingFunctions.mapIdsToEntities(workProjectSeriesSchemaDtos));
+        idToSchemaMap.putAll(MappingFunctions.mapIdsToEntities(workSchemaDtos));
         assetRoleClassificationBitsets = new BitSet[0];
     }
 

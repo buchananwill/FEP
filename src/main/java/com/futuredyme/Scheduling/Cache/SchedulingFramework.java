@@ -1,7 +1,7 @@
 package com.futuredyme.Scheduling.Cache;
 
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
-import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.Dto.Generic.Secondary.WorkSchemaDto;
 import com.futuredyme.Dto.ScheduleBom.ScheduleBom;
 import com.futuredyme.EntityViews.WorkTypeAreaRankDto;
 import com.futuredyme.Scheduling.Build.Boxes.PartyBoxCache;
@@ -34,7 +34,7 @@ public interface SchedulingFramework {
 
     int getCarouselOptionCoursesNeeded(Long carouselOptionId);
 
-    WorkProjectSeriesSchemaDto getWorkProjectSeriesSchemaDto(Long workProjectSeriesSchemaId);
+    WorkSchemaDto getWorkProjectSeriesSchemaDto(Long workProjectSeriesSchemaId);
 
     ScheduleBom getScheduleBom();
 

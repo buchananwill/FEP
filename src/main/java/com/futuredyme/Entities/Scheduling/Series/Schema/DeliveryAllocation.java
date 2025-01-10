@@ -24,12 +24,12 @@ import java.util.function.Predicate;
                 name = DeliveryAllocation.CAMEL_CASE,
                 attributeNodes = {
                         @NamedAttributeNode(value = "id"),
-                        @NamedAttributeNode(value = "workProjectSeriesSchema", subgraph = "workProjectSeriesSchema.subgraph"),
+                        @NamedAttributeNode(value = "workSchema", subgraph = "workSchema.subgraph"),
 
                 },
                 subgraphs = {
                         @NamedSubgraph(
-                                name = "workProjectSeriesSchema.subgraph",
+                                name = "workSchema.subgraph",
                                 attributeNodes = {
                                         @NamedAttributeNode(value = "id")
                                 }
@@ -53,7 +53,7 @@ public class DeliveryAllocation implements SelfSerializing<DeliveryAllocation, D
 
     @JoinColumn(name = "work_project_series_schema_id", nullable = false)
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    private WorkProjectSeriesSchema workProjectSeriesSchema;
+    private WorkSchema workSchema;
 
     @Setter
     @Embedded
@@ -81,8 +81,8 @@ public class DeliveryAllocation implements SelfSerializing<DeliveryAllocation, D
         setCount(count);
     }
 
-    public DeliveryAllocation(WorkProjectSeriesSchema workProjectSeriesSchema, IntegerScalarProduct allocationArea) {
-        this.workProjectSeriesSchema = workProjectSeriesSchema;
+    public DeliveryAllocation(WorkSchema workSchema, IntegerScalarProduct allocationArea) {
+        this.workSchema = workSchema;
         this.allocationArea = allocationArea;
         // workProjectSeriesSchema.getDeliveryAllocations().add(this); // TODO: A better pattern would be that collection-style entities (e.g. here the WorkProjectSeriesSchema) should own the adding of back-references. There is some inconsistency in the codebase.
     }
@@ -122,23 +122,23 @@ public class DeliveryAllocation implements SelfSerializing<DeliveryAllocation, D
         getAllocationArea().setDimensionY(size);
     }
 
-    public DeliveryAllocation copyTo(WorkProjectSeriesSchema schema) {
+    public DeliveryAllocation copyTo(WorkSchema schema) {
         DeliveryAllocation deliveryAllocation = new DeliveryAllocation();
         deliveryAllocation.setCount(getCount());
         deliveryAllocation.setSize(getSize());
-        deliveryAllocation.setWorkProjectSeriesSchema(schema);
+        deliveryAllocation.setWorkSchema(schema);
         return deliveryAllocation;
     }
 
-    public DeliveryAllocation setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        this.workProjectSeriesSchema = workProjectSeriesSchema;
-        workProjectSeriesSchema.getDeliveryAllocations().add(this);
+    public DeliveryAllocation setWorkSchema(WorkSchema workSchema) {
+        this.workSchema = workSchema;
+        workSchema.getDeliveryAllocations().add(this);
         return this;
     }
 
 
     public WorkType getWorkType() {
-        return getWorkProjectSeriesSchema().getWorkType();
+        return getWorkSchema().getWorkType();
     }
 
     public void setWorkType(WorkType workType) {
@@ -151,7 +151,7 @@ public class DeliveryAllocation implements SelfSerializing<DeliveryAllocation, D
     }
 
     public Integer getVolume() {
-        return getAllocationArea().getArea() * getWorkProjectSeriesSchema().getProviderRequirementCount();
+        return getAllocationArea().getArea() * getWorkSchema().getProviderRequirementCount();
     }
 
     public StaticDeliveryAllocationItem addStaticAllocation(CycleSubspanGroup cycleSubspanGroup) {
@@ -187,7 +187,7 @@ public class DeliveryAllocation implements SelfSerializing<DeliveryAllocation, D
     }
 
     public static class DtoBuilder {
-        private WorkProjectSeriesSchema workProjectSeriesSchema;
+        private WorkSchema workSchema;
         private Integer size = null;
         private Integer count = null;
         private Long id = null;
@@ -207,8 +207,8 @@ public class DeliveryAllocation implements SelfSerializing<DeliveryAllocation, D
             return this;
         }
 
-        public DtoBuilder setSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
-            this.workProjectSeriesSchema = workProjectSeriesSchema;
+        public DtoBuilder setSchema(WorkSchema workSchema) {
+            this.workSchema = workSchema;
             return this;
         }
 
@@ -217,7 +217,7 @@ public class DeliveryAllocation implements SelfSerializing<DeliveryAllocation, D
                     this.id,
                     this.size,
                     this.count,
-                    this.workProjectSeriesSchema.getId()
+                    this.workSchema.getId()
             );
         }
 

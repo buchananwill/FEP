@@ -3,7 +3,7 @@ package com.futuredyme.Entities.Scheduling.Series.Project;
 import com.futuredyme.Dto.Generic.WorkProjectSeriesAssignmentDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Organization.Organization;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
@@ -94,8 +94,8 @@ public class WorkProjectSeriesAssignment implements SelfSerializing<WorkProjectS
     }
 
     private void validateAssignment(WorkProjectSeries workProjectSeries, WorkSchemaNode sourceNode) {
-        WorkProjectSeriesSchema workProjectSeriesSchemaSourceNode = sourceNode.getWorkProjectSeriesSchema();
-        if (!workProjectSeriesSchemaSourceNode.equals(workProjectSeries.getWorkProjectSeriesSchema())) throw new IllegalArgumentException("Source Node Schema of assignment must match schema for this WorkProjectSeries");
+        WorkSchema workSchemaSourceNode = sourceNode.getWorkSchema();
+        if (!workSchemaSourceNode.equals(workProjectSeries.getWorkProjectSeriesSchema())) throw new IllegalArgumentException("Source Node Schema of assignment must match schema for this WorkProjectSeries");
     }
 
     public WorkProjectSeries getWorkProjectSeries() {

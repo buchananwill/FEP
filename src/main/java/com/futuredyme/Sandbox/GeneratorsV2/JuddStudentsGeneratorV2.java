@@ -92,7 +92,7 @@ public class JuddStudentsGeneratorV2 {
     @NotNull
     private static Set<String> getLessonNameSet(CarouselOrder carouselOrder) {
         return carouselOrder.getOrderItems().stream()
-                .map(CarouselOrderItem::getWorkProjectSeriesSchema)
+                .map(CarouselOrderItem::getWorkSchema)
                 .map(CarouselOrderGenerator::trimToSimpleName)
                 .collect(Collectors.toSet());
     }

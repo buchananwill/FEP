@@ -3,6 +3,7 @@ package com.futuredyme.Dto.Generic.Tertiary;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Interfaces.IntersectionDto;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
 
@@ -64,7 +65,7 @@ public class CarouselOptionDto implements Serializable, IntersectionDto<Long, Lo
     }
 
     /**
-     * {@link com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema}
+     * {@link WorkSchema}
      * */
     @Override
     public Long getIdEntityB() {

@@ -9,7 +9,7 @@ import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.Entities.Scheduling.Series.ScheduleStatus;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.Build.Boxes.PartyBoxCache;
@@ -35,18 +35,18 @@ import java.util.stream.Collectors;
 public class SchedulingPostProcessor {
 
     private final ScheduleRepository scheduleRepository;
-    private final WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository;
+    private final WorkSchemaRepository workSchemaRepository;
     private final WorkProjectSeriesRepository workProjectSeriesRepository;
     private final OrganizationRepository organizationRepository;
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
     private final WorkProjectSeriesAssignmentRepository workProjectSeriesAssignmentRepository;
 
-    public SchedulingPostProcessor(ScheduleRepository scheduleRepository, WorkProjectSeriesSchemaRepository workProjectSeriesSchemaRepository,
+    public SchedulingPostProcessor(ScheduleRepository scheduleRepository, WorkSchemaRepository workSchemaRepository,
                                    WorkProjectSeriesRepository workProjectSeriesRepository, OrganizationRepository organizationRepository, WorkSchemaNodeRepository workSchemaNodeRepository,
                                    WorkProjectSeriesAssignmentRepository workProjectSeriesAssignmentRepository) {
         this.scheduleRepository = scheduleRepository;
         this.workProjectSeriesRepository = workProjectSeriesRepository;
-        this.workProjectSeriesSchemaRepository = workProjectSeriesSchemaRepository;
+        this.workSchemaRepository = workSchemaRepository;
         this.organizationRepository = organizationRepository;
         this.workSchemaNodeRepository = workSchemaNodeRepository;
         this.workProjectSeriesAssignmentRepository = workProjectSeriesAssignmentRepository;
@@ -115,7 +115,7 @@ public class SchedulingPostProcessor {
     }
 
     private Function<WorkProjectSeriesFactory, WorkProjectSeries> getFactoryToEntityMapper(Schedule schedule, SchedulingContext schedulingContext) {
-        Map<Long, WorkProjectSeriesSchema> workProjectSeriesSchemaMap = MappingFunctions.mapIdsToEntities(workProjectSeriesSchemaRepository.findAllById(schedulingContext.getWorkProjectSeriesSchemaIdSet()));
+        Map<Long, WorkSchema> workProjectSeriesSchemaMap = MappingFunctions.mapIdsToEntities(workSchemaRepository.findAllById(schedulingContext.getWorkProjectSeriesSchemaIdSet()));
         return new FactoryToEntityMapper(schedule, workProjectSeriesSchemaMap);
     }
 

@@ -1,10 +1,10 @@
 package com.futuredyme.Dto.mapping;
 
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
-import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.Dto.Generic.Secondary.WorkSchemaDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.DeliveryAllocation;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
-import com.futuredyme.EntityViews.WorkSchemaNode.WorkProjectSeriesSchemaSummaryId;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaSummaryId;
 import org.mapstruct.*;
 
 import java.util.List;
@@ -17,14 +17,14 @@ import java.util.stream.Collectors;
         componentModel = MappingConstants.ComponentModel.SPRING,
         uses = {WorkTypeMapper.class}
 )
-public interface WorkProjectSeriesSchemaMapper {
+public interface WorkSchemaMapper {
 
 
     @Mapping(target = "deliveryAllocations", source = "deliveryAllocations", qualifiedByName = "mapDeliveryAllocations")
-    WorkProjectSeriesSchemaDto toDto(WorkProjectSeriesSchema entity);
+    WorkSchemaDto toDto(WorkSchema entity);
 
 
-    WorkProjectSeriesSchemaSummaryId toSummaryId(WorkProjectSeriesSchema workProjectSeriesSchema);
+    WorkSchemaSummaryId toSummaryId(WorkSchema workSchema);
 
     // Custom method to map delivery allocations
     @Named("mapDeliveryAllocations")

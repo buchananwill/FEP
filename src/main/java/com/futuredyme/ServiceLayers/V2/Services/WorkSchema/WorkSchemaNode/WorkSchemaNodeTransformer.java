@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode;
+package com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaNode;
 
 import com.futuredyme.Dto.CycleSubspanJoinNestedDto;
 import com.futuredyme.Dto.CycleSubspanWithJoinsListDto;
@@ -9,14 +9,14 @@ import com.futuredyme.Dto.Generic.Primary.CycleDto;
 import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
-import com.futuredyme.Dto.Generic.Secondary.WorkProjectSeriesSchemaDto;
+import com.futuredyme.Dto.Generic.Secondary.WorkSchemaDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Dto.Generic.Types.WorkTypeDto;
 import com.futuredyme.Entities.Closures.Closure;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItem;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.ChildrenCollectionType;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
@@ -29,7 +29,7 @@ import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSe
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanGroupService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkProjectSeriesSchemaService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTypeService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,7 +48,7 @@ public class WorkSchemaNodeTransformer {
     private final WorkTypeService workTypeService;
     private final WorkTypeCategoryRepository workTypeCategoryRepository;
     private final WorkSchemaNodeService workSchemaNodeService;
-    private final WorkProjectSeriesSchemaService workProjectSeriesSchemaService;
+    private final WorkSchemaService workSchemaService;
     private final CycleSubspanService cycleSubspanService;
     private final CycleSubspanGroupService cycleSubspanGroupService;
     private final WorkSchemaNodeGraphService workSchemaNodeGraphService;
@@ -62,7 +62,7 @@ public class WorkSchemaNodeTransformer {
     private final StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository;
     private final OrganizationTransformer organizationTransformer;
 
-    public WorkSchemaNodeTransformer(KnowledgeLevelSeriesService knowledgeLevelSeriesService, KnowledgeLevelService knowledgeLevelService, WorkTypeService workTypeService, WorkTypeCategoryRepository workTypeCategoryRepository, WorkSchemaNodeService workSchemaNodeService, WorkProjectSeriesSchemaService workProjectSeriesSchemaService,
+    public WorkSchemaNodeTransformer(KnowledgeLevelSeriesService knowledgeLevelSeriesService, KnowledgeLevelService knowledgeLevelService, WorkTypeService workTypeService, WorkTypeCategoryRepository workTypeCategoryRepository, WorkSchemaNodeService workSchemaNodeService, WorkSchemaService workSchemaService,
                                      WorkSchemaNodeRepository workSchemaNodeRepository, CycleSubspanService cycleSubspanService, CycleSubspanGroupService cycleSubspanGroupService,
                                      StaticDeliveryAllocationItemRepository staticDeliveryAllocationItemRepository, WorkSchemaNodeGraphService workSchemaNodeGraphService, OrganizationTransformer organizationTransformer) {
         this.knowledgeLevelSeriesService = knowledgeLevelSeriesService;
@@ -70,7 +70,7 @@ public class WorkSchemaNodeTransformer {
         this.workTypeService = workTypeService;
         this.workTypeCategoryRepository = workTypeCategoryRepository;
         this.workSchemaNodeService = workSchemaNodeService;
-        this.workProjectSeriesSchemaService = workProjectSeriesSchemaService;
+        this.workSchemaService = workSchemaService;
         this.workSchemaNodeRepository = workSchemaNodeRepository;
         this.cycleSubspanService = cycleSubspanService;
         this.cycleSubspanGroupService = cycleSubspanGroupService;
@@ -187,16 +187,16 @@ public class WorkSchemaNodeTransformer {
                                     null
                             )
                     );
-                    WorkProjectSeriesSchema workProjectSeriesSchema = workProjectSeriesSchemaService.getOrCreateEntity(new WorkProjectSeriesSchemaDto(
+                    WorkSchema workSchema = workSchemaService.getOrCreateEntity(new WorkSchemaDto(
                             null,
                             null,
                             localMap,
                             30,
                             workType.convertToDto()
                     ));
-                    workProjectSeriesSchema.constructSchemaName();
-                    addStaticAllocations(leavesWithStartTimes, workProjectSeriesSchema);
-                    WorkSchemaNode workSchemaNode = workSchemaNodeRepository.save(new WorkSchemaNode(workProjectSeriesSchema));
+                    workSchema.constructSchemaName();
+                    addStaticAllocations(leavesWithStartTimes, workSchema);
+                    WorkSchemaNode workSchemaNode = workSchemaNodeRepository.save(new WorkSchemaNode(workSchema));
                     workSchemaNodeList.add(workSchemaNode);
                 }
                 if (workSchemaNodeList.size() > 1) {
@@ -240,7 +240,7 @@ public class WorkSchemaNodeTransformer {
         workSchemaNodeGraphService.putGraphDto(requestBody);
     }
 
-    private void addStaticAllocations(List<DeliveryAllocationLeaf> leavesWithStartTimes, WorkProjectSeriesSchema workProjectSeriesSchema) {
+    private void addStaticAllocations(List<DeliveryAllocationLeaf> leavesWithStartTimes, WorkSchema workSchema) {
         List<Long> cycleSubspanGroupIdList = new ArrayList<>();
         for (DeliveryAllocationLeaf leafWithStartTime : leavesWithStartTimes) {
             Optional<StartTime> startTime = Optional.ofNullable(leafWithStartTime.getStartTime());
@@ -253,7 +253,7 @@ public class WorkSchemaNodeTransformer {
                     .ifPresent(cycleSubspanGroupIdList::add);
         }
         List<StaticDeliveryAllocationItem> staticDeliveryAllocationItems = cycleSubspanGroupService.getEntitiesByIdList(cycleSubspanGroupIdList)
-                .stream().map(workProjectSeriesSchema::addStaticDeliveryAllocationItem)
+                .stream().map(workSchema::addStaticDeliveryAllocationItem)
                 .toList();
         staticDeliveryAllocationItemRepository.saveAll(staticDeliveryAllocationItems);
     }

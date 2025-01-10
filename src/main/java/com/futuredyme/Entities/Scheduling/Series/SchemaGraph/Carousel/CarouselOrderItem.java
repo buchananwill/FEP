@@ -4,7 +4,7 @@ import com.futuredyme.Dto.Generic.Tertiary.CarouselOrderItemDto;
 import com.futuredyme.Entities.Interfaces.IdSettable;
 import com.futuredyme.Entities.Interfaces.ItemEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -19,7 +19,7 @@ import java.util.Objects;
         name = CarouselOrderItem.CAROUSEL_ORDER_ITEM_GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "carouselOrder", subgraph = "carouselOrder.subgraph"),
-                @NamedAttributeNode(value = "workProjectSeriesSchema"),
+                @NamedAttributeNode(value = "workSchema"),
                 @NamedAttributeNode(value = "preferencePosition"),
                 @NamedAttributeNode(value = "active"),
                 @NamedAttributeNode(value = "carouselOption", subgraph = "carouselOption.subgraph")
@@ -58,10 +58,10 @@ import java.util.Objects;
 })
 
 @Audited
-public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, CarouselOrderItem, WorkProjectSeriesSchema>, SelfSerializing<CarouselOrderItem, CarouselOrderItemDto, Long>, IdSettable<Long> {
+public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, CarouselOrderItem, WorkSchema>, SelfSerializing<CarouselOrderItem, CarouselOrderItemDto, Long>, IdSettable<Long> {
     public static final String CAROUSEL_ORDER_ITEM_GRAPH = "CarouselOrderItem.Graph";
     public static final String ENTITY_A = CarouselOrder.CAMEL_CASE;
-    public static final String ENTITY_B = WorkProjectSeriesSchema.CAMEL_CASE;
+    public static final String ENTITY_B = WorkSchema.CAMEL_CASE;
     @Getter
     @Setter
     @Id
@@ -84,7 +84,7 @@ public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, Carousel
     @Getter
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "work_project_series_schema_id")
-    private WorkProjectSeriesSchema workProjectSeriesSchema;
+    private WorkSchema workSchema;
 
     /**
      * Preference Position is one-indexed.
@@ -104,14 +104,14 @@ public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, Carousel
     protected CarouselOrderItem() {
     }
 
-    public CarouselOrderItem(CarouselOrder carouselOrder, WorkProjectSeriesSchema workProjectSeriesSchema) {
-        setCourse(workProjectSeriesSchema);
+    public CarouselOrderItem(CarouselOrder carouselOrder, WorkSchema workSchema) {
+        setCourse(workSchema);
         setCarouselOrder(carouselOrder);
         setActive(true);
     }
 
-    protected void setCourse(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        this.workProjectSeriesSchema = workProjectSeriesSchema;
+    protected void setCourse(WorkSchema workSchema) {
+        this.workSchema = workSchema;
     }
 
     public Carousel getAssignedCarousel() {
@@ -119,7 +119,7 @@ public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, Carousel
     }
 
     public void setAssignedCarousel(Carousel assignedCarousel) {
-        setCarouselOption(assignedCarousel.getOption(workProjectSeriesSchema.getWorkType()));
+        setCarouselOption(assignedCarousel.getOption(workSchema.getWorkType()));
     }
 
     public Boolean isActive() {
@@ -140,7 +140,7 @@ public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, Carousel
 
     @Override
     public int hashCode() {
-        return Objects.hash(carouselOrder, workProjectSeriesSchema);
+        return Objects.hash(carouselOrder, workSchema);
     }
 
     @Override
@@ -148,7 +148,7 @@ public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, Carousel
         if (this == o) return true;
         if (!(o instanceof CarouselOrderItem that)) return false;
         if (this.getId() != null && that.getId() != null) return getId().equals(that.getId());
-        return Objects.equals(carouselOrder, that.getCarouselOrder()) && Objects.equals(workProjectSeriesSchema, that.getWorkProjectSeriesSchema());
+        return Objects.equals(carouselOrder, that.getCarouselOrder()) && Objects.equals(workSchema, that.getWorkSchema());
     }
 
     protected void setCarouselOrder(CarouselOrder carouselOrder) {
@@ -161,8 +161,8 @@ public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, Carousel
     }
 
     @Override
-    public WorkProjectSeriesSchema getEntityB() {
-        return getWorkProjectSeriesSchema();
+    public WorkSchema getEntityB() {
+        return getWorkSchema();
     }
 
     @Override

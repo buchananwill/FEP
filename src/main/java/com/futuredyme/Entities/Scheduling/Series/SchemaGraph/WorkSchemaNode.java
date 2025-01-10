@@ -7,7 +7,7 @@ import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
-import com.futuredyme.Entities.Scheduling.Series.Schema.WorkProjectSeriesSchema;
+import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
@@ -37,7 +37,7 @@ import static com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNo
                                 @NamedAttributeNode(value = "name"),
                                 @NamedAttributeNode(value = "knowledgeLevel"),
                                 @NamedAttributeNode(value = "knowledgeDomain"),
-                                @NamedAttributeNode(value = "workProjectSeriesSchema"),
+                                @NamedAttributeNode(value = "workSchema"),
                                 @NamedAttributeNode(value = "carousel"),
                                 @NamedAttributeNode(value = "carouselGroup"),
                                 @NamedAttributeNode(value = "carouselOption"),
@@ -53,7 +53,7 @@ import static com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNo
                                 @NamedAttributeNode(value = "name"),
                                 @NamedAttributeNode(value = "knowledgeLevel"),
                                 @NamedAttributeNode(value = "knowledgeDomain"),
-                                @NamedAttributeNode(value = "workProjectSeriesSchema"),
+                                @NamedAttributeNode(value = "workSchema"),
                                 @NamedAttributeNode(value = "carousel"),
                                 @NamedAttributeNode(value = "carouselGroup"),
                                 @NamedAttributeNode(value = "carouselOption"),
@@ -119,7 +119,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     @Getter
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "work_project_series_schema_id")
-    private WorkProjectSeriesSchema workProjectSeriesSchema = null;
+    private WorkSchema workSchema = null;
 
     @Getter
     @OneToOne(mappedBy = "workSchemaNode")
@@ -188,8 +188,8 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     /**
      * Leaf Node
      */
-    public WorkSchemaNode(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        this.workProjectSeriesSchema = workProjectSeriesSchema;
+    public WorkSchemaNode(WorkSchema workSchema) {
+        this.workSchema = workSchema;
         closureManager.addRecursiveRelationship();
     }
 
@@ -237,7 +237,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     public void setCarouselOption(CarouselOption carouselOption) {
         validateProposedResolutionPath(CAROUSEL_OPTION);
         this.carouselOption = carouselOption;
-        setWorkProjectSeriesSchema(carouselOption.getWorkProjectSeriesSchema());
+        setWorkSchema(carouselOption.getWorkSchema());
     }
 
     public void setCarousel(Carousel carousel) {
@@ -245,18 +245,18 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         this.carousel = carousel;
     }
 
-    public void setWorkProjectSeriesSchema(WorkProjectSeriesSchema workProjectSeriesSchema) {
-        if (workProjectSeriesSchema != null) {
+    public void setWorkSchema(WorkSchema workSchema) {
+        if (workSchema != null) {
             WorkSchemaNodeType proposedType = carouselOption == null ? LEAF : CAROUSEL_OPTION;
             validateProposedResolutionPath(proposedType);
             if (getClosuresAsParent().size() > 1)
                 throw new IllegalArgumentException("WorkProjectSeriesSchema must be assigned to an open WorkSchemaNode with no children.");
-        } else if (this.getWorkProjectSeriesSchema() != null) {
-            getWorkProjectSeriesSchema().getWorkSchemaNodes().remove(this);
+        } else if (this.getWorkSchema() != null) {
+            getWorkSchema().getWorkSchemaNodes().remove(this);
         }
-        this.workProjectSeriesSchema = workProjectSeriesSchema;
-        if (this.workProjectSeriesSchema != null) {
-            this.workProjectSeriesSchema.getWorkSchemaNodes().add(this);
+        this.workSchema = workSchema;
+        if (this.workSchema != null) {
+            this.workSchema.getWorkSchemaNodes().add(this);
         }
     }
 
@@ -316,7 +316,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     }
 
     @Override
-    public List<WorkSchemaNodeTaskSource> resolve(BiFunction<WorkProjectSeriesSchema, WorkSchemaNode, WorkSchemaNodeTaskSource> resolverFunction, SchedulingContext schedulingContext) {
+    public List<WorkSchemaNodeTaskSource> resolve(BiFunction<WorkSchema, WorkSchemaNode, WorkSchemaNodeTaskSource> resolverFunction, SchedulingContext schedulingContext) {
         WorkSchemaNodeResolver workSchemaNodeResolver = new WorkSchemaNodeResolver(this);
         return workSchemaNodeResolver.resolve(resolverFunction, schedulingContext);
     }
@@ -325,7 +325,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
         ArrayList<Object> objects = new ArrayList<>();
         objects.add(carousel);
         objects.add(carouselOption);
-        objects.add(workProjectSeriesSchema);
+        objects.add(workSchema);
         return objects;
     }
 
@@ -342,7 +342,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
      * */
     public WorkSchemaNodeType getResolutionMode() {
         return carouselOption != null ? CAROUSEL_OPTION : // CAROUSEL OPTION
-                workProjectSeriesSchema != null ? LEAF : // LEAF
+                workSchema != null ? LEAF : // LEAF
                         carousel != null || childrenAs.equals(ChildrenCollectionType.CAROUSEL) ? CAROUSEL : // CAROUSEL
                                 carouselGroup != null ? CAROUSEL_GROUP : // CAROUSEL GROUP
                                         childrenAs.equals(ChildrenCollectionType.SERIAL) ? SERIAL : // SERIAL
@@ -358,6 +358,6 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     }
 
     public String getKnowledgeDomainName() {
-        return Optional.ofNullable(workProjectSeriesSchema).map(WorkProjectSeriesSchema::getKnowledgeDomain).map(KnowledgeDomain::getName).orElse(String.format("No Schema %d", getId()));
+        return Optional.ofNullable(workSchema).map(WorkSchema::getKnowledgeDomain).map(KnowledgeDomain::getName).orElse(String.format("No Schema %d", getId()));
     }
 }

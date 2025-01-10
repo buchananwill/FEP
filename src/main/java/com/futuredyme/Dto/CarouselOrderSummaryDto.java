@@ -2,7 +2,7 @@ package com.futuredyme.Dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.futuredyme.EntityViews.Party.CarouselOrderSummary;
-import com.futuredyme.EntityViews.WorkSchemaNode.WorkProjectSeriesSchemaSummaryId;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaSummaryId;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 
@@ -27,7 +27,7 @@ public final class CarouselOrderSummaryDto implements Serializable {
     private final @Size(max = 255) String lName;
     private final LocalDate dateOfBirth;
     private final String orderItems;
-    private List<WorkProjectSeriesSchemaSummaryId> summaryIdCacheList = null;
+    private List<WorkSchemaSummaryId> summaryIdCacheList = null;
     @Size(max = 255)
     private final String carouselGroupName;
 
@@ -50,12 +50,12 @@ public final class CarouselOrderSummaryDto implements Serializable {
     }
 
     @JsonIgnore
-    public List<WorkProjectSeriesSchemaSummaryId> getOrderItemWpssSummaryIdList() {
+    public List<WorkSchemaSummaryId> getOrderItemWpssSummaryIdList() {
       if (summaryIdCacheList == null) {
         summaryIdCacheList = Arrays.stream(orderItems.split(";"))
                 .map(str -> str.split("::"))
                 .filter(arr -> arr.length == NUMBER_OF_WPSS_VIEW_ID_ARGS)
-                .map(arr -> new WorkProjectSeriesSchemaSummaryId(arr[0], arr[1], arr[2], arr[3]))
+                .map(arr -> new WorkSchemaSummaryId(arr[0], arr[1], arr[2], arr[3]))
                 .toList();
       }
         return summaryIdCacheList;

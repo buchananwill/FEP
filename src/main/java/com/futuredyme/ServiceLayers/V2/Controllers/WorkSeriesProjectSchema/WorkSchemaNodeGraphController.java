@@ -4,8 +4,8 @@ import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.DeliveryAllocation
 import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.GenericNestedNode;
 import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.KnowledgeLevelSeriesGroup;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeGraphService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeriesSchema.WorkSchemaNode.WorkSchemaNodeTransformer;
+import com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaNode.WorkSchemaNodeGraphService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaNode.WorkSchemaNodeTransformer;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
