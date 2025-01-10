@@ -1,4 +1,4 @@
-package com.futuredyme.Algorithms.HungarianAuction.Method.CostMatrix;
+package com.futuredyme.Algorithms.HungarianAuction.Method.AssignmentProblem;
 
 import com.futuredyme.Algorithms.HungarianAuction.Method.Assignment;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;

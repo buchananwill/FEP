@@ -1,7 +1,7 @@
 package com.futuredyme.Algorithms.HungarianAuction.Auction;
 
 import com.futuredyme.Algorithms.HungarianAuction.Method.AssignmentProblemSolver;
-import com.futuredyme.Algorithms.HungarianAuction.Method.SolverFactory;
+import com.futuredyme.Algorithms.HungarianAuction.Method.AssignmentProblem.SolverFactory;
 import com.futuredyme.Algorithms.HungarianAuction.Method.Viability;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskBatch;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;

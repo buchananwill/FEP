@@ -1,4 +1,4 @@
-package com.futuredyme.Algorithms.HungarianAuction.Method.CostMatrix;
+package com.futuredyme.Algorithms.HungarianAuction.Method.AssignmentProblem;
 
 import com.futuredyme.Algorithms.HungarianAuction.Method.*;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.DoNothingTask;
@@ -33,7 +33,7 @@ import java.util.stream.Collectors;
  * </li>
  * </ul>
  */
-public class CostMatrixSolver<T extends TaskSource<T, W>, W extends WorkerGrouping<T, W>> implements AssignmentProblemSolver {
+public class CostMatrixSolver<T extends TaskSource<T, W>, W extends WorkerGrouping<T, W>> implements AssignmentProblemSolver<T,W> {
 
     private final CostMatrixInterface<T, W> templateCostMatrix;
     private final List<WorkerGrouping<T, W>> workers;
@@ -68,7 +68,7 @@ public class CostMatrixSolver<T extends TaskSource<T, W>, W extends WorkerGroupi
      *     <li><strong>When the base assignment costs have changed externally, the CostMatrixSolver must be discarded.</strong></li>
      * </ul>
      */
-    public CostMatrixSolver(List<WorkerGrouping<T, W>> workers, List<TaskRequest<T, W>> taskRequests, int taskSize) {
+    protected CostMatrixSolver(List<WorkerGrouping<T, W>> workers, List<TaskRequest<T, W>> taskRequests, int taskSize) {
         this.workers = Collections.unmodifiableList(workers);
         this.taskRequests = Collections.unmodifiableList(taskRequests);
         this.taskSize = taskSize;
