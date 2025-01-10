@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 public record WorkTaskDto(Long id,
                           LocalDateTime dueDate,
                           Long serviceProductSeriesSchemaId,
-                          String workProjectSeriesSchemaName,
+                          String workSchemaName,
                           WorkTypeDto workTypeDto,
                           LocalDateTime completedDate,
                           String notes) implements Serializable {

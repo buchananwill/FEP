@@ -809,7 +809,7 @@ create table carousel_option_aud
         constraint fksb4eegipikm5exdvu0kxc3nde
             references revinfo,
     revtype                       smallint,
-    workprojectseriesschema_id    uuid,
+    workSchema_id    uuid,
     work_schema_node_id           bigint  not null,
     work_project_series_schema_id bigint,
     carousel_id                   bigint,
@@ -3193,7 +3193,7 @@ create table static_delivery_allocation_item_unit
         constraint fk_staticdeliveryallocationitem_on_staticdeliveryallocationitem
             references static_delivery_allocation_item,
     work_project_series_schema_id      bigint not null
-        constraint fk_staticdeliveryallocationitemunit_on_workprojectseriesschema
+        constraint fk_staticdeliveryallocationitemunit_on_workSchema
             references work_project_series_schema,
     constraint uc_static_delivery_allocation_item_unit
         unique (work_project_series_schema_id, cycle_subspan_id)

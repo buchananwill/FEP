@@ -25,7 +25,7 @@ public class ParallelWpsNeededForCarouselOption implements SelfSerializing<Paral
     private Long carouselOptionId;
 
     @Column(name = "work_project_series_schema_id")
-    private Long workProjectSeriesSchemaId;
+    private Long workSchemaId;
 
     @Column(name = "breakpoint")
     private Float breakpoint;

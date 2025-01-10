@@ -84,7 +84,7 @@ public class DeliveryAllocation implements SelfSerializing<DeliveryAllocation, D
     public DeliveryAllocation(WorkSchema workSchema, IntegerScalarProduct allocationArea) {
         this.workSchema = workSchema;
         this.allocationArea = allocationArea;
-        // workProjectSeriesSchema.getDeliveryAllocations().add(this); // TODO: A better pattern would be that collection-style entities (e.g. here the WorkProjectSeriesSchema) should own the adding of back-references. There is some inconsistency in the codebase.
+        // workSchema.getDeliveryAllocations().add(this); // TODO: A better pattern would be that collection-style entities (e.g. here the WorkSchema) should own the adding of back-references. There is some inconsistency in the codebase.
     }
 
     public static List<DeliveryAllocation> convertIntegerListToDeliveryAllocations(List<Integer> lessonsTokens) {

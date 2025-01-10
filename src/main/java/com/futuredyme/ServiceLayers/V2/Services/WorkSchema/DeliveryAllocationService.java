@@ -30,7 +30,7 @@ public class DeliveryAllocationService extends AbstractBaseService<DeliveryAlloc
     @Override
     protected Specification<DeliveryAllocation> createSpecFromDto(DeliveryAllocationDto deliveryAllocationDto) {
         Specification<DeliveryAllocation> specWpssId = SpecificationUtils.createSpecification(root -> root.get(WorkSchema.CAMEL_CASE).get("id"),
-                deliveryAllocationDto.workProjectSeriesSchemaId()
+                deliveryAllocationDto.workSchemaId()
         );
         Specification<DeliveryAllocation> specCount = SpecificationUtils.createSpecification(root -> root.get(DeliveryAllocation.ALLOCATION_AREA).get("dimensionX"),
                 deliveryAllocationDto.count()

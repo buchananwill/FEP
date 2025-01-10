@@ -19,17 +19,17 @@ import java.util.function.Supplier;
 public class AssignmentResolverDto implements AssignmentResolver<Supplier<Long>> {
 
     private final AllocationCostFunctionGenerator costFunctionGenerator;
-    private final Map<Long, List<StaticDeliveryAllocationItemDto>> workProjectSeriesSchemaIdToStaticAllocationMap;
+    private final Map<Long, List<StaticDeliveryAllocationItemDto>> workSchemaIdToStaticAllocationMap;
     private final Map<Long, GenericNestedDto<WorkSchemaNodeDto>> workSchemaNodeDtoMap;
     private final SchedulingContext schedulingContext;
 
     public AssignmentResolverDto(
             Map<Long, GenericNestedDto<WorkSchemaNodeDto>> workSchemaNodeDtoMap,
-            SchedulingContext schedulingContext, CostFunctionFactory costFunctionGeneratorParam, Map<Long, List<StaticDeliveryAllocationItemDto>> workProjectSeriesSchemaIdToStaticAllocationMap) {
+            SchedulingContext schedulingContext, CostFunctionFactory costFunctionGeneratorParam, Map<Long, List<StaticDeliveryAllocationItemDto>> workSchemaIdToStaticAllocationMap) {
         this.workSchemaNodeDtoMap = workSchemaNodeDtoMap;
         this.schedulingContext = schedulingContext;
         costFunctionGenerator = costFunctionGeneratorParam;
-        this.workProjectSeriesSchemaIdToStaticAllocationMap = workProjectSeriesSchemaIdToStaticAllocationMap;
+        this.workSchemaIdToStaticAllocationMap = workSchemaIdToStaticAllocationMap;
     }
 
 
@@ -39,10 +39,10 @@ public class AssignmentResolverDto implements AssignmentResolver<Supplier<Long>>
     }
 
     private WorkProjectSeriesFactory createFactory(WorkSchemaNodeDto workSchemaNode) {
-        WorkSchemaDto workSchemaDto = schedulingContext.getWorkProjectSeriesSchemaDto(workSchemaNode.getWorkProjectSeriesSchemaId());
+        WorkSchemaDto workSchemaDto = schedulingContext.getWorkSchemaDto(workSchemaNode.getWorkSchemaId());
         List<DeliveryAllocationDto> deliveryAllocations = new ArrayList<>(workSchemaDto.deliveryAllocations().values());
         deliveryAllocations.sort(Comparator.comparing(DeliveryAllocationDto::deliveryAllocationSize).reversed());
-        List<StaticDeliveryAllocationItemDto> staticDeliveryAllocationItemDtos = workProjectSeriesSchemaIdToStaticAllocationMap.getOrDefault(workSchemaNode.getWorkProjectSeriesSchemaId(), new ArrayList<>());
+        List<StaticDeliveryAllocationItemDto> staticDeliveryAllocationItemDtos = workSchemaIdToStaticAllocationMap.getOrDefault(workSchemaNode.getWorkSchemaId(), new ArrayList<>());
         WorkProjectSeriesFactory workProjectSeriesFactory = new WorkProjectSeriesFactory(workSchemaDto, workSchemaNode, schedulingContext, staticDeliveryAllocationItemDtos, deliveryAllocations);
         workProjectSeriesFactory.setAllocationCostFunctionGenerator(this.costFunctionGenerator);
         return workProjectSeriesFactory;

@@ -8,7 +8,7 @@ import java.util.Set;
 
 public interface SchedulingContext extends SchedulingFramework {
 
-    Set<Long> getWorkProjectSeriesSchemaIdSet();
+    Set<Long> getWorkSchemaIdSet();
 
     SchedulingLiveState getSchedulingLiveState();
 

@@ -21,7 +21,7 @@ public record StaticDeliveryAllocationItemDto(
         return id();
     }
 
-    public Long getWorkProjectSeriesSchemaId() {
-        return staticDeliveryAllocation().deliveryAllocation().workProjectSeriesSchemaId();
+    public Long getWorkSchemaId() {
+        return staticDeliveryAllocation().deliveryAllocation().workSchemaId();
     }
 }

@@ -115,8 +115,8 @@ public class SchedulingPostProcessor {
     }
 
     private Function<WorkProjectSeriesFactory, WorkProjectSeries> getFactoryToEntityMapper(Schedule schedule, SchedulingContext schedulingContext) {
-        Map<Long, WorkSchema> workProjectSeriesSchemaMap = MappingFunctions.mapIdsToEntities(workSchemaRepository.findAllById(schedulingContext.getWorkProjectSeriesSchemaIdSet()));
-        return new FactoryToEntityMapper(schedule, workProjectSeriesSchemaMap);
+        Map<Long, WorkSchema> workSchemaMap = MappingFunctions.mapIdsToEntities(workSchemaRepository.findAllById(schedulingContext.getWorkSchemaIdSet()));
+        return new FactoryToEntityMapper(schedule, workSchemaMap);
     }
 
     private @NotNull Schedule getSchedule(ScheduleDto scheduleDto) {

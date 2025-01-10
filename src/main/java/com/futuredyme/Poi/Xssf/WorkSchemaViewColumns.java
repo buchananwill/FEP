@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
-public enum WorkProjectSeriesSchemaViewColumns {
+public enum WorkSchemaViewColumns {
 
     WORK_TYPE_CATEGORY, KNOWLEDGE_DOMAIN_NAME, KNOWLEDGE_LEVEL_NAME;
 

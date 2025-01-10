@@ -46,7 +46,7 @@ public class WorkSchemaNodeResolver implements WorkSchemaNodeTaskSourceResolver{
             return sources;
         }
 
-        // If there is a workProjectSeriesSchema, return singleton list.
+        // If there is a workSchema, return singleton list.
         if (workSchema != null) {
             return List.of(baseResolverFunction.apply(workSchemaNode.getWorkSchema(), workSchemaNode));
         }

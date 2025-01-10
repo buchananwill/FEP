@@ -20,16 +20,16 @@ import java.util.UUID;
 public class CarouselOrderItemDto implements Serializable, LongIdentifiable, DtoWrapper<CarouselOrderItem, CarouselOrderItemDto, Long>, IntersectionDto<UUID, Long> {
     private final Long id;
     private final UUID carouselOrderId;
-    private final Long workProjectSeriesSchemaId;
+    private final Long workSchemaId;
     private final Integer preferencePosition;
     private final Boolean active;
     @Nullable
     private final Long carouselOptionId;
 
-    public CarouselOrderItemDto(Long id, UUID carouselOrderId, Long workProjectSeriesSchemaId, Integer preferencePosition, Boolean active, @Nullable Long carouselOptionId) {
+    public CarouselOrderItemDto(Long id, UUID carouselOrderId, Long workSchemaId, Integer preferencePosition, Boolean active, @Nullable Long carouselOptionId) {
         this.id = id;
         this.carouselOrderId = carouselOrderId;
-        this.workProjectSeriesSchemaId = workProjectSeriesSchemaId;
+        this.workSchemaId = workSchemaId;
         this.preferencePosition = preferencePosition;
         this.active = active;
         this.carouselOptionId = carouselOptionId;
@@ -53,8 +53,8 @@ public class CarouselOrderItemDto implements Serializable, LongIdentifiable, Dto
         return carouselOrderId;
     }
 
-    public Long getWorkProjectSeriesSchemaId() {
-        return workProjectSeriesSchemaId;
+    public Long getWorkSchemaId() {
+        return workSchemaId;
     }
 
     public Integer getPreferencePosition() {
@@ -76,7 +76,7 @@ public class CarouselOrderItemDto implements Serializable, LongIdentifiable, Dto
         CarouselOrderItemDto entity = (CarouselOrderItemDto) o;
         return Objects.equals(this.id, entity.id) &&
                 Objects.equals(this.carouselOrderId, entity.carouselOrderId) &&
-                Objects.equals(this.workProjectSeriesSchemaId, entity.workProjectSeriesSchemaId) &&
+                Objects.equals(this.workSchemaId, entity.workSchemaId) &&
                 Objects.equals(this.preferencePosition, entity.preferencePosition) &&
                 Objects.equals(this.active, entity.active) &&
                 Objects.equals(this.carouselOptionId, entity.carouselOptionId);
@@ -84,7 +84,7 @@ public class CarouselOrderItemDto implements Serializable, LongIdentifiable, Dto
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, carouselOrderId, workProjectSeriesSchemaId, preferencePosition, active, carouselOptionId);
+        return Objects.hash(id, carouselOrderId, workSchemaId, preferencePosition, active, carouselOptionId);
     }
 
     @Override
@@ -92,7 +92,7 @@ public class CarouselOrderItemDto implements Serializable, LongIdentifiable, Dto
         return getClass().getSimpleName() + "(" +
                 "id = " + id + ", " +
                 "carouselOrderId = " + carouselOrderId + ", " +
-                "workProjectSeriesSchemaId = " + workProjectSeriesSchemaId + ", " +
+                "workSchemaId = " + workSchemaId + ", " +
                 "preferencePosition = " + preferencePosition + ", " +
                 "active = " + active + ", " +
                 "carouselOptionId = " + carouselOptionId + ")";
@@ -107,10 +107,10 @@ public class CarouselOrderItemDto implements Serializable, LongIdentifiable, Dto
     }
 
     /**
-     * WorkProjectSeriesSchema
+     * WorkSchema
      */
     @Override
     public Long getIdEntityB() {
-        return workProjectSeriesSchemaId;
+        return workSchemaId;
     }
 }

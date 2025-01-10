@@ -41,16 +41,16 @@ public class AddGamesStaticAllocationHelper {
     }
 
     @Transactional
-    public void addGamesStaticAllocations(List<WorkSchemaDto> workProjectSeriesSchemas) {
-        List<Long> list = workProjectSeriesSchemas.stream()
-                .filter(workProjectSeriesSchemaDto -> workProjectSeriesSchemaDto.name().toLowerCase().contains(GAMES.toLowerCase()))
+    public void addGamesStaticAllocations(List<WorkSchemaDto> workSchemas) {
+        List<Long> list = workSchemas.stream()
+                .filter(workSchemaDto -> workSchemaDto.name().toLowerCase().contains(GAMES.toLowerCase()))
                 .map(WorkSchemaDto::id)
                 .toList();
         List<StaticDeliveryAllocationItem> staticDeliveryAllocations = new ArrayList<>();
 
         List<WorkSchema> entitiesByIdList = workSchemaService.getEntitiesByIdList(list);
         Map<Integer, WorkSchema> levelOrdinalToSchemaMap = entitiesByIdList.stream().collect(Collectors.toMap(
-                workProjectSeriesSchema -> workProjectSeriesSchema.getWorkType().getKnowledgeLevel().getLevelOrdinal(),
+                workSchema -> workSchema.getWorkType().getKnowledgeLevel().getLevelOrdinal(),
                 Function.identity()
         ));
         List<CycleSubspan> entitiesFromDtoExampleList = cycleSubspanService.getEntitiesFromDtoExampleList(List.of(new CycleSubspanDto(

@@ -35,7 +35,7 @@ import java.util.Objects;
                         name = "carouselOption.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "carousel", subgraph = "carousel.subgraph"),
-                                @NamedAttributeNode(value = "workProjectSeriesSchema"),
+                                @NamedAttributeNode(value = "workSchema"),
                                 @NamedAttributeNode(value = "workSchemaNode")
                         }
                 ),

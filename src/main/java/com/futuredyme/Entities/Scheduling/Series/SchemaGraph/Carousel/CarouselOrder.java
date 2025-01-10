@@ -39,7 +39,7 @@ import java.util.stream.Collectors;
                         name = "subgraph.carouselOrderItems",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "carouselOrder"),
-                                @NamedAttributeNode(value = "workProjectSeriesSchema"),
+                                @NamedAttributeNode(value = "workSchema"),
                                 @NamedAttributeNode(value = "preferencePosition"),
                                 @NamedAttributeNode(value = "active"),
                                 @NamedAttributeNode(value = "carouselOption")
@@ -132,7 +132,7 @@ public class CarouselOrder implements CollectionEntity<CarouselOrder, CarouselOr
         return new CarouselOrderDto(
                 getId(),
                 getOrderItems().stream().map(CarouselOrderItem::convertToDto).toList().stream().collect(Collectors.toMap(
-                                CarouselOrderItemDto::getWorkProjectSeriesSchemaId,
+                                CarouselOrderItemDto::getWorkSchemaId,
                                 Function.identity()
                         )),
                 getUserRole().getId(),

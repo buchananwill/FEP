@@ -81,7 +81,7 @@ public class CarouselDto implements Serializable, CollectionDto<CarouselOptionDt
 
     @Override
     public Set<Long> getElementIdSet() {
-        return carouselOptionDtos.stream().map(CarouselOptionDto::getWorkProjectSeriesSchemaId).collect(Collectors.toSet());
+        return carouselOptionDtos.stream().map(CarouselOptionDto::getWorkSchemaId).collect(Collectors.toSet());
     }
 
     public List<CarouselOptionDto> getCarouselOptionDtos() {

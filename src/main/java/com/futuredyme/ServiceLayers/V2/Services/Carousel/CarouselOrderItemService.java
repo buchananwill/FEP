@@ -45,7 +45,7 @@ public class CarouselOrderItemService extends AbstractBiIntersectionService<
 
     @Override
     protected Specification<CarouselOrderItem> createSpecFromDto(CarouselOrderItemDto carouselOrderItemDto) {
-        Specification<CarouselOrderItem> schemaIdSpec = super.getSpecificationInColumnList(Optional.ofNullable(carouselOrderItemDto.getWorkProjectSeriesSchemaId()).map(List::of).orElse(new ArrayList<>()));
+        Specification<CarouselOrderItem> schemaIdSpec = super.getSpecificationInColumnList(Optional.ofNullable(carouselOrderItemDto.getWorkSchemaId()).map(List::of).orElse(new ArrayList<>()));
         Specification<CarouselOrderItem> orderIdSpec = super.getSpecificationInRowList(Optional.ofNullable(carouselOrderItemDto.getCarouselOrderId()).map(List::of).orElse(new ArrayList<>()));
         Specification<CarouselOrderItem> isActiveSpec = SpecificationUtils.createSpecification(root-> root.get("active"), carouselOrderItemDto.getActive());
         Specification<CarouselOrderItem> preferenceSpec = SpecificationUtils.createSpecification(root-> root.get("preferencePosition"), carouselOrderItemDto.getPreferencePosition());
@@ -98,7 +98,7 @@ public class CarouselOrderItemService extends AbstractBiIntersectionService<
     }
     @Override
     protected BiFunction<WorkSchema, CarouselOrder, CarouselOrderItem> getIntersectionMapper() {
-        return (workProjectSeriesSchema, carouselOrder) -> carouselOrder.addItem(workProjectSeriesSchema);
+        return (workSchema, carouselOrder) -> carouselOrder.addItem(workSchema);
     }
 
     @Override

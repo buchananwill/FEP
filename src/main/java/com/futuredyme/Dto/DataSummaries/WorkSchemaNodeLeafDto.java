@@ -8,7 +8,7 @@ import java.io.Serializable;
 /**
  * DTO for {@link WorkSchemaNodeLeaf}
  */
-public record WorkSchemaNodeLeafDto(Long id, Long workProjectSeriesSchemaId, Double numberNeeded,
+public record WorkSchemaNodeLeafDto(Long id, Long workSchemaId, Double numberNeeded,
                                     Long rootId) implements Serializable, DtoWrapper<WorkSchemaNodeLeaf, WorkSchemaNodeLeafDto, Long> {
 
     @Override

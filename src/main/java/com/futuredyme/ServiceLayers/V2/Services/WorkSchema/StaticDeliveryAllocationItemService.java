@@ -45,7 +45,7 @@ public class StaticDeliveryAllocationItemService extends AbstractBaseService<Sta
     protected Function<StaticDeliveryAllocationItemDto, StaticDeliveryAllocationItem> getEntityCreationFunction() {
         return staticDeliveryAllocationItemDto -> {
             CycleSubspanGroup cycleSubspanGroup = cycleSubspanGroupService.getEntityById(staticDeliveryAllocationItemDto.cycleSubspanGroupId());
-            WorkSchema workSchema = workSchemaService.getEntityById(staticDeliveryAllocationItemDto.getWorkProjectSeriesSchemaId());
+            WorkSchema workSchema = workSchemaService.getEntityById(staticDeliveryAllocationItemDto.getWorkSchemaId());
             return workSchema.addStaticDeliveryAllocationItem(cycleSubspanGroup);
         };
     }
@@ -90,12 +90,12 @@ public class StaticDeliveryAllocationItemService extends AbstractBaseService<Sta
         Map<WorkSchema, Map<CycleSubspanWithJoinsListDto, StaticDeliveryAllocationItem>> flattenedReversedMap = MappingFunctions.replaceValuesKeepKeys(
                 schemaStaticItemCycleSubspanMap,
                 StaticDeliveryAllocationItemService::reverseAndFlattenMap);
-        Map<WorkSchema, Map<Long, Long>> workProjectSeriesSchemaLongLongMap = MappingFunctions.replaceValuesKeepKeys(flattenedReversedMap, map -> map.entrySet().stream()
+        Map<WorkSchema, Map<Long, Long>> workSchemaLongLongMap = MappingFunctions.replaceValuesKeepKeys(flattenedReversedMap, map -> map.entrySet().stream()
                 .collect(Collectors.toMap(
                         entry -> entry.getKey().getId(),
                         entry -> entry.getValue().getId()
                 )));
-        Map<Long, Map<Long, Long>> uuidLongLongMap = MappingFunctions.replaceKeysKeepValues(workProjectSeriesSchemaLongLongMap, WorkSchema::getId);
+        Map<Long, Map<Long, Long>> uuidLongLongMap = MappingFunctions.replaceKeysKeepValues(workSchemaLongLongMap, WorkSchema::getId);
 
         return new GenericTableRecord<>(
                 workSchemaDtos, cycleSubspansWithJoinsListDtos,

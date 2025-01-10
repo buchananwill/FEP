@@ -49,7 +49,7 @@ public class CarouselGroupOptionService extends AbstractBiIntersectionService<Ca
 
     @Override
     protected BiFunction<WorkSchema, CarouselGroup, CarouselGroupOption> getIntersectionMapper() {
-        return ((workProjectSeriesSchema, carouselGroup) -> carouselGroup.addItem(workProjectSeriesSchema));
+        return ((workSchema, carouselGroup) -> carouselGroup.addItem(workSchema));
     }
 
     @Override
@@ -77,7 +77,7 @@ public class CarouselGroupOptionService extends AbstractBiIntersectionService<Ca
         return (dto) -> {
             CarouselGroup carouselGroup = carouselGroupRepository.findById(dto.getCarouselGroupId())
                     .orElseThrow();
-            WorkSchema workSchema = workSchemaRepository.findById(dto.getWorkProjectSeriesSchemaId()).orElseThrow();
+            WorkSchema workSchema = workSchemaRepository.findById(dto.getWorkSchemaId()).orElseThrow();
             return carouselGroup.addItem(workSchema);
         };
     }

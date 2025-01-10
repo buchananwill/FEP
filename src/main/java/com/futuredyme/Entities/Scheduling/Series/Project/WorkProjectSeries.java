@@ -30,11 +30,11 @@ import java.util.*;
         name = WorkProjectSeries.GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "workSchema", subgraph = "workProjectSeriesSchema.subgraph")
+                @NamedAttributeNode(value = "workSchema", subgraph = "workSchema.subgraph")
         },
         subgraphs = {
                 @NamedSubgraph(
-                        name = "workProjectSeriesSchema.subgraph",
+                        name = "workSchema.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "workType", subgraph = "workType.subgraph")
                         }
@@ -199,7 +199,7 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
     }
 
     public WorkProjectSeriesWithSchemaLabelsDto convertToWorkProjectSeriesWithLabelsDto() {
-        WorkSchema workSchemaVariable = getWorkProjectSeriesSchema();
+        WorkSchema workSchemaVariable = getWorkSchema();
         WorkTypeDto workTypeDto = getWorkType().convertToDto();
         WorkTypeDto workTypeDtoOfSchema = workSchemaVariable.getWorkType().convertToDto();
         WorkSchemaWithLabelsDto nestedDto = new WorkSchemaWithLabelsDto(
@@ -217,11 +217,11 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
         );
     }
 
-    public WorkSchema getWorkProjectSeriesSchema() {
+    public WorkSchema getWorkSchema() {
         return this.workSchema;
     }
 
-    public void setWorkProjectSeriesSchema(WorkSchema workSchema) {
+    public void setWorkSchema(WorkSchema workSchema) {
         this.workSchema = workSchema;
     }
 

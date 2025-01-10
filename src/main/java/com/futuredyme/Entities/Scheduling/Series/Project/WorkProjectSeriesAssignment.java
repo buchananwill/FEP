@@ -20,7 +20,7 @@ import org.hibernate.envers.Audited;
                         attributeNodes = {
                                 @NamedAttributeNode("schedule"),
                                 @NamedAttributeNode(value = "workTaskSeries", subgraph = "workTaskSeries.subgraph"),
-                                @NamedAttributeNode("workProjectSeriesSchema"),
+                                @NamedAttributeNode("workSchema"),
                                 @NamedAttributeNode("completedStatus")
 
                         }
@@ -95,7 +95,7 @@ public class WorkProjectSeriesAssignment implements SelfSerializing<WorkProjectS
 
     private void validateAssignment(WorkProjectSeries workProjectSeries, WorkSchemaNode sourceNode) {
         WorkSchema workSchemaSourceNode = sourceNode.getWorkSchema();
-        if (!workSchemaSourceNode.equals(workProjectSeries.getWorkProjectSeriesSchema())) throw new IllegalArgumentException("Source Node Schema of assignment must match schema for this WorkProjectSeries");
+        if (!workSchemaSourceNode.equals(workProjectSeries.getWorkSchema())) throw new IllegalArgumentException("Source Node Schema of assignment must match schema for this WorkProjectSeries");
     }
 
     public WorkProjectSeries getWorkProjectSeries() {

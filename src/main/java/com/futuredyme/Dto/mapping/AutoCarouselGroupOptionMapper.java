@@ -8,10 +8,10 @@ import org.mapstruct.*;
 public interface AutoCarouselGroupOptionMapper {
 
     @Mapping(target = "carouselGroupName", source = "id.carouselGroupName")
-    @Mapping(target = "workTypeCategory", source = "id.workProjectSeriesSchemaSummary.workTypeCategory")
-    @Mapping(target = "knowledgeDomainName", source = "id.workProjectSeriesSchemaSummary.knowledgeDomainName")
-    @Mapping(target = "knowledgeLevelName", source = "id.workProjectSeriesSchemaSummary.knowledgeLevelName")
-    @Mapping(target = "allocationList", source = "id.workProjectSeriesSchemaSummary.allocationList")
+    @Mapping(target = "workTypeCategory", source = "id.workSchemaSummary.workTypeCategory")
+    @Mapping(target = "knowledgeDomainName", source = "id.workSchemaSummary.knowledgeDomainName")
+    @Mapping(target = "knowledgeLevelName", source = "id.workSchemaSummary.knowledgeLevelName")
+    @Mapping(target = "allocationList", source = "id.workSchemaSummary.allocationList")
     AutoCarouselGroupOptionDto toDto(AutoCarouselGroupOption autoCarouselGroupOption);
 
 

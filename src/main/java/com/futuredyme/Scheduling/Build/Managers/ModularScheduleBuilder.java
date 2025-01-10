@@ -111,16 +111,16 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
                         dto -> dto.data().getId(),
                         Function.identity()
                 ));
-        Map<Long, List<StaticDeliveryAllocationItemDto>> workProjectSeriesSchemaIdToStaticAllocationMap = staticDeliveryAllocationItemRepository.findByStaticDeliveryAllocation_Cycle_IdAndStaticDeliveryAllocation_DeliveryAllocation_WorkProjectSeriesSchema_IdIn(scheduleDto.cycleId(), schedulingContext.getWorkProjectSeriesSchemaIdSet())
+        Map<Long, List<StaticDeliveryAllocationItemDto>> workSchemaIdToStaticAllocationMap = staticDeliveryAllocationItemRepository.findByStaticDeliveryAllocation_Cycle_IdAndStaticDeliveryAllocation_DeliveryAllocation_WorkSchema_IdIn(scheduleDto.cycleId(), schedulingContext.getWorkSchemaIdSet())
                 .stream().map(StaticDeliveryAllocationItem::convertToDto).collect(Collectors.groupingBy(
-                        StaticDeliveryAllocationItemDto::getWorkProjectSeriesSchemaId
+                        StaticDeliveryAllocationItemDto::getWorkSchemaId
 
                 ));
         return new AssignmentResolverDto(
                 genericNestedDtoMap,
                 schedulingContext,
                 new CostFunctionFactory(schedulingContext, getCreators(scheduleDto)),
-                workProjectSeriesSchemaIdToStaticAllocationMap
+                workSchemaIdToStaticAllocationMap
         );
 
     }

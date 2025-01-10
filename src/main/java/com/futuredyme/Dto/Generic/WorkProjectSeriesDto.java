@@ -18,7 +18,7 @@ public record WorkProjectSeriesDto(
         UUID id,
         Long scheduleId,
         List<WorkTaskSeriesDto> workTaskSeries,
-        Long workProjectSeriesSchemaId,
+        Long workSchemaId,
         Boolean completedStatus,
         WorkTypeDto workType) implements Serializable, DtoWrapper<WorkProjectSeries, WorkProjectSeriesDto, UUID> {
   public static WorkProjectSeriesDto extract(WorkProjectSeries workProjectSeries) {
@@ -26,7 +26,7 @@ public record WorkProjectSeriesDto(
            workProjectSeries.getId(),
            workProjectSeries.getSchedule().getId(),
            workProjectSeries.getWorkTaskSeriesDtoList(),
-           workProjectSeries.getWorkProjectSeriesSchema().getId(),
+           workProjectSeries.getWorkSchema().getId(),
             workProjectSeries.getCompletedStatus(),
             workProjectSeries.getWorkType().convertToDto()
     );

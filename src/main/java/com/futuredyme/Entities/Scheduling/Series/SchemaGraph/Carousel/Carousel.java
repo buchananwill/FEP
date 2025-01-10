@@ -45,7 +45,7 @@ import java.util.stream.Collectors;
                         name = "subgraph.carouselOptions",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "carousel"),
-                                @NamedAttributeNode(value = "workProjectSeriesSchema"),
+                                @NamedAttributeNode(value = "workSchema"),
                         }
                 )}
 )
@@ -144,7 +144,7 @@ public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<
         return id != null ? id : workSchemaNode.getId();
     }
 
-    public Set<WorkSchema> getWorkProjectSeriesSchemas() {
+    public Set<WorkSchema> getWorkSchemas() {
         return carouselOptions.stream().map(CarouselOption::getWorkSchema).collect(Collectors.toSet());
     }
 

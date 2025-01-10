@@ -43,7 +43,7 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
     @Nullable
     private final Long carouselId;
     @Nullable
-    private final Long workProjectSeriesSchemaId;
+    private final Long workSchemaId;
 
     private final WorkSchemaNodeType resolutionMode;
 
@@ -62,7 +62,7 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
             String name,
             @Nullable Long carouselGroupId,
             @Nullable Long carouselId,
-            @Nullable Long workProjectSeriesSchemaId,
+            @Nullable Long workSchemaId,
             WorkSchemaNodeType resolutionMode,
             ChildrenCollectionType childrenAs
     ) {
@@ -76,14 +76,14 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
         this.name = name;
         this.carouselGroupId = carouselGroupId;
         this.carouselId = carouselId;
-        this.workProjectSeriesSchemaId = workProjectSeriesSchemaId;
+        this.workSchemaId = workSchemaId;
         this.resolutionMode = resolutionMode;
         this.childrenAs = childrenAs;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(workProjectSeriesSchemaId, id, name, knowledgeLevelId, knowledgeDomainId, carouselId, carouselGroupId);
+        return Objects.hash(workSchemaId, id, name, knowledgeLevelId, knowledgeDomainId, carouselId, carouselGroupId);
     }
 
     @Override
@@ -91,7 +91,7 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         WorkSchemaNodeDto entity = (WorkSchemaNodeDto) o;
-        return Objects.equals(this.workProjectSeriesSchemaId, entity.workProjectSeriesSchemaId) &&
+        return Objects.equals(this.workSchemaId, entity.workSchemaId) &&
                 Objects.equals(this.id, entity.id) &&
                 Objects.equals(this.name, entity.name) &&
                 Objects.equals(this.knowledgeLevelId, entity.knowledgeLevelId) &&
@@ -103,7 +103,7 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
     @Override
     public String toString() {
         return getClass().getSimpleName() + "(" +
-                "workProjectSeriesSchemaId = " + workProjectSeriesSchemaId + ", " +
+                "workSchemaId = " + workSchemaId + ", " +
                 "id = " + id + ", " +
                 "name = " + name + ", " +
                 "knowledgeLevelId = " + knowledgeLevelId + ", " +

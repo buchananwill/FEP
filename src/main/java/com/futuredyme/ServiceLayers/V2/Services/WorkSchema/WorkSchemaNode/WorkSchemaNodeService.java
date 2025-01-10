@@ -122,7 +122,7 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
 
     private @NotNull Function<WorkSchemaNodeDto, WorkSchemaNode> getWorkSchemaNodeDtoWorkSchemaNodeFunction(WorkSchemaNodeDto dto) {
         Function<WorkSchemaNodeDto, WorkSchemaNode> factory =
-                dto.getWorkProjectSeriesSchemaId() != null ? new WorkSchemaNodeFactory<>(WorkSchemaNodeDto::getWorkProjectSeriesSchemaId, workSchemaService::getEntityById, WorkSchemaNode::new)
+                dto.getWorkSchemaId() != null ? new WorkSchemaNodeFactory<>(WorkSchemaNodeDto::getWorkSchemaId, workSchemaService::getEntityById, WorkSchemaNode::new)
                         : dto.getCarouselGroupId() != null ? new WorkSchemaNodeFactory<>(WorkSchemaNodeDto::getCarouselGroupId, carouselGroupService::getEntityById, WorkSchemaNode::new)
                         : dto.getCarouselId() != null ? new WorkSchemaNodeFactory<>(WorkSchemaNodeDto::getCarouselId, carouselService::getEntityById, WorkSchemaNode::new)
                         : dto.getCarouselOptionId() != null ? new WorkSchemaNodeFactory<>(WorkSchemaNodeDto::getCarouselOptionId, carouselOptionService::getEntityById, WorkSchemaNode::new)
@@ -254,10 +254,10 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
             if (dto.getDominanceFactor() != null) workSchemaNode.setDominanceFactor(dto.getDominanceFactor());
             if (dto.getKnowledgeDomainId() != null) workSchemaNode.setKnowledgeDomain(knowledgeDomainService.getEntityById(dto.getKnowledgeDomainId()));
             if (dto.getKnowledgeLevelId() != null) workSchemaNode.setKnowledgeLevel(knowledgeLevelService.getEntityById(dto.getKnowledgeLevelId()));
-            if (dto.getWorkProjectSeriesSchemaId() == null) {
+            if (dto.getWorkSchemaId() == null) {
                 workSchemaNode.setWorkSchema(null);
-            } else if (Optional.ofNullable(workSchemaNode.getWorkSchema()).map(WorkSchema::getId).map(entityId -> !entityId.equals(dto.getWorkProjectSeriesSchemaId())).orElse(true)) {
-                WorkSchema entityById = workSchemaService.getEntityById(dto.getWorkProjectSeriesSchemaId());
+            } else if (Optional.ofNullable(workSchemaNode.getWorkSchema()).map(WorkSchema::getId).map(entityId -> !entityId.equals(dto.getWorkSchemaId())).orElse(true)) {
+                WorkSchema entityById = workSchemaService.getEntityById(dto.getWorkSchemaId());
                 workSchemaNode.setWorkSchema(entityById);
             }
             return workSchemaNode;

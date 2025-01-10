@@ -16,7 +16,7 @@ public record DeliveryAllocationDto(
         Long id,
         Integer deliveryAllocationSize,
         Integer count,
-        Long workProjectSeriesSchemaId
+        Long workSchemaId
 ) implements Serializable, DtoWrapper<DeliveryAllocation, DeliveryAllocationDto, Long> {
     public static DeliveryAllocationDto extract(DeliveryAllocation deliveryAllocation) {
         return new DeliveryAllocationDto(

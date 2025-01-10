@@ -30,12 +30,12 @@ import java.util.*;
         name = CarouselOption.CAROUSEL_OPTION_GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "carousel", subgraph = "carousel.subgraph"),
-                @NamedAttributeNode(value = "workSchema", subgraph = "workProjectSeriesSchema.subgraph"),
+                @NamedAttributeNode(value = "workSchema", subgraph = "workSchema.subgraph"),
                 @NamedAttributeNode(value = "id")
         },
         subgraphs = {
                 @NamedSubgraph(
-                        name = "workProjectSeriesSchema.subgraph",
+                        name = "workSchema.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "id")
                         }

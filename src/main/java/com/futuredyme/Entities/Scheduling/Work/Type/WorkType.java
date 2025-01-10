@@ -64,7 +64,7 @@ import static com.futuredyme.Utils.Maths.correctToZeroIndexing;
         }
 )
 @NamedQuery(
-        name = "WorkType.findByWorkProjectSeriesSchemaIdList",
+        name = "WorkType.findByWorkSchemaIdList",
         query = "from WorkType wtt " +
                 "join WorkSchema wpss on wpss.workType = wtt " +
                 "where wpss.id in :idList"

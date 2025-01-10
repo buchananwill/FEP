@@ -21,7 +21,7 @@ public class WorkSchemaSummary {
     private WorkSchemaSummaryId id;
 
     @Column(name = "id")
-    private Long workProjectSeriesSchemaId;
+    private Long workSchemaId;
 
 
     public WorkSchemaSummary() {

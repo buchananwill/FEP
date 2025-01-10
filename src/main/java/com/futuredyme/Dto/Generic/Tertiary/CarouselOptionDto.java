@@ -18,12 +18,12 @@ import java.util.Objects;
 public class CarouselOptionDto implements Serializable, IntersectionDto<Long, Long>, DtoWrapper<CarouselOption, CarouselOptionDto, Long>, LongIdentifiable {
     private final Long carouselId;
     private final Long id;
-    private final Long workProjectSeriesSchemaId;
+    private final Long workSchemaId;
 
     public CarouselOptionDto(Long id, Long carouselId,
-                             Long workProjectSeriesSchemaId) {
+                             Long workSchemaId) {
         this.carouselId = carouselId;
-        this.workProjectSeriesSchemaId = workProjectSeriesSchemaId;
+        this.workSchemaId = workSchemaId;
         this.id = id;
     }
 
@@ -31,8 +31,8 @@ public class CarouselOptionDto implements Serializable, IntersectionDto<Long, Lo
         return carouselId;
     }
 
-    public Long getWorkProjectSeriesSchemaId() {
-        return workProjectSeriesSchemaId;
+    public Long getWorkSchemaId() {
+        return workSchemaId;
     }
 
     @Override
@@ -41,19 +41,19 @@ public class CarouselOptionDto implements Serializable, IntersectionDto<Long, Lo
         if (o == null || getClass() != o.getClass()) return false;
         CarouselOptionDto entity = (CarouselOptionDto) o;
         return Objects.equals(this.carouselId, entity.carouselId) &&
-                Objects.equals(this.workProjectSeriesSchemaId, entity.workProjectSeriesSchemaId);
+                Objects.equals(this.workSchemaId, entity.workSchemaId);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(carouselId, workProjectSeriesSchemaId);
+        return Objects.hash(carouselId, workSchemaId);
     }
 
     @Override
     public String toString() {
         return getClass().getSimpleName() + "(" +
                 "carouselId = " + carouselId + ", " +
-                "workProjectSeriesSchemaId = " + workProjectSeriesSchemaId + ")";
+                "workSchemaId = " + workSchemaId + ")";
     }
 
     /**
@@ -69,7 +69,7 @@ public class CarouselOptionDto implements Serializable, IntersectionDto<Long, Lo
      * */
     @Override
     public Long getIdEntityB() {
-        return workProjectSeriesSchemaId;
+        return workSchemaId;
     }
 
     public Long getId() {

@@ -1,7 +1,7 @@
 package com.futuredyme.Dto.mapping;
 
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaSummary;
-import com.futuredyme.EntityViews.WorkSchemaNode.WorkProjectSeriesSchemaSummaryDto;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaSummaryDto;
 import org.mapstruct.*;
 
 @Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE, componentModel = MappingConstants.ComponentModel.SPRING)
@@ -10,10 +10,10 @@ public interface WorkSchemaSummaryMapper {
     @Mapping(source = "knowledgeLevelName", target = "id.knowledgeLevelName")
     @Mapping(source = "knowledgeDomainName", target = "id.knowledgeDomainName")
     @Mapping(source = "workTypeCategory", target = "id.workTypeCategory")
-    WorkSchemaSummary toEntity(WorkProjectSeriesSchemaSummaryDto workProjectSeriesSchemaSummaryDto);
+    WorkSchemaSummary toEntity(WorkSchemaSummaryDto workSchemaSummaryDto);
 
     @InheritInverseConfiguration(name = "toEntity")
-    WorkProjectSeriesSchemaSummaryDto toDto(WorkSchemaSummary workSchemaSummary);
+    WorkSchemaSummaryDto toDto(WorkSchemaSummary workSchemaSummary);
 
 
 }

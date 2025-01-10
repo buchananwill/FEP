@@ -86,9 +86,9 @@ public class WorkSchemaService extends AbstractBaseService<
         WorkType workType = workTypeService.getOrCreateEntity(workSchemaDto.workTypeDto());
         WorkSchema entity = null;
         if (workSchemaDto.id() != null) {
-            Optional<WorkSchema> workProjectSeriesSchema = workSchemaRepository.findById(workSchemaDto.id());
-            if (workProjectSeriesSchema.isPresent() && workProjectSeriesSchema.get().getWorkType().equals(workType)) {
-                entity = workProjectSeriesSchema.get();
+            Optional<WorkSchema> workSchema = workSchemaRepository.findById(workSchemaDto.id());
+            if (workSchema.isPresent() && workSchema.get().getWorkType().equals(workType)) {
+                entity = workSchema.get();
             }
         }
         if (entity == null) {
@@ -99,7 +99,7 @@ public class WorkSchemaService extends AbstractBaseService<
                     List.of(fieldMapper),
                     WorkSchemaDto.Builder::build
             );
-            Optional<WorkSchema> workProjectSeriesSchema = getEntitiesFromDtoExampleList(List.of(selectiveCloner.produceSelectiveClone())).stream()
+            Optional<WorkSchema> workSchema = getEntitiesFromDtoExampleList(List.of(selectiveCloner.produceSelectiveClone())).stream()
                     .filter(WorkSchema.getDeliveryAllocationSizeAndCountPredicate(workSchemaDto))
                     .findFirst();
             
@@ -111,7 +111,7 @@ public class WorkSchemaService extends AbstractBaseService<
                     workSchemaDto.userToProviderRatio(),
                      workType.convertToDto()
              ));
-            entity = workProjectSeriesSchema.orElseGet(schemaSupplier);
+            entity = workSchema.orElseGet(schemaSupplier);
         }
         return entity;
     }
@@ -124,9 +124,9 @@ public class WorkSchemaService extends AbstractBaseService<
     @Override
     protected Function<WorkSchemaDto, WorkSchema> getEntityCreateAndSaveFunction() {
         Function<WorkSchemaDto, WorkSchema> baseFunction = super.getEntityCreateAndSaveFunction();
-        return workProjectSeriesSchemaDto -> {
-            WorkSchema workSchema = baseFunction.apply(workProjectSeriesSchemaDto);
-            for (DeliveryAllocationDto deliveryAllocationDto : workProjectSeriesSchemaDto.deliveryAllocations().values()) {
+        return workSchemaDto -> {
+            WorkSchema workSchema = baseFunction.apply(workSchemaDto);
+            for (DeliveryAllocationDto deliveryAllocationDto : workSchemaDto.deliveryAllocations().values()) {
                 workSchema.addDeliveryAllocation(deliveryAllocationDto);
             }
             return workSchema;
@@ -135,13 +135,13 @@ public class WorkSchemaService extends AbstractBaseService<
 
     @Override
     protected PatchFromDto<WorkSchema, WorkSchemaDto> getPatchingFunction() {
-        return ((workProjectSeriesSchema, workProjectSeriesSchemaDto) -> {
-            workProjectSeriesSchema.setName(workProjectSeriesSchemaDto.name());
-            workProjectSeriesSchema.setUserToProviderRatio(workProjectSeriesSchemaDto.userToProviderRatio());
-            Map<Integer, DeliveryAllocationDto> integerDeliveryAllocationDtoMap = workProjectSeriesSchemaDto.deliveryAllocations();
-            deliveryAllocationService.applyUpdate(workProjectSeriesSchema, integerDeliveryAllocationDtoMap);
+        return ((workSchema, workSchemaDto) -> {
+            workSchema.setName(workSchemaDto.name());
+            workSchema.setUserToProviderRatio(workSchemaDto.userToProviderRatio());
+            Map<Integer, DeliveryAllocationDto> integerDeliveryAllocationDtoMap = workSchemaDto.deliveryAllocations();
+            deliveryAllocationService.applyUpdate(workSchema, integerDeliveryAllocationDtoMap);
 
-            return workProjectSeriesSchema;
+            return workSchema;
         });
     }
 
@@ -172,7 +172,7 @@ public class WorkSchemaService extends AbstractBaseService<
         return workSchemaRepository.findAll();
     }
 
-    public List<WorkSchemaDto> getWorkProjectSeriesSchemasByWorkTypeIdList(List<Long> workTypeIdList) {
+    public List<WorkSchemaDto> getWorkSchemasByWorkTypeIdList(List<Long> workTypeIdList) {
         Specification<WorkSchema> specificationInWorkTypeIdList = SpecificationUtils.createSpecificationIn(root -> root.get("workType").get("id"), workTypeIdList);
         return getSpecificationExecutor().findAll(specificationInWorkTypeIdList).stream().map(WorkSchema::convertToDto).toList();
     }
@@ -189,7 +189,7 @@ public class WorkSchemaService extends AbstractBaseService<
                 .stream()
                 .collect(Collectors.toMap(
                         Function.identity(),
-                        workSchemaNodeManualDefinitionMapper::dtoToWorkProjectSeriesSchemaSummaryId
+                        workSchemaNodeManualDefinitionMapper::dtoToWorkSchemaSummaryId
                 ));
 
         Map<WorkSchemaSummaryId, WorkSchema> summaryIdToWpssMap = getSummaryIdToWpssMap(dtoToSummaryIdMap.values());
@@ -200,15 +200,15 @@ public class WorkSchemaService extends AbstractBaseService<
         // Assign the wpss that already existed:
         dtoToSummaryIdMap.forEach((key, value) -> Optional.ofNullable(summaryIdToWpssMap.get(value))
                 .ifPresentOrElse(
-                        workProjectSeriesSchema -> nameToSavedNodeMap.get(key.name()).setWorkSchema(workProjectSeriesSchema),
+                        workSchema -> nameToSavedNodeMap.get(key.name()).setWorkSchema(workSchema),
                         () -> notDone.add(key)
                 ));
         Set<WorkSchemaSummaryId> collect = notDone.stream().map(dtoToSummaryIdMap::get).collect(Collectors.toSet());
 
         // Make new schemas and assign those too.
-        Map<WorkSchemaSummaryId, WorkSchema> newWorkProjectSeriesSchemas = createFromSummaryIdCollection(collect);
+        Map<WorkSchemaSummaryId, WorkSchema> newWorkSchemas = createFromSummaryIdCollection(collect);
         notDone.forEach(dto -> {
-            WorkSchema workSchema = newWorkProjectSeriesSchemas.get(dtoToSummaryIdMap.get(dto));
+            WorkSchema workSchema = newWorkSchemas.get(dtoToSummaryIdMap.get(dto));
             nameToSavedNodeMap.get(dto.name()).setWorkSchema(workSchema);
         });
     }
@@ -217,7 +217,7 @@ public class WorkSchemaService extends AbstractBaseService<
         List<WorkSchemaSummary> summariesThatExist = workSchemaSummaryRepository.findAllById(workSchemaSummaryIds);
         Map<WorkSchemaSummaryId, Long> summaryIdToRealIdMap = summariesThatExist.stream().collect(Collectors.toMap(
                 WorkSchemaSummary::getId,
-                WorkSchemaSummary::getWorkProjectSeriesSchemaId
+                WorkSchemaSummary::getWorkSchemaId
         ));
         Map<Long, WorkSchema> idToWpssMap = MappingFunctions.mapIdsToEntities(workSchemaRepository.findAllById(summaryIdToRealIdMap.values()));
         return MappingFunctions.joinMapsOnValueGoesToKey(summaryIdToRealIdMap, idToWpssMap);

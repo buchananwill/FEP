@@ -10,7 +10,7 @@ import java.io.Serializable;
  */
 public record ParallelWpsNeededForCarouselOptionDto(
         Long carouselOptionId,
-        Long workProjectSeriesSchemaId,
+        Long workSchemaId,
         Float breakpoint, Long userCount,
         Double coursesNeeded
 ) implements Serializable, LongIdentifiable, DtoWrapper<ParallelWpsNeededForCarouselOption, ParallelWpsNeededForCarouselOptionDto, Long> {

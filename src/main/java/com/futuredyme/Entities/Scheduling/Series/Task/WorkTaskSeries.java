@@ -36,7 +36,7 @@ import java.util.*;
                 @NamedSubgraph(
                         name = "workProjectSeries.subgraph",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "workProjectSeriesSchema")
+                                @NamedAttributeNode(value = "workSchema")
                         }
                 )}
 )
@@ -117,7 +117,7 @@ public class WorkTaskSeries {
     }
 
     public WorkType getWorkType() {
-        return workType != null ? workType : getWorkProjectSeries().getWorkProjectSeriesSchema().getWorkType();
+        return workType != null ? workType : getWorkProjectSeries().getWorkSchema().getWorkType();
     }
 
     /**

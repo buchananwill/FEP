@@ -50,8 +50,8 @@ public class CarouselOptimizer {
         carouselOptionService.deleteEntitiesInList(carouselOptions);
 
         // Set up new ones.
-        CarouselMatrix<WorkSchema> workProjectSeriesSchemaCarouselMatrix = ElectiveCarouselOptimisation.convertElectiveRankingsToMatrix(carouselOrderList, carouselGroup);
-        electiveCarouselOptimisation.assignOrderItemsToCarousels(workProjectSeriesSchemaCarouselMatrix, carouselOrderList, carouselGroup.getCarousels());
+        CarouselMatrix<WorkSchema> workSchemaCarouselMatrix = ElectiveCarouselOptimisation.convertElectiveRankingsToMatrix(carouselOrderList, carouselGroup);
+        electiveCarouselOptimisation.assignOrderItemsToCarousels(workSchemaCarouselMatrix, carouselOrderList, carouselGroup.getCarousels());
         List<CarouselOrderItem> orderItemList = carouselOrderList.stream()
                 .map(CarouselOrder::getOrderItems)
                 .flatMap(List::stream)

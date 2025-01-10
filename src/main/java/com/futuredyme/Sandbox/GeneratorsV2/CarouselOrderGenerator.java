@@ -59,7 +59,7 @@ public class CarouselOrderGenerator {
 
     private List<WorkSchema> getRandomSchemaList(Map<String, Integer> orderItemFrequencyMap) {
         List<WorkSchema> schemaList = carouselGroup.getCarouselGroupOptions().stream()
-                .map(CarouselGroupOption::getWorkProjectSeriesSchema)
+                .map(CarouselGroupOption::getWorkSchema)
                 .collect(Collectors.toMap(
                         CarouselOrderGenerator::trimToSimpleName,
                         Function.identity()

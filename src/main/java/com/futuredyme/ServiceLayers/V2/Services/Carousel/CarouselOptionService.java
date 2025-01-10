@@ -50,7 +50,7 @@ public class CarouselOptionService extends AbstractBiIntersectionService<Carouse
 
     @Override
     protected BiFunction<WorkSchema, Carousel, CarouselOption> getIntersectionMapper() {
-        return ((workProjectSeriesSchema, carousel) -> {throw new UnsupportedOperationException("Refactoring...");});
+        return ((workSchema, carousel) -> {throw new UnsupportedOperationException("Refactoring...");});
     }
 
     @Override

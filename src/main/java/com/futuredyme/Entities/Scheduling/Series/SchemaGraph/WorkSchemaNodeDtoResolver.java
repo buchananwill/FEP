@@ -32,7 +32,7 @@ public class WorkSchemaNodeDtoResolver implements WorkSchemaNodeDtoToTaskSourceR
 
 
         Long carouselOptionId = workSchemaNode.getCarouselOptionId();
-        Long workProjectSeriesSchemaId = workSchemaNode.getWorkProjectSeriesSchemaId();
+        Long workSchemaId = workSchemaNode.getWorkSchemaId();
 
         // TODO: merge the early returns with a condition that builds the child sources OR resolves this node as a leaf.
         /*
@@ -50,8 +50,8 @@ public class WorkSchemaNodeDtoResolver implements WorkSchemaNodeDtoToTaskSourceR
             return sources;
         }
 
-        // If there is a workProjectSeriesSchema, return singleton list.
-        if (workProjectSeriesSchemaId != null) {
+        // If there is a workSchema, return singleton list.
+        if (workSchemaId != null) {
             return List.of(baseResolverFunction.apply(workSchemaNode));
         }
 

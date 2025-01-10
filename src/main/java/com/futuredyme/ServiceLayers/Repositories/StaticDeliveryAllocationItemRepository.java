@@ -14,7 +14,7 @@ public interface StaticDeliveryAllocationItemRepository extends JpaRepository<St
     @EntityGraph(StaticDeliveryAllocationItem.GRAPH)
     List<StaticDeliveryAllocationItem> findByStaticDeliveryAllocation_Cycle_Id(Long id);
 
-    List<StaticDeliveryAllocationItem> findByStaticDeliveryAllocation_CycleAndStaticDeliveryAllocation_DeliveryAllocation_WorkProjectSeriesSchema_IdIn(Cycle cycle, Collection<Long> ids);
+    List<StaticDeliveryAllocationItem> findByStaticDeliveryAllocation_CycleAndStaticDeliveryAllocation_DeliveryAllocation_WorkSchema_IdIn(Cycle cycle, Collection<Long> ids);
 
-    List<StaticDeliveryAllocationItem> findByStaticDeliveryAllocation_Cycle_IdAndStaticDeliveryAllocation_DeliveryAllocation_WorkProjectSeriesSchema_IdIn(Long id, Collection<Long> ids);
+    List<StaticDeliveryAllocationItem> findByStaticDeliveryAllocation_Cycle_IdAndStaticDeliveryAllocation_DeliveryAllocation_WorkSchema_IdIn(Long id, Collection<Long> ids);
 }

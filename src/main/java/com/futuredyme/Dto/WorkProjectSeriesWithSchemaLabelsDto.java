@@ -14,7 +14,7 @@ public record WorkProjectSeriesWithSchemaLabelsDto(
         UUID id,
         Long scheduleId,
         boolean completedStatus,
-        WorkSchemaWithLabelsDto workProjectSeriesSchema,
+        WorkSchemaWithLabelsDto workSchema,
         WorkTypeDto workType) implements Serializable, Identifiable<UUID> {
     @Override
     public UUID getId() {

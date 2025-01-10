@@ -158,6 +158,6 @@ public class CarouselGroup implements
     }
 
     public List<WorkSchema> getOptionSchemas() {
-        return carouselGroupOptions.stream().map(CarouselGroupOption::getWorkProjectSeriesSchema).toList();
+        return carouselGroupOptions.stream().map(CarouselGroupOption::getWorkSchema).toList();
     }
 }

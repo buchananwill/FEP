@@ -8,12 +8,12 @@ import org.mapstruct.*;
 @Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE, componentModel = MappingConstants.ComponentModel.SPRING)
 public interface WorkSchemaNodeManualDefinitionMapper {
 
-    @Mapping(target = "workTypeCategory", source = "workProjectSeriesSchemaSummary.workTypeCategory")
-    @Mapping(target = "knowledgeDomainName", source = "workProjectSeriesSchemaSummary.knowledgeDomainName")
-    @Mapping(target = "knowledgeLevelName", source = "workProjectSeriesSchemaSummary.knowledgeLevelName")
-    @Mapping(target = "allocationList", source = "workProjectSeriesSchemaSummary.allocationList")
+    @Mapping(target = "workTypeCategory", source = "workSchemaSummary.workTypeCategory")
+    @Mapping(target = "knowledgeDomainName", source = "workSchemaSummary.knowledgeDomainName")
+    @Mapping(target = "knowledgeLevelName", source = "workSchemaSummary.knowledgeLevelName")
+    @Mapping(target = "allocationList", source = "workSchemaSummary.allocationList")
     WorkSchemaNodeManualDefinitionDto toDto(WorkSchemaNodeManualDefinition workSchemaNodeManualDefinition);
 
-    WorkSchemaSummaryId dtoToWorkProjectSeriesSchemaSummaryId(WorkSchemaNodeManualDefinitionDto dto);
+    WorkSchemaSummaryId dtoToWorkSchemaSummaryId(WorkSchemaNodeManualDefinitionDto dto);
 
 }

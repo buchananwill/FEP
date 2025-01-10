@@ -250,7 +250,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
             WorkSchemaNodeType proposedType = carouselOption == null ? LEAF : CAROUSEL_OPTION;
             validateProposedResolutionPath(proposedType);
             if (getClosuresAsParent().size() > 1)
-                throw new IllegalArgumentException("WorkProjectSeriesSchema must be assigned to an open WorkSchemaNode with no children.");
+                throw new IllegalArgumentException("WorkSchema must be assigned to an open WorkSchemaNode with no children.");
         } else if (this.getWorkSchema() != null) {
             getWorkSchema().getWorkSchemaNodes().remove(this);
         }

@@ -55,7 +55,7 @@ public class SchedulingContextImpl implements SchedulingContext {
     }
 
     @Override
-    public Set<Long> getWorkProjectSeriesSchemaIdSet() {
+    public Set<Long> getWorkSchemaIdSet() {
         return schemaDtoMap.keySet();
     }
 
@@ -123,8 +123,8 @@ public class SchedulingContextImpl implements SchedulingContext {
     }
 
     @Override
-    public WorkSchemaDto getWorkProjectSeriesSchemaDto(Long workProjectSeriesSchemaId) {
-        return schemaDtoMap.get(workProjectSeriesSchemaId);
+    public WorkSchemaDto getWorkSchemaDto(Long workSchemaId) {
+        return schemaDtoMap.get(workSchemaId);
     }
 
     @Override

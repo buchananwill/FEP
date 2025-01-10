@@ -35,10 +35,10 @@ public class CourseSummaryXlsxWriter {
             for (WorkSchema workSchema : schemaList) {
                 int currentRow = rowIndex;
                 XSSFRow xssfRow = Optional.ofNullable(sheet.getRow(rowIndex)).orElseGet(() -> sheet.createRow(currentRow));
-                for (int i = 0; i < WorkProjectSeriesSchemaViewColumns.values().length; i++) {
+                for (int i = 0; i < WorkSchemaViewColumns.values().length; i++) {
                     XSSFCell cell = xssfRow.getCell(i, Row.MissingCellPolicy.CREATE_NULL_AS_BLANK);
                 cell.setCellType(CellType.STRING);
-                    cell.setCellValue(WorkProjectSeriesSchemaViewColumns.COLUMN_MAPPINGS.get(i).apply(workSchema));
+                    cell.setCellValue(WorkSchemaViewColumns.COLUMN_MAPPINGS.get(i).apply(workSchema));
                 }
                 rowIndex++;
             }

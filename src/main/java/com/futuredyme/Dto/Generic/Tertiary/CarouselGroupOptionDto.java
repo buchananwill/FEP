@@ -18,19 +18,19 @@ import java.util.Objects;
 public class CarouselGroupOptionDto implements Serializable, DtoWrapper<CarouselGroupOption, CarouselGroupOptionDto, Long>, IntersectionDto<Long, Long>, LongIdentifiable {
     private final Long id;
     private final Long carouselGroupId;
-    private final Long workProjectSeriesSchemaId;
+    private final Long workSchemaId;
 
-    public CarouselGroupOptionDto(Long id, Long carouselGroupId, Long workProjectSeriesSchemaId) {
+    public CarouselGroupOptionDto(Long id, Long carouselGroupId, Long workSchemaId) {
         this.id = id;
         this.carouselGroupId = carouselGroupId;
-        this.workProjectSeriesSchemaId = workProjectSeriesSchemaId;
+        this.workSchemaId = workSchemaId;
     }
 
     public static CarouselGroupOptionDto extract(CarouselGroupOption carouselGroupOption) {
         return new CarouselGroupOptionDto(
                 carouselGroupOption.getId(),
                 carouselGroupOption.getCarouselGroup().getId(),
-                carouselGroupOption.getWorkProjectSeriesSchema().getId()
+                carouselGroupOption.getWorkSchema().getId()
         );
     }
 
@@ -40,7 +40,7 @@ public class CarouselGroupOptionDto implements Serializable, DtoWrapper<Carousel
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, carouselGroupId, workProjectSeriesSchemaId);
+        return Objects.hash(id, carouselGroupId, workSchemaId);
     }
 
     @Override
@@ -51,7 +51,7 @@ public class CarouselGroupOptionDto implements Serializable, DtoWrapper<Carousel
         return Objects.equals(this.id, entity.id) &&
                 Objects.equals(this.carouselGroupId, entity.carouselGroupId) &&
 
-                Objects.equals(this.workProjectSeriesSchemaId, entity.workProjectSeriesSchemaId);
+                Objects.equals(this.workSchemaId, entity.workSchemaId);
 
     }
 
@@ -61,7 +61,7 @@ public class CarouselGroupOptionDto implements Serializable, DtoWrapper<Carousel
                 "id = " + id + ", " +
                 "carouselGroupId = " + carouselGroupId + ", " +
 
-                "workProjectSeriesSchemaId = " + workProjectSeriesSchemaId + ")";
+                "workSchemaId = " + workSchemaId + ")";
     }
 
     /**
@@ -81,10 +81,10 @@ public class CarouselGroupOptionDto implements Serializable, DtoWrapper<Carousel
      * */
     @Override
     public Long getIdEntityB() {
-        return getWorkProjectSeriesSchemaId();
+        return getWorkSchemaId();
     }
 
-    public Long getWorkProjectSeriesSchemaId() {
-        return workProjectSeriesSchemaId;
+    public Long getWorkSchemaId() {
+        return workSchemaId;
     }
 }

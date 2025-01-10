@@ -19,5 +19,5 @@ public class AutoCarouselGroupOptionId {
     private String carouselGroupName;
 
     @Embedded
-    private WorkSchemaSummaryId workProjectSeriesSchemaSummary;
+    private WorkSchemaSummaryId workSchemaSummary;
 }

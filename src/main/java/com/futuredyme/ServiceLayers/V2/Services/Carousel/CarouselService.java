@@ -58,8 +58,8 @@ public class CarouselService extends AbstractBaseService<
                 Carousel carousel = Factory.create(stringToNode, carouselGroup, carouselDto.getCarouselOrdinal());
                 Set<Long> elementIdSet = carouselDto.getElementIdSet();
                 List<WorkSchema> workSchemaList = workSchemaRepository.findAllById(elementIdSet);
-                workSchemaList.forEach(workProjectSeriesSchema -> {
-                    Factory.create(stringToNode, carousel, workProjectSeriesSchema);
+                workSchemaList.forEach(workSchema -> {
+                    Factory.create(stringToNode, carousel, workSchema);
                 });
                 return carousel;
             };

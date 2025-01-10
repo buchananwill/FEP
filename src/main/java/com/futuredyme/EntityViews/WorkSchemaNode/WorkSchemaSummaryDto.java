@@ -5,7 +5,7 @@ import java.io.Serializable;
 /**
  * DTO for {@link WorkSchemaSummary}
  */
-public record WorkProjectSeriesSchemaSummaryDto(String workTypeCategory, String knowledgeDomainName,
+public record WorkSchemaSummaryDto(String workTypeCategory, String knowledgeDomainName,
                                                 String knowledgeLevelName, String allocationList,
-                                                Long workProjectSeriesSchemaId) implements Serializable {
+                                                Long workSchemaId) implements Serializable {
 }

@@ -96,7 +96,7 @@ public class CarouselGroupDto implements Serializable, DtoWrapper<CarouselGroup,
 
     @Override
     public Set<Long> getElementIdSet() {
-        return getCarouselGroupOptions().stream().map(CarouselGroupOptionDto::getWorkProjectSeriesSchemaId).collect(Collectors.toSet());
+        return getCarouselGroupOptions().stream().map(CarouselGroupOptionDto::getWorkSchemaId).collect(Collectors.toSet());
     }
 
     public KnowledgeLevelDto getKnowledgeLevel() {

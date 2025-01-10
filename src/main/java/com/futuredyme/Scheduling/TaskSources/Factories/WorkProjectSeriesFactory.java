@@ -61,7 +61,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     private final BitSet cycleSubspanGroupIndexAllocations;
     protected final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> tokenManager;
     @Getter
-    private final WorkSchemaDto workProjectSeriesSchema;
+    private final WorkSchemaDto workSchema;
     private final SchedulingLiveState workProjectSeriesCache;
     private final IdealCycleSubspanManager idealCycleSubspanManager;
     private final SchedulingContext schedulingContext;
@@ -71,20 +71,20 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     private List<CycleSubspanGroupCostFunction> allocationCostFunctionList;
     private final Integer workTypeZeroIndex;
 
-    public WorkProjectSeriesFactory(WorkSchemaDto workProjectSeriesSchema, WorkSchemaNodeDto workSchemaNode, SchedulingContext schedulingContext, @NotNull List<StaticDeliveryAllocationItemDto> staticDeliveryAllocationItemDtos, @NotNull List<DeliveryAllocationDto> deliveryAllocations) {
+    public WorkProjectSeriesFactory(WorkSchemaDto workSchema, WorkSchemaNodeDto workSchemaNode, SchedulingContext schedulingContext, @NotNull List<StaticDeliveryAllocationItemDto> staticDeliveryAllocationItemDtos, @NotNull List<DeliveryAllocationDto> deliveryAllocations) {
         super(workSchemaNode, schedulingContext);
-        this.workProjectSeriesSchema = workProjectSeriesSchema;
+        this.workSchema = workSchema;
         this.workProjectSeriesCache = schedulingContext.getSchedulingLiveState();
         idealCycleSubspanManager = new IdealCycleSubspanManager(schedulingContext.getTimetableQuery());
         cycleSubspanGroupIndexAllocations = new BitSet(schedulingContext.getTimetableQuery().getCycleSubspanGroupIndexCount());
         this.schedulingContext = schedulingContext;
-        workTypeZeroIndex = schedulingContext.getWorkTypeIndexFromId(workProjectSeriesSchema.workTypeDto().getId()).getIndex();
+        workTypeZeroIndex = schedulingContext.getWorkTypeIndexFromId(workSchema.workTypeDto().getId()).getIndex();
         this.workProjectSeriesCache.addEntry(this);
 
 
 
         tokenManager = new DeliveryAllocationTokenManager(this, deliveryAllocations);
-//        deliveryAllocationTokenManager.validateTokens(workProjectSeriesSchema);
+//        deliveryAllocationTokenManager.validateTokens(workSchema);
 
         List<Integer> entryTokenSizeList = tokenManager.peekUnusedTokenQueue().stream().map(EntryToken::size).toList();
         idealCycleSubspanManager.acquireIdealCycleSubspans(entryTokenSizeList);

@@ -38,5 +38,5 @@ public interface WorkSchemaMapper {
     }
 
 //    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-//    WorkProjectSeriesSchema partialUpdate(WorkProjectSeriesSchemaDto workProjectSeriesSchemaDto, @MappingTarget WorkProjectSeriesSchema workProjectSeriesSchema);
+//    WorkSchema partialUpdate(WorkSchemaDto workSchemaDto, @MappingTarget WorkSchema workSchema);
 }

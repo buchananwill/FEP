@@ -27,7 +27,7 @@ public class FactoryToEntityMapper implements Function<WorkProjectSeriesFactory,
 
     @Override
     public WorkProjectSeries apply(WorkProjectSeriesFactory workProjectSeriesFactory) {
-        WorkSchema workSchema = idToSchemaMap.get(workProjectSeriesFactory.getWorkProjectSeriesSchema().getId());
+        WorkSchema workSchema = idToSchemaMap.get(workProjectSeriesFactory.getWorkSchema().getId());
         WorkProjectSeries workProjectSeries = new WorkProjectSeries(workSchema, schedule);
 
         workProjectSeriesFactory.getAllocationSet()

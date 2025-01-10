@@ -14,7 +14,7 @@ import java.util.UUID;
 
 public interface WorkTypeRepository extends EntityGraphJpaRepository<WorkType, Long>, EntityGraphJpaSpecificationExecutor<WorkType> {
 
-    List<WorkType> findByWorkProjectSeriesSchemaIdList(List<UUID> idList);
+    List<WorkType> findByWorkSchemaIdList(List<UUID> idList);
 
     @Override
     @NotNull

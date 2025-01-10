@@ -33,7 +33,7 @@ public class ElectiveCarouselOptimisation {
                 .map(ElectiveCarouselOptimisation::convertElectiveRankingToCourseList)
                 .toList();
 
-        Map<WorkSchema, CarouselElement<WorkSchema>> courseCarouselElementMap = getWorkProjectSeriesSchemaCarouselElementMap(carouselGroup);
+        Map<WorkSchema, CarouselElement<WorkSchema>> courseCarouselElementMap = getWorkSchemaCarouselElementMap(carouselGroup);
         List<LinkedHashSet<CarouselElement<WorkSchema>>> carouselElementSetList = courseElectiveList.stream().map(courses -> courses.stream().map(courseCarouselElementMap::get).collect(Collectors.toCollection(LinkedHashSet::new))).toList();
         Set<CarouselElement<WorkSchema>> carouselElements = new HashSet<>(courseCarouselElementMap.values());
         Map<CarouselElement<WorkSchema>, Integer> carouselElementIntegerMap = getSplitPointMap(carouselElements);
@@ -43,9 +43,9 @@ public class ElectiveCarouselOptimisation {
     }
 
     @NotNull
-    public static Map<WorkSchema, CarouselElement<WorkSchema>> getWorkProjectSeriesSchemaCarouselElementMap(CarouselGroup carouselGroup) {
+    public static Map<WorkSchema, CarouselElement<WorkSchema>> getWorkSchemaCarouselElementMap(CarouselGroup carouselGroup) {
         Map<WorkSchema, CarouselElement<WorkSchema>> courseCarouselElementMap = new HashMap<>();
-        Set<WorkSchema> uniqueValues = new HashSet<>(carouselGroup.getCarouselGroupOptions().stream().map(CarouselGroupOption::getWorkProjectSeriesSchema).toList());
+        Set<WorkSchema> uniqueValues = new HashSet<>(carouselGroup.getCarouselGroupOptions().stream().map(CarouselGroupOption::getWorkSchema).toList());
         uniqueValues.forEach(course -> courseCarouselElementMap.put(course, new CarouselElement<>(course)));
         return courseCarouselElementMap;
     }

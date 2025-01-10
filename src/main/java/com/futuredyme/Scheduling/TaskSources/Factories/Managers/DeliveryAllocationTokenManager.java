@@ -44,11 +44,11 @@ public class DeliveryAllocationTokenManager extends GenericEntryTokenManager<Wor
                 .toList();
     }
 
-//    public void validateTokens(WorkProjectSeriesSchemaDto workProjectSeriesSchema) {
+//    public void validateTokens(WorkSchemaDto workSchema) {
 //        List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> entryTokenList = this.peekUnusedTokenQueue();
 //        List<Integer> tokenSizeList = entryTokenList.stream().map(EntryToken::size).toList();
 //        int totalAuctionTokenValue = tokenSizeList.stream().mapToInt(Integer::intValue).sum();
-//        int totalDeliveryAllocationsPerCycle = workProjectSeriesSchema.getDeliveryAllocationsPerCycle();
+//        int totalDeliveryAllocationsPerCycle = workSchema.getDeliveryAllocationsPerCycle();
 //        if (totalAuctionTokenValue != totalDeliveryAllocationsPerCycle) {
 //            throw new IllegalStateException(String.format("Expected initial token value: %s; actual: %s", totalDeliveryAllocationsPerCycle, totalAuctionTokenValue));
 //        }

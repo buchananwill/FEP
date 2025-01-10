@@ -49,7 +49,7 @@ public interface WorkSchemaNodeRepository extends JpaRepository<WorkSchemaNode, 
     )
     List<WorkSchemaNode> findNodesInAllocationTreeAndFetchClosuresAsParent();
 
-    List<WorkSchemaNode> findByWorkProjectSeriesSchema_WorkType_KnowledgeLevel_KnowledgeLevelSeries_IdAndWorkProjectSeriesSchema_WorkType_WorkTypeCategory_Name(Long id, String name);
+    List<WorkSchemaNode> findByWorkSchema_WorkType_KnowledgeLevel_KnowledgeLevelSeries_IdAndWorkSchema_WorkType_WorkTypeCategory_Name(Long id, String name);
 
     List<WorkSchemaNode> findByNameIn(Collection<String> names);
 }

@@ -36,9 +36,9 @@ public class WorkPlanData {
     }
 
     @JsonIgnore
-    public List<Long> getWorkProjectSeriesSchemaIdList() {
+    public List<Long> getWorkSchemaIdList() {
         if (schemaIdListCache == null) {
-            schemaIdListCache = getWorkSchemaNodeDtoStream().map(WorkSchemaNodeDto::getWorkProjectSeriesSchemaId).filter(Objects::nonNull).distinct().toList();
+            schemaIdListCache = getWorkSchemaNodeDtoStream().map(WorkSchemaNodeDto::getWorkSchemaId).filter(Objects::nonNull).distinct().toList();
         }
         return schemaIdListCache;
     }

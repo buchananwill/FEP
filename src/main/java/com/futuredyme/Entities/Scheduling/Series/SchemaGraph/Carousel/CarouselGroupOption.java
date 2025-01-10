@@ -51,7 +51,7 @@ public class CarouselGroupOption implements ItemEntityRead<CarouselGroup, Carous
         if (o == null || getClass() != o.getClass()) return false;
         CarouselGroupOption that = (CarouselGroupOption) o;
         if (id != null && that.getId() != null) return Objects.equals(id, that.getId());
-        return Objects.equals(carouselGroup, that.getCarouselGroup()) && Objects.equals(workSchema, that.getWorkProjectSeriesSchema());
+        return Objects.equals(carouselGroup, that.getCarouselGroup()) && Objects.equals(workSchema, that.getWorkSchema());
     }
 
     public Long getId() {
@@ -66,7 +66,7 @@ public class CarouselGroupOption implements ItemEntityRead<CarouselGroup, Carous
         return carouselGroup;
     }
 
-    public WorkSchema getWorkProjectSeriesSchema() {
+    public WorkSchema getWorkSchema() {
         return workSchema;
     }
 
@@ -77,7 +77,7 @@ public class CarouselGroupOption implements ItemEntityRead<CarouselGroup, Carous
 
     @Override
     public WorkSchema getEntityB() {
-        return getWorkProjectSeriesSchema();
+        return getWorkSchema();
     }
 
     @Override

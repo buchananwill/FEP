@@ -87,7 +87,7 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
 
 
     public GenericNestedNode<KnowledgeLevelSeriesGroup<DeliveryAllocationList>> getKnowledgeLevelSeriesGroupAndWorkTypeCategory(Long id, String workTypeCategory) {
-        List<WorkSchemaNode> workSchemaNodes = workSchemaNodeRepository.findByWorkProjectSeriesSchema_WorkType_KnowledgeLevel_KnowledgeLevelSeries_IdAndWorkProjectSeriesSchema_WorkType_WorkTypeCategory_Name(id,workTypeCategory);
+        List<WorkSchemaNode> workSchemaNodes = workSchemaNodeRepository.findByWorkSchema_WorkType_KnowledgeLevel_KnowledgeLevelSeries_IdAndWorkSchema_WorkType_WorkTypeCategory_Name(id,workTypeCategory);
         KnowledgeLevelSeries knowledgeLevelSeries = knowledgeLevelSeriesService.getEntityById(id);
         Optional<WorkTypeCategory> workTypeNameRepositoryByName = workTypeCategoryRepository.findByName(workTypeCategory);
         List<KnowledgeLevelGroup<DeliveryAllocationList>> knowledgeLevelGroupList = workSchemaNodes.stream()

@@ -74,8 +74,8 @@ public class BundleBuilder {
         List<DeliveryAllocationList> aggregateDeliveryAllocations;
         List<KnowledgeDomainDto> knowledgeDomainDtoList;
         if (carousel != null) {
-            aggregateDeliveryAllocations = Carousel.getAggregateDeliveryAllocations(carousel.getWorkProjectSeriesSchemas());
-            knowledgeDomainDtoList = Carousel.getKnowledgeDomainDtoList(carousel.getWorkProjectSeriesSchemas());
+            aggregateDeliveryAllocations = Carousel.getAggregateDeliveryAllocations(carousel.getWorkSchemas());
+            knowledgeDomainDtoList = Carousel.getKnowledgeDomainDtoList(carousel.getWorkSchemas());
         } else {
             Map<WorkSchemaNodeType, List<WorkSchemaNode>> collect = carouselNode.getClosureManager()
                     .getChildren(1)

@@ -210,7 +210,7 @@ public class CarouselOrderService extends AbstractCollectionBatchService<Carouse
                 .map(order -> new CarouselOrderDto(
                         order.getId(),
                         carouselOrderListMap.get(order).stream().map(CarouselOrderItem::convertToDto).toList().stream().collect(Collectors.toMap(
-                                        CarouselOrderItemDto::getWorkProjectSeriesSchemaId,
+                                        CarouselOrderItemDto::getWorkSchemaId,
                                         Function.identity()
                                 )),
                         order.getUserRole().getId(),

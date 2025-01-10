@@ -34,7 +34,7 @@ public interface SchedulingFramework {
 
     int getCarouselOptionCoursesNeeded(Long carouselOptionId);
 
-    WorkSchemaDto getWorkProjectSeriesSchemaDto(Long workProjectSeriesSchemaId);
+    WorkSchemaDto getWorkSchemaDto(Long workSchemaId);
 
     ScheduleBom getScheduleBom();
 
