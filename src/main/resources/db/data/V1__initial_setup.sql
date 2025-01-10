@@ -1861,7 +1861,7 @@ create table work_type_aud
     work_type_resource_requirement_id bigint,
     knowledge_domain_id                    bigint,
     knowledge_level_id                     bigint,
-    name                                   bigint,
+    work_type_category_id                                   bigint,
     primary key (rev, id)
 );
 
@@ -2637,11 +2637,11 @@ create table work_type
     knowledge_level_id  bigint
         constraint fks6n5d3ha9w1sbeuufqv323v91
             references knowledge_level,
-    name                bigint not null
+    work_type_category_id                bigint not null
         constraint fk_work_type_on_name
             references work_type_category,
     constraint uc_work_type_category
-        unique (name, knowledge_domain_id, knowledge_level_id)
+        unique (work_type_category_id, knowledge_domain_id, knowledge_level_id)
 );
 
 alter table work_type
@@ -3442,7 +3442,7 @@ create view work_type_view
              knowledge_level_series_name, work_validation_type_name)
 as
 SELECT wtt.id,
-       wttn.name AS work_type_category,
+       wtc.name AS work_type_category,
        kd.name   AS knowledge_domain_name,
        kd.short_code,
        kl.name   AS knowledge_level_name,
@@ -3450,11 +3450,11 @@ SELECT wtt.id,
        kls.name  AS knowledge_level_series_name,
        wvt.name  AS work_validation_type_name
 FROM work_type wtt
-         JOIN work_type_category wttn ON wtt.name = wttn.id
+         JOIN work_type_category wtc ON wtt.work_type_category_id = wtc.id
          LEFT JOIN knowledge_level kl ON wtt.knowledge_level_id = kl.id
          LEFT JOIN knowledge_domain kd ON wtt.knowledge_domain_id = kd.id
          LEFT JOIN knowledge_level_series kls ON kl.knowledge_level_series_id = kls.id
-         LEFT JOIN work_validation_type wvt ON wttn.work_validation_type_id = wvt.id;
+         LEFT JOIN work_validation_type wvt ON wtc.work_validation_type_id = wvt.id;
 
 alter table work_type_view
     owner to postgres;

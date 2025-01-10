@@ -71,7 +71,7 @@ import static com.futuredyme.Utils.Maths.correctToZeroIndexing;
 )
 @Entity
 @Table(name = "work_type", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_work_type_category", columnNames = {"name", "knowledge_domain_id", "knowledge_level_id"})
+        @UniqueConstraint(name = "uc_work_type_category", columnNames = {"work_type_category_id", "knowledge_domain_id", "knowledge_level_id"})
 })
 @Audited
 public class WorkType implements
@@ -85,7 +85,7 @@ public class WorkType implements
     Integer cachedHashcode = null;
 
     @Getter
-    @JoinColumn(name = "name")
+    @JoinColumn(name = "work_type_category_id")
     @ManyToOne(cascade = CascadeType.PERSIST, optional = false)
     private WorkTypeCategory workTypeCategory;
 
