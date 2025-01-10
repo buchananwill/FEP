@@ -85,7 +85,7 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
     private List<WorkProjectSeriesEnrollment> workProjectSeriesEnrollments = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "work_project_series_schema", nullable = false)
+    @JoinColumn(name = "work_schema", nullable = false)
     private WorkSchema workSchema;
 
     @ManyToOne(optional = false)

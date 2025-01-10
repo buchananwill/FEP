@@ -12,7 +12,7 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "carousel_group_option", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_carousel_group_option", columnNames = {"carousel_group_id", "work_project_series_schema_id"})
+        @UniqueConstraint(name = "uc_carousel_group_option", columnNames = {"carousel_group_id", "work_schema_id"})
 })
 @Audited
 public class CarouselGroupOption implements ItemEntityRead<CarouselGroup, CarouselGroupOption, WorkSchema>, SelfSerializing<CarouselGroupOption, CarouselGroupOptionDto, Long>, IdSettable<Long> {
@@ -28,7 +28,7 @@ public class CarouselGroupOption implements ItemEntityRead<CarouselGroup, Carous
     private CarouselGroup carouselGroup;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "work_project_series_schema_id", nullable = false)
+    @JoinColumn(name = "work_schema_id", nullable = false)
     private WorkSchema workSchema;
 
     protected CarouselGroupOption() {

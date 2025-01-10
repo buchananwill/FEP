@@ -22,7 +22,7 @@ public class WorkSchemaNodeLeaf implements SelfSerializing<WorkSchemaNodeLeaf, W
     @Column(name = "work_schema_node_id")
     private Long id;
 
-    @Column(name = "work_project_series_schema_id")
+    @Column(name = "work_schema_id")
     private Long workSchemaId;
 
     @Column(name = "number_needed")

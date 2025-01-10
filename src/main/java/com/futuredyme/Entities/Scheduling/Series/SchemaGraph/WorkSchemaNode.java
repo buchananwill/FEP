@@ -76,12 +76,12 @@ import static com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNo
         }
 )
 @Entity
-@Check(constraints = "((work_project_series_schema_id IS NOT NULL)::int + " +
+@Check(constraints = "((work_schema_id IS NOT NULL)::int + " +
         "(carousel_group_id IS NOT NULL)::int + " +
         "(carousel_id IS NOT NULL)::int) " +
         " <= 1")
 @Check(constraints = "(carousel_option_id IS NOT NULL)::int <= " +
-        "(work_project_series_schema_id IS NOT NULL)::int ")
+        "(work_schema_id IS NOT NULL)::int ")
 @Audited
 @Table(name = "work_schema_node")
 public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClosure>, WorkSchemaNodeTaskSourceResolver, SelfSerializing<WorkSchemaNode, WorkSchemaNodeDto, Long>, Nameable {
@@ -118,7 +118,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
 
     @Getter
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "work_project_series_schema_id")
+    @JoinColumn(name = "work_schema_id")
     private WorkSchema workSchema = null;
 
     @Getter

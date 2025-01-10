@@ -8,7 +8,7 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "static_delivery_allocation_item_unit", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_static_delivery_allocation_item_unit", columnNames = {"work_project_series_schema_id", "cycle_subspan_id"})
+        @UniqueConstraint(name = "uc_static_delivery_allocation_item_unit", columnNames = {"work_schema_id", "cycle_subspan_id"})
 })
 @Audited
 public class StaticDeliveryAllocationItemUnit {
@@ -18,7 +18,7 @@ public class StaticDeliveryAllocationItemUnit {
     private Long id;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "work_project_series_schema_id", nullable = false)
+    @JoinColumn(name = "work_schema_id", nullable = false)
     private WorkSchema workSchema;
 
     @ManyToOne(optional = false)

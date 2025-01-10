@@ -51,7 +51,7 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "carousel_order_item", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_carouselorderitem", columnNames = {"carousel_order_id", "work_project_series_schema_id"})
+        @UniqueConstraint(name = "uc_carouselorderitem", columnNames = {"carousel_order_id", "work_schema_id"})
 })
 @NamedQueries({
         @NamedQuery(name = "CarouselOrderItem.findByServiceProductCycleOrder_ServiceUser_Id", query = "select s from CarouselOrderItem s where s.carouselOrder.userRole.id in :idSet")
@@ -83,7 +83,7 @@ public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, Carousel
      * */
     @Getter
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "work_project_series_schema_id")
+    @JoinColumn(name = "work_schema_id")
     private WorkSchema workSchema;
 
     /**

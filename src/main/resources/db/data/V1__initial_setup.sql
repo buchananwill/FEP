@@ -398,10 +398,10 @@ create sequence provider_role_availability_seq
 
 alter sequence provider_role_availability_seq owner to postgres;
 
-create sequence work_project_series_schema_seq
+create sequence work_schema_seq
     increment by 50;
 
-alter sequence work_project_series_schema_seq owner to postgres;
+alter sequence work_schema_seq owner to postgres;
 
 create sequence work_task_series_resource_requirement_item_seq
     increment by 50;
@@ -795,7 +795,7 @@ create table carousel_group_option_aud
         constraint fk7uh59jda424j8barsyjaw2gcc
             references revinfo,
     revtype                       smallint,
-    work_project_series_schema_id bigint,
+    work_schema_id bigint,
     carousel_group_id             bigint,
     primary key (rev, id)
 );
@@ -811,7 +811,7 @@ create table carousel_option_aud
     revtype                       smallint,
     workSchema_id    uuid,
     work_schema_node_id           bigint  not null,
-    work_project_series_schema_id bigint,
+    work_schema_id bigint,
     carousel_id                   bigint,
     constraint pk_carousel_option_aud
         primary key (rev, work_schema_node_id)
@@ -846,7 +846,7 @@ create table carousel_order_item_aud
     preference_position           integer,
     assigned_carousel_option_id   bigint,
     carousel_order_id             uuid,
-    work_project_series_schema_id bigint,
+    work_schema_id bigint,
     primary key (rev, id)
 );
 
@@ -959,7 +959,7 @@ create table delivery_allocation_aud
     size                          integer,
     dimension_x                   integer,
     dimension_y                   integer,
-    work_project_series_schema_id bigint,
+    work_schema_id bigint,
     primary key (rev, id)
 );
 
@@ -1649,7 +1649,7 @@ create table work_project_series_aud
     schedule_id                       bigint,
     work_project_series_assignment_id bigint,
     completed_status                  boolean,
-    work_project_series_schema        bigint,
+    work_schema        bigint,
     work_type_id                 bigint,
     primary key (rev, id)
 );
@@ -1707,7 +1707,7 @@ create table work_project_series_node_link_aud
 alter table work_project_series_node_link_aud
     owner to postgres;
 
-create table work_project_series_schema_aud
+create table work_schema_aud
 (
     rev                    integer not null
         constraint fkos424s3rt8ejbdjj607s8bl98
@@ -1718,11 +1718,11 @@ create table work_project_series_schema_aud
     work_project_bandwidth integer,
     work_type_id      bigint,
     id                     bigint  not null,
-    constraint pk_work_project_series_schema_aud
+    constraint pk_work_schema_aud
         primary key (rev, id)
 );
 
-alter table work_project_series_schema_aud
+alter table work_schema_aud
     owner to postgres;
 
 create table work_schema_closure_aud
@@ -1768,7 +1768,7 @@ create table work_schema_node_aud
     name                          varchar(50),
     priority                      real,
     carousel_option_id            bigint,
-    work_project_series_schema_id bigint,
+    work_schema_id bigint,
     carousel_group_id             bigint,
     carousel_id                   bigint,
     primary key (rev, id)
@@ -2041,7 +2041,7 @@ create table static_delivery_allocation_item_unit_aud
     id                                 bigint  not null,
     cycle_subspan_id                   bigint,
     static_delivery_allocation_item_id bigint,
-    work_project_series_schema_id      bigint,
+    work_schema_id      bigint,
     constraint pk_static_delivery_allocation_item_unit_aud
         primary key (rev, id)
 );
@@ -2746,7 +2746,7 @@ create table task_sequence_schema_item
 alter table task_sequence_schema_item
     owner to postgres;
 
-create table work_project_series_schema
+create table work_schema
 (
     name                   varchar(255),
     user_to_provider_ratio real,
@@ -2757,7 +2757,7 @@ create table work_project_series_schema
         primary key
 );
 
-alter table work_project_series_schema
+alter table work_schema
     owner to postgres;
 
 create table delivery_allocation
@@ -2766,9 +2766,9 @@ create table delivery_allocation
         primary key,
     count                         integer,
     size                          integer,
-    work_project_series_schema_id bigint not null
-        constraint fk_delivery_allocation_on_work_project_series_schema
-            references work_project_series_schema
+    work_schema_id bigint not null
+        constraint fk_delivery_allocation_on_work_schema
+            references work_schema
 );
 
 alter table delivery_allocation
@@ -2824,9 +2824,9 @@ create table work_schema_node
     knowledge_level_id            bigint
         constraint fkfh0d27tdu81cju6mbrdk1e2xq
             references knowledge_level,
-    work_project_series_schema_id bigint
-        constraint fk_work_schema_node_on_work_project_series_schema
-            references work_project_series_schema
+    work_schema_id bigint
+        constraint fk_work_schema_node_on_work_schema
+            references work_schema
 );
 
 alter table work_schema_node
@@ -2894,14 +2894,14 @@ create table carousel_group_option
 (
     id                            bigint not null
         primary key,
-    work_project_series_schema_id bigint not null
-        constraint fk_carousel_group_option_on_work_project_series_schema
-            references work_project_series_schema,
+    work_schema_id bigint not null
+        constraint fk_carousel_group_option_on_work_schema
+            references work_schema,
     carousel_group_id             bigint not null
         constraint fk_carousel_group_option_on_carousel_group
             references carousel_group,
     constraint uc_carousel_group_option_per_group
-        unique (carousel_group_id, work_project_series_schema_id)
+        unique (carousel_group_id, work_schema_id)
 );
 
 alter table carousel_group_option
@@ -2916,14 +2916,14 @@ create table carousel_option
             unique
         constraint fkm9toru2elifqe2abo4m9dekmw
             references work_schema_node,
-    work_project_series_schema_id bigint not null
-        constraint fk_carousel_option_on_work_project_series_schema
-            references work_project_series_schema,
+    work_schema_id bigint not null
+        constraint fk_carousel_option_on_work_schema
+            references work_schema,
     carousel_id                   bigint not null
         constraint fk_carousel_option_on_carousel
             references carousel,
     constraint uc_carousel_option_per_carousel
-        unique (carousel_id, work_project_series_schema_id)
+        unique (carousel_id, work_schema_id)
 );
 
 alter table carousel_option
@@ -2941,11 +2941,11 @@ create table carousel_order_item
     carousel_order_id             uuid
         constraint fk4gib4rm4sjceiwkqvy3qvkv6l
             references carousel_order,
-    work_project_series_schema_id bigint
-        constraint fk_carousel_order_item_on_work_project_series_schema
-            references work_project_series_schema,
+    work_schema_id bigint
+        constraint fk_carousel_order_item_on_work_schema
+            references work_schema,
     constraint uc_carousel_order_item
-        unique (carousel_order_id, work_project_series_schema_id)
+        unique (carousel_order_id, work_schema_id)
 );
 
 alter table carousel_order_item
@@ -2959,9 +2959,9 @@ create table work_project_series
         constraint fkfyspmasb5wabmihdjmbochjet
             references schedule,
     completed_status           boolean not null,
-    work_project_series_schema bigint  not null
-        constraint fk_work_project_series_on_work_project_series_schema
-            references work_project_series_schema,
+    work_schema bigint  not null
+        constraint fk_work_project_series_on_work_schema
+            references work_schema,
     work_type_id          bigint  not null
         constraint fk_work_project_series_on_work_type
             references work_type
@@ -3192,11 +3192,11 @@ create table static_delivery_allocation_item_unit
     static_delivery_allocation_item_id bigint not null
         constraint fk_staticdeliveryallocationitem_on_staticdeliveryallocationitem
             references static_delivery_allocation_item,
-    work_project_series_schema_id      bigint not null
+    work_schema_id      bigint not null
         constraint fk_staticdeliveryallocationitemunit_on_workSchema
-            references work_project_series_schema,
+            references work_schema,
     constraint uc_static_delivery_allocation_item_unit
-        unique (work_project_series_schema_id, cycle_subspan_id)
+        unique (work_schema_id, cycle_subspan_id)
 );
 
 alter table static_delivery_allocation_item_unit
@@ -3573,85 +3573,85 @@ GROUP BY cc.work_type_id, cc.classification_list, cc.num_inner_sets;
 alter table classification_with_available_assets_count
     owner to postgres;
 
-create view expanded_delivery_allocations(id, size, work_project_series_schema_id, allocation_index) as
+create view expanded_delivery_allocations(id, size, work_schema_id, allocation_index) as
 SELECT id,
        size,
-       work_project_series_schema_id,
+       work_schema_id,
        GENERATE_SERIES(1, count) AS allocation_index
 FROM delivery_allocation;
 
 alter table expanded_delivery_allocations
     owner to postgres;
 
-create view work_project_series_schema_total_count(work_project_series_schema_id, total_count) as
-SELECT work_project_series_schema_id,
+create view work_schema_total_count(work_schema_id, total_count) as
+SELECT work_schema_id,
        COUNT(*) AS total_count
 FROM expanded_delivery_allocations
-GROUP BY work_project_series_schema_id;
+GROUP BY work_schema_id;
 
-alter table work_project_series_schema_total_count
+alter table work_schema_total_count
     owner to postgres;
 
-create view ranked_expanded_allocations(work_project_series_schema_id, size, allocation_index, rank) as
-SELECT work_project_series_schema_id,
+create view ranked_expanded_allocations(work_schema_id, size, allocation_index, rank) as
+SELECT work_schema_id,
        size,
        allocation_index,
-       ROW_NUMBER() OVER (PARTITION BY work_project_series_schema_id ORDER BY size DESC) AS rank
+       ROW_NUMBER() OVER (PARTITION BY work_schema_id ORDER BY size DESC) AS rank
 FROM expanded_delivery_allocations;
 
 alter table ranked_expanded_allocations
     owner to postgres;
 
 create view parallel_wps_needed_for_carousel_options
-            (carousel_option_id, work_project_series_schema_id, breakpoint, user_count, courses_needed) as
+            (carousel_option_id, work_schema_id, breakpoint, user_count, courses_needed) as
 SELECT coi.assigned_carousel_option_id                                       AS carousel_option_id,
-       coi.work_project_series_schema_id,
+       coi.work_schema_id,
        wpss.user_to_provider_ratio                                           AS breakpoint,
        COUNT(coi.*)                                                          AS user_count,
        CEILING(COUNT(coi.*)::DOUBLE PRECISION / wpss.user_to_provider_ratio) AS courses_needed
 FROM carousel_order_item coi
-         JOIN work_project_series_schema wpss ON coi.work_project_series_schema_id = wpss.id
+         JOIN work_schema wpss ON coi.work_schema_id = wpss.id
 WHERE coi.active = TRUE
-GROUP BY wpss.user_to_provider_ratio, coi.work_project_series_schema_id, coi.assigned_carousel_option_id;
+GROUP BY wpss.user_to_provider_ratio, coi.work_schema_id, coi.assigned_carousel_option_id;
 
 alter table parallel_wps_needed_for_carousel_options
     owner to postgres;
 
-create view work_schema_node_leaf_view(work_project_series_schema_id, work_schema_node_id, number_needed) as
-SELECT wsn.work_project_series_schema_id,
+create view work_schema_node_leaf_view(work_schema_id, work_schema_node_id, number_needed) as
+SELECT wsn.work_schema_id,
        wsn.id                                              AS work_schema_node_id,
        COALESCE(cnfco.courses_needed, 1::DOUBLE PRECISION) AS number_needed
 FROM work_schema_node wsn
          LEFT JOIN parallel_wps_needed_for_carousel_options cnfco ON wsn.id = cnfco.carousel_option_id
          LEFT JOIN carousel_option co ON wsn.id = co.work_schema_node_id
-WHERE wsn.work_project_series_schema_id IS NOT NULL
+WHERE wsn.work_schema_id IS NOT NULL
   AND (cnfco.carousel_option_id IS NOT NULL OR co.work_schema_node_id IS NULL);
 
 alter table work_schema_node_leaf_view
     owner to postgres;
 
 create view work_schema_node_leaf_allocation_area
-            (total_allocation_area, work_schema_node_id, work_project_series_schema_id) as
+            (total_allocation_area, work_schema_node_id, work_schema_id) as
 WITH sum_of_allocations AS (SELECT SUM(rea.size) AS allocation_area,
-                                   rea.work_project_series_schema_id
+                                   rea.work_schema_id
                             FROM ranked_expanded_allocations rea
-                            GROUP BY rea.work_project_series_schema_id)
+                            GROUP BY rea.work_schema_id)
 SELECT wsnlv.number_needed * soa.allocation_area::DOUBLE PRECISION AS total_allocation_area,
        wsnlv.work_schema_node_id,
-       wsnlv.work_project_series_schema_id
+       wsnlv.work_schema_id
 FROM work_schema_node_leaf_view wsnlv
-         JOIN sum_of_allocations soa ON wsnlv.work_project_series_schema_id = soa.work_project_series_schema_id;
+         JOIN sum_of_allocations soa ON wsnlv.work_schema_id = soa.work_schema_id;
 
 alter table work_schema_node_leaf_allocation_area
     owner to postgres;
 
-create view work_schema_node_roots (id, priority, name, children_as, dominance_factor, work_project_series_schema_id) as
+create view work_schema_node_roots (id, priority, name, children_as, dominance_factor, work_schema_id) as
 SELECT id,
        priority,
        name,
        children_as,
        dominance_factor,
-       work_project_series_schema_id
+       work_schema_id
 FROM work_schema_node wsn
 WHERE (id IN (SELECT wsc.child_id
               FROM work_schema_closure wsc
@@ -3662,11 +3662,11 @@ alter table work_schema_node_roots
     owner to postgres;
 
 create view work_schema_nodes_in_allocation_tree
-            (total_allocation_area, work_schema_node_id, work_project_series_schema_id, root_node_id,
+            (total_allocation_area, work_schema_node_id, work_schema_id, root_node_id,
              organization_id) as
 SELECT wsnlaa.total_allocation_area,
        wsnlaa.work_schema_node_id,
-       wsnlaa.work_project_series_schema_id,
+       wsnlaa.work_schema_id,
        wsnr.id AS root_node_id,
        wsna.organization_id
 FROM work_schema_node_assignment wsna
@@ -3694,8 +3694,8 @@ FROM work_type_view wttv
          JOIN (SELECT wpss.work_type_id,
                       SUM(wsniat.total_allocation_area) AS task_area
                FROM work_schema_nodes_in_allocation_tree wsniat
-                        JOIN work_project_series_schema wpss
-                             ON wsniat.work_project_series_schema_id = wpss.id
+                        JOIN work_schema wpss
+                             ON wsniat.work_schema_id = wpss.id
                GROUP BY wpss.work_type_id) aggregated_data ON wttv.id = aggregated_data.work_type_id;
 
 alter table task_area_per_work_type
@@ -3749,20 +3749,20 @@ FROM carousel car
          JOIN work_schema_closure wsc_car_par ON wsc_car_par.parent_id = car.work_schema_node_id
          JOIN work_schema_node_leaf_view wsnlv ON wsnlv.work_schema_node_id = wsc_car_par.child_id
          JOIN ranked_expanded_allocations rea
-              ON wsnlv.work_project_series_schema_id = rea.work_project_series_schema_id
+              ON wsnlv.work_schema_id = rea.work_schema_id
 GROUP BY rea.rank, car.work_schema_node_id
 ORDER BY car.work_schema_node_id, rea.rank;
 
 alter table carousel_aggregated_allocations_managed
     owner to postgres;
 
-create view custom_carousels (id, priority, name, children_as, dominance_factor, work_project_series_schema_id) as
+create view custom_carousels (id, priority, name, children_as, dominance_factor, work_schema_id) as
 SELECT id,
        priority,
        name,
        children_as,
        dominance_factor,
-       work_project_series_schema_id
+       work_schema_id
 FROM work_schema_node wsn
 WHERE NOT (id IN (SELECT carousel.work_schema_node_id
                   FROM carousel))
@@ -3772,7 +3772,7 @@ alter table custom_carousels
     owner to postgres;
 
 create view carousel_aggregated_allocations_custom
-            (id, priority, name, children_as, dominance_factor, work_project_series_schema_id, delivery_allocation_rank,
+            (id, priority, name, children_as, dominance_factor, work_schema_id, delivery_allocation_rank,
              rank_size) as
 WITH aggregated_carousel_delivery_allocations AS (SELECT cc.id,
                                                          rea.rank      AS delivery_allocation_rank,
@@ -3782,14 +3782,14 @@ WITH aggregated_carousel_delivery_allocations AS (SELECT cc.id,
                                                            JOIN work_schema_node_leaf_view wsnlv
                                                                 ON wsnlv.work_schema_node_id = wsc.child_id
                                                            JOIN ranked_expanded_allocations rea
-                                                                ON wsnlv.work_project_series_schema_id = rea.work_project_series_schema_id
+                                                                ON wsnlv.work_schema_id = rea.work_schema_id
                                                   GROUP BY rea.rank, cc.id)
 SELECT cc2.id,
        cc2.priority,
        cc2.name,
        cc2.children_as,
        cc2.dominance_factor,
-       cc2.work_project_series_schema_id,
+       cc2.work_schema_id,
        acda.delivery_allocation_rank,
        acda.rank_size
 FROM custom_carousels cc2
@@ -3809,8 +3809,8 @@ WHERE (parent_id IN (SELECT DISTINCT caac.id
 alter table leaf_node_ids_on_a_carousel
     owner to postgres;
 
-create view leaf_nodes_open_bundled(work_project_series_schema_id, work_schema_node_id, number_needed) as
-SELECT work_project_series_schema_id,
+create view leaf_nodes_open_bundled(work_schema_id, work_schema_node_id, number_needed) as
+SELECT work_schema_id,
        work_schema_node_id,
        number_needed
 FROM work_schema_node_leaf_view wsnlv
@@ -3821,15 +3821,15 @@ alter table leaf_nodes_open_bundled
     owner to postgres;
 
 create view leaf_nodes_with_ranked_expanded_allocations
-            (work_project_series_schema_id, work_schema_node_id, number_needed, rank_size, delivery_allocation_rank) as
-SELECT lnob.work_project_series_schema_id,
+            (work_schema_id, work_schema_node_id, number_needed, rank_size, delivery_allocation_rank) as
+SELECT lnob.work_schema_id,
        lnob.work_schema_node_id,
        lnob.number_needed,
        rea.size AS rank_size,
        rea.rank AS delivery_allocation_rank
 FROM leaf_nodes_open_bundled lnob
          JOIN ranked_expanded_allocations rea
-              ON rea.work_project_series_schema_id = lnob.work_project_series_schema_id;
+              ON rea.work_schema_id = lnob.work_schema_id;
 
 alter table leaf_nodes_with_ranked_expanded_allocations
     owner to postgres;
@@ -3990,8 +3990,8 @@ alter table organization_leaf_total_allocation_feasibility
     owner to postgres;
 
 create view work_schema_node_leaves_and_root_roll_ups
-            (work_project_series_schema_id, work_schema_node_id, number_needed, root_total, root_name, root_id) as
-SELECT wsnlv.work_project_series_schema_id,
+            (work_schema_id, work_schema_node_id, number_needed, root_total, root_name, root_id) as
+SELECT wsnlv.work_schema_id,
        wsnlv.work_schema_node_id,
        wsnlv.number_needed,
        wsn_root_rollup.delivery_allocation_sum AS root_total,
@@ -4068,27 +4068,27 @@ FROM user_role ur
 alter table user_role_view
     owner to postgres;
 
-create view delivery_allocation_lists(allocation_list, work_project_series_schema_id) as
+create view delivery_allocation_lists(allocation_list, work_schema_id) as
 SELECT STRING_AGG(size::TEXT, ','::TEXT ORDER BY size DESC, allocation_index) AS allocation_list,
-       work_project_series_schema_id
+       work_schema_id
 FROM expanded_delivery_allocations eda
-GROUP BY work_project_series_schema_id;
+GROUP BY work_schema_id;
 
 alter table delivery_allocation_lists
     owner to postgres;
 
-create view work_project_series_schema_summary
+create view work_schema_summary
             (id, work_type_category, knowledge_domain_name, knowledge_level_name, allocation_list) as
 SELECT wpss.id,
        wttv.work_type_category,
        wttv.knowledge_domain_name,
        wttv.knowledge_level_name,
        dal.allocation_list
-FROM work_project_series_schema wpss
+FROM work_schema wpss
          LEFT JOIN work_type_view wttv ON wttv.id = wpss.work_type_id
-         LEFT JOIN delivery_allocation_lists dal ON wpss.id = dal.work_project_series_schema_id;
+         LEFT JOIN delivery_allocation_lists dal ON wpss.id = dal.work_schema_id;
 
-alter table work_project_series_schema_summary
+alter table work_schema_summary
     owner to postgres;
 
 create view work_schema_node_manual_definitions
@@ -4116,7 +4116,7 @@ SELECT wsn.name,
            ELSE 'NONE'::TEXT
            END         AS auto
 FROM work_schema_node wsn
-         LEFT JOIN work_project_series_schema_summary wpss ON wsn.work_project_series_schema_id = wpss.id
+         LEFT JOIN work_schema_summary wpss ON wsn.work_schema_id = wpss.id
          LEFT JOIN work_schema_closure wsc ON wsn.id = wsc.child_id AND wsc.depth = 1
          LEFT JOIN work_schema_node wsn_parent ON wsc.parent_id = wsn_parent.id
 WHERE NOT (wsn.id IN (SELECT co.work_schema_node_id
@@ -4134,7 +4134,7 @@ SELECT cg.name AS carousel_group_name,
        wpss.allocation_list
 FROM carousel_group cg
          JOIN carousel_group_option cgo ON cgo.carousel_group_id = cg.work_schema_node_id
-         JOIN work_project_series_schema_summary wpss ON cgo.work_project_series_schema_id = wpss.id;
+         JOIN work_schema_summary wpss ON cgo.work_schema_id = wpss.id;
 
 alter table auto_carousel_group_options
     owner to postgres;
@@ -4225,7 +4225,7 @@ FROM carousel_order_item coi
          JOIN person p ON ur.party_id = p.id
          LEFT JOIN person_name l_name ON p.id = l_name.person_id AND l_name.name_ordinal = 0
          LEFT JOIN person_name f_name ON p.id = f_name.person_id AND f_name.name_ordinal = 1
-         JOIN work_project_series_schema_summary wpss ON coi.work_project_series_schema_id = wpss.id
+         JOIN work_schema_summary wpss ON coi.work_schema_id = wpss.id
          JOIN party par ON p.id = par.id
          JOIN carousel_group cg ON co.carousel_group_id = cg.work_schema_node_id
 GROUP BY p.id, f_name.value, l_name.value, ur.id, par.date_of_birth, cg.name;

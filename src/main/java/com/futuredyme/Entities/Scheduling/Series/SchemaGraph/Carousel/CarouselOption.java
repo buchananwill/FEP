@@ -51,7 +51,7 @@ import java.util.*;
 @Audited
 @Entity
 @Table(name = "carousel_option", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"carousel_id", "work_project_series_schema_id"})
+        @UniqueConstraint(columnNames = {"carousel_id", "work_schema_id"})
 })
 public class CarouselOption implements LongIdentifiable, SelfSerializing<CarouselOption, CarouselOptionDto, Long>, ItemEntityRead<Carousel, CarouselOption, WorkSchema>, IdSettable<Long> {
 
@@ -68,7 +68,7 @@ public class CarouselOption implements LongIdentifiable, SelfSerializing<Carouse
     private Carousel carousel;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "work_project_series_schema_id", nullable = false)
+    @JoinColumn(name = "work_schema_id", nullable = false)
     private WorkSchema workSchema;
 
     @OneToMany(mappedBy = "carouselOption")

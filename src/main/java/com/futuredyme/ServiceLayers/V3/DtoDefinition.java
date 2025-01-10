@@ -397,7 +397,7 @@ WorkProjectSeriesMetricBatchService.class
             )
     ),
 
-    WORK_PROJECT_SERIES_SCHEMA(
+    WORK_SCHEMA(
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},

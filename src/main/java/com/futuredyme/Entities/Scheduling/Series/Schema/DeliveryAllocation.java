@@ -51,7 +51,7 @@ public class DeliveryAllocation implements SelfSerializing<DeliveryAllocation, D
     @GeneratedValue
     private Long id;
 
-    @JoinColumn(name = "work_project_series_schema_id", nullable = false)
+    @JoinColumn(name = "work_schema_id", nullable = false)
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private WorkSchema workSchema;
 
