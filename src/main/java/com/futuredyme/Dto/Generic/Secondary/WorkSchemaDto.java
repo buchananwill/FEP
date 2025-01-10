@@ -20,7 +20,7 @@ public record WorkSchemaDto(
         String name,
         Map<Integer, DeliveryAllocationDto> deliveryAllocations,
         float userToProviderRatio,
-        WorkTypeDto workTypeDto) implements Serializable, DtoWrapper<WorkSchema, WorkSchemaDto, Long>, CollectionDto<DeliveryAllocationDto, Long> {
+        WorkTypeDto workType) implements Serializable, DtoWrapper<WorkSchema, WorkSchemaDto, Long>, CollectionDto<DeliveryAllocationDto, Long> {
     public static WorkSchemaDto extract(WorkSchema workSchema) {
         return new WorkSchemaDto(
                 workSchema.getId(),
@@ -35,7 +35,7 @@ public record WorkSchemaDto(
     }
 
     public Long workTypeId() {
-        return Optional.of(workTypeDto()).map(WorkTypeDto::getId).orElse(null);
+        return Optional.of(workType()).map(WorkTypeDto::getId).orElse(null);
     }
 
     @Override

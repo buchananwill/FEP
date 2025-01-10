@@ -62,7 +62,11 @@ public class WorkTypeData {
     }
 
     public WorkTypeAreaRankDto getWorkTypeAreaRankDto(Long id) {
-        return workTypeAreaIndexDtoMap.get(id);
+        WorkTypeAreaRankDto workTypeAreaRankDto = workTypeAreaIndexDtoMap.get(id);
+        if (workTypeAreaRankDto == null) {
+            throw new IllegalArgumentException(String.format("WorkType id not found: %s", id));
+        }
+        return workTypeAreaRankDto;
     }
 
     @JsonIgnore

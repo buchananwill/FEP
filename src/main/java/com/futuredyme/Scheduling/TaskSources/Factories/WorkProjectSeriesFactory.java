@@ -78,7 +78,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         idealCycleSubspanManager = new IdealCycleSubspanManager(schedulingContext.getTimetableQuery());
         cycleSubspanGroupIndexAllocations = new BitSet(schedulingContext.getTimetableQuery().getCycleSubspanGroupIndexCount());
         this.schedulingContext = schedulingContext;
-        workTypeZeroIndex = schedulingContext.getWorkTypeIndexFromId(workSchema.workTypeDto().getId()).getIndex();
+        workTypeZeroIndex = schedulingContext.getWorkTypeIndexFromId(workSchema.workType().getId()).getIndex();
         this.workProjectSeriesCache.addEntry(this);
 
 

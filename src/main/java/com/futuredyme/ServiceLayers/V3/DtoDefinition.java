@@ -402,7 +402,7 @@ WorkProjectSeriesMetricBatchService.class
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
                     WorkSchemaService.class,
-WorkSchemaBatchService.class
+                    WorkSchemaBatchService.class
             )
     ),
 
@@ -411,7 +411,7 @@ WorkSchemaBatchService.class
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
                     WorkSchemaNodeService.class,
-WorkSchemaNodeBatchService.class
+                    WorkSchemaNodeBatchService.class
             )
     ),
 
@@ -420,7 +420,7 @@ WorkSchemaNodeBatchService.class
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
                     WorkSchemaNodeAssignmentService.class,
-WorkSchemaNodeAssignmentBatchService.class
+                    WorkSchemaNodeAssignmentBatchService.class
             )
     ),
 
@@ -429,7 +429,7 @@ WorkSchemaNodeAssignmentBatchService.class
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
                     WorkTypeService.class,
-WorkTypeBatchService.class
+                    WorkTypeBatchService.class
             )
     ),
 

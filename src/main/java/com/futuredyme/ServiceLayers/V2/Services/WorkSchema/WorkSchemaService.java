@@ -69,7 +69,7 @@ public class WorkSchemaService extends AbstractBaseService<
 
     private WorkSchema createWithoutItems(WorkSchemaDto workSchemaDto) {
 
-        WorkType workType = workTypeService.getOrCreateEntity(workSchemaDto.workTypeDto());
+        WorkType workType = workTypeService.getOrCreateEntity(workSchemaDto.workType());
 
 
                 return new WorkSchema(
@@ -83,7 +83,7 @@ public class WorkSchemaService extends AbstractBaseService<
 
     @Override
     public WorkSchema getOrCreateEntity(WorkSchemaDto workSchemaDto) {
-        WorkType workType = workTypeService.getOrCreateEntity(workSchemaDto.workTypeDto());
+        WorkType workType = workTypeService.getOrCreateEntity(workSchemaDto.workType());
         WorkSchema entity = null;
         if (workSchemaDto.id() != null) {
             Optional<WorkSchema> workSchema = workSchemaRepository.findById(workSchemaDto.id());
@@ -93,7 +93,7 @@ public class WorkSchemaService extends AbstractBaseService<
         }
         if (entity == null) {
             WorkSchemaDto.Builder builder = new WorkSchemaDto.Builder();
-            FieldMapper<WorkSchemaDto, WorkTypeDto, WorkSchemaDto.Builder> fieldMapper = new FieldMapper<>(WorkSchemaDto::workTypeDto, builder::withWorkType);
+            FieldMapper<WorkSchemaDto, WorkTypeDto, WorkSchemaDto.Builder> fieldMapper = new FieldMapper<>(WorkSchemaDto::workType, builder::withWorkType);
             SelectiveCloner<WorkSchemaDto, WorkSchemaDto.Builder> selectiveCloner = new SelectiveCloner<>(
                     workSchemaDto,
                     List.of(fieldMapper),
@@ -157,7 +157,7 @@ public class WorkSchemaService extends AbstractBaseService<
 
     @Override
     protected Specification<WorkSchema> createSpecFromDto(WorkSchemaDto workSchemaDto) {
-        List<WorkType> entitiesFromDtoExampleList = workTypeService.getEntitiesFromDtoExampleList(List.of(workSchemaDto.workTypeDto()));
+        List<WorkType> entitiesFromDtoExampleList = workTypeService.getEntitiesFromDtoExampleList(List.of(workSchemaDto.workType()));
         if (entitiesFromDtoExampleList.isEmpty()) {
             return SpecificationUtils.matchNothing();
         } else {
