@@ -75,7 +75,6 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
 
     private void retrieveSourceListAndQueueBatches(NoOverlapDomainBox noOverlapDomainBox) {
         List<WorkSchemaNodeTaskSource> factoriesForBox = this.taskSourceBoxCache.getTaskSourceList(noOverlapDomainBox);
-
         if (factoriesForBox==null || factoriesForBox.isEmpty()) {
             return;
         }

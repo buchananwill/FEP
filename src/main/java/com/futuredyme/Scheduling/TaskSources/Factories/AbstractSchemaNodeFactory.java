@@ -37,11 +37,7 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
     private final SchedulingContext schedulingContext;
     protected ResourceMonitor resourceMonitor;
     protected NoOverlapDomainBox boxToConstrainCycle;
-
-    protected QueueProcessInterceptor getQueueProcessInterceptor() {
-        return queueProcessInterceptor;
-    }
-
+    private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, CycleWorkerGrouping> outcomeMap = new HashMap<>();
     private QueueProcessInterceptor queueProcessInterceptor;
     private Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTypeBandwidthMap = new HashMap<>();
     private boolean costConstraints = true;
@@ -49,6 +45,10 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
     protected AbstractSchemaNodeFactory(WorkSchemaNodeDto workSchemaNode, SchedulingContext schedulingContext) {
         this.workSchemaNode = workSchemaNode;
         this.schedulingContext = schedulingContext;
+    }
+
+    protected QueueProcessInterceptor getQueueProcessInterceptor() {
+        return queueProcessInterceptor;
     }
 
     @Override
@@ -69,6 +69,7 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
     @Override
     public void receiveWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         assignWorkerInBox(workerGrouping);
+        taskRequest.setOutcome(workerGrouping.unboxWorkerGrouping(taskRequest));
         getWorkerDomainManager().removeDomainAvailability(workerGrouping);
         getEntryTokenManager().setTokenCompleted(taskRequest.getEntryToken());
     }
@@ -84,9 +85,14 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
         }
     }
 
+    protected abstract WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> getWorkerDomainManager();
+
+    protected abstract EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> getEntryTokenManager();
+
     @Override
     public void recallWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         getEntryTokenManager().undoCompletedToken(taskRequest);
+        taskRequest.setOutcome(null);
         if (boxToConstrainCycle != null) {
             boxToConstrainCycle.unassignWorkerGrouping(workerGrouping);
         }
@@ -135,8 +141,6 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
         return getEntryTokenManager().getTotalExpectedAllocation();
     }
 
-    protected abstract EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> getEntryTokenManager();
-
     protected Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> getWorkTypeIndexBandwidthMapForTaskRequest() {
         return workTypeBandwidthMap;
     }
@@ -146,8 +150,6 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
     }
 
     public abstract void setAllocationCostFunctionGenerator(AllocationCostFunctionGenerator allocationCostFunctionGenerator);
-
-    public abstract Set<QueueTreeNodeTask> establishQueueTreeNodeLink(CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode);
 
     @Override
     public Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> getDomainsWithAvailability() {
@@ -200,8 +202,6 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
         resourceMonitor.addObserver(this);
     }
 
-    protected abstract WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> getWorkerDomainManager();
-
     private void fitCanTessellateIntoBox(Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> canTessellate, TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> boxConstrainingCycle) {
         if (canTessellate.isEmpty()) return;
         boxConstrainingCycle.add(canTessellate);
@@ -214,7 +214,7 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
     protected abstract Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> getCanTessellate();
 
     @Nullable
-    public TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> getBoxConstrainingCycle() {
+    public NoOverlapDomainBox getBoxConstrainingCycle() {
         return boxToConstrainCycle;
     }
 
@@ -250,11 +250,11 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
         return Objects.equals(id, that.id);
     }
 
-    protected SchedulingContext getAllocationContext() {
-        return schedulingContext;
-    }
-
     public CycleSubspanGroupIndexDto getCycleSubspanGroup(int i) {
         return getAllocationContext().getTimetableQuery().getCycleSubspanGroupIndexDto(i);
+    }
+
+    protected SchedulingContext getAllocationContext() {
+        return schedulingContext;
     }
 }

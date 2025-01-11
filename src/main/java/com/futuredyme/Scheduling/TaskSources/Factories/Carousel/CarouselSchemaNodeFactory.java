@@ -26,6 +26,7 @@ import com.futuredyme.Scheduling.TaskSources.Factories.AbstractSchemaNodeFactory
 import com.futuredyme.Scheduling.TaskSources.Factories.Managers.AggregateCycleTessellatable;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
+import com.futuredyme.Scheduling.TaskSources.Interfaces.TaskSourceVisitor;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 import org.jetbrains.annotations.NotNull;
 
@@ -413,19 +414,6 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     }
 
     @Override
-    public Set<QueueTreeNodeTask> establishQueueTreeNodeLink(CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode) {
-        Set<QueueTreeNodeTask> serviceProductSeriesNodeLinks = new HashSet<>();
-        taskSources.stream().map(cycleFactory -> {
-                    if (cycleFactory instanceof AbstractSchemaNodeFactory concreteDescendant)
-                        return concreteDescendant.establishQueueTreeNodeLink(cycleSubspanGroup, queueTreeNode);
-                    else return null;
-                })
-                .filter(Objects::nonNull)
-                .forEach(serviceProductSeriesNodeLinks::addAll);
-        return serviceProductSeriesNodeLinks;
-    }
-
-    @Override
     public void setQueueProcessInterceptor(QueueProcessInterceptor queueProcessInterceptor) {
         super.setQueueProcessInterceptor(queueProcessInterceptor);
         taskSources.forEach(ts -> ts.setQueueProcessInterceptor(queueProcessInterceptor));
@@ -434,5 +422,10 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     @Override
     public void signalQueueStepBegin() {
         taskSources.forEach(QueueProcessObserver::signalQueueStepBegin);
+    }
+
+    @Override
+    public void accept(TaskSourceVisitor taskSourceVisitor) {
+        taskSourceVisitor.visitCarouselNode(this, Set.copyOf(taskSources));
     }
 }

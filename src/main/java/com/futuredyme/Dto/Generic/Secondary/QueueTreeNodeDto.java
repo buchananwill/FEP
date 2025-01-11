@@ -1,6 +1,6 @@
 package com.futuredyme.Dto.Generic.Secondary;
 
-import com.futuredyme.Dto.WorkProjectSeriesNodeLinkDto;
+import com.futuredyme.Dto.QueueTreeNodeTaskDto;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.QueueTreeNodeTask;
 
@@ -21,7 +21,7 @@ public record QueueTreeNodeDto(
         Integer netFailureCount,
         Integer batchSize,
         Integer totalAllocationArea,
-        List<WorkProjectSeriesNodeLinkDto> workProjectSeriesNodeLinks) implements Serializable {
+        List<QueueTreeNodeTaskDto> workProjectSeriesNodeLinks) implements Serializable {
 
     private static @NotNull QueueTreeNodeDto getQueueTreeNodeDto(QueueTreeNode queueTreeNode, List<QueueTreeNodeTask> queueTreeNodeTasks) {
         UUID id = queueTreeNode.getId();

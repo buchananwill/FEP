@@ -19,12 +19,12 @@ public class TaskSourceClosure {
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "parent_id", nullable = false)
-    private TaskSource parent;
+    private TaskSourceEntity parent;
 
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "child_id", nullable = false)
-    private TaskSource child;
+    private TaskSourceEntity child;
 
     @Column(name = "depth")
     private Integer depth;

@@ -6,7 +6,7 @@ import com.futuredyme.Dto.*;
 import com.futuredyme.Dto.Generic.Secondary.WorkSchemaDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Dto.ScheduleBom.ScheduleBom;
-import com.futuredyme.Entities.Metrics.CycleBuildMetricExtractor;
+import com.futuredyme.Entities.Metrics.BuildMetricExtractorWithScheduleContext;
 import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItem;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.EntityViews.WorkSchemaNode.ParallelWpsNeededForCarouselOptionDto;
@@ -69,7 +69,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         WorkTypeClassificationBasedState workTypeClassificationBasedState = initializeLiveState(scheduleDto);
         SchedulingContext schedulingContext = getSchedulingContext(workTypeClassificationBasedState, scheduleDto);
         TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> taskQueueBuilder = createTaskQueueBuilder(scheduleDto, schedulingContext);
-        ProcessBuild processBuild = new ProcessBuild(taskQueueBuilder, new CycleBuildMetricExtractor());
+        ProcessBuild processBuild = new ProcessBuild(taskQueueBuilder, new BuildMetricExtractorWithScheduleContext(schedulingContext));
         AutoBuildParametersDto autoBuildParametersDto = scheduleDto.autoBuildParameters();
         Auction.AuctionState auctionState = processBuild.doBuild(autoBuildParametersDto.multiUndoIncrement(), autoBuildParametersDto.multiStepUndoTimeoutMs());
         schedulingContext.setOutcome(auctionState);

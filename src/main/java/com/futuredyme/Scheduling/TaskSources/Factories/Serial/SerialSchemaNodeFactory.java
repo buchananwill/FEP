@@ -25,6 +25,7 @@ import com.futuredyme.Scheduling.TaskSources.Factories.Carousel.CarouselSchemaNo
 import com.futuredyme.Scheduling.TaskSources.Factories.Managers.AggregateCycleTessellatable;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
+import com.futuredyme.Scheduling.TaskSources.Interfaces.TaskSourceVisitor;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -289,6 +290,11 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
     @Override
     public void signalQueueStepBegin() {
         taskSourceSet.forEach(QueueProcessObserver::signalQueueStepBegin);
+    }
+
+    @Override
+    public void accept(TaskSourceVisitor taskSourceVisitor) {
+        taskSourceVisitor.visitSerialNode(this, Set.copyOf(taskSourceSet));
     }
 
     private class DelegateFunction<T> {

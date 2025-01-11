@@ -1,6 +1,9 @@
 package com.futuredyme.Algorithms.HungarianAuction.TaskElements;
 
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
+import lombok.Getter;
+import lombok.Setter;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -9,6 +12,11 @@ public class TaskRequest<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W
     private final TaskSource<T, W> taskSource;
 
     private static final AtomicInteger taskOfferingCounter = new AtomicInteger();
+
+    @Getter
+    @Setter
+    @Nullable
+    private W outcome;
 
     private final EntryToken<T,W> entryToken;
 

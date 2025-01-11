@@ -8,7 +8,7 @@ import java.util.UUID;
 /**
  * DTO for {@link QueueTreeNodeTask}
  */
-public record WorkProjectSeriesNodeLinkDto(
+public record QueueTreeNodeTaskDto(
         Long id,
         UUID workProjectSeriesId,
         Long outcomeId) implements Serializable {

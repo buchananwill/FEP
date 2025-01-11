@@ -15,8 +15,6 @@ import com.futuredyme.Dto.Generic.Secondary.WorkSchemaDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Dto.StaticDeliveryAllocationItemDto;
 import com.futuredyme.Entities.Metrics.BuildMetric;
-import com.futuredyme.Entities.Metrics.QueueTreeNode;
-import com.futuredyme.Entities.Metrics.QueueTreeNodeTask;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.Cache.SchedulingContext;
@@ -28,7 +26,9 @@ import com.futuredyme.Scheduling.TaskSources.Factories.Managers.DeliveryAllocati
 import com.futuredyme.Scheduling.TaskSources.Factories.Managers.FactoryMetricManager;
 import com.futuredyme.Scheduling.TaskSources.Factories.Managers.IdealCycleSubspanManager;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
+import com.futuredyme.Scheduling.TaskSources.Interfaces.TaskSourceVisitor;
 import lombok.Getter;
+import lombok.Setter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -58,18 +58,20 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     // TODO instead of instantiating the WorkProjectSeries directly, and delegating the assignments, use a dedicated manager class.
     // TODO Replace this with a manager class that has a reference to the Master array of CycleWorkerGroupings, and a Bitset to represent the allocated CWGs.
     protected final CycleTessellatable cycleTessellatable;
-    private final BitSet cycleSubspanGroupIndexAllocations;
     protected final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> tokenManager;
+    private final BitSet cycleSubspanGroupIndexAllocations;
     @Getter
     private final WorkSchemaDto workSchema;
     private final SchedulingLiveState workProjectSeriesCache;
+    @Getter
     private final IdealCycleSubspanManager idealCycleSubspanManager;
     private final SchedulingContext schedulingContext;
     private final FactoryMetricManager factoryMetricManager;
     private final WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> workerDomainManager;
+    private final Integer workTypeZeroIndex;
+    @Setter
     private AllocationCostFunctionGenerator allocationCostFunctionGenerator;
     private List<CycleSubspanGroupCostFunction> allocationCostFunctionList;
-    private final Integer workTypeZeroIndex;
 
     public WorkProjectSeriesFactory(WorkSchemaDto workSchema, WorkSchemaNodeDto workSchemaNode, SchedulingContext schedulingContext, @NotNull List<StaticDeliveryAllocationItemDto> staticDeliveryAllocationItemDtos, @NotNull List<DeliveryAllocationDto> deliveryAllocations) {
         super(workSchemaNode, schedulingContext);
@@ -170,10 +172,6 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
                 .orElse(getProviderRequirementCount());
     }
 
-    private Integer getProviderRequirementCount() {
-        return schedulingContext.getProviderRequirementCount(getWorkTypeZeroIndex());
-    }
-
     @Override
     public int getMaxTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         return Optional.ofNullable(getWorkTypeIndexBandwidthMapForTaskRequest(taskRequest))
@@ -195,6 +193,10 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         return Math.toIntExact(workTypeZeroIndex);
     }
 
+    private Integer getProviderRequirementCount() {
+        return schedulingContext.getProviderRequirementCount(getWorkTypeZeroIndex());
+    }
+
     private void acquireCostFunctionList(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         log.debug(String.format("Acquiring cost function factory %d", getId()));
 
@@ -202,25 +204,6 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         allocationCostFunctionList = allocationCostFunctionGenerator.apply(this, taskRequest);
 //        if (!this.isCostConstraints())
 //            allocationCostFunctionList.forEach(costFunction -> costFunction.setActive(false));
-    }
-
-    public void setAllocationCostFunctionGenerator(AllocationCostFunctionGenerator allocationCostFunctionGenerator) {
-        this.allocationCostFunctionGenerator = allocationCostFunctionGenerator;
-    }
-
-    // TODO Could find the WorkProjectSeries from QueueTreeNode -> BuildMetric -> Schedule -> this.workProjectSeriesId
-    public Set<QueueTreeNodeTask> establishQueueTreeNodeLink(CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode) {
-        return factoryMetricManager.establishQueueTreeNodeLink(cycleSubspanGroup, queueTreeNode);
-    }
-
-    @Override
-    protected WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> getWorkerDomainManager() {
-        return this.workerDomainManager;
-    }
-
-    @Override
-    protected EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> getEntryTokenManager() {
-        return this.tokenManager;
     }
 
     @Override
@@ -240,15 +223,6 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         allocationCostFunctionList = null;
     }
 
-    public IdealCycleSubspanManager getIdealCycleSubspanManager() {
-        return idealCycleSubspanManager;
-    }
-
-    @Override
-    protected Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> getCanTessellate() {
-        return this.cycleTessellatable.getShape();
-    }
-
     @Override
     public void recallWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
         CycleSubspanGroupIndexDto cycleSubSpanGroup = workerGrouping.unboxWorkerGrouping(taskRequest).getCycleSubspanGroupIndexDto();
@@ -262,7 +236,6 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     protected TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> processTaskRequestQuery(@Nullable Integer size) {
         TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest = size == null ? getEntryTokenManager().getNextUnallocatedTask() : getEntryTokenManager().getTaskOfSize(size);
         Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTypeBandwidthMap = getWorkTypeIndexBandwidthMapForTaskRequest();
-        HashSet<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskRequests = new HashSet<>(workTypeBandwidthMap.keySet());
         int sizeBefore = workTypeBandwidthMap.size();
         Map<Integer, Integer> baselineBandwidthMap = workTypeBandwidthMap.computeIfAbsent(taskRequest, k -> new HashMap<>());
         int sizeAfter = workTypeBandwidthMap.size();
@@ -272,6 +245,21 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         int baselineBandwidth = getBaselineBandwidth();
         baselineBandwidthMap.compute(getWorkTypeZeroIndex(), (k, v) -> v == null ? baselineBandwidth : v + baselineBandwidth);
         return taskRequest;
+    }
+
+    @Override
+    protected EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> getEntryTokenManager() {
+        return this.tokenManager;
+    }
+
+    @Override
+    protected WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> getWorkerDomainManager() {
+        return this.workerDomainManager;
+    }
+
+    @Override
+    protected Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> getCanTessellate() {
+        return this.cycleTessellatable.getShape();
     }
 
     @Override
@@ -329,12 +317,12 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
 
     }
 
-    public Set<CycleSubspanGroupIndexDto> getAllocationSet() {
-        return cycleSubspanGroupIndexAllocations.stream().mapToObj(this::getCycleSubspanGroup).collect(Collectors.toSet());
-    }
-
     public Set<Integer> getCycleSubspanIndexAllocationSet() {
         return getAllocationSet().stream().map(CycleSubspanGroupIndexDto::getCycleSubspanIndexIntSetZeroIndexed).flatMap(Collection::stream).collect(Collectors.toSet());
+    }
+
+    public Set<CycleSubspanGroupIndexDto> getAllocationSet() {
+        return cycleSubspanGroupIndexAllocations.stream().mapToObj(this::getCycleSubspanGroup).collect(Collectors.toSet());
     }
 
     /**
@@ -370,5 +358,10 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         }
         return false;
 
+    }
+
+    @Override
+    public void accept(TaskSourceVisitor taskSourceVisitor) {
+        taskSourceVisitor.visitNode(this);
     }
 }
