@@ -28,10 +28,22 @@ public class QueueTreeNodeTask {
     @NotAudited
     private QueueTreeNode queueTreeNode;
 
+    @ManyToOne
+    @JoinColumn(name = "task_source_id")
+    private TaskSource taskSource;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "outcome_id")
     @Nullable
     private CycleSubspanGroup outcome = null;
+
+    public TaskSource getTaskSource() {
+        return taskSource;
+    }
+
+    public void setTaskSource(TaskSource taskSource) {
+        this.taskSource = taskSource;
+    }
 
     protected QueueTreeNodeTask() {
 

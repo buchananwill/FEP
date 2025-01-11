@@ -51,9 +51,6 @@ public class QueueTreeNode {
     @Column(name = "node_number", nullable = false)
     private Integer nodeNumber;
 
-    @Column(name = "task_size", nullable = false)
-    private Integer taskSize;
-
     @Column(name = "success_count")
     private Integer successCount;
 
@@ -80,7 +77,6 @@ public class QueueTreeNode {
         this.successCount = successCount;
         this.failureCount = failureCount;
         this.buildMetric = buildMetric;
-        this.taskSize = cycleFactoryTaskBatch.getTaskSize();
 
     }
 
