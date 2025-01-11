@@ -39,4 +39,8 @@ public class TaskCost {
     public void resetProduct() {
         product = 1;
     }
+
+    public boolean isFinite() {
+        return getFinalValue() != Double.POSITIVE_INFINITY;
+    }
 }

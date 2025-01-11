@@ -26,6 +26,7 @@ public class TaskRequest<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W
         return taskSource;
     }
 
+    // TODO Why is this class avoiding storing TaskCosts that are infinity?
     public double getCost(WorkerGrouping<T,W> workerGrouping) {
         return mapWorkerGroupingTaskCost.getOrDefault(workerGrouping, new TaskCost(Double.POSITIVE_INFINITY)).getFinalValue();
     }
@@ -66,7 +67,7 @@ public class TaskRequest<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W
     }
 
 
-    public void tenderGroupingCosts(Set<WorkerGrouping<T,W>> unassignedWorkerGroupings) {
+    public void tenderGroupingCosts(Collection<WorkerGrouping<T,W>> unassignedWorkerGroupings) {
 
         for (WorkerGrouping<T,W> workerGrouping : unassignedWorkerGroupings
              ) {
@@ -78,8 +79,10 @@ public class TaskRequest<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W
         if (mapWorkerGroupingTaskCost.containsKey(workerGrouping))
             return;
         TaskCost cost = workerGrouping.calculateTotalCost(this);
-        if (cost.getFinalValue()==Double.POSITIVE_INFINITY)
+        if (cost.getFinalValue()==Double.POSITIVE_INFINITY) {
+            mapWorkerGroupingTaskCost.put(workerGrouping, cost);
             return;
+        }
         modifyValueSum(workerGrouping, cost.getFinalValue());
     }
 

@@ -2,6 +2,7 @@ package com.futuredyme.Algorithms.HungarianAuction.TaskElements;
 
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 
+import java.util.Collection;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -17,7 +18,7 @@ public class DoNothingTask<T extends TaskSource<T,W>, W extends WorkerGrouping<T
     }
 
     @Override
-    public void tenderGroupingCosts(Set<WorkerGrouping<T,W>> unassignedWorkerGroupings) {
+    public void tenderGroupingCosts(Collection<WorkerGrouping<T,W>> unassignedWorkerGroupings) {
         for (WorkerGrouping<T,W> worker: unassignedWorkerGroupings
         ) {
             TaskCost cost = new TaskCost(0);

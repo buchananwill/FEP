@@ -114,7 +114,7 @@ public final class CycleSubspanGroupIndexDto implements Serializable, DtoWrapper
     public boolean equals(Object obj) {
         if (obj == this) return true;
         if (obj == null || obj.getClass() != this.getClass()) return false;
-        var that = (CycleSubspanGroupIndexDto) obj;
+        CycleSubspanGroupIndexDto that = (CycleSubspanGroupIndexDto) obj;
         return Objects.equals(this.cycleSubspanGroupId, that.cycleSubspanGroupId) &&
                 Objects.equals(this.cycleSubspanIndexList, that.cycleSubspanIndexList) &&
                 Objects.equals(this.cycleSubspanGroupIndex, that.cycleSubspanGroupIndex) &&
