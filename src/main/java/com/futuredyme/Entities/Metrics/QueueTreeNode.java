@@ -11,18 +11,17 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
-@Getter
 @NamedEntityGraph(
         name = QueueTreeNode.QUEUE_TREE_NODE_GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "nodeNumber"),
                 @NamedAttributeNode(value = "taskSize"),
-                @NamedAttributeNode(value = "degreeOfNesting"),
                 @NamedAttributeNode(value = "successCount"),
                 @NamedAttributeNode(value = "failureCount"),
                 @NamedAttributeNode(value = "buildMetric", subgraph = "buildMetric.subgraph"),
@@ -40,20 +39,20 @@ import java.util.stream.Collectors;
 @Table(name = AcademicConstants.QUEUETREENODE_TABLE_NAME, uniqueConstraints = {
         @UniqueConstraint(name = "uc_queue_tree_node_node_number", columnNames = {"node_number", "build_metric_id"})
 })
+@Getter
+@Setter
 public class QueueTreeNode {
     public static final String QUEUE_TREE_NODE_GRAPH = "QueueTreeNode.graph";
     @Id
     @Column(name = "id", nullable = false)
-    private UUID id;
+    @GeneratedValue
+    private Long id;
 
     @Column(name = "node_number", nullable = false)
     private Integer nodeNumber;
 
     @Column(name = "task_size", nullable = false)
     private Integer taskSize;
-
-    @Column(name = "degree_of_nesting", nullable = false)
-    private Integer degreeOfNesting;
 
     @Column(name = "success_count")
     private Integer successCount;
@@ -66,26 +65,33 @@ public class QueueTreeNode {
     private BuildMetric buildMetric;
 
     @OneToMany(mappedBy = "queueTreeNode", cascade = {CascadeType.ALL})
-    private Set<WorkProjectSeriesNodeLink> workProjectSeriesNodeLinks = new HashSet<>();
+    private Set<QueueTreeNodeTask> queueTreeNodeTasks = new HashSet<>();
 
-    public QueueTreeNode() {
+    /**
+     * For HIBERNATE
+     * */
+    protected QueueTreeNode() {
     }
 
 
 
-    public QueueTreeNode(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryTaskBatch, Integer nodeNumber, Integer successCount, Integer failureCount, BuildMetric buildMetric) {
-        this.id = UUID.randomUUID();
+    protected QueueTreeNode(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryTaskBatch, Integer nodeNumber, Integer successCount, Integer failureCount, BuildMetric buildMetric) {
         this.nodeNumber = nodeNumber;
         this.successCount = successCount;
         this.failureCount = failureCount;
         this.buildMetric = buildMetric;
-        this.buildMetric.getQueueTreeNodes().add(this);
         this.taskSize = cycleFactoryTaskBatch.getTaskSize();
-        this.degreeOfNesting = cycleFactoryTaskBatch.getDegreeOfNesting();
 
     }
 
-    public void generateNodeLinks(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryTaskBatch) {
+    protected QueueTreeNode(Integer nodeNumber, BuildMetric buildMetric, SuccessFailureExtractor successFailureExtractor) {
+        setBuildMetric(buildMetric);
+        setNodeNumber(nodeNumber);
+        setSuccessCount(successFailureExtractor.getSuccessCount(nodeNumber));
+        setFailureCount(successFailureExtractor.getFailureCount(nodeNumber));
+    }
+
+    public void addTasks(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryTaskBatch) {
         Map<TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping>> collect = cycleFactoryTaskBatch.getOutcomes().stream().collect(Collectors.toMap(
                 assignment -> assignment.task().getTaskSource(),
                 Assignment::workerGrouping
@@ -121,41 +127,6 @@ public class QueueTreeNode {
         if (this == o) return true;
         if (!(o instanceof QueueTreeNode that)) return false;
         return id.equals(that.getId());
-    }
-
-    protected QueueTreeNode setId(UUID id) {
-        this.id = id;
-        return this;
-    }
-
-    public QueueTreeNode setDegreeOfNesting(Integer degreeOfNesting) {
-        this.degreeOfNesting = degreeOfNesting;
-        return this;
-    }
-
-    public QueueTreeNode setTaskSize(Integer taskSize) {
-        this.taskSize = taskSize;
-        return this;
-    }
-
-    public QueueTreeNode setNodeNumber(Integer nodeNumber) {
-        this.nodeNumber = nodeNumber;
-        return this;
-    }
-
-    public QueueTreeNode setBuildMetric(BuildMetric buildMetric) {
-        this.buildMetric = buildMetric;
-        return this;
-    }
-
-    public QueueTreeNode setFailureCount(Integer failureCount) {
-        this.failureCount = failureCount;
-        return this;
-    }
-
-    public QueueTreeNode setSuccessCount(Integer successCount) {
-        this.successCount = successCount;
-        return this;
     }
 
 

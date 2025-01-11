@@ -13,7 +13,7 @@ import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
-import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
+import com.futuredyme.Entities.Metrics.QueueTreeNodeTask;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.Cache.SchedulingContext;
@@ -147,7 +147,7 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
 
     public abstract void setAllocationCostFunctionGenerator(AllocationCostFunctionGenerator allocationCostFunctionGenerator);
 
-    public abstract Set<WorkProjectSeriesNodeLink> establishQueueTreeNodeLink(CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode);
+    public abstract Set<QueueTreeNodeTask> establishQueueTreeNodeLink(CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode);
 
     @Override
     public Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> getDomainsWithAvailability() {

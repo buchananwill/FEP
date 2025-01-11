@@ -1,12 +1,12 @@
 package com.futuredyme.Dto;
 
-import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
+import com.futuredyme.Entities.Metrics.QueueTreeNodeTask;
 
 import java.io.Serializable;
 import java.util.UUID;
 
 /**
- * DTO for {@link WorkProjectSeriesNodeLink}
+ * DTO for {@link QueueTreeNodeTask}
  */
 public record WorkProjectSeriesNodeLinkDto(
         Long id,

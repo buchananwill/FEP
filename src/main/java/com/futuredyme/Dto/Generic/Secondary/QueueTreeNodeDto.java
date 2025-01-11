@@ -2,7 +2,7 @@ package com.futuredyme.Dto.Generic.Secondary;
 
 import com.futuredyme.Dto.WorkProjectSeriesNodeLinkDto;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
-import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
+import com.futuredyme.Entities.Metrics.QueueTreeNodeTask;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -23,12 +23,12 @@ public record QueueTreeNodeDto(
         Integer totalAllocationArea,
         List<WorkProjectSeriesNodeLinkDto> workProjectSeriesNodeLinks) implements Serializable {
 
-    private static @NotNull QueueTreeNodeDto getQueueTreeNodeDto(QueueTreeNode queueTreeNode, List<WorkProjectSeriesNodeLink> workProjectSeriesNodeLinks) {
+    private static @NotNull QueueTreeNodeDto getQueueTreeNodeDto(QueueTreeNode queueTreeNode, List<QueueTreeNodeTask> queueTreeNodeTasks) {
         UUID id = queueTreeNode.getId();
         Integer nodeNumber = queueTreeNode.getNodeNumber();
         Integer degreeOfNesting = queueTreeNode.getDegreeOfNesting();
         Integer taskSize = queueTreeNode.getTaskSize();
-        int batchSize = workProjectSeriesNodeLinks.size();
+        int batchSize = queueTreeNodeTasks.size();
         int totalAllocationArea = taskSize * batchSize;
         Integer failureCount = Optional.ofNullable(queueTreeNode.getFailureCount()).orElse(0);
         Integer successCount = Optional.ofNullable(queueTreeNode.getSuccessCount()).orElse(0);
@@ -42,7 +42,7 @@ public record QueueTreeNodeDto(
                 netFailureCount,
                 batchSize,
                 totalAllocationArea,
-                workProjectSeriesNodeLinks.stream().map(WorkProjectSeriesNodeLink::convertToDto).toList()
+                queueTreeNodeTasks.stream().map(QueueTreeNodeTask::convertToDto).toList()
         );
     }
 
@@ -72,7 +72,7 @@ public record QueueTreeNodeDto(
     }
 
     public static QueueTreeNodeDto extract(QueueTreeNode queueTreeNode) {
-        Set<WorkProjectSeriesNodeLink> workProjectSeriesNodeLinks = queueTreeNode.getWorkProjectSeriesNodeLinks();
-        return QueueTreeNodeDto.getQueueTreeNodeDto(queueTreeNode, new ArrayList<>(workProjectSeriesNodeLinks));
+        Set<QueueTreeNodeTask> queueTreeNodeTasks = queueTreeNode.getQueueTreeNodeTasks();
+        return QueueTreeNodeDto.getQueueTreeNodeDto(queueTreeNode, new ArrayList<>(queueTreeNodeTasks));
     }
 }

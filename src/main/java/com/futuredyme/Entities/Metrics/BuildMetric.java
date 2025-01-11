@@ -160,8 +160,10 @@ public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory,
         return queueTreeNodes;
     }
 
-    public BuildMetric setQueueTreeNodes(Set<QueueTreeNode> queueTreeNodes) {
-        this.queueTreeNodes = queueTreeNodes;
-        return this;
+    public QueueTreeNode addNode(Integer nodeNumber, SuccessFailureExtractor successFailureExtractor) {
+        QueueTreeNode queueTreeNode = new QueueTreeNode(nodeNumber, this, successFailureExtractor);
+        this.queueTreeNodes.add(queueTreeNode);
+        return queueTreeNode;
     }
+
 }

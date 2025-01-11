@@ -4,7 +4,7 @@ import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Entities.Metrics.BuildMetric;
 import com.futuredyme.Entities.Metrics.QueueTreeNode;
 import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric;
-import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
+import com.futuredyme.Entities.Metrics.QueueTreeNodeTask;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import lombok.Getter;
@@ -66,9 +66,9 @@ public class FactoryMetricManager {
      * Called at the termination of an automated scheduling run,
      * to record which (if any) {@link CycleSubspanGroup} were allocated at which {@link QueueTreeNode}.
      * */
-    public Set<WorkProjectSeriesNodeLink> establishQueueTreeNodeLink(CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode) {
+    public Set<QueueTreeNodeTask> establishQueueTreeNodeLink(CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode) {
         return getWorkProjectSeries(queueTreeNode.getBuildMetric().getSchedule().getWorkProjectSeries()).map(wps -> {
-            return new HashSet<>(Collections.singleton(new WorkProjectSeriesNodeLink(wps, cycleSubspanGroup, queueTreeNode)));
+            return new HashSet<>(Collections.singleton(new QueueTreeNodeTask(cycleSubspanGroup, queueTreeNode)));
         }).orElseGet(HashSet::new);
     }
 

@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.Repositories;
 
-import com.futuredyme.Entities.Metrics.WorkProjectSeriesNodeLink;
+import com.futuredyme.Entities.Metrics.QueueTreeNodeTask;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface WorkProjectSeriesNodeLinkRepository extends JpaRepository<WorkProjectSeriesNodeLink, Long> {
+public interface WorkProjectSeriesNodeLinkRepository extends JpaRepository<QueueTreeNodeTask, Long> {
 }

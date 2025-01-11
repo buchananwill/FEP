@@ -10,7 +10,7 @@ import com.futuredyme.Algorithms.QueueTree.BuildMetricExtractor;
 
 import java.util.*;
 
-public class CycleBuildMetricExtractor implements BuildMetricExtractor<WorkProjectSeriesFactory, CycleWorkerGrouping, BuildMetric> {
+public class CycleBuildMetricExtractor implements BuildMetricExtractor<WorkProjectSeriesFactory, CycleWorkerGrouping, BuildMetric>, SuccessFailureExtractor {
     private final BuildMetric buildMetric = new BuildMetric();
 
     private final Map<Integer, Integer> successMap = new HashMap<>();
@@ -73,8 +73,8 @@ public class CycleBuildMetricExtractor implements BuildMetricExtractor<WorkProje
         int nodeCount = 0;
         while (taskBatchIterator.hasNext()) {
             TaskBatch<WorkProjectSeriesFactory,CycleWorkerGrouping> next = taskBatchIterator.next();
-            QueueTreeNode queueTreeNode = new QueueTreeNode(next, nodeCount, successMap.get(nodeCount), failureMap.get(nodeCount), buildMetric);
-            queueTreeNode.generateNodeLinks(next);
+            QueueTreeNode queueTreeNode = buildMetric.addNode(nodeCount, this);
+            queueTreeNode.addTasks(next);
             nodeCount++;
             next.getTasks().stream()
                     .map(TaskRequest::getTaskSource)
@@ -86,4 +86,13 @@ public class CycleBuildMetricExtractor implements BuildMetricExtractor<WorkProje
 
     }
 
+    @Override
+    public int getSuccessCount(int nodeNumber) {
+        return successMap.getOrDefault(nodeNumber, 0);
+    }
+
+    @Override
+    public int getFailureCount(int nodeNumber) {
+        return failureMap.getOrDefault(nodeNumber, 0);
+    }
 }
