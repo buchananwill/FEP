@@ -137,6 +137,11 @@ public abstract class AbstractSchemaNodeFactory implements WorkSchemaNodeTaskSou
     }
 
     @Override
+    public Long getWorkSchemaNodeId() {
+        return getWorkSchemaNode().getId();
+    }
+
+    @Override
     public int getTotalExpectedAllocationVolume() {
         return getEntryTokenManager().getTotalExpectedAllocation();
     }

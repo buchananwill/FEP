@@ -5,6 +5,7 @@ import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
+import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -16,7 +17,7 @@ import java.util.List;
 @Getter
 @Setter
 @Entity
-@Table(name = "task_source", schema = "org_some_data")
+@Table(name = "task_source_entity")
 public class TaskSourceEntity implements ClosureNode<TaskSourceEntity, TaskSourceClosure> {
 
     @Transient
@@ -46,11 +47,15 @@ public class TaskSourceEntity implements ClosureNode<TaskSourceEntity, TaskSourc
     @OneToMany(mappedBy = "parent")
     private List<TaskSourceClosure> closuresAsParent = new ArrayList<>();
 
+    @OneToMany(mappedBy = "taskSourceEntity", cascade = CascadeType.ALL)
+    private List<TaskSourceCycleSubspanGroupMetric> taskSourceCycleSubspanGroupMetrics = new ArrayList<>();
+
     /**
      * HIBERNATE
      * */
     protected TaskSourceEntity() {
     }
+
 
     public TaskSourceEntity(Schedule schedule, Organization organization, WorkSchemaNode workSchemaNode) {
         this.schedule = schedule;
@@ -58,7 +63,11 @@ public class TaskSourceEntity implements ClosureNode<TaskSourceEntity, TaskSourc
         this.workSchemaNode = workSchemaNode;
     }
 
-
+    public TaskSourceCycleSubspanGroupMetric addCycleSubspanGroupMetric(CycleSubspanGroup cycleSubspanGroup) {
+        TaskSourceCycleSubspanGroupMetric taskSourceCycleSubspanGroupMetric = new TaskSourceCycleSubspanGroupMetric(this, cycleSubspanGroup);
+        taskSourceCycleSubspanGroupMetrics.add(taskSourceCycleSubspanGroupMetric);
+        return taskSourceCycleSubspanGroupMetric;
+    }
 
 
 }

@@ -10,6 +10,6 @@ public interface TaskSourceVisitor {
 
     void visitCarouselNode(CarouselSchemaNodeFactory carouselSchemaNodeFactory, Collection<WorkSchemaNodeTaskSource> childNodes);
     void visitSerialNode(SerialSchemaNodeFactory carouselSchemaNodeFactory, Collection<WorkSchemaNodeTaskSource> childNodes);
-    void visitNode(WorkSchemaNodeTaskSource workSchemaNodeTaskSource);
+    void visitLeafNode(WorkProjectSeriesFactory workProjectSeriesFactory);
 
 }

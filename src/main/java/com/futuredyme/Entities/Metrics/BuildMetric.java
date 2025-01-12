@@ -50,10 +50,7 @@ public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory,
     @MapsId
     private Schedule schedule;
 
-    @OneToMany(mappedBy = "buildMetric", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private Set<TaskSourceCycleSubspanGroupMetric> taskSourceCycleSubspanGroupMetrics = new HashSet<>();
-
-    @OneToMany(mappedBy = "buildMetric", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "buildMetric", orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<QueueTreeNode> queueTreeNodes = new HashSet<>();
 
     @Setter

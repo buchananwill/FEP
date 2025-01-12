@@ -11,7 +11,7 @@ import java.util.List;
 @Getter
 @Setter
 @Entity
-@Table(name = "task_source_closure", schema = "org_some_data")
+@Table(name = "task_source_closure")
 public class TaskSourceClosure implements Closure<TaskSourceEntity, TaskSourceClosure> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "task_source_closure_id_gen")
@@ -38,6 +38,9 @@ public class TaskSourceClosure implements Closure<TaskSourceEntity, TaskSourceCl
     public TaskSourceClosure(TaskSourceEntity parent, TaskSourceEntity child) {
         this.parent = parent;
         this.child = child;
+    }
+
+    public TaskSourceClosure() {
     }
 
     @Override

@@ -3046,9 +3046,6 @@ create table task_source_cycle_subspan_group_metric
     task_source_entity_id  bigint  not null
         constraint fkoakndyoqa774jmjcwdiwsxvpx
             references task_source_entity (id),
-    build_metric_id        bigint  not null
-        constraint fk_task_source_cycle_subspan_group_metric_on_build_metric
-            references build_metric,
     cycle_subspan_group_id bigint  not null
         constraint fk_ts_csg_constraint
             references cycle_subspan_group,

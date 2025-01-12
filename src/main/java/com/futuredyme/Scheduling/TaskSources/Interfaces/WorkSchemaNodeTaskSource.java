@@ -25,6 +25,8 @@ public interface WorkSchemaNodeTaskSource extends DomainConstrainedTaskSource<Wo
 
     WorkSchemaNodeDto getWorkSchemaNode();
 
+    Long getWorkSchemaNodeId();
+
     int getTotalExpectedAllocationVolume();
 
     List<WorkProjectSeriesAssignment> mapToAssignment(BiFunction<WorkProjectSeriesFactory, WorkSchemaNodeDto, WorkProjectSeriesAssignment> assignmentMapper);

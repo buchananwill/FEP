@@ -66,6 +66,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     @Getter
     private final IdealCycleSubspanManager idealCycleSubspanManager;
     private final SchedulingContext schedulingContext;
+    @Getter
     private final FactoryMetricManager factoryMetricManager;
     private final WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> workerDomainManager;
     private final Integer workTypeZeroIndex;
@@ -362,6 +363,6 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
 
     @Override
     public void accept(TaskSourceVisitor taskSourceVisitor) {
-        taskSourceVisitor.visitNode(this);
+        taskSourceVisitor.visitLeafNode(this);
     }
 }
