@@ -40,7 +40,8 @@ public class QueueTreeNode {
     public static final String QUEUE_TREE_NODE_GRAPH = "QueueTreeNode.graph";
     @Id
     @Column(name = "id", nullable = false)
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "queue_tree_node_id_gen")
+    @SequenceGenerator(name = "queue_tree_node_id_gen", sequenceName = "queue_tree_node_id_seq", allocationSize = 1)
     private Long id;
 
     @Column(name = "node_number", nullable = false)

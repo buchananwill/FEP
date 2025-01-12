@@ -18,10 +18,6 @@ import org.hibernate.envers.NotAudited;
 @Setter
 public class QueueTreeNodeTask {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE)
-    @Column(name = "id", nullable = false)
-    private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "queue_tree_node_id")
@@ -36,6 +32,12 @@ public class QueueTreeNodeTask {
     @JoinColumn(name = "cycle_subspan_group_id")
     @Nullable
     private CycleSubspanGroup cycleSubspanGroup = null;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "queue_tree_node_task_id_gen")
+    @SequenceGenerator(name = "queue_tree_node_task_id_gen", sequenceName = "queue_tree_node_task_id_seq", allocationSize = 1)
+    @Column(name = "id", nullable = false)
+    private Long id;
 
     /**
      * HIBERNATE

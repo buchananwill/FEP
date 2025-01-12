@@ -51,7 +51,7 @@ public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory,
     private Schedule schedule;
 
     @OneToMany(mappedBy = "buildMetric", orphanRemoval = true, fetch = FetchType.LAZY)
-    private Set<QueueTreeNode> queueTreeNodes = new HashSet<>();
+    private List<QueueTreeNode> queueTreeNodes = new ArrayList<>();
 
     @Setter
     @Enumerated(EnumType.STRING)
@@ -73,7 +73,7 @@ public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory,
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(id, 31);
     }
 
     @Override
@@ -101,7 +101,9 @@ public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory,
     }
 
     public List<Integer> getQueueProgressList() {
-        return Optional.ofNullable(queueProgress).map(IntegerListSerializer::deserializeList).orElse(Collections.emptyList());
+        return Optional.ofNullable(queueProgress)
+                .map(IntegerListSerializer::deserializeList)
+                .orElse(Collections.emptyList());
     }
 
 }
