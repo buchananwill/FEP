@@ -15,9 +15,11 @@ public class AsyncBuildCompleter {
 
     private static final Logger log = LoggerFactory.getLogger(AsyncBuildCompleter.class);
     private final SchedulingPostProcessor schedulingPostProcessor;
+    private final BuildMetricPostProcessor buildMetricPostProcessor;
 
-    public AsyncBuildCompleter(SchedulingPostProcessor schedulingPostProcessor) {
+    public AsyncBuildCompleter(SchedulingPostProcessor schedulingPostProcessor, BuildMetricPostProcessor buildMetricPostProcessor) {
         this.schedulingPostProcessor = schedulingPostProcessor;
+        this.buildMetricPostProcessor = buildMetricPostProcessor;
     }
 
 
@@ -27,6 +29,7 @@ public class AsyncBuildCompleter {
                 try {
                     SchedulingContext schedulingContext = builderBean.attemptScheduling(scheduleDto);
                     schedulingPostProcessor.processTerminatedScheduleAttempt(schedulingContext, scheduleDto);
+                    buildMetricPostProcessor.saveBuildMetrics(schedulingContext, scheduleDto);
                 } catch (Exception e) {
                     log.error(e.getMessage());
                     log.error(Arrays.toString(e.getStackTrace()));

@@ -6,6 +6,7 @@ import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkSchemaDto;
 import com.futuredyme.Dto.ScheduleBom.ScheduleBom;
 import com.futuredyme.Dto.ScheduleDto;
+import com.futuredyme.Entities.Metrics.BuildMetricExtractorWithScheduleContext;
 import com.futuredyme.EntityViews.WorkSchemaNode.ParallelWpsNeededForCarouselOptionDto;
 import com.futuredyme.EntityViews.WorkTypeAreaRankDto;
 import com.futuredyme.Scheduling.Build.Boxes.BoxSupplier;
@@ -31,6 +32,8 @@ public class SchedulingContextImpl implements SchedulingContext {
     private static final Logger log = LoggerFactory.getLogger(SchedulingContextImpl.class);
     private final Map<ResourceType, ResourceFlowQueryHandler> resourceFlowQueryHandlerMap;
     @Getter
+    private final BuildMetricExtractorWithScheduleContext buildMetricExtractor;
+    @Getter
     private final ScheduleDto scheduleDto;
     private final Map<Long, ParallelWpsNeededForCarouselOptionDto> optionMap;
     private final Map<Long, WorkSchemaDto> schemaDtoMap;
@@ -52,6 +55,7 @@ public class SchedulingContextImpl implements SchedulingContext {
         this.timetableQuery = new TimetableQuery(scheduleBom.getCycleData().getCycleSubspanGroupIndexDtos());
         this.scheduleBom = scheduleBom;
         this.partyBoxCache = new HashMapOrganizationBoxCache(new BoxSupplier(new CycleDomainFactory(this.timetableQuery)));
+        buildMetricExtractor = new BuildMetricExtractorWithScheduleContext(this);
     }
 
     @Override
@@ -70,6 +74,11 @@ public class SchedulingContextImpl implements SchedulingContext {
         resourceFlowQueryHandlerMap.values().forEach(handler -> {
             log.info("Number of queries cached: {}", handler.getCacheSize());
         });
+    }
+
+    @Override
+    public boolean succeeded() {
+        return Optional.ofNullable(outcome).map(state -> state.equals(Auction.AuctionState.SUCCESS)).orElse(false);
     }
 
     @Override

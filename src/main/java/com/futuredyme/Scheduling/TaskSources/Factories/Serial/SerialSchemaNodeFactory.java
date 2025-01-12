@@ -224,14 +224,6 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
         });
     }
 
-    @Override
-    public Set<QueueTreeNodeTask> establishQueueTreeNodeLink(CycleSubspanGroup cycleSubspanGroup, QueueTreeNode queueTreeNode) {
-        return coalesceSourceStream(getWorkSchemaNodeTaskSources(), source -> {
-            if (source instanceof AbstractSchemaNodeFactory concreteChild)
-                return concreteChild.establishQueueTreeNodeLink(cycleSubspanGroup, queueTreeNode);
-            else return new HashSet<>();
-        }).collect(Collectors.toSet());
-    }
 
     @Override
     protected WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> getWorkerDomainManager() {

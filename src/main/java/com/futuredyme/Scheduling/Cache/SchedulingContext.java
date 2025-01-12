@@ -1,6 +1,7 @@
 package com.futuredyme.Scheduling.Cache;
 
 import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
+import com.futuredyme.Entities.Metrics.BuildMetricExtractorWithScheduleContext;
 import com.futuredyme.Scheduling.Build.TasksWithBoxes.TaskSourceBoxCache;
 import org.jetbrains.annotations.Nullable;
 
@@ -18,4 +19,8 @@ public interface SchedulingContext extends SchedulingFramework {
     Auction.AuctionState getOutcome();
 
     TaskSourceBoxCache getTaskSourceBoxCache();
+
+    BuildMetricExtractorWithScheduleContext getBuildMetricExtractor();
+
+    boolean succeeded();
 }

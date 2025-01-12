@@ -53,8 +53,9 @@ public class BuildMetricExtractorWithScheduleContext implements BuildMetricExtra
     }
 
 
-    public BuildMetric getBuildMetric(Schedule schedule, IdToEntitiesMapper idToEntitiesMapper, Consumer<List<TaskSourceEntity>> saveTaskSourceEntities, Consumer<List<QueueTreeNode>> queueTreeNodeSaver) {
+    public BuildMetric getBuildMetric(Schedule schedule, IdToEntitiesMapper idToEntitiesMapper, Consumer<List<TaskSourceEntity>> saveTaskSourceEntities, Consumer<List<QueueTreeNode>> queueTreeNodeSaver, Consumer<BuildMetric> buildMetricSaver) {
         addDataToBaseBuildMetric(schedule);
+        buildMetricSaver.accept(buildMetric);
         logFinalQueueMetrics(idToEntitiesMapper, saveTaskSourceEntities, queueTreeNodeSaver);
         return buildMetric;
     }
@@ -114,8 +115,10 @@ public class BuildMetricExtractorWithScheduleContext implements BuildMetricExtra
 
         int nodeCount = 0;
         while (taskBatchIterator.hasNext()) {
+            TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> next = taskBatchIterator.next();
             QueueTreeNode queueTreeNode = buildMetric.addNode(nodeCount, this);
             queueTreeNodeList.add(queueTreeNode);
+            queueTreeNode.setTaskSize(next.getTaskSize());
             nodeCount++;
         }
 

@@ -24,8 +24,6 @@ public interface TaskBatch<T extends TaskSource<T, W>, W extends WorkerGrouping<
 
     void blackListCurrentState();
 
-    int getDegreeOfNesting();
-
     int getTaskSize();
 
     int getId();

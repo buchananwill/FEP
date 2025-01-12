@@ -17,16 +17,14 @@ public record QueueTreeNodeDto(
         String id,
         Integer nodeNumber,
         Integer taskSize,
-        Integer degreeOfNesting,
         Integer netFailureCount,
         Integer batchSize,
         Integer totalAllocationArea,
-        List<QueueTreeNodeTaskDto> workProjectSeriesNodeLinks) implements Serializable {
+        List<QueueTreeNodeTaskDto> queueTreeNodeTaskDtos) implements Serializable {
 
     private static @NotNull QueueTreeNodeDto getQueueTreeNodeDto(QueueTreeNode queueTreeNode, List<QueueTreeNodeTask> queueTreeNodeTasks) {
-        UUID id = queueTreeNode.getId();
+        Long id = queueTreeNode.getId();
         Integer nodeNumber = queueTreeNode.getNodeNumber();
-        Integer degreeOfNesting = queueTreeNode.getDegreeOfNesting();
         Integer taskSize = queueTreeNode.getTaskSize();
         int batchSize = queueTreeNodeTasks.size();
         int totalAllocationArea = taskSize * batchSize;
@@ -38,7 +36,6 @@ public record QueueTreeNodeDto(
                 id.toString(),
                 nodeNumber,
                 taskSize,
-                degreeOfNesting,
                 netFailureCount,
                 batchSize,
                 totalAllocationArea,
@@ -48,7 +45,7 @@ public record QueueTreeNodeDto(
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, taskSize, degreeOfNesting, netFailureCount);
+        return Objects.hash(id, taskSize, netFailureCount);
     }
 
     @Override
@@ -58,7 +55,6 @@ public record QueueTreeNodeDto(
         QueueTreeNodeDto entity = (QueueTreeNodeDto) o;
         return Objects.equals(this.id, entity.id()) &&
                 Objects.equals(this.taskSize, entity.taskSize()) &&
-                Objects.equals(this.degreeOfNesting, entity.degreeOfNesting()) &&
                 Objects.equals(this.netFailureCount, entity.netFailureCount());
     }
 
@@ -67,7 +63,6 @@ public record QueueTreeNodeDto(
         return getClass().getSimpleName() + "(" +
                 "getId = " + id + ", " +
                 "taskSize = " + taskSize + ", " +
-                "degreeOfNesting = " + degreeOfNesting + ", " +
                 "netFailureCount = " + netFailureCount + ")";
     }
 

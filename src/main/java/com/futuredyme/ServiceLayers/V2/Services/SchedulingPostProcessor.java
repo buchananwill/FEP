@@ -91,7 +91,7 @@ public class SchedulingPostProcessor {
     }
 
     private static void updateScheduleStatus(SchedulingContext schedulingContext, Schedule schedule) {
-        if (Optional.ofNullable(schedulingContext.getOutcome()).map(state -> state.equals(Auction.AuctionState.SUCCESS)).orElse(false)) {
+        if (schedulingContext.succeeded()) {
             schedule.setStatus(ScheduleStatus.PASS);
         } else {
             schedule.setStatus(ScheduleStatus.FAIL);

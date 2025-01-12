@@ -14,7 +14,6 @@ import org.hibernate.envers.NotAudited;
         @UniqueConstraint(name = "qtnt_q_tree_t_source_unique", columnNames = {"queue_tree_node_id", "task_source_entity_id"}),
         @UniqueConstraint(name = "qtnt_csg_t_source_unique", columnNames = {"task_source_entity_id", "cycle_subspan_group_id"})
 })
-@Audited
 @Getter
 @Setter
 public class QueueTreeNodeTask {

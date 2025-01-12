@@ -1,18 +1,15 @@
 package com.futuredyme.Entities.Metrics;
 
-import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.Generic.Secondary.QueueTreeNodeDto;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
-import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
-import com.futuredyme.Entities.Time.CycleSubspanGroup;
-import com.futuredyme.Algorithms.HungarianAuction.TaskElements.*;
-import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.*;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
 
 @NamedEntityGraph(
         name = QueueTreeNode.QUEUE_TREE_NODE_GRAPH,
@@ -62,6 +59,10 @@ public class QueueTreeNode {
     @OneToMany(mappedBy = "queueTreeNode", cascade = {CascadeType.ALL})
     private Set<QueueTreeNodeTask> queueTreeNodeTasks = new HashSet<>();
 
+    @NotNull
+    @Column(name = "task_size", nullable = false)
+    private Integer taskSize;
+
     /**
      * For HIBERNATE
      * */
@@ -97,4 +98,6 @@ public class QueueTreeNode {
     public QueueTreeNodeDto convertToDto() {
         return QueueTreeNodeDto.extract(this);
     }
+
+
 }

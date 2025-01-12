@@ -69,11 +69,6 @@ public class BoxOwnerAwareTaskBatch implements TaskBatch<WorkProjectSeriesFactor
     }
 
     @Override
-    public int getDegreeOfNesting() {
-        return baseTaskBatch.getDegreeOfNesting();
-    }
-
-    @Override
     public int getTaskSize() {
         return baseTaskBatch.getTaskSize();
     }

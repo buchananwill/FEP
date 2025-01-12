@@ -99,7 +99,7 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
                 taskRequestList.add(taskOfSize);
             }
 
-            TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryTaskBatch = new TaskBatchGeneric<>(taskRequestList, degreeOfNesting, currentTokenSize, stateChunkedSupplier);
+            TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryTaskBatch = new TaskBatchGeneric<>(taskRequestList, currentTokenSize, stateChunkedSupplier);
             BoxOwnerAwareTaskBatch boxOwnerAwareTaskBatch = new BoxOwnerAwareTaskBatch(cycleFactoryTaskBatch, noOverlapDomainBox, schedulingContext.getPartyBoxCache().getOwner(noOverlapDomainBox));
             taskBatchBoxMap.put(boxOwnerAwareTaskBatch, noOverlapDomainBox);
         }

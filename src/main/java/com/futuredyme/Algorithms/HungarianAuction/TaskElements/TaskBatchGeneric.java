@@ -22,8 +22,6 @@ public class TaskBatchGeneric<T extends TaskSource<T,W>, W extends WorkerGroupin
     private static final Logger log = LoggerFactory.getLogger(TaskBatchGeneric.class);
     private final Set<TaskRequest<T, W>> tasks = new HashSet<>();
     @Getter
-    private final int degreeOfNesting;
-    @Getter
     private final int taskSize;
     @Getter
     private final int id;
@@ -31,10 +29,9 @@ public class TaskBatchGeneric<T extends TaskSource<T,W>, W extends WorkerGroupin
     private final Supplier<AuctionHouseStateChunked> stateChunkedSupplier;
     private Set<Assignment<T,W>> outcomes;
 
-    public TaskBatchGeneric(Collection<TaskRequest<T, W>> taskRequests, int degreeOfNesting, int taskSize, Supplier<AuctionHouseStateChunked> stateChunkedSupplier) {
+    public TaskBatchGeneric(Collection<TaskRequest<T, W>> taskRequests, int taskSize, Supplier<AuctionHouseStateChunked> stateChunkedSupplier) {
         this.stateChunkedSupplier = stateChunkedSupplier;
         id = taskBatchCounter.getAndIncrement();
-        this.degreeOfNesting = degreeOfNesting;
         this.taskSize = taskSize;
         if (taskRequests.isEmpty()) throw new IllegalArgumentException(
                 "No tasks provided: " +
@@ -98,7 +95,7 @@ public class TaskBatchGeneric<T extends TaskSource<T,W>, W extends WorkerGroupin
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, degreeOfNesting, taskSize);
+        return Objects.hash(id, taskSize);
     }
 
     @Override
@@ -113,7 +110,6 @@ public class TaskBatchGeneric<T extends TaskSource<T,W>, W extends WorkerGroupin
     @Override
     public String toString() {
         return "TaskBatch{" +
-                "; Nesting: " + degreeOfNesting +
                 "; TaskLength: " + getTaskSize() +
                 "; Size: " + getBatchSize() +
                 "; tasks=" + tasks +

@@ -122,12 +122,6 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
         }
     }
 
-    ;
-
-    public void linkWorkProjectSeriesMetrics(BuildMetric buildMetric) {
-        this.factoryMetricManager.linkWorkProjectSeriesMetrics(buildMetric);
-    }
-
     @Override
     public String toString() {
         return "CycleFactory{" +

@@ -1333,7 +1333,6 @@ create table queue_tree_node
 (
     id bigserial not null
         primary key,
-    degree_of_nesting integer not null,
     failure_count     integer,
     node_number       integer not null,
     success_count     integer,

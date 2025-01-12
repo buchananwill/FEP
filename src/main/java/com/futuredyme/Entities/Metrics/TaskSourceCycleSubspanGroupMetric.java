@@ -35,7 +35,6 @@ import java.util.Objects;
 @Table(name = AcademicConstants.SERVICEPRODUCTCYCLEMETRIC_TABLE_NAME, uniqueConstraints = {
         @UniqueConstraint(name = "uc_task_source_cycle_subspan_group_metric", columnNames = {"task_source_entity_id", "cycle_subspan_group_id"})
 })
-@Audited
 public class TaskSourceCycleSubspanGroupMetric implements SelfSerializing<TaskSourceCycleSubspanGroupMetric, WorkProjectSeriesMetricDto, Long> {
     public static final String GRAPH = "TaskSourceCycleSubspanGroupMetric.graph";
     @Id
