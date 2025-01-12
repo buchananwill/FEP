@@ -70,9 +70,6 @@ public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory,
     public BuildMetric() {
     }
 
-    public Set<TaskSourceCycleSubspanGroupMetric> getWorkProjectSeriesMetrics() {
-        return taskSourceCycleSubspanGroupMetrics;
-    }
 
     @Override
     public int hashCode() {
@@ -84,18 +81,6 @@ public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory,
         if (this == o) return true;
         if (!(o instanceof BuildMetric that)) return false;
         return Objects.equals(id, that.getId());
-    }
-
-    @Override
-    public String toString() {
-        return "BuildMetric{" +
-                "id=" + id +
-                ", schedule=" + schedule +
-                ", serviceProductSeriesMetrics=" + taskSourceCycleSubspanGroupMetrics +
-                ", queueTreeNodes=" + queueTreeNodes +
-                ", finalState=" + finalState +
-                ", totalAllocationLoops=" + totalNodeSteps +
-                '}';
     }
 
     @Override
