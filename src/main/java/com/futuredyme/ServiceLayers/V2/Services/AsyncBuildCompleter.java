@@ -11,7 +11,6 @@ import java.util.Arrays;
 import java.util.function.Supplier;
 
 @Component
-//@Async
 public class AsyncBuildCompleter {
 
     private static final Logger log = LoggerFactory.getLogger(AsyncBuildCompleter.class);
@@ -21,17 +20,9 @@ public class AsyncBuildCompleter {
         this.schedulingPostProcessor = schedulingPostProcessor;
     }
 
-//    @Async
-//    @Transactional
+
     public void completeBuild(Supplier<ScheduleBuilderBean> scheduleBuilderBeanSupplier, ScheduleDto scheduleDto) {
 
-//        CompletableFuture<Boolean> feasibilityReportCompletableFuture = completeReport();
-//        feasibilityReportCompletableFuture.thenAccept(feasibilityReportFuture -> {
-//            if (!feasibilityReportFuture) {
-//            Schedule schedule = scheduleRepository.findById(scheduleDto.id()).orElseThrow();
-//            schedule.setStatus(ReportStatus.FAIL);
-//            scheduleRepository.saveAndFlush(schedule);
-//        } else {
             ScheduleBuilderBean builderBean = scheduleBuilderBeanSupplier.get();
                 try {
                     SchedulingContext schedulingContext = builderBean.attemptScheduling(scheduleDto);
@@ -41,19 +32,8 @@ public class AsyncBuildCompleter {
                     log.error(Arrays.toString(e.getStackTrace()));
                     throw new RuntimeException(e);
                 }
-//            }});
 
     }
 
 
-//    @Async
-//    @Transactional
-//    public CompletableFuture<Boolean> completeReport() {
-//        try {
-//            return CompletableFuture.completedFuture(resourceFlowGraphService.flowTestFullPlan().outcome()); // TODO add other feasibilities checks
-//        } catch (Exception e) {
-//            log.error(e.getMessage());
-//            throw new RuntimeException(e);
-//        }
-//    }
 }
