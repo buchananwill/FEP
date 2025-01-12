@@ -4,10 +4,12 @@ import com.futuredyme.Dto.QueueTreeNodeTaskDto;
 import com.futuredyme.Entities.Metrics.QueueTreeNodeTask;
 import org.mapstruct.*;
 
-@Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE, componentModel = MappingConstants.ComponentModel.SPRING)
+@Mapper(unmappedTargetPolicy = ReportingPolicy.WARN, componentModel = MappingConstants.ComponentModel.SPRING)
 public interface QueueTreeNodeTaskMapper {
 
+    @Mapping(target = "taskSourceEntityId", source = "taskSourceEntity.id")
+    @Mapping(target = "cycleSubspanGroupId", source = "cycleSubspanGroup.id")
+    @Mapping(target = "queueTreeNodeId", source = "queueTreeNode.id")
     QueueTreeNodeTaskDto toDto(QueueTreeNodeTask queueTreeNodeTask);
-
 
 }
