@@ -1,19 +1,19 @@
 package com.futuredyme.Dto;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
-import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric;
+import com.futuredyme.Entities.Metrics.TaskSourceCycleSubspanGroupMetric;
 
 /**
- * DTO for {@link WorkProjectSeriesMetric}
+ * DTO for {@link TaskSourceCycleSubspanGroupMetric}
  */
 public record WorkProjectSeriesMetricDto(Long id, Integer finiteCostCount, Integer infinityCostCount
-) implements DtoWrapper<WorkProjectSeriesMetric, WorkProjectSeriesMetricDto, Long> {
+) implements DtoWrapper<TaskSourceCycleSubspanGroupMetric, WorkProjectSeriesMetricDto, Long> {
 
-    public static WorkProjectSeriesMetricDto extract(WorkProjectSeriesMetric workProjectSeriesMetric) {
+    public static WorkProjectSeriesMetricDto extract(TaskSourceCycleSubspanGroupMetric taskSourceCycleSubspanGroupMetric) {
         return new WorkProjectSeriesMetricDto(
-                workProjectSeriesMetric.getId(),
-                workProjectSeriesMetric.getFiniteCostCount(),
-                workProjectSeriesMetric.getInfinityCostCount()
+                taskSourceCycleSubspanGroupMetric.getId(),
+                taskSourceCycleSubspanGroupMetric.getFiniteCostCount(),
+                taskSourceCycleSubspanGroupMetric.getInfinityCostCount()
 
         );
     }

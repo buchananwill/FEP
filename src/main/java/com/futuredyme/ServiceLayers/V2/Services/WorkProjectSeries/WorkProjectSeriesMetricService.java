@@ -4,7 +4,7 @@ import com.futuredyme.Dto.CycleSubspanWithJoinsListDto;
 import com.futuredyme.Dto.DataSummaries.GenericTableRecord;
 import com.futuredyme.Dto.WorkProjectSeriesWithSchemaLabelsDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
-import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric;
+import com.futuredyme.Entities.Metrics.TaskSourceCycleSubspanGroupMetric;
 import com.futuredyme.Dto.WorkProjectSeriesMetricDto;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Time.CycleSubspan;
@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 
 
 @Service
-public class WorkProjectSeriesMetricService extends AbstractBaseService<WorkProjectSeriesMetric, WorkProjectSeriesMetricDto> {
+public class WorkProjectSeriesMetricService extends AbstractBaseService<TaskSourceCycleSubspanGroupMetric, WorkProjectSeriesMetricDto> {
 
     private final WorkProjectSeriesMetricRepository workProjectSeriesMetricRepository;
 
@@ -31,26 +31,26 @@ public class WorkProjectSeriesMetricService extends AbstractBaseService<WorkProj
     }
 
     @Override
-    protected Function<WorkProjectSeriesMetricDto, WorkProjectSeriesMetric> getEntityCreationFunction() {
+    protected Function<WorkProjectSeriesMetricDto, TaskSourceCycleSubspanGroupMetric> getEntityCreationFunction() {
         return null;
     }
 
     @Override
-    protected PatchFromDto<WorkProjectSeriesMetric, WorkProjectSeriesMetricDto> getPatchingFunction() {
+    protected PatchFromDto<TaskSourceCycleSubspanGroupMetric, WorkProjectSeriesMetricDto> getPatchingFunction() {
         return null;
     }
 
     @Override
-    protected JpaRepository<WorkProjectSeriesMetric, Long> getRepository() {
+    protected JpaRepository<TaskSourceCycleSubspanGroupMetric, Long> getRepository() {
         return workProjectSeriesMetricRepository;
     }
 
     @Override
-    protected JpaSpecificationExecutor<WorkProjectSeriesMetric> getSpecificationExecutor() {
+    protected JpaSpecificationExecutor<TaskSourceCycleSubspanGroupMetric> getSpecificationExecutor() {
         return workProjectSeriesMetricRepository;
     }
 
-    public List<WorkProjectSeriesMetric> getMetricsWithScheduleId(Long id) {
+    public List<TaskSourceCycleSubspanGroupMetric> getMetricsWithScheduleId(Long id) {
         return workProjectSeriesMetricRepository.findByWorkProjectSeries_Schedule_Id(id);
     }
 
@@ -58,32 +58,32 @@ public class WorkProjectSeriesMetricService extends AbstractBaseService<WorkProj
 
 
     public List<WorkProjectSeriesMetricDto> getMetricDtosWithScheduleId(Long id) {
-        return getMetricsWithScheduleId(id).stream().map(WorkProjectSeriesMetric::convertToDto).toList();
+        return getMetricsWithScheduleId(id).stream().map(TaskSourceCycleSubspanGroupMetric::convertToDto).toList();
     }
 
     /**
      * TODO Split this method down into sections and optimize.
      * */
     public GenericTableRecord<WorkProjectSeriesWithSchemaLabelsDto, CycleSubspanWithJoinsListDto, WorkProjectSeriesMetricDto, UUID, Long, Long, List<Long>> getWorkProjectSeriesMetricTable(Long buildMetricId){
-        List<WorkProjectSeriesMetric> metricsWithScheduleId = getMetricsWithParentMetricId(buildMetricId);
+        List<TaskSourceCycleSubspanGroupMetric> metricsWithScheduleId = getMetricsWithParentMetricId(buildMetricId);
         return createTableFromMetricList(metricsWithScheduleId);
 
     }
 
-    private static @NotNull GenericTableRecord<WorkProjectSeriesWithSchemaLabelsDto, CycleSubspanWithJoinsListDto, WorkProjectSeriesMetricDto, UUID, Long, Long, List<Long>> createTableFromMetricList(List<WorkProjectSeriesMetric> workProjectSeriesMetricList) {
-        Map<Long, WorkProjectSeriesMetric> longWorkProjectSeriesMetricMap = MappingFunctions.mapIdsToEntities(workProjectSeriesMetricList);
-        Map<Long, WorkProjectSeriesMetricDto> longWorkProjectSeriesMetricDtoMap = MappingFunctions.replaceValuesKeepKeys(longWorkProjectSeriesMetricMap, WorkProjectSeriesMetric::convertToDto);
-        Map<WorkProjectSeries, List<WorkProjectSeriesMetric>> collect = workProjectSeriesMetricList.stream().collect(Collectors.groupingBy(WorkProjectSeriesMetric::getWorkProjectSeries));
+    private static @NotNull GenericTableRecord<WorkProjectSeriesWithSchemaLabelsDto, CycleSubspanWithJoinsListDto, WorkProjectSeriesMetricDto, UUID, Long, Long, List<Long>> createTableFromMetricList(List<TaskSourceCycleSubspanGroupMetric> taskSourceCycleSubspanGroupMetricList) {
+        Map<Long, TaskSourceCycleSubspanGroupMetric> longWorkProjectSeriesMetricMap = MappingFunctions.mapIdsToEntities(taskSourceCycleSubspanGroupMetricList);
+        Map<Long, WorkProjectSeriesMetricDto> longWorkProjectSeriesMetricDtoMap = MappingFunctions.replaceValuesKeepKeys(longWorkProjectSeriesMetricMap, TaskSourceCycleSubspanGroupMetric::convertToDto);
+        Map<WorkProjectSeries, List<TaskSourceCycleSubspanGroupMetric>> collect = taskSourceCycleSubspanGroupMetricList.stream().collect(Collectors.groupingBy(TaskSourceCycleSubspanGroupMetric::getWorkProjectSeries));
         List<WorkProjectSeriesWithSchemaLabelsDto> workProjectSeriesDtos = MappingFunctions.listToOtherList(new ArrayList<>(collect.keySet()), WorkProjectSeries::convertToWorkProjectSeriesWithLabelsDto);
-        Map<Long, List<WorkProjectSeriesMetric>> cycleSubspanIdToMetricListMap = new HashMap<>();
+        Map<Long, List<TaskSourceCycleSubspanGroupMetric>> cycleSubspanIdToMetricListMap = new HashMap<>();
         Map<Long, CycleSubspan> idToCycleSubspanMap = new HashMap<>();
-        for (WorkProjectSeriesMetric workProjectSeriesMetric : workProjectSeriesMetricList) {
-            workProjectSeriesMetric.getCycleSubspanGroup().getCycleSubspansList().forEach(cs -> {
-                cycleSubspanIdToMetricListMap.computeIfAbsent(cs.getId(), k -> new ArrayList<>()).add(workProjectSeriesMetric);
+        for (TaskSourceCycleSubspanGroupMetric taskSourceCycleSubspanGroupMetric : taskSourceCycleSubspanGroupMetricList) {
+            taskSourceCycleSubspanGroupMetric.getCycleSubspanGroup().getCycleSubspansList().forEach(cs -> {
+                cycleSubspanIdToMetricListMap.computeIfAbsent(cs.getId(), k -> new ArrayList<>()).add(taskSourceCycleSubspanGroupMetric);
                 idToCycleSubspanMap.putIfAbsent(cs.getId(), cs);
             });
         }
-        Map<WorkProjectSeries, Map<Long, List<WorkProjectSeriesMetric>>> preResponseMap = new HashMap<>();
+        Map<WorkProjectSeries, Map<Long, List<TaskSourceCycleSubspanGroupMetric>>> preResponseMap = new HashMap<>();
         cycleSubspanIdToMetricListMap.forEach((cycleSubspan, list) -> {
             list.forEach(wpsm -> {
                 preResponseMap.computeIfAbsent(wpsm.getWorkProjectSeries(), k -> new HashMap<>())
@@ -91,10 +91,10 @@ public class WorkProjectSeriesMetricService extends AbstractBaseService<WorkProj
                         .add(wpsm);
             });
         });
-        Map<UUID, Map<Long, List<WorkProjectSeriesMetric>>> uuidMapMap = MappingFunctions.replaceKeysKeepValues(preResponseMap, WorkProjectSeries::getId);
+        Map<UUID, Map<Long, List<TaskSourceCycleSubspanGroupMetric>>> uuidMapMap = MappingFunctions.replaceKeysKeepValues(preResponseMap, WorkProjectSeries::getId);
         Map<UUID, Map<Long, List<Long>>> responseMap = MappingFunctions.replaceValuesKeepKeys(
                 uuidMapMap,
-                innerMap -> MappingFunctions.replaceValuesKeepKeys(innerMap, list -> new ArrayList<>(new HashSet<>(MappingFunctions.listToOtherList(list, WorkProjectSeriesMetric::getId))))
+                innerMap -> MappingFunctions.replaceValuesKeepKeys(innerMap, list -> new ArrayList<>(new HashSet<>(MappingFunctions.listToOtherList(list, TaskSourceCycleSubspanGroupMetric::getId))))
         );
         List<CycleSubspanWithJoinsListDto> columnList = MappingFunctions.listToOtherList(new ArrayList<>(idToCycleSubspanMap.values()), CycleSubspanWithJoinsListDto::extractWithTimeSpanId);
         Comparator<CycleSubspanWithJoinsListDto> csComparator = Comparator.comparing(CycleSubspanWithJoinsListDto::zeroIndexedCycleDay).thenComparing(CycleSubspanWithJoinsListDto::dayOrdinal);
@@ -104,9 +104,9 @@ public class WorkProjectSeriesMetricService extends AbstractBaseService<WorkProj
         Map<WorkProjectSeriesWithSchemaLabelsDto, WorkProjectSeries> workProjectSeriesDtoWorkProjectSeriesMap = MappingFunctions.joinMapsOnCommonKey(uuidWorkProjectSeriesDtoMap, uuidWorkProjectSeriesMap);
         Comparator<WorkProjectSeriesWithSchemaLabelsDto> wpsNetAvailabilityDtoComparator = Comparator.comparing(dto -> {
             WorkProjectSeries workProjectSeries = workProjectSeriesDtoWorkProjectSeriesMap.get(dto);
-            List<WorkProjectSeriesMetric> workProjectSeriesMetrics = collect.get(workProjectSeries);
-            return workProjectSeriesMetrics.stream()
-                    .mapToInt(WorkProjectSeriesMetric::netAvailability)
+            List<TaskSourceCycleSubspanGroupMetric> taskSourceCycleSubspanGroupMetrics = collect.get(workProjectSeries);
+            return taskSourceCycleSubspanGroupMetrics.stream()
+                    .mapToInt(TaskSourceCycleSubspanGroupMetric::netAvailability)
                     .sum();
         });
 
@@ -122,13 +122,13 @@ public class WorkProjectSeriesMetricService extends AbstractBaseService<WorkProj
         );
     }
 
-    private List<WorkProjectSeriesMetric> getMetricsWithParentMetricId(Long buildMetricId) {
+    private List<TaskSourceCycleSubspanGroupMetric> getMetricsWithParentMetricId(Long buildMetricId) {
         return workProjectSeriesMetricRepository.findByBuildMetric_Id(buildMetricId);
     }
 
     public GenericTableRecord<WorkProjectSeriesWithSchemaLabelsDto, CycleSubspanWithJoinsListDto, WorkProjectSeriesMetricDto, UUID, Long, Long, List<Long>> getWorkProjectSeriesMetricTableWithWorkProjectSeriesIdList(List<UUID> workProjectSeriesIdList) {
 
-        List<WorkProjectSeriesMetric> byWorkProjectSeriesIdIn = workProjectSeriesMetricRepository.findByWorkProjectSeries_IdIn(workProjectSeriesIdList);
+        List<TaskSourceCycleSubspanGroupMetric> byWorkProjectSeriesIdIn = workProjectSeriesMetricRepository.findByWorkProjectSeries_IdIn(workProjectSeriesIdList);
         return createTableFromMetricList(byWorkProjectSeriesIdIn);
     }
 }

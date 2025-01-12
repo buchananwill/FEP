@@ -58,7 +58,7 @@ public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory,
     private Schedule schedule;
 
     @OneToMany(mappedBy = "buildMetric", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private Set<WorkProjectSeriesMetric> workProjectSeriesMetrics = new HashSet<>();
+    private Set<TaskSourceCycleSubspanGroupMetric> taskSourceCycleSubspanGroupMetrics = new HashSet<>();
 
     @OneToMany(mappedBy = "buildMetric", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<QueueTreeNode> queueTreeNodes = new HashSet<>();
@@ -81,8 +81,8 @@ public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory,
         totalAllocationLoops++;
     }
 
-    public Set<WorkProjectSeriesMetric> getWorkProjectSeriesMetrics() {
-        return workProjectSeriesMetrics;
+    public Set<TaskSourceCycleSubspanGroupMetric> getWorkProjectSeriesMetrics() {
+        return taskSourceCycleSubspanGroupMetrics;
     }
 
     @Override
@@ -106,7 +106,7 @@ public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory,
         return "BuildMetric{" +
                 "id=" + id +
                 ", schedule=" + schedule +
-                ", serviceProductSeriesMetrics=" + workProjectSeriesMetrics +
+                ", serviceProductSeriesMetrics=" + taskSourceCycleSubspanGroupMetrics +
                 ", queueTreeNodes=" + queueTreeNodes +
                 ", finalState=" + finalState +
                 ", totalAllocationLoops=" + totalAllocationLoops +

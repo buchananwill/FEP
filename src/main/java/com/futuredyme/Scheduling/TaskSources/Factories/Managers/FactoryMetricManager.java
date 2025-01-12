@@ -2,7 +2,7 @@ package com.futuredyme.Scheduling.TaskSources.Factories.Managers;
 
 import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
 import com.futuredyme.Entities.Metrics.BuildMetric;
-import com.futuredyme.Entities.Metrics.WorkProjectSeriesMetric;
+import com.futuredyme.Entities.Metrics.TaskSourceCycleSubspanGroupMetric;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import lombok.Getter;
@@ -27,7 +27,7 @@ public class FactoryMetricManager {
     final Map<CycleSubspanGroupIndexDto, Integer> cycleSubspanGroupFiniteCountMap = new HashMap<>();
 
     // TODO remove this map and move the logic into a different class
-    final Map<CycleSubspanGroup, WorkProjectSeriesMetric> subspanGroupWorkProjectSeriesMetricMap = new HashMap<>();
+    final Map<CycleSubspanGroup, TaskSourceCycleSubspanGroupMetric> subspanGroupWorkProjectSeriesMetricMap = new HashMap<>();
 
     public FactoryMetricManager() {
         
@@ -35,7 +35,7 @@ public class FactoryMetricManager {
 
     /**
      * Called at the termination of an automated scheduling run,
-     * to generate the persistence {@link WorkProjectSeriesMetric} entities,
+     * to generate the persistence {@link TaskSourceCycleSubspanGroupMetric} entities,
      * to store the data logged during the run.
      * TODO: move this logic into a different class, that can re-map the indices to the CycleSubspanGroups, and instantiate the entities.
      * Given the BuildMetric, and the Long id, the WorkProjectSeries could be found from the chain: BuildMetric -> Schedule -> WorkProjectSeries
@@ -49,7 +49,7 @@ public class FactoryMetricManager {
             Integer finiteCount = Optional.ofNullable(cycleSubspanGroupFiniteCountMap.get(cycleSubspanGroup)).orElse(0);
             Integer infinityCount = Optional.ofNullable(this.cycleSubspanGroupInfinityCountMap.get(cycleSubspanGroup)).orElse(0);
             buildMetric.getSchedule().getCycle().getValidCycleSubspanGroups().stream().filter(csg -> csg.getId().equals(cycleSubspanGroup.cycleSubspanGroupId())).findFirst().ifPresent(csg -> {
-            subspanGroupWorkProjectSeriesMetricMap.computeIfAbsent(csg, k -> new WorkProjectSeriesMetric(workProjectSeries, csg, finiteCount, infinityCount, buildMetric));
+            subspanGroupWorkProjectSeriesMetricMap.computeIfAbsent(csg, k -> new TaskSourceCycleSubspanGroupMetric(workProjectSeries, csg, finiteCount, infinityCount, buildMetric));
 
             });
         });

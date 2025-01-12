@@ -1,5 +1,7 @@
 package com.futuredyme.Entities.Metrics;
 
+import com.futuredyme.Entities.Closures.ClosureManager;
+import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
@@ -7,11 +9,19 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
 @Getter
 @Setter
 @Entity
 @Table(name = "task_source", schema = "org_some_data")
-public class TaskSourceEntity {
+public class TaskSourceEntity implements ClosureNode<TaskSourceEntity, TaskSourceClosure> {
+
+    @Transient
+    private final ClosureManager<TaskSourceEntity, TaskSourceClosure> closureManager = new ClosureManager<>(this, TaskSourceClosure::new);
+
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "task_source_id_gen")
     @SequenceGenerator(name = "task_source_id_gen", sequenceName = "task_source_id_seq", allocationSize = 1)
@@ -30,6 +40,12 @@ public class TaskSourceEntity {
     @JoinColumn(name = "schedule_id")
     private Schedule schedule;
 
+    @OneToMany(mappedBy = "child")
+    private List<TaskSourceClosure> closuresAsChild = new ArrayList<>();
+
+    @OneToMany(mappedBy = "parent")
+    private List<TaskSourceClosure> closuresAsParent = new ArrayList<>();
+
     /**
      * HIBERNATE
      * */
@@ -41,4 +57,8 @@ public class TaskSourceEntity {
         this.organization = organization;
         this.workSchemaNode = workSchemaNode;
     }
+
+
+
+
 }

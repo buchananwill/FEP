@@ -12,7 +12,7 @@ import org.hibernate.envers.NotAudited;
 import java.util.Objects;
 
 @NamedEntityGraph(
-        name = WorkProjectSeriesMetric.GRAPH,
+        name = TaskSourceCycleSubspanGroupMetric.GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "workProjectSeries", subgraph = "workProjectSeries.subgraph"),
                 @NamedAttributeNode(value = "infinityCostCount"),
@@ -52,7 +52,7 @@ import java.util.Objects;
         @UniqueConstraint(name = "uc_work_project_series_metric", columnNames = {"work_project_series_id", "cycle_subspan_group_id"})
 })
 @Audited
-public class WorkProjectSeriesMetric implements SelfSerializing<WorkProjectSeriesMetric, WorkProjectSeriesMetricDto, Long> {
+public class TaskSourceCycleSubspanGroupMetric implements SelfSerializing<TaskSourceCycleSubspanGroupMetric, WorkProjectSeriesMetricDto, Long> {
     public static final String GRAPH = "WorkProjectSeriesMetric.graph";
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
@@ -77,10 +77,10 @@ public class WorkProjectSeriesMetric implements SelfSerializing<WorkProjectSerie
     @Column(name = "finite_cost_count", nullable = false)
     private Integer finiteCostCount;
 
-    protected WorkProjectSeriesMetric() {
+    protected TaskSourceCycleSubspanGroupMetric() {
     }
 
-    public WorkProjectSeriesMetric(WorkProjectSeries workProjectSeries, CycleSubspanGroup cycleSubspanGroup, Integer finiteCount, Integer infinityCount, BuildMetric buildMetric) {
+    public TaskSourceCycleSubspanGroupMetric(WorkProjectSeries workProjectSeries, CycleSubspanGroup cycleSubspanGroup, Integer finiteCount, Integer infinityCount, BuildMetric buildMetric) {
         this.cycleSubspanGroup = cycleSubspanGroup;
         this.infinityCostCount = infinityCount;
         this.finiteCostCount = finiteCount;
@@ -110,7 +110,7 @@ public class WorkProjectSeriesMetric implements SelfSerializing<WorkProjectSerie
         return id;
     }
 
-    public WorkProjectSeriesMetric setId(Long id) {
+    public TaskSourceCycleSubspanGroupMetric setId(Long id) {
         this.id = id;
         return this;
     }
@@ -122,7 +122,7 @@ public class WorkProjectSeriesMetric implements SelfSerializing<WorkProjectSerie
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof WorkProjectSeriesMetric that)) return false;
+        if (!(o instanceof TaskSourceCycleSubspanGroupMetric that)) return false;
         return Objects.equals(workProjectSeries, that.getWorkProjectSeries()) && Objects.equals(cycleSubspanGroup, that.getCycleSubspanGroup());
     }
 

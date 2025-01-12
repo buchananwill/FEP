@@ -1,15 +1,18 @@
 package com.futuredyme.Entities.Metrics;
 
+import com.futuredyme.Entities.Closures.Closure;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.List;
+
 @Getter
 @Setter
 @Entity
 @Table(name = "task_source_closure", schema = "org_some_data")
-public class TaskSourceClosure {
+public class TaskSourceClosure implements Closure<TaskSourceEntity, TaskSourceClosure> {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "task_source_closure_id_gen")
     @SequenceGenerator(name = "task_source_closure_id_gen", sequenceName = "task_source_closure_id_seq", allocationSize = 1)
@@ -32,4 +35,13 @@ public class TaskSourceClosure {
     @Column(name = "weighting")
     private Float weighting;
 
+    public TaskSourceClosure(TaskSourceEntity parent, TaskSourceEntity child) {
+        this.parent = parent;
+        this.child = child;
+    }
+
+    @Override
+    public List<TaskSourceEntity> getNodes() {
+        return List.of(parent, child);
+    }
 }
