@@ -44,7 +44,7 @@ public class TaskSourceEntity implements ClosureNode<TaskSourceEntity, TaskSourc
     @OneToMany(mappedBy = "child")
     private List<TaskSourceClosure> closuresAsChild = new ArrayList<>();
 
-    @OneToMany(mappedBy = "parent")
+    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL)
     private List<TaskSourceClosure> closuresAsParent = new ArrayList<>();
 
     @OneToMany(mappedBy = "taskSourceEntity", cascade = CascadeType.ALL)
@@ -61,6 +61,7 @@ public class TaskSourceEntity implements ClosureNode<TaskSourceEntity, TaskSourc
         this.schedule = schedule;
         this.organization = organization;
         this.workSchemaNode = workSchemaNode;
+        closureManager.addRecursiveRelationship();
     }
 
     public TaskSourceCycleSubspanGroupMetric addCycleSubspanGroupMetric(CycleSubspanGroup cycleSubspanGroup) {
