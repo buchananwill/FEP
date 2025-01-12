@@ -39,8 +39,8 @@ public class AcademicConstants {
     public static final String PRIMARY = "Primary";
     public static final String GENERAL = "General";
 
-    public static final String SERVICEPRODUCTCYCLEMETRIC_TABLE_NAME = "work_project_series_metric";
-    public static final String SERVICEPRODUCTCYCLENODELINK_TABLE_NAME = "work_project_series_node_link";
+    public static final String SERVICEPRODUCTCYCLEMETRIC_TABLE_NAME = "task_source_cycle_subspan_group_metric";
+    public static final String SERVICEPRODUCTCYCLENODELINK_TABLE_NAME = "queue_tree_node_task";
     public static final String QUEUETREENODE_TABLE_NAME = "queue_tree_node";
     public static final String BUILDMETRIC_COLUMN_TOTALAUCTIONS_NAME = "total_auctions";
     public static final String BUILDMETRIC_COLUMN_FINALSTATE_NAME = "final_state";

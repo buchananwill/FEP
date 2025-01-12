@@ -90,7 +90,7 @@ public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends Work
             }
             queueProgress.add(backwardsQueue.size());
             assert forwardsQueue.size() + backwardsQueue.size() == startingQueueSize;
-            buildMetricExtractor.incrementTotalAllocationLoops();
+
             if (!processForwards && backwardsQueue.isEmpty()) {
                 if (!useDomainProxies) {
                     return Auction.AuctionState.TREE_FAILURE;
@@ -161,8 +161,6 @@ public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends Work
 
         WorkerPool<T, W> cycleFactoryWorkerPool = workerPoolManager.getWorkerPool(nextBatch);
 
-        if (buildMetricExtractor.getTotalAllocationLoops() == 1 && cycleFactoryWorkerPool.countAvailableWorkers() == 0)
-            throw new IllegalStateException("Why no workers?");
         if (nextBatch.isInBlacklistedState()) {
             return false;
         }

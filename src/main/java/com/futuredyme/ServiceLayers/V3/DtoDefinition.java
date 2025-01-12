@@ -388,7 +388,7 @@ WorkProjectSeriesAssignmentBatchService.class
             )
     ),
 
-    WORK_PROJECT_SERIES_METRIC(
+    task_source_cycle_subspan_group_metric(
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},

@@ -5,10 +5,12 @@ import com.futuredyme.Algorithms.QueueTree.GenericBuildMetric;
 import com.futuredyme.Dto.Generic.Secondary.BuildMetricDto;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
-import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
+import lombok.Setter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -20,32 +22,22 @@ import java.util.*;
                 @NamedAttributeNode(value = "schedule"),
                 @NamedAttributeNode(value = "queueTreeNodes", subgraph = "queueTreeNodes.subgraph"),
                 @NamedAttributeNode(value = "finalState"),
-                @NamedAttributeNode(value = "totalAllocationLoops")
+                @NamedAttributeNode(value = "totalNodeSteps")
         },
         subgraphs = {
                 @NamedSubgraph(
                         name = "queueTreeNodes.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "nodeNumber"),
-                                @NamedAttributeNode(value = "taskSize"),
-                                @NamedAttributeNode(value = "degreeOfNesting"),
                                 @NamedAttributeNode(value = "successCount"),
                                 @NamedAttributeNode(value = "failureCount"),
-                                @NamedAttributeNode(value = "workProjectSeriesNodeLinks", subgraph = "workProjectSeriesNodeLinks.subgraph")
-                        }
-                ),
-                @NamedSubgraph(
-                        name = "workProjectSeriesNodeLinks.subgraph",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "workProjectSeries"),
-                                @NamedAttributeNode(value = "outcome"),
-
                         }
                 )
         }
 )
 @Entity
 @Table(name = "build_metric")
+@Getter
 public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory, CycleWorkerGrouping>, SelfSerializing<BuildMetric, BuildMetricDto, Long> {
 
     public static final String GRAPH = "BuildMetric.withQueueTreeNodes";
@@ -53,6 +45,7 @@ public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory,
     @Id
     private Long id;
 
+    @Setter
     @OneToOne(fetch = FetchType.LAZY, orphanRemoval = true)
     @MapsId
     private Schedule schedule;
@@ -63,22 +56,21 @@ public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory,
     @OneToMany(mappedBy = "buildMetric", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<QueueTreeNode> queueTreeNodes = new HashSet<>();
 
+    @Setter
     @Enumerated(EnumType.STRING)
-    @Column(name = AcademicConstants.BUILDMETRIC_COLUMN_FINALSTATE_NAME, nullable = false)
+    @Column(name = "final_state", nullable = false)
     private Auction.AuctionState finalState;
 
-    @Column(name = AcademicConstants.BUILDMETRIC_COLUMN_TOTALAUCTIONS_NAME, nullable = false)
-    private Integer totalAllocationLoops = 0;
+    @Setter
+    @Column(name = "total_node_steps", nullable = false)
+    private Integer totalNodeSteps = 0;
+
+    @NotNull
+    @Column(name = "queue_progress", nullable = false)
+    @Setter
+    private byte[] queueProgress;
 
     public BuildMetric() {
-    }
-
-    public BuildMetric(Long id) {
-        this.id = id;
-    }
-
-    public void incrementTotalAllocationLoops() {
-        totalAllocationLoops++;
     }
 
     public Set<TaskSourceCycleSubspanGroupMetric> getWorkProjectSeriesMetrics() {
@@ -97,10 +89,6 @@ public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory,
         return Objects.equals(id, that.getId());
     }
 
-    public Long getId() {
-        return id;
-    }
-
     @Override
     public String toString() {
         return "BuildMetric{" +
@@ -109,7 +97,7 @@ public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory,
                 ", serviceProductSeriesMetrics=" + taskSourceCycleSubspanGroupMetrics +
                 ", queueTreeNodes=" + queueTreeNodes +
                 ", finalState=" + finalState +
-                ", totalAllocationLoops=" + totalAllocationLoops +
+                ", totalAllocationLoops=" + totalNodeSteps +
                 '}';
     }
 
@@ -118,52 +106,20 @@ public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory,
         return new BuildMetricDto(
                 getId(),
                 getFinalState().name(),
-                getTotalAllocationLoops(),
+                getTotalNodeSteps(),
                 getSchedule().getId(),
                 getQueueTreeNodes().stream().sorted(Comparator.comparing(QueueTreeNode::getNodeNumber)).map(QueueTreeNode::convertToDto).toList()
         );
-    }
-
-    public Auction.AuctionState getFinalState() {
-        return finalState;
-    }
-
-    public BuildMetric setFinalState(Auction.AuctionState finalState) {
-        this.finalState = finalState;
-        return this;
-    }
-
-    public Integer getTotalAllocationLoops() {
-        return totalAllocationLoops;
-    }
-
-    protected BuildMetric setTotalAllocationLoops(Integer totalAllocationLoops) {
-        this.totalAllocationLoops = totalAllocationLoops;
-        return this;
-    }
-
-    public Schedule getSchedule() {
-        return schedule;
-    }
-
-    public BuildMetric setSchedule(Schedule schedule) {
-        this.schedule = schedule;
-        if (finalState == Auction.AuctionState.TREE_FAILURE) {
-//            for (WorkProjectSeriesMetric serviceProductSeriesMetric : serviceProductSeriesMetrics) {
-////                serviceProductSeriesMetric.getWorkProjectSeries().setScheduleAllWorkTaskSeries(schedule);
-//            }
-        }
-        return this;
-    }
-
-    public Set<QueueTreeNode> getQueueTreeNodes() {
-        return queueTreeNodes;
     }
 
     public QueueTreeNode addNode(Integer nodeNumber, SuccessFailureExtractor successFailureExtractor) {
         QueueTreeNode queueTreeNode = new QueueTreeNode(nodeNumber, this, successFailureExtractor);
         this.queueTreeNodes.add(queueTreeNode);
         return queueTreeNode;
+    }
+
+    public List<Integer> getQueueProgressList() {
+        return Optional.ofNullable(queueProgress).map(IntegerListSerializer::deserializeList).orElse(Collections.emptyList());
     }
 
 }

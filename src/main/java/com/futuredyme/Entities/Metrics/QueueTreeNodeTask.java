@@ -2,7 +2,6 @@ package com.futuredyme.Entities.Metrics;
 
 import com.futuredyme.Dto.QueueTreeNodeTaskDto;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
-import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.annotation.Nullable;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -11,8 +10,9 @@ import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
 
 @Entity
-@Table(name = AcademicConstants.SERVICEPRODUCTCYCLENODELINK_TABLE_NAME, uniqueConstraints = {
-        @UniqueConstraint(name = "uc_work_project_series_node_link", columnNames = {"queue_tree_node_id", "work_project_series_id", "outcome_id"})
+@Table(name = "queue_tree_node_task", uniqueConstraints = {
+        @UniqueConstraint(name = "qtnt_q_tree_t_source_unique", columnNames = {"queue_tree_node_id", "task_source_entity_id"}),
+        @UniqueConstraint(name = "qtnt_csg_t_source_unique", columnNames = {"task_source_entity_id", "cycle_subspan_group_id"})
 })
 @Audited
 @Getter
@@ -30,13 +30,13 @@ public class QueueTreeNodeTask {
     private QueueTreeNode queueTreeNode;
 
     @ManyToOne
-    @JoinColumn(name = "task_source_id")
+    @JoinColumn(name = "task_source_entity_id")
     private TaskSourceEntity taskSourceEntity;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "outcome_id")
+    @JoinColumn(name = "cycle_subspan_group_id")
     @Nullable
-    private CycleSubspanGroup outcome = null;
+    private CycleSubspanGroup cycleSubspanGroup = null;
 
     /**
      * HIBERNATE

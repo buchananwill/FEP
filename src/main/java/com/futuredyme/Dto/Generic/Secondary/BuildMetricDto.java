@@ -15,14 +15,14 @@ import java.util.Objects;
 public class BuildMetricDto implements Serializable, DtoWrapper<BuildMetric, BuildMetricDto, Long> {
     private final Long id;
     private final String finalState;
-    private final Integer totalAllocationLoops;
+    private final Integer totalNodeSteps;
     private final Long scheduleId;
     private final List<QueueTreeNodeDto> queueTreeNodes;
 
-    public BuildMetricDto(Long id, String finalState, Integer totalAllocationLoops, Long scheduleId, List<QueueTreeNodeDto> queueTreeNodes) {
+    public BuildMetricDto(Long id, String finalState, Integer totalNodeSteps, Long scheduleId, List<QueueTreeNodeDto> queueTreeNodes) {
         this.id = id;
         this.finalState = finalState;
-        this.totalAllocationLoops = totalAllocationLoops;
+        this.totalNodeSteps = totalNodeSteps;
         this.scheduleId = scheduleId;
         this.queueTreeNodes = queueTreeNodes;
     }
@@ -39,13 +39,13 @@ public class BuildMetricDto implements Serializable, DtoWrapper<BuildMetric, Bui
         return finalState;
     }
 
-    public Integer getTotalAllocationLoops() {
-        return totalAllocationLoops;
+    public Integer getTotalNodeSteps() {
+        return totalNodeSteps;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, finalState, totalAllocationLoops);
+        return Objects.hash(id, finalState, totalNodeSteps);
     }
 
     @Override
@@ -55,7 +55,7 @@ public class BuildMetricDto implements Serializable, DtoWrapper<BuildMetric, Bui
         BuildMetricDto entity = (BuildMetricDto) o;
         return Objects.equals(this.id, entity.id) &&
                 Objects.equals(this.finalState, entity.finalState) &&
-                Objects.equals(this.totalAllocationLoops, entity.totalAllocationLoops);
+                Objects.equals(this.totalNodeSteps, entity.totalNodeSteps);
     }
 
     @Override
@@ -63,7 +63,7 @@ public class BuildMetricDto implements Serializable, DtoWrapper<BuildMetric, Bui
         return getClass().getSimpleName() + "(" +
                 "getId = " + id + ", " +
                 "finalState = " + finalState + ", " +
-                "totalAllocationLoops = " + totalAllocationLoops + ")";
+                "totalAllocationLoops = " + totalNodeSteps + ")";
     }
 
     public Long getScheduleId() {

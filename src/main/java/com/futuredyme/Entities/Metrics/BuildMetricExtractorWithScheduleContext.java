@@ -42,18 +42,6 @@ public class BuildMetricExtractorWithScheduleContext implements BuildMetricExtra
 
 
     @Override
-    public int getTotalAllocationLoops() {
-        return buildMetric.getTotalAllocationLoops();
-    }
-
-    @Override
-    public void incrementTotalAllocationLoops() {
-        buildMetric.incrementTotalAllocationLoops();
-    }
-
-
-
-    @Override
     public void cacheTaskQueueResult(Auction.AuctionState taskQueueResult, Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> forwardsQueue, Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> backwardsQueue, List<Integer> queueProgress) {
         this.taskQueueResult = taskQueueResult;
         this.forwardsQueue = forwardsQueue;
@@ -65,6 +53,9 @@ public class BuildMetricExtractorWithScheduleContext implements BuildMetricExtra
     public BuildMetric getBuildMetric(Schedule schedule, IdToEntitiesMapper idToEntitiesMapper) {
         buildMetric.setFinalState(taskQueueResult);
         buildMetric.setSchedule(schedule);
+        buildMetric.setTotalNodeSteps(queueProgress.size());
+        buildMetric.setQueueProgress(IntegerListSerializer.serializeList(queueProgress));
+
         Integer previousNode = null;
         for (Integer node : queueProgress) {
             if (previousNode != null) {
@@ -107,12 +98,10 @@ public class BuildMetricExtractorWithScheduleContext implements BuildMetricExtra
                 TaskSourceEntity entityTaskSourceEntity = activeTaskSourceToEntityMap.get(taskSource);
                 QueueTreeNodeTask queueTreeNodeTask = queueTreeNode.addTask(entityTaskSourceEntity);
                 CycleSubspanGroup cycleSubspanGroup = getCycleSubspanGroup(idToEntitiesMapper::getCycleSubspanGroup, task);
-                queueTreeNodeTask.setOutcome(cycleSubspanGroup);
+                queueTreeNodeTask.setCycleSubspanGroup(cycleSubspanGroup);
             }
 
             nodeCount++;
-
-            extractInfinityCounts(next);
         }
 
     }

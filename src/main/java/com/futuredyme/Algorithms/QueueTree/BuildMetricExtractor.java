@@ -9,9 +9,7 @@ import java.util.Deque;
 import java.util.List;
 
 public interface BuildMetricExtractor<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>, B extends GenericBuildMetric<T,W>> {
-    void incrementTotalAllocationLoops();
 
     void cacheTaskQueueResult(Auction.AuctionState taskQueueResult, Deque<TaskBatch<T, W>> forwardsQueue, Deque<TaskBatch<T, W>> backwardsQueue, List<Integer> queueProgress);
 
-    int getTotalAllocationLoops();
 }

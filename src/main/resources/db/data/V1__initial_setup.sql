@@ -288,15 +288,10 @@ create sequence work_project_series_enrollment_seq
 
 alter sequence work_project_series_enrollment_seq owner to postgres;
 
-create sequence work_project_series_metric_seq
+create sequence task_source_cycle_subspan_group_metric_seq
     increment by 50;
 
-alter sequence work_project_series_metric_seq owner to postgres;
-
-create sequence work_project_series_node_link_seq
-    increment by 50;
-
-alter sequence work_project_series_node_link_seq owner to postgres;
+alter sequence task_source_cycle_subspan_group_metric_seq owner to postgres;
 
 create sequence work_schema_closure_seq
     increment by 50;
@@ -1299,7 +1294,8 @@ create table build_metric
         constraint build_metric_final_state_check
             check ((final_state)::text = ANY
                    (ARRAY [('INITIALISED'::character varying)::text, ('READY_TO_CALL'::character varying)::text, ('SUCCESS'::character varying)::text, ('FAILURE'::character varying)::text, ('TREE_FAILURE'::character varying)::text, ('COMPLETE_NULL'::character varying)::text])),
-    total_auctions integer      not null,
+    total_node_steps integer      not null,
+    queue_progress bytea NOT NULL,
     schedule_id    bigint       not null
         constraint pk_build_metric
             primary key
@@ -1335,7 +1331,7 @@ alter table event
 
 create table queue_tree_node
 (
-    id                uuid    not null
+    id bigserial not null
         primary key,
     degree_of_nesting integer not null,
     failure_count     integer,
@@ -1674,7 +1670,7 @@ create table work_project_series_enrollment_aud
 alter table work_project_series_enrollment_aud
     owner to postgres;
 
-create table work_project_series_metric_aud
+create table task_source_cycle_subspan_group_metric_aud
 (
     id                     bigint  not null,
     rev                    integer not null
@@ -1688,23 +1684,7 @@ create table work_project_series_metric_aud
     primary key (rev, id)
 );
 
-alter table work_project_series_metric_aud
-    owner to postgres;
-
-create table work_project_series_node_link_aud
-(
-    id                            bigint  not null,
-    rev                           integer not null
-        constraint fk9cy69swjfoam470ha63x4qg08
-            references revinfo,
-    revtype                       smallint,
-    work_project_series_to_string varchar(255),
-    work_project_series_id        uuid,
-    outcome_id                    bigint,
-    primary key (rev, id)
-);
-
-alter table work_project_series_node_link_aud
+alter table task_source_cycle_subspan_group_metric_aud
     owner to postgres;
 
 create table work_schema_aud
@@ -3007,47 +2987,76 @@ create table work_project_series_enrollment
 alter table work_project_series_enrollment
     owner to postgres;
 
-create table work_project_series_metric
+CREATE TABLE task_source_entity
+(
+    id                  BIGSERIAL PRIMARY KEY,
+    organization_id     BIGINT REFERENCES organization (id),
+    work_schema_node_id BIGINT REFERENCES work_schema_node (id),
+    schedule_id         BIGINT REFERENCES schedule
+);
+
+CREATE TABLE task_source_closure
+(
+    id        BIGSERIAL PRIMARY KEY,
+    parent_id BIGINT NOT NULL REFERENCES task_source_entity (id),
+    child_id  BIGINT NOT NULL REFERENCES task_source_entity (id),
+    depth     INT,
+    weighting float4
+);
+
+CREATE TABLE task_source_aud
+(
+    id                  BIGINT,
+    organization_id     BIGINT REFERENCES organization (id),
+    work_schema_node_id BIGINT REFERENCES work_schema_node (id),
+    rev                 BIGINT REFERENCES revinfo (rev),
+    revtype             SMALLINT,
+    PRIMARY KEY (id, rev)
+);
+
+CREATE TABLE queue_tree_node_task
+(
+    id                     BIGSERIAL PRIMARY KEY,
+    queue_tree_node_id     BIGINT NOT NULL REFERENCES queue_tree_node (id),
+    task_source_entity_id  BIGINT NOT NULL REFERENCES task_source_entity (id),
+    cycle_subspan_group_id BIGINT REFERENCES cycle_subspan_group (id),
+    CONSTRAINT qtnt_q_tree_t_source_unique UNIQUE (task_source_entity_id, queue_tree_node_id),
+    CONSTRAINT qtnt_csg_t_source_unique UNIQUE (task_source_entity_id, cycle_subspan_group_id)
+);
+
+CREATE TABLE queue_tree_node_task_aud
+(
+    id                     BIGSERIAL,
+    queue_tree_node_id     BIGINT,
+    task_source_entity_id  BIGINT,
+    cycle_subspan_group_id BIGINT,
+    rev                    BIGINT REFERENCES revinfo (rev),
+    revtype                SMALLINT,
+    PRIMARY KEY (id, rev)
+);
+
+
+
+create table task_source_cycle_subspan_group_metric
 (
     id                     bigint  not null
         primary key,
     finite_cost_count      integer not null,
     infinity_cost_count    integer,
-    work_project_series_id uuid    not null
+    task_source_entity_id  bigint  not null
         constraint fkoakndyoqa774jmjcwdiwsxvpx
-            references work_project_series,
+            references task_source_entity (id),
     build_metric_id        bigint  not null
-        constraint fk_work_project_series_metric_on_build_metric
+        constraint fk_task_source_cycle_subspan_group_metric_on_build_metric
             references build_metric,
     cycle_subspan_group_id bigint  not null
-        constraint fk_work_project_series_metric_on_cycle_subspan_group
+        constraint fk_ts_csg_constraint
             references cycle_subspan_group,
-    constraint uc_work_project_series_metric
-        unique (cycle_subspan_group_id, work_project_series_id)
+    constraint uc_task_source_cycle_subspan_group_metric
+        unique (cycle_subspan_group_id, task_source_entity_id)
 );
 
-alter table work_project_series_metric
-    owner to postgres;
-
-create table work_project_series_node_link
-(
-    id                            bigint not null
-        primary key,
-    work_project_series_to_string varchar(255),
-    queue_tree_node_id            uuid
-        constraint fkt9j7w4iqa6se1gwfedo41pxf
-            references queue_tree_node,
-    work_project_series_id        uuid   not null
-        constraint fkgsfx0wimf78qnop7dfbpvi77y
-            references work_project_series,
-    outcome_id                    bigint
-        constraint fk_work_project_series_node_link_on_outcome
-            references cycle_subspan_group,
-    constraint uc_work_project_series_node_link
-        unique (outcome_id, queue_tree_node_id, work_project_series_id)
-);
-
-alter table work_project_series_node_link
+alter table task_source_cycle_subspan_group_metric
     owner to postgres;
 
 create table work_schema_closure

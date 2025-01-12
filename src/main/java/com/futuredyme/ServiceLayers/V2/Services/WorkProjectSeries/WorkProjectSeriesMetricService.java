@@ -73,7 +73,7 @@ public class WorkProjectSeriesMetricService extends AbstractBaseService<TaskSour
     private static @NotNull GenericTableRecord<WorkProjectSeriesWithSchemaLabelsDto, CycleSubspanWithJoinsListDto, WorkProjectSeriesMetricDto, UUID, Long, Long, List<Long>> createTableFromMetricList(List<TaskSourceCycleSubspanGroupMetric> taskSourceCycleSubspanGroupMetricList) {
         Map<Long, TaskSourceCycleSubspanGroupMetric> longWorkProjectSeriesMetricMap = MappingFunctions.mapIdsToEntities(taskSourceCycleSubspanGroupMetricList);
         Map<Long, WorkProjectSeriesMetricDto> longWorkProjectSeriesMetricDtoMap = MappingFunctions.replaceValuesKeepKeys(longWorkProjectSeriesMetricMap, TaskSourceCycleSubspanGroupMetric::convertToDto);
-        Map<WorkProjectSeries, List<TaskSourceCycleSubspanGroupMetric>> collect = taskSourceCycleSubspanGroupMetricList.stream().collect(Collectors.groupingBy(TaskSourceCycleSubspanGroupMetric::getWorkProjectSeries));
+        Map<WorkProjectSeries, List<TaskSourceCycleSubspanGroupMetric>> collect = taskSourceCycleSubspanGroupMetricList.stream().collect(Collectors.groupingBy(TaskSourceCycleSubspanGroupMetric::getTaskSourceEntity));
         List<WorkProjectSeriesWithSchemaLabelsDto> workProjectSeriesDtos = MappingFunctions.listToOtherList(new ArrayList<>(collect.keySet()), WorkProjectSeries::convertToWorkProjectSeriesWithLabelsDto);
         Map<Long, List<TaskSourceCycleSubspanGroupMetric>> cycleSubspanIdToMetricListMap = new HashMap<>();
         Map<Long, CycleSubspan> idToCycleSubspanMap = new HashMap<>();
@@ -86,7 +86,7 @@ public class WorkProjectSeriesMetricService extends AbstractBaseService<TaskSour
         Map<WorkProjectSeries, Map<Long, List<TaskSourceCycleSubspanGroupMetric>>> preResponseMap = new HashMap<>();
         cycleSubspanIdToMetricListMap.forEach((cycleSubspan, list) -> {
             list.forEach(wpsm -> {
-                preResponseMap.computeIfAbsent(wpsm.getWorkProjectSeries(), k -> new HashMap<>())
+                preResponseMap.computeIfAbsent(wpsm.getTaskSourceEntity(), k -> new HashMap<>())
                         .computeIfAbsent(cycleSubspan, k -> new ArrayList<>())
                         .add(wpsm);
             });

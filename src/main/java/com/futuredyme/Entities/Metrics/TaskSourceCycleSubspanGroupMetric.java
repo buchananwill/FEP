@@ -3,18 +3,19 @@ package com.futuredyme.Entities.Metrics;
 import com.futuredyme.Dto.WorkProjectSeriesMetricDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
+import lombok.Getter;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
 
 import java.util.Objects;
 
+@Getter
 @NamedEntityGraph(
         name = TaskSourceCycleSubspanGroupMetric.GRAPH,
         attributeNodes = {
-                @NamedAttributeNode(value = "workProjectSeries", subgraph = "workProjectSeries.subgraph"),
+                @NamedAttributeNode(value = "taskSourceEntity", subgraph = "workProjectSeries.subgraph"),
                 @NamedAttributeNode(value = "infinityCostCount"),
                 @NamedAttributeNode(value = "finiteCostCount"),
                 @NamedAttributeNode(value = "cycleSubspanGroup", subgraph = "cycleSubspanGroup.graph")
@@ -49,7 +50,7 @@ import java.util.Objects;
 )
 @Entity
 @Table(name = AcademicConstants.SERVICEPRODUCTCYCLEMETRIC_TABLE_NAME, uniqueConstraints = {
-        @UniqueConstraint(name = "uc_work_project_series_metric", columnNames = {"work_project_series_id", "cycle_subspan_group_id"})
+        @UniqueConstraint(name = "uc_task_source_cycle_subspan_group_metric", columnNames = {"task_source_entity_id", "cycle_subspan_group_id"})
 })
 @Audited
 public class TaskSourceCycleSubspanGroupMetric implements SelfSerializing<TaskSourceCycleSubspanGroupMetric, WorkProjectSeriesMetricDto, Long> {
@@ -59,8 +60,8 @@ public class TaskSourceCycleSubspanGroupMetric implements SelfSerializing<TaskSo
     @Column(name = "id", nullable = false)
     private Long id;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "work_project_series_id", nullable = false)
-    private WorkProjectSeries workProjectSeries;
+    @JoinColumn(name = "task_source_entity_id", nullable = false)
+    private TaskSourceEntity taskSourceEntity;
 
     @Column(name = "infinity_cost_count")
     private Integer infinityCostCount;
@@ -80,34 +81,14 @@ public class TaskSourceCycleSubspanGroupMetric implements SelfSerializing<TaskSo
     protected TaskSourceCycleSubspanGroupMetric() {
     }
 
-    public TaskSourceCycleSubspanGroupMetric(WorkProjectSeries workProjectSeries, CycleSubspanGroup cycleSubspanGroup, Integer finiteCount, Integer infinityCount, BuildMetric buildMetric) {
+    public TaskSourceCycleSubspanGroupMetric(TaskSourceEntity taskSourceEntity, CycleSubspanGroup cycleSubspanGroup, Integer finiteCount, Integer infinityCount, BuildMetric buildMetric) {
         this.cycleSubspanGroup = cycleSubspanGroup;
         this.infinityCostCount = infinityCount;
         this.finiteCostCount = finiteCount;
-        this.workProjectSeries = workProjectSeries;
+        this.taskSourceEntity = taskSourceEntity;
         buildMetric.getWorkProjectSeriesMetrics().add(this);
         this.buildMetric = buildMetric;
 
-    }
-
-    public Integer getFiniteCostCount() {
-        return finiteCostCount;
-    }
-
-    public BuildMetric getBuildMetric() {
-        return buildMetric;
-    }
-
-    public CycleSubspanGroup getCycleSubspanGroup() {
-        return cycleSubspanGroup;
-    }
-
-    public Integer getInfinityCostCount() {
-        return infinityCostCount;
-    }
-
-    public Long getId() {
-        return id;
     }
 
     public TaskSourceCycleSubspanGroupMetric setId(Long id) {
@@ -115,20 +96,16 @@ public class TaskSourceCycleSubspanGroupMetric implements SelfSerializing<TaskSo
         return this;
     }
 
-    public WorkProjectSeries getWorkProjectSeries() {
-        return workProjectSeries;
-    }
-
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof TaskSourceCycleSubspanGroupMetric that)) return false;
-        return Objects.equals(workProjectSeries, that.getWorkProjectSeries()) && Objects.equals(cycleSubspanGroup, that.getCycleSubspanGroup());
+        return Objects.equals(taskSourceEntity, that.getTaskSourceEntity()) && Objects.equals(cycleSubspanGroup, that.getCycleSubspanGroup());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(workProjectSeries, cycleSubspanGroup);
+        return Objects.hash(taskSourceEntity, cycleSubspanGroup);
     }
 
     @Override
