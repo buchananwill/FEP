@@ -18,6 +18,7 @@ import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleBatchSe
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleTypeBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleTypeService;
+import com.futuredyme.ServiceLayers.V2.Services.Schedules.BuildMetricBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.Schedules.BuildMetricService;
 import com.futuredyme.ServiceLayers.V2.Services.Schedules.ScheduleService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.*;
@@ -97,7 +98,7 @@ AssetTypeBatchService.class
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
                     BuildMetricService.class,
-null
+                    BuildMetricBatchService.class
             )
     ),
 
@@ -388,7 +389,7 @@ WorkProjectSeriesAssignmentBatchService.class
             )
     ),
 
-    task_source_cycle_subspan_group_metric(
+    TASK_SOURCE_CYCLE_SUBSPAN_GROUP_METRIC(
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},

@@ -90,7 +90,8 @@ public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory,
                 getFinalState().name(),
                 getTotalNodeSteps(),
                 getSchedule().getId(),
-                getQueueTreeNodes().stream().sorted(Comparator.comparing(QueueTreeNode::getNodeNumber)).map(QueueTreeNode::convertToDto).toList()
+                getQueueTreeNodes().stream().sorted(Comparator.comparing(QueueTreeNode::getNodeNumber)).map(QueueTreeNode::convertToDto).toList(),
+                getQueueProgressList()
         );
     }
 

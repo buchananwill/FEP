@@ -1,12 +1,14 @@
 package com.futuredyme.Entities.Metrics;
 
 import com.futuredyme.Dto.QueueTreeNodeTaskDto;
+import com.futuredyme.Dto.mapping.QueueTreeNodeTaskMapper;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
+import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.annotation.Nullable;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
 
 @Entity
@@ -16,8 +18,13 @@ import org.hibernate.envers.NotAudited;
 })
 @Getter
 @Setter
-public class QueueTreeNodeTask {
+public class QueueTreeNodeTask implements SelfSerializing<QueueTreeNodeTask, QueueTreeNodeTaskDto, Long> {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "queue_tree_node_task_id_gen")
+    @SequenceGenerator(name = "queue_tree_node_task_id_gen", sequenceName = "queue_tree_node_task_id_seq", allocationSize = 1)
+    @Column(name = "id", nullable = false)
+    private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "queue_tree_node_id")
@@ -33,11 +40,6 @@ public class QueueTreeNodeTask {
     @Nullable
     private CycleSubspanGroup cycleSubspanGroup = null;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "queue_tree_node_task_id_gen")
-    @SequenceGenerator(name = "queue_tree_node_task_id_gen", sequenceName = "queue_tree_node_task_id_seq", allocationSize = 1)
-    @Column(name = "id", nullable = false)
-    private Long id;
 
     /**
      * HIBERNATE
@@ -51,6 +53,6 @@ public class QueueTreeNodeTask {
     }
 
     public QueueTreeNodeTaskDto convertToDto() {
-        throw new IllegalStateException("Not Implemented");
+        return MapperProvider.getMapper(QueueTreeNodeTaskMapper.class).toDto(this);
     }
 }

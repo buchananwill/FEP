@@ -2,6 +2,8 @@ package com.futuredyme.Dto.Generic.Secondary;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Metrics.BuildMetric;
+import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
 
 
 import java.io.Serializable;
@@ -12,35 +14,24 @@ import java.util.Objects;
  * DTO for {@link com.futuredyme.Entities.Metrics.BuildMetric}
  */
 
+@Getter
 public class BuildMetricDto implements Serializable, DtoWrapper<BuildMetric, BuildMetricDto, Long> {
     private final Long id;
     private final String finalState;
     private final Integer totalNodeSteps;
     private final Long scheduleId;
     private final List<QueueTreeNodeDto> queueTreeNodes;
+    @NotNull
+    private final List<Integer> queueProgress;
 
-    public BuildMetricDto(Long id, String finalState, Integer totalNodeSteps, Long scheduleId, List<QueueTreeNodeDto> queueTreeNodes) {
+    public BuildMetricDto(Long id, String finalState, Integer totalNodeSteps, Long scheduleId, List<QueueTreeNodeDto> queueTreeNodes,
+                          @NotNull List<Integer> queueProgress) {
         this.id = id;
         this.finalState = finalState;
         this.totalNodeSteps = totalNodeSteps;
         this.scheduleId = scheduleId;
         this.queueTreeNodes = queueTreeNodes;
-    }
-
-    public List<QueueTreeNodeDto> getQueueTreeNodes() {
-        return queueTreeNodes;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public String getFinalState() {
-        return finalState;
-    }
-
-    public Integer getTotalNodeSteps() {
-        return totalNodeSteps;
+        this.queueProgress = queueProgress;
     }
 
     @Override
@@ -64,10 +55,6 @@ public class BuildMetricDto implements Serializable, DtoWrapper<BuildMetric, Bui
                 "getId = " + id + ", " +
                 "finalState = " + finalState + ", " +
                 "totalAllocationLoops = " + totalNodeSteps + ")";
-    }
-
-    public Long getScheduleId() {
-        return scheduleId;
     }
 
 }

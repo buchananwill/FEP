@@ -1,15 +1,17 @@
 package com.futuredyme.Dto;
 
+import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Metrics.QueueTreeNodeTask;
 
 import java.io.Serializable;
-import java.util.UUID;
 
 /**
- * DTO for {@link QueueTreeNodeTask}
+ * DTO for {@link com.futuredyme.Entities.Metrics.QueueTreeNodeTask}
  */
-public record QueueTreeNodeTaskDto(
-        Long id,
-        UUID workProjectSeriesId,
-        Long outcomeId) implements Serializable {
+public record QueueTreeNodeTaskDto(Long id, Long queueTreeNodeId, Integer queueTreeNodeTaskSize,
+                                   Long taskSourceEntityId, Long cycleSubspanGroupId) implements Serializable, DtoWrapper<QueueTreeNodeTask, QueueTreeNodeTaskDto, Long> {
+    @Override
+    public Long getId() {
+        return id;
+    }
 }
