@@ -24,8 +24,8 @@ public class TaskSourceEntity implements ClosureNode<TaskSourceEntity, TaskSourc
     private final ClosureManager<TaskSourceEntity, TaskSourceClosure> closureManager = new ClosureManager<>(this, TaskSourceClosure::new);
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "task_source_id_gen")
-    @SequenceGenerator(name = "task_source_id_gen", sequenceName = "task_source_id_seq", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "task_source_entity_id_gen")
+    @SequenceGenerator(name = "task_source_entity_id_gen", sequenceName = "task_source_entity_id_seq", allocationSize = 1)
     @Column(name = "id", nullable = false)
     private Long id;
 
