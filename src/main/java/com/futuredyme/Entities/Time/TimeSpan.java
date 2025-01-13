@@ -50,15 +50,6 @@ public class TimeSpan implements Comparable<TimeSpan>, TypeFor<CycleSubspan, Tim
         this.name = name;
     }
 
-    public TimeSpan(LocalTime startTimeDivision, LocalTime endTimeDivision) {
-        if (startTimeDivision.isAfter(endTimeDivision)) {
-            throw new IllegalArgumentException("Start time must be before end time.");
-        }
-        this.startTimeDivision = TimeDivision.Factory.getTimeDivision(startTimeDivision);
-        this.endTimeDivision = TimeDivision.Factory.getTimeDivision(endTimeDivision);
-    }
-
-
     public TimeSpan() {
     }
 
@@ -66,17 +57,10 @@ public class TimeSpan implements Comparable<TimeSpan>, TypeFor<CycleSubspan, Tim
         return startTimeDivision.getInstant();
     }
 
-    public void setStartTime(LocalTime startTime) {
-        this.startTimeDivision = TimeDivision.Factory.getTimeDivision(startTime);
-    }
-
     public LocalTime getEndTime() {
         return endTimeDivision.getInstant();
     }
 
-    public void setEndTime(LocalTime endTime) {
-        this.endTimeDivision = TimeDivision.Factory.getTimeDivision(endTime);
-    }
 
     /**
      * In a TimeSpan, compareTo is only considering the starting time.

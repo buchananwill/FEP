@@ -3,6 +3,8 @@ package com.futuredyme.Entities.Time;
 import com.futuredyme.Dto.Generic.Primary.TimeDivisionDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
 
@@ -18,6 +20,7 @@ import java.util.TreeMap;
  * we avoid arbitrarily small variations in the beginnings and endings of TimeSpans.
  * */
 
+@Getter
 @Entity
 @Table(
         name = "time_division",
@@ -28,11 +31,11 @@ import java.util.TreeMap;
 @Audited
 public class TimeDivision implements Comparable<TimeDivision>, SelfSerializing<TimeDivision, TimeDivisionDto, Long> {
 
-    private static Map<LocalTime, TimeDivision> instanceMap = new TreeMap<>();
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Setter
     @Basic
     @Column(nullable = false)
     private LocalTime instant;
@@ -49,21 +52,9 @@ public class TimeDivision implements Comparable<TimeDivision>, SelfSerializing<T
         return this.instant.compareTo(o.getInstant());
     }
 
-    public LocalTime getInstant() {
-        return instant;
-    }
-
-    public void setInstant(LocalTime instant) {
-        this.instant = instant;
-    }
-
     @Override
     public TimeDivisionDto convertToDto() {
         return new TimeDivisionDto(getId(), getInstant());
-    }
-
-    public Long getId() {
-        return id;
     }
 
     @Override
@@ -80,11 +71,4 @@ public class TimeDivision implements Comparable<TimeDivision>, SelfSerializing<T
         else return Objects.equals(instant, that.getInstant());
     }
 
-    public static class Factory {
-        public static TimeDivision getTimeDivision(LocalTime instant) {
-            TimeDivision timeDivision = instanceMap.computeIfAbsent(instant, k -> new TimeDivision());
-            timeDivision.instant = instant;
-            return timeDivision;
-        }
-    }
 }
