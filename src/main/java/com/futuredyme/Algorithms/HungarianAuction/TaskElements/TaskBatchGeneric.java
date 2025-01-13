@@ -15,9 +15,6 @@ import java.util.function.Supplier;
 public class TaskBatchGeneric<T extends TaskSource<T,W>, W extends WorkerGrouping<T,W>> implements TaskBatch<T, W> {
 
 
-
-    private static final int NO_NESTING = 0;
-    private static final int BASE_TASK_SIZE = 1;
     private static final AtomicInteger taskBatchCounter = new AtomicInteger();
     private static final Logger log = LoggerFactory.getLogger(TaskBatchGeneric.class);
     private final Set<TaskRequest<T, W>> tasks = new HashSet<>();
