@@ -2,11 +2,8 @@ package com.futuredyme.Scheduling.Build.Boxes;
 
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
-import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
-import com.futuredyme.Entities.Time.CycleSubspan;
-import com.futuredyme.Scheduling.Cache.TimetableQuery;
+import com.futuredyme.Dto.Time.SpecialRead.CycleSubspanGroupIndexDto;
 import com.futuredyme.Scheduling.Cache.TimetableQueryInterface;
-import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorker;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 

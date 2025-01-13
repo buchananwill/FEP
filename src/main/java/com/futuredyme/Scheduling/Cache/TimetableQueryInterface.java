@@ -1,6 +1,6 @@
 package com.futuredyme.Scheduling.Cache;
 
-import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
+import com.futuredyme.Dto.Time.SpecialRead.CycleSubspanGroupIndexDto;
 
 import java.util.List;
 import java.util.Map;

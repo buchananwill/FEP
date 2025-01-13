@@ -2,7 +2,7 @@ package com.futuredyme.Scheduling.Cache;
 
 import com.futuredyme.DataStructures.AuctionHouseStateChunked;
 import com.futuredyme.DataStructures.AuctionHouseStateShort;
-import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
+import com.futuredyme.Dto.Time.SpecialRead.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryArray;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryInterface;
 import com.futuredyme.Dto.ScheduleBom.ScheduleBom;

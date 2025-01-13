@@ -1,7 +1,7 @@
 package com.futuredyme.Sandbox.SchoolGenerators;
 
 import com.futuredyme.Dto.Generic.Secondary.WorkSchemaDto;
-import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
+import com.futuredyme.Dto.Time.Canonical.CycleSubspanDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItem;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.ServiceLayers.Repositories.StaticDeliveryAllocationItemRepository;

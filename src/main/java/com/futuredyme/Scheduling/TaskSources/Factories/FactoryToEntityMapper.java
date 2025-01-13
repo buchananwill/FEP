@@ -1,6 +1,6 @@
 package com.futuredyme.Scheduling.TaskSources.Factories;
 
-import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
+import com.futuredyme.Dto.Time.SpecialRead.CycleSubspanGroupIndexDto;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;

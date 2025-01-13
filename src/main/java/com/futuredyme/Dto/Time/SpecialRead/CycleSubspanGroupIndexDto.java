@@ -1,4 +1,4 @@
-package com.futuredyme.Dto;
+package com.futuredyme.Dto.Time.SpecialRead;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Time.CycleSlice;
@@ -11,7 +11,6 @@ import java.io.Serializable;
 import java.time.LocalTime;
 import java.util.*;
 
-// TODO Schedule BOM: add the group start time and group end time to this entity.
 /**
  * DTO for {@link CycleSubspanGroupIndex}
  */

@@ -1,13 +1,12 @@
 package com.futuredyme.Sandbox;
 
 import com.futuredyme.Dto.Generic.Primary.BreakDto;
-import com.futuredyme.Dto.Generic.Primary.CycleInitDto;
+import com.futuredyme.Dto.Time.Creation.CycleInitDto;
 import com.futuredyme.Dto.Generic.Tertiary.TimeSpanDto;
 import com.futuredyme.Entities.Time.*;
 import com.futuredyme.ServiceLayers.Repositories.CycleRepository;
 import com.futuredyme.ServiceLayers.Repositories.CycleSubspanGroupRepository;
 import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;
-import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanGroupService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.TimeSpanService;
 import org.jetbrains.annotations.NotNull;
 

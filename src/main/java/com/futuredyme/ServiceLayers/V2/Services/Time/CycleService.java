@@ -1,9 +1,9 @@
 package com.futuredyme.ServiceLayers.V2.Services.Time;
 
-import com.futuredyme.Dto.CycleSubspanDefinitionDto;
-import com.futuredyme.Dto.Generic.Primary.CycleDto;
-import com.futuredyme.Dto.Generic.Primary.CycleInitDto;
-import com.futuredyme.Dto.Generic.Primary.CycleInitWithCycleSubspanDefinitions;
+import com.futuredyme.Dto.Time.Creation.CycleSubspanDefinitionDto;
+import com.futuredyme.Dto.Time.Canonical.CycleDto;
+import com.futuredyme.Dto.Time.Creation.CycleInitDto;
+import com.futuredyme.Dto.Time.Creation.CycleInitWithCycleSubspanDefinitions;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Time.*;
 import com.futuredyme.Sandbox.CycleModelGenerator;

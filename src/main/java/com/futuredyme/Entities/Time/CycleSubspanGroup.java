@@ -1,11 +1,10 @@
 package com.futuredyme.Entities.Time;
 
-import com.futuredyme.Dto.Generic.Primary.CycleSubspanGroupDto;
+import com.futuredyme.Dto.Time.Canonical.CycleSubspanGroupDto;
 import com.futuredyme.Entities.Interfaces.CollectionEntity;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocationItem;
 import com.futuredyme.ServiceLayers.Repositories.CycleSubspanGroupRepository;
-import com.futuredyme.ServiceLayers.Repositories.CycleSubspanRepository;
 import jakarta.persistence.*;
 import lombok.Getter;
 import org.hibernate.envers.Audited;

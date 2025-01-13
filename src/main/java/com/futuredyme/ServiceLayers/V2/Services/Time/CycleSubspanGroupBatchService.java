@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services.Time;
 
-import com.futuredyme.Dto.Generic.Primary.CycleSubspanGroupDto;
+import com.futuredyme.Dto.Time.Canonical.CycleSubspanGroupDto;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;

@@ -2,7 +2,7 @@ package com.futuredyme.Scheduling.TaskSources.CostFunctions;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
-import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
+import com.futuredyme.Dto.Time.SpecialRead.CycleSubspanGroupIndexDto;
 import com.futuredyme.Scheduling.Cache.SchedulingContext;
 import com.futuredyme.Scheduling.Cache.TimetableQueryInterface;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;

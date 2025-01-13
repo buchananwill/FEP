@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.Time;
 
-import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanJoinDto;
+import com.futuredyme.Dto.Time.Canonical.CycleSubspanJoinDto;
 import com.futuredyme.Entities.Interfaces.ItemEntityRead;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import jakarta.persistence.*;

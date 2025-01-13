@@ -1,6 +1,6 @@
 package com.futuredyme.EntityViews.time;
 
-import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
+import com.futuredyme.Dto.Time.SpecialRead.CycleSubspanGroupIndexDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.Column;

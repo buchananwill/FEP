@@ -1,6 +1,6 @@
 package com.futuredyme.EntityViews.time;
 
-import com.futuredyme.Dto.CycleSubspanDefinitionDto;
+import com.futuredyme.Dto.Time.Creation.CycleSubspanDefinitionDto;
 import org.mapstruct.*;
 
 @Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE, componentModel = MappingConstants.ComponentModel.SPRING)

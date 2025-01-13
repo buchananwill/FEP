@@ -1,6 +1,6 @@
 package com.futuredyme.Scheduling.Cache;
 
-import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
+import com.futuredyme.Dto.Time.SpecialRead.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkSchemaDto;
 import com.futuredyme.Dto.ScheduleBom.ScheduleBom;
 import com.futuredyme.EntityViews.WorkTypeAreaRankDto;

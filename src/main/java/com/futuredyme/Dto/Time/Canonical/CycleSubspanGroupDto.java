@@ -1,6 +1,5 @@
-package com.futuredyme.Dto.Generic.Primary;
+package com.futuredyme.Dto.Time.Canonical;
 
-import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanJoinDto;
 import com.futuredyme.Dto.Interfaces.CollectionDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;

@@ -1,9 +1,9 @@
 package com.futuredyme.ServiceLayers.V2.Services.Time;
 
-import com.futuredyme.Dto.Generic.Primary.CycleSubspanGroupDto;
-import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
-import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanGroupEditDto;
-import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanJoinDto;
+import com.futuredyme.Dto.Time.Canonical.CycleSubspanGroupDto;
+import com.futuredyme.Dto.Time.Canonical.CycleSubspanDto;
+import com.futuredyme.Dto.Time.SpecialEdit.CycleSubspanGroupEditDto;
+import com.futuredyme.Dto.Time.Canonical.CycleSubspanJoinDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Time.CycleSubspan;

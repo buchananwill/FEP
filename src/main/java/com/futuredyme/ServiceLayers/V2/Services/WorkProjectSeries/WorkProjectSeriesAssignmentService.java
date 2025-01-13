@@ -5,7 +5,7 @@ import com.futuredyme.Dto.DataSummaries.GenericTableRow;
 import com.futuredyme.Dto.EventSource;
 import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
 import com.futuredyme.Dto.Generic.Secondary.OrganizationDto;
-import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
+import com.futuredyme.Dto.Time.Canonical.CycleSubspanDto;
 import com.futuredyme.Dto.Generic.WorkProjectSeriesAssignmentDto;
 import com.futuredyme.Dto.Generic.WorkProjectSeriesDto;
 import com.futuredyme.Dto.Outlook.EventSourceOutlook;

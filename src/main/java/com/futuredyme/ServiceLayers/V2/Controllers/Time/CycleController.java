@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Time;
 
-import com.futuredyme.Dto.Generic.Primary.CycleInitDto;
-import com.futuredyme.Dto.Generic.Primary.CycleDto;
+import com.futuredyme.Dto.Time.Creation.CycleInitDto;
+import com.futuredyme.Dto.Time.Canonical.CycleDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleService;
 import org.springframework.http.ResponseEntity;

@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Time;
 
-import com.futuredyme.Dto.Generic.Primary.CycleSubspanGroupDto;
-import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanGroupEditDto;
+import com.futuredyme.Dto.Time.Canonical.CycleSubspanGroupDto;
+import com.futuredyme.Dto.Time.SpecialEdit.CycleSubspanGroupEditDto;
 import com.futuredyme.EntityViews.time.CycleSubspanGroupViewDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanGroupBatchService;

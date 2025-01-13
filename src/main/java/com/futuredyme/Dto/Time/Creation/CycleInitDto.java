@@ -1,4 +1,7 @@
-package com.futuredyme.Dto.Generic.Primary;
+package com.futuredyme.Dto.Time.Creation;
+
+import com.futuredyme.Dto.Generic.Primary.BreakDto;
+import com.futuredyme.Dto.Generic.Primary.TimeRule;
 
 import java.time.DayOfWeek;
 import java.util.List;

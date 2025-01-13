@@ -1,7 +1,6 @@
 package com.futuredyme.Entities.Time;
 
-import com.futuredyme.Dto.CycleSubspanDefinitionDto;
-import com.futuredyme.Dto.Generic.Primary.CycleDto;
+import com.futuredyme.Dto.Time.Canonical.CycleDto;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Schema.StaticDeliveryAllocation;

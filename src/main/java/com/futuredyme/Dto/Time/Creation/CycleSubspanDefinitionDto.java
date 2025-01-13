@@ -1,4 +1,4 @@
-package com.futuredyme.Dto;
+package com.futuredyme.Dto.Time.Creation;
 
 import jakarta.validation.constraints.Size;
 

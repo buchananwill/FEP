@@ -1,4 +1,4 @@
-package com.futuredyme.Dto;
+package com.futuredyme.Dto.Time.SpecialRead;
 
 import com.futuredyme.Dto.Generic.Tertiary.TimeSpanDto;
 import com.futuredyme.Entities.Interfaces.Identifiable;
@@ -15,24 +15,24 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * DTO for {@link CycleSubspan}
+ * DTO for {@link CycleSubspan} that aggregates the {@link com.futuredyme.Entities.Time.CycleSubspanGroup that it is a member of}.
+ * Separates the CSGs that it starts, from those it is a tail part.
  */
-
 public record CycleSubspanWithJoinsListDto(
         Long id,
         @Nullable TimeSpanDto timeSpan,
         Long parentCycleId,
         String name,
-        Map<Integer, CycleSubspanJoinNestedDto> cycleSubspanJoins,
+        Map<Integer, CsjNestedDto> cycleSubspanJoins,
         @NotNull Integer zeroIndexedCycleDay,
         @NotNull Integer dayOrdinal,
-        Map<Integer, List<CycleSubspanJoinNestedDto>> joinsIfNotFirst) implements Serializable, Identifiable<Long> {
+        Map<Integer, List<CsjNestedDto>> joinsIfNotFirst) implements Serializable, Identifiable<Long> {
 
   // Common method to avoid code duplication
   private static CycleSubspanWithJoinsListDto createDto(CycleSubspan cycleSubspan, @Nullable TimeSpanDto timeSpanDto) {
-    Map<Boolean, List<CycleSubspanJoinNestedDto>> trueIfFirst = cycleSubspan.getCycleSubspanJoins().stream().map(CycleSubspanJoinNestedDto::extract).collect(Collectors.partitioningBy(cycleSubspanJoinNestedDto -> cycleSubspanJoinNestedDto.joinOrdinal().equals(1)));
-    Map<Integer, CycleSubspanJoinNestedDto> joinsWhereFirst = getJoinsWhereFirst(trueIfFirst);
-    Map<Integer, List<CycleSubspanJoinNestedDto>> otherJoins = getOtherJoins(trueIfFirst);
+    Map<Boolean, List<CsjNestedDto>> trueIfFirst = cycleSubspan.getCycleSubspanJoins().stream().map(CsjNestedDto::extract).collect(Collectors.partitioningBy(csjNestedDto -> csjNestedDto.joinOrdinal().equals(1)));
+    Map<Integer, CsjNestedDto> joinsWhereFirst = getJoinsWhereFirst(trueIfFirst);
+    Map<Integer, List<CsjNestedDto>> otherJoins = getOtherJoins(trueIfFirst);
 
     return new CycleSubspanWithJoinsListDto(
             cycleSubspan.getId(),
@@ -46,13 +46,13 @@ public record CycleSubspanWithJoinsListDto(
     );
   }
 
-  private static @org.jetbrains.annotations.NotNull Map<Integer, List<CycleSubspanJoinNestedDto>> getOtherJoins(Map<Boolean, List<CycleSubspanJoinNestedDto>> trueIfFirst) {
-    return trueIfFirst.get(false).stream().collect(Collectors.groupingBy(CycleSubspanJoinNestedDto::cycleSubspanGroupSize));
+  private static @org.jetbrains.annotations.NotNull Map<Integer, List<CsjNestedDto>> getOtherJoins(Map<Boolean, List<CsjNestedDto>> trueIfFirst) {
+    return trueIfFirst.get(false).stream().collect(Collectors.groupingBy(CsjNestedDto::cycleSubspanGroupSize));
   }
 
-  private static @org.jetbrains.annotations.NotNull Map<Integer, CycleSubspanJoinNestedDto> getJoinsWhereFirst(Map<Boolean, List<CycleSubspanJoinNestedDto>> trueIfFirst) {
+  private static @org.jetbrains.annotations.NotNull Map<Integer, CsjNestedDto> getJoinsWhereFirst(Map<Boolean, List<CsjNestedDto>> trueIfFirst) {
     return trueIfFirst.get(true).stream().collect(Collectors.toMap(
-            CycleSubspanJoinNestedDto::cycleSubspanGroupSize,
+            CsjNestedDto::cycleSubspanGroupSize,
             Function.identity()
     ));
   }

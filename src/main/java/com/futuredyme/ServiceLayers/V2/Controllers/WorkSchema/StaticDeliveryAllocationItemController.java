@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.WorkSchema;
 
-import com.futuredyme.Dto.CycleSubspanWithJoinsListDto;
+import com.futuredyme.Dto.Time.SpecialRead.CycleSubspanWithJoinsListDto;
 import com.futuredyme.Dto.DataSummaries.GenericTableRecord;
 import com.futuredyme.Dto.Generic.Secondary.WorkSchemaDto;
 import com.futuredyme.Dto.StaticDeliveryAllocationItemDto;

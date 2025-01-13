@@ -1,7 +1,7 @@
 package com.futuredyme.Entities.Time;
 
 import com.futuredyme.DataStructures.AuctionHouseStateShort;
-import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
+import com.futuredyme.Dto.Time.Canonical.CycleSubspanDto;
 import com.futuredyme.Dto.Generic.Tertiary.TimeSpanDto;
 import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;

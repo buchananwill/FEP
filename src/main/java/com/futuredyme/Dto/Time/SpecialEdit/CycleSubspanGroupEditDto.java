@@ -1,53 +1,55 @@
-package com.futuredyme.Dto.Generic.Tertiary;
+package com.futuredyme.Dto.Time.SpecialEdit;
 
-import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
+import com.futuredyme.Dto.Generic.Tertiary.TimeSpanDto;
+import com.futuredyme.Dto.Time.Canonical.CycleSubspanDto;
+import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import jakarta.validation.constraints.NotNull;
 
+import org.jetbrains.annotations.Nullable;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 /**
- * DTO for {@link CycleSubspan}
+ * Edit wrapper for {@link CycleSubspan} / {@link com.futuredyme.Entities.Time.CycleSubspanGroup} / {@link com.futuredyme.Entities.Time.CycleSubspanJoin}
  */
 
-public class CycleSubspanDto implements Serializable, DtoWrapper<CycleSubspan, CycleSubspanDto, Long> {
+public class CycleSubspanGroupEditDto implements Serializable, LongIdentifiable {
     private final Long id;
     @NotNull
     private final TimeSpanDto timeSpanDto;
     private final Long parentCycleId;
     private final String name;
+    @NotNull
     private final Integer zeroIndexedCycleDay;
-    private final Integer dayOrdinal;
 
-    public CycleSubspanDto(Long id, TimeSpanDto timeSpan, Long parentCycleId, String name, Integer zeroIndexedCycleDay, Integer dayOrdinal) {
+    @JsonSetter(nulls = Nulls.AS_EMPTY, contentNulls = Nulls.AS_EMPTY)
+    private final List<Integer> sizesStartingAtCycleSubspanId;
+
+    @JsonCreator
+    public CycleSubspanGroupEditDto(Long id, TimeSpanDto timeSpanDto, Long parentCycleId, String name, Integer zeroIndexedCycleDay, @Nullable List<Integer> sizesStartingAtCycleSubspanId) {
         this.id = id;
-        this.timeSpanDto = timeSpan;
+        this.timeSpanDto = timeSpanDto;
         this.parentCycleId = parentCycleId;
         this.name = name;
         this.zeroIndexedCycleDay = zeroIndexedCycleDay;
-        this.dayOrdinal = dayOrdinal;
+        this.sizesStartingAtCycleSubspanId = sizesStartingAtCycleSubspanId == null ? new ArrayList<>() : sizesStartingAtCycleSubspanId;
+    }
+    public CycleSubspanGroupEditDto(CycleSubspanDto cycleSubspanDto, List<Integer> sizesStartingAtCycleSubspanId) {
+        id = cycleSubspanDto.getId();
+        timeSpanDto = cycleSubspanDto.getTimeSpanDto();
+        parentCycleId = cycleSubspanDto.getParentCycleId();
+        name = cycleSubspanDto.getName();
+        zeroIndexedCycleDay = cycleSubspanDto.getZeroIndexedCycleDay();
+        this.sizesStartingAtCycleSubspanId = sizesStartingAtCycleSubspanId;
     }
 
-    public static CycleSubspanDto extract(CycleSubspan cycleSubspan) {
-        return new CycleSubspanDto(
-                cycleSubspan.getId(),
-                cycleSubspan.getTimeSpan().convertToDto(),
-                cycleSubspan.getCycle().getId(),
-                cycleSubspan.getName(),
-                cycleSubspan.getZeroIndexedCycleDay(),
-                getDayOrdinal(cycleSubspan)
-        );
-    }
-
-    private static Integer getDayOrdinal(CycleSubspan cycleSubspan) {
-        return cycleSubspan.getCycle().getDayOrdinal(cycleSubspan);
-    }
-
-    public Integer getDayOrdinal() {
-        return dayOrdinal;
-    }
 
     public Long getId() {
         return id;
@@ -78,7 +80,7 @@ public class CycleSubspanDto implements Serializable, DtoWrapper<CycleSubspan, C
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        CycleSubspanDto entity = (CycleSubspanDto) o;
+        CycleSubspanGroupEditDto entity = (CycleSubspanGroupEditDto) o;
         return Objects.equals(this.id, entity.id) &&
                 Objects.equals(this.timeSpanDto, entity.timeSpanDto) &&
                 Objects.equals(this.parentCycleId, entity.parentCycleId) &&
@@ -94,6 +96,10 @@ public class CycleSubspanDto implements Serializable, DtoWrapper<CycleSubspan, C
                 "parentCycleId = " + parentCycleId + ", " +
                 "description = " + name + ", " +
                 "zeroIndexedCycleDay = " + zeroIndexedCycleDay + ")";
+    }
+
+    public List<Integer> getSizesStartingAtCycleSubspanId() {
+        return sizesStartingAtCycleSubspanId;
     }
 
 }

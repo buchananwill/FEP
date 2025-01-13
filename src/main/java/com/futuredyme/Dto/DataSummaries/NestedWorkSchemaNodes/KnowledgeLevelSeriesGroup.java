@@ -1,6 +1,6 @@
 package com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes;
 
-import com.futuredyme.Dto.Generic.Primary.CycleDto;
+import com.futuredyme.Dto.Time.Canonical.CycleDto;
 import com.futuredyme.Dto.Generic.Primary.KnowledgeLevelSeriesDto;
 import com.futuredyme.Dto.WorkTypeCategoryDto;
 

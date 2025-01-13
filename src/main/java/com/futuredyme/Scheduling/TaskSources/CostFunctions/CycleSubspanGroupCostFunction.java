@@ -1,7 +1,6 @@
 package com.futuredyme.Scheduling.TaskSources.CostFunctions;
 
-import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
-import com.futuredyme.Entities.Time.CycleSubspanGroup;
+import com.futuredyme.Dto.Time.SpecialRead.CycleSubspanGroupIndexDto;
 
 import java.util.function.Function;
 

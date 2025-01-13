@@ -1,7 +1,7 @@
 package com.futuredyme.Scheduling.TaskSources.CostFunctions.CaptiveTime;
 
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
-import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
+import com.futuredyme.Dto.Time.SpecialRead.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryArray;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Scheduling.Cache.SchedulingContext;

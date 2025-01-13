@@ -1,4 +1,4 @@
-package com.futuredyme.Dto.Generic.Primary;
+package com.futuredyme.Dto.Time.Canonical;
 
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Time.Cycle;

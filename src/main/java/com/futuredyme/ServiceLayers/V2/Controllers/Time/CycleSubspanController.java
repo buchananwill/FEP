@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Time;
 
-import com.futuredyme.Dto.CycleSubspanWithJoinsListDto;
+import com.futuredyme.Dto.Time.SpecialRead.CycleSubspanWithJoinsListDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanService;

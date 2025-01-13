@@ -4,8 +4,8 @@ import com.futuredyme.Dto.Generic.Tertiary.TimeSpanDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspan;
-import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
-import com.futuredyme.Dto.CycleSubspanWithJoinsListDto;
+import com.futuredyme.Dto.Time.Canonical.CycleSubspanDto;
+import com.futuredyme.Dto.Time.SpecialRead.CycleSubspanWithJoinsListDto;
 import com.futuredyme.Entities.Time.TimeSpan;
 import com.futuredyme.EntityViews.time.CycleSubspanGroupViewDto;
 import com.futuredyme.EntityViews.time.CycleSubspanView;
@@ -31,7 +31,6 @@ import java.time.LocalTime;
 import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Service
 public class CycleSubspanService extends AbstractBaseWithTypeService<

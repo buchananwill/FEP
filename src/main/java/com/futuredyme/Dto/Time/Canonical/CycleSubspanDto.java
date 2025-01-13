@@ -1,53 +1,54 @@
-package com.futuredyme.Dto.Generic.Tertiary;
+package com.futuredyme.Dto.Time.Canonical;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonSetter;
-import com.fasterxml.jackson.annotation.Nulls;
-import com.futuredyme.Entities.Interfaces.LongIdentifiable;
+import com.futuredyme.Dto.Generic.Tertiary.TimeSpanDto;
+import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import jakarta.validation.constraints.NotNull;
 
-import org.jetbrains.annotations.Nullable;
 
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 
 /**
- * Edit wrapper for {@link CycleSubspan} / {@link com.futuredyme.Entities.Time.CycleSubspanGroup} / {@link com.futuredyme.Entities.Time.CycleSubspanJoin}
+ * DTO for {@link CycleSubspan}
+ * Canonical DTO for general CRUD operations.
  */
-
-public class CycleSubspanGroupEditDto implements Serializable, LongIdentifiable {
+public class CycleSubspanDto implements Serializable, DtoWrapper<CycleSubspan, CycleSubspanDto, Long> {
     private final Long id;
     @NotNull
     private final TimeSpanDto timeSpanDto;
     private final Long parentCycleId;
     private final String name;
-    @NotNull
     private final Integer zeroIndexedCycleDay;
+    private final Integer dayOrdinal;
 
-    @JsonSetter(nulls = Nulls.AS_EMPTY, contentNulls = Nulls.AS_EMPTY)
-    private final List<Integer> sizesStartingAtCycleSubspanId;
-
-    @JsonCreator
-    public CycleSubspanGroupEditDto(Long id, TimeSpanDto timeSpanDto, Long parentCycleId, String name, Integer zeroIndexedCycleDay, @Nullable List<Integer> sizesStartingAtCycleSubspanId) {
+    public CycleSubspanDto(Long id, TimeSpanDto timeSpan, Long parentCycleId, String name, Integer zeroIndexedCycleDay, Integer dayOrdinal) {
         this.id = id;
-        this.timeSpanDto = timeSpanDto;
+        this.timeSpanDto = timeSpan;
         this.parentCycleId = parentCycleId;
         this.name = name;
         this.zeroIndexedCycleDay = zeroIndexedCycleDay;
-        this.sizesStartingAtCycleSubspanId = sizesStartingAtCycleSubspanId == null ? new ArrayList<>() : sizesStartingAtCycleSubspanId;
-    }
-    public CycleSubspanGroupEditDto(CycleSubspanDto cycleSubspanDto, List<Integer> sizesStartingAtCycleSubspanId) {
-        id = cycleSubspanDto.getId();
-        timeSpanDto = cycleSubspanDto.getTimeSpanDto();
-        parentCycleId = cycleSubspanDto.getParentCycleId();
-        name = cycleSubspanDto.getName();
-        zeroIndexedCycleDay = cycleSubspanDto.getZeroIndexedCycleDay();
-        this.sizesStartingAtCycleSubspanId = sizesStartingAtCycleSubspanId;
+        this.dayOrdinal = dayOrdinal;
     }
 
+    public static CycleSubspanDto extract(CycleSubspan cycleSubspan) {
+        return new CycleSubspanDto(
+                cycleSubspan.getId(),
+                cycleSubspan.getTimeSpan().convertToDto(),
+                cycleSubspan.getCycle().getId(),
+                cycleSubspan.getName(),
+                cycleSubspan.getZeroIndexedCycleDay(),
+                getDayOrdinal(cycleSubspan)
+        );
+    }
+
+    private static Integer getDayOrdinal(CycleSubspan cycleSubspan) {
+        return cycleSubspan.getCycle().getDayOrdinal(cycleSubspan);
+    }
+
+    public Integer getDayOrdinal() {
+        return dayOrdinal;
+    }
 
     public Long getId() {
         return id;
@@ -78,7 +79,7 @@ public class CycleSubspanGroupEditDto implements Serializable, LongIdentifiable 
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        CycleSubspanGroupEditDto entity = (CycleSubspanGroupEditDto) o;
+        CycleSubspanDto entity = (CycleSubspanDto) o;
         return Objects.equals(this.id, entity.id) &&
                 Objects.equals(this.timeSpanDto, entity.timeSpanDto) &&
                 Objects.equals(this.parentCycleId, entity.parentCycleId) &&
@@ -94,10 +95,6 @@ public class CycleSubspanGroupEditDto implements Serializable, LongIdentifiable 
                 "parentCycleId = " + parentCycleId + ", " +
                 "description = " + name + ", " +
                 "zeroIndexedCycleDay = " + zeroIndexedCycleDay + ")";
-    }
-
-    public List<Integer> getSizesStartingAtCycleSubspanId() {
-        return sizesStartingAtCycleSubspanId;
     }
 
 }

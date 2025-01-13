@@ -1,6 +1,4 @@
-package com.futuredyme.Dto.Generic.Primary;
-
-import com.futuredyme.Dto.CycleSubspanDefinitionDto;
+package com.futuredyme.Dto.Time.Creation;
 
 import java.time.DayOfWeek;
 import java.util.List;

@@ -1,6 +1,6 @@
 package com.futuredyme.Dto.ScheduleBom;
 
-import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
+import com.futuredyme.Dto.Time.SpecialRead.CycleSubspanGroupIndexDto;
 import lombok.Getter;
 
 import java.util.Arrays;

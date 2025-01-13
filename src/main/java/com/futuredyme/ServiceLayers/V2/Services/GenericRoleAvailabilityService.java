@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Services;
 
 import com.futuredyme.Dto.Generic.Tertiary.RoleAvailabilityDto;
-import com.futuredyme.Dto.Generic.Tertiary.CycleSubspanDto;
+import com.futuredyme.Dto.Time.Canonical.CycleSubspanDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Interfaces.IntersectionDto;
 import com.futuredyme.Entities.Interfaces.*;

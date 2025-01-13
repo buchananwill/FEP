@@ -1,6 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services.ScheduleBom;
 
-import com.futuredyme.Dto.CycleSubspanGroupIndexDto;
+import com.futuredyme.Dto.Time.SpecialRead.CycleSubspanGroupIndexDto;
 import com.futuredyme.Dto.ScheduleBom.CycleData;
 import com.futuredyme.EntityViews.time.CycleSubspanGroupIndex;
 import com.futuredyme.EntityViews.time.CycleSubspanGroupIndexRepository;

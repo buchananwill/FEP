@@ -1,11 +1,11 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaNode;
 
-import com.futuredyme.Dto.CycleSubspanJoinNestedDto;
-import com.futuredyme.Dto.CycleSubspanWithJoinsListDto;
+import com.futuredyme.Dto.Time.SpecialRead.CsjNestedDto;
+import com.futuredyme.Dto.Time.SpecialRead.CycleSubspanWithJoinsListDto;
 import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.*;
 import com.futuredyme.Dto.Generic.Graph.GraphDto;
 import com.futuredyme.Dto.Generic.Graph.GraphDtoPutRequestBody;
-import com.futuredyme.Dto.Generic.Primary.CycleDto;
+import com.futuredyme.Dto.Time.Canonical.CycleDto;
 import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
@@ -250,7 +250,7 @@ public class WorkSchemaNodeTransformer {
                     .map(zicdToTimeToCycleSubspanMapMap::get)
                     .map(innerMap -> innerMap.get(startTime.get().time()))
                     .map(cycleSubspanWithJoinsListDto -> cycleSubspanWithJoinsListDto.cycleSubspanJoins().get(leafWithStartTime.getSize()))
-                    .map(CycleSubspanJoinNestedDto::cycleSubspanGroupId)
+                    .map(CsjNestedDto::cycleSubspanGroupId)
                     .ifPresent(cycleSubspanGroupIdList::add);
         }
         List<StaticDeliveryAllocationItem> staticDeliveryAllocationItems = cycleSubspanGroupService.getEntitiesByIdList(cycleSubspanGroupIdList)
