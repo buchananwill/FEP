@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.V2.Controllers.WorkSeriesProjectSchema;
+package com.futuredyme.ServiceLayers.V2.Controllers.WorkSchema;
 
 import com.futuredyme.Dto.AutoCarouselGroupOptionDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;

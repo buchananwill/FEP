@@ -1451,7 +1451,7 @@ create table time_division
 (
     id      bigserial
         primary key,
-    instant time(6)
+    instant time(6) not null
         constraint uc_time_division_instant
             unique
 );

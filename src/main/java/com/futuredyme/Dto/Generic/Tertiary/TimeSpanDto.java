@@ -3,6 +3,7 @@ package com.futuredyme.Dto.Generic.Tertiary;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.futuredyme.Dto.Interfaces.TypeDto;
 import com.futuredyme.Entities.Time.TimeSpan;
+import lombok.Getter;
 
 import java.io.Serializable;
 import java.time.LocalTime;
@@ -12,25 +13,19 @@ import static com.futuredyme.Dto.AvailabilityPostRequest.HOURS_MINUTES_SECONDS;
 
 /**
  * DTO for {@link TimeSpan}
+ * Flattened structure joins TimeDivision table.
  */
-//@Schema
-
+@Getter
 public class TimeSpanDto implements Serializable, TypeDto<TimeSpan, TimeSpanDto> {
     @JsonFormat(pattern = HOURS_MINUTES_SECONDS)
-
-    private LocalTime startTimeDivisionInstant;
+    private final LocalTime startTimeDivisionInstant;
 
     @JsonFormat(pattern = HOURS_MINUTES_SECONDS)
-
-    private LocalTime endTimeDivisionInstant;
-    private Long id;
-    private Long startTimeDivisionId;
-    private Long endTimeDivisionId;
-    private String name;
-
-    public TimeSpanDto(Long id) {
-        this.id = id;
-    }
+    private final LocalTime endTimeDivisionInstant;
+    private final Long id;
+    private final Long startTimeDivisionId;
+    private final Long endTimeDivisionId;
+    private final String name;
 
     public TimeSpanDto(
             Long id,
@@ -45,57 +40,6 @@ public class TimeSpanDto implements Serializable, TypeDto<TimeSpan, TimeSpanDto>
         this.startTimeDivisionInstant = startTimeDivisionInstant;
         this.endTimeDivisionId = endTimeDivisionId;
         this.endTimeDivisionInstant = endTimeDivisionInstant;
-        this.name = name;
-    }
-
-    public TimeSpanDto() {
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Long getStartTimeDivisionId() {
-        return startTimeDivisionId;
-    }
-
-    public void setStartTimeDivisionId(Long startTimeDivisionId) {
-        this.startTimeDivisionId = startTimeDivisionId;
-    }
-
-    public LocalTime getStartTimeDivisionInstant() {
-        return startTimeDivisionInstant;
-    }
-
-    public void setStartTimeDivisionInstant(LocalTime startTimeDivisionInstant) {
-        this.startTimeDivisionInstant = startTimeDivisionInstant;
-    }
-
-    public Long getEndTimeDivisionId() {
-        return endTimeDivisionId;
-    }
-
-    public void setEndTimeDivisionId(Long endTimeDivisionId) {
-        this.endTimeDivisionId = endTimeDivisionId;
-    }
-
-    public LocalTime getEndTimeDivisionInstant() {
-        return endTimeDivisionInstant;
-    }
-
-    public void setEndTimeDivisionInstant(LocalTime endTimeDivisionInstant) {
-        this.endTimeDivisionInstant = endTimeDivisionInstant;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
         this.name = name;
     }
 

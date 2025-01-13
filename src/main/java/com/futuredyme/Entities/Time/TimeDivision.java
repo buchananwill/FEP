@@ -28,14 +28,13 @@ import java.util.TreeMap;
 @Audited
 public class TimeDivision implements Comparable<TimeDivision>, SelfSerializing<TimeDivision, TimeDivisionDto, Long> {
 
+    private static Map<LocalTime, TimeDivision> instanceMap = new TreeMap<>();
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    public void setInstant(LocalTime instant) {
-        this.instant = instant;
-    }
-
+    @Basic
+    @Column(nullable = false)
     private LocalTime instant;
 
     public TimeDivision(LocalTime instant) {
@@ -50,8 +49,12 @@ public class TimeDivision implements Comparable<TimeDivision>, SelfSerializing<T
         return this.instant.compareTo(o.getInstant());
     }
 
-    public Long getId() {
-        return id;
+    public LocalTime getInstant() {
+        return instant;
+    }
+
+    public void setInstant(LocalTime instant) {
+        this.instant = instant;
     }
 
     @Override
@@ -59,16 +62,14 @@ public class TimeDivision implements Comparable<TimeDivision>, SelfSerializing<T
         return new TimeDivisionDto(getId(), getInstant());
     }
 
-    public static class Factory {
-        public static TimeDivision getTimeDivision(LocalTime instant) {
-            TimeDivision timeDivision = instanceMap.computeIfAbsent(instant, k -> new TimeDivision());
-            timeDivision.instant = instant;
-            return timeDivision;
-        }
+    public Long getId() {
+        return id;
     }
 
-    public LocalTime getInstant() {
-        return instant;
+    @Override
+    public int hashCode() {
+        if (id != null) return Objects.hash(id);
+        else return Objects.hash(instant);
     }
 
     @Override
@@ -79,11 +80,11 @@ public class TimeDivision implements Comparable<TimeDivision>, SelfSerializing<T
         else return Objects.equals(instant, that.getInstant());
     }
 
-    @Override
-    public int hashCode() {
-        if (id != null) return Objects.hash(id);
-        else return Objects.hash(instant);
+    public static class Factory {
+        public static TimeDivision getTimeDivision(LocalTime instant) {
+            TimeDivision timeDivision = instanceMap.computeIfAbsent(instant, k -> new TimeDivision());
+            timeDivision.instant = instant;
+            return timeDivision;
+        }
     }
-
-    private static Map<LocalTime, TimeDivision> instanceMap = new TreeMap<>();
 }

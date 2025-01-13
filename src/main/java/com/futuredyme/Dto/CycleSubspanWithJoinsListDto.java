@@ -63,7 +63,7 @@ public record CycleSubspanWithJoinsListDto(
   }
 
   public static CycleSubspanWithJoinsListDto extractWithTimeSpanId(CycleSubspan cycleSubspan) {
-    TimeSpanDto timeSpanDto = new TimeSpanDto(cycleSubspan.getTimeSpan().getId());
+    TimeSpanDto timeSpanDto = null;
     return createDto(cycleSubspan, timeSpanDto);
   }
 // TODO fix this once the CycleSubspanGroupView is working again.
