@@ -17,6 +17,7 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.Validatio
 import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -86,6 +87,7 @@ public class WorkType implements
 
     @Getter
     @JoinColumn(name = "work_type_category_id")
+    @Setter
     @ManyToOne(cascade = CascadeType.PERSIST, optional = false)
     private WorkTypeCategory workTypeCategory;
 
@@ -192,9 +194,6 @@ public class WorkType implements
         return workTypeCategory.getName();
     }
 
-    public void setWorkTypeCategory(String workTypeCategory) {
-        this.workTypeCategory = new WorkTypeCategory(workTypeCategory);
-    }
 
     public Long getId() {
         return id;

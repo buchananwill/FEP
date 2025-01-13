@@ -5,10 +5,8 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
 import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
-import com.futuredyme.Dto.Interfaces.TypeDto;
+import com.futuredyme.Dto.WorkTypeCategoryDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import lombok.Getter;
 
 import javax.annotation.Nullable;
@@ -23,9 +21,7 @@ import java.util.Optional;
 
 public class WorkTypeDto implements DtoWrapper<WorkType, WorkTypeDto, Long>,Serializable {
 
-    @NotBlank
-    @NotEmpty
-    private final String name;
+    private final WorkTypeCategoryDto workTypeCategory;
 
     private final Long id;
 
@@ -37,10 +33,10 @@ public class WorkTypeDto implements DtoWrapper<WorkType, WorkTypeDto, Long>,Seri
 
 
     public WorkTypeDto(
-            Long id, String name,
+            Long id, WorkTypeCategoryDto workTypeCategory,
             KnowledgeDomainDto knowledgeDomain,
             @Nullable KnowledgeLevelDto knowledgeLevel) {
-        this.name = name;
+        this.workTypeCategory = workTypeCategory;
         this.id = id;
         this.knowledgeDomain = knowledgeDomain;
         this.knowledgeLevel = knowledgeLevel;
@@ -76,5 +72,8 @@ public class WorkTypeDto implements DtoWrapper<WorkType, WorkTypeDto, Long>,Seri
         return getKnowledgeLevel() != null ? getKnowledgeLevel().getId() : null;
     }
 
-
+    @JsonIgnore
+    public String getCategoryName() {
+        return workTypeCategory == null ? null : workTypeCategory.name();
+    }
 }

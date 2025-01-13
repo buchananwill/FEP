@@ -1,9 +1,12 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkTask;
 
 import com.futuredyme.Dto.Generic.Types.WorkTypeDto;
+import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeLevel;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.WorkTypeCategory;
+import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.WorkTypeCategoryRepository;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeDomainRepository;
 import com.futuredyme.ServiceLayers.Repositories.KnowledgeLevelRepository;
 import com.futuredyme.ServiceLayers.Repositories.ValidationTypeRepository;
@@ -14,9 +17,11 @@ import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Service;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class WorkTypeBatchService extends AbstractBatchService<
@@ -30,16 +35,14 @@ public class WorkTypeBatchService extends AbstractBatchService<
 
     private final KnowledgeDomainRepository knowledgeDomainRepository;
     private final KnowledgeLevelRepository knowledgeLevelRepository;
+    private final WorkTypeCategoryRepository workTypeCategoryRepository;
 
-    private final ValidationTypeRepository validationTypeRepository;
-
-    public WorkTypeBatchService(WorkTypeService workTypeService, WorkTypeRepository workTypeRepository, KnowledgeDomainRepository knowledgeDomainRepository, KnowledgeLevelRepository knowledgeLevelRepository, ValidationTypeRepository deliveryValidationTypeRepository) {
+    public WorkTypeBatchService(WorkTypeService workTypeService, WorkTypeRepository workTypeRepository, KnowledgeDomainRepository knowledgeDomainRepository, KnowledgeLevelRepository knowledgeLevelRepository, ValidationTypeRepository deliveryValidationTypeRepository, WorkTypeCategoryRepository workTypeCategoryRepository) {
         this.workTypeService = workTypeService;
         this.workTypeRepository = workTypeRepository;
         this.knowledgeDomainRepository = knowledgeDomainRepository;
         this.knowledgeLevelRepository = knowledgeLevelRepository;
-        this.validationTypeRepository = deliveryValidationTypeRepository;
-
+        this.workTypeCategoryRepository = workTypeCategoryRepository;
     }
 
 
@@ -48,10 +51,11 @@ public class WorkTypeBatchService extends AbstractBatchService<
 
         Map<Long, KnowledgeDomain> idToKnowledgeDomainMap = getIdToKnowledgeDomainMap(workTypeDtoList);
         Map<Long, KnowledgeLevel> idToKnowledgeLevelMap = getIdToKnowledgeLevelMap(workTypeDtoList);
+        Map<Long, WorkTypeCategory> idToWorkTypeCategoryMap = getIdToWorkTypeCategoryMap(workTypeDtoList);
         Map<Long, WorkType> newWorkTypeMap = new HashMap<>();
         for (WorkTypeDto workTypeDto : workTypeDtoList) {
             WorkType newWorkType = new WorkType(
-                    workTypeService.findOrCreateName(workTypeDto.getName()),
+                    idToWorkTypeCategoryMap.get(workTypeDto.getWorkTypeCategory().getId()),
                     idToKnowledgeDomainMap.get(workTypeDto.getKnowledgeDomainId()),
                     idToKnowledgeLevelMap.get(workTypeDto.getKnowledgeLevelId())
             );
@@ -59,6 +63,12 @@ public class WorkTypeBatchService extends AbstractBatchService<
             newWorkTypeMap.put(workTypeDto.getId(), newWorkType);
         }
         return newWorkTypeMap;
+    }
+
+    private Map<Long, WorkTypeCategory> getIdToWorkTypeCategoryMap(List<WorkTypeDto> workTypeDtoList) {
+        Collection<Long> categoryIds = workTypeDtoList.stream().map(WorkTypeDto::getWorkTypeCategory).map(LongIdentifiable::getId).collect(Collectors.toSet());
+        List<WorkTypeCategory> workTypeCategories = workTypeCategoryRepository.findAllById(categoryIds);
+        return MappingFunctions.mapIdsToEntities(workTypeCategories);
     }
 
 
@@ -91,10 +101,11 @@ public class WorkTypeBatchService extends AbstractBatchService<
         List<Long> existingWorkTypeIdList = workTypeDtoList.stream().map(WorkTypeDto::getId).distinct().toList();
         List<WorkType> allById = workTypeRepository.findAllById(existingWorkTypeIdList);
         Map<Long, WorkType> longWorkTypeMap = MappingFunctions.mapIdsToEntities(allById);
+        Map<Long, WorkTypeCategory> idToWorkTypeCategoryMap = getIdToWorkTypeCategoryMap(workTypeDtoList);
 
         for (WorkTypeDto workTypeDto : workTypeDtoList) {
             WorkType workType = longWorkTypeMap.get(workTypeDto.getId());
-           workType.setWorkTypeCategory(workTypeDto.getName());
+           workType.setWorkTypeCategory(idToWorkTypeCategoryMap.get(workTypeDto.getWorkTypeCategory().getId()));
         }
         return allById;
     }

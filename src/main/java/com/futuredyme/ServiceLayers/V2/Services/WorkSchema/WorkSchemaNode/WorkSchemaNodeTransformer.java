@@ -12,6 +12,7 @@ import com.futuredyme.Dto.Generic.Secondary.KnowledgeLevelDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkSchemaDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Dto.Generic.Types.WorkTypeDto;
+import com.futuredyme.Dto.WorkTypeCategoryDto;
 import com.futuredyme.Entities.Closures.Closure;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Interfaces.Identifiable;
@@ -145,7 +146,7 @@ public class WorkSchemaNodeTransformer {
     private List<WorkSchemaNode> resolve(Bundle<DeliveryAllocationList> bundle, KnowledgeLevel knowledgeLevel, WorkTypeCategory workTypeCategory) {
         String bundleName = bundle.getName() != null ? bundle.getName() : bundle.getType() + bundle.getPath();
         Function<KnowledgeDomainDto, WorkTypeDto> workTypeDtoFunction = (knowledgeDomainDto) -> new WorkTypeDto(
-                null, workTypeCategory.getName(),
+                null, workTypeCategory.convertToDto(),
                 knowledgeDomainDto,
                 knowledgeLevel.convertToDto()
         );

@@ -1,8 +1,6 @@
 package com.futuredyme.Entities.Scheduling.Work.Tasks;
 
 
-import com.futuredyme.Dto.Generic.Types.WorkTypeDto;
-import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Roles.Party.Role;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Scheduling.Work.Projects.WorkProject;

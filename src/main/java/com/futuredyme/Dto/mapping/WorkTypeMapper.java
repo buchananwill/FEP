@@ -17,7 +17,7 @@ import org.mapstruct.*;
         })
 public interface WorkTypeMapper {
 
-    @Mapping(target = "name", source = "workTypeCategoryName")
+    @Mapping(target = "workTypeCategory", source = "workTypeCategory")
     @Mapping(target = "id", source = "id")
     @Mapping(target = "knowledgeDomain", source = "knowledgeDomain")
     @Mapping(target = "knowledgeLevel", source = "knowledgeLevel")

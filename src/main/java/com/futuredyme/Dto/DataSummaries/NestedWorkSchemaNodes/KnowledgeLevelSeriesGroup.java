@@ -2,7 +2,7 @@ package com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes;
 
 import com.futuredyme.Dto.Generic.Primary.CycleDto;
 import com.futuredyme.Dto.Generic.Primary.KnowledgeLevelSeriesDto;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.WorkTypeCategoryDto;
+import com.futuredyme.Dto.WorkTypeCategoryDto;
 
 import javax.annotation.Nullable;
 import java.util.List;

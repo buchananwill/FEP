@@ -3,6 +3,7 @@ package com.futuredyme.ServiceLayers.V2.Services.WorkTask;
 import com.futuredyme.Dto.Generic.Types.WorkTypeDto;
 import com.futuredyme.Dto.ResourceRequirementItemSummaryDto;
 import com.futuredyme.Dto.SuitabilitySummaryDto;
+import com.futuredyme.Dto.WorkTypeCategoryDto;
 import com.futuredyme.Dto.mapping.ResourceRequirementItemSummaryMapper;
 import com.futuredyme.Dto.mapping.WorkTypeMapper;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
@@ -13,7 +14,6 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.*;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkTypeView;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkTypeViewId;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkTypeViewRepository;
-import com.futuredyme.ServiceLayers.Repositories.ValidationTypeRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkTypeRepository;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.Utils.Specifications.WorkTypeSpec;
@@ -46,7 +46,6 @@ public class WorkTypeService extends AbstractBaseService<
     private final KnowledgeDomainService knowledgeDomainService;
     private final KnowledgeLevelService knowledgeLevelService;
 
-    private final ValidationTypeRepository validationTypeRepository;
     private final WorkTypeCategoryRepository workTypeCategoryRepository;
     private final AssetRoleTypeService assetRoleTypeService;
     private final ProviderRoleTypeService providerRoleTypeService;
@@ -54,14 +53,13 @@ public class WorkTypeService extends AbstractBaseService<
     private final WorkTypeMapper workTypeMapper;
     private final ResourceRequirementItemSummaryMapper resourceRequirementItemSummaryMapper;
 
-    public WorkTypeService(WorkTypeRepository workTypeRepository, KnowledgeDomainService knowledgeDomainService, KnowledgeLevelService knowledgeLevelService, ValidationTypeRepository validationTypeRepository,
+    public WorkTypeService(WorkTypeRepository workTypeRepository, KnowledgeDomainService knowledgeDomainService, KnowledgeLevelService knowledgeLevelService,
                            WorkTypeCategoryRepository workTypeCategoryRepository, AssetRoleTypeService assetRoleTypeService, ProviderRoleTypeService providerRoleTypeService,
                            WorkTypeViewRepository workTypeViewRepository, WorkTypeMapper workTypeMapper,
                            ResourceRequirementItemSummaryMapper resourceRequirementItemSummaryMapper) {
         this.workTypeRepository = workTypeRepository;
         this.knowledgeDomainService = knowledgeDomainService;
         this.knowledgeLevelService = knowledgeLevelService;
-        this.validationTypeRepository = validationTypeRepository;
         this.workTypeCategoryRepository = workTypeCategoryRepository;
         this.assetRoleTypeService = assetRoleTypeService;
         this.providerRoleTypeService = providerRoleTypeService;
@@ -74,7 +72,7 @@ public class WorkTypeService extends AbstractBaseService<
     @Override
     protected Function<WorkTypeDto, WorkType> getEntityCreationFunction() {
         return (dto -> {
-            String name = dto.getName();
+            String name = dto.getWorkTypeCategory().name();
 
             WorkTypeCategory workTypeCategory = findOrCreateName(name);
             KnowledgeDomain knowledgeDomain = Optional.ofNullable(dto.getKnowledgeDomain()).map(knowledgeDomainService::getOrCreateEntity).orElseThrow();
@@ -123,7 +121,7 @@ public class WorkTypeService extends AbstractBaseService<
                 .and(WorkTypeSpec.hasKnowledgeLevelOrdinal(workTypeDto.getKnowledgeLevelLevelOrdinal()))
                 .and(WorkTypeSpec.hasKnowledgeLevelName(workTypeDto.getKnowledgeLevelName()))
                 .and(WorkTypeSpec.hasKnowledgeDomainName(workTypeDto.getKnowledgeDomainName()))
-                .and(WorkTypeSpec.hasName(workTypeDto.getName()));
+                .and(WorkTypeSpec.hasCategoryName(workTypeDto.getCategoryName()));
     }
     public List<WorkTypeCategoryDto> getNames() {
         return workTypeCategoryRepository.findAll().stream().map(WorkTypeCategoryDto::extract).toList();

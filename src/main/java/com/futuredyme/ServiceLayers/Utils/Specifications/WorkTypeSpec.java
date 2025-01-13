@@ -26,8 +26,8 @@ public class WorkTypeSpec {
     }
 
 
-    public static Specification<WorkType> hasName(String name) {
-        return createSpecification(root -> root.get("name").get("name"), name);
+    public static Specification<WorkType> hasCategoryName(String name) {
+        return createSpecification(root -> root.get("workTypeCategory").get("name"), name);
     }
 
     public static Specification<WorkType> hasKnowledgeLevelName(String knowledgeLevelName) {

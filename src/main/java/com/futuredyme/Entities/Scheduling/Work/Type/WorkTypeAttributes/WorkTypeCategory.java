@@ -1,5 +1,6 @@
 package com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes;
 
+import com.futuredyme.Dto.WorkTypeCategoryDto;
 import com.futuredyme.Dto.mapping.WorkTypeCategoryMapper;
 import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
