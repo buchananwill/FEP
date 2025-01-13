@@ -6,6 +6,7 @@ import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Dto.Time.Canonical.CycleSubspanDto;
 import com.futuredyme.Dto.Time.SpecialRead.CycleSubspanWithJoinsListDto;
+import com.futuredyme.Entities.Time.CycleSubspanJoin;
 import com.futuredyme.Entities.Time.TimeSpan;
 import com.futuredyme.EntityViews.time.CycleSubspanGroupViewDto;
 import com.futuredyme.EntityViews.time.CycleSubspanView;
@@ -94,21 +95,9 @@ public class CycleSubspanService extends AbstractBaseWithTypeService<
 
     @Transactional(readOnly = true)
     public List<CycleSubspanWithJoinsListDto> getCycleSubspansWithJoinsListDtos(Long cycleId) {
-        List<CycleSubspanGroupViewDto> groupViewList = cycleSubspanGroupService.getGroupViewList(cycleId);
-        Map<Long, CycleSubspanGroupViewDto> longCycleSubspanGroupViewDtoMap = MappingFunctions.mapIdsToEntities(groupViewList);
-        List<CycleSubspanView> cycleSubspanViews = cycleSubspanViewRepository.findByCycleId(cycleId);
-        return null;
-//        Map<Long, List<CycleSubspanGroupViewDto.CycleSubspanJoinViewLeanDto>> cycleSubspanIdToLeanJoinList = groupViewList.stream().map(CycleSubspanGroupViewDto::cycleSubspanJoinViewLeanDtos)
-//                .flatMap(Collection::stream)
-//                .collect(Collectors.groupingBy(CycleSubspanGroupViewDto.CycleSubspanJoinViewLeanDto::cycleSubspanId));
-//        return cycleSubspanViews
-//                .stream()
-//                .map(vcsView -> CycleSubspanWithJoinsListDto.extract(
-//                        vcsView,
-//                        cycleSubspanIdToLeanJoinList.getOrDefault(vcsView.getId(), new ArrayList<>()),
-//                        longCycleSubspanGroupViewDtoMap)
-//                )
-//                .toList();
+        List<CycleSubspanJoin> allWithGraph = cycleSubspanJoinRepository.findAllWithGraph(cycleId);
+        CycleSubspanJoinProcessor cycleSubspanJoinProcessor = new CycleSubspanJoinProcessor(allWithGraph);
+        return CycleSubspanWithJoinsListDto.extract(cycleSubspanJoinProcessor);
     }
 
 
