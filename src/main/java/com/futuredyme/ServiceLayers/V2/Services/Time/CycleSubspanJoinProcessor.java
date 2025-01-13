@@ -65,10 +65,10 @@ public class CycleSubspanJoinProcessor {
         return nonOrdinalOneMap.getOrDefault(cycleSubspan, Collections.emptyMap());
     }
 
-    public Set<CycleSubspan> getCycleSubspanSet() {
+    public List<CycleSubspan> getCycleSubspanList() {
         HashSet<CycleSubspan> cycleSubspans = new HashSet<>(ordinalOneMap.keySet());
         cycleSubspans.addAll(nonOrdinalOneMap.keySet());
-        return cycleSubspans;
+        return cycleSubspans.stream().sorted(Comparator.comparing(CycleSubspan::getCycleSubspanIndex)).toList();
     }
 
 

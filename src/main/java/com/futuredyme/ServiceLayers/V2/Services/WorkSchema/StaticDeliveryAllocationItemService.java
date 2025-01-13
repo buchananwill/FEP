@@ -73,10 +73,6 @@ public class StaticDeliveryAllocationItemService extends AbstractBaseService<Sta
         List<StaticDeliveryAllocationItem> staticDeliveryAllocationItems = staticDeliveryAllocationItemRepository.findByStaticDeliveryAllocation_Cycle_Id(cycleId);
         Map<Long, StaticDeliveryAllocationItem> longStaticDeliveryAllocationItemMap = MappingFunctions.mapIdsToEntities(staticDeliveryAllocationItems);
         Map<Long, StaticDeliveryAllocationItemDto> longStaticDeliveryAllocationItemDtoMap = MappingFunctions.replaceValuesKeepKeys(longStaticDeliveryAllocationItemMap, StaticDeliveryAllocationItem::convertToDto);
-        Set<Long> uuidSet = staticDeliveryAllocationItems.stream()
-                .map(StaticDeliveryAllocationItem::getWorkSchema)
-                .map(WorkSchema::getId)
-                .collect(Collectors.toSet());
         List<WorkSchema> workSchemaList = workSchemaService.findAllWithGraph();
         List<WorkSchemaDto> workSchemaDtos = new ArrayList<>(toDtoList(workSchemaList));
         workSchemaDtos.sort(Comparator.comparing(WorkSchemaDto::name));

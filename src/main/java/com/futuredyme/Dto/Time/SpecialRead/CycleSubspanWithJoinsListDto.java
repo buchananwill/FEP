@@ -31,8 +31,8 @@ public record CycleSubspanWithJoinsListDto(
         Map<Integer, List<CsjNestedDto>> joinsIfNotFirst) implements Serializable, Identifiable<Long> {
 
   public static List<CycleSubspanWithJoinsListDto> extract(CycleSubspanJoinProcessor cycleSubspanJoinProcessor) {
-    Collection<CycleSubspan> cycleSubspanSet = cycleSubspanJoinProcessor.getCycleSubspanSet();
-    return cycleSubspanSet.stream()
+    Collection<CycleSubspan> cycleSubspans = cycleSubspanJoinProcessor.getCycleSubspanList();
+    return cycleSubspans.stream()
             .map(cs -> {
               Map<Integer, List<CycleSubspanJoin>> nonOrdinalOneMap = cycleSubspanJoinProcessor.getNonOrdinalOneMap(cs);
               Map<Integer, CycleSubspanJoin> ordinalOneMap = cycleSubspanJoinProcessor.getOrdinalOneMap(cs);
