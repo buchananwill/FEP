@@ -31,10 +31,6 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
     @Nullable
     private final Long carouselOptionId;
     private final Long id;
-    @Nullable
-    private final Long knowledgeDomainId;
-    @Nullable
-    private final Long knowledgeLevelId;
 
     @Size(min = 1, max = 50)
     private final String name;
@@ -57,8 +53,6 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
             Float priority,
             @Nullable Long carouselOptionId,
             Long id,
-            @Nullable Long knowledgeDomainId,
-            @Nullable Long knowledgeLevelId,
             String name,
             @Nullable Long carouselGroupId,
             @Nullable Long carouselId,
@@ -71,8 +65,6 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
         this.priority = priority;
         this.carouselOptionId = carouselOptionId;
         this.id = id;
-        this.knowledgeDomainId = knowledgeDomainId;
-        this.knowledgeLevelId = knowledgeLevelId;
         this.name = name;
         this.carouselGroupId = carouselGroupId;
         this.carouselId = carouselId;
@@ -83,7 +75,7 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
 
     @Override
     public int hashCode() {
-        return Objects.hash(workSchemaId, id, name, knowledgeLevelId, knowledgeDomainId, carouselId, carouselGroupId);
+        return Objects.hash(workSchemaId, id, name,  carouselId, carouselGroupId);
     }
 
     @Override
@@ -94,8 +86,6 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
         return Objects.equals(this.workSchemaId, entity.workSchemaId) &&
                 Objects.equals(this.id, entity.id) &&
                 Objects.equals(this.name, entity.name) &&
-                Objects.equals(this.knowledgeLevelId, entity.knowledgeLevelId) &&
-                Objects.equals(this.knowledgeDomainId, entity.knowledgeDomainId) &&
                 Objects.equals(this.carouselId, entity.carouselId) &&
                 Objects.equals(this.carouselGroupId, entity.carouselGroupId);
     }
@@ -106,8 +96,6 @@ public class WorkSchemaNodeDto implements Serializable, DtoWrapper<WorkSchemaNod
                 "workSchemaId = " + workSchemaId + ", " +
                 "id = " + id + ", " +
                 "name = " + name + ", " +
-                "knowledgeLevelId = " + knowledgeLevelId + ", " +
-                "knowledgeDomainId = " + knowledgeDomainId + ", " +
                 "carouselId = " + carouselId + ", " +
                 "carouselGroupId = " + carouselGroupId + ", " +
                 ")";

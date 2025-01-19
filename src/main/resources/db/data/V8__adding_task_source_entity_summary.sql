@@ -6,7 +6,7 @@ SELECT task_source_entity.id,
        wss.knowledge_domain_name AS knowledge_domain_name,
        wss.knowledge_level_name  AS knowledge_level_name,
        wss.work_type_category    AS work_type_category,
-       task_source_entity.schedule_id,
+       task_source_entity.build_metric_id,
        tse_parent.id             AS parent_id
 FROM task_source_entity
          JOIN organization o ON o.id = task_source_entity.organization_id

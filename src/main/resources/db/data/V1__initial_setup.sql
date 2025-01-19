@@ -2991,7 +2991,7 @@ CREATE TABLE task_source_entity
     id                  BIGSERIAL PRIMARY KEY,
     organization_id     BIGINT REFERENCES organization (id),
     work_schema_node_id BIGINT REFERENCES work_schema_node (id),
-    schedule_id         BIGINT REFERENCES schedule
+    build_metric_id     BIGINT REFERENCES build_metric(schedule_id)
 );
 
 CREATE TABLE task_source_closure

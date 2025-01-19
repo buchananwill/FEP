@@ -252,8 +252,6 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
             if (dto.getPriority() != null) workSchemaNode.setPriority(dto.getPriority());
             if (dto.getChildrenAs() != null) workSchemaNode.setChildrenAs(dto.getChildrenAs());
             if (dto.getDominanceFactor() != null) workSchemaNode.setDominanceFactor(dto.getDominanceFactor());
-            if (dto.getKnowledgeDomainId() != null) workSchemaNode.setKnowledgeDomain(knowledgeDomainService.getEntityById(dto.getKnowledgeDomainId()));
-            if (dto.getKnowledgeLevelId() != null) workSchemaNode.setKnowledgeLevel(knowledgeLevelService.getEntityById(dto.getKnowledgeLevelId()));
             if (dto.getWorkSchemaId() == null) {
                 workSchemaNode.setWorkSchema(null);
             } else if (Optional.ofNullable(workSchemaNode.getWorkSchema()).map(WorkSchema::getId).map(entityId -> !entityId.equals(dto.getWorkSchemaId())).orElse(true)) {
