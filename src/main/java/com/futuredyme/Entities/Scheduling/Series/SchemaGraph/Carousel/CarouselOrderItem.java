@@ -131,11 +131,19 @@ public class CarouselOrderItem implements ItemEntityRead<CarouselOrder, Carousel
     }
 
     public void setCarouselOption(CarouselOption carouselOption) {
-        if (this.carouselOption != null) {
-            carouselOption.getAssignedCarouselOrderItems().remove(this);
-        }
+        removeFromCurrentlyAssignedOption();
+        assignToNewOption(carouselOption);
+    }
+
+    private void assignToNewOption(CarouselOption carouselOption) {
         this.carouselOption = carouselOption;
         if (carouselOption != null) carouselOption.getAssignedCarouselOrderItems().add(this);
+    }
+
+    private void removeFromCurrentlyAssignedOption() {
+        if (this.carouselOption != null) {
+            this.carouselOption.getAssignedCarouselOrderItems().remove(this);
+        }
     }
 
     @Override
