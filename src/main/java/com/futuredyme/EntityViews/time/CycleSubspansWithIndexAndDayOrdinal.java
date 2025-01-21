@@ -50,6 +50,9 @@ public class CycleSubspansWithIndexAndDayOrdinal implements SelfSerializing<Cycl
     @Column(name = "day_ordinal")
     private Long dayOrdinal;
 
+    @Column(name = "cycle_subspan_index")
+    private Long cycleSubspanIndex;
+
     @Override
     public CycleSubspansWithIndexAndDayOrdinalDto convertToDto() {
         return MapperProvider.getMapper(CycleSubspansWithIndexAndDayOrdinalMapper.class).toDto(this);

@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.WorkProjectSeries;
 
+import com.futuredyme.Dto.CycleSubspansWithIndexAndDayOrdinalDto;
 import com.futuredyme.Dto.DataSummaries.GenericTableRecord;
 import com.futuredyme.Dto.DataSummaries.GenericTableRow;
 import com.futuredyme.Dto.EventSource;
@@ -39,7 +40,7 @@ public class WorkProjectSeriesAssignmentController {
 
 
     @GetMapping("/schedule/{scheduleId}")
-    public ResponseEntity<GenericTableRecord<GenericTableRow<?>, CycleSubspanDto, WorkProjectSeriesAssignmentDto, String, Long, Long, Long>> getAssignmentTable(@PathVariable Long scheduleId) {
+    public ResponseEntity<GenericTableRecord<GenericTableRow<?>, CycleSubspansWithIndexAndDayOrdinalDto, WorkProjectSeriesAssignmentDto, String, Long, Long, Long>> getAssignmentTable(@PathVariable Long scheduleId) {
         return ResponseEntity.ok(workProjectSeriesAssignmentService.getAssignmentTable(scheduleId));
     }
 

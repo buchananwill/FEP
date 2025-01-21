@@ -13,7 +13,7 @@ import java.time.LocalTime;
 public record CycleSubspansWithIndexAndDayOrdinalDto(Long id, Long cycleId, Integer zeroIndexedCycleDay,
                                                      LocalTime startTime, LocalTime endTime,
                                                      @Size(max = 255) String name, Short cycleDayZero,
-                                                     Long dayOrdinal) implements Serializable, DtoWrapper<CycleSubspansWithIndexAndDayOrdinal, CycleSubspansWithIndexAndDayOrdinalDto, Long> {
+                                                     Long dayOrdinal, Long cycleSubspanIndex) implements Serializable, DtoWrapper<CycleSubspansWithIndexAndDayOrdinal, CycleSubspansWithIndexAndDayOrdinalDto, Long> {
     @Override
     public Long getId() {
         return id;

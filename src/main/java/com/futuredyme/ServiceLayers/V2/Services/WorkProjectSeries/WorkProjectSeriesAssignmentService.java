@@ -1,5 +1,6 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries;
 
+import com.futuredyme.Dto.CycleSubspansWithIndexAndDayOrdinalDto;
 import com.futuredyme.Dto.DataSummaries.GenericTableRecord;
 import com.futuredyme.Dto.DataSummaries.GenericTableRow;
 import com.futuredyme.Dto.EventSource;
@@ -18,6 +19,8 @@ import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssign
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Time.CycleSubspan;
+import com.futuredyme.EntityViews.time.CycleSubspansWithIndexAndDayOrdinal;
+import com.futuredyme.ServiceLayers.Repositories.CycleSubspansWithIndexAndDayOrdinalRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesAssignmentRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkTaskSeriesRepository;
@@ -37,11 +40,14 @@ public class WorkProjectSeriesAssignmentService extends AbstractBaseService<Work
 
     private final WorkProjectSeriesAssignmentRepository workProjectSeriesAssignmentRepository;
     private final WorkTaskSeriesRepository workTaskSeriesRepository;
+    private final CycleSubspansWithIndexAndDayOrdinalRepository cycleSubspansWithIndexAndDayOrdinalRepository;
 
     public WorkProjectSeriesAssignmentService(WorkProjectSeriesAssignmentRepository workProjectSeriesAssignmentRepository,
-                                              WorkTaskSeriesRepository workTaskSeriesRepository) {
+                                              WorkTaskSeriesRepository workTaskSeriesRepository,
+                                              CycleSubspansWithIndexAndDayOrdinalRepository cycleSubspansWithIndexAndDayOrdinalRepository) {
         this.workProjectSeriesAssignmentRepository = workProjectSeriesAssignmentRepository;
         this.workTaskSeriesRepository = workTaskSeriesRepository;
+        this.cycleSubspansWithIndexAndDayOrdinalRepository = cycleSubspansWithIndexAndDayOrdinalRepository;
     }
 
     @Override
@@ -73,7 +79,7 @@ public class WorkProjectSeriesAssignmentService extends AbstractBaseService<Work
     }
 
     @Transactional(readOnly = true)
-    public GenericTableRecord<GenericTableRow<?>, CycleSubspanDto, WorkProjectSeriesAssignmentDto, String, Long, Long, Long> getAssignmentTable(Long scheduleId) {
+    public GenericTableRecord<GenericTableRow<?>, CycleSubspansWithIndexAndDayOrdinalDto, WorkProjectSeriesAssignmentDto, String, Long, Long, Long> getAssignmentTable(Long scheduleId) {
         List<WorkProjectSeriesAssignment> assignmentsForThisSchedule = workProjectSeriesAssignmentRepository.findByWorkProjectSeries_Schedule_Id(scheduleId);
 
         Map<Long, WorkProjectSeriesAssignmentDto> assignmentIdToDtoMap = assignmentsForThisSchedule.stream()
@@ -82,13 +88,14 @@ public class WorkProjectSeriesAssignmentService extends AbstractBaseService<Work
                         WorkProjectSeriesAssignment::convertToDto
                 ));
         Schedule schedule = assignmentsForThisSchedule.stream().findFirst().orElseThrow().getWorkProjectSeries().getSchedule();
-        List<CycleSubspan> cycleSubSpans = new ArrayList<>(schedule.getCycle().getCycleSubSpans());
-        cycleSubSpans.sort(CycleSubspan::compareTo);
-        List<CycleSubspanDto> cycleSubspanDtoList = cycleSubSpans
+        Long cycleId = schedule.getCycle().getId();
+        List<CycleSubspansWithIndexAndDayOrdinal> cycleSubspansWithIndexAndDayOrdinals = cycleSubspansWithIndexAndDayOrdinalRepository.findByCycleId(cycleId);
+        List<CycleSubspansWithIndexAndDayOrdinalDto> cycleSubspansWithIndexAndDayOrdinalDtos = cycleSubspansWithIndexAndDayOrdinals
                 .stream()
-                .map(
-                        CycleSubspan::convertToDto
-                ).toList();
+                .sorted(Comparator.comparing(CycleSubspansWithIndexAndDayOrdinal::getCycleSubspanIndex))
+                .map(CycleSubspansWithIndexAndDayOrdinal::convertToDto)
+                .toList();
+
         Map<Organization, List<WorkProjectSeriesAssignment>> organizationListMap = assignmentsForThisSchedule.stream().collect(Collectors.groupingBy(WorkProjectSeriesAssignment::getOrganization));
         Map<Long, Map<Long,List<Long>>> organizationIdToLongOneIsCycleSubspanLongTwoIsAssignment = new HashMap<>();
         for (Map.Entry<Organization, List<WorkProjectSeriesAssignment>> organizationListEntry : organizationListMap.entrySet()) {
@@ -101,7 +108,7 @@ public class WorkProjectSeriesAssignmentService extends AbstractBaseService<Work
                 workTaskSeries.getCycleSubspans().forEach(tCycleSubspan -> cycleSubspanIdToTaskMap.computeIfAbsent(tCycleSubspan.getId(), k-> new ArrayList<>()).add(workTaskSeries));
             }
             Map<Long, List<Long>> longLongMap = organizationIdToLongOneIsCycleSubspanLongTwoIsAssignment.computeIfAbsent(organizationListEntry.getKey().getId(), k -> new HashMap<>());
-            for (CycleSubspan cycleSubSpan : cycleSubSpans) {
+            for (CycleSubspansWithIndexAndDayOrdinalDto cycleSubSpan : cycleSubspansWithIndexAndDayOrdinalDtos) {
                 Optional.ofNullable(cycleSubspanIdToTaskMap.get(cycleSubSpan.getId()))
                         .map(List::stream)
                         .ifPresent(stream -> stream.map(taskToAssignmentMap::get)
@@ -163,7 +170,7 @@ public class WorkProjectSeriesAssignmentService extends AbstractBaseService<Work
 
         return new GenericTableRecord<>(
                 tableRowList,
-                cycleSubspanDtoList,
+                cycleSubspansWithIndexAndDayOrdinalDtos,
                 rowIdToColumnIdToCellIdMap,
                 assignmentIdToDtoMap
         );
