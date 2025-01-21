@@ -80,7 +80,17 @@ public class WorkProjectSeriesAssignmentService extends AbstractBaseService<Work
 
     @Transactional(readOnly = true)
     public GenericTableRecord<GenericTableRow<?>, CycleSubspansWithIndexAndDayOrdinalDto, WorkProjectSeriesAssignmentDto, String, Long, Long, Long> getAssignmentTable(Long scheduleId) {
+        // OPTION A
+        //  1. Fetch WorkProjectSeriesAssignments WITHOUT THE COLLECTION DETAILS.
+        //  2. Fetch all the WorkTaskSeries in a follow-up query, with a graph to include CSGs and CS ids.
+        //  3. Use the CS IDs to map against the separately fetched CycleSubspansWithIndexAndDayOrdinalDtos.
+        //  4. Convert from leaf DTOs upwards and package inside the containers.
+
+        // OPTION B
+        //  1. Create an entirely new view on WorkTaskSeries that pulls in the higher tiers of data
+        //  2. Fetch from this view and extrude into the relevant containers.
         List<WorkProjectSeriesAssignment> assignmentsForThisSchedule = workProjectSeriesAssignmentRepository.findByWorkProjectSeries_Schedule_Id(scheduleId);
+
 
         Map<Long, WorkProjectSeriesAssignmentDto> assignmentIdToDtoMap = assignmentsForThisSchedule.stream()
                 .collect(Collectors.toMap(
