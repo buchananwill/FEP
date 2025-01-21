@@ -59,13 +59,13 @@ public class BoxOwnerAwareTaskBatch implements TaskBatch<WorkProjectSeriesFactor
     }
 
     @Override
-    public boolean isInBlacklistedState() {
-        return baseTaskBatch.isInBlacklistedState();
+    public boolean isInForbiddenListedState() {
+        return baseTaskBatch.isInForbiddenListedState();
     }
 
     @Override
-    public void blackListCurrentState() {
-        baseTaskBatch.blackListCurrentState();
+    public void addCurrentStateToForbiddenList() {
+        baseTaskBatch.addCurrentStateToForbiddenList();
     }
 
     @Override
