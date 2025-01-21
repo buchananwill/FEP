@@ -131,7 +131,7 @@ public class TaskBatchGeneric<T extends TaskSource<T,W>, W extends WorkerGroupin
     }
 
     @Override
-    public boolean isInBlacklistedState() {
+    public boolean isInForbiddenListedState() {
         if (stateChunkedSupplier == null) {
             throw new IllegalStateException("Cannot check blacklisting without stateChunked supplier");
         }
@@ -140,7 +140,7 @@ public class TaskBatchGeneric<T extends TaskSource<T,W>, W extends WorkerGroupin
     }
 
     @Override
-    public void blackListCurrentState() {
+    public void addCurrentStateToForbiddenList() {
         if (stateChunkedSupplier == null) {
             throw new IllegalStateException("Cannot add blacklisting without stateChunked supplier");
         }

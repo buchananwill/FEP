@@ -3,7 +3,6 @@ package com.futuredyme.ServiceLayers.V2.Services.Party.Roles.Provider;
 import com.futuredyme.Dto.AvailabilitySummaryDto;
 import com.futuredyme.Dto.PersonDto;
 import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleDto;
-import com.futuredyme.Dto.Generic.Types.ProviderRoleTypeDto;
 import com.futuredyme.Dto.RolePostRequest;
 import com.futuredyme.Entities.Party.Person.Person;
 import com.futuredyme.Entities.Roles.AvailabilityCode;
@@ -15,7 +14,6 @@ import com.futuredyme.ServiceLayers.Repositories.ProviderRoleAvailabilityReposit
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleRepository;
 import com.futuredyme.ServiceLayers.Repositories.ProviderRoleTypeWorkTypeSuitabilityRepository;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
-import com.futuredyme.ServiceLayers.V2.Services.Party.Person.PersonService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.CycleSubspanService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTypeService;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -30,11 +28,9 @@ import java.util.stream.Collectors;
 public class ProviderRolePostRequestHandler extends RolePostRequestHandler<PersonDto, Person, ProviderRole, ProviderRoleTypeWorkTypeSuitability, ProviderRoleAvailability, ProviderRoleDto, ProviderRoleType> {
 
     public static final int SECONDS_PER_HOUR = 3600;
-    private final PersonService personService;
     private final WorkTypeService workTypeService;
     private final ProviderRoleTypeWorkTypeSuitabilityRepository providerRoleTypeWorkTypeSuitabilityRepository;
     private final ProviderRoleTypeService providerRoleTypeService;
-    private final ProviderRoleService providerRoleService;
     private final ProviderRoleAvailabilityRepository providerRoleAvailabilityRepository;
     private final CycleSubspanService cycleSubspanService;
     private final PersonRepository personRepository;
@@ -54,14 +50,12 @@ public class ProviderRolePostRequestHandler extends RolePostRequestHandler<Perso
         super.postAvailabilityCreation(providerRoleAvailabilities);
     }
 
-    public ProviderRolePostRequestHandler(PersonService personService, WorkTypeService workTypeService, ProviderRoleTypeWorkTypeSuitabilityRepository providerRoleTypeWorkTypeSuitabilityRepository, ProviderRoleTypeService providerRoleTypeService, ProviderRoleService providerRoleService,
+    public ProviderRolePostRequestHandler(WorkTypeService workTypeService, ProviderRoleTypeWorkTypeSuitabilityRepository providerRoleTypeWorkTypeSuitabilityRepository, ProviderRoleTypeService providerRoleTypeService,
                                           ProviderRoleAvailabilityRepository providerRoleAvailabilityRepository, CycleSubspanService cycleSubspanService,
                                           PersonRepository personRepository, ProviderRoleRepository providerRoleRepository) {
-        this.personService = personService;
         this.workTypeService = workTypeService;
         this.providerRoleTypeWorkTypeSuitabilityRepository = providerRoleTypeWorkTypeSuitabilityRepository;
         this.providerRoleTypeService = providerRoleTypeService;
-        this.providerRoleService = providerRoleService;
         this.providerRoleAvailabilityRepository = providerRoleAvailabilityRepository;
         this.cycleSubspanService = cycleSubspanService;
         this.personRepository = personRepository;

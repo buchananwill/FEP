@@ -111,13 +111,8 @@ public class WorkSchemaNodeTransformer {
                 workSchemaNodeList.addAll(workSchemaNodes);
                 workSchemaNodesSet.addAll(workSchemaNodes);
             }
-            List<WorkSchemaNode> deletedRootNodes = knowledgeLevel.getWorkSchemaNodes()
-                    .stream()
-                    .filter(WorkSchemaNode::isUniqueRoot)
-                    .filter(wsn -> !workSchemaNodesSet.contains(wsn))
-                    .toList();
-            deletedRootNodes.forEach(this::clearPreviousChildren);
-            deleteNodes(deletedRootNodes);
+
+
 
         }
 
@@ -152,7 +147,6 @@ public class WorkSchemaNodeTransformer {
         );
         WorkSchemaNode bundleWorkSchemaNode = getOrCreateTWithCustomKey(() -> WorkSchemaNodeDto.builder().name(bundleName).build(), workSchemaNodeMap, workSchemaNodeService::getOrCreateEntity, bundleName);
         clearPreviousChildren(bundleWorkSchemaNode);
-        bundleWorkSchemaNode.setKnowledgeLevel(knowledgeLevel);
         for (KnowledgeDomainGroup<DeliveryAllocationList> knowledgeDomainGroup : bundle.getChildren()) {
 
                 List<WorkType> list = knowledgeDomainGroup.getKnowledgeDomains().stream()

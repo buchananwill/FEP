@@ -12,7 +12,6 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOption;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Scheduling.Cache.SchedulingContext;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 import jakarta.persistence.*;
@@ -35,8 +34,6 @@ import static com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNo
                         name = WorkSchemaNode.WORK_SCHEMA_NODE_GRAPH,
                         attributeNodes = {
                                 @NamedAttributeNode(value = "name"),
-                                @NamedAttributeNode(value = "knowledgeLevel"),
-                                @NamedAttributeNode(value = "knowledgeDomain"),
                                 @NamedAttributeNode(value = "workSchema"),
                                 @NamedAttributeNode(value = "carousel"),
                                 @NamedAttributeNode(value = "carouselGroup"),
@@ -51,8 +48,6 @@ import static com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNo
                         name = WorkSchemaNode.WORK_SCHEMA_NODE_GRAPH_WITH_CHILDREN,
                         attributeNodes = {
                                 @NamedAttributeNode(value = "name"),
-                                @NamedAttributeNode(value = "knowledgeLevel"),
-                                @NamedAttributeNode(value = "knowledgeDomain"),
                                 @NamedAttributeNode(value = "workSchema"),
                                 @NamedAttributeNode(value = "carousel"),
                                 @NamedAttributeNode(value = "carouselGroup"),
@@ -101,20 +96,6 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     @Getter
     @Column(name = "name", unique = true, length = 63, nullable = false)
     private String name = "work_schema_node_" + UUID.randomUUID().hashCode();
-
-    @Setter
-    @Getter
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "knowledge_level_id")
-    @NotAudited
-    private KnowledgeLevel knowledgeLevel;
-
-    @Setter
-    @Getter
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "knowledge_domain_id")
-    @NotAudited
-    private KnowledgeDomain knowledgeDomain;
 
     @Getter
     @ManyToOne(fetch = FetchType.LAZY)

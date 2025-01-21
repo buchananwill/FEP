@@ -10,8 +10,6 @@ import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTypeSuitability;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
-import com.futuredyme.Entities.Scheduling.Work.Projects.TaskSequenceSchemaItem;
-import com.futuredyme.Entities.Scheduling.Work.Tasks.WorkTask;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.*;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.Validation.WorkValidationType;
 import com.futuredyme.ServiceLayers.Config.MapperProvider;
@@ -24,8 +22,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.stream.Collectors;
-
-import static com.futuredyme.Utils.Maths.correctToZeroIndexing;
 
 /**
  * To allow flexibility in structuring and categorizing WorkTypes, the ID field alone is used for identity.<br>
@@ -108,9 +104,6 @@ public class WorkType implements
     @OneToMany(mappedBy = "workType")
     private Collection<WorkSchema> workSchemas = new HashSet<>();
 
-    @OneToMany(mappedBy = "workType")
-    private Collection<TaskSequenceSchemaItem> taskSequenceSchemaItems;
-
     @Getter
     @OneToMany(mappedBy = "workType", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<AssetRoleTypeWorkTypeSuitability> assetRoleTypeWorkTypeSuitabilities = new ArrayList<>();
@@ -118,9 +111,6 @@ public class WorkType implements
     @Getter
     @OneToMany(mappedBy = "workType", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Collection<ProviderRoleTypeWorkTypeSuitability> providerRoleTypeWorkTypeSuitabilities = new ArrayList<>();
-
-    @OneToMany(mappedBy = "type")
-    private Collection<WorkTask> workTasks = new ArrayList<>();
 
     @Getter
     @OneToMany(mappedBy = "workType", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -226,10 +216,6 @@ public class WorkType implements
     @Override
     public KnowledgeLevel getEntityB() {
         return getKnowledgeLevel();
-    }
-
-    public Collection<WorkTask> getWorkTasks() {
-        return workTasks;
     }
 
 

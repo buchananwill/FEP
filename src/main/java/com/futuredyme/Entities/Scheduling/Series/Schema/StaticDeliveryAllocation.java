@@ -4,6 +4,7 @@ import com.futuredyme.Dto.StaticDeliveryAllocationDto;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import jakarta.persistence.*;
+import lombok.Getter;
 import org.hibernate.envers.Audited;
 import org.jetbrains.annotations.NotNull;
 
@@ -11,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
+@Getter
 @Entity
 @Table(name = "static_delivery_allocation", uniqueConstraints = {
         @UniqueConstraint(name = "uc_staticdeliveryallocation", columnNames = {"cycle_id", "delivery_allocation_id"})
@@ -46,20 +48,12 @@ public class StaticDeliveryAllocation {
         deliveryAllocation.getStaticDeliveryAllocations().add(this);
     }
 
-    public Cycle getCycle() {
-        return cycle;
-    }
-
     public void setCycle(Cycle cycle) {
         this.cycle = cycle;
     }
 
     public List<CycleSubspanGroup> getCycleSubspanGroups() {
         return getStaticDeliveryAllocationItems().stream().map(StaticDeliveryAllocationItem::getCycleSubspanGroup).toList();
-    }
-
-    public List<StaticDeliveryAllocationItem> getStaticDeliveryAllocationItems() {
-        return staticDeliveryAllocationItems;
     }
 
 
@@ -94,16 +88,8 @@ public class StaticDeliveryAllocation {
         return staticDeliveryAllocationItems.removeIf(staticDeliveryAllocationItem -> staticDeliveryAllocationItem.getCycleSubspanGroup().equals(cycleSubspanGroup));
     }
 
-    public DeliveryAllocation getDeliveryAllocation() {
-        return deliveryAllocation;
-    }
-
     public void setDeliveryAllocation(DeliveryAllocation deliveryAllocation) {
         this.deliveryAllocation = deliveryAllocation;
-    }
-
-    public Long getId() {
-        return id;
     }
 
     public void setId(Long id) {

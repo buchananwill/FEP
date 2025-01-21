@@ -20,9 +20,9 @@ public interface TaskBatch<T extends TaskSource<T, W>, W extends WorkerGrouping<
 
     Set<TaskRequest<T, W>> getTasks();
 
-    boolean isInBlacklistedState();
+    boolean isInForbiddenListedState();
 
-    void blackListCurrentState();
+    void addCurrentStateToForbiddenList();
 
     int getTaskSize();
 

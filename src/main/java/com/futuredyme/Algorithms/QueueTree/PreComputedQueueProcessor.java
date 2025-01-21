@@ -151,7 +151,7 @@ public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends Work
             processForwards = true;
         } else {
             forwardsQueue.push(previousBatch);
-            if (previousBatch != null) previousBatch.blackListCurrentState();
+            if (previousBatch != null) previousBatch.addCurrentStateToForbiddenList();
         }
         workerPoolManager.notifyWorkerPoolSource(previousBatch);
         return processForwards;
@@ -161,7 +161,7 @@ public class PreComputedQueueProcessor<T extends TaskSource<T,W>, W extends Work
 
         WorkerPool<T, W> cycleFactoryWorkerPool = workerPoolManager.getWorkerPool(nextBatch);
 
-        if (nextBatch.isInBlacklistedState()) {
+        if (nextBatch.isInForbiddenListedState()) {
             return false;
         }
 

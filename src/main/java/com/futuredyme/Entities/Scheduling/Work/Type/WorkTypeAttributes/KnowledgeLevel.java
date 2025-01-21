@@ -6,7 +6,6 @@ import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
-import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Entities.ui.Color;
 import com.futuredyme.ServiceLayers.Config.MapperProvider;
@@ -68,9 +67,6 @@ public class KnowledgeLevel implements LongIdentifiable, SelfSerializing<Knowled
     @OneToMany(mappedBy = "knowledgeLevel", cascade = CascadeType.REMOVE, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<CarouselGroup> carouselGroups = new ArrayList<>();
 
-    @OneToMany(mappedBy = "knowledgeLevel", cascade = CascadeType.REMOVE, orphanRemoval = true)
-    private List<WorkSchemaNode> workSchemaNodes = new ArrayList<>();
-
     @ManyToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "color_id")
     private Color color;
@@ -92,14 +88,6 @@ public class KnowledgeLevel implements LongIdentifiable, SelfSerializing<Knowled
 
 
     protected KnowledgeLevel() {
-    }
-
-    public List<WorkSchemaNode> getWorkSchemaNodes() {
-        return workSchemaNodes;
-    }
-
-    public void setWorkSchemaNodes(List<WorkSchemaNode> workSchemaNodes) {
-        this.workSchemaNodes = workSchemaNodes;
     }
 
     public List<CarouselGroup> getCarouselGroups() {
