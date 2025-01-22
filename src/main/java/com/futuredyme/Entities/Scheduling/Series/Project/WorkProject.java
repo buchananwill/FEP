@@ -56,12 +56,16 @@ import java.util.*;
                         name = "knowledgeDomain.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "name"),
+                                @NamedAttributeNode(value = "color"),
+                                @NamedAttributeNode(value = "shortCode")
                         }
                 ),
                 @NamedSubgraph(
                         name = "knowledgeLevel.subgraph",
                         attributeNodes = {
-                                @NamedAttributeNode(value = "levelOrdinal")
+                                @NamedAttributeNode(value = "levelOrdinal"),
+                                @NamedAttributeNode(value = "knowledgeLevelSeries"),
+                                @NamedAttributeNode(value = "color")
                         }
                 ),
         }

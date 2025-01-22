@@ -18,7 +18,6 @@ import java.util.Optional;
  */
 @Getter
 @JsonIgnoreProperties(ignoreUnknown = true)
-
 public class WorkTypeDto implements DtoWrapper<WorkType, WorkTypeDto, Long>,Serializable {
 
     private final WorkTypeCategoryDto workTypeCategory;
