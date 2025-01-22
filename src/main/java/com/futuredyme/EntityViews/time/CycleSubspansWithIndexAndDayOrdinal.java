@@ -22,7 +22,7 @@ import java.time.LocalTime;
 @Setter
 @Entity
 @Immutable
-@Table(name = "cycle_subspans_with_index_and_day_ordinal", schema = "org_some_data")
+@Table(name = "cycle_subspans_with_index_and_day_ordinal")
 public class CycleSubspansWithIndexAndDayOrdinal implements SelfSerializing<CycleSubspansWithIndexAndDayOrdinal, CycleSubspansWithIndexAndDayOrdinalDto, Long> {
     @Id
     @Column(name = "id")
