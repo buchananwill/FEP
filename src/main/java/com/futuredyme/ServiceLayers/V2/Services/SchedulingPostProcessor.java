@@ -15,6 +15,7 @@ import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.Build.Boxes.PartyBoxCache;
 import com.futuredyme.Scheduling.Build.TasksWithBoxes.TaskSourceBoxCache;
 import com.futuredyme.Scheduling.Cache.SchedulingContext;
+import com.futuredyme.Scheduling.TaskSources.Factories.FactoryToAllocationExtractor;
 import com.futuredyme.Scheduling.TaskSources.Factories.FactoryToEntityMapper;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
@@ -111,7 +112,16 @@ public class SchedulingPostProcessor {
                 ));
 
         workProjectSeriesRepository.saveAllAndFlush(workProjectSeriesMap.values());
+
+        FactoryToAllocationExtractor factoryToAllocationExtractor = getFactoryToAllocationExtractor(schedule);
+
+        workProjectSeriesMap.forEach(factoryToAllocationExtractor);
+
         return workProjectSeriesMap;
+    }
+
+    private FactoryToAllocationExtractor getFactoryToAllocationExtractor(Schedule schedule) {
+        return new FactoryToAllocationExtractor(schedule);
     }
 
     private Function<WorkProjectSeriesFactory, WorkProjectSeries> getFactoryToEntityMapper(Schedule schedule, SchedulingContext schedulingContext) {

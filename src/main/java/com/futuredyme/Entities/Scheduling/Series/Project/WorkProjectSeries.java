@@ -4,8 +4,8 @@ package com.futuredyme.Entities.Scheduling.Series.Project;
 import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesDto;
 import com.futuredyme.Dto.Generic.Types.WorkTypeDto;
 import com.futuredyme.Dto.Generic.WorkProjectSeriesDto;
-import com.futuredyme.Dto.WorkSchemaWithLabelsDto;
 import com.futuredyme.Dto.WorkProjectSeriesWithSchemaLabelsDto;
+import com.futuredyme.Dto.WorkSchemaWithLabelsDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
@@ -103,6 +103,10 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
 //        retrieveStaticAllocations();
     }
 
+    protected WorkProjectSeries() {
+        // for Hibernate
+    }
+
     private void retrieveStaticAllocations() {
         workSchema.getStaticDeliveryAllocations(schedule.getCycle())
                 .forEach(this::addWorkTaskSeries);
@@ -111,10 +115,6 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
 
     public boolean addWorkTaskSeries(CycleSubspanGroup cycleSubSpanGroup) {
         return cycleSubspanManager.addTaskSeries(cycleSubSpanGroup);
-    }
-
-    protected WorkProjectSeries() {
-        // for Hibernate
     }
 
     public Collection<WorkTaskSeries> getWorkTaskSeriesSetView() {
@@ -225,6 +225,10 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
         this.workSchema = workSchema;
     }
 
+    public WorkType getWorkType() {
+        return workType;
+    }
+
     public Schedule getSchedule() {
         return schedule;
     }
@@ -241,17 +245,13 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
         this.completedStatus = buildStatus;
     }
 
+    public void setWorkType(WorkType workType) {
+        this.workType = workType;
+    }
+
     public List<CycleSubspanGroup> getCycleSubspanGroupListView() {
         return cycleSubspanManager.getWorkTaskSeriesSetView().stream()
                 .map(WorkTaskSeries::getCycleSubspanGroup)
                 .toList();
-    }
-
-    public WorkType getWorkType() {
-        return workType;
-    }
-
-    public void setWorkType(WorkType workType) {
-        this.workType = workType;
     }
 }

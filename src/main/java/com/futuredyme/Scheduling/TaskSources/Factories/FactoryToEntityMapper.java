@@ -14,13 +14,13 @@ import java.util.function.Function;
 
 public class FactoryToEntityMapper implements Function<WorkProjectSeriesFactory, WorkProjectSeries> {
     private final Schedule schedule;
-    private final @NotNull Map<Long, CycleSubspanGroup> idToCycleSubspanGroupMap;
+
     private final Map<Long, WorkSchema> idToSchemaMap;
 
 
     public FactoryToEntityMapper(Schedule schedule, Map<Long, WorkSchema> idToSchemaMap) {
         this.schedule = schedule;
-        idToCycleSubspanGroupMap = MappingFunctions.mapIdsToEntities(new HashSet<>(schedule.getCycle().getValidCycleSubspanGroups()));
+
 
         this.idToSchemaMap = idToSchemaMap;
     }
@@ -28,14 +28,8 @@ public class FactoryToEntityMapper implements Function<WorkProjectSeriesFactory,
     @Override
     public WorkProjectSeries apply(WorkProjectSeriesFactory workProjectSeriesFactory) {
         WorkSchema workSchema = idToSchemaMap.get(workProjectSeriesFactory.getWorkSchema().getId());
-        WorkProjectSeries workProjectSeries = new WorkProjectSeries(workSchema, schedule);
 
-        workProjectSeriesFactory.getAllocationSet()
-                .stream()
-                .map(CycleSubspanGroupIndexDto::cycleSubspanGroupId)
-                .map(idToCycleSubspanGroupMap::get)
-                .forEach(workProjectSeries::addWorkTaskSeries);
 
-        return workProjectSeries;
+        return new WorkProjectSeries(workSchema, schedule);
     }
 }
