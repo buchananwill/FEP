@@ -1626,7 +1626,7 @@ create table work_project_series_assignment_aud
     revtype                smallint,
     organization_id        bigint,
     source_node_id         bigint,
-    work_project_series_id uuid,
+    work_project_series_id bigint,
     primary key (rev, id)
 );
 
@@ -1662,7 +1662,7 @@ create table work_project_series_enrollment_aud
     from_date              date,
     thru_date              date,
     user_party_role_id     bigint,
-    work_project_series_id uuid,
+    work_project_series_id bigint,
     primary key (rev, id)
 );
 
@@ -1678,7 +1678,7 @@ create table task_source_cycle_subspan_group_metric_aud
     revtype                smallint,
     finite_cost_count      integer,
     infinity_cost_count    integer,
-    work_project_series_id uuid,
+    work_project_series_id bigint,
     cycle_subspan_group_id bigint,
     primary key (rev, id)
 );
@@ -1783,7 +1783,7 @@ create table work_task_series_aud
         constraint fkfdj7kerry7dn4dw6qfhm4qeb8
             references revinfo,
     revtype                smallint,
-    work_project_series_id uuid,
+    work_project_series_id bigint,
     work_type_id      bigint,
     cycle_subspan_group_id bigint,
     primary key (rev, id)
@@ -2932,7 +2932,7 @@ alter table carousel_order_item
 
 create table work_project_series
 (
-    id                         uuid    not null
+    id                         bigserial    not null
         primary key,
     schedule_id                bigint  not null
         constraint fkfyspmasb5wabmihdjmbochjet
@@ -2959,7 +2959,7 @@ create table work_project_series_assignment
     source_node_id         bigint not null
         constraint fkg8rmn2yem9r6alldc5aobidn4
             references work_schema_node,
-    work_project_series_id uuid   not null
+    work_project_series_id bigint   not null
         constraint uc_work_project_series_assignment_work_project_series
             unique
         constraint fk_work_project_series_assignment_on_work_project_series
@@ -2978,7 +2978,7 @@ create table work_project_series_enrollment
     user_party_role_id     bigint not null
         constraint fkcllmt2eqlnxgh9mwoaprj8oe5
             references user_role,
-    work_project_series_id uuid   not null
+    work_project_series_id bigint   not null
         constraint fk6clvlq7wngh7om3y2f2hikeed
             references work_project_series
 );
@@ -3116,7 +3116,7 @@ create table work_task_series
 (
     id                     bigint not null
         primary key,
-    work_project_series_id uuid
+    work_project_series_id bigint
         constraint fk1bev9snpt3subw7vghcvu49y3
             references work_project_series,
     work_type_id      bigint

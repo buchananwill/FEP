@@ -71,8 +71,8 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
     @Transient
     private final CycleSubspanManager cycleSubspanManager = new CycleSubspanManager(this);
 
-    @Getter
     @Id
+    @Getter
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "work_project_series_id_gen")
     @SequenceGenerator(name = "work_project_series_id_gen", sequenceName = "work_project_series_id_seq", allocationSize = 1)
     private Long id;
