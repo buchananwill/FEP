@@ -14,7 +14,6 @@ import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkSchemaDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Dto.StaticDeliveryAllocationItemDto;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectAssignment;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.Cache.SchedulingContext;
 import com.futuredyme.Scheduling.Cache.SchedulingLiveState;
@@ -34,7 +33,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.*;
-import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 
 
@@ -286,11 +284,6 @@ public class WorkProjectFactory extends AbstractSchemaNodeFactory {
     @Override
     public List<Integer> getWorkTypeZeroIndicesForRequest(TaskRequest<WorkProjectFactory, CycleWorkerGrouping> taskRequest) {
         return List.of(getWorkTypeZeroIndex());
-    }
-
-    @Override
-    public List<WorkProjectAssignment> mapToAssignment(BiFunction<WorkProjectFactory, com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto, WorkProjectAssignment> assignmentMapper) {
-        return List.of(assignmentMapper.apply(this, getWorkSchemaNode()));
     }
 
     @Override

@@ -7,6 +7,8 @@ import com.futuredyme.ServiceLayers.V2.Services.Carousel.*;
 import com.futuredyme.ServiceLayers.V2.Services.Init.InitJsonTemplateBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.Init.InitJsonTemplateService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.*;
+import com.futuredyme.ServiceLayers.V2.Services.Metrics.TaskSourceCycleSubspanGroupMetricBatchService;
+import com.futuredyme.ServiceLayers.V2.Services.Metrics.TaskSourceCycleSubspanGroupMetricService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationService;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Organization.OrganizationTypeBatchService;
@@ -22,14 +24,10 @@ import com.futuredyme.ServiceLayers.V2.Services.Schedules.BuildMetricBatchServic
 import com.futuredyme.ServiceLayers.V2.Services.Schedules.BuildMetricService;
 import com.futuredyme.ServiceLayers.V2.Services.Schedules.ScheduleService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.*;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProject.WorkProjectAssignmentBatchService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProject.WorkProjectAssignmentService;
-import com.futuredyme.ServiceLayers.V2.Services.Metrics.TaskSourceCycleSubspanGroupMetricBatchService;
-import com.futuredyme.ServiceLayers.V2.Services.Metrics.TaskSourceCycleSubspanGroupMetricService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkSchema.StaticDeliveryAllocationItemService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaBatchService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaNode.*;
+import com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.*;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.AssetRoleSuitabilityService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.Suitability.ProviderRoleSuitabilityService;
@@ -379,15 +377,6 @@ WorkProjectBatchService.class
             )
     ),
      */
-
-    WORK_PROJECT_SERIES_ASSIGNMENT(
-            new DtoProcessingContext<>(
-                    () -> new TypeReference<>() {},
-                    () -> new TypeReference<>() {},
-                    WorkProjectAssignmentService.class,
-WorkProjectAssignmentBatchService.class
-            )
-    ),
 
     TASK_SOURCE_CYCLE_SUBSPAN_GROUP_METRIC(
             new DtoProcessingContext<>(

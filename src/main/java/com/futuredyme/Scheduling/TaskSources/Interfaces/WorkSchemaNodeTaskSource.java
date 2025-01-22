@@ -4,13 +4,11 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.DomainConstrained
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.Tessellation.Observer;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectAssignment;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 
 import java.util.List;
 import java.util.Map;
-import java.util.function.BiFunction;
 
 public interface WorkSchemaNodeTaskSource extends DomainConstrainedTaskSource<WorkProjectFactory, CycleWorkerGrouping>, Observer, VisitableTaskSourceNode {
 
@@ -28,8 +26,6 @@ public interface WorkSchemaNodeTaskSource extends DomainConstrainedTaskSource<Wo
     Long getWorkSchemaNodeId();
 
     int getTotalExpectedAllocationVolume();
-
-    List<WorkProjectAssignment> mapToAssignment(BiFunction<WorkProjectFactory, WorkSchemaNodeDto, WorkProjectAssignment> assignmentMapper);
 
 
 }

@@ -6,7 +6,6 @@ import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProject;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectAssignment;
 import com.futuredyme.Entities.Scheduling.Series.ScheduleStatus;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
@@ -38,17 +37,14 @@ public class SchedulingPostProcessor {
     private final WorkProjectRepository workProjectRepository;
     private final OrganizationRepository organizationRepository;
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
-    private final WorkProjectAssignmentRepository workProjectAssignmentRepository;
 
     public SchedulingPostProcessor(ScheduleRepository scheduleRepository, WorkSchemaRepository workSchemaRepository,
-                                   WorkProjectRepository workProjectRepository, OrganizationRepository organizationRepository, WorkSchemaNodeRepository workSchemaNodeRepository,
-                                   WorkProjectAssignmentRepository workProjectAssignmentRepository) {
+                                   WorkProjectRepository workProjectRepository, OrganizationRepository organizationRepository, WorkSchemaNodeRepository workSchemaNodeRepository) {
         this.scheduleRepository = scheduleRepository;
         this.workProjectRepository = workProjectRepository;
         this.workSchemaRepository = workSchemaRepository;
         this.organizationRepository = organizationRepository;
         this.workSchemaNodeRepository = workSchemaNodeRepository;
-        this.workProjectAssignmentRepository = workProjectAssignmentRepository;
     }
 
     @Transactional
@@ -70,7 +66,7 @@ public class SchedulingPostProcessor {
 
         Map<Long, Organization> idToOrganizationMap = MappingFunctions.mapIdsToEntities(organizationRepository.findAllById(MappingFunctions.getIds(organizationsDtos)));
 
-        List<WorkProjectAssignment> list = organizationsDtos.stream()
+        List<WorkProject> list = organizationsDtos.stream()
                 .flatMap(orgDto -> {
                     NoOverlapDomainBox box = partyBoxCache.getBox(orgDto);
                     List<WorkSchemaNodeTaskSource> taskSourceList = taskSourceBoxCache.getTaskSourceList(box);
@@ -81,12 +77,14 @@ public class SchedulingPostProcessor {
                             .map(factory -> {
                                 WorkProject workProject = factoryWorkProjectMap.get(factory);
                                 WorkSchemaNode workSchemaNode = idToWorkSchemaNodeMap.get(factory.getWorkSchemaNode().getId());
-                                return new WorkProjectAssignment(workProject, organization, workSchemaNode);
+                                workProject.setOrganization(organization);
+                                workProject.setSourceNode(workSchemaNode);
+                                return workProject;
                             });
                 })
                 .toList();
 
-        workProjectAssignmentRepository.saveAllAndFlush(list);
+
     }
 
     private static void updateScheduleStatus(SchedulingContext schedulingContext, Schedule schedule) {

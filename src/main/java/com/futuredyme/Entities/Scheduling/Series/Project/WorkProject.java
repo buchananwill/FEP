@@ -7,10 +7,12 @@ import com.futuredyme.Dto.Generic.WorkProjectDto;
 import com.futuredyme.Dto.WorkProjectWithSchemaLabelsDto;
 import com.futuredyme.Dto.WorkSchemaWithLabelsDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
+import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
+import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTask;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeDomain;
@@ -18,6 +20,7 @@ import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
@@ -31,7 +34,8 @@ import java.util.*;
         name = WorkProject.GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "workSchema", subgraph = "workSchema.subgraph")
+                @NamedAttributeNode(value = "workSchema", subgraph = "workSchema.subgraph"),
+                @NamedAttributeNode(value = "organization")
         },
         subgraphs = {
                 @NamedSubgraph(
@@ -97,6 +101,18 @@ public class WorkProject implements SelfSerializing<WorkProject, WorkProjectDto,
     private WorkType workType;
 
     private boolean completedStatus = false;
+
+    @Setter
+    @Getter
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "organization_id")
+    private Organization organization;
+
+    @Setter
+    @Getter
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "source_node_id")
+    private WorkSchemaNode sourceNode;
 
     public WorkProject(@NotNull WorkSchema workSchema, @NotNull Schedule schedule) {
         this.workSchema = workSchema;

@@ -10,7 +10,6 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Algorithms.QueueTree.QueueProcessInterceptor;
 import com.futuredyme.Algorithms.QueueTree.QueueProcessObserver;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectAssignment;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
@@ -78,11 +77,6 @@ public class SerialSchemaNodeFactory extends AbstractSchemaNodeFactory {
                 .map(WorkSchemaNodeTaskSource::getTotalExpectedAllocationVolume)
                 .reduce(Integer::sum)
                 .orElse(0);
-    }
-
-    @Override
-    public List<WorkProjectAssignment> mapToAssignment(BiFunction<WorkProjectFactory, WorkSchemaNodeDto, WorkProjectAssignment> assignmentMapper) {
-        return taskSourceSet.stream().map(source -> source.mapToAssignment(assignmentMapper)).flatMap(List::stream).toList();
     }
 
 

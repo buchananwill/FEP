@@ -1,17 +1,16 @@
 package com.futuredyme.Entities.Party.Organization;
 
+import com.futuredyme.Dto.Generic.Secondary.OrganizationDto;
 import com.futuredyme.Dto.Generic.Types.OrganizationTypeDto;
 import com.futuredyme.Entities.Closures.Closure;
-import com.futuredyme.Entities.Interfaces.EntityWithType;
-import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
-import com.futuredyme.Dto.Generic.Secondary.OrganizationDto;
+import com.futuredyme.Entities.Interfaces.EntityWithType;
+import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Party.PartyType;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProject;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectAssignment;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -21,7 +20,10 @@ import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
 
 @NamedEntityGraph(
         name = Organization.PASCAL_CASE,
@@ -98,7 +100,7 @@ public class Organization extends Party implements ClosureNode<Organization, Org
 
     @Getter
     @OneToMany(mappedBy = "organization", orphanRemoval = true, fetch = FetchType.LAZY)
-    private List<WorkProjectAssignment> workProjectAssignments = new ArrayList<>();
+    private List<WorkProject> workProjectAssignments = new ArrayList<>();
 
     /**
      * For HIBERNATE only.
@@ -168,7 +170,6 @@ public class Organization extends Party implements ClosureNode<Organization, Org
     public List<WorkProject> getWorkProjectList(Schedule schedule) {
         return getWorkProjectAssignments()
                 .stream()
-                .map(WorkProjectAssignment::getWorkProject)
                 .filter(workProject -> workProject.getSchedule().equals(schedule))
                 .toList();
     }

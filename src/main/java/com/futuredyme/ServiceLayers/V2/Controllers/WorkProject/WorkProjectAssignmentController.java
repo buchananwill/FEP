@@ -5,11 +5,10 @@ import com.futuredyme.Dto.DataSummaries.GenericTableRecord;
 import com.futuredyme.Dto.DataSummaries.GenericTableRow;
 import com.futuredyme.Dto.EventSource;
 import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
-import com.futuredyme.Dto.Generic.WorkProjectAssignmentDto;
+import com.futuredyme.Dto.Generic.WorkProjectDto;
 import com.futuredyme.Dto.Outlook.EventSourceOutlook;
 import com.futuredyme.Dto.WorkTaskEventDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProject.WorkProjectAssignmentBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProject.WorkProjectAssignmentService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,13 +32,13 @@ public class WorkProjectAssignmentController {
 
     private final WorkProjectAssignmentService workProjectAssignmentService;
 
-    public WorkProjectAssignmentController(WorkProjectAssignmentService workProjectAssignmentService, WorkProjectAssignmentBatchService workProjectAssignmentBatchService) {
+    public WorkProjectAssignmentController(WorkProjectAssignmentService workProjectAssignmentService) {
         this.workProjectAssignmentService = workProjectAssignmentService;
     }
 
 
     @GetMapping("/schedule/{scheduleId}")
-    public ResponseEntity<GenericTableRecord<GenericTableRow<?>, CycleSubspansWithIndexAndDayOrdinalDto, WorkProjectAssignmentDto, String, Long, Long, Long>> getAssignmentTable(@PathVariable Long scheduleId) {
+    public ResponseEntity<GenericTableRecord<GenericTableRow<?>, CycleSubspansWithIndexAndDayOrdinalDto, WorkProjectDto, String, Long, Long, Long>> getAssignmentTable(@PathVariable Long scheduleId) {
         return ResponseEntity.ok(workProjectAssignmentService.getAssignmentTable(scheduleId));
     }
 
