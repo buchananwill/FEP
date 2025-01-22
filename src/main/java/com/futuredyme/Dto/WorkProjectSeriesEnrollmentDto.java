@@ -13,7 +13,7 @@ import java.util.UUID;
 public record WorkProjectSeriesEnrollmentDto(
         Long id,
         Long userRoleId,
-        UUID workProjectSeriesId,
+        Long workProjectSeriesId,
         LocalDate fromDate,
         LocalDate thruDate
 ) implements Serializable, DtoWrapper<WorkProjectSeriesEnrollment, WorkProjectSeriesEnrollmentDto, Long> {

@@ -15,12 +15,12 @@ import java.util.UUID;
  */
 
 public record WorkProjectSeriesDto(
-        UUID id,
+        Long id,
         Long scheduleId,
         List<WorkTaskSeriesDto> workTaskSeries,
         Long workSchemaId,
         Boolean completedStatus,
-        WorkTypeDto workType) implements Serializable, DtoWrapper<WorkProjectSeries, WorkProjectSeriesDto, UUID> {
+        WorkTypeDto workType) implements Serializable, DtoWrapper<WorkProjectSeries, WorkProjectSeriesDto, Long> {
   public static WorkProjectSeriesDto extract(WorkProjectSeries workProjectSeries) {
     return new WorkProjectSeriesDto(
            workProjectSeries.getId(),
@@ -33,7 +33,7 @@ public record WorkProjectSeriesDto(
   }
 
     @Override
-  public UUID getId() {
+  public Long getId() {
     return id();
   }
 }

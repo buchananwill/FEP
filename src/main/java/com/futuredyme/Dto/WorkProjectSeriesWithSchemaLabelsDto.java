@@ -1,23 +1,22 @@
 package com.futuredyme.Dto;
 
 import com.futuredyme.Dto.Generic.Types.WorkTypeDto;
-import com.futuredyme.Entities.Interfaces.Identifiable;
+import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
 
 import java.io.Serializable;
-import java.util.UUID;
 
 /**
  * DTO for {@link WorkProjectSeries}
  */
 public record WorkProjectSeriesWithSchemaLabelsDto(
-        UUID id,
+        Long id,
         Long scheduleId,
         boolean completedStatus,
         WorkSchemaWithLabelsDto workSchema,
-        WorkTypeDto workType) implements Serializable, Identifiable<UUID> {
+        WorkTypeDto workType) implements Serializable, LongIdentifiable {
     @Override
-    public UUID getId() {
+    public Long getId() {
         return id();
     }
 

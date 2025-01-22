@@ -17,6 +17,7 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.Knowledge
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import jakarta.persistence.*;
+import lombok.Getter;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
@@ -64,14 +65,17 @@ import java.util.*;
 @Entity
 @Table(name = "work_project_series")
 @Audited
-public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, WorkProjectSeriesDto, UUID> {
+public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, WorkProjectSeriesDto, Long> {
 
     public static final String GRAPH = "workProjectSeries.graph";
     @Transient
     private final CycleSubspanManager cycleSubspanManager = new CycleSubspanManager(this);
 
+    @Getter
     @Id
-    private UUID id;
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "work_project_series_id_gen")
+    @SequenceGenerator(name = "work_project_series_id_gen", sequenceName = "work_project_series_id_seq", allocationSize = 1)
+    private Long id;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "schedule_id", nullable = false)
@@ -99,7 +103,6 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
         this.workType = workSchema.getWorkType();
         this.schedule = schedule;
         schedule.getWorkProjectSeries().add(this);
-        this.id = UUID.randomUUID();
 //        retrieveStaticAllocations();
     }
 
@@ -157,13 +160,6 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
         return Objects.equals(id, that.getId());
     }
 
-    public UUID getId() {
-        return id;
-    }
-
-    protected void setId(UUID id) {
-        this.id = id;
-    }
 
     @Override
     public String toString() {
