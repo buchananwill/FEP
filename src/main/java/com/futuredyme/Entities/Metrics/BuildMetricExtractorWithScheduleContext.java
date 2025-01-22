@@ -158,7 +158,7 @@ public class BuildMetricExtractorWithScheduleContext implements BuildMetricExtra
         for (OrganizationWorkPlanDto organizationWorkPlanDto : unwrappedNodeList) {
             Organization organization = idToEntitiesMapper.getOrganization(organizationWorkPlanDto.id());
             List<WorkSchemaNodeTaskSource> taskSourceList = getWorkSchemaNodeTaskSourceList(organizationWorkPlanDto, partyBoxCache, taskSourceBoxCache);
-            TaskSourceToMetricEntityConvertor taskSourceToMetricEntityConvertor = new TaskSourceToMetricEntityConvertor(organization, idToEntitiesMapper, buildMetric.getSchedule(), this::cacheSourceAndEntity);
+            TaskSourceToMetricEntityConvertor taskSourceToMetricEntityConvertor = new TaskSourceToMetricEntityConvertor(organization, idToEntitiesMapper, buildMetric, this::cacheSourceAndEntity);
             visitTaskSources(taskSourceList, taskSourceToMetricEntityConvertor);
             cacheOrganizationAndConvertor(organization, taskSourceToMetricEntityConvertor);
         }

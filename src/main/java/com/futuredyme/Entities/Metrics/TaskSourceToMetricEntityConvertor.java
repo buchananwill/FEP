@@ -1,7 +1,6 @@
 package com.futuredyme.Entities.Metrics;
 
 import com.futuredyme.Entities.Party.Organization.Organization;
-import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Scheduling.TaskSources.Factories.Carousel.CarouselSchemaNodeFactory;
 import com.futuredyme.Scheduling.TaskSources.Factories.Managers.FactoryMetricManager;
@@ -17,13 +16,13 @@ import java.util.function.BiConsumer;
 
 public class TaskSourceToMetricEntityConvertor extends TaskSourceMetricVisitor implements TaskSourceVisitor {
 
-    private final Schedule schedule;
+    private final BuildMetric buildMetric;
     private final Map<String, TaskSourceEntity> orgIdNodeIdMap = new HashMap<>();
     private final BiConsumer<WorkSchemaNodeTaskSource, TaskSourceEntity> activeTaskSourceAndEntityConsumer;
 
-    public TaskSourceToMetricEntityConvertor(Organization organization, IdToEntitiesMapper idToEntitiesMapper, Schedule schedule, BiConsumer<WorkSchemaNodeTaskSource, TaskSourceEntity> activeTaskSourceAndEntityConsumer) {
+    public TaskSourceToMetricEntityConvertor(Organization organization, IdToEntitiesMapper idToEntitiesMapper, BuildMetric buildMetric, BiConsumer<WorkSchemaNodeTaskSource, TaskSourceEntity> activeTaskSourceAndEntityConsumer) {
         super(idToEntitiesMapper, organization);
-        this.schedule = schedule;
+        this.buildMetric = buildMetric;
         this.activeTaskSourceAndEntityConsumer = activeTaskSourceAndEntityConsumer;
     }
 
@@ -53,7 +52,7 @@ public class TaskSourceToMetricEntityConvertor extends TaskSourceMetricVisitor i
 
     private TaskSourceEntity createTaskSourceEntity(WorkSchemaNodeTaskSource workSchemaNodeTaskSource) {
         WorkSchemaNode workSchemaNode = getWorkSchemaNode(workSchemaNodeTaskSource);
-        TaskSourceEntity taskSourceEntity = new TaskSourceEntity(schedule, organization, workSchemaNode);
+        TaskSourceEntity taskSourceEntity = new TaskSourceEntity(buildMetric, organization, workSchemaNode);
         orgIdNodeIdMap.put(getOrgWsnConcatId(workSchemaNode), taskSourceEntity);
         activeTaskSourceAndEntityConsumer.accept(workSchemaNodeTaskSource, taskSourceEntity);
         return taskSourceEntity;

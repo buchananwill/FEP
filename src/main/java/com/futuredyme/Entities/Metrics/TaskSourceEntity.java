@@ -9,9 +9,9 @@ import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.boot.autoconfigure.info.ProjectInfoProperties;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 
 @Getter
@@ -38,8 +38,8 @@ public class TaskSourceEntity implements ClosureNode<TaskSourceEntity, TaskSourc
     private WorkSchemaNode workSchemaNode;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "schedule_id")
-    private Schedule schedule;
+    @JoinColumn(name = "build_metric_id")
+    private BuildMetric buildMetric;
 
     @OneToMany(mappedBy = "child")
     private List<TaskSourceClosure> closuresAsChild = new ArrayList<>();
@@ -57,8 +57,8 @@ public class TaskSourceEntity implements ClosureNode<TaskSourceEntity, TaskSourc
     }
 
 
-    public TaskSourceEntity(Schedule schedule, Organization organization, WorkSchemaNode workSchemaNode) {
-        this.schedule = schedule;
+    public TaskSourceEntity(BuildMetric buildMetric, Organization organization, WorkSchemaNode workSchemaNode) {
+        this.buildMetric = buildMetric;
         this.organization = organization;
         this.workSchemaNode = workSchemaNode;
         closureManager.addRecursiveRelationship();
