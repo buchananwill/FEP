@@ -16,7 +16,7 @@ import java.util.Objects;
  * Describes that the given ProviderRole is performing the given WorkType for the given UserRole.
  * */
 @Table(name = "party_role_relationship", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"from_party_role", "to_party_role", "service_product_type", "name"})
+        @UniqueConstraint(columnNames = {"from_party_role", "to_party_role", "work_type", "name"})
 })
 @Entity
 @Audited
@@ -29,7 +29,7 @@ public class PartyRoleRelationship {
     private Long id;
     private String name;
     @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
-    @JoinColumn(name = "service_product_type")
+    @JoinColumn(name = "work_type")
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private WorkType workType;
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})

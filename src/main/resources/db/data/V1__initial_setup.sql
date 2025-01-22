@@ -1094,7 +1094,7 @@ create table party_role_relationship_aud
     thrudate                   timestamp(6),
     from_party_role            bigint,
     to_party_role              bigint,
-    service_product_type       bigint,
+    work_type       bigint,
     from_date                  timestamp,
     thru_date                  timestamp,
     primary key (rev, party_role_relationship_id)
@@ -2676,13 +2676,13 @@ create table party_role_relationship
     to_party_role              bigint
         constraint fka4xnt3q04geeb2c9mnh2b6yxn
             references user_role,
-    service_product_type       bigint
+    work_type       bigint
         constraint fk6jgcbc8ns3x7s5glhcsk50pme
             references work_type,
     from_date                  timestamp,
     thru_date                  timestamp,
     constraint ukjorl8bf8xpcvdo485sfjcudxg
-        unique (from_party_role, to_party_role, service_product_type, name)
+        unique (from_party_role, to_party_role, work_type, name)
 );
 
 alter table party_role_relationship

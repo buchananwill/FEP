@@ -27,7 +27,7 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.*;
 
 @NamedEntityGraph(
-        name = WorkTaskSeries.SERVICE_PRODUCT_GRAPH,
+        name = WorkTaskSeries.WORK_TASK_SERIES_GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "workProjectSeries", subgraph = "workProjectSeries.subgraph"),
@@ -48,7 +48,7 @@ import java.util.*;
 @Audited
 public class WorkTaskSeries {
 
-    public static final String SERVICE_PRODUCT_GRAPH = "WorkTaskSeries.graph";
+    public static final String WORK_TASK_SERIES_GRAPH = "WorkTaskSeries.graph";
     @Id
     @GeneratedValue
     private Long id;
