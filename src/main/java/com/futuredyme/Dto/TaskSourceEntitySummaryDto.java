@@ -13,7 +13,7 @@ public record TaskSourceEntitySummaryDto(Long id, @Size(max = 255) String organi
                                          @Size(max = 63) String workSchemaNodeName,
                                          @Size(max = 255) String knowledgeDomainName,
                                          @Size(max = 255) String knowledgeLevelName,
-                                         @Size(max = 255) String workTypeCategory, Long scheduleId,
+                                         @Size(max = 255) String workTypeCategory, Long buildMetricId,
                                          Long parentId) implements Serializable, DtoWrapper<TaskSourceEntitySummary, TaskSourceEntitySummaryDto, Long> {
     @Override
     public Long getId() {

@@ -11,6 +11,14 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.envers.NotAudited;
 
+@NamedEntityGraph(
+    name = "queueTreeNodeTask.graph",
+    attributeNodes = {
+            @NamedAttributeNode("queueTreeNode"),
+            @NamedAttributeNode("taskSourceEntity"),
+            @NamedAttributeNode("cycleSubspanGroup")
+    }
+)
 @Entity
 @Table(name = "queue_tree_node_task", uniqueConstraints = {
         @UniqueConstraint(name = "qtnt_q_tree_t_source_unique", columnNames = {"queue_tree_node_id", "task_source_entity_id"}),

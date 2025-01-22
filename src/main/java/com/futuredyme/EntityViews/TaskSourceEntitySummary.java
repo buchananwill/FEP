@@ -45,8 +45,8 @@ public class TaskSourceEntitySummary implements SelfSerializing<TaskSourceEntity
     @Column(name = "work_type_category")
     private String workTypeCategory;
 
-    @Column(name = "schedule_id")
-    private Long scheduleId;
+    @Column(name = "build_metric_id")
+    private Long buildMetricId;
 
     @Column(name = "parent_id")
     private Long parentId;

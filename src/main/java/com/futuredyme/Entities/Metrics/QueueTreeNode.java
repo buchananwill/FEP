@@ -6,6 +6,8 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 
 import java.util.HashSet;
 import java.util.Objects;
@@ -58,6 +60,7 @@ public class QueueTreeNode {
     private BuildMetric buildMetric;
 
     @OneToMany(mappedBy = "queueTreeNode", cascade = {CascadeType.ALL})
+    @Fetch(FetchMode.SUBSELECT)
     private Set<QueueTreeNodeTask> queueTreeNodeTasks = new HashSet<>();
 
     @NotNull
