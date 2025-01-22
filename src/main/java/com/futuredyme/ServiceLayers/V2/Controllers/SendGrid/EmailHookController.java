@@ -9,7 +9,6 @@ import com.futuredyme.Dto.TenancyDto;
 import com.futuredyme.ServiceLayers.Utils.StringConventionFormatter;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Services.Resend.ResendService;
-import com.futuredyme.ServiceLayers.V2.Services.SendGrid.SendGridService;
 import com.resend.core.exception.ResendException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,12 +26,10 @@ import org.springframework.web.bind.annotation.RestController;
 public class EmailHookController {
 
     private static final Logger log = LoggerFactory.getLogger(EmailHookController.class);
-    private final SendGridService sendGridService;
     private final ResendService resendService;
     private final ObjectMapper objectMapper;
 
-    public EmailHookController(SendGridService sendGridService, ResendService resendService, @Qualifier("objectMapper") ObjectMapper objectMapper) {
-        this.sendGridService = sendGridService;
+    public EmailHookController(ResendService resendService, @Qualifier("objectMapper") ObjectMapper objectMapper) {
         this.resendService = resendService;
         this.objectMapper = objectMapper;
     }

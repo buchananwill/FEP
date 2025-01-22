@@ -27,7 +27,7 @@ dependencies {
 
 //    ORM
     implementation(platform("org.hibernate.orm:hibernate-platform:6.6.0.Final"))
-    implementation("org.hibernate.orm:hibernate-jcache")
+//    implementation("org.hibernate.orm:hibernate-jcache")
     implementation("org.hibernate.orm:hibernate-core")
     implementation("org.hibernate.orm:hibernate-envers")
     implementation("org.hibernate.orm:hibernate-jpamodelgen")
@@ -72,7 +72,7 @@ dependencies {
     implementation("io.jsonwebtoken:jjwt-jackson:0.12.5")
     implementation("io.jsonwebtoken:jjwt:0.12.3")
     implementation("com.bucket4j:bucket4j-core:8.10.1")
-    implementation("com.sendgrid:sendgrid-java:4.10.3")
+//    implementation("com.sendgrid:sendgrid-java:4.10.3")
     implementation("com.resend:resend-java:4.0.0")
 
 
