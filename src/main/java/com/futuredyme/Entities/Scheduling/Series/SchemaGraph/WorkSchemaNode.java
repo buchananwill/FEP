@@ -6,7 +6,7 @@ import com.futuredyme.Entities.Closures.ClosureManager;
 import com.futuredyme.Entities.Closures.ClosureNode;
 import com.futuredyme.Entities.Interfaces.Nameable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectAssignment;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
@@ -131,7 +131,7 @@ public class WorkSchemaNode implements ClosureNode<WorkSchemaNode, WorkSchemaClo
     @Getter
     @OneToMany(mappedBy = "sourceNode", orphanRemoval = true)
     @NotAudited
-    private List<WorkProjectSeriesAssignment> workProjectSeriesAssignments = new ArrayList<>();
+    private List<WorkProjectAssignment> workProjectAssignments = new ArrayList<>();
 
     @Getter
     @Setter

@@ -2,7 +2,7 @@ package com.futuredyme.Dto.Generic.Secondary;
 
 import com.futuredyme.Entities.Calendar.DateAndTimeAndZone;
 import com.futuredyme.Entities.Calendar.Event;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTask;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -49,14 +49,14 @@ public class EventDto implements Serializable {
         this.calendarId = calendarId;
     }
 
-    public static EventDto extract(WorkTaskSeries workTaskSeries) {
+    public static EventDto extract(WorkTask workTask) {
         return new EventDto(
                 UUID.randomUUID(),
-                workTaskSeries.getWorkType().getNameSpaceIdentifier(),
-                workTaskSeries.toString(),
+                workTask.getWorkType().getNameSpaceIdentifier(),
+                workTask.toString(),
                 LocalDateTime.now(),
-                new DateAndTimeAndZoneDto(workTaskSeries.mapStartTimeToCycleBeginningThisWeek(), null, ZoneId.of(EUROPE_LONDON_DEFAULT_TIME_ZONE)),
-                new DateAndTimeAndZoneDto(workTaskSeries.mapEndTimeToCycleBeginningThisWeek(), null, ZoneId.of(EUROPE_LONDON_DEFAULT_TIME_ZONE)),
+                new DateAndTimeAndZoneDto(workTask.mapStartTimeToCycleBeginningThisWeek(), null, ZoneId.of(EUROPE_LONDON_DEFAULT_TIME_ZONE)),
+                new DateAndTimeAndZoneDto(workTask.mapEndTimeToCycleBeginningThisWeek(), null, ZoneId.of(EUROPE_LONDON_DEFAULT_TIME_ZONE)),
                 null
         );
     }

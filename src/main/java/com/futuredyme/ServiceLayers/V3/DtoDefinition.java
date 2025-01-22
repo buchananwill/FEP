@@ -23,7 +23,7 @@ import com.futuredyme.ServiceLayers.V2.Services.Schedules.BuildMetricService;
 import com.futuredyme.ServiceLayers.V2.Services.Schedules.ScheduleService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.*;
 import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries.WorkProjectSeriesAssignmentBatchService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries.WorkProjectSeriesAssignmentService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries.WorkProjectAssignmentService;
 import com.futuredyme.ServiceLayers.V2.Services.Metrics.TaskSourceCycleSubspanGroupMetricBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.Metrics.TaskSourceCycleSubspanGroupMetricService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkSchema.StaticDeliveryAllocationItemService;
@@ -384,7 +384,7 @@ WorkProjectSeriesBatchService.class
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    WorkProjectSeriesAssignmentService.class,
+                    WorkProjectAssignmentService.class,
 WorkProjectSeriesAssignmentBatchService.class
             )
     ),

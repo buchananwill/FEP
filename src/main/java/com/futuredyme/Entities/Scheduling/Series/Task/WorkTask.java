@@ -1,12 +1,12 @@
 package com.futuredyme.Entities.Scheduling.Series.Task;
 
-import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesDto;
-import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesUnitDto;
+import com.futuredyme.Dto.Generic.Tertiary.WorkTaskDto;
+import com.futuredyme.Dto.Generic.Tertiary.WorkTaskUnitDto;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Schedule.Schedule;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProject;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.ResourceRequirementItem;
 import com.futuredyme.Entities.Time.Cycle;
@@ -27,10 +27,10 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.*;
 
 @NamedEntityGraph(
-        name = WorkTaskSeries.WORK_TASK_SERIES_GRAPH,
+        name = WorkTask.WORK_TASK_SERIES_GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "workProjectSeries", subgraph = "workProjectSeries.subgraph"),
+                @NamedAttributeNode(value = "workProject", subgraph = "workProjectSeries.subgraph"),
         },
         subgraphs = {
                 @NamedSubgraph(
@@ -46,7 +46,7 @@ import java.util.*;
         @UniqueConstraint(columnNames = {"work_project_series_id", "cycle_subspan_group_id"})
 })
 @Audited
-public class WorkTaskSeries {
+public class WorkTask {
 
     public static final String WORK_TASK_SERIES_GRAPH = "WorkTaskSeries.graph";
     @Id
@@ -62,48 +62,48 @@ public class WorkTaskSeries {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "work_project_series_id")
-    private WorkProjectSeries workProjectSeries;
+    private WorkProject workProject;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_subspan_group_id")
     private CycleSubspanGroup cycleSubspanGroup;
 
-    @OneToMany(mappedBy = "workTaskSeries", cascade = {CascadeType.ALL})
+    @OneToMany(mappedBy = "workTask", cascade = {CascadeType.ALL})
     @Fetch(FetchMode.SUBSELECT)
-    private List<WorkTaskSeriesUnit> workTaskSeriesUnits = new ArrayList<>();
+    private List<WorkTaskUnit> workTaskUnits = new ArrayList<>();
 
     @Setter
     @Getter
-    @OneToMany(mappedBy = "workTaskSeries", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<WorkTaskSeriesResourceRequirementItem> workTaskSeriesResourceRequirementItems = new LinkedHashSet<>();
+    @OneToMany(mappedBy = "workTask", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<WorkTaskResourceRequirementItem> workTaskResourceRequirementItems = new LinkedHashSet<>();
 
     @Getter
     @Setter
-    @OneToMany(mappedBy = "workTaskSeries", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    @OneToMany(mappedBy = "workTask", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Set<WorkTaskSeriesEnrollment> workTaskSeriesEnrollments = new LinkedHashSet<>();
 
-    protected WorkTaskSeries() {
+    protected WorkTask() {
     }
 
-    public WorkTaskSeries(CycleSubspanGroup cycleSubspanGroup, WorkProjectSeries workProjectSeries) {
-        this.workProjectSeries = workProjectSeries;
+    public WorkTask(CycleSubspanGroup cycleSubspanGroup, WorkProject workProject) {
+        this.workProject = workProject;
         this.cycleSubspanGroup = cycleSubspanGroup;
-        setWorkType(workProjectSeries.getWorkType());
+        setWorkType(workProject.getWorkType());
     }
 
     private void addResourceRequirementItem(ResourceRequirementItem resourceRequirementItem) {
-        this.workTaskSeriesResourceRequirementItems.add(new WorkTaskSeriesResourceRequirementItem(this, resourceRequirementItem));
+        this.workTaskResourceRequirementItems.add(new WorkTaskResourceRequirementItem(this, resourceRequirementItem));
     }
 
-    public WorkTaskSeries(WorkType workType, CycleSubspanGroup cycleSubspanGroup) {
+    public WorkTask(WorkType workType, CycleSubspanGroup cycleSubspanGroup) {
         setWorkType(workType);
         this.cycleSubspanGroup = cycleSubspanGroup;
     }
 
 
-    public WorkTaskSeriesDto convertToDto() {
+    public WorkTaskDto convertToDto() {
 
-        return new WorkTaskSeriesDto(
+        return new WorkTaskDto(
                 getId(),
                 getWorkType().getId(),
                 getCycleSubspanGroup().getSize(),
@@ -117,7 +117,7 @@ public class WorkTaskSeries {
     }
 
     public WorkType getWorkType() {
-        return workType != null ? workType : getWorkProjectSeries().getWorkSchema().getWorkType();
+        return workType != null ? workType : getWorkProject().getWorkSchema().getWorkType();
     }
 
     /**
@@ -133,23 +133,23 @@ public class WorkTaskSeries {
         return cycleSubspanGroup;
     }
 
-    private List<WorkTaskSeriesUnitDto> getWorkTaskSeriesUnitDtoList() {
-        return getWorkTaskSeriesUnits()
+    private List<WorkTaskUnitDto> getWorkTaskSeriesUnitDtoList() {
+        return getWorkTaskUnits()
                 .stream()
-                .map(WorkTaskSeriesUnit::convertToDto)
+                .map(WorkTaskUnit::convertToDto)
                 .toList();
     }
 
-    public WorkProjectSeries getWorkProjectSeries() {
-        return workProjectSeries;
+    public WorkProject getWorkProject() {
+        return workProject;
     }
 
-    public List<WorkTaskSeriesUnit> getWorkTaskSeriesUnits() {
-        return workTaskSeriesUnits;
+    public List<WorkTaskUnit> getWorkTaskUnits() {
+        return workTaskUnits;
     }
 
-    public void setWorkProjectSeries(WorkProjectSeries workProjectSeries) {
-        this.workProjectSeries = workProjectSeries;
+    public void setWorkProject(WorkProject workProject) {
+        this.workProject = workProject;
     }
 
     public void setCycleSubspanGroup(CycleSubspanGroup cycleSubspanGroup) {
@@ -179,10 +179,10 @@ public class WorkTaskSeries {
     }
 
     private Cycle getCycle() {
-        return getWorkProjectSeries().getSchedule().getCycle();
+        return getWorkProject().getSchedule().getCycle();
     }    @Override
     public int hashCode() {
-        return Objects.hash(cycleSubspanGroup, workProjectSeries);
+        return Objects.hash(cycleSubspanGroup, workProject);
     }
 
     private int getCycleDay() {
@@ -191,7 +191,7 @@ public class WorkTaskSeries {
     }
 
     public List<CycleSubspan> getCycleSubspans() {
-        if (!workTaskSeriesUnits.isEmpty()) return workTaskSeriesUnits.stream().map(WorkTaskSeriesUnit::getCycleSubspan).toList();
+        if (!workTaskUnits.isEmpty()) return workTaskUnits.stream().map(WorkTaskUnit::getCycleSubspan).toList();
         else return new ArrayList<>(cycleSubspanGroup.getCycleSubSpans());
     }
 
@@ -200,9 +200,9 @@ public class WorkTaskSeries {
     }    @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof WorkTaskSeries that)) return false;
-        if (Objects.nonNull(this.getCycleSubspanGroup()) && Objects.nonNull(that.getCycleSubspanGroup()) && Objects.nonNull(this.getWorkProjectSeries()) && Objects.nonNull(that.getWorkProjectSeries()))
-            return cycleSubspanGroup.equals(that.getCycleSubspanGroup()) && workProjectSeries.equals(that.getWorkProjectSeries());
+        if (!(o instanceof WorkTask that)) return false;
+        if (Objects.nonNull(this.getCycleSubspanGroup()) && Objects.nonNull(that.getCycleSubspanGroup()) && Objects.nonNull(this.getWorkProject()) && Objects.nonNull(that.getWorkProject()))
+            return cycleSubspanGroup.equals(that.getCycleSubspanGroup()) && workProject.equals(that.getWorkProject());
         else return this.hashCode() == that.hashCode();
     }
 
@@ -216,15 +216,15 @@ public class WorkTaskSeries {
     }
 
     public List<ProviderRole> getProviderRoles() {
-        return workTaskSeriesResourceRequirementItems.stream()
-                .map(WorkTaskSeriesResourceRequirementItem::getProviderRoleFulfillment)
+        return workTaskResourceRequirementItems.stream()
+                .map(WorkTaskResourceRequirementItem::getProviderRoleFulfillment)
                 .filter(Objects::nonNull)
                 .toList();
     }
 
     public List<AssetRole> getAssetRoles() {
-        return workTaskSeriesResourceRequirementItems.stream()
-                .map(WorkTaskSeriesResourceRequirementItem::getAssetRoleFulfillment)
+        return workTaskResourceRequirementItems.stream()
+                .map(WorkTaskResourceRequirementItem::getAssetRoleFulfillment)
                 .filter(Objects::nonNull)
                 .toList();
     }
@@ -233,7 +233,7 @@ public class WorkTaskSeries {
      * TODO: If WorkTaskSeries is allowed to exist independently of a project, it needs to be attached to a Schedule directly.
      * */
     public Schedule getSchedule() {
-        return getWorkProjectSeries().getSchedule();
+        return getWorkProject().getSchedule();
     }
 
     public String getSubject() {
@@ -248,8 +248,8 @@ public class WorkTaskSeries {
 
     @PrePersist
     public void generateUnits() {
-        if (workTaskSeriesUnits.isEmpty()) {
-            getCycleSubspans().stream().map(cs -> new WorkTaskSeriesUnit(this, cs)).forEach(workTaskSeriesUnits::add);
+        if (workTaskUnits.isEmpty()) {
+            getCycleSubspans().stream().map(cs -> new WorkTaskUnit(this, cs)).forEach(workTaskUnits::add);
         }
     }
 }

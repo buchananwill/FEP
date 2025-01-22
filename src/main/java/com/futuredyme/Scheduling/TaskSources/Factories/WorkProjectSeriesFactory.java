@@ -14,7 +14,7 @@ import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Dto.Generic.Secondary.WorkSchemaDto;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Dto.StaticDeliveryAllocationItemDto;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectAssignment;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.Cache.SchedulingContext;
 import com.futuredyme.Scheduling.Cache.SchedulingLiveState;
@@ -289,7 +289,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     }
 
     @Override
-    public List<WorkProjectSeriesAssignment> mapToAssignment(BiFunction<WorkProjectSeriesFactory, com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto, WorkProjectSeriesAssignment> assignmentMapper) {
+    public List<WorkProjectAssignment> mapToAssignment(BiFunction<WorkProjectSeriesFactory, com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto, WorkProjectAssignment> assignmentMapper) {
         return List.of(assignmentMapper.apply(this, getWorkSchemaNode()));
     }
 

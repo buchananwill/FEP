@@ -4,12 +4,12 @@ import com.futuredyme.Dto.Generic.Secondary.AssetRoleDto;
 import com.futuredyme.Dto.Generic.Tertiary.ProviderRoleDto;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRole;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTask;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
-public class WorkTaskSeriesEventDto {
+public class WorkTaskEventDto {
 
     private final LocalDateTime start;
     private final LocalDateTime end;
@@ -27,7 +27,7 @@ public class WorkTaskSeriesEventDto {
         return title;
     }
 
-    public WorkTaskSeriesEventDto(LocalDateTime start, LocalDateTime end, Long id, String title, Long workTypeId, List<ProviderRoleDto> providerRoleList, List<AssetRoleDto> assetRoleList) {
+    public WorkTaskEventDto(LocalDateTime start, LocalDateTime end, Long id, String title, Long workTypeId, List<ProviderRoleDto> providerRoleList, List<AssetRoleDto> assetRoleList) {
         this.start = start;
         this.end = end;
         this.id = id;
@@ -37,16 +37,16 @@ public class WorkTaskSeriesEventDto {
         this.assetRoleList = assetRoleList;
     }
 
-    public static WorkTaskSeriesEventDto extract(WorkTaskSeries workTaskSeries) {
-        workTaskSeries.mapStartTimeToCycleBeginningThisWeek();
-        return new WorkTaskSeriesEventDto(
-                workTaskSeries.mapStartTimeToCycleBeginningThisWeek(),
-                workTaskSeries.mapEndTimeToCycleBeginningThisWeek(),
-                workTaskSeries.getId(),
-                workTaskSeries.getWorkType().getNameSpaceIdentifier(),
-                workTaskSeries.getWorkType().getId(),
-                workTaskSeries.getProviderRoles().stream().map(ProviderRole::convertToDto).toList(),
-                workTaskSeries.getAssetRoles().stream().map(AssetRole::convertToDto).toList()
+    public static WorkTaskEventDto extract(WorkTask workTask) {
+        workTask.mapStartTimeToCycleBeginningThisWeek();
+        return new WorkTaskEventDto(
+                workTask.mapStartTimeToCycleBeginningThisWeek(),
+                workTask.mapEndTimeToCycleBeginningThisWeek(),
+                workTask.getId(),
+                workTask.getWorkType().getNameSpaceIdentifier(),
+                workTask.getWorkType().getId(),
+                workTask.getProviderRoles().stream().map(ProviderRole::convertToDto).toList(),
+                workTask.getAssetRoles().stream().map(AssetRole::convertToDto).toList()
         );
     }
 

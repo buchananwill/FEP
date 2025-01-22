@@ -48,7 +48,7 @@ public class WorkTaskSeriesUnitEnrollment implements IntersectionEntityRead<Part
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "work_task_series_unit_id", nullable = false)
-    private WorkTaskSeriesUnit workTaskSeriesUnit;
+    private WorkTaskUnit workTaskUnit;
 
     @ManyToOne(cascade = CascadeType.ALL, optional = false)
     @JoinColumn(name = "cycle_subspan_id", nullable = false)
@@ -66,11 +66,11 @@ public class WorkTaskSeriesUnitEnrollment implements IntersectionEntityRead<Part
     @JoinColumn(name = "party_id", nullable = false)
     private Party party;
 
-    public WorkTaskSeriesUnitEnrollment(UserRole userRole, WorkTaskSeriesUnit workTaskSeriesUnit) {
+    public WorkTaskSeriesUnitEnrollment(UserRole userRole, WorkTaskUnit workTaskUnit) {
         this.userRole = userRole;
-        this.workTaskSeriesUnit = workTaskSeriesUnit;
-        this.cycleSubspan = workTaskSeriesUnit.getCycleSubspan();
-        this.schedule = workTaskSeriesUnit.getSchedule();
+        this.workTaskUnit = workTaskUnit;
+        this.cycleSubspan = workTaskUnit.getCycleSubspan();
+        this.schedule = workTaskUnit.getSchedule();
         this.party = userRole.getParty();
     }
 
@@ -88,13 +88,13 @@ public class WorkTaskSeriesUnitEnrollment implements IntersectionEntityRead<Part
         this.workTaskSeriesEnrollment = workTaskSeriesEnrollment;
     }
 
-    public WorkTaskSeriesUnit getWorkTaskSeriesUnit() {
-        return workTaskSeriesUnit;
+    public WorkTaskUnit getWorkTaskSeriesUnit() {
+        return workTaskUnit;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(workTaskSeriesUnit, cycleSubspan, userRole);
+        return Objects.hash(workTaskUnit, cycleSubspan, userRole);
     }
 
     @Override

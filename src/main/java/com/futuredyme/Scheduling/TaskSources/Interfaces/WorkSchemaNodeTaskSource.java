@@ -4,7 +4,7 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.DomainConstrained
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Algorithms.Tessellation.Observer;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectAssignment;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
 
@@ -29,7 +29,7 @@ public interface WorkSchemaNodeTaskSource extends DomainConstrainedTaskSource<Wo
 
     int getTotalExpectedAllocationVolume();
 
-    List<WorkProjectSeriesAssignment> mapToAssignment(BiFunction<WorkProjectSeriesFactory, WorkSchemaNodeDto, WorkProjectSeriesAssignment> assignmentMapper);
+    List<WorkProjectAssignment> mapToAssignment(BiFunction<WorkProjectSeriesFactory, WorkSchemaNodeDto, WorkProjectAssignment> assignmentMapper);
 
 
 }

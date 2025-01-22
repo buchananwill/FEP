@@ -1,15 +1,13 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries;
 
-import com.futuredyme.Dto.Generic.WorkProjectSeriesDto;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
+import com.futuredyme.Dto.Generic.WorkProjectDto;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProject;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseServiceUUID;
-import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchServiceUUID;
 import org.springframework.stereotype.Service;
 
 @Service
-public class WorkProjectSeriesBatchService extends AbstractBatchServiceUUID<WorkProjectSeries, WorkProjectSeriesDto> {
+public class WorkProjectSeriesBatchService extends AbstractBatchServiceUUID<WorkProject, WorkProjectDto> {
 
     private final WorkProjectSeriesService workProjectSeriesService;
 
@@ -18,7 +16,7 @@ public class WorkProjectSeriesBatchService extends AbstractBatchServiceUUID<Work
     }
 
     @Override
-    protected AbstractBaseServiceUUID<WorkProjectSeries, WorkProjectSeriesDto> getAbstractBaseService() {
+    protected AbstractBaseServiceUUID<WorkProject, WorkProjectDto> getAbstractBaseService() {
         return workProjectSeriesService;
     }
 }

@@ -3,7 +3,7 @@ package com.futuredyme.Dto.Outlook;
 import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Party.Role;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTask;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesEnrollment;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeDomain;
 import com.microsoft.graph.models.Location;
@@ -30,7 +30,7 @@ public class EventSourceOutlook<T> {
         this.id = id;
     }
 
-    public static EventSourceOutlook<KnowledgeDomainDto> extract(Map.Entry<KnowledgeDomain, List<WorkTaskSeries>> knowledgeDomainListEntry) {
+    public static EventSourceOutlook<KnowledgeDomainDto> extract(Map.Entry<KnowledgeDomain, List<WorkTask>> knowledgeDomainListEntry) {
         KnowledgeDomainDto knowledgeDomainDto = knowledgeDomainListEntry.getKey().convertToDto();
         List<Event> workTaskSeriesEventDtos = knowledgeDomainListEntry.getValue().stream()
                 .map(EventSourceOutlook::extractWorkTaskSeries)
@@ -42,13 +42,13 @@ public class EventSourceOutlook<T> {
         );
     }
 
-    private static Event extractWorkTaskSeries(WorkTaskSeries workTaskSeries) {
+    private static Event extractWorkTaskSeries(WorkTask workTask) {
         Event event = new Event();
-        event.setSubject(workTaskSeries.getSubject());
-        List<Attendee> attendees = workTaskSeries.getProviderRoles().stream()
+        event.setSubject(workTask.getSubject());
+        List<Attendee> attendees = workTask.getProviderRoles().stream()
                 .map(EventSourceOutlook::createAttendee)
                 .collect(Collectors.toCollection(ArrayList::new));
-        workTaskSeries.getWorkTaskSeriesEnrollments().stream()
+        workTask.getWorkTaskSeriesEnrollments().stream()
                 .map(WorkTaskSeriesEnrollment::getUserRole)
                 .map(EventSourceOutlook::createAttendee)
                 .forEach(attendees::add);
@@ -59,15 +59,15 @@ public class EventSourceOutlook<T> {
 //        itemBody.setContent(attendeesForBody);
 //        event.setBody(itemBody);
         event.setTransactionId(UUID.randomUUID().toString());
-        List<Location> locations = EventSourceOutlook.extractLocations(workTaskSeries.getAssetRoles());
+        List<Location> locations = EventSourceOutlook.extractLocations(workTask.getAssetRoles());
         if (locations.size() == 1) {
             event.setLocation(locations.get(0));
         } else if (locations.size() > 1) {
             event.setLocations(locations);
         }
-        DateTimeTimeZone start = EventSourceOutlook.mapToDateTimeTimeZone(workTaskSeries.mapStartTimeToCycleBeginningThisWeek());
+        DateTimeTimeZone start = EventSourceOutlook.mapToDateTimeTimeZone(workTask.mapStartTimeToCycleBeginningThisWeek());
         event.setStart(start);
-        DateTimeTimeZone end = EventSourceOutlook.mapToDateTimeTimeZone(workTaskSeries.mapEndTimeToCycleBeginningThisWeek());
+        DateTimeTimeZone end = EventSourceOutlook.mapToDateTimeTimeZone(workTask.mapEndTimeToCycleBeginningThisWeek());
         event.setEnd(end);
         return event;
     }

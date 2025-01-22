@@ -6,19 +6,17 @@ import com.futuredyme.Dto.DataSummaries.GenericTableRow;
 import com.futuredyme.Dto.EventSource;
 import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
 import com.futuredyme.Dto.Generic.Secondary.OrganizationDto;
-import com.futuredyme.Dto.Time.Canonical.CycleSubspanDto;
-import com.futuredyme.Dto.Generic.WorkProjectSeriesAssignmentDto;
-import com.futuredyme.Dto.Generic.WorkProjectSeriesDto;
+import com.futuredyme.Dto.Generic.WorkProjectAssignmentDto;
+import com.futuredyme.Dto.Generic.WorkProjectDto;
 import com.futuredyme.Dto.Outlook.EventSourceOutlook;
-import com.futuredyme.Dto.WorkTaskSeriesEventDto;
+import com.futuredyme.Dto.WorkTaskEventDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Schedule.Schedule;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProject;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectAssignment;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTask;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeDomain;
-import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.EntityViews.time.CycleSubspansWithIndexAndDayOrdinal;
 import com.futuredyme.ServiceLayers.Repositories.CycleSubspansWithIndexAndDayOrdinalRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
@@ -36,50 +34,50 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
-public class WorkProjectSeriesAssignmentService extends AbstractBaseService<WorkProjectSeriesAssignment, WorkProjectSeriesAssignmentDto> {
+public class WorkProjectAssignmentService extends AbstractBaseService<WorkProjectAssignment, WorkProjectAssignmentDto> {
 
     private final WorkProjectSeriesAssignmentRepository workProjectSeriesAssignmentRepository;
     private final WorkTaskSeriesRepository workTaskSeriesRepository;
     private final CycleSubspansWithIndexAndDayOrdinalRepository cycleSubspansWithIndexAndDayOrdinalRepository;
 
-    public WorkProjectSeriesAssignmentService(WorkProjectSeriesAssignmentRepository workProjectSeriesAssignmentRepository,
-                                              WorkTaskSeriesRepository workTaskSeriesRepository,
-                                              CycleSubspansWithIndexAndDayOrdinalRepository cycleSubspansWithIndexAndDayOrdinalRepository) {
+    public WorkProjectAssignmentService(WorkProjectSeriesAssignmentRepository workProjectSeriesAssignmentRepository,
+                                        WorkTaskSeriesRepository workTaskSeriesRepository,
+                                        CycleSubspansWithIndexAndDayOrdinalRepository cycleSubspansWithIndexAndDayOrdinalRepository) {
         this.workProjectSeriesAssignmentRepository = workProjectSeriesAssignmentRepository;
         this.workTaskSeriesRepository = workTaskSeriesRepository;
         this.cycleSubspansWithIndexAndDayOrdinalRepository = cycleSubspansWithIndexAndDayOrdinalRepository;
     }
 
     @Override
-    protected Function<WorkProjectSeriesAssignmentDto, WorkProjectSeriesAssignment> getEntityCreationFunction() {
+    protected Function<WorkProjectAssignmentDto, WorkProjectAssignment> getEntityCreationFunction() {
         return null;
     }
 
     @Override
-    protected PatchFromDto<WorkProjectSeriesAssignment, WorkProjectSeriesAssignmentDto> getPatchingFunction() {
+    protected PatchFromDto<WorkProjectAssignment, WorkProjectAssignmentDto> getPatchingFunction() {
         return null;
     }
 
     @Override
-    protected JpaRepository<WorkProjectSeriesAssignment, Long> getRepository() {
+    protected JpaRepository<WorkProjectAssignment, Long> getRepository() {
         return workProjectSeriesAssignmentRepository;
     }
 
     @Override
-    protected JpaSpecificationExecutor<WorkProjectSeriesAssignment> getSpecificationExecutor() {
+    protected JpaSpecificationExecutor<WorkProjectAssignment> getSpecificationExecutor() {
         return workProjectSeriesAssignmentRepository;
     }
 
     @Override
-    protected Specification<WorkProjectSeriesAssignment> createSpecFromDto(WorkProjectSeriesAssignmentDto workProjectSeriesAssignmentDto) {
-        Long scheduleId = Optional.ofNullable(workProjectSeriesAssignmentDto).map(
-                WorkProjectSeriesAssignmentDto::workProjectSeries
-        ).map(WorkProjectSeriesDto::scheduleId).orElse(null);
+    protected Specification<WorkProjectAssignment> createSpecFromDto(WorkProjectAssignmentDto workProjectAssignmentDto) {
+        Long scheduleId = Optional.ofNullable(workProjectAssignmentDto).map(
+                WorkProjectAssignmentDto::workProjectSeries
+        ).map(WorkProjectDto::scheduleId).orElse(null);
         return SpecificationUtils.createSpecification(root -> root.get("workProjectSeries").get("schedule").get("id"), scheduleId);
     }
 
     @Transactional(readOnly = true)
-    public GenericTableRecord<GenericTableRow<?>, CycleSubspansWithIndexAndDayOrdinalDto, WorkProjectSeriesAssignmentDto, String, Long, Long, Long> getAssignmentTable(Long scheduleId) {
+    public GenericTableRecord<GenericTableRow<?>, CycleSubspansWithIndexAndDayOrdinalDto, WorkProjectAssignmentDto, String, Long, Long, Long> getAssignmentTable(Long scheduleId) {
         // OPTION A
         //  1. Fetch WorkProjectSeriesAssignments WITHOUT THE COLLECTION DETAILS.
         //  2. Fetch all the WorkTaskSeries in a follow-up query, with a graph to include CSGs and CS ids.
@@ -89,13 +87,13 @@ public class WorkProjectSeriesAssignmentService extends AbstractBaseService<Work
         // OPTION B
         //  1. Create an entirely new view on WorkTaskSeries that pulls in the higher tiers of data
         //  2. Fetch from this view and extrude into the relevant containers.
-        List<WorkProjectSeriesAssignment> assignmentsForThisSchedule = workProjectSeriesAssignmentRepository.findByWorkProjectSeries_Schedule_Id(scheduleId);
+        List<WorkProjectAssignment> assignmentsForThisSchedule = workProjectSeriesAssignmentRepository.findByWorkProjectSeries_Schedule_Id(scheduleId);
 
 
-        Map<Long, WorkProjectSeriesAssignmentDto> assignmentIdToDtoMap = assignmentsForThisSchedule.stream()
+        Map<Long, WorkProjectAssignmentDto> assignmentIdToDtoMap = assignmentsForThisSchedule.stream()
                 .collect(Collectors.toMap(
-                        WorkProjectSeriesAssignment::getId,
-                        WorkProjectSeriesAssignment::convertToDto
+                        WorkProjectAssignment::getId,
+                        WorkProjectAssignment::convertToDto
                 ));
         Schedule schedule = assignmentsForThisSchedule.stream().findFirst().orElseThrow().getWorkProjectSeries().getSchedule();
         Long cycleId = schedule.getCycle().getId();
@@ -106,23 +104,23 @@ public class WorkProjectSeriesAssignmentService extends AbstractBaseService<Work
                 .map(CycleSubspansWithIndexAndDayOrdinal::convertToDto)
                 .toList();
 
-        Map<Organization, List<WorkProjectSeriesAssignment>> organizationListMap = assignmentsForThisSchedule.stream().collect(Collectors.groupingBy(WorkProjectSeriesAssignment::getOrganization));
+        Map<Organization, List<WorkProjectAssignment>> organizationListMap = assignmentsForThisSchedule.stream().collect(Collectors.groupingBy(WorkProjectAssignment::getOrganization));
         Map<Long, Map<Long,List<Long>>> organizationIdToLongOneIsCycleSubspanLongTwoIsAssignment = new HashMap<>();
-        for (Map.Entry<Organization, List<WorkProjectSeriesAssignment>> organizationListEntry : organizationListMap.entrySet()) {
-            Map<WorkTaskSeries, WorkProjectSeriesAssignment> taskToAssignmentMap = new HashMap<>();
-            Map<Long, List<WorkTaskSeries>> cycleSubspanIdToTaskMap = new HashMap<>();
-            for (WorkProjectSeriesAssignment workProjectSeriesAssignment : organizationListEntry.getValue()) {
-                workProjectSeriesAssignment.getWorkProjectSeries().getWorkTaskSeriesSetView().forEach(task -> taskToAssignmentMap.put(task, workProjectSeriesAssignment));
+        for (Map.Entry<Organization, List<WorkProjectAssignment>> organizationListEntry : organizationListMap.entrySet()) {
+            Map<WorkTask, WorkProjectAssignment> taskToAssignmentMap = new HashMap<>();
+            Map<Long, List<WorkTask>> cycleSubspanIdToTaskMap = new HashMap<>();
+            for (WorkProjectAssignment workProjectAssignment : organizationListEntry.getValue()) {
+                workProjectAssignment.getWorkProjectSeries().getWorkTaskSeriesSetView().forEach(task -> taskToAssignmentMap.put(task, workProjectAssignment));
             }
-            for (WorkTaskSeries workTaskSeries : taskToAssignmentMap.keySet()) {
-                workTaskSeries.getCycleSubspans().forEach(tCycleSubspan -> cycleSubspanIdToTaskMap.computeIfAbsent(tCycleSubspan.getId(), k-> new ArrayList<>()).add(workTaskSeries));
+            for (WorkTask workTask : taskToAssignmentMap.keySet()) {
+                workTask.getCycleSubspans().forEach(tCycleSubspan -> cycleSubspanIdToTaskMap.computeIfAbsent(tCycleSubspan.getId(), k-> new ArrayList<>()).add(workTask));
             }
             Map<Long, List<Long>> longLongMap = organizationIdToLongOneIsCycleSubspanLongTwoIsAssignment.computeIfAbsent(organizationListEntry.getKey().getId(), k -> new HashMap<>());
             for (CycleSubspansWithIndexAndDayOrdinalDto cycleSubSpan : cycleSubspansWithIndexAndDayOrdinalDtos) {
                 Optional.ofNullable(cycleSubspanIdToTaskMap.get(cycleSubSpan.getId()))
                         .map(List::stream)
                         .ifPresent(stream -> stream.map(taskToAssignmentMap::get)
-                            .map(WorkProjectSeriesAssignment::getId)
+                            .map(WorkProjectAssignment::getId)
                             .forEach(assId -> longLongMap.computeIfAbsent(cycleSubSpan.getId(), k -> new ArrayList<>()).add(assId))
                         );
             }
@@ -165,11 +163,11 @@ public class WorkProjectSeriesAssignmentService extends AbstractBaseService<Work
                     listOfAssignmentsAtThisCycleSubspan.forEach((cycleSubspanId, assignmentIdList) -> {
                         for (int i = 0, assignmentIdListSize = assignmentIdList.size(); i < assignmentIdListSize; i++) {
                             Long assignmentId = assignmentIdList.get(i);
-                            WorkProjectSeriesAssignmentDto workProjectSeriesAssignmentDto = assignmentIdToDtoMap.get(assignmentId);
+                            WorkProjectAssignmentDto workProjectAssignmentDto = assignmentIdToDtoMap.get(assignmentId);
                             GenericTableRow<OrganizationDto> genericTableRow = subRowList.get(i);
                             subRowCycleSubspanIdList.computeIfAbsent(genericTableRow.id(), k -> new ArrayList<>()).add(cycleSubspanId);
                             Map<Long, Long> longLongMap = rowIdToColumnIdToCellIdMap.computeIfAbsent(genericTableRow.id(), k -> new HashMap<>());
-                            longLongMap.put(cycleSubspanId, workProjectSeriesAssignmentDto.getId());
+                            longLongMap.put(cycleSubspanId, workProjectAssignmentDto.getId());
 
                         }
                     });
@@ -190,24 +188,24 @@ public class WorkProjectSeriesAssignmentService extends AbstractBaseService<Work
         );
     }
 
-    public List<WorkTaskSeriesEventDto> getWorkTaskSeriesAsEvents(Long scheduleId) {
-        List<WorkProjectSeriesAssignment> byWorkProjectSeriesScheduleId = workProjectSeriesAssignmentRepository.findByWorkProjectSeries_Schedule_Id(scheduleId);
+    public List<WorkTaskEventDto> getWorkTaskSeriesAsEvents(Long scheduleId) {
+        List<WorkProjectAssignment> byWorkProjectSeriesScheduleId = workProjectSeriesAssignmentRepository.findByWorkProjectSeries_Schedule_Id(scheduleId);
         return byWorkProjectSeriesScheduleId.stream()
-                .map(WorkProjectSeriesAssignment::getWorkProjectSeries)
-                .map(WorkProjectSeries::getWorkTaskSeriesSetView)
+                .map(WorkProjectAssignment::getWorkProjectSeries)
+                .map(WorkProject::getWorkTaskSeriesSetView)
                 .flatMap(Collection::stream)
-                .map(WorkTaskSeriesEventDto::extract)
+                .map(WorkTaskEventDto::extract)
                 .toList();
     }
 
     public List<EventSource<KnowledgeDomainDto>> getWorkTaskSeriesAsEventsByKnowledgeDomain(Long scheduleId) {
-        List<WorkTaskSeries> tasksSeriesByScheduleId = workTaskSeriesRepository.findByWorkProjectSeries_Schedule_Id(scheduleId);
-        Map<KnowledgeDomain, List<WorkTaskSeries>> knowledgeDomainListMap = tasksSeriesByScheduleId.stream().collect(Collectors.groupingBy(workTaskSeries -> workTaskSeries.getWorkType().getKnowledgeDomain()));
+        List<WorkTask> tasksSeriesByScheduleId = workTaskSeriesRepository.findByWorkProjectSeries_Schedule_Id(scheduleId);
+        Map<KnowledgeDomain, List<WorkTask>> knowledgeDomainListMap = tasksSeriesByScheduleId.stream().collect(Collectors.groupingBy(workTaskSeries -> workTaskSeries.getWorkType().getKnowledgeDomain()));
         return knowledgeDomainListMap.entrySet().stream().map(EventSource::extract).toList();
     }
     public List<EventSourceOutlook<KnowledgeDomainDto>> getWorkTaskSeriesAsOutlookEventsByKnowledgeDomain(Long scheduleId) {
-        List<WorkTaskSeries> tasksSeriesByScheduleId = workTaskSeriesRepository.findByWorkProjectSeries_Schedule_Id(scheduleId);
-        Map<KnowledgeDomain, List<WorkTaskSeries>> knowledgeDomainListMap = tasksSeriesByScheduleId.stream().collect(Collectors.groupingBy(workTaskSeries -> workTaskSeries.getWorkType().getKnowledgeDomain()));
+        List<WorkTask> tasksSeriesByScheduleId = workTaskSeriesRepository.findByWorkProjectSeries_Schedule_Id(scheduleId);
+        Map<KnowledgeDomain, List<WorkTask>> knowledgeDomainListMap = tasksSeriesByScheduleId.stream().collect(Collectors.groupingBy(workTaskSeries -> workTaskSeries.getWorkType().getKnowledgeDomain()));
         return knowledgeDomainListMap.entrySet().stream().map(EventSourceOutlook::extract).toList();
     }
 }

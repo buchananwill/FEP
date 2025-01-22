@@ -26,7 +26,7 @@ public class WorkTaskSeriesEnrollment {
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "work_task_series_id", nullable = false)
-    private WorkTaskSeries workTaskSeries;
+    private WorkTask workTask;
 
     @OneToMany(mappedBy = "workTaskSeriesEnrollment", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkTaskSeriesUnitEnrollment> workTaskSeriesUnitEnrollments = new LinkedHashSet<>();
@@ -34,10 +34,10 @@ public class WorkTaskSeriesEnrollment {
     protected WorkTaskSeriesEnrollment() {
     }
 
-    protected WorkTaskSeriesEnrollment(UserRole userRole, WorkTaskSeries workTaskSeries) {
+    protected WorkTaskSeriesEnrollment(UserRole userRole, WorkTask workTask) {
         this.userRole = userRole;
-        this.workTaskSeries = workTaskSeries;
-        workTaskSeries.getWorkTaskSeriesUnits()
+        this.workTask = workTask;
+        workTask.getWorkTaskUnits()
                 .stream()
                 .map(unit -> unit.addEnrollment(userRole))
                 .forEach(workTaskSeriesUnitEnrollment -> {
@@ -62,12 +62,12 @@ public class WorkTaskSeriesEnrollment {
         this.workProjectSeriesEnrollment = workProjectSeriesEnrollment;
     }
 
-    public WorkTaskSeries getWorkTaskSeries() {
-        return workTaskSeries;
+    public WorkTask getWorkTaskSeries() {
+        return workTask;
     }
 
-    public void setWorkTaskSeries(WorkTaskSeries workTaskSeries) {
-        this.workTaskSeries = workTaskSeries;
+    public void setWorkTaskSeries(WorkTask workTask) {
+        this.workTask = workTask;
     }
 
     public UserRole getUserRole() {

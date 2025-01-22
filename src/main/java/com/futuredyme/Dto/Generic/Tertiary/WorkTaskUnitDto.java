@@ -1,15 +1,15 @@
 package com.futuredyme.Dto.Generic.Tertiary;
 
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskUnit;
 
 
 import java.io.Serializable;
 
 /**
- * DTO for {@link WorkTaskSeriesUnit}
+ * DTO for {@link WorkTaskUnit}
  */
 
-public record WorkTaskSeriesUnitDto(
+public record WorkTaskUnitDto(
         Long id,
         Long scheduleId,
         Long cycleSubspanId

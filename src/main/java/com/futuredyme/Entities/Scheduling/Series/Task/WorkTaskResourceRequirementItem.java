@@ -16,7 +16,7 @@ import org.hibernate.envers.Audited;
         @UniqueConstraint(name = "uc_work_task_series_resource_requirement_item_asset", columnNames = {"work_task_series_id", "asset_role_fulfillment_id"})
 })
 @Audited
-public class WorkTaskSeriesResourceRequirementItem {
+public class WorkTaskResourceRequirementItem {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(name = "id", nullable = false)
@@ -24,7 +24,7 @@ public class WorkTaskSeriesResourceRequirementItem {
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "work_task_series_id", nullable = false)
-    private WorkTaskSeries workTaskSeries;
+    private WorkTask workTask;
 
     @ManyToOne
     @JoinColumn(name = "asset_role_type_id")
@@ -49,7 +49,7 @@ public class WorkTaskSeriesResourceRequirementItem {
 
     public void setAssetRoleFulfillment(AssetRole assetRoleFulfillment) {
         this.assetRoleFulfillment = assetRoleFulfillment;
-        assetRoleFulfillment.getWorkTaskSeriesResourceRequirementItems().add(this);
+        assetRoleFulfillment.getWorkTaskResourceRequirementItems().add(this);
     }
 
     @Nullable
@@ -59,16 +59,16 @@ public class WorkTaskSeriesResourceRequirementItem {
 
     public void setProviderRoleFulfillment(ProviderRole providerRoleFulfillment) {
         this.providerRoleFulfillment = providerRoleFulfillment;
-        providerRoleFulfillment.getWorkTaskSeriesResourceRequirementItems().add(this);
+        providerRoleFulfillment.getWorkTaskResourceRequirementItems().add(this);
     }
 
-    public WorkTaskSeriesResourceRequirementItem() {
+    public WorkTaskResourceRequirementItem() {
     }
 
-    public WorkTaskSeriesResourceRequirementItem(WorkTaskSeries workTaskSeries, ResourceRequirementItem resourceRequirementItem) {
+    public WorkTaskResourceRequirementItem(WorkTask workTask, ResourceRequirementItem resourceRequirementItem) {
         setAssetRoleType(resourceRequirementItem.getAssetRoleType());
         setProviderRoleType(resourceRequirementItem.getProviderRoleType());
-        setWorkTaskSeries(workTaskSeries);
+        setWorkTaskSeries(workTask);
     }
 
     @Nullable
@@ -89,12 +89,12 @@ public class WorkTaskSeriesResourceRequirementItem {
         this.providerRoleType = providerRoleType;
     }
 
-    public WorkTaskSeries getWorkTaskSeries() {
-        return workTaskSeries;
+    public WorkTask getWorkTaskSeries() {
+        return workTask;
     }
 
-    public void setWorkTaskSeries(WorkTaskSeries workTaskSeries) {
-        this.workTaskSeries = workTaskSeries;
+    public void setWorkTaskSeries(WorkTask workTask) {
+        this.workTask = workTask;
     }
 
     public Long getId() {

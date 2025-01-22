@@ -9,7 +9,7 @@ import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTypeSuitability;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTypeSuitability;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTask;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.*;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.Validation.WorkValidationType;
 import com.futuredyme.ServiceLayers.Config.MapperProvider;
@@ -114,7 +114,7 @@ public class WorkType implements
 
     @Getter
     @OneToMany(mappedBy = "workType", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<WorkTaskSeries> workTaskSeries = new LinkedHashSet<>();
+    private Set<WorkTask> workTaskSeries = new LinkedHashSet<>();
 
     @Getter
     @OneToMany(mappedBy = "workType", cascade = {CascadeType.MERGE, CascadeType.REMOVE, CascadeType.REFRESH, CascadeType.DETACH}, orphanRemoval = true)

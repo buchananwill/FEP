@@ -2,7 +2,7 @@ package com.futuredyme.Dto;
 
 import com.futuredyme.Dto.Generic.Secondary.EventDto;
 import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTask;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeDomain;
 
 import java.util.List;
@@ -13,15 +13,15 @@ public record EventSource<T>(
         T sourceData,
         List<EventDto> events
 ) {
-    public static EventSource<KnowledgeDomainDto> extract(Map.Entry<KnowledgeDomain, List<WorkTaskSeries>> knowledgeDomainListEntry) {
+    public static EventSource<KnowledgeDomainDto> extract(Map.Entry<KnowledgeDomain, List<WorkTask>> knowledgeDomainListEntry) {
         KnowledgeDomainDto knowledgeDomainDto = knowledgeDomainListEntry.getKey().convertToDto();
-        List<EventDto> workTaskSeriesEventDtos = knowledgeDomainListEntry.getValue().stream()
+        List<EventDto> workTaskEventDtos = knowledgeDomainListEntry.getValue().stream()
                 .map(EventDto::extract)
                 .toList();
         return new EventSource<>(
                 knowledgeDomainDto.getId().toString(),
                 knowledgeDomainDto,
-                workTaskSeriesEventDtos
+                workTaskEventDtos
         );
     }
 

@@ -18,7 +18,7 @@ import java.util.Set;
 @Table(name = "work_project_series_enrollment"
 )
 @Audited
-public class WorkProjectSeriesEnrollment implements LongIdentifiable, IntersectionEntityRead<UserRole, WorkProjectSeries>, SelfSerializing<WorkProjectSeriesEnrollment, WorkProjectSeriesEnrollmentDto, Long> {
+public class WorkProjectSeriesEnrollment implements LongIdentifiable, IntersectionEntityRead<UserRole, WorkProject>, SelfSerializing<WorkProjectSeriesEnrollment, WorkProjectSeriesEnrollmentDto, Long> {
 
     @Id
     @GeneratedValue
@@ -30,7 +30,7 @@ public class WorkProjectSeriesEnrollment implements LongIdentifiable, Intersecti
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "work_project_series_id", nullable = false)
-    private WorkProjectSeries workProjectSeries;
+    private WorkProject workProject;
 
     @Column(name = "thru_date")
     private LocalDate thruDate;
@@ -41,9 +41,9 @@ public class WorkProjectSeriesEnrollment implements LongIdentifiable, Intersecti
     @OneToMany(mappedBy = "workProjectSeriesEnrollment", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkTaskSeriesEnrollment> workTaskSeriesEnrollments = new LinkedHashSet<>();
 
-    protected WorkProjectSeriesEnrollment(UserRole userRole, WorkProjectSeries workProjectSeries, LocalDate fromDate) {
+    protected WorkProjectSeriesEnrollment(UserRole userRole, WorkProject workProject, LocalDate fromDate) {
         this.fromDate = fromDate;
-        this.workProjectSeries = workProjectSeries;
+        this.workProject = workProject;
         setUserRole(userRole);
     }
 
@@ -60,14 +60,14 @@ public class WorkProjectSeriesEnrollment implements LongIdentifiable, Intersecti
 
     @Override
     public int hashCode() {
-        return Objects.hash(userRole, workProjectSeries, fromDate);
+        return Objects.hash(userRole, workProject, fromDate);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof WorkProjectSeriesEnrollment that)) return false;
-        return Objects.equals(userRole, that.getUserRole()) && Objects.equals(workProjectSeries, that.getWorkProjectSeries()) && Objects.equals(fromDate, that.getFromDate());
+        return Objects.equals(userRole, that.getUserRole()) && Objects.equals(workProject, that.getWorkProjectSeries()) && Objects.equals(fromDate, that.getFromDate());
     }
 
     public UserRole getUserRole() {
@@ -76,7 +76,7 @@ public class WorkProjectSeriesEnrollment implements LongIdentifiable, Intersecti
 
     protected void setUserRole(UserRole userRole) {
         this.userRole = userRole;
-        workProjectSeries.getWorkTaskSeriesSetView()
+        workProject.getWorkTaskSeriesSetView()
                 .stream()
                 .map(workTaskSeries -> workTaskSeries.addEnrollment(userRole))
                 .forEach(workTaskSeriesEnrollment -> {
@@ -87,8 +87,8 @@ public class WorkProjectSeriesEnrollment implements LongIdentifiable, Intersecti
 
     }
 
-    public WorkProjectSeries getWorkProjectSeries() {
-        return workProjectSeries;
+    public WorkProject getWorkProjectSeries() {
+        return workProject;
     }
 
     public LocalDate getFromDate() {
@@ -99,8 +99,8 @@ public class WorkProjectSeriesEnrollment implements LongIdentifiable, Intersecti
         this.fromDate = fromDate;
     }
 
-    public void setServiceProductCycle(WorkProjectSeries workProjectSeries) {
-        this.workProjectSeries = workProjectSeries;
+    public void setServiceProductCycle(WorkProject workProject) {
+        this.workProject = workProject;
     }
 
     public LocalDate getThruDate() {
@@ -121,7 +121,7 @@ public class WorkProjectSeriesEnrollment implements LongIdentifiable, Intersecti
     }
 
     @Override
-    public WorkProjectSeries getEntityB() {
+    public WorkProject getEntityB() {
         return getWorkProjectSeries();
     }
 

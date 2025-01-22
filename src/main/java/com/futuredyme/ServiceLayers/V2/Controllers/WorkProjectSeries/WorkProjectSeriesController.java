@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.WorkProjectSeries;
 
-import com.futuredyme.Dto.Generic.WorkProjectSeriesDto;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
+import com.futuredyme.Dto.Generic.WorkProjectDto;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProject;
 import com.futuredyme.Dto.WorkProjectSeriesWithSchemaLabelsDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchController;
@@ -19,7 +19,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping(ApiV2.API_V_2 + "/workProjectSeries")
-public class WorkProjectSeriesController extends AbstractCrudBatchController<WorkProjectSeries, WorkProjectSeriesDto, UUID> {
+public class WorkProjectSeriesController extends AbstractCrudBatchController<WorkProject, WorkProjectDto, UUID> {
 
     private static final Logger logger = LoggerFactory.getLogger(WorkProjectSeriesController.class);
 
@@ -38,12 +38,12 @@ public class WorkProjectSeriesController extends AbstractCrudBatchController<Wor
     }
 
     @Override
-    protected BaseBatchService<WorkProjectSeries, WorkProjectSeriesDto, UUID> getBatchingService() {
+    protected BaseBatchService<WorkProject, WorkProjectDto, UUID> getBatchingService() {
         return workProjectSeriesBatchService;
     }
 
     @Override
-    protected BaseService<WorkProjectSeries, WorkProjectSeriesDto, UUID> getBaseService() {
+    protected BaseService<WorkProject, WorkProjectDto, UUID> getBaseService() {
         return workProjectSeriesService;
     }
 

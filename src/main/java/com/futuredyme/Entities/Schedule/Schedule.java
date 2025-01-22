@@ -5,9 +5,9 @@ import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.Dto.mapping.AutoBuildParametersMapper;
 import com.futuredyme.Dto.mapping.CostParameterMapper;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnit;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProject;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTask;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskUnit;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
 import com.futuredyme.Entities.Scheduling.Series.ScheduleStatus;
 import com.futuredyme.Entities.Time.Cycle;
@@ -60,12 +60,12 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
     private List<WorkTaskSeriesUnitEnrollment> workTaskSeriesUnitEnrollments = new ArrayList<>();
 
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.REMOVE, orphanRemoval = true, fetch = FetchType.LAZY)
-    private List<WorkTaskSeriesUnit> workTaskSeriesUnits = new ArrayList<>();
+    private List<WorkTaskUnit> workTaskUnits = new ArrayList<>();
 
     @Setter
     @Getter
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.REMOVE, orphanRemoval = true)
-    private Set<WorkProjectSeries> workProjectSeries = new LinkedHashSet<>();
+    private Set<WorkProject> workProjectSeries = new LinkedHashSet<>();
 
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<CostParameter> costParameters = new LinkedHashSet<>();
@@ -89,12 +89,12 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
         this.costParameters = costParameters;
     }
 
-    public List<WorkTaskSeriesUnit> getWorkTaskSeriesUnits() {
-        return workTaskSeriesUnits;
+    public List<WorkTaskUnit> getWorkTaskUnits() {
+        return workTaskUnits;
     }
 
-    public void setWorkTaskSeriesUnits(List<WorkTaskSeriesUnit> workTaskSeriesUnits) {
-        this.workTaskSeriesUnits = workTaskSeriesUnits;
+    public void setWorkTaskUnits(List<WorkTaskUnit> workTaskUnits) {
+        this.workTaskUnits = workTaskUnits;
     }
 
     public List<WorkTaskSeriesUnitEnrollment> getServiceProductEnrollments() {
@@ -202,9 +202,9 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
         return getAutoBuildParameters().getMultiUndoIncrement();
     }
 
-    public List<WorkTaskSeries> getWorkTaskSeries() {
+    public List<WorkTask> getWorkTaskSeries() {
         return getWorkProjectSeries().stream()
-                .map(WorkProjectSeries::getWorkTaskSeriesSetView)
+                .map(WorkProject::getWorkTaskSeriesSetView)
                 .flatMap(Collection::stream)
                 .toList();
     }

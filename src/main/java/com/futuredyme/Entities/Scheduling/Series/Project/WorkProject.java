@@ -1,9 +1,9 @@
 package com.futuredyme.Entities.Scheduling.Series.Project;
 
 
-import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesDto;
+import com.futuredyme.Dto.Generic.Tertiary.WorkTaskDto;
 import com.futuredyme.Dto.Generic.Types.WorkTypeDto;
-import com.futuredyme.Dto.Generic.WorkProjectSeriesDto;
+import com.futuredyme.Dto.Generic.WorkProjectDto;
 import com.futuredyme.Dto.WorkProjectSeriesWithSchemaLabelsDto;
 import com.futuredyme.Dto.WorkSchemaWithLabelsDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
@@ -11,7 +11,7 @@ import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTask;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Time.CycleSubspan;
@@ -28,7 +28,7 @@ import java.util.*;
 
 
 @NamedEntityGraph(
-        name = WorkProjectSeries.GRAPH,
+        name = WorkProject.GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "workSchema", subgraph = "workSchema.subgraph")
@@ -65,7 +65,7 @@ import java.util.*;
 @Entity
 @Table(name = "work_project_series")
 @Audited
-public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, WorkProjectSeriesDto, Long> {
+public class WorkProject implements SelfSerializing<WorkProject, WorkProjectDto, Long> {
 
     public static final String GRAPH = "workProjectSeries.graph";
     @Transient
@@ -81,11 +81,11 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
     @JoinColumn(name = "schedule_id", nullable = false)
     private Schedule schedule;
 
-    @OneToMany(cascade = {CascadeType.ALL}, mappedBy = "workProjectSeries", fetch = FetchType.LAZY)
+    @OneToMany(cascade = {CascadeType.ALL}, mappedBy = "workProject", fetch = FetchType.LAZY)
     @Fetch(FetchMode.SUBSELECT)
-    private Set<WorkTaskSeries> workTaskSeries = new HashSet<>();
+    private Set<WorkTask> workTask = new HashSet<>();
 
-    @OneToMany(mappedBy = "workProjectSeries", fetch = FetchType.LAZY, cascade = {CascadeType.REMOVE})
+    @OneToMany(mappedBy = "workProject", fetch = FetchType.LAZY, cascade = {CascadeType.REMOVE})
     private List<WorkProjectSeriesEnrollment> workProjectSeriesEnrollments = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -98,7 +98,7 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
 
     private boolean completedStatus = false;
 
-    public WorkProjectSeries(@NotNull WorkSchema workSchema, @NotNull Schedule schedule) {
+    public WorkProject(@NotNull WorkSchema workSchema, @NotNull Schedule schedule) {
         this.workSchema = workSchema;
         this.workType = workSchema.getWorkType();
         this.schedule = schedule;
@@ -106,7 +106,7 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
 //        retrieveStaticAllocations();
     }
 
-    protected WorkProjectSeries() {
+    protected WorkProject() {
         // for Hibernate
     }
 
@@ -120,7 +120,7 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
         return cycleSubspanManager.addTaskSeries(cycleSubSpanGroup);
     }
 
-    public Collection<WorkTaskSeries> getWorkTaskSeriesSetView() {
+    public Collection<WorkTask> getWorkTaskSeriesSetView() {
         return cycleSubspanManager.getWorkTaskSeriesSetView();
     }
 
@@ -156,7 +156,7 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof WorkProjectSeries that)) return false;
+        if (!(o instanceof WorkProject that)) return false;
         return Objects.equals(id, that.getId());
     }
 
@@ -170,8 +170,8 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
     public WorkProjectSeriesEnrollment addEnrollment(UserRole userRole) {
         WorkProjectSeriesEnrollment workProjectSeriesEnrollment = new WorkProjectSeriesEnrollment(userRole, this, LocalDate.now());
         this.workProjectSeriesEnrollments.add(workProjectSeriesEnrollment);
-        workTaskSeries.stream()
-                .map(WorkTaskSeries::getProviderRoles)
+        workTask.stream()
+                .map(WorkTask::getProviderRoles)
                 .flatMap(Collection::stream)
                 .distinct()
                 .forEach(providerPartyRole -> new PartyRoleRelationship(workSchema.getWorkType(), providerPartyRole, userRole));
@@ -179,19 +179,19 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
     }
 
     @Override
-    public WorkProjectSeriesDto convertToDto() {
-        return WorkProjectSeriesDto.extract(this);
+    public WorkProjectDto convertToDto() {
+        return WorkProjectDto.extract(this);
     }
 
-    public List<WorkTaskSeriesDto> getWorkTaskSeriesDtoList() {
-        return getWorkTaskSeries()
+    public List<WorkTaskDto> getWorkTaskDtoList() {
+        return getWorkTask()
                 .stream()
-                .map(WorkTaskSeries::convertToDto)
+                .map(WorkTask::convertToDto)
                 .toList();
     }
 
-    protected Set<WorkTaskSeries> getWorkTaskSeries() {
-        return workTaskSeries;
+    protected Set<WorkTask> getWorkTask() {
+        return workTask;
     }
 
     public WorkProjectSeriesWithSchemaLabelsDto convertToWorkProjectSeriesWithLabelsDto() {
@@ -247,7 +247,7 @@ public class WorkProjectSeries implements SelfSerializing<WorkProjectSeries, Wor
 
     public List<CycleSubspanGroup> getCycleSubspanGroupListView() {
         return cycleSubspanManager.getWorkTaskSeriesSetView().stream()
-                .map(WorkTaskSeries::getCycleSubspanGroup)
+                .map(WorkTask::getCycleSubspanGroup)
                 .toList();
     }
 }

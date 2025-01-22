@@ -2,8 +2,8 @@ package com.futuredyme.Entities.Roles.Asset;
 
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Roles.Party.Provider.RoleAvailability;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesResourceRequirementItem;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTask;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskResourceRequirementItem;
 import com.futuredyme.Entities.Time.CycleSubspan;
 
 import java.util.Collection;
@@ -15,9 +15,9 @@ public class RoleCycleSubspanManager {
 
     private final Supplier<Collection<? extends RoleAvailability>> roleAvailabilities;
 
-    private final Supplier<Collection<WorkTaskSeriesResourceRequirementItem>> workTaskSeriesResourceRequirementItems;
+    private final Supplier<Collection<WorkTaskResourceRequirementItem>> workTaskSeriesResourceRequirementItems;
 
-    public RoleCycleSubspanManager(Supplier<Collection<? extends RoleAvailability>> roleAvailabilities, Supplier<Collection<WorkTaskSeriesResourceRequirementItem>> workTaskSeriesResourceRequirementItems) {
+    public RoleCycleSubspanManager(Supplier<Collection<? extends RoleAvailability>> roleAvailabilities, Supplier<Collection<WorkTaskResourceRequirementItem>> workTaskSeriesResourceRequirementItems) {
         this.roleAvailabilities = roleAvailabilities;
         this.workTaskSeriesResourceRequirementItems = workTaskSeriesResourceRequirementItems;
     }
@@ -35,9 +35,9 @@ public class RoleCycleSubspanManager {
     public Set<Long> getAllocatedCycleSubspans(Schedule schedule) {
         return workTaskSeriesResourceRequirementItems.get()
                 .stream()
-                .map(WorkTaskSeriesResourceRequirementItem::getWorkTaskSeries)
+                .map(WorkTaskResourceRequirementItem::getWorkTaskSeries)
                 .filter(wts -> wts.getSchedule().equals(schedule))
-                .map(WorkTaskSeries::getCycleSubspans)
+                .map(WorkTask::getCycleSubspans)
                 .flatMap(Collection::stream)
                 .map(CycleSubspan::getId)
                 .collect(Collectors.toSet());

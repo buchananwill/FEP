@@ -1,22 +1,22 @@
 package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries;
 
-import com.futuredyme.Dto.Generic.WorkProjectSeriesAssignmentDto;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
+import com.futuredyme.Dto.Generic.WorkProjectAssignmentDto;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectAssignment;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBatchService;
 import org.springframework.stereotype.Service;
 
 @Service
-public class WorkProjectSeriesAssignmentBatchService extends AbstractBatchService<WorkProjectSeriesAssignment, WorkProjectSeriesAssignmentDto> {
+public class WorkProjectSeriesAssignmentBatchService extends AbstractBatchService<WorkProjectAssignment, WorkProjectAssignmentDto> {
 
-    private final WorkProjectSeriesAssignmentService workProjectSeriesAssignmentService;
+    private final WorkProjectAssignmentService workProjectAssignmentService;
 
-    public WorkProjectSeriesAssignmentBatchService(WorkProjectSeriesAssignmentService workProjectSeriesAssignmentService) {
-        this.workProjectSeriesAssignmentService = workProjectSeriesAssignmentService;
+    public WorkProjectSeriesAssignmentBatchService(WorkProjectAssignmentService workProjectAssignmentService) {
+        this.workProjectAssignmentService = workProjectAssignmentService;
     }
 
     @Override
-    protected AbstractBaseService<WorkProjectSeriesAssignment, WorkProjectSeriesAssignmentDto> getAbstractBaseService() {
-        return workProjectSeriesAssignmentService;
+    protected AbstractBaseService<WorkProjectAssignment, WorkProjectAssignmentDto> getAbstractBaseService() {
+        return workProjectAssignmentService;
     }
 }

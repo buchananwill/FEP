@@ -6,9 +6,9 @@ import com.futuredyme.Entities.Roles.Asset.AssetRoleTypeWorkTypeSuitability;
 import com.futuredyme.Entities.Roles.Asset.ResourceRole;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleType;
 import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTypeSuitability;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesResourceRequirementItem;
-import com.futuredyme.Dto.WorkTaskSeriesResourceRequirementItemDto;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTask;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskResourceRequirementItem;
+import com.futuredyme.Dto.WorkTaskResourceRequirementItemDto;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import org.jetbrains.annotations.NotNull;
@@ -21,20 +21,20 @@ public class SimpleWorkTaskSeriesResourceAssigner implements WorkTaskSeriesResou
 
 
     @Override
-    public List<WorkTaskSeriesResourceRequirementItemDto> assignFulfillments(Set<WorkTaskSeries> workTaskSeriesSet) {
-        Stream<WorkTaskSeriesResourceRequirementItem> flatStreamFromSet = getFlatStreamFromSet(workTaskSeriesSet);
+    public List<WorkTaskResourceRequirementItemDto> assignFulfillments(Set<WorkTask> workTaskSet) {
+        Stream<WorkTaskResourceRequirementItem> flatStreamFromSet = getFlatStreamFromSet(workTaskSet);
         return flatStreamFromSet.map(this::fulfullRequirement).toList();
     }
 
-    private static @NotNull Stream<WorkTaskSeriesResourceRequirementItem> getFlatStreamFromSet(Set<WorkTaskSeries> workTaskSeriesSet) {
-        return workTaskSeriesSet.stream().map(WorkTaskSeries::getWorkTaskSeriesResourceRequirementItems)
+    private static @NotNull Stream<WorkTaskResourceRequirementItem> getFlatStreamFromSet(Set<WorkTask> workTaskSet) {
+        return workTaskSet.stream().map(WorkTask::getWorkTaskResourceRequirementItems)
                 .flatMap(Collection::stream);
     }
 
-    private WorkTaskSeriesResourceRequirementItemDto fulfullRequirement(WorkTaskSeriesResourceRequirementItem workTaskSeriesResourceRequirementItem) {
-        AssetRoleType assetRoleType = workTaskSeriesResourceRequirementItem.getAssetRoleType();
-        ProviderRoleType providerRoleType = workTaskSeriesResourceRequirementItem.getProviderRoleType();
-        WorkType workType = workTaskSeriesResourceRequirementItem.getWorkTaskSeries().getWorkType();
+    private WorkTaskResourceRequirementItemDto fulfullRequirement(WorkTaskResourceRequirementItem workTaskResourceRequirementItem) {
+        AssetRoleType assetRoleType = workTaskResourceRequirementItem.getAssetRoleType();
+        ProviderRoleType providerRoleType = workTaskResourceRequirementItem.getProviderRoleType();
+        WorkType workType = workTaskResourceRequirementItem.getWorkTaskSeries().getWorkType();
         if (assetRoleType != null) {
             workType.getAssetRoleTypeWorkTypeSuitabilities()
                     .stream()
@@ -44,9 +44,9 @@ public class SimpleWorkTaskSeriesResourceAssigner implements WorkTaskSeriesResou
                     .map(asset -> asset.getAssetRole(assetRoleType))
                     .filter(Optional::isPresent)
                     .map(Optional::get)
-                    .filter(assetRole -> this.checkIsAvailable(assetRole, workTaskSeriesResourceRequirementItem))
+                    .filter(assetRole -> this.checkIsAvailable(assetRole, workTaskResourceRequirementItem))
                     .findFirst()
-                    .ifPresent(workTaskSeriesResourceRequirementItem::setAssetRoleFulfillment);
+                    .ifPresent(workTaskResourceRequirementItem::setAssetRoleFulfillment);
         }
         if (providerRoleType != null) {
             workType.getProviderRoleTypeWorkTypeSuitabilities()
@@ -57,16 +57,16 @@ public class SimpleWorkTaskSeriesResourceAssigner implements WorkTaskSeriesResou
                     .map(party -> party.getProviderRole(providerRoleType))
                     .filter(Optional::isPresent)
                     .map(Optional::get)
-                    .filter(providerRole -> this.checkIsAvailable(providerRole, workTaskSeriesResourceRequirementItem))
+                    .filter(providerRole -> this.checkIsAvailable(providerRole, workTaskResourceRequirementItem))
                     .findFirst()
-                    .ifPresent(workTaskSeriesResourceRequirementItem::setProviderRoleFulfillment);
+                    .ifPresent(workTaskResourceRequirementItem::setProviderRoleFulfillment);
         }
-        return WorkTaskSeriesResourceRequirementItemDto.extract(workTaskSeriesResourceRequirementItem);
+        return WorkTaskResourceRequirementItemDto.extract(workTaskResourceRequirementItem);
     }
 
-    private boolean checkIsAvailable(ResourceRole resourceRole, WorkTaskSeriesResourceRequirementItem workTaskSeriesResourceRequirementItem) {
-        Schedule schedule = workTaskSeriesResourceRequirementItem.getSchedule();
-        Set<Long> cycleSubspans = workTaskSeriesResourceRequirementItem.getWorkTaskSeries().getCycleSubspans().stream().map(CycleSubspan::getId).collect(Collectors.toSet());
+    private boolean checkIsAvailable(ResourceRole resourceRole, WorkTaskResourceRequirementItem workTaskResourceRequirementItem) {
+        Schedule schedule = workTaskResourceRequirementItem.getSchedule();
+        Set<Long> cycleSubspans = workTaskResourceRequirementItem.getWorkTaskSeries().getCycleSubspans().stream().map(CycleSubspan::getId).collect(Collectors.toSet());
         Set<Long> allowableCycleSubspans = resourceRole.getAllowableCycleSubspansIdList();
         Set<Long> cycleSubspanSet = resourceRole.getAllocatedCycleSubspansIdList(schedule);
 

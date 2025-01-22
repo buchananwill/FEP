@@ -10,8 +10,8 @@ import com.futuredyme.Dto.Generic.Secondary.OrganizationDto;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Entities.Party.PartyType;
 import com.futuredyme.Entities.Schedule.Schedule;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProject;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectAssignment;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNodeAssignment;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -20,7 +20,6 @@ import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
-import org.springframework.data.jpa.repository.EntityGraph;
 
 import java.util.*;
 
@@ -99,7 +98,7 @@ public class Organization extends Party implements ClosureNode<Organization, Org
 
     @Getter
     @OneToMany(mappedBy = "organization", orphanRemoval = true, fetch = FetchType.LAZY)
-    private List<WorkProjectSeriesAssignment> workProjectSeriesAssignments = new ArrayList<>();
+    private List<WorkProjectAssignment> workProjectAssignments = new ArrayList<>();
 
     /**
      * For HIBERNATE only.
@@ -157,7 +156,7 @@ public class Organization extends Party implements ClosureNode<Organization, Org
         return OrganizationDto.extract(this);
     }
 
-    public List<WorkProjectSeries> getWorkProjectSeriesHierarchyList(Schedule schedule) {
+    public List<WorkProject> getWorkProjectSeriesHierarchyList(Schedule schedule) {
         return getClosuresAsChild().stream()
                 .map(Closure::getParent)
                 .map(org -> org.getWorkProjectSeriesList(schedule))
@@ -166,10 +165,10 @@ public class Organization extends Party implements ClosureNode<Organization, Org
                 .toList();
     }
 
-    public List<WorkProjectSeries> getWorkProjectSeriesList(Schedule schedule) {
-        return getWorkProjectSeriesAssignments()
+    public List<WorkProject> getWorkProjectSeriesList(Schedule schedule) {
+        return getWorkProjectAssignments()
                 .stream()
-                .map(WorkProjectSeriesAssignment::getWorkProjectSeries)
+                .map(WorkProjectAssignment::getWorkProjectSeries)
                 .filter(workProjectSeries -> workProjectSeries.getSchedule().equals(schedule))
                 .toList();
     }

@@ -7,7 +7,7 @@ import com.futuredyme.Entities.Interfaces.EntityWithType;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Asset.Asset;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesResourceRequirementItem;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskResourceRequirementItem;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.ui.Color;
 import jakarta.persistence.*;
@@ -23,7 +23,7 @@ import java.util.*;
 public class AssetRole implements SelfSerializing<AssetRole, AssetRoleDto, Long>, EntityWithType<AssetRole, AssetRoleType, AssetRoleTypeDto>, LongIdentifiable, ResourceRole {
 
     @Transient
-    private final RoleCycleSubspanManager roleCycleSubspanManager = new RoleCycleSubspanManager(this::getAssetRoleAvailabilities, this::getWorkTaskSeriesResourceRequirementItems);
+    private final RoleCycleSubspanManager roleCycleSubspanManager = new RoleCycleSubspanManager(this::getAssetRoleAvailabilities, this::getWorkTaskResourceRequirementItems);
 
     @Setter
     @Getter
@@ -58,7 +58,7 @@ public class AssetRole implements SelfSerializing<AssetRole, AssetRoleDto, Long>
     @Setter
     @Getter
     @OneToMany(mappedBy = "assetRoleFulfillment", orphanRemoval = true)
-    private Set<WorkTaskSeriesResourceRequirementItem> workTaskSeriesResourceRequirementItems = new LinkedHashSet<>();
+    private Set<WorkTaskResourceRequirementItem> workTaskResourceRequirementItems = new LinkedHashSet<>();
     private static final Set<String> LOCATION_TYPES = Set.of("room", "studio", "classroom", "class room", "location");
 
     public AssetRole(Asset asset, String name, AssetRoleType type) {

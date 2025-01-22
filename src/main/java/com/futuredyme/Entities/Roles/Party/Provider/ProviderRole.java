@@ -12,8 +12,8 @@ import com.futuredyme.Entities.Roles.Asset.RoleCycleSubspanManager;
 import com.futuredyme.Entities.Roles.Party.PartyRole;
 import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
 import com.futuredyme.Entities.Roles.Party.Role;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeries;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesResourceRequirementItem;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTask;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskResourceRequirementItem;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspan;
@@ -80,9 +80,9 @@ public class ProviderRole
     @JoinColumn(name = "type_id")
     private ProviderRoleType type;
     @OneToMany(mappedBy = "providerRoleFulfillment", orphanRemoval = true)
-    private Set<WorkTaskSeriesResourceRequirementItem> workTaskSeriesResourceRequirementItems = new LinkedHashSet<>();
+    private Set<WorkTaskResourceRequirementItem> workTaskResourceRequirementItems = new LinkedHashSet<>();
     @Transient
-    private final RoleCycleSubspanManager roleCycleSubspanManager = new RoleCycleSubspanManager(this::getProviderAvailabilities, this::getWorkTaskSeriesResourceRequirementItems);
+    private final RoleCycleSubspanManager roleCycleSubspanManager = new RoleCycleSubspanManager(this::getProviderAvailabilities, this::getWorkTaskResourceRequirementItems);
 
     public Color getColor() {
         return color;
@@ -116,8 +116,8 @@ public class ProviderRole
     protected ProviderRole() {
     }
 
-    public Set<WorkTaskSeriesResourceRequirementItem> getWorkTaskSeriesResourceRequirementItems() {
-        return workTaskSeriesResourceRequirementItems;
+    public Set<WorkTaskResourceRequirementItem> getWorkTaskResourceRequirementItems() {
+        return workTaskResourceRequirementItems;
     }
 
     public Integer getMaximumAllocationPerCycle(Cycle cycle) {
@@ -217,8 +217,8 @@ public class ProviderRole
         return this;
     }
 
-    public Collection<WorkTaskSeries> getWorkTaskSeries() {
-        return workTaskSeriesResourceRequirementItems.stream().map(WorkTaskSeriesResourceRequirementItem::getWorkTaskSeries).toList();
+    public Collection<WorkTask> getWorkTaskSeries() {
+        return workTaskResourceRequirementItems.stream().map(WorkTaskResourceRequirementItem::getWorkTaskSeries).toList();
     }
 
     public void setProviderAvailability(Collection<ProviderRoleAvailability> providerRoleAvailability) {

@@ -1,13 +1,12 @@
 package com.futuredyme.ServiceLayers.V2.Services;
 
-import com.futuredyme.Algorithms.HungarianAuction.Auction.Auction;
 import com.futuredyme.Dto.Generic.Graph.DataNodeDto;
 import com.futuredyme.Dto.ScheduleBom.OrganizationWorkPlanDto;
 import com.futuredyme.Dto.ScheduleDto;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Schedule.Schedule;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeries;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesAssignment;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProject;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectAssignment;
 import com.futuredyme.Entities.Scheduling.Series.ScheduleStatus;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
@@ -28,7 +27,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -57,11 +55,11 @@ public class SchedulingPostProcessor {
     public void processTerminatedScheduleAttempt(SchedulingContext schedulingContext, ScheduleDto scheduleDto) {
         Schedule schedule = getSchedule(scheduleDto);
         updateScheduleStatus(schedulingContext, schedule);
-        Map<WorkProjectSeriesFactory, WorkProjectSeries> factoryWorkProjectSeriesMap = convertFactoriesToEntitiesAndSave(schedulingContext, schedule);
+        Map<WorkProjectSeriesFactory, WorkProject> factoryWorkProjectSeriesMap = convertFactoriesToEntitiesAndSave(schedulingContext, schedule);
         assignWorkProjectsToOrganizations(factoryWorkProjectSeriesMap, schedulingContext);
     }
 
-    private void assignWorkProjectsToOrganizations(Map<WorkProjectSeriesFactory, WorkProjectSeries> factoryWorkProjectSeriesMap, SchedulingContext schedulingContext) {
+    private void assignWorkProjectsToOrganizations(Map<WorkProjectSeriesFactory, WorkProject> factoryWorkProjectSeriesMap, SchedulingContext schedulingContext) {
         PartyBoxCache partyBoxCache = schedulingContext.getPartyBoxCache();
         TaskSourceBoxCache taskSourceBoxCache = schedulingContext.getTaskSourceBoxCache();
         List<OrganizationWorkPlanDto> organizationsDtos = schedulingContext.getScheduleBom().getWorkPlanData().getOrganizationDtoGraphDto()
@@ -72,7 +70,7 @@ public class SchedulingPostProcessor {
 
         Map<Long, Organization> idToOrganizationMap = MappingFunctions.mapIdsToEntities(organizationRepository.findAllById(MappingFunctions.getIds(organizationsDtos)));
 
-        List<WorkProjectSeriesAssignment> list = organizationsDtos.stream()
+        List<WorkProjectAssignment> list = organizationsDtos.stream()
                 .flatMap(orgDto -> {
                     NoOverlapDomainBox box = partyBoxCache.getBox(orgDto);
                     List<WorkSchemaNodeTaskSource> taskSourceList = taskSourceBoxCache.getTaskSourceList(box);
@@ -81,9 +79,9 @@ public class SchedulingPostProcessor {
                             .map(WorkSchemaNodeTaskSource::getNodeLinks)
                             .flatMap(Collection::stream)
                             .map(factory -> {
-                                WorkProjectSeries workProjectSeries = factoryWorkProjectSeriesMap.get(factory);
+                                WorkProject workProject = factoryWorkProjectSeriesMap.get(factory);
                                 WorkSchemaNode workSchemaNode = idToWorkSchemaNodeMap.get(factory.getWorkSchemaNode().getId());
-                                return new WorkProjectSeriesAssignment(workProjectSeries, organization, workSchemaNode);
+                                return new WorkProjectAssignment(workProject, organization, workSchemaNode);
                             });
                 })
                 .toList();
@@ -99,11 +97,11 @@ public class SchedulingPostProcessor {
         }
     }
 
-    private Map<WorkProjectSeriesFactory, WorkProjectSeries> convertFactoriesToEntitiesAndSave(SchedulingContext schedulingContext, Schedule schedule) {
-        Function<WorkProjectSeriesFactory, WorkProjectSeries> entityMapper = getFactoryToEntityMapper(schedule, schedulingContext);
+    private Map<WorkProjectSeriesFactory, WorkProject> convertFactoriesToEntitiesAndSave(SchedulingContext schedulingContext, Schedule schedule) {
+        Function<WorkProjectSeriesFactory, WorkProject> entityMapper = getFactoryToEntityMapper(schedule, schedulingContext);
 
 
-        Map<WorkProjectSeriesFactory, WorkProjectSeries> workProjectSeriesMap = schedulingContext.getSchedulingLiveState()
+        Map<WorkProjectSeriesFactory, WorkProject> workProjectSeriesMap = schedulingContext.getSchedulingLiveState()
                 .getFactories()
                 .stream()
                 .collect(Collectors.toMap(
@@ -124,7 +122,7 @@ public class SchedulingPostProcessor {
         return new FactoryToAllocationExtractor(schedule);
     }
 
-    private Function<WorkProjectSeriesFactory, WorkProjectSeries> getFactoryToEntityMapper(Schedule schedule, SchedulingContext schedulingContext) {
+    private Function<WorkProjectSeriesFactory, WorkProject> getFactoryToEntityMapper(Schedule schedule, SchedulingContext schedulingContext) {
         Map<Long, WorkSchema> workSchemaMap = MappingFunctions.mapIdsToEntities(workSchemaRepository.findAllById(schedulingContext.getWorkSchemaIdSet()));
         return new FactoryToEntityMapper(schedule, workSchemaMap);
     }

@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.Scheduling.Series.Project;
 
-import com.futuredyme.Dto.Generic.WorkProjectSeriesAssignmentDto;
+import com.futuredyme.Dto.Generic.WorkProjectAssignmentDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Party.Organization.Organization;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
@@ -8,9 +8,9 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 @NamedEntityGraph(
-        name = WorkProjectSeriesAssignment.GRAPH,
+        name = WorkProjectAssignment.GRAPH,
         attributeNodes = {
-                @NamedAttributeNode(value = "workProjectSeries", subgraph = "workProjectSeries.subgraph"),
+                @NamedAttributeNode(value = "workProject", subgraph = "workProjectSeries.subgraph"),
                 @NamedAttributeNode(value = "organization", subgraph = "organization.subgraph"),
                 @NamedAttributeNode(value = "sourceNode")
         },
@@ -63,7 +63,7 @@ import org.hibernate.envers.Audited;
 @Entity
 @Table(name = "work_project_series_assignment")
 @Audited
-public class WorkProjectSeriesAssignment implements SelfSerializing<WorkProjectSeriesAssignment, WorkProjectSeriesAssignmentDto, Long> {
+public class WorkProjectAssignment implements SelfSerializing<WorkProjectAssignment, WorkProjectAssignmentDto, Long> {
     public static final String PASCAL_CASE = "WorkProjectSeriesAssignment";
     public static final String GRAPH = "WorkProjectSeriesAssignment.withWorkProjectSeries";
     @Id
@@ -77,33 +77,33 @@ public class WorkProjectSeriesAssignment implements SelfSerializing<WorkProjectS
 
     @OneToOne(optional = false, orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(nullable = false, name = "work_project_series_id")
-    private WorkProjectSeries workProjectSeries;
+    private WorkProject workProject;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "organization_id", nullable = false)
     private Organization organization;
 
-    protected WorkProjectSeriesAssignment() {
+    protected WorkProjectAssignment() {
     }
 
-    public WorkProjectSeriesAssignment(WorkProjectSeries workProjectSeries, Organization organization, WorkSchemaNode sourceNode) {
-        validateAssignment(workProjectSeries, sourceNode);
+    public WorkProjectAssignment(WorkProject workProject, Organization organization, WorkSchemaNode sourceNode) {
+        validateAssignment(workProject, sourceNode);
         this.sourceNode = sourceNode;
-        this.workProjectSeries = workProjectSeries;
+        this.workProject = workProject;
         this.organization = organization;
     }
 
-    private void validateAssignment(WorkProjectSeries workProjectSeries, WorkSchemaNode sourceNode) {
+    private void validateAssignment(WorkProject workProject, WorkSchemaNode sourceNode) {
         WorkSchema workSchemaSourceNode = sourceNode.getWorkSchema();
-        if (!workSchemaSourceNode.equals(workProjectSeries.getWorkSchema())) throw new IllegalArgumentException("Source Node Schema of assignment must match schema for this WorkProjectSeries");
+        if (!workSchemaSourceNode.equals(workProject.getWorkSchema())) throw new IllegalArgumentException("Source Node Schema of assignment must match schema for this WorkProjectSeries");
     }
 
-    public WorkProjectSeries getWorkProjectSeries() {
-        return workProjectSeries;
+    public WorkProject getWorkProjectSeries() {
+        return workProject;
     }
 
-    public void setWorkProjectSeries(WorkProjectSeries workProjectSeries) {
-        this.workProjectSeries = workProjectSeries;
+    public void setWorkProjectSeries(WorkProject workProject) {
+        this.workProject = workProject;
     }
 
     public Organization getOrganization() {
@@ -131,7 +131,7 @@ public class WorkProjectSeriesAssignment implements SelfSerializing<WorkProjectS
     }
 
     @Override
-    public WorkProjectSeriesAssignmentDto convertToDto() {
-        return WorkProjectSeriesAssignmentDto.extract(this);
+    public WorkProjectAssignmentDto convertToDto() {
+        return WorkProjectAssignmentDto.extract(this);
     }
 }

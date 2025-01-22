@@ -1,7 +1,7 @@
 package com.futuredyme.Entities.Scheduling.Series.Task;
 
 
-import com.futuredyme.Dto.Generic.Tertiary.WorkTaskSeriesUnitDto;
+import com.futuredyme.Dto.Generic.Tertiary.WorkTaskUnitDto;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Time.CycleSubspan;
@@ -13,12 +13,12 @@ import java.util.Objects;
 import java.util.Set;
 
 @NamedEntityGraph(
-        name = WorkTaskSeriesUnit.WORK_TASK_SERIES_UNIT_GRAPH,
+        name = WorkTaskUnit.WORK_TASK_SERIES_UNIT_GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "schedule"),
                 @NamedAttributeNode(value = "cycleSubspan"),
-                @NamedAttributeNode(value = "workTaskSeries", subgraph = "workTaskSeries.subgraph")
+                @NamedAttributeNode(value = "workTask", subgraph = "workTaskSeries.subgraph")
         },
         subgraphs = {
                 @NamedSubgraph(
@@ -36,7 +36,7 @@ import java.util.Set;
         @UniqueConstraint(name = "uc_work_task_series_unit", columnNames = {"work_task_series_id", "cycle_subspan_id"})
 })
 @Audited
-public class WorkTaskSeriesUnit {
+public class WorkTaskUnit {
     public static final String WORK_TASK_SERIES_UNIT_GRAPH = "WorkTaskSeriesUnit.graph";
     @Id
     @GeneratedValue
@@ -46,25 +46,25 @@ public class WorkTaskSeriesUnit {
     private Schedule schedule;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "work_task_series_id")
-    private WorkTaskSeries workTaskSeries;
+    private WorkTask workTask;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "cycle_subspan_id", nullable = false)
     private CycleSubspan cycleSubspan;
 
-    @OneToMany(mappedBy = "workTaskSeriesUnit", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    @OneToMany(mappedBy = "workTaskUnit", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private Set<WorkTaskSeriesUnitEnrollment> workTaskSeriesUnitEnrollments = new LinkedHashSet<>();
 
     /**
      * For Hibernate.
      * */
-    protected WorkTaskSeriesUnit() {
+    protected WorkTaskUnit() {
     }
 
-    public WorkTaskSeriesUnit(WorkTaskSeries workTaskSeries, CycleSubspan cycleSubspan) {
-        this.workTaskSeries = workTaskSeries;
+    public WorkTaskUnit(WorkTask workTask, CycleSubspan cycleSubspan) {
+        this.workTask = workTask;
         this.cycleSubspan = cycleSubspan;
-        this.schedule = workTaskSeries.getSchedule();
+        this.schedule = workTask.getSchedule();
     }
 
     public Set<WorkTaskSeriesUnitEnrollment> getWorkTaskSeriesUnitEnrollments() {
@@ -73,23 +73,23 @@ public class WorkTaskSeriesUnit {
 
     @Override
     public int hashCode() {
-        return Objects.hash(workTaskSeries, cycleSubspan);
+        return Objects.hash(workTask, cycleSubspan);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof WorkTaskSeriesUnit that)) return false;
+        if (!(o instanceof WorkTaskUnit that)) return false;
         if (id != null && that.getId() != null) return (id.equals(that.getId()));
-        return Objects.equals(workTaskSeries, that.getWorkTaskSeries()) && Objects.equals(cycleSubspan, that.getCycleSubspan());
+        return Objects.equals(workTask, that.getWorkTaskSeries()) && Objects.equals(cycleSubspan, that.getCycleSubspan());
     }
 
     public Long getId() {
         return id;
     }
 
-    public WorkTaskSeries getWorkTaskSeries() {
-        return workTaskSeries;
+    public WorkTask getWorkTaskSeries() {
+        return workTask;
     }
 
     public CycleSubspan getCycleSubspan() {
@@ -100,10 +100,10 @@ public class WorkTaskSeriesUnit {
         this.id = id;
     }
 
-    public WorkTaskSeriesUnitDto convertToDto() {
+    public WorkTaskUnitDto convertToDto() {
 
 
-        return new WorkTaskSeriesUnitDto(
+        return new WorkTaskUnitDto(
                 getId(),
                 getSchedule().getId(),
                 getCycleSubspan().getId()
@@ -116,7 +116,7 @@ public class WorkTaskSeriesUnit {
 
     protected void setSchedule(Schedule schedule) {
         if (this.schedule != null) {
-            this.schedule.getWorkTaskSeriesUnits().remove(this);
+            this.schedule.getWorkTaskUnits().remove(this);
         }
         this.schedule = schedule;
     }
