@@ -8,6 +8,7 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOr
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBiIntersectionService;
+import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -28,6 +29,11 @@ public class CarouselOrderItemService extends AbstractBiIntersectionService<
         WorkSchema,
         Long> {
 
+    private final EntityManager entityManager;
+    @Override
+    protected EntityManager getEntityManager() {
+        return entityManager;
+    }
         private final CarouselOrderItemRepository carouselOrderItemRepository;
 
         private final CarouselOptionRepository carouselOptionRepository;
@@ -36,7 +42,8 @@ public class CarouselOrderItemService extends AbstractBiIntersectionService<
 
         private final CarouselOrderRepository carouselOrderRepository;
 
-    public CarouselOrderItemService(CarouselOrderItemRepository carouselOrderItemRepository, CarouselOptionRepository carouselOptionRepository, WorkSchemaRepository workSchemaRepository, CarouselOrderRepository carouselOrderRepository) {
+    public CarouselOrderItemService(EntityManager entityManager, CarouselOrderItemRepository carouselOrderItemRepository, CarouselOptionRepository carouselOptionRepository, WorkSchemaRepository workSchemaRepository, CarouselOrderRepository carouselOrderRepository) {
+        this.entityManager = entityManager;
         this.carouselOrderItemRepository = carouselOrderItemRepository;
         this.carouselOptionRepository = carouselOptionRepository;
         this.workSchemaRepository = workSchemaRepository;

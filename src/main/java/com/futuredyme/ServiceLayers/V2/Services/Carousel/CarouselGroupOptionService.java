@@ -9,6 +9,7 @@ import com.futuredyme.ServiceLayers.Repositories.CarouselGroupOptionRepository;
 import com.futuredyme.ServiceLayers.Repositories.CarouselGroupRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkSchemaRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBiIntersectionService;
+import jakarta.persistence.EntityManager;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
@@ -20,13 +21,19 @@ import java.util.function.Predicate;
 @Service
 public class CarouselGroupOptionService extends AbstractBiIntersectionService<CarouselGroupOption, CarouselGroupOptionDto, CarouselGroup, Long, WorkSchema, Long> {
 
+    private final EntityManager entityManager;
+    @Override
+    protected EntityManager getEntityManager() {
+        return entityManager;
+    }
     private final CarouselGroupOptionRepository carouselGroupOptionRepository;
 
     private final CarouselGroupRepository carouselGroupRepository;
 
     private final WorkSchemaRepository workSchemaRepository;
 
-    public CarouselGroupOptionService(CarouselGroupOptionRepository carouselGroupOptionRepository, CarouselGroupRepository carouselGroupRepository, WorkSchemaRepository workSchemaRepository) {
+    public CarouselGroupOptionService(EntityManager entityManager, CarouselGroupOptionRepository carouselGroupOptionRepository, CarouselGroupRepository carouselGroupRepository, WorkSchemaRepository workSchemaRepository) {
+        this.entityManager = entityManager;
         this.carouselGroupOptionRepository = carouselGroupOptionRepository;
         this.carouselGroupRepository = carouselGroupRepository;
         this.workSchemaRepository = workSchemaRepository;

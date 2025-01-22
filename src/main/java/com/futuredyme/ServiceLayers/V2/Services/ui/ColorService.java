@@ -6,6 +6,7 @@ import com.futuredyme.Dto.Generic.Primary.ColorDto;
 import com.futuredyme.Entities.ui.ColorRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
+import jakarta.persistence.EntityManager;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -17,9 +18,15 @@ import java.util.function.Function;
 @Service
 public class ColorService extends AbstractBaseService<Color, ColorDto> {
 
+    private final EntityManager entityManager;
+    @Override
+    protected EntityManager getEntityManager() {
+        return entityManager;
+    }
     private final ColorRepository colorRepository;
 
-    public ColorService(ColorRepository colorRepository) {
+    public ColorService(EntityManager entityManager, ColorRepository colorRepository) {
+        this.entityManager = entityManager;
         this.colorRepository = colorRepository;
     }
 

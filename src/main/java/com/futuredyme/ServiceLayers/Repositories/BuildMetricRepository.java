@@ -14,5 +14,5 @@ public interface BuildMetricRepository extends JpaRepository<BuildMetric, Long>,
     @Override
     @NotNull
     @EntityGraph(BuildMetric.GRAPH)
-    Optional<BuildMetric> findById(@NotNull Long uuid);
+    Optional<BuildMetric> findById(@NotNull Long id);
 }

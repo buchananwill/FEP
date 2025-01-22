@@ -6,7 +6,11 @@ import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
 import com.futuredyme.ServiceLayers.V3.BaseDtoService;
+import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Path;
 import jakarta.persistence.criteria.Root;
 import org.jetbrains.annotations.NotNull;
@@ -15,6 +19,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
@@ -49,10 +54,29 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
         throw new IllegalArgumentException(NOT_IMPLEMENTED);
     };
 
+    protected EntityManager getEntityManager() {
+        throw new UnsupportedOperationException(String.format("Not implemented for %s", getClass()));
+    };
+
+    protected Class<Entity> getEntityClass() {
+        throw new UnsupportedOperationException(String.format("Not implemented for %s", getClass()));
+    };
+
     @Override
     public List<Long> getEntityIdList() {
-        return getRepository().findAll().stream().map(Entity::getId).toList();
+
+        return fetchAllIds(getEntityClass());
     }
+
+    public List<Long> fetchAllIds(Class<Entity> entityType) {
+        EntityManager entityManager = getEntityManager();
+        CriteriaBuilder cb = entityManager.getCriteriaBuilder();
+        CriteriaQuery<Long> query = cb.createQuery(Long.class);
+        Root<?> root = query.from(entityType);
+        query.select(root.get("id")); // Replace "id" with your ID field name
+        return entityManager.createQuery(query).getResultList();
+    }
+
 
 
 

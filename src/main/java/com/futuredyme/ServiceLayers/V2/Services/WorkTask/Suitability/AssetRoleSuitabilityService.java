@@ -12,6 +12,8 @@ import com.futuredyme.ServiceLayers.Repositories.AssetRoleWorkTypeSuitabilityRep
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.Repositories.WorkTypeRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractTriIntersectionService;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -32,6 +34,12 @@ public class AssetRoleSuitabilityService extends AbstractTriIntersectionService<
         Long
         > {
 
+    private final EntityManager entityManager;
+    @Override
+    protected EntityManager getEntityManager() {
+        return entityManager;
+    }
+
     private final AssetRoleWorkTypeSuitabilityRepository assetRoleWorkTypeSuitabilityRepository;
 
     private final WorkTypeRepository workTypeRepository;
@@ -40,7 +48,8 @@ public class AssetRoleSuitabilityService extends AbstractTriIntersectionService<
 
     private final AssetRepository assetRepository;
 
-    public AssetRoleSuitabilityService(AssetRoleWorkTypeSuitabilityRepository assetRoleWorkTypeSuitabilityRepository, WorkTypeRepository workTypeRepository, AssetRoleTypeRepository assetRoleTypeRepository, AssetRepository assetRepository) {
+    public AssetRoleSuitabilityService(EntityManager entityManager, AssetRoleWorkTypeSuitabilityRepository assetRoleWorkTypeSuitabilityRepository, WorkTypeRepository workTypeRepository, AssetRoleTypeRepository assetRoleTypeRepository, AssetRepository assetRepository) {
+        this.entityManager = entityManager;
         this.assetRoleWorkTypeSuitabilityRepository = assetRoleWorkTypeSuitabilityRepository;
         this.workTypeRepository = workTypeRepository;
         this.assetRoleTypeRepository = assetRoleTypeRepository;

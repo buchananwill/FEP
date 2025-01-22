@@ -14,6 +14,7 @@ import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkTask.WorkTypeService;
+import jakarta.persistence.EntityManager;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -33,6 +34,12 @@ public class CarouselGroupService extends AbstractBaseService<
 
         > {
 
+
+    private final EntityManager entityManager;
+    @Override
+    protected EntityManager getEntityManager() {
+        return entityManager;
+    }
     private final CarouselGroupRepository carouselGroupRepository;
 
     private final WorkSchemaRepository workSchemaRepository;
@@ -43,7 +50,8 @@ public class CarouselGroupService extends AbstractBaseService<
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
     private final CarouselGroupOptionRepository carouselGroupOptionRepository;
 
-    public CarouselGroupService(CarouselGroupRepository carouselGroupRepository, WorkSchemaRepository workSchemaRepository, WorkTypeService workTypeService, CarouselRepository carouselRepository, KnowledgeLevelService knowledgeLevelService, WorkSchemaNodeRepository workSchemaNodeRepository, CarouselGroupOptionRepository carouselGroupOptionRepository) {
+    public CarouselGroupService(EntityManager entityManager, CarouselGroupRepository carouselGroupRepository, WorkSchemaRepository workSchemaRepository, WorkTypeService workTypeService, CarouselRepository carouselRepository, KnowledgeLevelService knowledgeLevelService, WorkSchemaNodeRepository workSchemaNodeRepository, CarouselGroupOptionRepository carouselGroupOptionRepository) {
+        this.entityManager = entityManager;
         this.carouselGroupRepository = carouselGroupRepository;
         this.workSchemaRepository = workSchemaRepository;
         this.carouselRepository = carouselRepository;

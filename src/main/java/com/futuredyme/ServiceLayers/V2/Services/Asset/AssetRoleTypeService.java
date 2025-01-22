@@ -6,6 +6,7 @@ import com.futuredyme.Dto.Generic.Types.AssetRoleTypeDto;
 import com.futuredyme.ServiceLayers.Repositories.AssetRoleTypeRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractTypeService;
+import jakarta.persistence.EntityManager;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -20,8 +21,15 @@ public class AssetRoleTypeService extends AbstractTypeService<AssetRole, AssetRo
 
     private final AssetRoleTypeRepository assetRoleTypeRepository;
 
-    public AssetRoleTypeService(AssetRoleTypeRepository assetRoleTypeRepository) {
+    private final EntityManager entityManager;
+    @Override
+    protected EntityManager getEntityManager() {
+        return entityManager;
+    }
+
+    public AssetRoleTypeService(AssetRoleTypeRepository assetRoleTypeRepository, EntityManager entityManager) {
         this.assetRoleTypeRepository = assetRoleTypeRepository;
+        this.entityManager = entityManager;
     }
 
     @Override

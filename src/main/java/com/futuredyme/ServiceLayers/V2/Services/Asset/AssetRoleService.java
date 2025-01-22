@@ -11,6 +11,7 @@ import com.futuredyme.ServiceLayers.Repositories.AssetRoleRepository;
 import com.futuredyme.ServiceLayers.Repositories.SpecificationUtils;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
+import jakarta.persistence.EntityManager;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -27,6 +28,12 @@ import java.util.stream.Collectors;
 @Service
 public class AssetRoleService extends AbstractBaseWithTypeService<AssetRole, AssetRoleDto, AssetRoleType, AssetRoleTypeDto> {
 
+    private final EntityManager entityManager;
+    @Override
+    protected EntityManager getEntityManager() {
+        return entityManager;
+    }
+
     private final AssetRoleRepository assetRoleRepository;
 
     private final AssetRoleTypeService assetRoleTypeService;
@@ -35,7 +42,8 @@ public class AssetRoleService extends AbstractBaseWithTypeService<AssetRole, Ass
 
     private final AssetRoleGenerator assetRoleGenerator;
 
-    public AssetRoleService(AssetRoleRepository assetRoleRepository, AssetRoleTypeService assetRoleTypeService, AssetService assetService, AssetRoleGenerator assetRoleGenerator) {
+    public AssetRoleService(EntityManager entityManager, AssetRoleRepository assetRoleRepository, AssetRoleTypeService assetRoleTypeService, AssetService assetService, AssetRoleGenerator assetRoleGenerator) {
+        this.entityManager = entityManager;
         this.assetRoleRepository = assetRoleRepository;
         this.assetRoleTypeService = assetRoleTypeService;
         this.assetService = assetService;

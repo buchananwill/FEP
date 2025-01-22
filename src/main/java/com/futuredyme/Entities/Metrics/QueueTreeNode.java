@@ -59,7 +59,7 @@ public class QueueTreeNode {
     @JoinColumn(name = "build_metric_id", nullable = false)
     private BuildMetric buildMetric;
 
-    @OneToMany(mappedBy = "queueTreeNode", cascade = {CascadeType.ALL})
+    @OneToMany(mappedBy = "queueTreeNode", cascade = {CascadeType.ALL}, fetch = FetchType.LAZY)
     @Fetch(FetchMode.SUBSELECT)
     private Set<QueueTreeNodeTask> queueTreeNodeTasks = new HashSet<>();
 

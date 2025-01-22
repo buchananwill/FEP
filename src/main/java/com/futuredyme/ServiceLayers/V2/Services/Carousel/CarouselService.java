@@ -10,6 +10,7 @@ import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
+import jakarta.persistence.EntityManager;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
@@ -23,6 +24,11 @@ public class CarouselService extends AbstractBaseService<
         CarouselDto
         > {
 
+    private final EntityManager entityManager;
+    @Override
+    protected EntityManager getEntityManager() {
+        return entityManager;
+    }
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
 
     @Override
@@ -36,7 +42,8 @@ public class CarouselService extends AbstractBaseService<
 
     private final WorkSchemaRepository workSchemaRepository;
 
-    public CarouselService(CarouselRepository carouselRepository, CarouselGroupService carouselGroupService, WorkSchemaRepository workSchemaRepository, WorkSchemaNodeRepository workSchemaNodeRepository) {
+    public CarouselService(EntityManager entityManager, CarouselRepository carouselRepository, CarouselGroupService carouselGroupService, WorkSchemaRepository workSchemaRepository, WorkSchemaNodeRepository workSchemaNodeRepository) {
+        this.entityManager = entityManager;
         this.carouselRepository = carouselRepository;
         this.carouselGroupService = carouselGroupService;
         this.workSchemaRepository = workSchemaRepository;

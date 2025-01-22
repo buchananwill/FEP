@@ -10,6 +10,7 @@ import com.futuredyme.Entities.Asset.AssetType;
 import com.futuredyme.ServiceLayers.Repositories.PartyRepository;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
+import jakarta.persistence.EntityManager;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
@@ -20,13 +21,19 @@ import java.util.function.Function;
 @Service
 public class AssetService extends AbstractBaseWithTypeService<Asset, AssetDto, AssetType, AssetTypeDto> {
 
+    private final EntityManager entityManager;
+    @Override
+    protected EntityManager getEntityManager() {
+        return entityManager;
+    }
     private final AssetTypeService assetTypeService;
 
     private final AssetRepository assetRepository;
 
     private final PartyRepository partyRepository;
 
-    public AssetService(AssetTypeService assetTypeService, AssetRepository assetRepository, PartyRepository partyRepository) {
+    public AssetService(EntityManager entityManager, AssetTypeService assetTypeService, AssetRepository assetRepository, PartyRepository partyRepository) {
+        this.entityManager = entityManager;
         this.assetTypeService = assetTypeService;
         this.assetRepository = assetRepository;
         this.partyRepository = partyRepository;
