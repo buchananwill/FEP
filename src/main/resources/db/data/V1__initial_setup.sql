@@ -278,11 +278,6 @@ create sequence work_project_seq
 
 alter sequence work_project_seq owner to postgres;
 
-create sequence work_project_series_assignment_seq
-    increment by 50;
-
-alter sequence work_project_series_assignment_seq owner to postgres;
-
 create sequence work_project_series_enrollment_seq
     increment by 50;
 
@@ -1617,21 +1612,6 @@ create table work_project_aud
 alter table work_project_aud
     owner to postgres;
 
-create table work_project_series_assignment_aud
-(
-    id                     bigint  not null,
-    rev                    integer not null
-        constraint fkmnk5wkel92yh6y1jn2og53qak
-            references revinfo,
-    revtype                smallint,
-    organization_id        bigint,
-    source_node_id         bigint,
-    work_project_series_id bigint,
-    primary key (rev, id)
-);
-
-alter table work_project_series_assignment_aud
-    owner to postgres;
 
 create table work_project_series_aud
 (
@@ -1640,9 +1620,9 @@ create table work_project_series_aud
         constraint fkqihq0b3ejihewvyh4xvmhgc1l
             references revinfo,
     revtype                           smallint,
-    completedstatus                   boolean,
     schedule_id                       bigint,
-    work_project_series_assignment_id bigint,
+    organization_id        bigint,
+    source_node_id         bigint,
     completed_status                  boolean,
     work_schema        bigint,
     work_type_id                 bigint,
@@ -2935,38 +2915,24 @@ create table work_project_series
     id                         bigserial    not null
         primary key,
     schedule_id                bigint  not null
-        constraint fkfyspmasb5wabmihdjmbochjet
+        constraint work_project_has_one_schedule
             references schedule,
     completed_status           boolean not null,
     work_schema bigint  not null
         constraint fk_work_project_series_on_work_schema
             references work_schema,
-    work_type_id          bigint  not null
+    organization_id        bigint
+        constraint work_project_has_one_optional_organization
+            references organization,
+    source_node_id         bigint
+        constraint work_project_has_one_optional_source_node
+            references work_schema_node,
+    work_type_id          bigint not null
         constraint fk_work_project_series_on_work_type
             references work_type
 );
 
 alter table work_project_series
-    owner to postgres;
-
-create table work_project_series_assignment
-(
-    id                     bigint not null
-        primary key,
-    organization_id        bigint not null
-        constraint fkfdwx0ntdsmd87yg1j4erqkki5
-            references organization,
-    source_node_id         bigint not null
-        constraint fkg8rmn2yem9r6alldc5aobidn4
-            references work_schema_node,
-    work_project_series_id bigint   not null
-        constraint uc_work_project_series_assignment_work_project_series
-            unique
-        constraint fk_work_project_series_assignment_on_work_project_series
-            references work_project_series
-);
-
-alter table work_project_series_assignment
     owner to postgres;
 
 create table work_project_series_enrollment
