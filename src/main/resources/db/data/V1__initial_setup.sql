@@ -238,11 +238,6 @@ create sequence static_delivery_allocation_seq
 
 alter sequence static_delivery_allocation_seq owner to postgres;
 
-create sequence task_sequence_schema_seq
-    increment by 50;
-
-alter sequence task_sequence_schema_seq owner to postgres;
-
 create sequence work_type_classification_feasibility_seq
     increment by 50;
 
@@ -323,11 +318,6 @@ create sequence work_type_seq
 
 alter sequence work_type_seq owner to postgres;
 
-create sequence work_task_utilization_seq
-    increment by 50;
-
-alter sequence work_task_utilization_seq owner to postgres;
-
 create sequence interaction_based_validation_seq
     increment by 50;
 
@@ -357,11 +347,6 @@ create sequence user_role_seq
     increment by 50;
 
 alter sequence user_role_seq owner to postgres;
-
-create sequence work_task_seq
-    increment by 50;
-
-alter sequence work_task_seq owner to postgres;
 
 create sequence knowledge_domain_closure_seq
     increment by 50;
@@ -1398,50 +1383,6 @@ create table static_delivery_allocation_item_aud
 alter table static_delivery_allocation_item_aud
     owner to postgres;
 
-create table task_sequence_schema
-(
-    id          bigint not null
-        primary key,
-    description varchar(255),
-    name        varchar(36)
-        constraint uk_ld71rv2q6hoqfmut3evgmcxlb
-            unique
-);
-
-alter table task_sequence_schema
-    owner to postgres;
-
-create table task_sequence_schema_aud
-(
-    id          bigint  not null,
-    rev         integer not null
-        constraint fknsjbmb5heg63w6vv1peh5vs9a
-            references revinfo,
-    revtype     smallint,
-    description varchar(255),
-    name        varchar(36),
-    primary key (rev, id)
-);
-
-alter table task_sequence_schema_aud
-    owner to postgres;
-
-create table task_sequence_schema_item_aud
-(
-    id                      bigint  not null,
-    rev                     integer not null
-        constraint fkqex33exearcsq0sm5mvcc1rmh
-            references revinfo,
-    revtype                 smallint,
-    sequence_position       integer,
-    task_sequence_schema_id bigint,
-    work_type_id       bigint,
-    primary key (rev, id)
-);
-
-alter table task_sequence_schema_item_aud
-    owner to postgres;
-
 create table time_division
 (
     id      bigserial
@@ -1586,33 +1527,6 @@ create table user_role_type_closure_aud
 alter table user_role_type_closure_aud
     owner to postgres;
 
-create table work_project
-(
-    id    bigint not null
-        primary key,
-    name  varchar(255),
-    notes oid
-);
-
-alter table work_project
-    owner to postgres;
-
-create table work_project_aud
-(
-    id      bigint  not null,
-    rev     integer not null
-        constraint fkgcntpgkvpcnf2rcgq0ybyk1he
-            references revinfo,
-    revtype smallint,
-    name    varchar(255),
-    notes   varchar,
-    primary key (rev, id)
-);
-
-alter table work_project_aud
-    owner to postgres;
-
-
 create table work_project_aud
 (
     id                                uuid    not null,
@@ -1738,26 +1652,6 @@ alter table work_schema_node_aud
 
 create table work_task_aud
 (
-    id                    bigint  not null,
-    rev                   integer not null
-        constraint fk_work_task_aud_on_rev
-            references revinfo,
-    completed_date        timestamp(6),
-    created_date          timestamp(6),
-    due_date              timestamp(6),
-    notes                 varchar,
-    commissioning_user_id bigint,
-    type_id               bigint,
-    work_project_id       bigint,
-    revtype               smallint,
-    primary key (rev, id)
-);
-
-alter table work_task_aud
-    owner to postgres;
-
-create table work_task_aud
-(
     id                     bigint  not null,
     rev                    integer not null
         constraint fkfdj7kerry7dn4dw6qfhm4qeb8
@@ -1842,20 +1736,6 @@ create table work_type_cycle_layer_exclusion_aud
 alter table work_type_cycle_layer_exclusion_aud
     owner to postgres;
 
-create table work_task_utilization_aud
-(
-    id            bigint  not null,
-    rev           integer not null
-        constraint fk7hp49afxkvh2lgrb2ib4ovr1i
-            references revinfo,
-    revtype       smallint,
-    asset_role_id bigint,
-    work_task_id  bigint,
-    primary key (rev, id)
-);
-
-alter table work_task_utilization_aud
-    owner to postgres;
 
 create table aliased_entity
 (
@@ -1866,43 +1746,6 @@ create table aliased_entity
         constraint uc_aliased_entity_generic_name
             unique
 );
-
-alter table aliased_entity
-    owner to postgres;
-
-create table domain_alias_set
-(
-    id   bigint       not null
-        constraint pk_domain_alias_set
-            primary key,
-    name varchar(255) not null
-        constraint uc_domain_alias_set_name
-            unique
-);
-
-alter table domain_alias_set
-    owner to postgres;
-
-create table domain_alias
-(
-    id                  bigint       not null
-        constraint pk_domain_alias
-            primary key,
-    domain_alias_set_id bigint       not null
-        constraint fk_domain_alias_on_domain_alias_set
-            references domain_alias_set,
-    alias               varchar(255) not null,
-    aliased_entity_id   bigint       not null
-        constraint fk_domain_alias_on_aliased_entity
-            references aliased_entity,
-    constraint uc_domain_alias
-        unique (domain_alias_set_id, alias),
-    constraint uc_domain_aliased_entity
-        unique (domain_alias_set_id, aliased_entity_id)
-);
-
-alter table domain_alias
-    owner to postgres;
 
 create table knowledge_domain_aud
 (
@@ -2097,19 +1940,6 @@ create table cost_parameter_aud
 );
 
 alter table cost_parameter_aud
-    owner to postgres;
-
-create table email_address
-(
-    id    bigint       not null
-        constraint pk_email_address
-            primary key,
-    email varchar(255) not null
-        constraint uc_email_address_email
-            unique
-);
-
-alter table email_address
     owner to postgres;
 
 create table work_task_enrollment_aud
@@ -2689,22 +2519,6 @@ create table provider_role_type_work_type_suitability
 alter table provider_role_type_work_type_suitability
     owner to postgres;
 
-create table task_sequence_schema_item
-(
-    id                      bigint  not null
-        primary key,
-    sequence_position       integer not null,
-    task_sequence_schema_id bigint  not null
-        constraint fk67d7jdwomnxfdwiur1k84o028
-            references task_sequence_schema,
-    work_type_id       bigint
-        constraint fkppn9811echgu8876or47mi7bw
-            references work_type
-);
-
-alter table task_sequence_schema_item
-    owner to postgres;
-
 create table work_schema
 (
     name                   varchar(255),
@@ -3058,28 +2872,6 @@ alter table work_schema_node_assignment
 
 create table work_task
 (
-    completed_date        timestamp(6),
-    created_date          timestamp(6) not null,
-    due_date              timestamp(6) not null,
-    notes                 oid,
-    id                    bigint       not null
-        primary key,
-    commissioning_user_id bigint       not null
-        constraint fkojrme2db3r5rjmbuv1kj4xb8j
-            references role,
-    type_id               bigint
-        constraint fkfscpbaujvjcj4m0hfegqd8tky
-            references work_type,
-    work_project_id       bigint
-        constraint fk21wesbhvu091b77mx80xjhufj
-            references work_project
-);
-
-alter table work_task
-    owner to postgres;
-
-create table work_task
-(
     id                     bigint not null
         primary key,
     work_project_id bigint
@@ -3137,20 +2929,6 @@ create table work_type_cycle_layer_exclusion
 alter table work_type_cycle_layer_exclusion
     owner to postgres;
 
-create table work_task_utilization
-(
-    id            bigint not null
-        primary key,
-    asset_role_id bigint
-        constraint fk6q3en6ql7qmil2amno1p89btp
-            references asset_role,
-    work_task_id  bigint not null
-        constraint fknb47sf0h6xngd481vfjcftxi4
-            references work_task
-);
-
-alter table work_task_utilization
-    owner to postgres;
 
 create table static_delivery_allocation_item_unit
 (
