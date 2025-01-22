@@ -7,7 +7,7 @@ import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import java.util.Map;
 import java.util.function.Function;
 
-public class FactoryToEntityMapper implements Function<WorkProjectSeriesFactory, WorkProject> {
+public class FactoryToEntityMapper implements Function<WorkProjectFactory, WorkProject> {
     private final Schedule schedule;
 
     private final Map<Long, WorkSchema> idToSchemaMap;
@@ -21,8 +21,8 @@ public class FactoryToEntityMapper implements Function<WorkProjectSeriesFactory,
     }
 
     @Override
-    public WorkProject apply(WorkProjectSeriesFactory workProjectSeriesFactory) {
-        WorkSchema workSchema = idToSchemaMap.get(workProjectSeriesFactory.getWorkSchema().getId());
+    public WorkProject apply(WorkProjectFactory workProjectFactory) {
+        WorkSchema workSchema = idToSchemaMap.get(workProjectFactory.getWorkSchema().getId());
 
 
         return new WorkProject(workSchema, schedule);

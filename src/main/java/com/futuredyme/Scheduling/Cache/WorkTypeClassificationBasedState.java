@@ -10,7 +10,7 @@ import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.Scheduling.Build.Tasks.ResourceClassificationType;
 import com.futuredyme.EntityViews.WorkTypeAreaRankDto;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTypeConcurrencySnapshot;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
@@ -36,7 +36,7 @@ public class WorkTypeClassificationBasedState implements SchedulingLiveState {
     private AuctionHouseStateShort liveStateForClassification = null;
     private AuctionHouseStateShort liveStateForIndividualWorkTypes = null;
     private ResourceFlowQueryArray[] cycleSubspanGroupIndexQueryCache = null;
-    private final Set<WorkProjectSeriesFactory> factories = new HashSet<>();
+    private final Set<WorkProjectFactory> factories = new HashSet<>();
 
     public WorkTypeClassificationBasedState(ScheduleBom scheduleBom) {
         this.scheduleBom = scheduleBom;
@@ -56,9 +56,9 @@ public class WorkTypeClassificationBasedState implements SchedulingLiveState {
     }
 
     @Override
-    public void addEntry(@NotNull WorkProjectSeriesFactory workProjectSeriesFactory) {
-        factories.add(workProjectSeriesFactory);
-        propagateToManagers(manager -> manager.addEntry(workProjectSeriesFactory));
+    public void addEntry(@NotNull WorkProjectFactory workProjectFactory) {
+        factories.add(workProjectFactory);
+        propagateToManagers(manager -> manager.addEntry(workProjectFactory));
     }
 
     private void propagateToManagers(Consumer<BandwidthClassificationGraphManager<?>> consumer) {
@@ -67,22 +67,22 @@ public class WorkTypeClassificationBasedState implements SchedulingLiveState {
     }
 
     @Override
-    public void removeCycleSubspanGroupFromSeries(CycleSubspanGroupIndexDto cycleSubSpanGroup, WorkProjectSeriesFactory workProjectSeriesFactory) {
-        boolean stateChange = workProjectSeriesFactory.removeAllocation(cycleSubSpanGroup);
+    public void removeCycleSubspanGroupFromSeries(CycleSubspanGroupIndexDto cycleSubSpanGroup, WorkProjectFactory workProjectFactory) {
+        boolean stateChange = workProjectFactory.removeAllocation(cycleSubSpanGroup);
         if (stateChange) {
-            propagateToManagers(manager -> manager.removeSeriesClassificationFromCache(workProjectSeriesFactory));
-            updateAllCache(cycleSubSpanGroup, integer -> integer - 1, workProjectSeriesFactory);
+            propagateToManagers(manager -> manager.removeSeriesClassificationFromCache(workProjectFactory));
+            updateAllCache(cycleSubSpanGroup, integer -> integer - 1, workProjectFactory);
         } else {
             logger.warn("No removal, so no propagation.");
         }
     }
 
     @Override
-    public boolean addCycleSubspanGroupToSeries(CycleSubspanGroupIndexDto cycleSubSpanGroup, WorkProjectSeriesFactory workProjectSeriesFactory) {
-        boolean stateChange = workProjectSeriesFactory.addAllocation(cycleSubSpanGroup);
+    public boolean addCycleSubspanGroupToSeries(CycleSubspanGroupIndexDto cycleSubSpanGroup, WorkProjectFactory workProjectFactory) {
+        boolean stateChange = workProjectFactory.addAllocation(cycleSubSpanGroup);
         if (stateChange) {
-            propagateToManagers(manager -> manager.addCycleSubspanGroupToSeries(workProjectSeriesFactory));
-            updateAllCache(cycleSubSpanGroup, integer -> integer + 1, workProjectSeriesFactory);
+            propagateToManagers(manager -> manager.addCycleSubspanGroupToSeries(workProjectFactory));
+            updateAllCache(cycleSubSpanGroup, integer -> integer + 1, workProjectFactory);
         } else {
             logger.info("No addition, so no propagation.");
         }
@@ -90,7 +90,7 @@ public class WorkTypeClassificationBasedState implements SchedulingLiveState {
     }
 
     @Override
-    public Set<WorkProjectSeriesFactory> getFactories() {
+    public Set<WorkProjectFactory> getFactories() {
         return factories;
     }
 
@@ -148,13 +148,13 @@ public class WorkTypeClassificationBasedState implements SchedulingLiveState {
         return scheduleBom.getWorkTypeData().getWorkTypeAreaRankDto(id);
     }
 
-    private void updateAllCache(CycleSubspanGroupIndexDto cycleSubSpanGroup, Function<Integer, Integer> integerFunction, WorkProjectSeriesFactory workTypeworkProjectSeriesFactory) {
+    private void updateAllCache(CycleSubspanGroupIndexDto cycleSubSpanGroup, Function<Integer, Integer> integerFunction, WorkProjectFactory workTypeworkProjectFactory) {
         boolean increment = integerFunction.apply(0) > 0;
         cycleSubspanGroupIndexQueryCache[cycleSubSpanGroup.getZeroIndexed()] = null;
-        int taskTypeClassificationIndex = getPrimaryResourceClassificationType().equals(ResourceClassificationType.ASSET) ? workTypeworkProjectSeriesFactory.getAssetClassificationZeroIndex() : workTypeworkProjectSeriesFactory.getProviderClassificationZeroIndex();
+        int taskTypeClassificationIndex = getPrimaryResourceClassificationType().equals(ResourceClassificationType.ASSET) ? workTypeworkProjectFactory.getAssetClassificationZeroIndex() : workTypeworkProjectFactory.getProviderClassificationZeroIndex();
         if (indexExceedsShortRange(taskTypeClassificationIndex))
             throw new IllegalArgumentException("TaskTypeIndex out of range");
-        short workTypeIndex = (short) workTypeworkProjectSeriesFactory.getWorkTypeZeroIndex();
+        short workTypeIndex = (short) workTypeworkProjectFactory.getWorkTypeZeroIndex();
 
         cycleSubSpanGroup.getCycleSubspanIndexIntSetZeroIndexed().forEach(cs -> {
                     short workerIndex = cs.shortValue();

@@ -6,11 +6,11 @@ import com.futuredyme.Entities.Metrics.TaskSourceCycleSubspanGroupMetric;
 /**
  * DTO for {@link TaskSourceCycleSubspanGroupMetric}
  */
-public record WorkProjectSeriesMetricDto(Long id, Integer finiteCostCount, Integer infinityCostCount
-) implements DtoWrapper<TaskSourceCycleSubspanGroupMetric, WorkProjectSeriesMetricDto, Long> {
+public record TaskSourceCycleSubspanGroupMetricDto(Long id, Integer finiteCostCount, Integer infinityCostCount
+) implements DtoWrapper<TaskSourceCycleSubspanGroupMetric, TaskSourceCycleSubspanGroupMetricDto, Long> {
 
-    public static WorkProjectSeriesMetricDto extract(TaskSourceCycleSubspanGroupMetric taskSourceCycleSubspanGroupMetric) {
-        return new WorkProjectSeriesMetricDto(
+    public static TaskSourceCycleSubspanGroupMetricDto extract(TaskSourceCycleSubspanGroupMetric taskSourceCycleSubspanGroupMetric) {
+        return new TaskSourceCycleSubspanGroupMetricDto(
                 taskSourceCycleSubspanGroupMetric.getId(),
                 taskSourceCycleSubspanGroupMetric.getFiniteCostCount(),
                 taskSourceCycleSubspanGroupMetric.getInfinityCostCount()

@@ -2,13 +2,13 @@ package com.futuredyme.Scheduling.TaskSources.Artifacts;
 
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 import lombok.Getter;
 
 import java.util.Objects;
 
 @Getter
-public class CycleWorker implements Worker<WorkProjectSeriesFactory, CycleWorkerGrouping> {
+public class CycleWorker implements Worker<WorkProjectFactory, CycleWorkerGrouping> {
     @Override
     public int getIndex() {
         return cycleSubSpanIndex;

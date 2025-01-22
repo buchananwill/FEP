@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import java.util.List;
 
 public interface WorkTaskRepository extends EntityGraphJpaRepository<WorkTask, Long>, JpaSpecificationExecutor<WorkTask> {
-  List<WorkTask> findByWorkProjectSeries_Schedule(Schedule schedule);
+  List<WorkTask> findByWorkProject_Schedule(Schedule schedule);
 
-  List<WorkTask> findByWorkProjectSeries_Schedule_Id(Long id);
+  List<WorkTask> findByWorkProject_Schedule_Id(Long id);
 }

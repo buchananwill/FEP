@@ -6,7 +6,7 @@ import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryInterface;
 import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Party.Party;
 import com.futuredyme.EntityViews.WorkTypeAreaRankDto;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTypeConcurrencySnapshot;
 import org.jetbrains.annotations.NotNull;
 
@@ -18,13 +18,13 @@ public interface SchedulingLiveState {
 
     Integer getAssetClassificationIndex(Integer index);
 
-    void addEntry(@NotNull WorkProjectSeriesFactory workProjectSeriesFactory);
+    void addEntry(@NotNull WorkProjectFactory workProjectFactory);
 
-    void removeCycleSubspanGroupFromSeries(CycleSubspanGroupIndexDto cycleSubSpanGroup, WorkProjectSeriesFactory workProjectSeries);
+    void removeCycleSubspanGroupFromSeries(CycleSubspanGroupIndexDto cycleSubSpanGroup, WorkProjectFactory workProject);
 
-    boolean addCycleSubspanGroupToSeries(CycleSubspanGroupIndexDto cycleSubSpanGroup, WorkProjectSeriesFactory workProjectSeriesFactory);
+    boolean addCycleSubspanGroupToSeries(CycleSubspanGroupIndexDto cycleSubSpanGroup, WorkProjectFactory workProjectFactory);
 
-    Set<WorkProjectSeriesFactory> getFactories();
+    Set<WorkProjectFactory> getFactories();
 
     WorkTypeConcurrencySnapshot<Party> getPartySnapshot();
 

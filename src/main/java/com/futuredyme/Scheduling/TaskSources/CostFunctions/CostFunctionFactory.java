@@ -4,7 +4,7 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Scheduling.Cache.SchedulingContext;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
 
 import java.util.List;
@@ -51,8 +51,8 @@ public class CostFunctionFactory implements AllocationCostFunctionGenerator {
      */
     @Override
     @SchedulingLogic.SchedulingConstraint("Combines active constraints.")
-    public List<CycleSubspanGroupCostFunction> apply(WorkProjectSeriesFactory workProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        Function<CostFunctionCreator, CycleSubspanGroupCostFunction> mapper = costFunctionCreator -> costFunctionCreator.createWith(allocationData, workProjectSeriesFactory, taskRequest);
+    public List<CycleSubspanGroupCostFunction> apply(WorkProjectFactory workProjectFactory, TaskRequest<WorkProjectFactory, CycleWorkerGrouping> taskRequest) {
+        Function<CostFunctionCreator, CycleSubspanGroupCostFunction> mapper = costFunctionCreator -> costFunctionCreator.createWith(allocationData, workProjectFactory, taskRequest);
 
         return creatorList.stream()
                 .map(mapper)

@@ -1,10 +1,10 @@
-package com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries;
+package com.futuredyme.ServiceLayers.V2.Services.WorkProject;
 
 import com.futuredyme.Dto.Generic.WorkProjectDto;
 import com.futuredyme.Dto.WorkProjectWithSchemaLabelsDto;
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProject;
-import com.futuredyme.ServiceLayers.Repositories.WorkProjectSeriesRepository;
+import com.futuredyme.ServiceLayers.Repositories.WorkProjectRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -14,12 +14,12 @@ import java.util.List;
 import java.util.function.Function;
 
 @Service
-public class WorkProjectSeriesService extends AbstractBaseService<WorkProject, WorkProjectDto> {
+public class WorkProjectService extends AbstractBaseService<WorkProject, WorkProjectDto> {
 
-    private final WorkProjectSeriesRepository workProjectSeriesRepository;
+    private final WorkProjectRepository workProjectRepository;
 
-    public WorkProjectSeriesService(WorkProjectSeriesRepository workProjectSeriesRepository) {
-        this.workProjectSeriesRepository = workProjectSeriesRepository;
+    public WorkProjectService(WorkProjectRepository workProjectRepository) {
+        this.workProjectRepository = workProjectRepository;
     }
 
     @Override
@@ -34,27 +34,27 @@ public class WorkProjectSeriesService extends AbstractBaseService<WorkProject, W
 
     @Override
     protected JpaRepository<WorkProject, Long> getRepository() {
-        return workProjectSeriesRepository;
+        return workProjectRepository;
     }
 
     @Override
     protected JpaSpecificationExecutor<WorkProject> getSpecificationExecutor() {
-        return workProjectSeriesRepository;
+        return workProjectRepository;
     }
 
     public List<WorkProjectWithSchemaLabelsDto> getDtosByBuildMetricId(Long id) {
-        return getEntitiesByBuildMetricId(id).stream().map(WorkProject::convertToWorkProjectSeriesWithLabelsDto).toList();
+        return getEntitiesByBuildMetricId(id).stream().map(WorkProject::convertToWorkProjectWithLabelsDto).toList();
     }
 
     private List<WorkProject> getEntitiesByBuildMetricId(Long id) {
-        return workProjectSeriesRepository.findBySchedule_Id(id);
+        return workProjectRepository.findBySchedule_Id(id);
     }
 
     public List<WorkProjectWithSchemaLabelsDto> getDtosWithSchemaLabels(List<Long> uuidList) {
-        List<WorkProject> workProject = workProjectSeriesRepository
+        List<WorkProject> workProject = workProjectRepository
                 .findAllById(uuidList);
         List<WorkProjectWithSchemaLabelsDto> list = workProject.stream()
-                .map(WorkProject::convertToWorkProjectSeriesWithLabelsDto)
+                .map(WorkProject::convertToWorkProjectWithLabelsDto)
                 .toList();
         return list;
     }

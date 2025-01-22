@@ -9,7 +9,7 @@ import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.AllocationCostFunction;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.CostFunctionCreator;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.CycleSubspanGroupCostFunction;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTypeConcurrencySnapshot;
 
 import java.util.BitSet;
@@ -39,10 +39,10 @@ public class CaptiveTimeCostFunction extends AllocationCostFunction {
         }
 
         @Override
-        public CycleSubspanGroupCostFunction createWith(SchedulingContext schedulingContext, WorkProjectSeriesFactory workProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        public CycleSubspanGroupCostFunction createWith(SchedulingContext schedulingContext, WorkProjectFactory workProjectFactory, TaskRequest<WorkProjectFactory, CycleWorkerGrouping> taskRequest) {
             Supplier<CaptiveTimeOutliers> outliersSupplier = () -> {
             WorkTypeConcurrencySnapshot<Party> partySnapshot = snapshotFunction.apply(schedulingContext);
-            Integer workTypeThisRequest = workProjectSeriesFactory.getWorkTypeIndex(taskRequest);
+            Integer workTypeThisRequest = workProjectFactory.getWorkTypeIndex(taskRequest);
             List<CycleSubspanGroupIndexDto> cycleSubspanGroupList = partySnapshot.getAllAllocatedCycleSubspanGroups(workTypeThisRequest);
             int[] outliersCacheArray = new int[(schedulingContext.getTimetableQuery().getAllCycleSubspanGroupIndexDtos().length)];
             BitSet nonZeroIndices = new BitSet();

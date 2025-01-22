@@ -7,7 +7,7 @@ import com.futuredyme.Dto.Time.SpecialRead.CycleSubspanGroupIndexDto;
 import com.futuredyme.Scheduling.Cache.SchedulingContext;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.FlexibleEntryToken;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 
 import java.util.*;
@@ -24,12 +24,12 @@ public class CarouselFactoryFeeManager {
         this.allocationContextSupplier = allocationContextSupplier;
     }
 
-    public double offerFee(CycleWorkerGrouping cycleWorkerGrouping, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+    public double offerFee(CycleWorkerGrouping cycleWorkerGrouping, TaskRequest<WorkProjectFactory, CycleWorkerGrouping> taskRequest) {
         boolean isDomainFeasible = carouselSchemaNodeFactory.getWorkerDomainManager().workerGroupingIsDomainFeasible(cycleWorkerGrouping);
         if (!isDomainFeasible) return Double.POSITIVE_INFINITY;
 
         CycleSubspanGroupIndexDto cycleSubSpanGroup = cycleWorkerGrouping.getCycleSubspanGroupIndexDto();
-        EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> entryTokenManager = carouselSchemaNodeFactory.getEntryTokenManager();
+        EntryTokenManager<WorkProjectFactory, CycleWorkerGrouping> entryTokenManager = carouselSchemaNodeFactory.getEntryTokenManager();
 
         List<Double> list = new ArrayList<>();
 
@@ -37,29 +37,29 @@ public class CarouselFactoryFeeManager {
         int entryTokenSize = Math.toIntExact(cycleSubSpanGroup.size());
 
         // Entry token is set to live when in use by an auction.
-        EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryEntryToken = entryTokenManager.findLiveEntryToken();
+        EntryToken<WorkProjectFactory, CycleWorkerGrouping> cycleFactoryEntryToken = entryTokenManager.findLiveEntryToken();
 
-        TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequestFromToken = entryTokenManager.getTaskRequestFromToken(cycleFactoryEntryToken);
+        TaskRequest<WorkProjectFactory, CycleWorkerGrouping> taskRequestFromToken = entryTokenManager.getTaskRequestFromToken(cycleFactoryEntryToken);
 
         if (entryTokenSize!=cycleFactoryEntryToken.size()) throw new IllegalArgumentException("Wrong entry token retrieved");
 
-        Map<WorkSchemaNodeTaskSource, FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> cycleFactoryFlexibleEntryTokenMap = carouselSchemaNodeFactory.getFlexibleTaskRequestMap().get(taskRequestFromToken);
+        Map<WorkSchemaNodeTaskSource, FlexibleEntryToken<WorkProjectFactory, CycleWorkerGrouping>> cycleFactoryFlexibleEntryTokenMap = carouselSchemaNodeFactory.getFlexibleTaskRequestMap().get(taskRequestFromToken);
 
         boolean checkForFlexi = cycleFactoryFlexibleEntryTokenMap !=null && !cycleFactoryFlexibleEntryTokenMap.isEmpty();
 
-        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> cycleFactoryEntryTokenMap = carouselSchemaNodeFactory.getOuterTaskToMiddleWareTaskMap().get(taskRequestFromToken);
+        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectFactory, CycleWorkerGrouping>> cycleFactoryEntryTokenMap = carouselSchemaNodeFactory.getOuterTaskToMiddleWareTaskMap().get(taskRequestFromToken);
 
         Set<WorkSchemaNodeTaskSource> cycleFactories = cycleFactoryEntryTokenMap.keySet();
 
         Map<Integer, List<CycleSubspanGroupIndexDto>> cacheOfSmallerCycleSubspanGroups = allocationContextSupplier.get().getCacheOfSmallerCycleSubspanGroups(cycleSubSpanGroup.getZeroIndexed());
 
         for (WorkSchemaNodeTaskSource taskSource : cycleFactories) {
-            Optional<FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> flexibleEntryTokenOptional = Optional.empty();
+            Optional<FlexibleEntryToken<WorkProjectFactory, CycleWorkerGrouping>> flexibleEntryTokenOptional = Optional.empty();
             if (checkForFlexi) {
                 flexibleEntryTokenOptional =  Optional.ofNullable(cycleFactoryFlexibleEntryTokenMap.get(taskSource));
             }
             if (flexibleEntryTokenOptional.isPresent()){
-                FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryFlexibleEntryToken = flexibleEntryTokenOptional.get();
+                FlexibleEntryToken<WorkProjectFactory, CycleWorkerGrouping> cycleFactoryFlexibleEntryToken = flexibleEntryTokenOptional.get();
 
                 Integer size = cycleFactoryFlexibleEntryToken.getEntryToken().size();
 
@@ -77,7 +77,7 @@ public class CarouselFactoryFeeManager {
                 cycleFactoryFlexibleEntryToken.addOptimalMapping(cycleSubSpanGroup, optimalGroup);
                 list.add(bestFee);
             } else {
-                TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> request = cycleFactoryEntryTokenMap.get(taskSource);
+                TaskRequest<WorkProjectFactory, CycleWorkerGrouping> request = cycleFactoryEntryTokenMap.get(taskSource);
                 Double offerFee = taskSource.offerFee(cycleWorkerGrouping, request);
                 list.add(offerFee);
             }

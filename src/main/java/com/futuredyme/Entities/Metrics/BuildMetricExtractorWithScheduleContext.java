@@ -13,7 +13,7 @@ import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.Build.Boxes.PartyBoxCache;
 import com.futuredyme.Scheduling.Build.TasksWithBoxes.TaskSourceBoxCache;
 import com.futuredyme.Scheduling.Cache.SchedulingContext;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Algorithms.QueueTree.BuildMetricExtractor;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.TaskSourceVisitor;
@@ -25,7 +25,7 @@ import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-public class BuildMetricExtractorWithScheduleContext implements BuildMetricExtractor<WorkProjectSeriesFactory, CycleWorkerGrouping, BuildMetric>, SuccessFailureExtractor {
+public class BuildMetricExtractorWithScheduleContext implements BuildMetricExtractor<WorkProjectFactory, CycleWorkerGrouping, BuildMetric>, SuccessFailureExtractor {
     private final BuildMetric buildMetric = new BuildMetric();
     private final SchedulingContext schedulingContext;
 
@@ -34,8 +34,8 @@ public class BuildMetricExtractorWithScheduleContext implements BuildMetricExtra
     private final Map<Long, TaskSourceToMetricEntityConvertor> organizationIdToConvertorMap = new HashMap<>();
     private final Map<TaskSource<?,?>, TaskSourceEntity> activeTaskSourceToEntityMap = new HashMap<>();
     private Auction.AuctionState taskQueueResult;
-    private Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> forwardsQueue;
-    private Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> backwardsQueue;
+    private Deque<TaskBatch<WorkProjectFactory, CycleWorkerGrouping>> forwardsQueue;
+    private Deque<TaskBatch<WorkProjectFactory, CycleWorkerGrouping>> backwardsQueue;
     private List<Integer> queueProgress;
 
 
@@ -45,7 +45,7 @@ public class BuildMetricExtractorWithScheduleContext implements BuildMetricExtra
 
 
     @Override
-    public void cacheTaskQueueResult(Auction.AuctionState taskQueueResult, Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> forwardsQueue, Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> backwardsQueue, List<Integer> queueProgress) {
+    public void cacheTaskQueueResult(Auction.AuctionState taskQueueResult, Deque<TaskBatch<WorkProjectFactory, CycleWorkerGrouping>> forwardsQueue, Deque<TaskBatch<WorkProjectFactory, CycleWorkerGrouping>> backwardsQueue, List<Integer> queueProgress) {
         this.taskQueueResult = taskQueueResult;
         this.forwardsQueue = forwardsQueue;
         this.backwardsQueue = backwardsQueue;
@@ -93,14 +93,14 @@ public class BuildMetricExtractorWithScheduleContext implements BuildMetricExtra
     }
 
     private void addDetailedTaskMetrics(IdToEntitiesMapper idToEntitiesMapper, List<QueueTreeNode> queueTreeNodeList) {
-        Iterator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchIterator = getTaskBatchIterator();
+        Iterator<TaskBatch<WorkProjectFactory, CycleWorkerGrouping>> taskBatchIterator = getTaskBatchIterator();
         ListIterator<QueueTreeNode> queueTreeNodeListIterator = queueTreeNodeList.listIterator();
         while (taskBatchIterator.hasNext() && queueTreeNodeListIterator.hasNext()) {
-            TaskBatch<WorkProjectSeriesFactory,CycleWorkerGrouping> next = taskBatchIterator.next();
+            TaskBatch<WorkProjectFactory,CycleWorkerGrouping> next = taskBatchIterator.next();
             QueueTreeNode queueTreeNode = queueTreeNodeListIterator.next();
 
-            for (TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> task : next.getTasks()) {
-                TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping> taskSource = task.getTaskSource();
+            for (TaskRequest<WorkProjectFactory, CycleWorkerGrouping> task : next.getTasks()) {
+                TaskSource<WorkProjectFactory, CycleWorkerGrouping> taskSource = task.getTaskSource();
                 TaskSourceEntity entityTaskSourceEntity = activeTaskSourceToEntityMap.get(taskSource);
                 QueueTreeNodeTask queueTreeNodeTask = queueTreeNode.addTask(entityTaskSourceEntity);
                 CycleSubspanGroup cycleSubspanGroup = getCycleSubspanGroup(idToEntitiesMapper::getCycleSubspanGroup, task);
@@ -110,12 +110,12 @@ public class BuildMetricExtractorWithScheduleContext implements BuildMetricExtra
     }
 
     private @NotNull List<QueueTreeNode> createQueueTreeNodes(Consumer<List<QueueTreeNode>> queueTreeNodeSaver) {
-        Iterator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskBatchIterator = getTaskBatchIterator();
+        Iterator<TaskBatch<WorkProjectFactory, CycleWorkerGrouping>> taskBatchIterator = getTaskBatchIterator();
         List<QueueTreeNode> queueTreeNodeList = new ArrayList<>();
 
         int nodeCount = 0;
         while (taskBatchIterator.hasNext()) {
-            TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> next = taskBatchIterator.next();
+            TaskBatch<WorkProjectFactory, CycleWorkerGrouping> next = taskBatchIterator.next();
             QueueTreeNode queueTreeNode = buildMetric.addNode(nodeCount, this);
             queueTreeNodeList.add(queueTreeNode);
             queueTreeNode.setTaskSize(next.getTaskSize());
@@ -126,8 +126,8 @@ public class BuildMetricExtractorWithScheduleContext implements BuildMetricExtra
         return queueTreeNodeList;
     }
 
-    private @NotNull Iterator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> getTaskBatchIterator() {
-        Iterator<TaskBatch<WorkProjectSeriesFactory,CycleWorkerGrouping>> taskBatchIterator;
+    private @NotNull Iterator<TaskBatch<WorkProjectFactory, CycleWorkerGrouping>> getTaskBatchIterator() {
+        Iterator<TaskBatch<WorkProjectFactory,CycleWorkerGrouping>> taskBatchIterator;
         if (!forwardsQueue.isEmpty() && !backwardsQueue.isEmpty()) {
             throw new IllegalStateException("Partially completed builds not yet supported");
         }
@@ -143,7 +143,7 @@ public class BuildMetricExtractorWithScheduleContext implements BuildMetricExtra
         saveTaskSourceEntities.accept(new ArrayList<>(activeTaskSourceToEntityMap.values()));
     }
 
-    private static @Nullable CycleSubspanGroup getCycleSubspanGroup(Function<Long, CycleSubspanGroup> idToCycleSubspanGroupFunction, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> task) {
+    private static @Nullable CycleSubspanGroup getCycleSubspanGroup(Function<Long, CycleSubspanGroup> idToCycleSubspanGroupFunction, TaskRequest<WorkProjectFactory, CycleWorkerGrouping> task) {
         Optional<CycleWorkerGrouping> outcome = Optional.ofNullable(task.getOutcome());
         return outcome.map(CycleWorkerGrouping::getCycleSubspanGroupIndexDto)
                 .map(CycleSubspanGroupIndexDto::cycleSubspanGroupId)

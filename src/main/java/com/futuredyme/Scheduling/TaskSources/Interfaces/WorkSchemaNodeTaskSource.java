@@ -6,22 +6,22 @@ import com.futuredyme.Algorithms.Tessellation.Observer;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectAssignment;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
 
-public interface WorkSchemaNodeTaskSource extends DomainConstrainedTaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping>, Observer, VisitableTaskSourceNode {
+public interface WorkSchemaNodeTaskSource extends DomainConstrainedTaskSource<WorkProjectFactory, CycleWorkerGrouping>, Observer, VisitableTaskSourceNode {
 
     /**
      * Must preserve each distinct instance of a WorkType from this task.
      * */
-    List<Integer> getWorkTypeZeroIndicesForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest);
+    List<Integer> getWorkTypeZeroIndicesForRequest(TaskRequest<WorkProjectFactory, CycleWorkerGrouping> taskRequest);
 
-    void setWorkTypeBandwidthMap(Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTypeIndexToBandwidthMap);
+    void setWorkTypeBandwidthMap(Map<TaskRequest<WorkProjectFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTypeIndexToBandwidthMap);
 
-    void setWorkTypeBandwidthsForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest, Map<Integer, Integer> workTypeIndexToBandwidthMap);
+    void setWorkTypeBandwidthsForRequest(TaskRequest<WorkProjectFactory, CycleWorkerGrouping> taskRequest, Map<Integer, Integer> workTypeIndexToBandwidthMap);
 
     WorkSchemaNodeDto getWorkSchemaNode();
 
@@ -29,7 +29,7 @@ public interface WorkSchemaNodeTaskSource extends DomainConstrainedTaskSource<Wo
 
     int getTotalExpectedAllocationVolume();
 
-    List<WorkProjectAssignment> mapToAssignment(BiFunction<WorkProjectSeriesFactory, WorkSchemaNodeDto, WorkProjectAssignment> assignmentMapper);
+    List<WorkProjectAssignment> mapToAssignment(BiFunction<WorkProjectFactory, WorkSchemaNodeDto, WorkProjectAssignment> assignmentMapper);
 
 
 }

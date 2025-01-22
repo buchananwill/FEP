@@ -1,7 +1,7 @@
 package com.futuredyme.Scheduling.Cache;
 
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkTypeConcurrencySnapshot;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
@@ -14,8 +14,8 @@ import java.util.stream.Collectors;
 public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
 
     private static final Logger log = LoggerFactory.getLogger(BandwidthClassificationGraphManager.class);
-    private final Map<Integer, Set<WorkProjectSeriesFactory>> bandwidthClassificationWorkProjectSeriesMap = new HashMap<>();
-    private final Map<Integer, Map<Integer, Set<WorkProjectSeriesFactory>>> classificationIndexToCyclesSubspanIndexAllocationMap = new HashMap<>();
+    private final Map<Integer, Set<WorkProjectFactory>> bandwidthClassificationWorkProjectMap = new HashMap<>();
+    private final Map<Integer, Map<Integer, Set<WorkProjectFactory>>> classificationIndexToCyclesSubspanIndexAllocationMap = new HashMap<>();
     private WorkTypeConcurrencySnapshot<T> currentSnapshot = null;
     private final Function<Integer, Integer> workTypeToClassificationIndexFunction;
 
@@ -23,13 +23,13 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
         this.workTypeToClassificationIndexFunction = workTypeToClassificationIndexFunction;
     }
 
-    public void addEntry(@NotNull WorkProjectSeriesFactory workProjectSeries) {
-        Integer classification = getClassification(workProjectSeries);
-        boolean stateChange = bandwidthClassificationWorkProjectSeriesMap.computeIfAbsent(classification, k -> new HashSet<>()).add(workProjectSeries);
+    public void addEntry(@NotNull WorkProjectFactory workProject) {
+        Integer classification = getClassification(workProject);
+        boolean stateChange = bandwidthClassificationWorkProjectMap.computeIfAbsent(classification, k -> new HashSet<>()).add(workProject);
         if (stateChange) {
             voidSnapshot();
-            if (!workProjectSeries.getAllocationSet().isEmpty()) {
-                addCycleSubspanGroupToSeries(workProjectSeries);
+            if (!workProject.getAllocationSet().isEmpty()) {
+                addCycleSubspanGroupToSeries(workProject);
             }
         } else {
             log.debug("Entry already present: snapshot preserved.");
@@ -40,18 +40,18 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
         currentSnapshot = null;
     }
 
-    public void removeSeriesClassificationFromCache(WorkProjectSeriesFactory workProjectSeries) {
+    public void removeSeriesClassificationFromCache(WorkProjectFactory workProject) {
         voidSnapshot();
-        classificationIndexToCyclesSubspanIndexAllocationMap.remove(getClassification(workProjectSeries));
+        classificationIndexToCyclesSubspanIndexAllocationMap.remove(getClassification(workProject));
     }
 
-    public void addCycleSubspanGroupToSeries(WorkProjectSeriesFactory workProjectSeries) {
+    public void addCycleSubspanGroupToSeries(WorkProjectFactory workProject) {
         voidSnapshot();
-        classificationIndexToCyclesSubspanIndexAllocationMap.remove(getClassification(workProjectSeries));
+        classificationIndexToCyclesSubspanIndexAllocationMap.remove(getClassification(workProject));
     }
 
-    protected Integer getClassification(@NotNull WorkProjectSeriesFactory workProjectSeriesFactory) {
-        int workTypeIndex = workProjectSeriesFactory.getWorkTypeZeroIndex();
+    protected Integer getClassification(@NotNull WorkProjectFactory workProjectFactory) {
+        int workTypeIndex = workProjectFactory.getWorkTypeZeroIndex();
         return getClassification(workTypeIndex);
     }
 
@@ -61,7 +61,7 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
 
     private void buildSnapshot() {
         // Start by making a fresh map
-        Map<Integer, Map<Integer, Set<WorkProjectSeriesFactory>>> updatedAllocationCache = new HashMap<>();
+        Map<Integer, Map<Integer, Set<WorkProjectFactory>>> updatedAllocationCache = new HashMap<>();
         Set<Integer> existingSubjectCaches = classificationIndexToCyclesSubspanIndexAllocationMap.keySet();
 
         // For the allocation caches that haven't been voided since the last snapshot, add them straight to the map.
@@ -69,17 +69,17 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
             updatedAllocationCache.put(classification, this.classificationIndexToCyclesSubspanIndexAllocationMap.get(classification));
         }
 
-        // Filter the WorkProjectSeries that don't belong to one of the preserved cache classifications.
-        Set<WorkProjectSeriesFactory> cyclesNeedingUpdating = getWorkProjectSeriesSet().stream()
-                .filter(workProjectSeries -> !existingSubjectCaches.contains(getClassification(workProjectSeries)))
+        // Filter the WorkProject that don't belong to one of the preserved cache classifications.
+        Set<WorkProjectFactory> cyclesNeedingUpdating = getWorkProjectSet().stream()
+                .filter(workProject -> !existingSubjectCaches.contains(getClassification(workProject)))
                 .collect(Collectors.toSet());
 
         // Add each CycleSubspan to the classification's inner map.
-        for (WorkProjectSeriesFactory workProjectSeriesFactory : cyclesNeedingUpdating
+        for (WorkProjectFactory workProjectFactory : cyclesNeedingUpdating
         ) {
             // TODO: Optimize this line by using the BitSets.
-            for (Integer tPeriod : workProjectSeriesFactory.getCycleSubspanIndexAllocationSet()) {
-                this.addCycleSubspanToCache(tPeriod, workProjectSeriesFactory, updatedAllocationCache);
+            for (Integer tPeriod : workProjectFactory.getCycleSubspanIndexAllocationSet()) {
+                this.addCycleSubspanToCache(tPeriod, workProjectFactory, updatedAllocationCache);
             }
         }
 
@@ -94,8 +94,8 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
 
         // Create a new snapshot from the updated data, and store it for use by the dependencies.
         currentSnapshot = new WorkTypeClassificationConcurrencySnapshot<>(
-                new HashSet<>(getWorkProjectSeriesSet()),
-                Collections.unmodifiableMap(bandwidthClassificationWorkProjectSeriesMap), // <- this gives us the workProjectSeries within a given classification
+                new HashSet<>(getWorkProjectSet()),
+                Collections.unmodifiableMap(bandwidthClassificationWorkProjectMap), // <- this gives us the workProject within a given classification
                 new HashMap<>(updatedAllocationCache),
                 workTypeToClassificationIndexFunction // <- this gives us the classification for a given workType
         );
@@ -103,17 +103,17 @@ public class BandwidthClassificationGraphManager<T extends LongIdentifiable>  {
 
     private void addCycleSubspanToCache(
             Integer cycleSubspanIndex,
-            WorkProjectSeriesFactory workProjectSeriesFactory,
-            Map<Integer, Map<Integer, Set<WorkProjectSeriesFactory>>> allocationCache
+            WorkProjectFactory workProjectFactory,
+            Map<Integer, Map<Integer, Set<WorkProjectFactory>>> allocationCache
     ) {
-        Integer classification = getClassification(workProjectSeriesFactory);
-        Map<Integer, Set<WorkProjectSeriesFactory>> classificationAllocationCache = allocationCache.computeIfAbsent(classification, k -> new HashMap<>());
-        Set<WorkProjectSeriesFactory> allocatedSeriesAtThisCycleSubspan = classificationAllocationCache.computeIfAbsent(cycleSubspanIndex, k -> new HashSet<>());
-        allocatedSeriesAtThisCycleSubspan.add(workProjectSeriesFactory);
+        Integer classification = getClassification(workProjectFactory);
+        Map<Integer, Set<WorkProjectFactory>> classificationAllocationCache = allocationCache.computeIfAbsent(classification, k -> new HashMap<>());
+        Set<WorkProjectFactory> allocatedSeriesAtThisCycleSubspan = classificationAllocationCache.computeIfAbsent(cycleSubspanIndex, k -> new HashSet<>());
+        allocatedSeriesAtThisCycleSubspan.add(workProjectFactory);
     }
 
-    public Set<WorkProjectSeriesFactory> getWorkProjectSeriesSet() {
-        return new HashSet<>(bandwidthClassificationWorkProjectSeriesMap.values().stream().flatMap(Set::stream).toList());
+    public Set<WorkProjectFactory> getWorkProjectSet() {
+        return new HashSet<>(bandwidthClassificationWorkProjectMap.values().stream().flatMap(Set::stream).toList());
     }
 
 

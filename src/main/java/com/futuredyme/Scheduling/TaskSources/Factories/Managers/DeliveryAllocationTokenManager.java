@@ -4,7 +4,7 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.EntryToken;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.GenericEntryTokenManager;
 import com.futuredyme.Dto.Generic.Secondary.DeliveryAllocationDto;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
@@ -13,17 +13,17 @@ import java.util.Map;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
-public class DeliveryAllocationTokenManager extends GenericEntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> {
+public class DeliveryAllocationTokenManager extends GenericEntryTokenManager<WorkProjectFactory, CycleWorkerGrouping> {
 
-    private final Map<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>, DeliveryAllocationDto> tokenToDeliveryAllocationMap = new HashMap<>();
+    private final Map<EntryToken<WorkProjectFactory, CycleWorkerGrouping>, DeliveryAllocationDto> tokenToDeliveryAllocationMap = new HashMap<>();
 
-    public DeliveryAllocationTokenManager(WorkProjectSeriesFactory taskSource, List<DeliveryAllocationDto> deliveryAllocationList) {
+    public DeliveryAllocationTokenManager(WorkProjectFactory taskSource, List<DeliveryAllocationDto> deliveryAllocationList) {
         super(taskSource);
         convertDeliveryAllocationsToEntryTokens(deliveryAllocationList);
     }
 
     private void convertDeliveryAllocationsToEntryTokens(List<DeliveryAllocationDto> deliveryAllocations) {
-        List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> entryTokens = deliveryAllocations
+        List<EntryToken<WorkProjectFactory, CycleWorkerGrouping>> entryTokens = deliveryAllocations
                 .stream()
                 .map(this::convertDeliveryAllocationToEntryTokens)
                 .flatMap(List::stream)
@@ -32,20 +32,20 @@ public class DeliveryAllocationTokenManager extends GenericEntryTokenManager<Wor
     }
 
 
-    private @NotNull List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> convertDeliveryAllocationToEntryTokens(DeliveryAllocationDto deliveryAllocation) {
-        List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> list = convertAllocationToEntryToken(deliveryAllocation);
+    private @NotNull List<EntryToken<WorkProjectFactory, CycleWorkerGrouping>> convertDeliveryAllocationToEntryTokens(DeliveryAllocationDto deliveryAllocation) {
+        List<EntryToken<WorkProjectFactory, CycleWorkerGrouping>> list = convertAllocationToEntryToken(deliveryAllocation);
         list.forEach(token -> tokenToDeliveryAllocationMap.put(token, deliveryAllocation));
         return list;
     }
 
-    public static @NotNull List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> convertAllocationToEntryToken(DeliveryAllocationDto deliveryAllocation) {
+    public static @NotNull List<EntryToken<WorkProjectFactory, CycleWorkerGrouping>> convertAllocationToEntryToken(DeliveryAllocationDto deliveryAllocation) {
         return Stream.generate(getEntryTokenSupplier(deliveryAllocation))
                 .limit(deliveryAllocation.count())
                 .toList();
     }
 
 //    public void validateTokens(WorkSchemaDto workSchema) {
-//        List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> entryTokenList = this.peekUnusedTokenQueue();
+//        List<EntryToken<WorkProjectFactory, CycleWorkerGrouping>> entryTokenList = this.peekUnusedTokenQueue();
 //        List<Integer> tokenSizeList = entryTokenList.stream().map(EntryToken::size).toList();
 //        int totalAuctionTokenValue = tokenSizeList.stream().mapToInt(Integer::intValue).sum();
 //        int totalDeliveryAllocationsPerCycle = workSchema.getDeliveryAllocationsPerCycle();
@@ -55,11 +55,11 @@ public class DeliveryAllocationTokenManager extends GenericEntryTokenManager<Wor
 //
 //    }
 
-    private static @NotNull Supplier<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> getEntryTokenSupplier(DeliveryAllocationDto deliveryAllocation) {
+    private static @NotNull Supplier<EntryToken<WorkProjectFactory, CycleWorkerGrouping>> getEntryTokenSupplier(DeliveryAllocationDto deliveryAllocation) {
         return () -> new EntryToken<>(deliveryAllocation.deliveryAllocationSize());
     }
 
-    public Map<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>, DeliveryAllocationDto> getTokenToDeliveryAllocationMap() {
+    public Map<EntryToken<WorkProjectFactory, CycleWorkerGrouping>, DeliveryAllocationDto> getTokenToDeliveryAllocationMap() {
         return tokenToDeliveryAllocationMap;
     }
 }

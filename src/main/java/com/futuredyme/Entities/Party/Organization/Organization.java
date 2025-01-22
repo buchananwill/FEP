@@ -156,20 +156,20 @@ public class Organization extends Party implements ClosureNode<Organization, Org
         return OrganizationDto.extract(this);
     }
 
-    public List<WorkProject> getWorkProjectSeriesHierarchyList(Schedule schedule) {
+    public List<WorkProject> getWorkProjectHierarchyList(Schedule schedule) {
         return getClosuresAsChild().stream()
                 .map(Closure::getParent)
-                .map(org -> org.getWorkProjectSeriesList(schedule))
+                .map(org -> org.getWorkProjectList(schedule))
                 .flatMap(Collection::stream)
                 .distinct()
                 .toList();
     }
 
-    public List<WorkProject> getWorkProjectSeriesList(Schedule schedule) {
+    public List<WorkProject> getWorkProjectList(Schedule schedule) {
         return getWorkProjectAssignments()
                 .stream()
-                .map(WorkProjectAssignment::getWorkProjectSeries)
-                .filter(workProjectSeries -> workProjectSeries.getSchedule().equals(schedule))
+                .map(WorkProjectAssignment::getWorkProject)
+                .filter(workProject -> workProject.getSchedule().equals(schedule))
                 .toList();
     }
 

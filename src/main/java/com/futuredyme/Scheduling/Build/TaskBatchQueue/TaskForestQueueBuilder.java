@@ -15,7 +15,7 @@ import com.futuredyme.Scheduling.Cache.SchedulingContext;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Comparators.BatchComparator;
 import com.futuredyme.Scheduling.TaskSources.Comparators.Factory;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 import org.jetbrains.annotations.NotNull;
 
@@ -23,13 +23,13 @@ import java.util.*;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
-public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> {
+public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectFactory, CycleWorkerGrouping> {
     public static final int ZERO_TOKEN_SIZE = 0;
     private final TaskSourceBoxCache taskSourceBoxCache;
     private final Factory taskBatchComparatorFactory;
     private final SchedulingContext schedulingContext;
     private final Supplier<AuctionHouseStateChunked> stateChunkedSupplier;
-    private final Map<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>, NoOverlapDomainBox> taskBatchBoxMap = new LinkedHashMap<>();
+    private final Map<TaskBatch<WorkProjectFactory, CycleWorkerGrouping>, NoOverlapDomainBox> taskBatchBoxMap = new LinkedHashMap<>();
     private FactoryWorkerPoolManager factoryWorkerPoolManager;
 
 
@@ -41,9 +41,9 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
         this.taskSourceBoxCache.getBoxList().forEach(this::retrieveSourceListAndQueueBatches);
     }
 
-    private @NotNull Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> getTaskBatchComparator() {
-        Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskSizeComparator = taskBatchComparatorFactory.get(BatchComparator.TASK_SIZE);
-        Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> idTieBreaker = taskBatchComparatorFactory.get(BatchComparator.ID);
+    private @NotNull Comparator<TaskBatch<WorkProjectFactory, CycleWorkerGrouping>> getTaskBatchComparator() {
+        Comparator<TaskBatch<WorkProjectFactory, CycleWorkerGrouping>> taskSizeComparator = taskBatchComparatorFactory.get(BatchComparator.TASK_SIZE);
+        Comparator<TaskBatch<WorkProjectFactory, CycleWorkerGrouping>> idTieBreaker = taskBatchComparatorFactory.get(BatchComparator.ID);
 
         Map<BatchComparator, Float> weightingMap = Map.of(
                 BatchComparator.NETWORK_SIZE, 1F,
@@ -53,13 +53,13 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
                 BatchComparator.WORK_TYPE_INDEX, 0F
         );
 
-        List<WeightedComparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>>> taskBatchComparatorList = weightingMap.entrySet().stream()
+        List<WeightedComparator<TaskBatch<WorkProjectFactory, CycleWorkerGrouping>>> taskBatchComparatorList = weightingMap.entrySet().stream()
                 .map(batchComparatorFloatEntry -> {
-                    Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> batchComparator = taskBatchComparatorFactory.get(batchComparatorFloatEntry.getKey());
+                    Comparator<TaskBatch<WorkProjectFactory, CycleWorkerGrouping>> batchComparator = taskBatchComparatorFactory.get(batchComparatorFloatEntry.getKey());
                     return new WeightedComparator<>(batchComparator, batchComparatorFloatEntry.getValue());
                 })
                 .toList();
-        WeightedComparatorPipeline<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> weightedComparatorPipeline = new WeightedComparatorPipeline<>(taskBatchComparatorList);
+        WeightedComparatorPipeline<TaskBatch<WorkProjectFactory, CycleWorkerGrouping>> weightedComparatorPipeline = new WeightedComparatorPipeline<>(taskBatchComparatorList);
 
         return taskSizeComparator
                 .thenComparing(weightedComparatorPipeline)
@@ -67,7 +67,7 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
     }
 
     @Override
-    public Deque<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> getTaskBatchForwardsDeque() {
+    public Deque<TaskBatch<WorkProjectFactory, CycleWorkerGrouping>> getTaskBatchForwardsDeque() {
         return taskBatchBoxMap.keySet().stream().sorted(getTaskBatchComparator()).collect(Collectors.toCollection(ArrayDeque::new));
     }
 
@@ -92,14 +92,14 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
                     .filter(cycleFactory -> cycleFactory.hasTokensOfSize(currentTokenSize))
                     .toList();
 
-            List<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskRequestList = new ArrayList<>();
+            List<TaskRequest<WorkProjectFactory, CycleWorkerGrouping>> taskRequestList = new ArrayList<>();
 
             for (WorkSchemaNodeTaskSource taskSource : factoriesMatchingThisTokenSize) {
-                TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskOfSize = taskSource.getTaskRequest(currentTokenSize);
+                TaskRequest<WorkProjectFactory, CycleWorkerGrouping> taskOfSize = taskSource.getTaskRequest(currentTokenSize);
                 taskRequestList.add(taskOfSize);
             }
 
-            TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryTaskBatch = new TaskBatchGeneric<>(taskRequestList, currentTokenSize, stateChunkedSupplier);
+            TaskBatch<WorkProjectFactory, CycleWorkerGrouping> cycleFactoryTaskBatch = new TaskBatchGeneric<>(taskRequestList, currentTokenSize, stateChunkedSupplier);
             BoxOwnerAwareTaskBatch boxOwnerAwareTaskBatch = new BoxOwnerAwareTaskBatch(cycleFactoryTaskBatch, noOverlapDomainBox, schedulingContext.getPartyBoxCache().getOwner(noOverlapDomainBox));
             taskBatchBoxMap.put(boxOwnerAwareTaskBatch, noOverlapDomainBox);
         }
@@ -107,7 +107,7 @@ public class TaskForestQueueBuilder implements TaskQueueBuilder<WorkProjectSerie
     }
 
     @Override
-    public WorkerPoolManager<WorkProjectSeriesFactory, CycleWorkerGrouping> getWorkerPoolManager() {
+    public WorkerPoolManager<WorkProjectFactory, CycleWorkerGrouping> getWorkerPoolManager() {
         if (factoryWorkerPoolManager == null) factoryWorkerPoolManager = new FactoryWorkerPoolManager(taskBatchBoxMap);
         return factoryWorkerPoolManager;
     }

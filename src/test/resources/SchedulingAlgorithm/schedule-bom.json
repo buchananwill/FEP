@@ -102951,7 +102951,7 @@
     "workSchemaNodeIdToCarouselOptionDataMap": {
       "137": {
         "carouselOptionId": 137,
-        "workProjectSeriesSchemaId": 66,
+        "workProjectSchemaId": 66,
         "breakpoint": 30,
         "userCount": 3,
         "coursesNeeded": 1,
@@ -102959,7 +102959,7 @@
       },
       "138": {
         "carouselOptionId": 138,
-        "workProjectSeriesSchemaId": 101,
+        "workProjectSchemaId": 101,
         "breakpoint": 30,
         "userCount": 9,
         "coursesNeeded": 1,
@@ -102967,7 +102967,7 @@
       },
       "139": {
         "carouselOptionId": 139,
-        "workProjectSeriesSchemaId": 96,
+        "workProjectSchemaId": 96,
         "breakpoint": 30,
         "userCount": 11,
         "coursesNeeded": 1,
@@ -102975,7 +102975,7 @@
       },
       "140": {
         "carouselOptionId": 140,
-        "workProjectSeriesSchemaId": 85,
+        "workProjectSchemaId": 85,
         "breakpoint": 30,
         "userCount": 7,
         "coursesNeeded": 1,
@@ -102983,7 +102983,7 @@
       },
       "141": {
         "carouselOptionId": 141,
-        "workProjectSeriesSchemaId": 130,
+        "workProjectSchemaId": 130,
         "breakpoint": 30,
         "userCount": 12,
         "coursesNeeded": 1,
@@ -102991,7 +102991,7 @@
       },
       "142": {
         "carouselOptionId": 142,
-        "workProjectSeriesSchemaId": 113,
+        "workProjectSchemaId": 113,
         "breakpoint": 30,
         "userCount": 21,
         "coursesNeeded": 1,
@@ -102999,7 +102999,7 @@
       },
       "143": {
         "carouselOptionId": 143,
-        "workProjectSeriesSchemaId": 104,
+        "workProjectSchemaId": 104,
         "breakpoint": 30,
         "userCount": 15,
         "coursesNeeded": 1,
@@ -103007,7 +103007,7 @@
       },
       "144": {
         "carouselOptionId": 144,
-        "workProjectSeriesSchemaId": 82,
+        "workProjectSchemaId": 82,
         "breakpoint": 30,
         "userCount": 18,
         "coursesNeeded": 1,
@@ -103015,7 +103015,7 @@
       },
       "145": {
         "carouselOptionId": 145,
-        "workProjectSeriesSchemaId": 127,
+        "workProjectSchemaId": 127,
         "breakpoint": 30,
         "userCount": 23,
         "coursesNeeded": 1,
@@ -103023,7 +103023,7 @@
       },
       "146": {
         "carouselOptionId": 146,
-        "workProjectSeriesSchemaId": 110,
+        "workProjectSchemaId": 110,
         "breakpoint": 30,
         "userCount": 22,
         "coursesNeeded": 1,
@@ -103031,7 +103031,7 @@
       },
       "147": {
         "carouselOptionId": 147,
-        "workProjectSeriesSchemaId": 114,
+        "workProjectSchemaId": 114,
         "breakpoint": 30,
         "userCount": 31,
         "coursesNeeded": 2,
@@ -103039,7 +103039,7 @@
       },
       "149": {
         "carouselOptionId": 149,
-        "workProjectSeriesSchemaId": 105,
+        "workProjectSchemaId": 105,
         "breakpoint": 30,
         "userCount": 28,
         "coursesNeeded": 1,
@@ -103047,7 +103047,7 @@
       },
       "161": {
         "carouselOptionId": 161,
-        "workProjectSeriesSchemaId": 85,
+        "workProjectSchemaId": 85,
         "breakpoint": 30,
         "userCount": 9,
         "coursesNeeded": 1,
@@ -103055,7 +103055,7 @@
       },
       "162": {
         "carouselOptionId": 162,
-        "workProjectSeriesSchemaId": 130,
+        "workProjectSchemaId": 130,
         "breakpoint": 30,
         "userCount": 9,
         "coursesNeeded": 1,
@@ -103063,7 +103063,7 @@
       },
       "163": {
         "carouselOptionId": 163,
-        "workProjectSeriesSchemaId": 113,
+        "workProjectSchemaId": 113,
         "breakpoint": 30,
         "userCount": 10,
         "coursesNeeded": 1,
@@ -103071,7 +103071,7 @@
       },
       "164": {
         "carouselOptionId": 164,
-        "workProjectSeriesSchemaId": 104,
+        "workProjectSchemaId": 104,
         "breakpoint": 30,
         "userCount": 19,
         "coursesNeeded": 1,
@@ -103079,7 +103079,7 @@
       },
       "165": {
         "carouselOptionId": 165,
-        "workProjectSeriesSchemaId": 82,
+        "workProjectSchemaId": 82,
         "breakpoint": 30,
         "userCount": 8,
         "coursesNeeded": 1,
@@ -103087,7 +103087,7 @@
       },
       "166": {
         "carouselOptionId": 166,
-        "workProjectSeriesSchemaId": 127,
+        "workProjectSchemaId": 127,
         "breakpoint": 30,
         "userCount": 25,
         "coursesNeeded": 1,
@@ -103095,7 +103095,7 @@
       },
       "167": {
         "carouselOptionId": 167,
-        "workProjectSeriesSchemaId": 110,
+        "workProjectSchemaId": 110,
         "breakpoint": 30,
         "userCount": 23,
         "coursesNeeded": 1,
@@ -103103,7 +103103,7 @@
       },
       "168": {
         "carouselOptionId": 168,
-        "workProjectSeriesSchemaId": 114,
+        "workProjectSchemaId": 114,
         "breakpoint": 30,
         "userCount": 29,
         "coursesNeeded": 1,
@@ -103111,7 +103111,7 @@
       },
       "169": {
         "carouselOptionId": 169,
-        "workProjectSeriesSchemaId": 76,
+        "workProjectSchemaId": 76,
         "breakpoint": 30,
         "userCount": 29,
         "coursesNeeded": 1,
@@ -103119,7 +103119,7 @@
       },
       "170": {
         "carouselOptionId": 170,
-        "workProjectSeriesSchemaId": 105,
+        "workProjectSchemaId": 105,
         "breakpoint": 30,
         "userCount": 15,
         "coursesNeeded": 1,
@@ -103127,7 +103127,7 @@
       },
       "171": {
         "carouselOptionId": 171,
-        "workProjectSeriesSchemaId": 126,
+        "workProjectSchemaId": 126,
         "breakpoint": 30,
         "userCount": 18,
         "coursesNeeded": 1,
@@ -103135,7 +103135,7 @@
       },
       "172": {
         "carouselOptionId": 172,
-        "workProjectSeriesSchemaId": 138,
+        "workProjectSchemaId": 138,
         "breakpoint": 30,
         "userCount": 6,
         "coursesNeeded": 1,
@@ -103143,7 +103143,7 @@
       },
       "186": {
         "carouselOptionId": 186,
-        "workProjectSeriesSchemaId": 82,
+        "workProjectSchemaId": 82,
         "breakpoint": 30,
         "userCount": 11,
         "coursesNeeded": 1,
@@ -103151,7 +103151,7 @@
       },
       "187": {
         "carouselOptionId": 187,
-        "workProjectSeriesSchemaId": 127,
+        "workProjectSchemaId": 127,
         "breakpoint": 30,
         "userCount": 24,
         "coursesNeeded": 1,
@@ -103159,7 +103159,7 @@
       },
       "188": {
         "carouselOptionId": 188,
-        "workProjectSeriesSchemaId": 110,
+        "workProjectSchemaId": 110,
         "breakpoint": 30,
         "userCount": 27,
         "coursesNeeded": 1,
@@ -103167,7 +103167,7 @@
       },
       "189": {
         "carouselOptionId": 189,
-        "workProjectSeriesSchemaId": 114,
+        "workProjectSchemaId": 114,
         "breakpoint": 30,
         "userCount": 29,
         "coursesNeeded": 1,
@@ -103175,7 +103175,7 @@
       },
       "190": {
         "carouselOptionId": 190,
-        "workProjectSeriesSchemaId": 76,
+        "workProjectSchemaId": 76,
         "breakpoint": 30,
         "userCount": 29,
         "coursesNeeded": 1,
@@ -103183,7 +103183,7 @@
       },
       "191": {
         "carouselOptionId": 191,
-        "workProjectSeriesSchemaId": 105,
+        "workProjectSchemaId": 105,
         "breakpoint": 30,
         "userCount": 14,
         "coursesNeeded": 1,
@@ -103191,7 +103191,7 @@
       },
       "192": {
         "carouselOptionId": 192,
-        "workProjectSeriesSchemaId": 126,
+        "workProjectSchemaId": 126,
         "breakpoint": 30,
         "userCount": 13,
         "coursesNeeded": 1,
@@ -103199,7 +103199,7 @@
       },
       "193": {
         "carouselOptionId": 193,
-        "workProjectSeriesSchemaId": 138,
+        "workProjectSchemaId": 138,
         "breakpoint": 30,
         "userCount": 14,
         "coursesNeeded": 1,
@@ -103207,7 +103207,7 @@
       },
       "194": {
         "carouselOptionId": 194,
-        "workProjectSeriesSchemaId": 98,
+        "workProjectSchemaId": 98,
         "breakpoint": 30,
         "userCount": 17,
         "coursesNeeded": 1,
@@ -103215,7 +103215,7 @@
       },
       "195": {
         "carouselOptionId": 195,
-        "workProjectSeriesSchemaId": 147,
+        "workProjectSchemaId": 147,
         "breakpoint": 30,
         "userCount": 11,
         "coursesNeeded": 1,
@@ -103223,7 +103223,7 @@
       },
       "196": {
         "carouselOptionId": 196,
-        "workProjectSeriesSchemaId": 139,
+        "workProjectSchemaId": 139,
         "breakpoint": 30,
         "userCount": 11,
         "coursesNeeded": 1,
@@ -103231,7 +103231,7 @@
       },
       "209": {
         "carouselOptionId": 209,
-        "workProjectSeriesSchemaId": 110,
+        "workProjectSchemaId": 110,
         "breakpoint": 30,
         "userCount": 12,
         "coursesNeeded": 1,
@@ -103239,7 +103239,7 @@
       },
       "210": {
         "carouselOptionId": 210,
-        "workProjectSeriesSchemaId": 114,
+        "workProjectSchemaId": 114,
         "breakpoint": 30,
         "userCount": 44,
         "coursesNeeded": 2,
@@ -103247,7 +103247,7 @@
       },
       "211": {
         "carouselOptionId": 211,
-        "workProjectSeriesSchemaId": 76,
+        "workProjectSchemaId": 76,
         "breakpoint": 30,
         "userCount": 30,
         "coursesNeeded": 1,
@@ -103255,7 +103255,7 @@
       },
       "212": {
         "carouselOptionId": 212,
-        "workProjectSeriesSchemaId": 105,
+        "workProjectSchemaId": 105,
         "breakpoint": 30,
         "userCount": 24,
         "coursesNeeded": 1,
@@ -103263,7 +103263,7 @@
       },
       "213": {
         "carouselOptionId": 213,
-        "workProjectSeriesSchemaId": 126,
+        "workProjectSchemaId": 126,
         "breakpoint": 30,
         "userCount": 15,
         "coursesNeeded": 1,
@@ -103271,7 +103271,7 @@
       },
       "214": {
         "carouselOptionId": 214,
-        "workProjectSeriesSchemaId": 138,
+        "workProjectSchemaId": 138,
         "breakpoint": 30,
         "userCount": 15,
         "coursesNeeded": 1,
@@ -103279,7 +103279,7 @@
       },
       "215": {
         "carouselOptionId": 215,
-        "workProjectSeriesSchemaId": 98,
+        "workProjectSchemaId": 98,
         "breakpoint": 30,
         "userCount": 14,
         "coursesNeeded": 1,
@@ -103287,7 +103287,7 @@
       },
       "216": {
         "carouselOptionId": 216,
-        "workProjectSeriesSchemaId": 147,
+        "workProjectSchemaId": 147,
         "breakpoint": 30,
         "userCount": 10,
         "coursesNeeded": 1,
@@ -103295,7 +103295,7 @@
       },
       "217": {
         "carouselOptionId": 217,
-        "workProjectSeriesSchemaId": 139,
+        "workProjectSchemaId": 139,
         "breakpoint": 30,
         "userCount": 5,
         "coursesNeeded": 1,
@@ -103303,7 +103303,7 @@
       },
       "218": {
         "carouselOptionId": 218,
-        "workProjectSeriesSchemaId": 119,
+        "workProjectSchemaId": 119,
         "breakpoint": 30,
         "userCount": 13,
         "coursesNeeded": 1,
@@ -103311,7 +103311,7 @@
       },
       "219": {
         "carouselOptionId": 219,
-        "workProjectSeriesSchemaId": 144,
+        "workProjectSchemaId": 144,
         "breakpoint": 30,
         "userCount": 11,
         "coursesNeeded": 1,
@@ -103319,7 +103319,7 @@
       },
       "220": {
         "carouselOptionId": 220,
-        "workProjectSeriesSchemaId": 140,
+        "workProjectSchemaId": 140,
         "breakpoint": 30,
         "userCount": 7,
         "coursesNeeded": 1,
@@ -103327,7 +103327,7 @@
       },
       "224": {
         "carouselOptionId": 224,
-        "workProjectSeriesSchemaId": 94,
+        "workProjectSchemaId": 94,
         "breakpoint": 30,
         "userCount": 22,
         "coursesNeeded": 1,
@@ -103335,7 +103335,7 @@
       },
       "225": {
         "carouselOptionId": 225,
-        "workProjectSeriesSchemaId": 134,
+        "workProjectSchemaId": 134,
         "breakpoint": 30,
         "userCount": 22,
         "coursesNeeded": 1,
@@ -103343,7 +103343,7 @@
       },
       "226": {
         "carouselOptionId": 226,
-        "workProjectSeriesSchemaId": 107,
+        "workProjectSchemaId": 107,
         "breakpoint": 30,
         "userCount": 26,
         "coursesNeeded": 1,
@@ -103351,7 +103351,7 @@
       },
       "227": {
         "carouselOptionId": 227,
-        "workProjectSeriesSchemaId": 112,
+        "workProjectSchemaId": 112,
         "breakpoint": 30,
         "userCount": 27,
         "coursesNeeded": 1,
@@ -103359,7 +103359,7 @@
       },
       "228": {
         "carouselOptionId": 228,
-        "workProjectSeriesSchemaId": 67,
+        "workProjectSchemaId": 67,
         "breakpoint": 30,
         "userCount": 28,
         "coursesNeeded": 1,
@@ -103367,7 +103367,7 @@
       },
       "229": {
         "carouselOptionId": 229,
-        "workProjectSeriesSchemaId": 123,
+        "workProjectSchemaId": 123,
         "breakpoint": 30,
         "userCount": 28,
         "coursesNeeded": 1,
@@ -103375,7 +103375,7 @@
       },
       "230": {
         "carouselOptionId": 230,
-        "workProjectSeriesSchemaId": 136,
+        "workProjectSchemaId": 136,
         "breakpoint": 30,
         "userCount": 27,
         "coursesNeeded": 1,
@@ -103383,7 +103383,7 @@
       },
       "233": {
         "carouselOptionId": 233,
-        "workProjectSeriesSchemaId": 134,
+        "workProjectSchemaId": 134,
         "breakpoint": 30,
         "userCount": 22,
         "coursesNeeded": 1,
@@ -103391,7 +103391,7 @@
       },
       "234": {
         "carouselOptionId": 234,
-        "workProjectSeriesSchemaId": 107,
+        "workProjectSchemaId": 107,
         "breakpoint": 30,
         "userCount": 23,
         "coursesNeeded": 1,
@@ -103399,7 +103399,7 @@
       },
       "235": {
         "carouselOptionId": 235,
-        "workProjectSeriesSchemaId": 112,
+        "workProjectSchemaId": 112,
         "breakpoint": 30,
         "userCount": 26,
         "coursesNeeded": 1,
@@ -103407,7 +103407,7 @@
       },
       "236": {
         "carouselOptionId": 236,
-        "workProjectSeriesSchemaId": 67,
+        "workProjectSchemaId": 67,
         "breakpoint": 30,
         "userCount": 28,
         "coursesNeeded": 1,
@@ -103415,7 +103415,7 @@
       },
       "237": {
         "carouselOptionId": 237,
-        "workProjectSeriesSchemaId": 123,
+        "workProjectSchemaId": 123,
         "breakpoint": 30,
         "userCount": 27,
         "coursesNeeded": 1,
@@ -103423,7 +103423,7 @@
       },
       "238": {
         "carouselOptionId": 238,
-        "workProjectSeriesSchemaId": 136,
+        "workProjectSchemaId": 136,
         "breakpoint": 30,
         "userCount": 27,
         "coursesNeeded": 1,
@@ -103431,7 +103431,7 @@
       },
       "239": {
         "carouselOptionId": 239,
-        "workProjectSeriesSchemaId": 70,
+        "workProjectSchemaId": 70,
         "breakpoint": 30,
         "userCount": 27,
         "coursesNeeded": 1,
@@ -103439,7 +103439,7 @@
       },
       "242": {
         "carouselOptionId": 242,
-        "workProjectSeriesSchemaId": 107,
+        "workProjectSchemaId": 107,
         "breakpoint": 30,
         "userCount": 8,
         "coursesNeeded": 1,
@@ -103447,7 +103447,7 @@
       },
       "243": {
         "carouselOptionId": 243,
-        "workProjectSeriesSchemaId": 112,
+        "workProjectSchemaId": 112,
         "breakpoint": 30,
         "userCount": 20,
         "coursesNeeded": 1,
@@ -103455,7 +103455,7 @@
       },
       "244": {
         "carouselOptionId": 244,
-        "workProjectSeriesSchemaId": 67,
+        "workProjectSchemaId": 67,
         "breakpoint": 30,
         "userCount": 28,
         "coursesNeeded": 1,
@@ -103463,7 +103463,7 @@
       },
       "245": {
         "carouselOptionId": 245,
-        "workProjectSeriesSchemaId": 123,
+        "workProjectSchemaId": 123,
         "breakpoint": 30,
         "userCount": 27,
         "coursesNeeded": 1,
@@ -103471,7 +103471,7 @@
       },
       "246": {
         "carouselOptionId": 246,
-        "workProjectSeriesSchemaId": 136,
+        "workProjectSchemaId": 136,
         "breakpoint": 30,
         "userCount": 26,
         "coursesNeeded": 1,
@@ -103479,7 +103479,7 @@
       },
       "247": {
         "carouselOptionId": 247,
-        "workProjectSeriesSchemaId": 70,
+        "workProjectSchemaId": 70,
         "breakpoint": 30,
         "userCount": 21,
         "coursesNeeded": 1,
@@ -103487,7 +103487,7 @@
       },
       "248": {
         "carouselOptionId": 248,
-        "workProjectSeriesSchemaId": 84,
+        "workProjectSchemaId": 84,
         "breakpoint": 30,
         "userCount": 25,
         "coursesNeeded": 1,
@@ -103495,7 +103495,7 @@
       },
       "249": {
         "carouselOptionId": 249,
-        "workProjectSeriesSchemaId": 135,
+        "workProjectSchemaId": 135,
         "breakpoint": 30,
         "userCount": 25,
         "coursesNeeded": 1,
@@ -103503,7 +103503,7 @@
       },
       "252": {
         "carouselOptionId": 252,
-        "workProjectSeriesSchemaId": 67,
+        "workProjectSchemaId": 67,
         "breakpoint": 30,
         "userCount": 27,
         "coursesNeeded": 1,
@@ -103511,7 +103511,7 @@
       },
       "253": {
         "carouselOptionId": 253,
-        "workProjectSeriesSchemaId": 123,
+        "workProjectSchemaId": 123,
         "breakpoint": 30,
         "userCount": 27,
         "coursesNeeded": 1,
@@ -103519,7 +103519,7 @@
       },
       "254": {
         "carouselOptionId": 254,
-        "workProjectSeriesSchemaId": 136,
+        "workProjectSchemaId": 136,
         "breakpoint": 30,
         "userCount": 18,
         "coursesNeeded": 1,
@@ -103527,7 +103527,7 @@
       },
       "255": {
         "carouselOptionId": 255,
-        "workProjectSeriesSchemaId": 70,
+        "workProjectSchemaId": 70,
         "breakpoint": 30,
         "userCount": 18,
         "coursesNeeded": 1,
@@ -103535,7 +103535,7 @@
       },
       "256": {
         "carouselOptionId": 256,
-        "workProjectSeriesSchemaId": 84,
+        "workProjectSchemaId": 84,
         "breakpoint": 30,
         "userCount": 26,
         "coursesNeeded": 1,
@@ -103543,7 +103543,7 @@
       },
       "257": {
         "carouselOptionId": 257,
-        "workProjectSeriesSchemaId": 135,
+        "workProjectSchemaId": 135,
         "breakpoint": 30,
         "userCount": 24,
         "coursesNeeded": 1,
@@ -103551,7 +103551,7 @@
       },
       "258": {
         "carouselOptionId": 258,
-        "workProjectSeriesSchemaId": 87,
+        "workProjectSchemaId": 87,
         "breakpoint": 30,
         "userCount": 22,
         "coursesNeeded": 1,
@@ -103559,7 +103559,7 @@
       },
       "259": {
         "carouselOptionId": 259,
-        "workProjectSeriesSchemaId": 78,
+        "workProjectSchemaId": 78,
         "breakpoint": 30,
         "userCount": 18,
         "coursesNeeded": 1,
@@ -103567,7 +103567,7 @@
       },
       "261": {
         "carouselOptionId": 261,
-        "workProjectSeriesSchemaId": 123,
+        "workProjectSchemaId": 123,
         "breakpoint": 30,
         "userCount": 27,
         "coursesNeeded": 1,
@@ -103575,7 +103575,7 @@
       },
       "262": {
         "carouselOptionId": 262,
-        "workProjectSeriesSchemaId": 136,
+        "workProjectSchemaId": 136,
         "breakpoint": 30,
         "userCount": 17,
         "coursesNeeded": 1,
@@ -103583,7 +103583,7 @@
       },
       "263": {
         "carouselOptionId": 263,
-        "workProjectSeriesSchemaId": 70,
+        "workProjectSchemaId": 70,
         "breakpoint": 30,
         "userCount": 23,
         "coursesNeeded": 1,
@@ -103591,7 +103591,7 @@
       },
       "264": {
         "carouselOptionId": 264,
-        "workProjectSeriesSchemaId": 84,
+        "workProjectSchemaId": 84,
         "breakpoint": 30,
         "userCount": 26,
         "coursesNeeded": 1,
@@ -103599,7 +103599,7 @@
       },
       "265": {
         "carouselOptionId": 265,
-        "workProjectSeriesSchemaId": 135,
+        "workProjectSchemaId": 135,
         "breakpoint": 30,
         "userCount": 24,
         "coursesNeeded": 1,
@@ -103607,7 +103607,7 @@
       },
       "266": {
         "carouselOptionId": 266,
-        "workProjectSeriesSchemaId": 87,
+        "workProjectSchemaId": 87,
         "breakpoint": 30,
         "userCount": 23,
         "coursesNeeded": 1,
@@ -103615,7 +103615,7 @@
       },
       "267": {
         "carouselOptionId": 267,
-        "workProjectSeriesSchemaId": 78,
+        "workProjectSchemaId": 78,
         "breakpoint": 30,
         "userCount": 13,
         "coursesNeeded": 1,
@@ -103623,7 +103623,7 @@
       },
       "268": {
         "carouselOptionId": 268,
-        "workProjectSeriesSchemaId": 131,
+        "workProjectSchemaId": 131,
         "breakpoint": 30,
         "userCount": 27,
         "coursesNeeded": 1,
@@ -103631,7 +103631,7 @@
       },
       "270": {
         "carouselOptionId": 270,
-        "workProjectSeriesSchemaId": 143,
+        "workProjectSchemaId": 143,
         "breakpoint": 30,
         "userCount": 2,
         "coursesNeeded": 1,
@@ -103639,7 +103639,7 @@
       },
       "271": {
         "carouselOptionId": 271,
-        "workProjectSeriesSchemaId": 148,
+        "workProjectSchemaId": 148,
         "breakpoint": 30,
         "userCount": 7,
         "coursesNeeded": 1,
@@ -103647,7 +103647,7 @@
       },
       "272": {
         "carouselOptionId": 272,
-        "workProjectSeriesSchemaId": 92,
+        "workProjectSchemaId": 92,
         "breakpoint": 30,
         "userCount": 13,
         "coursesNeeded": 1,
@@ -103655,7 +103655,7 @@
       },
       "273": {
         "carouselOptionId": 273,
-        "workProjectSeriesSchemaId": 93,
+        "workProjectSchemaId": 93,
         "breakpoint": 30,
         "userCount": 7,
         "coursesNeeded": 1,
@@ -103663,7 +103663,7 @@
       },
       "274": {
         "carouselOptionId": 274,
-        "workProjectSeriesSchemaId": 100,
+        "workProjectSchemaId": 100,
         "breakpoint": 30,
         "userCount": 11,
         "coursesNeeded": 1,
@@ -103671,7 +103671,7 @@
       },
       "275": {
         "carouselOptionId": 275,
-        "workProjectSeriesSchemaId": 102,
+        "workProjectSchemaId": 102,
         "breakpoint": 30,
         "userCount": 8,
         "coursesNeeded": 1,
@@ -103679,7 +103679,7 @@
       },
       "276": {
         "carouselOptionId": 276,
-        "workProjectSeriesSchemaId": 132,
+        "workProjectSchemaId": 132,
         "breakpoint": 30,
         "userCount": 15,
         "coursesNeeded": 1,
@@ -103687,7 +103687,7 @@
       },
       "277": {
         "carouselOptionId": 277,
-        "workProjectSeriesSchemaId": 133,
+        "workProjectSchemaId": 133,
         "breakpoint": 30,
         "userCount": 21,
         "coursesNeeded": 1,
@@ -103695,7 +103695,7 @@
       },
       "278": {
         "carouselOptionId": 278,
-        "workProjectSeriesSchemaId": 124,
+        "workProjectSchemaId": 124,
         "breakpoint": 30,
         "userCount": 29,
         "coursesNeeded": 1,
@@ -103703,7 +103703,7 @@
       },
       "279": {
         "carouselOptionId": 279,
-        "workProjectSeriesSchemaId": 69,
+        "workProjectSchemaId": 69,
         "breakpoint": 30,
         "userCount": 29,
         "coursesNeeded": 1,
@@ -103711,7 +103711,7 @@
       },
       "280": {
         "carouselOptionId": 280,
-        "workProjectSeriesSchemaId": 115,
+        "workProjectSchemaId": 115,
         "breakpoint": 30,
         "userCount": 29,
         "coursesNeeded": 1,
@@ -103719,7 +103719,7 @@
       },
       "282": {
         "carouselOptionId": 282,
-        "workProjectSeriesSchemaId": 97,
+        "workProjectSchemaId": 97,
         "breakpoint": 30,
         "userCount": 29,
         "coursesNeeded": 1,
@@ -103727,7 +103727,7 @@
       },
       "294": {
         "carouselOptionId": 294,
-        "workProjectSeriesSchemaId": 93,
+        "workProjectSchemaId": 93,
         "breakpoint": 30,
         "userCount": 8,
         "coursesNeeded": 1,
@@ -103735,7 +103735,7 @@
       },
       "295": {
         "carouselOptionId": 295,
-        "workProjectSeriesSchemaId": 100,
+        "workProjectSchemaId": 100,
         "breakpoint": 30,
         "userCount": 11,
         "coursesNeeded": 1,
@@ -103743,7 +103743,7 @@
       },
       "296": {
         "carouselOptionId": 296,
-        "workProjectSeriesSchemaId": 102,
+        "workProjectSchemaId": 102,
         "breakpoint": 30,
         "userCount": 7,
         "coursesNeeded": 1,
@@ -103751,7 +103751,7 @@
       },
       "297": {
         "carouselOptionId": 297,
-        "workProjectSeriesSchemaId": 132,
+        "workProjectSchemaId": 132,
         "breakpoint": 30,
         "userCount": 9,
         "coursesNeeded": 1,
@@ -103759,7 +103759,7 @@
       },
       "298": {
         "carouselOptionId": 298,
-        "workProjectSeriesSchemaId": 133,
+        "workProjectSchemaId": 133,
         "breakpoint": 30,
         "userCount": 16,
         "coursesNeeded": 1,
@@ -103767,7 +103767,7 @@
       },
       "299": {
         "carouselOptionId": 299,
-        "workProjectSeriesSchemaId": 124,
+        "workProjectSchemaId": 124,
         "breakpoint": 30,
         "userCount": 14,
         "coursesNeeded": 1,
@@ -103775,7 +103775,7 @@
       },
       "300": {
         "carouselOptionId": 300,
-        "workProjectSeriesSchemaId": 69,
+        "workProjectSchemaId": 69,
         "breakpoint": 30,
         "userCount": 29,
         "coursesNeeded": 1,
@@ -103783,7 +103783,7 @@
       },
       "301": {
         "carouselOptionId": 301,
-        "workProjectSeriesSchemaId": 115,
+        "workProjectSchemaId": 115,
         "breakpoint": 30,
         "userCount": 26,
         "coursesNeeded": 1,
@@ -103791,7 +103791,7 @@
       },
       "302": {
         "carouselOptionId": 302,
-        "workProjectSeriesSchemaId": 116,
+        "workProjectSchemaId": 116,
         "breakpoint": 30,
         "userCount": 29,
         "coursesNeeded": 1,
@@ -103799,7 +103799,7 @@
       },
       "303": {
         "carouselOptionId": 303,
-        "workProjectSeriesSchemaId": 97,
+        "workProjectSchemaId": 97,
         "breakpoint": 30,
         "userCount": 17,
         "coursesNeeded": 1,
@@ -103807,7 +103807,7 @@
       },
       "304": {
         "carouselOptionId": 304,
-        "workProjectSeriesSchemaId": 88,
+        "workProjectSchemaId": 88,
         "breakpoint": 30,
         "userCount": 20,
         "coursesNeeded": 1,
@@ -103815,7 +103815,7 @@
       },
       "305": {
         "carouselOptionId": 305,
-        "workProjectSeriesSchemaId": 122,
+        "workProjectSchemaId": 122,
         "breakpoint": 30,
         "userCount": 14,
         "coursesNeeded": 1,
@@ -103823,7 +103823,7 @@
       },
       "317": {
         "carouselOptionId": 317,
-        "workProjectSeriesSchemaId": 102,
+        "workProjectSchemaId": 102,
         "breakpoint": 30,
         "userCount": 14,
         "coursesNeeded": 1,
@@ -103831,7 +103831,7 @@
       },
       "318": {
         "carouselOptionId": 318,
-        "workProjectSeriesSchemaId": 132,
+        "workProjectSchemaId": 132,
         "breakpoint": 30,
         "userCount": 8,
         "coursesNeeded": 1,
@@ -103839,7 +103839,7 @@
       },
       "319": {
         "carouselOptionId": 319,
-        "workProjectSeriesSchemaId": 133,
+        "workProjectSchemaId": 133,
         "breakpoint": 30,
         "userCount": 6,
         "coursesNeeded": 1,
@@ -103847,7 +103847,7 @@
       },
       "320": {
         "carouselOptionId": 320,
-        "workProjectSeriesSchemaId": 124,
+        "workProjectSchemaId": 124,
         "breakpoint": 30,
         "userCount": 13,
         "coursesNeeded": 1,
@@ -103855,7 +103855,7 @@
       },
       "321": {
         "carouselOptionId": 321,
-        "workProjectSeriesSchemaId": 69,
+        "workProjectSchemaId": 69,
         "breakpoint": 30,
         "userCount": 38,
         "coursesNeeded": 2,
@@ -103863,7 +103863,7 @@
       },
       "322": {
         "carouselOptionId": 322,
-        "workProjectSeriesSchemaId": 115,
+        "workProjectSchemaId": 115,
         "breakpoint": 30,
         "userCount": 27,
         "coursesNeeded": 1,
@@ -103871,7 +103871,7 @@
       },
       "323": {
         "carouselOptionId": 323,
-        "workProjectSeriesSchemaId": 116,
+        "workProjectSchemaId": 116,
         "breakpoint": 30,
         "userCount": 29,
         "coursesNeeded": 1,
@@ -103879,7 +103879,7 @@
       },
       "324": {
         "carouselOptionId": 324,
-        "workProjectSeriesSchemaId": 97,
+        "workProjectSchemaId": 97,
         "breakpoint": 30,
         "userCount": 2,
         "coursesNeeded": 1,
@@ -103887,7 +103887,7 @@
       },
       "325": {
         "carouselOptionId": 325,
-        "workProjectSeriesSchemaId": 88,
+        "workProjectSchemaId": 88,
         "breakpoint": 30,
         "userCount": 5,
         "coursesNeeded": 1,
@@ -103895,7 +103895,7 @@
       },
       "326": {
         "carouselOptionId": 326,
-        "workProjectSeriesSchemaId": 122,
+        "workProjectSchemaId": 122,
         "breakpoint": 30,
         "userCount": 9,
         "coursesNeeded": 1,
@@ -103903,7 +103903,7 @@
       },
       "327": {
         "carouselOptionId": 327,
-        "workProjectSeriesSchemaId": 145,
+        "workProjectSchemaId": 145,
         "breakpoint": 30,
         "userCount": 15,
         "coursesNeeded": 1,
@@ -103911,7 +103911,7 @@
       },
       "328": {
         "carouselOptionId": 328,
-        "workProjectSeriesSchemaId": 141,
+        "workProjectSchemaId": 141,
         "breakpoint": 30,
         "userCount": 16,
         "coursesNeeded": 1,
@@ -103919,7 +103919,7 @@
       },
       "329": {
         "carouselOptionId": 329,
-        "workProjectSeriesSchemaId": 152,
+        "workProjectSchemaId": 152,
         "breakpoint": 30,
         "userCount": 10,
         "coursesNeeded": 1,
@@ -103927,7 +103927,7 @@
       },
       "331": {
         "carouselOptionId": 331,
-        "workProjectSeriesSchemaId": 111,
+        "workProjectSchemaId": 111,
         "breakpoint": 30,
         "userCount": 8,
         "coursesNeeded": 1,
@@ -103935,7 +103935,7 @@
       },
       "341": {
         "carouselOptionId": 341,
-        "workProjectSeriesSchemaId": 124,
+        "workProjectSchemaId": 124,
         "breakpoint": 30,
         "userCount": 10,
         "coursesNeeded": 1,
@@ -103943,7 +103943,7 @@
       },
       "343": {
         "carouselOptionId": 343,
-        "workProjectSeriesSchemaId": 115,
+        "workProjectSchemaId": 115,
         "breakpoint": 30,
         "userCount": 22,
         "coursesNeeded": 1,
@@ -103951,7 +103951,7 @@
       },
       "344": {
         "carouselOptionId": 344,
-        "workProjectSeriesSchemaId": 116,
+        "workProjectSchemaId": 116,
         "breakpoint": 30,
         "userCount": 44,
         "coursesNeeded": 2,
@@ -103959,7 +103959,7 @@
       },
       "345": {
         "carouselOptionId": 345,
-        "workProjectSeriesSchemaId": 97,
+        "workProjectSchemaId": 97,
         "breakpoint": 30,
         "userCount": 20,
         "coursesNeeded": 1,
@@ -103967,7 +103967,7 @@
       },
       "346": {
         "carouselOptionId": 346,
-        "workProjectSeriesSchemaId": 88,
+        "workProjectSchemaId": 88,
         "breakpoint": 30,
         "userCount": 22,
         "coursesNeeded": 1,
@@ -103975,7 +103975,7 @@
       },
       "347": {
         "carouselOptionId": 347,
-        "workProjectSeriesSchemaId": 122,
+        "workProjectSchemaId": 122,
         "breakpoint": 30,
         "userCount": 16,
         "coursesNeeded": 1,
@@ -103983,7 +103983,7 @@
       },
       "348": {
         "carouselOptionId": 348,
-        "workProjectSeriesSchemaId": 145,
+        "workProjectSchemaId": 145,
         "breakpoint": 30,
         "userCount": 15,
         "coursesNeeded": 1,
@@ -103991,7 +103991,7 @@
       },
       "349": {
         "carouselOptionId": 349,
-        "workProjectSeriesSchemaId": 141,
+        "workProjectSchemaId": 141,
         "breakpoint": 30,
         "userCount": 14,
         "coursesNeeded": 1,
@@ -103999,7 +103999,7 @@
       },
       "350": {
         "carouselOptionId": 350,
-        "workProjectSeriesSchemaId": 152,
+        "workProjectSchemaId": 152,
         "breakpoint": 30,
         "userCount": 9,
         "coursesNeeded": 1,
@@ -104007,7 +104007,7 @@
       },
       "351": {
         "carouselOptionId": 351,
-        "workProjectSeriesSchemaId": 137,
+        "workProjectSchemaId": 137,
         "breakpoint": 30,
         "userCount": 15,
         "coursesNeeded": 1,
@@ -104015,7 +104015,7 @@
       },
       "352": {
         "carouselOptionId": 352,
-        "workProjectSeriesSchemaId": 111,
+        "workProjectSchemaId": 111,
         "breakpoint": 30,
         "userCount": 4,
         "coursesNeeded": 1,
@@ -104023,7 +104023,7 @@
       },
       "353": {
         "carouselOptionId": 353,
-        "workProjectSeriesSchemaId": 117,
+        "workProjectSchemaId": 117,
         "breakpoint": 30,
         "userCount": 5,
         "coursesNeeded": 1,
@@ -104031,7 +104031,7 @@
       },
       "354": {
         "carouselOptionId": 354,
-        "workProjectSeriesSchemaId": 77,
+        "workProjectSchemaId": 77,
         "breakpoint": 30,
         "userCount": 2,
         "coursesNeeded": 1,
@@ -104039,7 +104039,7 @@
       },
       "355": {
         "carouselOptionId": 355,
-        "workProjectSeriesSchemaId": 71,
+        "workProjectSchemaId": 71,
         "breakpoint": 30,
         "userCount": 2,
         "coursesNeeded": 1,
@@ -104047,7 +104047,7 @@
       },
       "357": {
         "carouselOptionId": 357,
-        "workProjectSeriesSchemaId": 79,
+        "workProjectSchemaId": 79,
         "breakpoint": 30,
         "userCount": 27,
         "coursesNeeded": 1,
@@ -104055,7 +104055,7 @@
       },
       "358": {
         "carouselOptionId": 358,
-        "workProjectSeriesSchemaId": 83,
+        "workProjectSchemaId": 83,
         "breakpoint": 30,
         "userCount": 24,
         "coursesNeeded": 1,
@@ -104063,7 +104063,7 @@
       },
       "359": {
         "carouselOptionId": 359,
-        "workProjectSeriesSchemaId": 108,
+        "workProjectSchemaId": 108,
         "breakpoint": 30,
         "userCount": 26,
         "coursesNeeded": 1,
@@ -104071,7 +104071,7 @@
       },
       "360": {
         "carouselOptionId": 360,
-        "workProjectSeriesSchemaId": 142,
+        "workProjectSchemaId": 142,
         "breakpoint": 30,
         "userCount": 26,
         "coursesNeeded": 1,
@@ -104079,7 +104079,7 @@
       },
       "361": {
         "carouselOptionId": 361,
-        "workProjectSeriesSchemaId": 99,
+        "workProjectSchemaId": 99,
         "breakpoint": 30,
         "userCount": 26,
         "coursesNeeded": 1,
@@ -104087,7 +104087,7 @@
       },
       "362": {
         "carouselOptionId": 362,
-        "workProjectSeriesSchemaId": 150,
+        "workProjectSchemaId": 150,
         "breakpoint": 30,
         "userCount": 26,
         "coursesNeeded": 1,
@@ -104095,7 +104095,7 @@
       },
       "363": {
         "carouselOptionId": 363,
-        "workProjectSeriesSchemaId": 103,
+        "workProjectSchemaId": 103,
         "breakpoint": 30,
         "userCount": 25,
         "coursesNeeded": 1,
@@ -104103,7 +104103,7 @@
       },
       "366": {
         "carouselOptionId": 366,
-        "workProjectSeriesSchemaId": 83,
+        "workProjectSchemaId": 83,
         "breakpoint": 30,
         "userCount": 24,
         "coursesNeeded": 1,
@@ -104111,7 +104111,7 @@
       },
       "367": {
         "carouselOptionId": 367,
-        "workProjectSeriesSchemaId": 108,
+        "workProjectSchemaId": 108,
         "breakpoint": 30,
         "userCount": 27,
         "coursesNeeded": 1,
@@ -104119,7 +104119,7 @@
       },
       "368": {
         "carouselOptionId": 368,
-        "workProjectSeriesSchemaId": 142,
+        "workProjectSchemaId": 142,
         "breakpoint": 30,
         "userCount": 17,
         "coursesNeeded": 1,
@@ -104127,7 +104127,7 @@
       },
       "369": {
         "carouselOptionId": 369,
-        "workProjectSeriesSchemaId": 99,
+        "workProjectSchemaId": 99,
         "breakpoint": 30,
         "userCount": 25,
         "coursesNeeded": 1,
@@ -104135,7 +104135,7 @@
       },
       "370": {
         "carouselOptionId": 370,
-        "workProjectSeriesSchemaId": 150,
+        "workProjectSchemaId": 150,
         "breakpoint": 30,
         "userCount": 26,
         "coursesNeeded": 1,
@@ -104143,7 +104143,7 @@
       },
       "371": {
         "carouselOptionId": 371,
-        "workProjectSeriesSchemaId": 103,
+        "workProjectSchemaId": 103,
         "breakpoint": 30,
         "userCount": 15,
         "coursesNeeded": 1,
@@ -104151,7 +104151,7 @@
       },
       "372": {
         "carouselOptionId": 372,
-        "workProjectSeriesSchemaId": 73,
+        "workProjectSchemaId": 73,
         "breakpoint": 30,
         "userCount": 17,
         "coursesNeeded": 1,
@@ -104159,7 +104159,7 @@
       },
       "373": {
         "carouselOptionId": 373,
-        "workProjectSeriesSchemaId": 89,
+        "workProjectSchemaId": 89,
         "breakpoint": 30,
         "userCount": 16,
         "coursesNeeded": 1,
@@ -104167,7 +104167,7 @@
       },
       "374": {
         "carouselOptionId": 374,
-        "workProjectSeriesSchemaId": 128,
+        "workProjectSchemaId": 128,
         "breakpoint": 30,
         "userCount": 13,
         "coursesNeeded": 1,
@@ -104175,7 +104175,7 @@
       },
       "376": {
         "carouselOptionId": 376,
-        "workProjectSeriesSchemaId": 142,
+        "workProjectSchemaId": 142,
         "breakpoint": 30,
         "userCount": 24,
         "coursesNeeded": 1,
@@ -104183,7 +104183,7 @@
       },
       "377": {
         "carouselOptionId": 377,
-        "workProjectSeriesSchemaId": 99,
+        "workProjectSchemaId": 99,
         "breakpoint": 30,
         "userCount": 25,
         "coursesNeeded": 1,
@@ -104191,7 +104191,7 @@
       },
       "378": {
         "carouselOptionId": 378,
-        "workProjectSeriesSchemaId": 150,
+        "workProjectSchemaId": 150,
         "breakpoint": 30,
         "userCount": 25,
         "coursesNeeded": 1,
@@ -104199,7 +104199,7 @@
       },
       "379": {
         "carouselOptionId": 379,
-        "workProjectSeriesSchemaId": 103,
+        "workProjectSchemaId": 103,
         "breakpoint": 30,
         "userCount": 15,
         "coursesNeeded": 1,
@@ -104207,7 +104207,7 @@
       },
       "380": {
         "carouselOptionId": 380,
-        "workProjectSeriesSchemaId": 73,
+        "workProjectSchemaId": 73,
         "breakpoint": 30,
         "userCount": 23,
         "coursesNeeded": 1,
@@ -104215,7 +104215,7 @@
       },
       "381": {
         "carouselOptionId": 381,
-        "workProjectSeriesSchemaId": 89,
+        "workProjectSchemaId": 89,
         "breakpoint": 30,
         "userCount": 24,
         "coursesNeeded": 1,
@@ -104223,7 +104223,7 @@
       },
       "382": {
         "carouselOptionId": 382,
-        "workProjectSeriesSchemaId": 128,
+        "workProjectSchemaId": 128,
         "breakpoint": 30,
         "userCount": 23,
         "coursesNeeded": 1,
@@ -104231,7 +104231,7 @@
       },
       "383": {
         "carouselOptionId": 383,
-        "workProjectSeriesSchemaId": 120,
+        "workProjectSchemaId": 120,
         "breakpoint": 30,
         "userCount": 21,
         "coursesNeeded": 1,
@@ -104239,7 +104239,7 @@
       },
       "385": {
         "carouselOptionId": 385,
-        "workProjectSeriesSchemaId": 99,
+        "workProjectSchemaId": 99,
         "breakpoint": 30,
         "userCount": 26,
         "coursesNeeded": 1,
@@ -104247,7 +104247,7 @@
       },
       "386": {
         "carouselOptionId": 386,
-        "workProjectSeriesSchemaId": 150,
+        "workProjectSchemaId": 150,
         "breakpoint": 30,
         "userCount": 25,
         "coursesNeeded": 1,
@@ -104255,7 +104255,7 @@
       },
       "387": {
         "carouselOptionId": 387,
-        "workProjectSeriesSchemaId": 103,
+        "workProjectSchemaId": 103,
         "breakpoint": 30,
         "userCount": 25,
         "coursesNeeded": 1,
@@ -104263,7 +104263,7 @@
       },
       "388": {
         "carouselOptionId": 388,
-        "workProjectSeriesSchemaId": 73,
+        "workProjectSchemaId": 73,
         "breakpoint": 30,
         "userCount": 22,
         "coursesNeeded": 1,
@@ -104271,7 +104271,7 @@
       },
       "389": {
         "carouselOptionId": 389,
-        "workProjectSeriesSchemaId": 89,
+        "workProjectSchemaId": 89,
         "breakpoint": 30,
         "userCount": 19,
         "coursesNeeded": 1,
@@ -104279,7 +104279,7 @@
       },
       "390": {
         "carouselOptionId": 390,
-        "workProjectSeriesSchemaId": 128,
+        "workProjectSchemaId": 128,
         "breakpoint": 30,
         "userCount": 12,
         "coursesNeeded": 1,
@@ -104287,7 +104287,7 @@
       },
       "391": {
         "carouselOptionId": 391,
-        "workProjectSeriesSchemaId": 120,
+        "workProjectSchemaId": 120,
         "breakpoint": 30,
         "userCount": 19,
         "coursesNeeded": 1,
@@ -104295,7 +104295,7 @@
       },
       "392": {
         "carouselOptionId": 392,
-        "workProjectSeriesSchemaId": 129,
+        "workProjectSchemaId": 129,
         "breakpoint": 30,
         "userCount": 32,
         "coursesNeeded": 2,
@@ -104303,7 +104303,7 @@
       },
       "393": {
         "carouselOptionId": 393,
-        "workProjectSeriesSchemaId": 151,
+        "workProjectSchemaId": 151,
         "breakpoint": 30,
         "userCount": 26,
         "coursesNeeded": 1,
@@ -104311,7 +104311,7 @@
       },
       "394": {
         "carouselOptionId": 394,
-        "workProjectSeriesSchemaId": 90,
+        "workProjectSchemaId": 90,
         "breakpoint": 30,
         "userCount": 25,
         "coursesNeeded": 1,
@@ -104319,7 +104319,7 @@
       },
       "395": {
         "carouselOptionId": 395,
-        "workProjectSeriesSchemaId": 118,
+        "workProjectSchemaId": 118,
         "breakpoint": 30,
         "userCount": 26,
         "coursesNeeded": 1,
@@ -104327,7 +104327,7 @@
       },
       "396": {
         "carouselOptionId": 396,
-        "workProjectSeriesSchemaId": 81,
+        "workProjectSchemaId": 81,
         "breakpoint": 30,
         "userCount": 29,
         "coursesNeeded": 1,
@@ -104335,7 +104335,7 @@
       },
       "397": {
         "carouselOptionId": 397,
-        "workProjectSeriesSchemaId": 80,
+        "workProjectSchemaId": 80,
         "breakpoint": 30,
         "userCount": 29,
         "coursesNeeded": 1,
@@ -104343,7 +104343,7 @@
       },
       "398": {
         "carouselOptionId": 398,
-        "workProjectSeriesSchemaId": 68,
+        "workProjectSchemaId": 68,
         "breakpoint": 30,
         "userCount": 45,
         "coursesNeeded": 2,
@@ -104351,7 +104351,7 @@
       },
       "402": {
         "carouselOptionId": 402,
-        "workProjectSeriesSchemaId": 90,
+        "workProjectSchemaId": 90,
         "breakpoint": 30,
         "userCount": 24,
         "coursesNeeded": 1,
@@ -104359,7 +104359,7 @@
       },
       "403": {
         "carouselOptionId": 403,
-        "workProjectSeriesSchemaId": 118,
+        "workProjectSchemaId": 118,
         "breakpoint": 30,
         "userCount": 15,
         "coursesNeeded": 1,
@@ -104367,7 +104367,7 @@
       },
       "404": {
         "carouselOptionId": 404,
-        "workProjectSeriesSchemaId": 81,
+        "workProjectSchemaId": 81,
         "breakpoint": 30,
         "userCount": 28,
         "coursesNeeded": 1,
@@ -104375,7 +104375,7 @@
       },
       "405": {
         "carouselOptionId": 405,
-        "workProjectSeriesSchemaId": 80,
+        "workProjectSchemaId": 80,
         "breakpoint": 30,
         "userCount": 41,
         "coursesNeeded": 2,
@@ -104383,7 +104383,7 @@
       },
       "406": {
         "carouselOptionId": 406,
-        "workProjectSeriesSchemaId": 68,
+        "workProjectSchemaId": 68,
         "breakpoint": 30,
         "userCount": 29,
         "coursesNeeded": 1,
@@ -104391,7 +104391,7 @@
       },
       "407": {
         "carouselOptionId": 407,
-        "workProjectSeriesSchemaId": 125,
+        "workProjectSchemaId": 125,
         "breakpoint": 30,
         "userCount": 22,
         "coursesNeeded": 1,
@@ -104399,7 +104399,7 @@
       },
       "408": {
         "carouselOptionId": 408,
-        "workProjectSeriesSchemaId": 106,
+        "workProjectSchemaId": 106,
         "breakpoint": 30,
         "userCount": 21,
         "coursesNeeded": 1,
@@ -104407,7 +104407,7 @@
       },
       "411": {
         "carouselOptionId": 411,
-        "workProjectSeriesSchemaId": 118,
+        "workProjectSchemaId": 118,
         "breakpoint": 30,
         "userCount": 25,
         "coursesNeeded": 1,

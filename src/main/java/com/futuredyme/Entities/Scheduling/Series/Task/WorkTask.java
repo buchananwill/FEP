@@ -30,11 +30,11 @@ import java.util.*;
         name = WorkTask.WORK_TASK_SERIES_GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "id"),
-                @NamedAttributeNode(value = "workProject", subgraph = "workProjectSeries.subgraph"),
+                @NamedAttributeNode(value = "workProject", subgraph = "workProject.subgraph"),
         },
         subgraphs = {
                 @NamedSubgraph(
-                        name = "workProjectSeries.subgraph",
+                        name = "workProject.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode(value = "workSchema")
                         }

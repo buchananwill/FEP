@@ -21,7 +21,7 @@ import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.FlexibleEntryToken;
 import com.futuredyme.Scheduling.TaskSources.Factories.AbstractSchemaNodeFactory;
 import com.futuredyme.Scheduling.TaskSources.Factories.Managers.AggregateCycleTessellatable;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.TaskSourceVisitor;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
@@ -46,16 +46,16 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     private final Set<WorkSchemaNodeTaskSource> taskSources;
     private final CarouselFactoryFeeManager carouselFactoryFeeManager = new CarouselFactoryFeeManager(this, this::getAllocationContext);
     private final Map<
-            TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>,
+            TaskRequest<WorkProjectFactory, CycleWorkerGrouping>,
             Map<
                     WorkSchemaNodeTaskSource,
-                    FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>
+                    FlexibleEntryToken<WorkProjectFactory, CycleWorkerGrouping>
                     >
             > flexibleTaskRequestMap = new HashMap<>();
-    private final Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>>> outerTaskToMiddleWareTaskMap = new HashMap<>();
+    private final Map<TaskRequest<WorkProjectFactory, CycleWorkerGrouping>, Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectFactory, CycleWorkerGrouping>>> outerTaskToMiddleWareTaskMap = new HashMap<>();
     private final Set<Observer> observers = new HashSet<>();
-    private final WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> workerDomainManager;
-    private final EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> entryTokenManager;
+    private final WorkerDomainManager<WorkProjectFactory, CycleWorkerGrouping> workerDomainManager;
+    private final EntryTokenManager<WorkProjectFactory, CycleWorkerGrouping> entryTokenManager;
 
     public CarouselSchemaNodeFactory(Set<WorkSchemaNodeTaskSource> taskSources, WorkSchemaNodeDto workSchemaNode, SchedulingContext schedulingContext) {
         super(workSchemaNode, schedulingContext);
@@ -68,22 +68,22 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     }
 
     @Override
-    public void setWorkTypeBandwidthMap(Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTypeIndexToBandwidthMap) {
+    public void setWorkTypeBandwidthMap(Map<TaskRequest<WorkProjectFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTypeIndexToBandwidthMap) {
         super.setWorkTypeBandwidthMap(workTypeIndexToBandwidthMap);
         shareWorkTypeMapWithDescendants(taskSources, workTypeIndexToBandwidthMap);
     }
 
-    private void shareWorkTypeMapWithDescendants(Set<WorkSchemaNodeTaskSource> taskSources, Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTypeBandwidthMap) {
+    private void shareWorkTypeMapWithDescendants(Set<WorkSchemaNodeTaskSource> taskSources, Map<TaskRequest<WorkProjectFactory, CycleWorkerGrouping>, Map<Integer, Integer>> workTypeBandwidthMap) {
         for (WorkSchemaNodeTaskSource taskSource : taskSources) {
             taskSource.setWorkTypeBandwidthMap(workTypeBandwidthMap);
         }
     }
 
-    protected Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkSchemaNodeTaskSource, FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>>> getFlexibleTaskRequestMap() {
+    protected Map<TaskRequest<WorkProjectFactory, CycleWorkerGrouping>, Map<WorkSchemaNodeTaskSource, FlexibleEntryToken<WorkProjectFactory, CycleWorkerGrouping>>> getFlexibleTaskRequestMap() {
         return flexibleTaskRequestMap;
     }
 
-    protected Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>>> getOuterTaskToMiddleWareTaskMap() {
+    protected Map<TaskRequest<WorkProjectFactory, CycleWorkerGrouping>, Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectFactory, CycleWorkerGrouping>>> getOuterTaskToMiddleWareTaskMap() {
         return outerTaskToMiddleWareTaskMap;
     }
 
@@ -115,8 +115,8 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     }
 
     @Override
-    public List<Integer> getWorkTypeZeroIndicesForRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskSourceTaskRequestMap = outerTaskToMiddleWareTaskMap.get(taskRequest);
+    public List<Integer> getWorkTypeZeroIndicesForRequest(TaskRequest<WorkProjectFactory, CycleWorkerGrouping> taskRequest) {
+        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectFactory, CycleWorkerGrouping>> taskSourceTaskRequestMap = outerTaskToMiddleWareTaskMap.get(taskRequest);
         return taskSourceTaskRequestMap.entrySet().stream()
                 .flatMap(entry -> entry.getKey().getWorkTypeZeroIndicesForRequest(entry.getValue()).stream())
                 .toList();
@@ -124,7 +124,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     }
 
     @Override
-    public double offerFee(CycleWorkerGrouping cycleWorkerGrouping, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+    public double offerFee(CycleWorkerGrouping cycleWorkerGrouping, TaskRequest<WorkProjectFactory, CycleWorkerGrouping> taskRequest) {
       return carouselFactoryFeeManager.offerFee(cycleWorkerGrouping, taskRequest);
     }
 
@@ -135,7 +135,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
 
 
     @Override
-    public int getTotalTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+    public int getTotalTaskBandwidth(TaskRequest<WorkProjectFactory, CycleWorkerGrouping> taskRequest) {
         return outerTaskToMiddleWareTaskMap.get(taskRequest)
                 .entrySet().stream()
                 .map(entry -> entry.getKey().getTotalTaskBandwidth(entry.getValue()))
@@ -145,7 +145,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     }
 
     @Override
-    public int getMaxTaskBandwidth(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+    public int getMaxTaskBandwidth(TaskRequest<WorkProjectFactory, CycleWorkerGrouping> taskRequest) {
         int maxAssetClassBandwidth = Math.toIntExact(getWorkTypeZeroIndicesForRequest(taskRequest)
                 .stream()
                 .map(wtt -> getAllocationContext().getAssetClassificationZeroIndexForWorkTypeIndex(wtt))
@@ -168,7 +168,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
 
 
     @Override
-    public List<WorkProjectSeriesFactory> getNodeLinks() {
+    public List<WorkProjectFactory> getNodeLinks() {
         return taskSources.stream()
                 .map(TaskSource::getNodeLinks)
                 .flatMap(List::stream)
@@ -176,7 +176,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     }
 
     @Override
-    public List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> getUnusedTokenList() {
+    public List<EntryToken<WorkProjectFactory, CycleWorkerGrouping>> getUnusedTokenList() {
         return this.entryTokenManager.peekUnusedTokenQueue();
     }
 
@@ -192,46 +192,46 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
 
 
     @Override
-    public void receiveWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+    public void receiveWorkerGrouping(@NotNull WorkerGrouping<WorkProjectFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectFactory, CycleWorkerGrouping> taskRequest) {
         super.receiveWorkerGrouping(workerGrouping, taskRequest);
         CycleWorkerGrouping cycleWorkerGrouping = workerGrouping.unboxWorkerGrouping(taskRequest);
 
-        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> definitelyATaskRequestMap = outerTaskToMiddleWareTaskMap.get(taskRequest);
+        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectFactory, CycleWorkerGrouping>> definitelyATaskRequestMap = outerTaskToMiddleWareTaskMap.get(taskRequest);
 
         Set<WorkSchemaNodeTaskSource> cycleFactories = definitelyATaskRequestMap.keySet();
 
-        Map<WorkSchemaNodeTaskSource, FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> flexibleEntryTokens = flexibleTaskRequestMap.get(taskRequest);
+        Map<WorkSchemaNodeTaskSource, FlexibleEntryToken<WorkProjectFactory, CycleWorkerGrouping>> flexibleEntryTokens = flexibleTaskRequestMap.get(taskRequest);
 
         boolean checkForFlexi = flexibleEntryTokens != null;
 
-        for (WorkSchemaNodeTaskSource workProjectSeriesFactory : cycleFactories) {
+        for (WorkSchemaNodeTaskSource workProjectFactory : cycleFactories) {
 
-            Optional<FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> optionalCycleFactoryFlexibleEntryToken = Optional.empty();
+            Optional<FlexibleEntryToken<WorkProjectFactory, CycleWorkerGrouping>> optionalCycleFactoryFlexibleEntryToken = Optional.empty();
             if (checkForFlexi) {
-                optionalCycleFactoryFlexibleEntryToken = Optional.ofNullable(flexibleEntryTokens.get(workProjectSeriesFactory));
+                optionalCycleFactoryFlexibleEntryToken = Optional.ofNullable(flexibleEntryTokens.get(workProjectFactory));
             }
             if (optionalCycleFactoryFlexibleEntryToken.isPresent()) {
                     CycleSubspanGroupIndexDto optimalGroup = optionalCycleFactoryFlexibleEntryToken.get().getOptimalGroup(cycleWorkerGrouping.getCycleSubspanGroupIndexDto());
-                    workProjectSeriesFactory.receiveWorkerGrouping(new CycleWorkerGrouping(optimalGroup), optionalCycleFactoryFlexibleEntryToken.get().getTaskRequest());
+                    workProjectFactory.receiveWorkerGrouping(new CycleWorkerGrouping(optimalGroup), optionalCycleFactoryFlexibleEntryToken.get().getTaskRequest());
             } else {
-                workProjectSeriesFactory.receiveWorkerGrouping(workerGrouping, taskRequest);
+                workProjectFactory.receiveWorkerGrouping(workerGrouping, taskRequest);
             }
         }
         tessellatable.getAssignedWorkers().addAll(workerGrouping.getWorkers());
     }
 
     @Override
-    public void recallWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> outerTaskRequest) {
+    public void recallWorkerGrouping(@NotNull WorkerGrouping<WorkProjectFactory, CycleWorkerGrouping> workerGrouping, @NotNull TaskRequest<WorkProjectFactory, CycleWorkerGrouping> outerTaskRequest) {
 
         Set<WorkSchemaNodeTaskSource> cycleFactories = outerTaskToMiddleWareTaskMap.get(outerTaskRequest).keySet();
 
-        Map<WorkSchemaNodeTaskSource, FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> flexibleEntryTokens = flexibleTaskRequestMap.get(outerTaskRequest);
+        Map<WorkSchemaNodeTaskSource, FlexibleEntryToken<WorkProjectFactory, CycleWorkerGrouping>> flexibleEntryTokens = flexibleTaskRequestMap.get(outerTaskRequest);
 
         boolean checkForFlexi = flexibleEntryTokens != null;
 
         for (WorkSchemaNodeTaskSource taskSource : cycleFactories) {
-            TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> definitelyATaskRequest = retrieveMiddleWareTaskRequest(outerTaskRequest, taskSource);
-            Optional<FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> optionalCycleFactoryFlexibleEntryToken = Optional.empty();
+            TaskRequest<WorkProjectFactory, CycleWorkerGrouping> definitelyATaskRequest = retrieveMiddleWareTaskRequest(outerTaskRequest, taskSource);
+            Optional<FlexibleEntryToken<WorkProjectFactory, CycleWorkerGrouping>> optionalCycleFactoryFlexibleEntryToken = Optional.empty();
             if (checkForFlexi) {
                 optionalCycleFactoryFlexibleEntryToken = Optional.ofNullable(flexibleEntryTokens.get(taskSource));
             }
@@ -249,17 +249,17 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     }
 
     @Override
-    protected Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> getCanTessellate() {
+    protected Set<Worker<WorkProjectFactory, CycleWorkerGrouping>> getCanTessellate() {
         return tessellatable.getShape();
     }
 
     @Override
-    public WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> getWorkerDomainManager() {
+    public WorkerDomainManager<WorkProjectFactory, CycleWorkerGrouping> getWorkerDomainManager() {
         return workerDomainManager;
     }
 
     @Override
-    protected EntryTokenManager<WorkProjectSeriesFactory, CycleWorkerGrouping> getEntryTokenManager() {
+    protected EntryTokenManager<WorkProjectFactory, CycleWorkerGrouping> getEntryTokenManager() {
         return this.entryTokenManager;
     }
 
@@ -269,11 +269,11 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         notifyFullStack();
     }
 
-    private void recordMatchingTaskRequests(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+    private void recordMatchingTaskRequests(TaskRequest<WorkProjectFactory, CycleWorkerGrouping> taskRequest) {
         int sizeOfThisToken = taskRequest.getEntryTokenSize();
         if (getBoxConstrainingCycle()==null) throw new IllegalStateException("Cannot process this method without a box - need to know nesting.");
 
-        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> fullSizeTaskRequestMap = taskSources.stream().filter(
+        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectFactory, CycleWorkerGrouping>> fullSizeTaskRequestMap = taskSources.stream().filter(
                         cycleFactory -> cycleFactory.hasTokensOfSize(sizeOfThisToken)
                 )
                 .collect(Collectors.toMap(
@@ -281,20 +281,20 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
                         cycleFactory -> cycleFactory.getTaskRequest(sizeOfThisToken)
                 ));
 
-        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> completeTaskRequestMap = new HashMap<>(fullSizeTaskRequestMap);
+        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectFactory, CycleWorkerGrouping>> completeTaskRequestMap = new HashMap<>(fullSizeTaskRequestMap);
 
         // How do I get from the Outer task request to the original task request?
         if (sizeOfThisToken > 1) {
-            Set<WorkSchemaNodeTaskSource> workProjectSeriesFactoryHashSet = new HashSet<>(taskSources);
-            workProjectSeriesFactoryHashSet.removeAll(fullSizeTaskRequestMap.keySet());
-            if (!workProjectSeriesFactoryHashSet.isEmpty()) {
-                ArrayDeque<WorkSchemaNodeTaskSource> workProjectSeriesFactoryArrayDeque = new ArrayDeque<>(workProjectSeriesFactoryHashSet);
-                while (!workProjectSeriesFactoryArrayDeque.isEmpty()) {
-                    WorkSchemaNodeTaskSource poll = workProjectSeriesFactoryArrayDeque.poll();
-                    TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> originalRequest = poll.getTaskRequest();
+            Set<WorkSchemaNodeTaskSource> workProjectFactoryHashSet = new HashSet<>(taskSources);
+            workProjectFactoryHashSet.removeAll(fullSizeTaskRequestMap.keySet());
+            if (!workProjectFactoryHashSet.isEmpty()) {
+                ArrayDeque<WorkSchemaNodeTaskSource> workProjectFactoryArrayDeque = new ArrayDeque<>(workProjectFactoryHashSet);
+                while (!workProjectFactoryArrayDeque.isEmpty()) {
+                    WorkSchemaNodeTaskSource poll = workProjectFactoryArrayDeque.poll();
+                    TaskRequest<WorkProjectFactory, CycleWorkerGrouping> originalRequest = poll.getTaskRequest();
 
-                    FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryFlexibleEntryToken = new FlexibleEntryToken<>(sizeOfThisToken, originalRequest);
-                    TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> flexibleTaskRequest = new TaskRequest<>(poll, cycleFactoryFlexibleEntryToken);
+                    FlexibleEntryToken<WorkProjectFactory, CycleWorkerGrouping> cycleFactoryFlexibleEntryToken = new FlexibleEntryToken<>(sizeOfThisToken, originalRequest);
+                    TaskRequest<WorkProjectFactory, CycleWorkerGrouping> flexibleTaskRequest = new TaskRequest<>(poll, cycleFactoryFlexibleEntryToken);
                     flexibleTaskRequestMap.computeIfAbsent(taskRequest, k -> new HashMap<>()).put(poll, cycleFactoryFlexibleEntryToken);
 
                     completeTaskRequestMap.put(poll, flexibleTaskRequest);
@@ -310,7 +310,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
 
 
 
-        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskSourceTaskRequestMap = completeTaskRequestMap.entrySet().stream().collect(Collectors.toMap(
+        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectFactory, CycleWorkerGrouping>> taskSourceTaskRequestMap = completeTaskRequestMap.entrySet().stream().collect(Collectors.toMap(
                 Map.Entry::getKey,
                 Map.Entry::getValue
         ));
@@ -320,7 +320,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
 
 
 
-    private TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> retrieveMiddleWareTaskRequest(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> outerTaskRequest, WorkSchemaNodeTaskSource taskSource) {
+    private TaskRequest<WorkProjectFactory, CycleWorkerGrouping> retrieveMiddleWareTaskRequest(TaskRequest<WorkProjectFactory, CycleWorkerGrouping> outerTaskRequest, WorkSchemaNodeTaskSource taskSource) {
         return outerTaskToMiddleWareTaskMap.get(outerTaskRequest).get(taskSource);
     }
 
@@ -345,8 +345,8 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         }
     }
 
-    protected TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> processTaskRequestQuery(Integer size) {
-        TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> task;
+    protected TaskRequest<WorkProjectFactory, CycleWorkerGrouping> processTaskRequestQuery(Integer size) {
+        TaskRequest<WorkProjectFactory, CycleWorkerGrouping> task;
         if (size == null) {
             task = getEntryTokenManager().getNextUnallocatedTask();
         } else {
@@ -359,21 +359,21 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
         return task;
     }
 
-    private void aggregateTaskRequestBandwidths(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> task) {
-        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> workSchemaNodeTaskSourceTaskRequestMap = outerTaskToMiddleWareTaskMap.get(task);
-        Map<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>, Map<Integer, Integer>> taskRequestToBandwidthMap = getWorkTypeIndexBandwidthMapForTaskRequest();
+    private void aggregateTaskRequestBandwidths(TaskRequest<WorkProjectFactory, CycleWorkerGrouping> task) {
+        Map<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectFactory, CycleWorkerGrouping>> workSchemaNodeTaskSourceTaskRequestMap = outerTaskToMiddleWareTaskMap.get(task);
+        Map<TaskRequest<WorkProjectFactory, CycleWorkerGrouping>, Map<Integer, Integer>> taskRequestToBandwidthMap = getWorkTypeIndexBandwidthMapForTaskRequest();
         Map<Integer, Integer> aggregateMap = taskRequestToBandwidthMap.computeIfAbsent(task, k -> new HashMap<>());
-        Map<WorkSchemaNodeTaskSource, FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> workSchemaNodeTaskSourceFlexibleEntryTokenMap = flexibleTaskRequestMap.get(task);
+        Map<WorkSchemaNodeTaskSource, FlexibleEntryToken<WorkProjectFactory, CycleWorkerGrouping>> workSchemaNodeTaskSourceFlexibleEntryTokenMap = flexibleTaskRequestMap.get(task);
 
-        Function<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> middlewareToOriginalRequestFunction = (source -> {
-            TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> middleWareTaskRequest = retrieveMiddleWareTaskRequest(task, source);
-        FlexibleEntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping> flexibleTokenOrNull = workSchemaNodeTaskSourceFlexibleEntryTokenMap == null ? null : workSchemaNodeTaskSourceFlexibleEntryTokenMap.get(source);
+        Function<WorkSchemaNodeTaskSource, TaskRequest<WorkProjectFactory, CycleWorkerGrouping>> middlewareToOriginalRequestFunction = (source -> {
+            TaskRequest<WorkProjectFactory, CycleWorkerGrouping> middleWareTaskRequest = retrieveMiddleWareTaskRequest(task, source);
+        FlexibleEntryToken<WorkProjectFactory, CycleWorkerGrouping> flexibleTokenOrNull = workSchemaNodeTaskSourceFlexibleEntryTokenMap == null ? null : workSchemaNodeTaskSourceFlexibleEntryTokenMap.get(source);
         return flexibleTokenOrNull == null ? middleWareTaskRequest : flexibleTokenOrNull.getTaskRequest();
         });
 
         // First aggregate all the values.
         for (WorkSchemaNodeTaskSource source : workSchemaNodeTaskSourceTaskRequestMap.keySet()) {
-            TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest = middlewareToOriginalRequestFunction.apply(source);
+            TaskRequest<WorkProjectFactory, CycleWorkerGrouping> taskRequest = middlewareToOriginalRequestFunction.apply(source);
             Map<Integer, Integer> taskTypeIntegerMap = taskRequestToBandwidthMap.get(taskRequest);
             if (taskTypeIntegerMap == null) {
                 throw new IllegalStateException("How is null?");
@@ -386,7 +386,7 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
 
         // Then replace everyone's map with the aggregate map.
         for (WorkSchemaNodeTaskSource value : workSchemaNodeTaskSourceTaskRequestMap.keySet()) {
-            TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest = middlewareToOriginalRequestFunction.apply(value);
+            TaskRequest<WorkProjectFactory, CycleWorkerGrouping> taskRequest = middlewareToOriginalRequestFunction.apply(value);
             taskRequestToBandwidthMap.put(taskRequest, aggregateMap);
         }
     }
@@ -401,12 +401,12 @@ public class CarouselSchemaNodeFactory extends AbstractSchemaNodeFactory impleme
     }
 
     @Override
-    public List<WorkProjectAssignment> mapToAssignment(BiFunction<WorkProjectSeriesFactory, com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto, WorkProjectAssignment> assignmentMapper) {
+    public List<WorkProjectAssignment> mapToAssignment(BiFunction<WorkProjectFactory, com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto, WorkProjectAssignment> assignmentMapper) {
         return taskSources.stream().map(source -> source.mapToAssignment(assignmentMapper)).flatMap(List::stream).toList();
     }
 
 
-    public Set<WorkProjectSeriesFactory> getFactories() {
+    public Set<WorkProjectFactory> getFactories() {
         return new HashSet<>(getNodeLinks());
     }
 

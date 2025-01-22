@@ -27,7 +27,7 @@ public class CycleSubspanManager {
 
     public boolean addTaskSeries(CycleSubspanGroup cycleSubSpanGroup) {
         // Lazy initialization of the cached maps.
-        syncMapToWorkProjectSeries();
+        syncMapToWorkProject();
 
         for (CycleSubspanJoin cycleSubspanJoin : cycleSubSpanGroup.getCycleSubspanJoins()) {
             if (cycleSubspanCache.containsKey(cycleSubspanJoin.getCycleSubspan())) {
@@ -44,10 +44,10 @@ public class CycleSubspanManager {
     }
 
     /**
-     * If the cycleSubspanCache is empty, we check whether the WorkProjectSeries has any existing allocation to load from the database.
-     * Otherwise, we assume that the manager has jurisdiction over the state of the WorkProjectSeries' allocations.
+     * If the cycleSubspanCache is empty, we check whether the WorkProject has any existing allocation to load from the database.
+     * Otherwise, we assume that the manager has jurisdiction over the state of the WorkProject' allocations.
      * */
-    private void syncMapToWorkProjectSeries() {
+    private void syncMapToWorkProject() {
         if (cycleSubspanCache.isEmpty() && unSynced) {
             logger.debug("Syncing cycleSubspanCache");
             for (WorkTask workTask : workProject.getWorkTask()) {
@@ -74,12 +74,12 @@ public class CycleSubspanManager {
     }
 
     public Set<CycleSubspan> getCycleSubspanSetView() {
-        syncMapToWorkProjectSeries();
+        syncMapToWorkProject();
         return Collections.unmodifiableSet(cycleSubspanCache.keySet());
     }
 
     public Collection<WorkTask> getWorkTaskSetView() {
-        syncMapToWorkProjectSeries();
+        syncMapToWorkProject();
         return Collections.unmodifiableCollection(cycleSubspanGroupWorkTaskMap.values());
     }
 }

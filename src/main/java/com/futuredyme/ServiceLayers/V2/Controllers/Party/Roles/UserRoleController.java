@@ -1,7 +1,7 @@
 package com.futuredyme.ServiceLayers.V2.Controllers.Party.Roles;
 
 import com.futuredyme.Dto.HierarchyEnrollmentRequest;
-import com.futuredyme.Dto.WorkProjectSeriesEnrollmentDto;
+import com.futuredyme.Dto.WorkProjectEnrollmentDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Services.Party.Roles.User.UserRoleService;
 import org.springframework.http.ResponseEntity;
@@ -24,7 +24,7 @@ public class UserRoleController  {
 
 
     @PostMapping("/enrollInHierarchy")
-    public ResponseEntity<List<WorkProjectSeriesEnrollmentDto>> enrollInHierarchy(@RequestBody HierarchyEnrollmentRequest request) {
+    public ResponseEntity<List<WorkProjectEnrollmentDto>> enrollInHierarchy(@RequestBody HierarchyEnrollmentRequest request) {
         return ResponseEntity.ok(userRoleService.enrollUsersInHierarchy(request));
     }
 

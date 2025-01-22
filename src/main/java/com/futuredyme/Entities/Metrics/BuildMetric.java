@@ -6,7 +6,7 @@ import com.futuredyme.Dto.Generic.Secondary.BuildMetricDto;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -38,7 +38,7 @@ import java.util.*;
 @Entity
 @Table(name = "build_metric")
 @Getter
-public class BuildMetric implements GenericBuildMetric<WorkProjectSeriesFactory, CycleWorkerGrouping>, SelfSerializing<BuildMetric, BuildMetricDto, Long> {
+public class BuildMetric implements GenericBuildMetric<WorkProjectFactory, CycleWorkerGrouping>, SelfSerializing<BuildMetric, BuildMetricDto, Long> {
 
     public static final String GRAPH = "BuildMetric.withQueueTreeNodes";
     private static final Logger logger = LoggerFactory.getLogger(BuildMetric.class);

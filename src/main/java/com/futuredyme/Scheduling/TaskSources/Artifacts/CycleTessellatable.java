@@ -2,11 +2,11 @@ package com.futuredyme.Scheduling.TaskSources.Artifacts;
 
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.Tessellation.CanTessellate;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 
 import java.util.*;
 
-public class CycleTessellatable implements CanTessellate<WorkProjectSeriesFactory, CycleWorkerGrouping> {
+public class CycleTessellatable implements CanTessellate<WorkProjectFactory, CycleWorkerGrouping> {
     private final Set<CycleWorker> cycleWorkerSet;
 
     @Override
@@ -28,7 +28,7 @@ public class CycleTessellatable implements CanTessellate<WorkProjectSeriesFactor
 
 
     @Override
-    public Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> getShape() {
+    public Set<Worker<WorkProjectFactory, CycleWorkerGrouping>> getShape() {
         return Set.copyOf(cycleWorkerSet);
     }
 

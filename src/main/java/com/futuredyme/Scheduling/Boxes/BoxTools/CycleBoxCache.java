@@ -1,7 +1,7 @@
 package com.futuredyme.Scheduling.Boxes.BoxTools;
 
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeLevel;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
@@ -40,7 +40,7 @@ public class CycleBoxCache implements CycleBoxRegistryReadOnly, CycleBoxSource{
         return Collections.unmodifiableSet(allBoxes);
     }
 
-    public boolean contains(TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> o) {
+    public boolean contains(TessellationBox<WorkProjectFactory, CycleWorkerGrouping> o) {
         return allBoxes.contains(o);
     }
 

@@ -9,7 +9,7 @@ import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.Managers.DeliveryAllocationTokenManager;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -168,7 +168,7 @@ public class DeliveryAllocation implements SelfSerializing<DeliveryAllocation, D
                 .orElseGet(() -> new StaticDeliveryAllocation(parentCycle, this));
     }
 
-    private List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> convertToEntryToken() {
+    private List<EntryToken<WorkProjectFactory, CycleWorkerGrouping>> convertToEntryToken() {
         return DeliveryAllocationTokenManager.convertAllocationToEntryToken(this.convertToDto());
     }
 
@@ -178,7 +178,7 @@ public class DeliveryAllocation implements SelfSerializing<DeliveryAllocation, D
                 .toList();
     }
 
-    public static DeliveryAllocationLeaf convertToLeaf(EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping> entryToken) {
+    public static DeliveryAllocationLeaf convertToLeaf(EntryToken<WorkProjectFactory, CycleWorkerGrouping> entryToken) {
         return new DeliveryAllocationLeaf(
                 UUID.randomUUID().toString(),
                 entryToken.size(),

@@ -3036,7 +3036,7 @@ create table work_task_enrollment
         constraint fk_work_task_enrollment_on_work_task
             references work_task,
     work_project_enrollment_id bigint
-        constraint fk_workTaskenrollment_on_workprojectseriesenrollment
+        constraint fk_workTaskenrollment_on_workProjectenrollment
             references work_project_enrollment
 );
 

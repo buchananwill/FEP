@@ -11,7 +11,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.function.BiConsumer;
 
-public class FactoryToAllocationExtractor implements BiConsumer<WorkProjectSeriesFactory, WorkProject> {
+public class FactoryToAllocationExtractor implements BiConsumer<WorkProjectFactory, WorkProject> {
     private final @NotNull Map<Long, CycleSubspanGroup> idToCycleSubspanGroupMap;
 
     public FactoryToAllocationExtractor(Schedule schedule) {
@@ -19,8 +19,8 @@ public class FactoryToAllocationExtractor implements BiConsumer<WorkProjectSerie
     }
 
     @Override
-    public void accept(WorkProjectSeriesFactory workProjectSeriesFactory, WorkProject workProject) {
-        workProjectSeriesFactory.getAllocationSet()
+    public void accept(WorkProjectFactory workProjectFactory, WorkProject workProject) {
+        workProjectFactory.getAllocationSet()
                 .stream()
                 .map(CycleSubspanGroupIndexDto::cycleSubspanGroupId)
                 .map(idToCycleSubspanGroupMap::get)

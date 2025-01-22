@@ -6,15 +6,15 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskRequest;
 import com.futuredyme.Dto.ScheduleBom.OrganizationWorkPlanDto;
 import com.futuredyme.Scheduling.Boxes.NoOverlapDomainBox;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Set;
 
-public class BoxOwnerAwareTaskBatch implements TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> {
+public class BoxOwnerAwareTaskBatch implements TaskBatch<WorkProjectFactory, CycleWorkerGrouping> {
 
-    private final TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> baseTaskBatch;
+    private final TaskBatch<WorkProjectFactory, CycleWorkerGrouping> baseTaskBatch;
 
     @Getter
     private final NoOverlapDomainBox domainBox;
@@ -22,7 +22,7 @@ public class BoxOwnerAwareTaskBatch implements TaskBatch<WorkProjectSeriesFactor
     @Getter
     private final OrganizationWorkPlanDto organizationWorkPlanDto;
 
-    public BoxOwnerAwareTaskBatch(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> baseTaskBatch, NoOverlapDomainBox domainBox, OrganizationWorkPlanDto organizationWorkPlanDto) {
+    public BoxOwnerAwareTaskBatch(TaskBatch<WorkProjectFactory, CycleWorkerGrouping> baseTaskBatch, NoOverlapDomainBox domainBox, OrganizationWorkPlanDto organizationWorkPlanDto) {
         this.baseTaskBatch = baseTaskBatch;
         this.domainBox = domainBox;
         this.organizationWorkPlanDto = organizationWorkPlanDto;
@@ -44,17 +44,17 @@ public class BoxOwnerAwareTaskBatch implements TaskBatch<WorkProjectSeriesFactor
     }
 
     @Override
-    public @NotNull Set<Assignment<WorkProjectSeriesFactory, CycleWorkerGrouping>> getOutcomes() {
+    public @NotNull Set<Assignment<WorkProjectFactory, CycleWorkerGrouping>> getOutcomes() {
         return baseTaskBatch.getOutcomes();
     }
 
     @Override
-    public void setOutcome(Set<Assignment<WorkProjectSeriesFactory, CycleWorkerGrouping>> outcomes) {
+    public void setOutcome(Set<Assignment<WorkProjectFactory, CycleWorkerGrouping>> outcomes) {
         baseTaskBatch.setOutcome(outcomes);
     }
 
     @Override
-    public Set<TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping>> getTasks() {
+    public Set<TaskRequest<WorkProjectFactory, CycleWorkerGrouping>> getTasks() {
         return baseTaskBatch.getTasks();
     }
 

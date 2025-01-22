@@ -2,19 +2,18 @@ package com.futuredyme.ServiceLayers.V2.Services.Metrics;
 
 import com.futuredyme.Entities.Interfaces.PatchFromDto;
 import com.futuredyme.Entities.Metrics.TaskSourceCycleSubspanGroupMetric;
-import com.futuredyme.Dto.WorkProjectSeriesMetricDto;
+import com.futuredyme.Dto.TaskSourceCycleSubspanGroupMetricDto;
 import com.futuredyme.ServiceLayers.Repositories.TaskSourceCycleSubspanGroupMetricRepository;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
 import java.util.function.Function;
 
 
 @Service
-public class TaskSourceCycleSubspanGroupMetricService extends AbstractBaseService<TaskSourceCycleSubspanGroupMetric, WorkProjectSeriesMetricDto> {
+public class TaskSourceCycleSubspanGroupMetricService extends AbstractBaseService<TaskSourceCycleSubspanGroupMetric, TaskSourceCycleSubspanGroupMetricDto> {
 
     private final TaskSourceCycleSubspanGroupMetricRepository taskSourceCycleSubspanGroupMetricRepository;
 
@@ -23,12 +22,12 @@ public class TaskSourceCycleSubspanGroupMetricService extends AbstractBaseServic
     }
 
     @Override
-    protected Function<WorkProjectSeriesMetricDto, TaskSourceCycleSubspanGroupMetric> getEntityCreationFunction() {
+    protected Function<TaskSourceCycleSubspanGroupMetricDto, TaskSourceCycleSubspanGroupMetric> getEntityCreationFunction() {
         throw new UnsupportedOperationException("Metrics are read only");
     }
 
     @Override
-    protected PatchFromDto<TaskSourceCycleSubspanGroupMetric, WorkProjectSeriesMetricDto> getPatchingFunction() {
+    protected PatchFromDto<TaskSourceCycleSubspanGroupMetric, TaskSourceCycleSubspanGroupMetricDto> getPatchingFunction() {
         throw new UnsupportedOperationException("Metrics are read only");
     }
 

@@ -1,7 +1,7 @@
 package com.futuredyme.Entities.Scheduling.Series.Task;
 
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectEnrollment;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -14,7 +14,7 @@ import java.util.Set;
 public class WorkTaskEnrollment {
     @ManyToOne
     @JoinColumn(name = "work_project_enrollment_id")
-    private WorkProjectSeriesEnrollment workProjectSeriesEnrollment;
+    private WorkProjectEnrollment workProjectEnrollment;
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -54,12 +54,12 @@ public class WorkTaskEnrollment {
         this.workTaskUnitEnrollments = workTaskUnitEnrollments;
     }
 
-    public WorkProjectSeriesEnrollment getWorkProjectSeriesEnrollment() {
-        return workProjectSeriesEnrollment;
+    public WorkProjectEnrollment getWorkProjectEnrollment() {
+        return workProjectEnrollment;
     }
 
-    public void setWorkProjectSeriesEnrollment(WorkProjectSeriesEnrollment workProjectSeriesEnrollment) {
-        this.workProjectSeriesEnrollment = workProjectSeriesEnrollment;
+    public void setWorkProjectEnrollment(WorkProjectEnrollment workProjectEnrollment) {
+        this.workProjectEnrollment = workProjectEnrollment;
     }
 
     public WorkTask getWorkTask() {

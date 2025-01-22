@@ -12,7 +12,7 @@ import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
 import com.futuredyme.Entities.Roles.Party.Role;
 import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProject;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectEnrollment;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskEnrollment;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeLevelSeries;
@@ -96,7 +96,7 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
     private Set<WorkTaskEnrollment> workTaskEnrollments = new LinkedHashSet<>();
 
     @OneToMany(mappedBy = "userRole")
-    private Collection<WorkProjectSeriesEnrollment> workProjectSeriesEnrollment;
+    private Collection<WorkProjectEnrollment> workProjectEnrollment;
 
     public UserRole(KnowledgeLevelSeries knowledgeLevelSeries, Party party) {
         setKnowledgeLevelSeries(knowledgeLevelSeries);
@@ -113,10 +113,10 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
     }
 
     /**
-     * Ignores WorkProjectSeries that have any overlaps within this hierarchy.
+     * Ignores WorkProject that have any overlaps within this hierarchy.
      */
-    public List<WorkProjectSeriesEnrollment> enrollInNonOverlappingHierarchy(Organization organization, Schedule schedule) {
-        List<WorkProject> workProjectList = organization.getWorkProjectSeriesHierarchyList(schedule);
+    public List<WorkProjectEnrollment> enrollInNonOverlappingHierarchy(Organization organization, Schedule schedule) {
+        List<WorkProject> workProjectList = organization.getWorkProjectHierarchyList(schedule);
         List<WorkProject> nonOverlappingList = new ArrayList<>();
         Set<Integer> overlappingIndexSet = new HashSet<>();
         for (int outerLoop = 0; outerLoop < workProjectList.size(); outerLoop++) {
@@ -136,7 +136,7 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
                 nonOverlappingList.add(workProjectOuter);
             }
         }
-        return nonOverlappingList.stream().map(workProjectSeries -> workProjectSeries.addEnrollment(this)).toList();
+        return nonOverlappingList.stream().map(workProject -> workProject.addEnrollment(this)).toList();
     }
 
     public Set<WorkTaskEnrollment> getWorkTaskEnrollments() {
@@ -220,11 +220,11 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
         return carouselOrders;
     }
 
-    public Collection<WorkProjectSeriesEnrollment> getWorkProjectSeriesEnrollment() {
-        return workProjectSeriesEnrollment;
+    public Collection<WorkProjectEnrollment> getWorkProjectEnrollment() {
+        return workProjectEnrollment;
     }
 
-    public void setWorkProjectSeriesEnrollment(Collection<WorkProjectSeriesEnrollment> workProjectSeriesEnrollment) {
-        this.workProjectSeriesEnrollment = workProjectSeriesEnrollment;
+    public void setWorkProjectEnrollment(Collection<WorkProjectEnrollment> workProjectEnrollment) {
+        this.workProjectEnrollment = workProjectEnrollment;
     }
 }

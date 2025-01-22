@@ -10,7 +10,7 @@ import com.futuredyme.Scheduling.Cache.SchedulingContext;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.*;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.AllocationCostFunctionGenerator;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -38,14 +38,14 @@ public class AssignmentResolverDto implements AssignmentResolver<Supplier<Long>>
         return Optional.ofNullable(workSchemaNodeIdSupplier.get()).map(workSchemaNodeDtoMap::get).map(WorkSchemaNodeDtoResolver::new).map(r -> r.resolve(this::createFactory, schedulingContext, new WorkSchemaNodeResolutionState(WorkSchemaNodeType.OPEN))).orElse(new ArrayList<>());
     }
 
-    private WorkProjectSeriesFactory createFactory(WorkSchemaNodeDto workSchemaNode) {
+    private WorkProjectFactory createFactory(WorkSchemaNodeDto workSchemaNode) {
         WorkSchemaDto workSchemaDto = schedulingContext.getWorkSchemaDto(workSchemaNode.getWorkSchemaId());
         List<DeliveryAllocationDto> deliveryAllocations = new ArrayList<>(workSchemaDto.deliveryAllocations().values());
         deliveryAllocations.sort(Comparator.comparing(DeliveryAllocationDto::deliveryAllocationSize).reversed());
         List<StaticDeliveryAllocationItemDto> staticDeliveryAllocationItemDtos = workSchemaIdToStaticAllocationMap.getOrDefault(workSchemaNode.getWorkSchemaId(), new ArrayList<>());
-        WorkProjectSeriesFactory workProjectSeriesFactory = new WorkProjectSeriesFactory(workSchemaDto, workSchemaNode, schedulingContext, staticDeliveryAllocationItemDtos, deliveryAllocations);
-        workProjectSeriesFactory.setAllocationCostFunctionGenerator(this.costFunctionGenerator);
-        return workProjectSeriesFactory;
+        WorkProjectFactory workProjectFactory = new WorkProjectFactory(workSchemaDto, workSchemaNode, schedulingContext, staticDeliveryAllocationItemDtos, deliveryAllocations);
+        workProjectFactory.setAllocationCostFunctionGenerator(this.costFunctionGenerator);
+        return workProjectFactory;
     }
 
 

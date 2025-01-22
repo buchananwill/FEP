@@ -65,7 +65,7 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
     @Setter
     @Getter
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.REMOVE, orphanRemoval = true)
-    private Set<WorkProject> workProjectSeries = new LinkedHashSet<>();
+    private Set<WorkProject> workProject = new LinkedHashSet<>();
 
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<CostParameter> costParameters = new LinkedHashSet<>();
@@ -203,7 +203,7 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
     }
 
     public List<WorkTask> getWorkTask() {
-        return getWorkProjectSeries().stream()
+        return getWorkProject().stream()
                 .map(WorkProject::getWorkTaskSetView)
                 .flatMap(Collection::stream)
                 .toList();

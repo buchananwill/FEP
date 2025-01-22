@@ -6,7 +6,7 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Scheduling.TaskSources.Factories.Carousel.CarouselSchemaNodeFactory;
 import com.futuredyme.Scheduling.TaskSources.Factories.Managers.FactoryMetricManager;
 import com.futuredyme.Scheduling.TaskSources.Factories.Serial.SerialSchemaNodeFactory;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.TaskSourceVisitor;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 
@@ -45,9 +45,9 @@ public class TaskSourceToMetricEntityConvertor extends TaskSourceMetricVisitor i
     }
 
     @Override
-    public void visitLeafNode(WorkProjectSeriesFactory workProjectSeriesFactory) {
-        TaskSourceEntity taskSourceEntity = createTaskSourceEntity(workProjectSeriesFactory);
-        FactoryMetricManager factoryMetricManager = workProjectSeriesFactory.getFactoryMetricManager();
+    public void visitLeafNode(WorkProjectFactory workProjectFactory) {
+        TaskSourceEntity taskSourceEntity = createTaskSourceEntity(workProjectFactory);
+        FactoryMetricManager factoryMetricManager = workProjectFactory.getFactoryMetricManager();
         factoryMetricManager.extractCycleSubspanGroupMetrics(taskSourceEntity, idToEntitiesMapper);
     }
 

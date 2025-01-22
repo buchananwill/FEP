@@ -3,7 +3,7 @@ package com.futuredyme.Algorithms.HungarianAuction.WorkerElements;
 import com.futuredyme.Algorithms.HungarianAuction.TaskElements.DomainConstrainedTaskSource;
 import com.futuredyme.Development.Annotations.SchedulingLogic;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -45,7 +45,7 @@ public class GenericWorkerDomainManager<T extends DomainConstrainedTaskSource<T,
     }
 
     @Override
-    public void restoreDomainAvailability(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> recalledCycleSubspanGroup) {
+    public void restoreDomainAvailability(@NotNull WorkerGrouping<WorkProjectFactory, CycleWorkerGrouping> recalledCycleSubspanGroup) {
         if (!taskSource.isDomainConstrained()) {
             return;
         }

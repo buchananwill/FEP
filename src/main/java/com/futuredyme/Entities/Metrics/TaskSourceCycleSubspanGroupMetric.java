@@ -1,13 +1,12 @@
 package com.futuredyme.Entities.Metrics;
 
-import com.futuredyme.Dto.WorkProjectSeriesMetricDto;
+import com.futuredyme.Dto.TaskSourceCycleSubspanGroupMetricDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Sandbox.CoreTypes.AcademicConstants;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import org.hibernate.envers.Audited;
 
 import java.util.Objects;
 
@@ -35,7 +34,7 @@ import java.util.Objects;
 @Table(name = AcademicConstants.SERVICEPRODUCTCYCLEMETRIC_TABLE_NAME, uniqueConstraints = {
         @UniqueConstraint(name = "uc_task_source_cycle_subspan_group_metric", columnNames = {"task_source_entity_id", "cycle_subspan_group_id"})
 })
-public class TaskSourceCycleSubspanGroupMetric implements SelfSerializing<TaskSourceCycleSubspanGroupMetric, WorkProjectSeriesMetricDto, Long> {
+public class TaskSourceCycleSubspanGroupMetric implements SelfSerializing<TaskSourceCycleSubspanGroupMetric, TaskSourceCycleSubspanGroupMetricDto, Long> {
     public static final String GRAPH = "TaskSourceCycleSubspanGroupMetric.graph";
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
@@ -80,8 +79,8 @@ public class TaskSourceCycleSubspanGroupMetric implements SelfSerializing<TaskSo
     }
 
     @Override
-    public WorkProjectSeriesMetricDto convertToDto() {
-        return WorkProjectSeriesMetricDto.extract(this);
+    public TaskSourceCycleSubspanGroupMetricDto convertToDto() {
+        return TaskSourceCycleSubspanGroupMetricDto.extract(this);
     }
 
     public boolean netNegativeAvailability() {

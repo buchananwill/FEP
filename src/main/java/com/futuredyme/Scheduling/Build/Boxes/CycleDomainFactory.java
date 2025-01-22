@@ -5,7 +5,7 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Dto.Time.SpecialRead.CycleSubspanGroupIndexDto;
 import com.futuredyme.Scheduling.Cache.TimetableQueryInterface;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
  * Future requests for this domain size retrieve the cached calculation and make a new domain instance from that.
  * */
 public class CycleDomainFactory {
-    private final Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> workerDomains = new HashSet<>();
+    private final Set<WorkerDomain<WorkProjectFactory, CycleWorkerGrouping>> workerDomains = new HashSet<>();
 
     private final TimetableQueryInterface timetableQuery;
 
@@ -23,7 +23,7 @@ public class CycleDomainFactory {
         this.timetableQuery = timetableQuery;
     }
 
-    public Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> createDomains() {
+    public Set<WorkerDomain<WorkProjectFactory, CycleWorkerGrouping>> createDomains() {
         if (workerDomains.isEmpty()) {
             workerDomains.addAll(createTemplates());
         }
@@ -31,15 +31,15 @@ public class CycleDomainFactory {
         return new HashSet<>(workerDomains);
     }
 
-    private Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> createTemplates() {
+    private Set<WorkerDomain<WorkProjectFactory, CycleWorkerGrouping>> createTemplates() {
         CycleSubspanGroupIndexDto[] groupsAllSizes = timetableQuery.getAllCycleSubspanGroupIndexDtos();
         List<List<CycleWorkerGrouping>> cycleWorkerGroupings = Arrays.stream(groupsAllSizes).collect(Collectors.groupingBy(CycleSubspanGroupIndexDto::zeroIndexedCycleDay)).values().stream().map(list -> list.stream().map(CycleWorkerGrouping::new).toList()).toList();
 
 
         return cycleWorkerGroupings.stream()
                 .map(list -> {
-                    Set<? extends Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> workers = list.stream().map(CycleWorkerGrouping::getWorkers).flatMap(Collection::stream).collect(Collectors.toSet());
-                    WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping> workerDomain = new WorkerDomain<>(workers);
+                    Set<? extends Worker<WorkProjectFactory, CycleWorkerGrouping>> workers = list.stream().map(CycleWorkerGrouping::getWorkers).flatMap(Collection::stream).collect(Collectors.toSet());
+                    WorkerDomain<WorkProjectFactory, CycleWorkerGrouping> workerDomain = new WorkerDomain<>(workers);
                     list.forEach(workerDomain::addSubDomain);
                     return workerDomain;
                 })

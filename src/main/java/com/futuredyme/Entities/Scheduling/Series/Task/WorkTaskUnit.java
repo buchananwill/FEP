@@ -25,7 +25,7 @@ import java.util.Set;
                         name = "workTask.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode("id"),
-                                @NamedAttributeNode(value = "workProjectSeries")
+                                @NamedAttributeNode(value = "workProject")
                         }
                 )
           

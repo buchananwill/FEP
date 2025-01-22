@@ -1,6 +1,6 @@
 package com.futuredyme.Entities.Scheduling.Series.Project;
 
-import com.futuredyme.Dto.WorkProjectSeriesEnrollmentDto;
+import com.futuredyme.Dto.WorkProjectEnrollmentDto;
 import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
@@ -18,7 +18,7 @@ import java.util.Set;
 @Table(name = "work_project_enrollment"
 )
 @Audited
-public class WorkProjectSeriesEnrollment implements LongIdentifiable, IntersectionEntityRead<UserRole, WorkProject>, SelfSerializing<WorkProjectSeriesEnrollment, WorkProjectSeriesEnrollmentDto, Long> {
+public class WorkProjectEnrollment implements LongIdentifiable, IntersectionEntityRead<UserRole, WorkProject>, SelfSerializing<WorkProjectEnrollment, WorkProjectEnrollmentDto, Long> {
 
     @Id
     @GeneratedValue
@@ -38,16 +38,16 @@ public class WorkProjectSeriesEnrollment implements LongIdentifiable, Intersecti
     @Column(name = "from_date")
     private LocalDate fromDate;
 
-    @OneToMany(mappedBy = "workProjectSeriesEnrollment", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "workProjectEnrollment", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<WorkTaskEnrollment> workTaskEnrollments = new LinkedHashSet<>();
 
-    protected WorkProjectSeriesEnrollment(UserRole userRole, WorkProject workProject, LocalDate fromDate) {
+    protected WorkProjectEnrollment(UserRole userRole, WorkProject workProject, LocalDate fromDate) {
         this.fromDate = fromDate;
         this.workProject = workProject;
         setUserRole(userRole);
     }
 
-    protected WorkProjectSeriesEnrollment() {
+    protected WorkProjectEnrollment() {
     }
 
     public Set<WorkTaskEnrollment> getWorkTaskEnrollments() {
@@ -66,8 +66,8 @@ public class WorkProjectSeriesEnrollment implements LongIdentifiable, Intersecti
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof WorkProjectSeriesEnrollment that)) return false;
-        return Objects.equals(userRole, that.getUserRole()) && Objects.equals(workProject, that.getWorkProjectSeries()) && Objects.equals(fromDate, that.getFromDate());
+        if (!(o instanceof WorkProjectEnrollment that)) return false;
+        return Objects.equals(userRole, that.getUserRole()) && Objects.equals(workProject, that.getWorkProject()) && Objects.equals(fromDate, that.getFromDate());
     }
 
     public UserRole getUserRole() {
@@ -80,14 +80,14 @@ public class WorkProjectSeriesEnrollment implements LongIdentifiable, Intersecti
                 .stream()
                 .map(workTask -> workTask.addEnrollment(userRole))
                 .forEach(workTaskEnrollment -> {
-                    workTaskEnrollment.setWorkProjectSeriesEnrollment(this);
+                    workTaskEnrollment.setWorkProjectEnrollment(this);
                     workTaskEnrollments.add(workTaskEnrollment);
                 });
 
 
     }
 
-    public WorkProject getWorkProjectSeries() {
+    public WorkProject getWorkProject() {
         return workProject;
     }
 
@@ -122,11 +122,11 @@ public class WorkProjectSeriesEnrollment implements LongIdentifiable, Intersecti
 
     @Override
     public WorkProject getEntityB() {
-        return getWorkProjectSeries();
+        return getWorkProject();
     }
 
     @Override
-    public WorkProjectSeriesEnrollmentDto convertToDto() {
-        return WorkProjectSeriesEnrollmentDto.extract(this);
+    public WorkProjectEnrollmentDto convertToDto() {
+        return WorkProjectEnrollmentDto.extract(this);
     }
 }

@@ -4,7 +4,7 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskBatch;
 import com.futuredyme.Dto.ScheduleBom.OrganizationWorkPlanDto;
 import com.futuredyme.Scheduling.Build.TaskBatchQueue.BoxOwnerAwareTaskBatch;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 import lombok.Getter;
 
 import java.util.Comparator;
@@ -18,7 +18,7 @@ public enum BatchComparator {
 
     TASK_SIZE(
             factory -> {
-                Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> taskSize = Comparator.comparing(TaskBatch::getTaskSize);
+                Comparator<TaskBatch<WorkProjectFactory, CycleWorkerGrouping>> taskSize = Comparator.comparing(TaskBatch::getTaskSize);
                 return taskSize.reversed();
             },
             false),
@@ -51,25 +51,25 @@ public enum BatchComparator {
 
     BATCH_SIZE(
             factory -> {
-                Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> size = Comparator.comparing(TaskBatch::getBatchSize);
+                Comparator<TaskBatch<WorkProjectFactory, CycleWorkerGrouping>> size = Comparator.comparing(TaskBatch::getBatchSize);
                 return size;
             },
             false),
     TOTAL_BANDWIDTH(
             factory -> {
-                Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> totalBandwidth = Comparator.comparing(TaskBatch::getTotalTaskBandwidth);
+                Comparator<TaskBatch<WorkProjectFactory, CycleWorkerGrouping>> totalBandwidth = Comparator.comparing(TaskBatch::getTotalTaskBandwidth);
                 return totalBandwidth.reversed();
             },
             false),
     MAX_BANDWIDTH(
             factory -> {
-                Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> maxBandwidth = Comparator.comparing(TaskBatch::getMaxTaskBandwidth);
+                Comparator<TaskBatch<WorkProjectFactory, CycleWorkerGrouping>> maxBandwidth = Comparator.comparing(TaskBatch::getMaxTaskBandwidth);
                 return maxBandwidth.reversed();
             },
             false),
     ID(
             factory -> {
-                Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> id = Comparator.comparing(TaskBatch::getId);
+                Comparator<TaskBatch<WorkProjectFactory, CycleWorkerGrouping>> id = Comparator.comparing(TaskBatch::getId);
                 return id;
             },
             false),
@@ -79,7 +79,7 @@ public enum BatchComparator {
     // TODO IMPLEMENT
     BOX_MAX_TASK_SIZE(
             factory -> {
-                Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> boxMaxTaskSize = Comparator.comparing(TaskBatch::getId);
+                Comparator<TaskBatch<WorkProjectFactory, CycleWorkerGrouping>> boxMaxTaskSize = Comparator.comparing(TaskBatch::getId);
                 return boxMaxTaskSize.reversed();
             },
             false),
@@ -89,7 +89,7 @@ public enum BatchComparator {
     // TODO IMPLEMENT
     BOX_DESCENDANTS(
             factory -> {
-                Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> descendantsCount = Comparator.comparing(batch -> factory.getNumberOfDescendantsOfOwner(batch));
+                Comparator<TaskBatch<WorkProjectFactory, CycleWorkerGrouping>> descendantsCount = Comparator.comparing(batch -> factory.getNumberOfDescendantsOfOwner(batch));
                 return descendantsCount.reversed();
             },
             false
@@ -101,7 +101,7 @@ public enum BatchComparator {
             false),
     WORK_TYPE_INDEX(
             factory -> {
-        Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> workTypeIndex = (batch1, batch2) -> {
+        Comparator<TaskBatch<WorkProjectFactory, CycleWorkerGrouping>> workTypeIndex = (batch1, batch2) -> {
             if (batch1.equals(batch2)) return 0;
             List<Integer> integerList1 = new LinkedList<>(factory.getAggregatedIndexList(batch1));
             List<Integer> integerList2 = new LinkedList<>(factory.getAggregatedIndexList(batch2));
@@ -122,11 +122,11 @@ public enum BatchComparator {
 
 
 
-    protected final Function<Factory, Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>>> creator;
+    protected final Function<Factory, Comparator<TaskBatch<WorkProjectFactory, CycleWorkerGrouping>>> creator;
     @Getter
     private final boolean reversible;
 
-    BatchComparator(Function<Factory, Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>>> creator, boolean reversible) {
+    BatchComparator(Function<Factory, Comparator<TaskBatch<WorkProjectFactory, CycleWorkerGrouping>>> creator, boolean reversible) {
         this.creator = creator;
         this.reversible = reversible;
     }

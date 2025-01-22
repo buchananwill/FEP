@@ -1,4 +1,4 @@
-package com.futuredyme.ServiceLayers.V2.Controllers.WorkProjectSeries;
+package com.futuredyme.ServiceLayers.V2.Controllers.WorkProject;
 
 import com.futuredyme.Dto.CycleSubspansWithIndexAndDayOrdinalDto;
 import com.futuredyme.Dto.DataSummaries.GenericTableRecord;
@@ -9,8 +9,8 @@ import com.futuredyme.Dto.Generic.WorkProjectAssignmentDto;
 import com.futuredyme.Dto.Outlook.EventSourceOutlook;
 import com.futuredyme.Dto.WorkTaskEventDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries.WorkProjectSeriesAssignmentBatchService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries.WorkProjectAssignmentService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkProject.WorkProjectAssignmentBatchService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkProject.WorkProjectAssignmentService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -22,10 +22,10 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping(ApiV2.API_V_2 + "/workProjectSeries/assignments")
-public class WorkProjectSeriesAssignmentController {
+@RequestMapping(ApiV2.API_V_2 + "/workProject/assignments")
+public class WorkProjectAssignmentController {
 
-    private static final Logger logger = LoggerFactory.getLogger(WorkProjectSeriesAssignmentController.class);
+    private static final Logger logger = LoggerFactory.getLogger(WorkProjectAssignmentController.class);
 
     protected Logger getLogger() {
         return logger;
@@ -33,7 +33,7 @@ public class WorkProjectSeriesAssignmentController {
 
     private final WorkProjectAssignmentService workProjectAssignmentService;
 
-    public WorkProjectSeriesAssignmentController(WorkProjectAssignmentService workProjectAssignmentService, WorkProjectSeriesAssignmentBatchService workProjectSeriesAssignmentBatchService) {
+    public WorkProjectAssignmentController(WorkProjectAssignmentService workProjectAssignmentService, WorkProjectAssignmentBatchService workProjectAssignmentBatchService) {
         this.workProjectAssignmentService = workProjectAssignmentService;
     }
 

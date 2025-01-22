@@ -6,7 +6,7 @@ import com.futuredyme.Dto.ScheduleBom.OrganizationWorkPlanDto;
 import com.futuredyme.Scheduling.Build.TaskBatchQueue.BoxOwnerAwareTaskBatch;
 import com.futuredyme.Scheduling.Cache.SchedulingContext;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 
 import java.util.Collection;
 import java.util.Comparator;
@@ -29,7 +29,7 @@ public class Factory {
         return organizationHierarchyQueryHandler;
     }
 
-    public Comparator<TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping>> get(BatchComparator batchComparator) {
+    public Comparator<TaskBatch<WorkProjectFactory, CycleWorkerGrouping>> get(BatchComparator batchComparator) {
         return batchComparator.creator.apply(this);
     }
 
@@ -37,20 +37,20 @@ public class Factory {
         return getOrganizationHierarchyQueryHandler().getTopologicalIndex(owner1);
     }
 
-    public int getTotalBoxTaskCount(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> taskBatch) {
+    public int getTotalBoxTaskCount(TaskBatch<WorkProjectFactory, CycleWorkerGrouping> taskBatch) {
         // TODO: implement this - via view or inspecting the task sources?
         return 0;
     }
 
-    public List<Integer> getAggregatedIndexList(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> batch1) {
+    public List<Integer> getAggregatedIndexList(TaskBatch<WorkProjectFactory, CycleWorkerGrouping> batch1) {
         return batch1.getTasks().stream().map(this::getWorkTypeIndexList).flatMap(Collection::stream).sorted(Integer::compareTo).toList();
     }
 
-    private List<Integer> getWorkTypeIndexList(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        return taskRequest.getTaskSource().getNodeLinks().stream().map(WorkProjectSeriesFactory::getWorkTypeZeroIndex).toList();
+    private List<Integer> getWorkTypeIndexList(TaskRequest<WorkProjectFactory, CycleWorkerGrouping> taskRequest) {
+        return taskRequest.getTaskSource().getNodeLinks().stream().map(WorkProjectFactory::getWorkTypeZeroIndex).toList();
     }
 
-    public int getNumberOfDescendantsOfOwner(TaskBatch<WorkProjectSeriesFactory, CycleWorkerGrouping> batch) {
+    public int getNumberOfDescendantsOfOwner(TaskBatch<WorkProjectFactory, CycleWorkerGrouping> batch) {
 
         // TODO: implement...
         return 0;

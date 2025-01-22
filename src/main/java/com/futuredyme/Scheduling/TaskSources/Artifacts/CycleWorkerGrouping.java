@@ -6,14 +6,14 @@ import com.futuredyme.Algorithms.HungarianAuction.TaskElements.TaskSource;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.Worker;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Dto.Time.SpecialRead.CycleSubspanGroupIndexDto;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 
 import java.util.BitSet;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
-public class CycleWorkerGrouping implements WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> {
+public class CycleWorkerGrouping implements WorkerGrouping<WorkProjectFactory, CycleWorkerGrouping> {
 
     // TODO Swap the CycleSubspanGroup for Long, i.e. CSG.id
     private final CycleSubspanGroupIndexDto cycleSubspanGroupIndexDto;
@@ -38,12 +38,12 @@ public class CycleWorkerGrouping implements WorkerGrouping<WorkProjectSeriesFact
     }
 
     @Override
-    public CycleWorkerGrouping unboxWorkerGrouping(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+    public CycleWorkerGrouping unboxWorkerGrouping(TaskRequest<WorkProjectFactory, CycleWorkerGrouping> taskRequest) {
         return this;
     }
 
     @Override
-    public Set<? extends Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> getWorkers() {
+    public Set<? extends Worker<WorkProjectFactory, CycleWorkerGrouping>> getWorkers() {
         return workerSet;
     }
 
@@ -68,8 +68,8 @@ public class CycleWorkerGrouping implements WorkerGrouping<WorkProjectSeriesFact
     }
 
     @Override
-    public TaskCost calculateMaxWorkerCost(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping> taskSource = taskRequest.getTaskSource();
+    public TaskCost calculateMaxWorkerCost(TaskRequest<WorkProjectFactory, CycleWorkerGrouping> taskRequest) {
+        TaskSource<WorkProjectFactory, CycleWorkerGrouping> taskSource = taskRequest.getTaskSource();
 
             double cost = taskSource.offerFee(this, taskRequest);
             return new TaskCost(cost);
@@ -77,13 +77,13 @@ public class CycleWorkerGrouping implements WorkerGrouping<WorkProjectSeriesFact
     }
 
     @Override
-    public TaskCost calculateMinWorkerCost(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+    public TaskCost calculateMinWorkerCost(TaskRequest<WorkProjectFactory, CycleWorkerGrouping> taskRequest) {
         return null;
     }
 
     @Override
-    public TaskCost calculateTotalCost(TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
-        TaskSource<WorkProjectSeriesFactory, CycleWorkerGrouping> taskSource = taskRequest.getTaskSource();
+    public TaskCost calculateTotalCost(TaskRequest<WorkProjectFactory, CycleWorkerGrouping> taskRequest) {
+        TaskSource<WorkProjectFactory, CycleWorkerGrouping> taskSource = taskRequest.getTaskSource();
 
         double fee = taskSource.offerFee(this, taskRequest);
         TaskCost taskCost = new TaskCost(fee);

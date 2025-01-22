@@ -18,7 +18,7 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.Knowledge
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Entities.Time.CycleSubspanGroup;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -201,11 +201,11 @@ public class WorkSchema implements LongIdentifiable, Nameable, SelfSerializing<W
         return workType.getKnowledgeDomain();
     }
 
-    public List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> getAllocationEntryTokens() {
+    public List<EntryToken<WorkProjectFactory, CycleWorkerGrouping>> getAllocationEntryTokens() {
         return deliveryAllocations
                 .stream()
                 .sorted(Comparator.comparing(DeliveryAllocation::getSize))
-                .flatMap(deliveryAllocation -> Stream.generate(() -> new EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>(deliveryAllocation.getSize())).limit(deliveryAllocation.getCount()))
+                .flatMap(deliveryAllocation -> Stream.generate(() -> new EntryToken<WorkProjectFactory, CycleWorkerGrouping>(deliveryAllocation.getSize())).limit(deliveryAllocation.getCount()))
                 .toList();
     }
 

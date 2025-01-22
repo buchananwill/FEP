@@ -22,8 +22,8 @@ import com.futuredyme.ServiceLayers.V2.Services.Schedules.BuildMetricBatchServic
 import com.futuredyme.ServiceLayers.V2.Services.Schedules.BuildMetricService;
 import com.futuredyme.ServiceLayers.V2.Services.Schedules.ScheduleService;
 import com.futuredyme.ServiceLayers.V2.Services.Time.*;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries.WorkProjectSeriesAssignmentBatchService;
-import com.futuredyme.ServiceLayers.V2.Services.WorkProjectSeries.WorkProjectAssignmentService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkProject.WorkProjectAssignmentBatchService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkProject.WorkProjectAssignmentService;
 import com.futuredyme.ServiceLayers.V2.Services.Metrics.TaskSourceCycleSubspanGroupMetricBatchService;
 import com.futuredyme.ServiceLayers.V2.Services.Metrics.TaskSourceCycleSubspanGroupMetricService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkSchema.StaticDeliveryAllocationItemService;
@@ -374,8 +374,8 @@ UserRoleTypeBatchService.class
             new DtoProcessingContext<>(
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
-                    WorkProjectSeriesService.class,
-WorkProjectSeriesBatchService.class
+                    WorkProjectService.class,
+WorkProjectBatchService.class
             )
     ),
      */
@@ -385,7 +385,7 @@ WorkProjectSeriesBatchService.class
                     () -> new TypeReference<>() {},
                     () -> new TypeReference<>() {},
                     WorkProjectAssignmentService.class,
-WorkProjectSeriesAssignmentBatchService.class
+WorkProjectAssignmentBatchService.class
             )
     ),
 

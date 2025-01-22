@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import java.util.List;
 import java.util.UUID;
 
-public interface WorkProjectSeriesRepository extends JpaRepository<WorkProject, Long>, JpaSpecificationExecutor<WorkProject> {
+public interface WorkProjectRepository extends JpaRepository<WorkProject, Long>, JpaSpecificationExecutor<WorkProject> {
     @Override
     @EntityGraph(WorkProject.GRAPH)
     @NotNull

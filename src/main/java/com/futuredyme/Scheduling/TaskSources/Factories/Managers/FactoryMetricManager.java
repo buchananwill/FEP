@@ -20,7 +20,7 @@ public class FactoryMetricManager {
     // TODO: Could be Long id to retrieve at the end.
     @Setter
     @Getter
-    private UUID workProjectSeriesId;
+    private UUID workProjectId;
 
     // TODO: Replace the two read/write integer maps with arrays indexed by the CSGs BOM index.
     final Map<CycleSubspanGroupIndexDto, Integer> cycleSubspanGroupInfinityCountMap = new HashMap<>();

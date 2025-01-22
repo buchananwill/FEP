@@ -16,7 +16,7 @@ import com.futuredyme.Entities.Scheduling.Work.Type.WorkType;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeDomain;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Factories.Carousel.AggregatingEntryTokenManager;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 import jakarta.persistence.*;
 import lombok.Getter;
 import org.hibernate.annotations.Fetch;
@@ -102,17 +102,17 @@ public class Carousel implements Nameable, Identifiable<Long>, CollectionEntity<
 
 
     public static List<DeliveryAllocationList> getAggregateDeliveryAllocations(Collection<WorkSchema> workSchemaList) {
-        List<LinkedList<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>>> list = workSchemaList.stream()
+        List<LinkedList<EntryToken<WorkProjectFactory, CycleWorkerGrouping>>> list = workSchemaList.stream()
                 .map(WorkSchema::getAllocationEntryTokens)
                 .map(LinkedList::new)
                 .toList();
-        List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> aggregateList = AggregatingEntryTokenManager.createAggregateList(list);
-        Map<Integer, List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>>> collect = aggregateList.stream()
+        List<EntryToken<WorkProjectFactory, CycleWorkerGrouping>> aggregateList = AggregatingEntryTokenManager.createAggregateList(list);
+        Map<Integer, List<EntryToken<WorkProjectFactory, CycleWorkerGrouping>>> collect = aggregateList.stream()
                 .collect(Collectors.groupingBy(EntryToken::size));
         return collect.keySet().stream()
                 .sorted(Comparator.comparing(Integer::intValue))
                 .map(sizeInt -> {
-                    List<EntryToken<WorkProjectSeriesFactory, CycleWorkerGrouping>> entryTokens = collect.get(sizeInt);
+                    List<EntryToken<WorkProjectFactory, CycleWorkerGrouping>> entryTokens = collect.get(sizeInt);
                     List<DeliveryAllocationLeaf> deliveryAllocationLeaves = entryTokens.stream().map(DeliveryAllocation::convertToLeaf)
                             .toList();
                     return DeliveryAllocationList.extract(deliveryAllocationLeaves);

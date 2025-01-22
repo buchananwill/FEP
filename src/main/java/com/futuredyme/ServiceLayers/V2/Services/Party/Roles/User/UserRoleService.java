@@ -13,8 +13,8 @@ import com.futuredyme.Entities.Party.Person.Person;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRoleType;
 import com.futuredyme.Entities.Schedule.Schedule;
-import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
-import com.futuredyme.Dto.WorkProjectSeriesEnrollmentDto;
+import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectEnrollment;
+import com.futuredyme.Dto.WorkProjectEnrollmentDto;
 import com.futuredyme.ServiceLayers.Repositories.*;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeLevelSeries;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
@@ -47,12 +47,12 @@ public class UserRoleService extends AbstractBaseWithTypeService<UserRole, UserR
     private final PersonService personService;
     private final ScheduleService scheduleService;
     private final OrganizationService organizationService;
-    private final WorkProjectSeriesEnrollmentRepository workProjectSeriesEnrollmentRepository;
+    private final WorkProjectEnrollmentRepository workProjectEnrollmentRepository;
     private final UserRoleViewRepository userRoleViewRepository;
     private final UserRoleViewMapper userRoleViewMapper;
 
     public UserRoleService(UserRoleRepository userRoleRepository, UserRoleTypeRepository userRoleTypeRepository, UserRoleTypeService userRoleTypeService, KnowledgeLevelSeriesService knowledgeLevelSeriesService, PartyRepository partyRepository, PersonService personService, ScheduleService scheduleService, OrganizationService organizationService,
-                           WorkProjectSeriesEnrollmentRepository workProjectSeriesEnrollmentRepository,
+                           WorkProjectEnrollmentRepository workProjectEnrollmentRepository,
                            UserRoleViewRepository userRoleViewRepository,
                            UserRoleViewMapper userRoleViewMapper) {
         this.userRoleRepository = userRoleRepository;
@@ -62,7 +62,7 @@ public class UserRoleService extends AbstractBaseWithTypeService<UserRole, UserR
         this.personService = personService;
         this.scheduleService = scheduleService;
         this.organizationService = organizationService;
-        this.workProjectSeriesEnrollmentRepository = workProjectSeriesEnrollmentRepository;
+        this.workProjectEnrollmentRepository = workProjectEnrollmentRepository;
         this.userRoleViewRepository = userRoleViewRepository;
         this.userRoleViewMapper = userRoleViewMapper;
     }
@@ -124,8 +124,8 @@ public class UserRoleService extends AbstractBaseWithTypeService<UserRole, UserR
 
 
     @Transactional
-    public List<WorkProjectSeriesEnrollmentDto> enrollUsersInHierarchy(HierarchyEnrollmentRequest request) {
-        List<WorkProjectSeriesEnrollmentDto> response = new ArrayList<>();
+    public List<WorkProjectEnrollmentDto> enrollUsersInHierarchy(HierarchyEnrollmentRequest request) {
+        List<WorkProjectEnrollmentDto> response = new ArrayList<>();
         Schedule schedule = scheduleService.getEntityById(request.scheduleId());
 
         for (Map.Entry<Long, List<Long>> entry : request.organizationIdToUserRoleIdList().entrySet()) {
@@ -133,10 +133,10 @@ public class UserRoleService extends AbstractBaseWithTypeService<UserRole, UserR
             List<Long> list = entry.getValue();
             Organization entityById = organizationService.getEntityById(orgId);
             List<UserRole> userRoleList = userRoleRepository.findAllById(list);
-            List<WorkProjectSeriesEnrollment> enrollmentList = userRoleList.stream().map(user -> user.enrollInNonOverlappingHierarchy(entityById, schedule))
+            List<WorkProjectEnrollment> enrollmentList = userRoleList.stream().map(user -> user.enrollInNonOverlappingHierarchy(entityById, schedule))
                     .flatMap(Collection::stream)
                     .toList();
-            List<WorkProjectSeriesEnrollment> enrollmentListSaved = workProjectSeriesEnrollmentRepository.saveAll(enrollmentList);
+            List<WorkProjectEnrollment> enrollmentListSaved = workProjectEnrollmentRepository.saveAll(enrollmentList);
             enrollmentListSaved.stream().map(SelfSerializing::convertToDto).forEach(response::add);
         }
         return response;

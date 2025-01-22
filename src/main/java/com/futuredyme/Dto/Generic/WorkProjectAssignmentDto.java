@@ -13,14 +13,14 @@ import java.io.Serializable;
 public record WorkProjectAssignmentDto(
         Long id,
         Long sourceNodeId,
-        WorkProjectDto workProjectSeries,
+        WorkProjectDto workProject,
         Long organizationId
 ) implements Serializable, DtoWrapper<WorkProjectAssignment, WorkProjectAssignmentDto, Long> {
     public static WorkProjectAssignmentDto extract(WorkProjectAssignment workProjectAssignment) {
         return new WorkProjectAssignmentDto(
                 workProjectAssignment.getId(),
                 workProjectAssignment.getSourceNode().getId(),
-                workProjectAssignment.getWorkProjectSeries().convertToDto(),
+                workProjectAssignment.getWorkProject().convertToDto(),
                 workProjectAssignment.getOrganization().getId()
         );
     }

@@ -8,7 +8,7 @@ import com.futuredyme.Dto.ResourceFlowQueries.ResourceFlowQueryMapRecord;
 import com.futuredyme.Scheduling.Cache.SchedulingContext;
 import com.futuredyme.Scheduling.Cache.SchedulingLiveState;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 import com.futuredyme.ServiceLayers.V2.ResourceFlowQueries.ResourceFlowQueryHandler;
 import lombok.extern.slf4j.Slf4j;
 
@@ -27,15 +27,15 @@ import java.util.stream.IntStream;
 public class ResourceFlowAnalysisCostFunction extends AllocationCostFunction{
 
 
-    private final SchedulingLiveState workProjectSeriesCache;
+    private final SchedulingLiveState workProjectCache;
     private final Map<Integer, Integer> loadThisFactoryThisRequest;
     private final ResourceFlowQueryHandler resourceFlowQueryHandler;
     private final ResourceFlowQueryMapRecord queryMapRecord;
     private final ResourceFlowQueryArray queryArray;
 
-    public ResourceFlowAnalysisCostFunction(SchedulingLiveState workProjectSeriesCache, Map<Integer, Integer> loadThisFactoryThisRequest, ResourceFlowQueryHandler resourceFlowQueryHandler) {
+    public ResourceFlowAnalysisCostFunction(SchedulingLiveState workProjectCache, Map<Integer, Integer> loadThisFactoryThisRequest, ResourceFlowQueryHandler resourceFlowQueryHandler) {
 
-        this.workProjectSeriesCache = workProjectSeriesCache;
+        this.workProjectCache = workProjectCache;
         this.loadThisFactoryThisRequest = loadThisFactoryThisRequest;
         this.resourceFlowQueryHandler = resourceFlowQueryHandler;
         queryMapRecord = new ResourceFlowQueryMapRecord(loadThisFactoryThisRequest);
@@ -45,7 +45,7 @@ public class ResourceFlowAnalysisCostFunction extends AllocationCostFunction{
 
     @Override
     public Double apply(CycleSubspanGroupIndexDto cycleSubspanGroup) {
-        ResourceFlowQueryInterface currentWorkTaskLoad = workProjectSeriesCache.getCurrentWorkTaskLoadByWorkTypeIndex(cycleSubspanGroup);
+        ResourceFlowQueryInterface currentWorkTaskLoad = workProjectCache.getCurrentWorkTaskLoadByWorkTypeIndex(cycleSubspanGroup);
 //        Collection<Integer> workTypeIndexCollection = currentWorkTaskLoad.getNonZeroWorkTypeIndexCollection();
 //        int[] mergedLoad = new int[workTypeIndexCollection.size()];
 //        for (int i = 0; i < mergedLoad.length; i++) {
@@ -70,7 +70,7 @@ public class ResourceFlowAnalysisCostFunction extends AllocationCostFunction{
         }
 
         @Override
-        public CycleSubspanGroupCostFunction createWith(SchedulingContext schedulingContext, WorkProjectSeriesFactory workProjectSeriesFactory, TaskRequest<WorkProjectSeriesFactory, CycleWorkerGrouping> taskRequest) {
+        public CycleSubspanGroupCostFunction createWith(SchedulingContext schedulingContext, WorkProjectFactory workProjectFactory, TaskRequest<WorkProjectFactory, CycleWorkerGrouping> taskRequest) {
             ResourceFlowQueryHandler resourceFlowQueryHandler = schedulingContext.getResourceFlowQueryHandler(resourceType);
             if (resourceFlowQueryHandler == null) {
                 if (notYetLogged) {
@@ -79,9 +79,9 @@ public class ResourceFlowAnalysisCostFunction extends AllocationCostFunction{
                 }
                 return null;
             }
-            SchedulingLiveState workProjectSeriesCache = schedulingContext.getSchedulingLiveState();
-            Map<Integer, Integer> loadThisFactoryThisRequest = workProjectSeriesFactory.getWorkTypeIndexBandwidthMapForTaskRequest(taskRequest);
-            return new ResourceFlowAnalysisCostFunction(workProjectSeriesCache, loadThisFactoryThisRequest, resourceFlowQueryHandler);
+            SchedulingLiveState workProjectCache = schedulingContext.getSchedulingLiveState();
+            Map<Integer, Integer> loadThisFactoryThisRequest = workProjectFactory.getWorkTypeIndexBandwidthMapForTaskRequest(taskRequest);
+            return new ResourceFlowAnalysisCostFunction(workProjectCache, loadThisFactoryThisRequest, resourceFlowQueryHandler);
         }
     }
 }

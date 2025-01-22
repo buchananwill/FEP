@@ -23,7 +23,7 @@ import com.futuredyme.Scheduling.TaskSources.CostFunctions.CostFunctionCreator;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.CostFunctionCreatorFactory;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.CostFunctionFactory;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.ResourceType;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 import com.futuredyme.ServiceLayers.Repositories.StaticDeliveryAllocationItemRepository;
 import com.futuredyme.ServiceLayers.Repositories.WorkSchemaRepository;
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
@@ -67,7 +67,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
     public SchedulingContext attemptScheduling(ScheduleDto scheduleDto) {
         WorkTypeClassificationBasedState workTypeClassificationBasedState = initializeLiveState(scheduleDto);
         SchedulingContext schedulingContext = getSchedulingContext(workTypeClassificationBasedState, scheduleDto);
-        TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> taskQueueBuilder = createTaskQueueBuilder(scheduleDto, schedulingContext);
+        TaskQueueBuilder<WorkProjectFactory, CycleWorkerGrouping> taskQueueBuilder = createTaskQueueBuilder(scheduleDto, schedulingContext);
         ProcessBuild processBuild = new ProcessBuild(taskQueueBuilder, schedulingContext.getBuildMetricExtractor());
         AutoBuildParametersDto autoBuildParametersDto = scheduleDto.autoBuildParameters();
         Auction.AuctionState auctionState = processBuild.doBuild(autoBuildParametersDto.multiUndoIncrement(), autoBuildParametersDto.multiStepUndoTimeoutMs());
@@ -82,7 +82,7 @@ public class ModularScheduleBuilder implements ScheduleBuilderBean {
         return new WorkTypeClassificationBasedState(scheduleBom);
     }
 
-    private TaskQueueBuilder<WorkProjectSeriesFactory, CycleWorkerGrouping> createTaskQueueBuilder(ScheduleDto scheduleDto, @NotNull SchedulingContext schedulingContext) {
+    private TaskQueueBuilder<WorkProjectFactory, CycleWorkerGrouping> createTaskQueueBuilder(ScheduleDto scheduleDto, @NotNull SchedulingContext schedulingContext) {
         growAssignmentForest(scheduleDto, schedulingContext);
         return new TaskForestQueueBuilder(schedulingContext);
     }

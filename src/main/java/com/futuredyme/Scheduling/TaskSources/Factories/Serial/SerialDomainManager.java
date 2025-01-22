@@ -4,7 +4,7 @@ import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomain;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerDomainManager;
 import com.futuredyme.Algorithms.HungarianAuction.WorkerElements.WorkerGrouping;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 import com.futuredyme.Scheduling.TaskSources.Interfaces.WorkSchemaNodeTaskSource;
 import org.jetbrains.annotations.NotNull;
 
@@ -12,7 +12,7 @@ import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 
-public class SerialDomainManager implements WorkerDomainManager<WorkProjectSeriesFactory, CycleWorkerGrouping> {
+public class SerialDomainManager implements WorkerDomainManager<WorkProjectFactory, CycleWorkerGrouping> {
 
     private final SerialSchemaNodeFactory serialSchemaNodeFactory;
 
@@ -26,13 +26,13 @@ public class SerialDomainManager implements WorkerDomainManager<WorkProjectSerie
     }
 
     @Override
-    public void removeDomainAvailability(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> acquiredWorkerGrouping) {
+    public void removeDomainAvailability(@NotNull WorkerGrouping<WorkProjectFactory, CycleWorkerGrouping> acquiredWorkerGrouping) {
         /*
         * Doesn't have to do anything because allocation constraints are deferred to the children
         * */
     }
     @Override
-    public void restoreDomainAvailability(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> recalledCycleSubspanGroup) {
+    public void restoreDomainAvailability(@NotNull WorkerGrouping<WorkProjectFactory, CycleWorkerGrouping> recalledCycleSubspanGroup) {
         /*
          * Doesn't have to do anything because allocation constraints are deferred to the children
          * */
@@ -45,7 +45,7 @@ public class SerialDomainManager implements WorkerDomainManager<WorkProjectSerie
          * */
     }
     @Override
-    public Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> getUnusedDomains() {
+    public Set<WorkerDomain<WorkProjectFactory, CycleWorkerGrouping>> getUnusedDomains() {
         return Optional.ofNullable(serialSchemaNodeFactory.getTaskSourceDeque().peekFirst()).map(WorkSchemaNodeTaskSource::getUnusedDomains).orElse(new HashSet<>());
     }
 

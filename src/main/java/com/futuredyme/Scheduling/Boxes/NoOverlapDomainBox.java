@@ -7,7 +7,7 @@ import com.futuredyme.Algorithms.Tessellation.Observer;
 import com.futuredyme.Algorithms.Tessellation.TessellationBox;
 import com.futuredyme.Entities.Closures.CircularHierarchyException;
 import com.futuredyme.Scheduling.TaskSources.Artifacts.CycleWorkerGrouping;
-import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectSeriesFactory;
+import com.futuredyme.Scheduling.TaskSources.Factories.WorkProjectFactory;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
@@ -15,23 +15,23 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 
-public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, CycleWorkerGrouping> implements TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> {
+public class NoOverlapDomainBox extends AbstractBox<WorkProjectFactory, CycleWorkerGrouping> implements TessellationBox<WorkProjectFactory, CycleWorkerGrouping> {
 
     @Getter
     private final Set<NoOverlapDomainBox> childBoxes = new HashSet<>();
     private final Set<NoOverlapDomainBox> parentBoxes = new HashSet<>();
-    protected final Map<Integer, Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>>> workerToDomainSetMap = new HashMap<>();
+    protected final Map<Integer, Set<WorkerDomain<WorkProjectFactory, CycleWorkerGrouping>>> workerToDomainSetMap = new HashMap<>();
 
     /**
      * All workers begin set to TRUE and are flipped to FALSE when assigned.
      * */
     protected final BitSet availableWorkers = new BitSet();
     protected BitSet availableWorkerCache = null;
-    protected Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> workerDomains;
+    protected Set<WorkerDomain<WorkProjectFactory, CycleWorkerGrouping>> workerDomains;
     protected List<Observer> observers = new ArrayList<>();
-    protected Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> domainsWithAvailabilityCache;
+    protected Set<WorkerDomain<WorkProjectFactory, CycleWorkerGrouping>> domainsWithAvailabilityCache;
 
-    public NoOverlapDomainBox(Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> workerDomains) {
+    public NoOverlapDomainBox(Set<WorkerDomain<WorkProjectFactory, CycleWorkerGrouping>> workerDomains) {
         super();
         this.workerDomains = workerDomains;
         performUnitToDomainMapping();
@@ -94,20 +94,20 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
         return process;
     }
 
-    public void unassignWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping) {
-        Set<? extends Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> units = workerGrouping.getWorkers();
-        for (Worker<WorkProjectSeriesFactory, CycleWorkerGrouping> unit : units) {
+    public void unassignWorkerGrouping(@NotNull WorkerGrouping<WorkProjectFactory, CycleWorkerGrouping> workerGrouping) {
+        Set<? extends Worker<WorkProjectFactory, CycleWorkerGrouping>> units = workerGrouping.getWorkers();
+        for (Worker<WorkProjectFactory, CycleWorkerGrouping> unit : units) {
             unassignWorker(unit);
         }
         voidCaches(); // 28/11/24 The unassigned work cache seemed out of sync. Did we need to void it?
     }
 
-    private void unassignWorker(Worker<WorkProjectSeriesFactory, CycleWorkerGrouping> unit) {
+    private void unassignWorker(Worker<WorkProjectFactory, CycleWorkerGrouping> unit) {
         availableWorkers.set(unit.getIndex(), true);
     }
 
     @Override
-    public boolean assignWorkerGrouping(@NotNull WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping) {
+    public boolean assignWorkerGrouping(@NotNull WorkerGrouping<WorkProjectFactory, CycleWorkerGrouping> workerGrouping) {
         BitSet workerBitSet = workerGrouping.getWorkerBitSet();
         BitSet availableWorkersFullHierarchy = this.getAvailableWorkersFullHierarchy();
         availableWorkersFullHierarchy.and(workerBitSet);
@@ -131,22 +131,22 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
      * Returns TRUE if any of the Workers' indices are set as FALSE in the availableWorkers BitSet.
      * */
     @Override
-    public boolean excludes(Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> iCanTessellate) {
+    public boolean excludes(Set<Worker<WorkProjectFactory, CycleWorkerGrouping>> iCanTessellate) {
         return iCanTessellate.stream().allMatch(w -> availableWorkers.get(w.getIndex()));
     }
 
     @Override
-    public boolean add(Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> canTessellate) {
+    public boolean add(Set<Worker<WorkProjectFactory, CycleWorkerGrouping>> canTessellate) {
         if (excludes(canTessellate)) return false;
 
-        for (Worker<WorkProjectSeriesFactory, CycleWorkerGrouping> worker : canTessellate) {
+        for (Worker<WorkProjectFactory, CycleWorkerGrouping> worker : canTessellate) {
             assignWorker(worker);
         }
         notifyFullStack();
         return true;
     }
 
-    private void assignWorker(Worker<WorkProjectSeriesFactory, CycleWorkerGrouping> worker) {
+    private void assignWorker(Worker<WorkProjectFactory, CycleWorkerGrouping> worker) {
         availableWorkers.set(worker.getIndex(), false);
     }
 
@@ -154,7 +154,7 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
      * Unassigns all workers in the set (i.e. sets their bits to true).
      * */
     @Override
-    public boolean unassignSet(Set<Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> iCanTessellate) {
+    public boolean unassignSet(Set<Worker<WorkProjectFactory, CycleWorkerGrouping>> iCanTessellate) {
         iCanTessellate.forEach(w -> availableWorkers.set(w.getIndex(), true));
         notifyFullStack();
         return true;
@@ -166,24 +166,24 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
     }
 
     @Override
-    public Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> getDomains() {
+    public Set<WorkerDomain<WorkProjectFactory, CycleWorkerGrouping>> getDomains() {
         return Collections.unmodifiableSet(workerDomains);
     }
 
     @Override
-    public Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> getDomains(WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping) {
+    public Set<WorkerDomain<WorkProjectFactory, CycleWorkerGrouping>> getDomains(WorkerGrouping<WorkProjectFactory, CycleWorkerGrouping> workerGrouping) {
         return workerGrouping.getWorkerBitSet().stream().boxed().map(workerToDomainSetMap::get).flatMap(Set::stream).collect(Collectors.toSet());
     }
 
     @Override
-    public Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> getDomainsWithAvailability() {
+    public Set<WorkerDomain<WorkProjectFactory, CycleWorkerGrouping>> getDomainsWithAvailability() {
         if (domainsWithAvailabilityCache == null) {
-            HashSet<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> domainsAvailableHashSet = new HashSet<>();
-            HashSet<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> domainsHashSetUnchecked = new HashSet<>(this.workerDomains);
+            HashSet<WorkerDomain<WorkProjectFactory, CycleWorkerGrouping>> domainsAvailableHashSet = new HashSet<>();
+            HashSet<WorkerDomain<WorkProjectFactory, CycleWorkerGrouping>> domainsHashSetUnchecked = new HashSet<>(this.workerDomains);
             BitSet availableWorkersFullHierarchy = getAvailableWorkersFullHierarchy();
 
             for (int i = availableWorkersFullHierarchy.nextSetBit(0); i >= 0; i = availableWorkersFullHierarchy.nextSetBit(i+1)) {     // operate on index i here
-                Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> workerDomainSet = workerToDomainSetMap.get(i);
+                Set<WorkerDomain<WorkProjectFactory, CycleWorkerGrouping>> workerDomainSet = workerToDomainSetMap.get(i);
                 domainsAvailableHashSet.addAll(workerDomainSet);
                 domainsHashSetUnchecked.removeAll(workerDomainSet);
                 if (i == Integer. MAX_VALUE || domainsHashSetUnchecked.isEmpty()) {
@@ -239,16 +239,16 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
             return this.parentBoxes.stream().map(NoOverlapDomainBox::getDegreeOfNesting).reduce(Math::max).orElse(0) + 1;
     }
 
-    private void updateScarcityFactors(WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping) {
-        Set<WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping>> workerDomainSet = workerGrouping.getWorkerBitSet().stream().boxed().map(workerToDomainSetMap::get).flatMap(Set::stream).collect(Collectors.toSet());
+    private void updateScarcityFactors(WorkerGrouping<WorkProjectFactory, CycleWorkerGrouping> workerGrouping) {
+        Set<WorkerDomain<WorkProjectFactory, CycleWorkerGrouping>> workerDomainSet = workerGrouping.getWorkerBitSet().stream().boxed().map(workerToDomainSetMap::get).flatMap(Set::stream).collect(Collectors.toSet());
         BitSet unMappedWorkersFullHierarchy = getAvailableWorkersFullHierarchy();
-        for (WorkerDomain<WorkProjectSeriesFactory, CycleWorkerGrouping> cycleFactoryWorkerDomain : workerDomainSet) {
-            HashSet<WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping>> workerGroupings = new HashSet<>(cycleFactoryWorkerDomain.getAllSubDomains());
-            Set<WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping>> groupingToRemove = new HashSet<>();
-            for (WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> grouping : workerGroupings) {
-                Set<? extends Worker<WorkProjectSeriesFactory, CycleWorkerGrouping>> workers = grouping.getWorkers();
+        for (WorkerDomain<WorkProjectFactory, CycleWorkerGrouping> cycleFactoryWorkerDomain : workerDomainSet) {
+            HashSet<WorkerGrouping<WorkProjectFactory, CycleWorkerGrouping>> workerGroupings = new HashSet<>(cycleFactoryWorkerDomain.getAllSubDomains());
+            Set<WorkerGrouping<WorkProjectFactory, CycleWorkerGrouping>> groupingToRemove = new HashSet<>();
+            for (WorkerGrouping<WorkProjectFactory, CycleWorkerGrouping> grouping : workerGroupings) {
+                Set<? extends Worker<WorkProjectFactory, CycleWorkerGrouping>> workers = grouping.getWorkers();
                 boolean keep = true;
-                for (Worker<WorkProjectSeriesFactory, CycleWorkerGrouping> worker : workers) {
+                for (Worker<WorkProjectFactory, CycleWorkerGrouping> worker : workers) {
                     keep = keep && unMappedWorkersFullHierarchy.get(worker.getIndex());
                 }
                 if (!keep)
@@ -264,7 +264,7 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
                 }
 
             }
-            for (WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> grouping : workerGroupings) {
+            for (WorkerGrouping<WorkProjectFactory, CycleWorkerGrouping> grouping : workerGroupings) {
                 grouping.setScarcityFactor(updatedFactor);
             }
         }
@@ -317,7 +317,7 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
      * TODO: Not sure this method is serving actually any purpose currently, as the task batch queue doesn't look like it uses a box-based sort - it defers to the owner.
      * */
     @Override
-    public int compareTo(@NotNull TessellationBox<WorkProjectSeriesFactory, CycleWorkerGrouping> otherTessellationBox) {
+    public int compareTo(@NotNull TessellationBox<WorkProjectFactory, CycleWorkerGrouping> otherTessellationBox) {
         if (this.equals(otherTessellationBox)) return 0;
         if (otherTessellationBox instanceof NoOverlapDomainBox relation) {
             if (getDescendants().contains(relation)) {
@@ -330,7 +330,7 @@ public class NoOverlapDomainBox extends AbstractBox<WorkProjectSeriesFactory, Cy
         return capacityComparison == 0 ? this.hashCode() - otherTessellationBox.hashCode() : capacityComparison;
     }
 
-    public boolean areAllAvailable(WorkerGrouping<WorkProjectSeriesFactory, CycleWorkerGrouping> workerGrouping) {
+    public boolean areAllAvailable(WorkerGrouping<WorkProjectFactory, CycleWorkerGrouping> workerGrouping) {
         BitSet availableWorkersFullHierarchy = getAvailableWorkersFullHierarchy();
         availableWorkersFullHierarchy.and(workerGrouping.getWorkerBitSet());
         return availableWorkersFullHierarchy.equals(workerGrouping.getWorkerBitSet());

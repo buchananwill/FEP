@@ -10,13 +10,13 @@ import org.hibernate.envers.Audited;
 @NamedEntityGraph(
         name = WorkProjectAssignment.GRAPH,
         attributeNodes = {
-                @NamedAttributeNode(value = "workProject", subgraph = "workProjectSeries.subgraph"),
+                @NamedAttributeNode(value = "workProject", subgraph = "workProject.subgraph"),
                 @NamedAttributeNode(value = "organization", subgraph = "organization.subgraph"),
                 @NamedAttributeNode(value = "sourceNode")
         },
         subgraphs = {
                 @NamedSubgraph(
-                        name = "workProjectSeries.subgraph",
+                        name = "workProject.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode("schedule"),
                                 @NamedAttributeNode(value = "workTask", subgraph = "workTask.subgraph"),
@@ -64,8 +64,8 @@ import org.hibernate.envers.Audited;
 @Table(name = "work_project_assignment")
 @Audited
 public class WorkProjectAssignment implements SelfSerializing<WorkProjectAssignment, WorkProjectAssignmentDto, Long> {
-    public static final String PASCAL_CASE = "WorkProjectSeriesAssignment";
-    public static final String GRAPH = "WorkProjectSeriesAssignment.withWorkProjectSeries";
+    public static final String PASCAL_CASE = "WorkProjectAssignment";
+    public static final String GRAPH = "WorkProjectAssignment.withWorkProject";
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     @Column(name = "id", nullable = false)
@@ -95,14 +95,14 @@ public class WorkProjectAssignment implements SelfSerializing<WorkProjectAssignm
 
     private void validateAssignment(WorkProject workProject, WorkSchemaNode sourceNode) {
         WorkSchema workSchemaSourceNode = sourceNode.getWorkSchema();
-        if (!workSchemaSourceNode.equals(workProject.getWorkSchema())) throw new IllegalArgumentException("Source Node Schema of assignment must match schema for this WorkProjectSeries");
+        if (!workSchemaSourceNode.equals(workProject.getWorkSchema())) throw new IllegalArgumentException("Source Node Schema of assignment must match schema for this WorkProject");
     }
 
-    public WorkProject getWorkProjectSeries() {
+    public WorkProject getWorkProject() {
         return workProject;
     }
 
-    public void setWorkProjectSeries(WorkProject workProject) {
+    public void setWorkProject(WorkProject workProject) {
         this.workProject = workProject;
     }
 

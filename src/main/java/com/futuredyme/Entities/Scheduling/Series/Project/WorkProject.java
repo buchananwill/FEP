@@ -67,7 +67,7 @@ import java.util.*;
 @Audited
 public class WorkProject implements SelfSerializing<WorkProject, WorkProjectDto, Long> {
 
-    public static final String GRAPH = "workProjectSeries.graph";
+    public static final String GRAPH = "workProject.graph";
     @Transient
     private final CycleSubspanManager cycleSubspanManager = new CycleSubspanManager(this);
 
@@ -86,7 +86,7 @@ public class WorkProject implements SelfSerializing<WorkProject, WorkProjectDto,
     private Set<WorkTask> workTask = new HashSet<>();
 
     @OneToMany(mappedBy = "workProject", fetch = FetchType.LAZY, cascade = {CascadeType.REMOVE})
-    private List<WorkProjectSeriesEnrollment> workProjectSeriesEnrollments = new ArrayList<>();
+    private List<WorkProjectEnrollment> workProjectEnrollments = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "work_schema", nullable = false)
@@ -102,7 +102,7 @@ public class WorkProject implements SelfSerializing<WorkProject, WorkProjectDto,
         this.workSchema = workSchema;
         this.workType = workSchema.getWorkType();
         this.schedule = schedule;
-        schedule.getWorkProjectSeries().add(this);
+        schedule.getWorkProject().add(this);
 //        retrieveStaticAllocations();
     }
 
@@ -128,8 +128,8 @@ public class WorkProject implements SelfSerializing<WorkProject, WorkProjectDto,
         this.workSchema = workSchema;
     }
 
-    public List<WorkProjectSeriesEnrollment> getWorkProjectSeriesEnrollments() {
-        return workProjectSeriesEnrollments;
+    public List<WorkProjectEnrollment> getWorkProjectEnrollments() {
+        return workProjectEnrollments;
     }
 
     public boolean removeWorkTask(CycleSubspanGroup cycleSubSpanGroup) {
@@ -167,15 +167,15 @@ public class WorkProject implements SelfSerializing<WorkProject, WorkProjectDto,
         return "LessonCycle{" + workSchema + getId();
     }
 
-    public WorkProjectSeriesEnrollment addEnrollment(UserRole userRole) {
-        WorkProjectSeriesEnrollment workProjectSeriesEnrollment = new WorkProjectSeriesEnrollment(userRole, this, LocalDate.now());
-        this.workProjectSeriesEnrollments.add(workProjectSeriesEnrollment);
+    public WorkProjectEnrollment addEnrollment(UserRole userRole) {
+        WorkProjectEnrollment workProjectEnrollment = new WorkProjectEnrollment(userRole, this, LocalDate.now());
+        this.workProjectEnrollments.add(workProjectEnrollment);
         workTask.stream()
                 .map(WorkTask::getProviderRoles)
                 .flatMap(Collection::stream)
                 .distinct()
                 .forEach(providerPartyRole -> new PartyRoleRelationship(workSchema.getWorkType(), providerPartyRole, userRole));
-        return workProjectSeriesEnrollment;
+        return workProjectEnrollment;
     }
 
     @Override
@@ -194,7 +194,7 @@ public class WorkProject implements SelfSerializing<WorkProject, WorkProjectDto,
         return workTask;
     }
 
-    public WorkProjectWithSchemaLabelsDto convertToWorkProjectSeriesWithLabelsDto() {
+    public WorkProjectWithSchemaLabelsDto convertToWorkProjectWithLabelsDto() {
         WorkSchema workSchemaVariable = getWorkSchema();
         WorkTypeDto workTypeDto = getWorkType().convertToDto();
         WorkTypeDto workTypeDtoOfSchema = workSchemaVariable.getWorkType().convertToDto();

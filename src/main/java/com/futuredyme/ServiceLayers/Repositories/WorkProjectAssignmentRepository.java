@@ -7,8 +7,8 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 import java.util.List;
 
-public interface WorkProjectSeriesAssignmentRepository extends JpaRepository<WorkProjectAssignment, Long>, JpaSpecificationExecutor<WorkProjectAssignment> {
+public interface WorkProjectAssignmentRepository extends JpaRepository<WorkProjectAssignment, Long>, JpaSpecificationExecutor<WorkProjectAssignment> {
 
     @EntityGraph(WorkProjectAssignment.GRAPH)
-    List<WorkProjectAssignment> findByWorkProjectSeries_Schedule_Id(Long id);
+    List<WorkProjectAssignment> findByWorkProject_Schedule_Id(Long id);
 }
