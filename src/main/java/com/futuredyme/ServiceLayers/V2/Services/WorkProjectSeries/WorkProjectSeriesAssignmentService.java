@@ -142,6 +142,8 @@ public class WorkProjectSeriesAssignmentService extends AbstractBaseService<Work
             Map<Long, List<Long>> listOfAssignmentsAtThisCycleSubspan = organizationIdToLongOneIsCycleSubspanLongTwoIsAssignment.get(organizationDto.getId());
             if (listOfAssignmentsAtThisCycleSubspan != null) {
                 boolean hasOverlaps = listOfAssignmentsAtThisCycleSubspan.values().stream().anyMatch(list -> list.size() > 1);
+
+                // CASE FOR WHEN ORGANIZATION HAS MAXIMUM OF 1 WORK PROJECT SERIES PER CYCLE SUBSPAN
                 if (!hasOverlaps) {
                     GenericTableRow<OrganizationDto> organizationDtoGenericTableRow = new GenericTableRow<>(GenericTableRow.createId(organizationDto, Organization.PASCAL_CASE), organizationDto, Organization.PASCAL_CASE);
                     tableRowList.add(organizationDtoGenericTableRow);
@@ -151,7 +153,9 @@ public class WorkProjectSeriesAssignmentService extends AbstractBaseService<Work
                             columnIdToCellIdMap.put(key, value.get(0));
                         }
                     });
-                } else {
+                }
+                // CASE FOR WHEN THE ORGANIZATION HAS OVERLAPPING I.E. SYNCHRONIZED WORK PROJECT PROJECT SERIES
+                else {
                     int maxRowsNeeded = listOfAssignmentsAtThisCycleSubspan.values().stream().mapToInt(List::size).max().orElse(0);
                     List<GenericTableRow<OrganizationDto>> subRowList = new ArrayList<>();
                     for (int i = 0; i < maxRowsNeeded; i++) {
