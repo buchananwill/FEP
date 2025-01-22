@@ -9,11 +9,11 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 @Entity
-@Table(name = "work_task_series_enrollment")
+@Table(name = "work_task_enrollment")
 @Audited
-public class WorkTaskSeriesEnrollment {
+public class WorkTaskEnrollment {
     @ManyToOne
-    @JoinColumn(name = "work_project_series_enrollment_id")
+    @JoinColumn(name = "work_project_enrollment_id")
     private WorkProjectSeriesEnrollment workProjectSeriesEnrollment;
 
     @Id
@@ -25,33 +25,33 @@ public class WorkTaskSeriesEnrollment {
     private UserRole userRole;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "work_task_series_id", nullable = false)
+    @JoinColumn(name = "work_task_id", nullable = false)
     private WorkTask workTask;
 
-    @OneToMany(mappedBy = "workTaskSeriesEnrollment", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<WorkTaskSeriesUnitEnrollment> workTaskSeriesUnitEnrollments = new LinkedHashSet<>();
+    @OneToMany(mappedBy = "workTaskEnrollment", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<WorkTaskUnitEnrollment> workTaskUnitEnrollments = new LinkedHashSet<>();
 
-    protected WorkTaskSeriesEnrollment() {
+    protected WorkTaskEnrollment() {
     }
 
-    protected WorkTaskSeriesEnrollment(UserRole userRole, WorkTask workTask) {
+    protected WorkTaskEnrollment(UserRole userRole, WorkTask workTask) {
         this.userRole = userRole;
         this.workTask = workTask;
         workTask.getWorkTaskUnits()
                 .stream()
                 .map(unit -> unit.addEnrollment(userRole))
-                .forEach(workTaskSeriesUnitEnrollment -> {
-            workTaskSeriesUnitEnrollments.add(workTaskSeriesUnitEnrollment);
-            workTaskSeriesUnitEnrollment.setWorkTaskSeriesEnrollment(this);
+                .forEach(workTaskUnitEnrollment -> {
+            workTaskUnitEnrollments.add(workTaskUnitEnrollment);
+            workTaskUnitEnrollment.setWorkTaskEnrollment(this);
         });
     }
 
-    public Set<WorkTaskSeriesUnitEnrollment> getWorkTaskSeriesUnitEnrollments() {
-        return workTaskSeriesUnitEnrollments;
+    public Set<WorkTaskUnitEnrollment> getWorkTaskUnitEnrollments() {
+        return workTaskUnitEnrollments;
     }
 
-    public void setWorkTaskSeriesUnitEnrollments(Set<WorkTaskSeriesUnitEnrollment> workTaskSeriesUnitEnrollments) {
-        this.workTaskSeriesUnitEnrollments = workTaskSeriesUnitEnrollments;
+    public void setWorkTaskUnitEnrollments(Set<WorkTaskUnitEnrollment> workTaskUnitEnrollments) {
+        this.workTaskUnitEnrollments = workTaskUnitEnrollments;
     }
 
     public WorkProjectSeriesEnrollment getWorkProjectSeriesEnrollment() {
@@ -62,11 +62,11 @@ public class WorkTaskSeriesEnrollment {
         this.workProjectSeriesEnrollment = workProjectSeriesEnrollment;
     }
 
-    public WorkTask getWorkTaskSeries() {
+    public WorkTask getWorkTask() {
         return workTask;
     }
 
-    public void setWorkTaskSeries(WorkTask workTask) {
+    public void setWorkTask(WorkTask workTask) {
         this.workTask = workTask;
     }
 

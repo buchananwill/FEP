@@ -90,7 +90,7 @@ import java.util.stream.Stream;
 @Table(name = "work_schema")
 @NamedQueries({
         @NamedQuery(name = WorkSchema.WORK_SCHEMA_FIND_BY_ID_SET, query = "select s from WorkSchema s where s.id in :idSet"),
-        @NamedQuery(name = WorkSchema.WORK_SCHEMA_FIND_BY_WORK_TYPE, query = "select s from WorkSchema s where s.workType in :workTaskSeriesTypeSet")
+        @NamedQuery(name = WorkSchema.WORK_SCHEMA_FIND_BY_WORK_TYPE, query = "select s from WorkSchema s where s.workType in :workTaskTypeSet")
 })
 @Audited
 public class WorkSchema implements LongIdentifiable, Nameable, SelfSerializing<WorkSchema, WorkSchemaDto, Long> {

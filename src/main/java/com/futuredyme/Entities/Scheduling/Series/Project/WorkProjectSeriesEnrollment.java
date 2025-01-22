@@ -5,7 +5,7 @@ import com.futuredyme.Entities.Interfaces.IntersectionEntityRead;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.Party.UserRole.UserRole;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesEnrollment;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskEnrollment;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
@@ -15,7 +15,7 @@ import java.util.Objects;
 import java.util.Set;
 
 @Entity
-@Table(name = "work_project_series_enrollment"
+@Table(name = "work_project_enrollment"
 )
 @Audited
 public class WorkProjectSeriesEnrollment implements LongIdentifiable, IntersectionEntityRead<UserRole, WorkProject>, SelfSerializing<WorkProjectSeriesEnrollment, WorkProjectSeriesEnrollmentDto, Long> {
@@ -29,7 +29,7 @@ public class WorkProjectSeriesEnrollment implements LongIdentifiable, Intersecti
     private UserRole userRole;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "work_project_series_id", nullable = false)
+    @JoinColumn(name = "work_project_id", nullable = false)
     private WorkProject workProject;
 
     @Column(name = "thru_date")
@@ -39,7 +39,7 @@ public class WorkProjectSeriesEnrollment implements LongIdentifiable, Intersecti
     private LocalDate fromDate;
 
     @OneToMany(mappedBy = "workProjectSeriesEnrollment", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<WorkTaskSeriesEnrollment> workTaskSeriesEnrollments = new LinkedHashSet<>();
+    private Set<WorkTaskEnrollment> workTaskEnrollments = new LinkedHashSet<>();
 
     protected WorkProjectSeriesEnrollment(UserRole userRole, WorkProject workProject, LocalDate fromDate) {
         this.fromDate = fromDate;
@@ -50,12 +50,12 @@ public class WorkProjectSeriesEnrollment implements LongIdentifiable, Intersecti
     protected WorkProjectSeriesEnrollment() {
     }
 
-    public Set<WorkTaskSeriesEnrollment> getWorkTaskSeriesEnrollments() {
-        return workTaskSeriesEnrollments;
+    public Set<WorkTaskEnrollment> getWorkTaskEnrollments() {
+        return workTaskEnrollments;
     }
 
-    public void setWorkTaskSeriesEnrollments(Set<WorkTaskSeriesEnrollment> workTaskSeriesEnrollments) {
-        this.workTaskSeriesEnrollments = workTaskSeriesEnrollments;
+    public void setWorkTaskEnrollments(Set<WorkTaskEnrollment> workTaskEnrollments) {
+        this.workTaskEnrollments = workTaskEnrollments;
     }
 
     @Override
@@ -76,12 +76,12 @@ public class WorkProjectSeriesEnrollment implements LongIdentifiable, Intersecti
 
     protected void setUserRole(UserRole userRole) {
         this.userRole = userRole;
-        workProject.getWorkTaskSeriesSetView()
+        workProject.getWorkTaskSetView()
                 .stream()
-                .map(workTaskSeries -> workTaskSeries.addEnrollment(userRole))
-                .forEach(workTaskSeriesEnrollment -> {
-                    workTaskSeriesEnrollment.setWorkProjectSeriesEnrollment(this);
-                    workTaskSeriesEnrollments.add(workTaskSeriesEnrollment);
+                .map(workTask -> workTask.addEnrollment(userRole))
+                .forEach(workTaskEnrollment -> {
+                    workTaskEnrollment.setWorkProjectSeriesEnrollment(this);
+                    workTaskEnrollments.add(workTaskEnrollment);
                 });
 
 

@@ -42,26 +42,26 @@ import java.util.*;
 )
 
 @Entity
-@Table(name = "work_task_series", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"work_project_series_id", "cycle_subspan_group_id"})
+@Table(name = "work_task", uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"work_project_id", "cycle_subspan_group_id"})
 })
 @Audited
 public class WorkTask {
 
-    public static final String WORK_TASK_SERIES_GRAPH = "WorkTaskSeries.graph";
+    public static final String WORK_TASK_SERIES_GRAPH = "WorkTask.graph";
     @Id
     @GeneratedValue
     private Long id;
 
     /**
-     * Allows the <strong>WorkType</strong> to be overridden for a specific WorkTaskSeries. Otherwise, defers to the project.
+     * Allows the <strong>WorkType</strong> to be overridden for a specific WorkTask. Otherwise, defers to the project.
      * */
     @ManyToOne
     @JoinColumn(name = "work_type_id")
     private WorkType workType;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "work_project_series_id")
+    @JoinColumn(name = "work_project_id")
     private WorkProject workProject;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -80,7 +80,7 @@ public class WorkTask {
     @Getter
     @Setter
     @OneToMany(mappedBy = "workTask", cascade = CascadeType.REMOVE, orphanRemoval = true)
-    private Set<WorkTaskSeriesEnrollment> workTaskSeriesEnrollments = new LinkedHashSet<>();
+    private Set<WorkTaskEnrollment> workTaskEnrollments = new LinkedHashSet<>();
 
     protected WorkTask() {
     }
@@ -108,7 +108,7 @@ public class WorkTask {
                 getWorkType().getId(),
                 getCycleSubspanGroup().getSize(),
                 getCycleSubspanGroup().getId(),
-                getWorkTaskSeriesUnitDtoList()
+                getWorkTaskUnitDtoList()
         );
     }
 
@@ -133,7 +133,7 @@ public class WorkTask {
         return cycleSubspanGroup;
     }
 
-    private List<WorkTaskUnitDto> getWorkTaskSeriesUnitDtoList() {
+    private List<WorkTaskUnitDto> getWorkTaskUnitDtoList() {
         return getWorkTaskUnits()
                 .stream()
                 .map(WorkTaskUnit::convertToDto)
@@ -230,7 +230,7 @@ public class WorkTask {
     }
 
     /**
-     * TODO: If WorkTaskSeries is allowed to exist independently of a project, it needs to be attached to a Schedule directly.
+     * TODO: If WorkTask is allowed to exist independently of a project, it needs to be attached to a Schedule directly.
      * */
     public Schedule getSchedule() {
         return getWorkProject().getSchedule();
@@ -240,10 +240,10 @@ public class WorkTask {
         return getWorkType().getNameSpaceIdentifier();
     }
 
-    public WorkTaskSeriesEnrollment addEnrollment(UserRole userRole) {
-        WorkTaskSeriesEnrollment workTaskSeriesEnrollment = new WorkTaskSeriesEnrollment(userRole, this);
-        workTaskSeriesEnrollments.add(workTaskSeriesEnrollment);
-        return workTaskSeriesEnrollment;
+    public WorkTaskEnrollment addEnrollment(UserRole userRole) {
+        WorkTaskEnrollment workTaskEnrollment = new WorkTaskEnrollment(userRole, this);
+        workTaskEnrollments.add(workTaskEnrollment);
+        return workTaskEnrollment;
     }
 
     @PrePersist

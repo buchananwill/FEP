@@ -114,7 +114,7 @@ public class WorkType implements
 
     @Getter
     @OneToMany(mappedBy = "workType", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<WorkTask> workTaskSeries = new LinkedHashSet<>();
+    private Set<WorkTask> workTask = new LinkedHashSet<>();
 
     @Getter
     @OneToMany(mappedBy = "workType", cascade = {CascadeType.MERGE, CascadeType.REMOVE, CascadeType.REFRESH, CascadeType.DETACH}, orphanRemoval = true)

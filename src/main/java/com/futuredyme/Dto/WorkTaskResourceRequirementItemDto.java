@@ -11,7 +11,7 @@ import java.util.Optional;
  */
 public record WorkTaskResourceRequirementItemDto(
         Long id,
-        Long workTaskSeriesId,
+        Long workTaskId,
         Long assetRoleTypeId,
         Long providerRoleTypeId,
         Long assetRoleFulfillmentId,
@@ -20,7 +20,7 @@ public record WorkTaskResourceRequirementItemDto(
     public static WorkTaskResourceRequirementItemDto extract(WorkTaskResourceRequirementItem workTaskResourceRequirementItem) {
         return new WorkTaskResourceRequirementItemDto(
                 workTaskResourceRequirementItem.getId(),
-                workTaskResourceRequirementItem.getWorkTaskSeries().getId(),
+                workTaskResourceRequirementItem.getWorkTask().getId(),
                 Optional.ofNullable(workTaskResourceRequirementItem.getAssetRoleType()).map(Identifiable::getId).orElse(null),
                 Optional.ofNullable(workTaskResourceRequirementItem.getProviderRoleType()).map(Identifiable::getId).orElse(null),
                 Optional.ofNullable(workTaskResourceRequirementItem.getAssetRoleFulfillment()).map(Identifiable::getId).orElse(null),

@@ -12,12 +12,12 @@ import java.util.Objects;
 
 //@SuppressWarnings("JpaEntityGraphsInspection")
 @Entity
-@Table(name = "work_task_series_unit_enrollment", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_work_task_series_unit_enrollment", columnNames = {"schedule_id", "cycle_subspan_id", "party_id"})
+@Table(name = "work_task_unit_enrollment", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_work_task_unit_enrollment", columnNames = {"schedule_id", "cycle_subspan_id", "party_id"})
 })
 @NamedQuery(
-        name = WorkTaskSeriesUnitEnrollment.FIND_BY_SCHEDULE_ID_AND_USER_ROLE_PARTY_ID,
-        query = "select wtsue from WorkTaskSeriesUnitEnrollment wtsue " +
+        name = WorkTaskUnitEnrollment.FIND_BY_SCHEDULE_ID_AND_USER_ROLE_PARTY_ID,
+        query = "select wtsue from WorkTaskUnitEnrollment wtsue " +
                 "join Schedule s on s = wtsue.schedule " +
                 "join UserRole upr on upr = wtsue.userRole " +
                 "where s.id = :scheduleId " +
@@ -25,7 +25,7 @@ import java.util.Objects;
 )
 @NamedEntityGraphs(
         @NamedEntityGraph(
-                name = WorkTaskSeriesUnitEnrollment.WORK_TASK_SERIES_UNIT_GRAPH,
+                name = WorkTaskUnitEnrollment.WORK_TASK_SERIES_UNIT_GRAPH,
                 attributeNodes = {
                         @NamedAttributeNode(value = "schedule"),
                         @NamedAttributeNode(value = "userRole"),
@@ -34,9 +34,9 @@ import java.util.Objects;
         )
 )
 @Audited
-public class WorkTaskSeriesUnitEnrollment implements IntersectionEntityRead<Party, CycleSubspan> {
-    public static final String FIND_BY_SCHEDULE_ID_AND_USER_ROLE_PARTY_ID = "WorkTaskSeriesUnitEnrollment.findByScheduleIdAndUserRoleId";
-    public static final String WORK_TASK_SERIES_UNIT_GRAPH = "WorkTaskSeriesUnitEnrollment.graph";
+public class WorkTaskUnitEnrollment implements IntersectionEntityRead<Party, CycleSubspan> {
+    public static final String FIND_BY_SCHEDULE_ID_AND_USER_ROLE_PARTY_ID = "WorkTaskUnitEnrollment.findByScheduleIdAndUserRoleId";
+    public static final String WORK_TASK_SERIES_UNIT_GRAPH = "WorkTaskUnitEnrollment.graph";
     @ManyToOne(cascade = CascadeType.PERSIST, optional = false)
     @JoinColumn(name = "schedule_id", nullable = false)
     private Schedule schedule;
@@ -47,7 +47,7 @@ public class WorkTaskSeriesUnitEnrollment implements IntersectionEntityRead<Part
     private Long id;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "work_task_series_unit_id", nullable = false)
+    @JoinColumn(name = "work_task_unit_id", nullable = false)
     private WorkTaskUnit workTaskUnit;
 
     @ManyToOne(cascade = CascadeType.ALL, optional = false)
@@ -55,8 +55,8 @@ public class WorkTaskSeriesUnitEnrollment implements IntersectionEntityRead<Part
     private CycleSubspan cycleSubspan;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "work_task_series_enrollment_id", nullable = false)
-    private WorkTaskSeriesEnrollment workTaskSeriesEnrollment;
+    @JoinColumn(name = "work_task_enrollment_id", nullable = false)
+    private WorkTaskEnrollment workTaskEnrollment;
 
     @ManyToOne(cascade = CascadeType.ALL, optional = false)
     @JoinColumn(name = "user_role_id", nullable = false)
@@ -66,7 +66,7 @@ public class WorkTaskSeriesUnitEnrollment implements IntersectionEntityRead<Part
     @JoinColumn(name = "party_id", nullable = false)
     private Party party;
 
-    public WorkTaskSeriesUnitEnrollment(UserRole userRole, WorkTaskUnit workTaskUnit) {
+    public WorkTaskUnitEnrollment(UserRole userRole, WorkTaskUnit workTaskUnit) {
         this.userRole = userRole;
         this.workTaskUnit = workTaskUnit;
         this.cycleSubspan = workTaskUnit.getCycleSubspan();
@@ -77,18 +77,18 @@ public class WorkTaskSeriesUnitEnrollment implements IntersectionEntityRead<Part
     /**
      * Hibernate ONLY.
      * */
-    protected WorkTaskSeriesUnitEnrollment() {
+    protected WorkTaskUnitEnrollment() {
     }
 
-    public WorkTaskSeriesEnrollment getWorkTaskSeriesEnrollment() {
-        return workTaskSeriesEnrollment;
+    public WorkTaskEnrollment getWorkTaskEnrollment() {
+        return workTaskEnrollment;
     }
 
-    public void setWorkTaskSeriesEnrollment(WorkTaskSeriesEnrollment workTaskSeriesEnrollment) {
-        this.workTaskSeriesEnrollment = workTaskSeriesEnrollment;
+    public void setWorkTaskEnrollment(WorkTaskEnrollment workTaskEnrollment) {
+        this.workTaskEnrollment = workTaskEnrollment;
     }
 
-    public WorkTaskUnit getWorkTaskSeriesUnit() {
+    public WorkTaskUnit getWorkTaskUnit() {
         return workTaskUnit;
     }
 
@@ -100,7 +100,7 @@ public class WorkTaskSeriesUnitEnrollment implements IntersectionEntityRead<Part
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof WorkTaskSeriesUnitEnrollment that)) return false;
+        if (!(o instanceof WorkTaskUnitEnrollment that)) return false;
         return Objects.equals(schedule, that.getSchedule())
                 && Objects.equals(cycleSubspan, that.getCycleSubspan())
                 && Objects.equals(userRole, that.getUserRole());

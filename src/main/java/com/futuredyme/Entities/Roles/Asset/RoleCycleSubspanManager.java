@@ -15,11 +15,11 @@ public class RoleCycleSubspanManager {
 
     private final Supplier<Collection<? extends RoleAvailability>> roleAvailabilities;
 
-    private final Supplier<Collection<WorkTaskResourceRequirementItem>> workTaskSeriesResourceRequirementItems;
+    private final Supplier<Collection<WorkTaskResourceRequirementItem>> workTaskResourceRequirementItems;
 
-    public RoleCycleSubspanManager(Supplier<Collection<? extends RoleAvailability>> roleAvailabilities, Supplier<Collection<WorkTaskResourceRequirementItem>> workTaskSeriesResourceRequirementItems) {
+    public RoleCycleSubspanManager(Supplier<Collection<? extends RoleAvailability>> roleAvailabilities, Supplier<Collection<WorkTaskResourceRequirementItem>> workTaskResourceRequirementItems) {
         this.roleAvailabilities = roleAvailabilities;
-        this.workTaskSeriesResourceRequirementItems = workTaskSeriesResourceRequirementItems;
+        this.workTaskResourceRequirementItems = workTaskResourceRequirementItems;
     }
 
 
@@ -33,9 +33,9 @@ public class RoleCycleSubspanManager {
 
 
     public Set<Long> getAllocatedCycleSubspans(Schedule schedule) {
-        return workTaskSeriesResourceRequirementItems.get()
+        return workTaskResourceRequirementItems.get()
                 .stream()
-                .map(WorkTaskResourceRequirementItem::getWorkTaskSeries)
+                .map(WorkTaskResourceRequirementItem::getWorkTask)
                 .filter(wts -> wts.getSchedule().equals(schedule))
                 .map(WorkTask::getCycleSubspans)
                 .flatMap(Collection::stream)

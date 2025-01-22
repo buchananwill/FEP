@@ -217,8 +217,8 @@ public class ProviderRole
         return this;
     }
 
-    public Collection<WorkTask> getWorkTaskSeries() {
-        return workTaskResourceRequirementItems.stream().map(WorkTaskResourceRequirementItem::getWorkTaskSeries).toList();
+    public Collection<WorkTask> getWorkTask() {
+        return workTaskResourceRequirementItems.stream().map(WorkTaskResourceRequirementItem::getWorkTask).toList();
     }
 
     public void setProviderAvailability(Collection<ProviderRoleAvailability> providerRoleAvailability) {

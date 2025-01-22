@@ -8,7 +8,7 @@ import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProject;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTask;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskUnit;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesUnitEnrollment;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskUnitEnrollment;
 import com.futuredyme.Entities.Scheduling.Series.ScheduleStatus;
 import com.futuredyme.Entities.Time.Cycle;
 import com.futuredyme.Scheduling.TaskSources.CostFunctions.CostFunctionCreatorFactory;
@@ -57,7 +57,7 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
     private Cycle cycle;
 
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.REMOVE, orphanRemoval = true, fetch = FetchType.LAZY)
-    private List<WorkTaskSeriesUnitEnrollment> workTaskSeriesUnitEnrollments = new ArrayList<>();
+    private List<WorkTaskUnitEnrollment> workTaskUnitEnrollments = new ArrayList<>();
 
     @OneToMany(mappedBy = "schedule", cascade = CascadeType.REMOVE, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<WorkTaskUnit> workTaskUnits = new ArrayList<>();
@@ -97,12 +97,12 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
         this.workTaskUnits = workTaskUnits;
     }
 
-    public List<WorkTaskSeriesUnitEnrollment> getServiceProductEnrollments() {
-        return workTaskSeriesUnitEnrollments;
+    public List<WorkTaskUnitEnrollment> getServiceProductEnrollments() {
+        return workTaskUnitEnrollments;
     }
 
-    public void setServiceProductEnrollments(List<WorkTaskSeriesUnitEnrollment> workTaskSeriesUnitEnrollments) {
-        this.workTaskSeriesUnitEnrollments = workTaskSeriesUnitEnrollments;
+    public void setServiceProductEnrollments(List<WorkTaskUnitEnrollment> workTaskUnitEnrollments) {
+        this.workTaskUnitEnrollments = workTaskUnitEnrollments;
     }
 
     @Override
@@ -202,9 +202,9 @@ public class Schedule implements SelfSerializing<Schedule, ScheduleDto, Long> {
         return getAutoBuildParameters().getMultiUndoIncrement();
     }
 
-    public List<WorkTask> getWorkTaskSeries() {
+    public List<WorkTask> getWorkTask() {
         return getWorkProjectSeries().stream()
-                .map(WorkProject::getWorkTaskSeriesSetView)
+                .map(WorkProject::getWorkTaskSetView)
                 .flatMap(Collection::stream)
                 .toList();
     }

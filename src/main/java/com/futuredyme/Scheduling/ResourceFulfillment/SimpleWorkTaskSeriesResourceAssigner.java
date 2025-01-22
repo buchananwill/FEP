@@ -17,7 +17,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public class SimpleWorkTaskSeriesResourceAssigner implements WorkTaskSeriesResourceAssigner {
+public class SimpleWorkTaskResourceAssigner implements WorkTaskResourceAssigner {
 
 
     @Override
@@ -34,7 +34,7 @@ public class SimpleWorkTaskSeriesResourceAssigner implements WorkTaskSeriesResou
     private WorkTaskResourceRequirementItemDto fulfullRequirement(WorkTaskResourceRequirementItem workTaskResourceRequirementItem) {
         AssetRoleType assetRoleType = workTaskResourceRequirementItem.getAssetRoleType();
         ProviderRoleType providerRoleType = workTaskResourceRequirementItem.getProviderRoleType();
-        WorkType workType = workTaskResourceRequirementItem.getWorkTaskSeries().getWorkType();
+        WorkType workType = workTaskResourceRequirementItem.getWorkTask().getWorkType();
         if (assetRoleType != null) {
             workType.getAssetRoleTypeWorkTypeSuitabilities()
                     .stream()
@@ -66,7 +66,7 @@ public class SimpleWorkTaskSeriesResourceAssigner implements WorkTaskSeriesResou
 
     private boolean checkIsAvailable(ResourceRole resourceRole, WorkTaskResourceRequirementItem workTaskResourceRequirementItem) {
         Schedule schedule = workTaskResourceRequirementItem.getSchedule();
-        Set<Long> cycleSubspans = workTaskResourceRequirementItem.getWorkTaskSeries().getCycleSubspans().stream().map(CycleSubspan::getId).collect(Collectors.toSet());
+        Set<Long> cycleSubspans = workTaskResourceRequirementItem.getWorkTask().getCycleSubspans().stream().map(CycleSubspan::getId).collect(Collectors.toSet());
         Set<Long> allowableCycleSubspans = resourceRole.getAllowableCycleSubspansIdList();
         Set<Long> cycleSubspanSet = resourceRole.getAllocatedCycleSubspansIdList(schedule);
 

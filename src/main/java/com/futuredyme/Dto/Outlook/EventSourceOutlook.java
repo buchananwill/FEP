@@ -4,7 +4,7 @@ import com.futuredyme.Dto.Generic.Primary.KnowledgeDomainDto;
 import com.futuredyme.Entities.Roles.Asset.AssetRole;
 import com.futuredyme.Entities.Roles.Party.Role;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTask;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesEnrollment;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskEnrollment;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeDomain;
 import com.microsoft.graph.models.Location;
 import com.microsoft.graph.models.*;
@@ -32,24 +32,24 @@ public class EventSourceOutlook<T> {
 
     public static EventSourceOutlook<KnowledgeDomainDto> extract(Map.Entry<KnowledgeDomain, List<WorkTask>> knowledgeDomainListEntry) {
         KnowledgeDomainDto knowledgeDomainDto = knowledgeDomainListEntry.getKey().convertToDto();
-        List<Event> workTaskSeriesEventDtos = knowledgeDomainListEntry.getValue().stream()
-                .map(EventSourceOutlook::extractWorkTaskSeries)
+        List<Event> workTaskEventDtos = knowledgeDomainListEntry.getValue().stream()
+                .map(EventSourceOutlook::extractWorkTask)
                 .toList();
         return new EventSourceOutlook<>(
                 knowledgeDomainDto,
-                workTaskSeriesEventDtos,
+                workTaskEventDtos,
                 knowledgeDomainDto.getId().toString()
         );
     }
 
-    private static Event extractWorkTaskSeries(WorkTask workTask) {
+    private static Event extractWorkTask(WorkTask workTask) {
         Event event = new Event();
         event.setSubject(workTask.getSubject());
         List<Attendee> attendees = workTask.getProviderRoles().stream()
                 .map(EventSourceOutlook::createAttendee)
                 .collect(Collectors.toCollection(ArrayList::new));
-        workTask.getWorkTaskSeriesEnrollments().stream()
-                .map(WorkTaskSeriesEnrollment::getUserRole)
+        workTask.getWorkTaskEnrollments().stream()
+                .map(WorkTaskEnrollment::getUserRole)
                 .map(EventSourceOutlook::createAttendee)
                 .forEach(attendees::add);
         event.setAttendees(attendees);

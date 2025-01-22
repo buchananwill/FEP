@@ -63,7 +63,7 @@ import java.util.*;
         }
 )
 @Entity
-@Table(name = "work_project_series")
+@Table(name = "work_project")
 @Audited
 public class WorkProject implements SelfSerializing<WorkProject, WorkProjectDto, Long> {
 
@@ -73,8 +73,8 @@ public class WorkProject implements SelfSerializing<WorkProject, WorkProjectDto,
 
     @Id
     @Getter
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "work_project_series_id_gen")
-    @SequenceGenerator(name = "work_project_series_id_gen", sequenceName = "work_project_series_id_seq", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "work_project_id_gen")
+    @SequenceGenerator(name = "work_project_id_gen", sequenceName = "work_project_id_seq", allocationSize = 1)
     private Long id;
 
     @ManyToOne(optional = false)
@@ -112,16 +112,16 @@ public class WorkProject implements SelfSerializing<WorkProject, WorkProjectDto,
 
     private void retrieveStaticAllocations() {
         workSchema.getStaticDeliveryAllocations(schedule.getCycle())
-                .forEach(this::addWorkTaskSeries);
+                .forEach(this::addWorkTask);
 
     }
 
-    public boolean addWorkTaskSeries(CycleSubspanGroup cycleSubSpanGroup) {
+    public boolean addWorkTask(CycleSubspanGroup cycleSubSpanGroup) {
         return cycleSubspanManager.addTaskSeries(cycleSubSpanGroup);
     }
 
-    public Collection<WorkTask> getWorkTaskSeriesSetView() {
-        return cycleSubspanManager.getWorkTaskSeriesSetView();
+    public Collection<WorkTask> getWorkTaskSetView() {
+        return cycleSubspanManager.getWorkTaskSetView();
     }
 
     protected void setServiceProductCycleSchema(WorkSchema workSchema) {
@@ -132,7 +132,7 @@ public class WorkProject implements SelfSerializing<WorkProject, WorkProjectDto,
         return workProjectSeriesEnrollments;
     }
 
-    public boolean removeWorkTaskSeries(CycleSubspanGroup cycleSubSpanGroup) {
+    public boolean removeWorkTask(CycleSubspanGroup cycleSubSpanGroup) {
         return cycleSubspanManager.removeTaskSeries(cycleSubSpanGroup);
     }
 
@@ -246,7 +246,7 @@ public class WorkProject implements SelfSerializing<WorkProject, WorkProjectDto,
     }
 
     public List<CycleSubspanGroup> getCycleSubspanGroupListView() {
-        return cycleSubspanManager.getWorkTaskSeriesSetView().stream()
+        return cycleSubspanManager.getWorkTaskSetView().stream()
                 .map(WorkTask::getCycleSubspanGroup)
                 .toList();
     }

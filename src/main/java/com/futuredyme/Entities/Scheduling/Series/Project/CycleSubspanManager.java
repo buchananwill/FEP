@@ -18,7 +18,7 @@ public class CycleSubspanManager {
     private final WorkProject workProject;
 
     private final Map<CycleSubspan, WorkTaskUnit> cycleSubspanCache = new HashMap<>();
-    private final Map<CycleSubspanGroup, WorkTask> cycleSubspanGroupWorkTaskSeriesMap = new HashMap<>();
+    private final Map<CycleSubspanGroup, WorkTask> cycleSubspanGroupWorkTaskMap = new HashMap<>();
 
     public CycleSubspanManager(WorkProject workProject) {
         this.workProject = workProject;
@@ -36,9 +36,9 @@ public class CycleSubspanManager {
             }
         }
         WorkTask workTask = new WorkTask(cycleSubSpanGroup, workProject);
-        cycleSubspanGroupWorkTaskSeriesMap.put(cycleSubSpanGroup, workTask);
+        cycleSubspanGroupWorkTaskMap.put(cycleSubSpanGroup, workTask);
         workTask.getCycleSubspans()
-                .forEach(workTaskSeriesUnit -> cycleSubspanCache.put(workTaskSeriesUnit, null)); // TODO remove the proxy system so we can make the task units and get rid of this hacky work around
+                .forEach(workTaskUnit -> cycleSubspanCache.put(workTaskUnit, null)); // TODO remove the proxy system so we can make the task units and get rid of this hacky work around
         workProject.getWorkTask().add(workTask);
         return true;
     }
@@ -51,7 +51,7 @@ public class CycleSubspanManager {
         if (cycleSubspanCache.isEmpty() && unSynced) {
             logger.debug("Syncing cycleSubspanCache");
             for (WorkTask workTask : workProject.getWorkTask()) {
-                cycleSubspanGroupWorkTaskSeriesMap.put(workTask.getCycleSubspanGroup(), workTask);
+                cycleSubspanGroupWorkTaskMap.put(workTask.getCycleSubspanGroup(), workTask);
                 for (WorkTaskUnit workTaskUnit : workTask.getWorkTaskUnits()) {
                     cycleSubspanCache.put(workTaskUnit.getCycleSubspan(), workTaskUnit);
                 }
@@ -61,12 +61,12 @@ public class CycleSubspanManager {
     }
 
     public boolean removeTaskSeries(CycleSubspanGroup cycleSubSpanGroup) {
-        WorkTask removedTaskSeries = cycleSubspanGroupWorkTaskSeriesMap.remove(cycleSubSpanGroup);
+        WorkTask removedTaskSeries = cycleSubspanGroupWorkTaskMap.remove(cycleSubSpanGroup);
         boolean taskWasRemoved = removedTaskSeries != null;
         if (taskWasRemoved) {
             workProject.getWorkTask().remove(removedTaskSeries);
             removedTaskSeries.getCycleSubspans()
-                    .forEach(workTaskSeriesUnit -> cycleSubspanCache.remove(workTaskSeriesUnit, null)); // TODO see comment above!
+                    .forEach(workTaskUnit -> cycleSubspanCache.remove(workTaskUnit, null)); // TODO see comment above!
             removedTaskSeries.setWorkProject(null);
             removedTaskSeries.setCycleSubspanGroup(null);
         }
@@ -78,8 +78,8 @@ public class CycleSubspanManager {
         return Collections.unmodifiableSet(cycleSubspanCache.keySet());
     }
 
-    public Collection<WorkTask> getWorkTaskSeriesSetView() {
+    public Collection<WorkTask> getWorkTaskSetView() {
         syncMapToWorkProjectSeries();
-        return Collections.unmodifiableCollection(cycleSubspanGroupWorkTaskSeriesMap.values());
+        return Collections.unmodifiableCollection(cycleSubspanGroupWorkTaskMap.values());
     }
 }

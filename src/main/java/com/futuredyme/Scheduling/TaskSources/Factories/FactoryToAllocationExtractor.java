@@ -24,7 +24,7 @@ public class FactoryToAllocationExtractor implements BiConsumer<WorkProjectSerie
                 .stream()
                 .map(CycleSubspanGroupIndexDto::cycleSubspanGroupId)
                 .map(idToCycleSubspanGroupMap::get)
-                .forEach(workProject::addWorkTaskSeries);
+                .forEach(workProject::addWorkTask);
 
     }
 

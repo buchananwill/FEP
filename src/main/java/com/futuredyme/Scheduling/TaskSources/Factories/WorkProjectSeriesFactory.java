@@ -98,7 +98,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
     }
 
     /**
-     * This method is specifically to pre-emptively remove any tokens that correspond to already-allocated WorkTaskSeries.
+     * This method is specifically to pre-emptively remove any tokens that correspond to already-allocated WorkTask.
      * E.g.:
      * <ol>
      *     <li>Statically allocated CycleSubspanGroups (implemented 25/7/24).</li>
@@ -108,7 +108,7 @@ public class WorkProjectSeriesFactory extends AbstractSchemaNodeFactory {
      * <strong>Potential Pitfalls</strong>
      * <ol>
      *     <li>Could the QueueProcessor inadvertently remove these, or are they inaccessible because the taskRequest isn't reachable?</li>
-     *     <li>Allocating too many/insufficient WorkTaskSeries if the auditing is incorrect.</li>
+     *     <li>Allocating too many/insufficient WorkTask if the auditing is incorrect.</li>
      *     <li>NoOverlapBox isn't updated with prior allocations! </li>
      * </ol>
      * */

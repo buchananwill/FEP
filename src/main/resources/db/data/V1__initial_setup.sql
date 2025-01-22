@@ -278,10 +278,10 @@ create sequence work_project_seq
 
 alter sequence work_project_seq owner to postgres;
 
-create sequence work_project_series_enrollment_seq
+create sequence work_project_enrollment_seq
     increment by 50;
 
-alter sequence work_project_series_enrollment_seq owner to postgres;
+alter sequence work_project_enrollment_seq owner to postgres;
 
 create sequence task_source_cycle_subspan_group_metric_seq
     increment by 50;
@@ -298,20 +298,20 @@ create sequence work_schema_node_seq
 
 alter sequence work_schema_node_seq owner to postgres;
 
-create sequence work_task_series_seq
+create sequence work_task_seq
     increment by 50;
 
-alter sequence work_task_series_seq owner to postgres;
+alter sequence work_task_seq owner to postgres;
 
-create sequence work_task_series_unit_enrollment_seq
+create sequence work_task_unit_enrollment_seq
     increment by 50;
 
-alter sequence work_task_series_unit_enrollment_seq owner to postgres;
+alter sequence work_task_unit_enrollment_seq owner to postgres;
 
-create sequence work_task_series_unit_seq
+create sequence work_task_unit_seq
     increment by 50;
 
-alter sequence work_task_series_unit_seq owner to postgres;
+alter sequence work_task_unit_seq owner to postgres;
 
 create sequence work_type_cycle_layer_exclusion_seq
     increment by 50;
@@ -393,10 +393,10 @@ create sequence work_schema_seq
 
 alter sequence work_schema_seq owner to postgres;
 
-create sequence work_task_series_resource_requirement_item_seq
+create sequence work_task_resource_requirement_item_seq
     increment by 50;
 
-alter sequence work_task_series_resource_requirement_item_seq owner to postgres;
+alter sequence work_task_resource_requirement_item_seq owner to postgres;
 
 create sequence cost_parameter_seq
     increment by 50;
@@ -408,10 +408,10 @@ create sequence email_address_seq
 
 alter sequence email_address_seq owner to postgres;
 
-create sequence work_task_series_enrollment_seq
+create sequence work_task_enrollment_seq
     increment by 50;
 
-alter sequence work_task_series_enrollment_seq owner to postgres;
+alter sequence work_task_enrollment_seq owner to postgres;
 
 create sequence cycle_subspan_group_seq
     increment by 50;
@@ -1613,7 +1613,7 @@ alter table work_project_aud
     owner to postgres;
 
 
-create table work_project_series_aud
+create table work_project_aud
 (
     id                                uuid    not null,
     rev                               integer not null
@@ -1629,10 +1629,10 @@ create table work_project_series_aud
     primary key (rev, id)
 );
 
-alter table work_project_series_aud
+alter table work_project_aud
     owner to postgres;
 
-create table work_project_series_enrollment_aud
+create table work_project_enrollment_aud
 (
     id                     bigint  not null,
     rev                    integer not null
@@ -1642,11 +1642,11 @@ create table work_project_series_enrollment_aud
     from_date              date,
     thru_date              date,
     user_party_role_id     bigint,
-    work_project_series_id bigint,
+    work_project_id bigint,
     primary key (rev, id)
 );
 
-alter table work_project_series_enrollment_aud
+alter table work_project_enrollment_aud
     owner to postgres;
 
 create table task_source_cycle_subspan_group_metric_aud
@@ -1658,7 +1658,7 @@ create table task_source_cycle_subspan_group_metric_aud
     revtype                smallint,
     finite_cost_count      integer,
     infinity_cost_count    integer,
-    work_project_series_id bigint,
+    work_project_id bigint,
     cycle_subspan_group_id bigint,
     primary key (rev, id)
 );
@@ -1756,23 +1756,23 @@ create table work_task_aud
 alter table work_task_aud
     owner to postgres;
 
-create table work_task_series_aud
+create table work_task_aud
 (
     id                     bigint  not null,
     rev                    integer not null
         constraint fkfdj7kerry7dn4dw6qfhm4qeb8
             references revinfo,
     revtype                smallint,
-    work_project_series_id bigint,
+    work_project_id bigint,
     work_type_id      bigint,
     cycle_subspan_group_id bigint,
     primary key (rev, id)
 );
 
-alter table work_task_series_aud
+alter table work_task_aud
     owner to postgres;
 
-create table work_task_series_unit_aud
+create table work_task_unit_aud
 (
     id                  bigint  not null,
     rev                 integer not null
@@ -1782,14 +1782,14 @@ create table work_task_series_unit_aud
     cycle_subspan_id    bigint,
     party_id            bigint,
     schedule_id         bigint,
-    work_task_series_id bigint,
+    work_task_id bigint,
     primary key (rev, id)
 );
 
-alter table work_task_series_unit_aud
+alter table work_task_unit_aud
     owner to postgres;
 
-create table work_task_series_unit_enrollment_aud
+create table work_task_unit_enrollment_aud
 (
     id                                bigint  not null,
     rev                               integer not null
@@ -1800,13 +1800,13 @@ create table work_task_series_unit_enrollment_aud
     party_id                          bigint,
     schedule_id                       bigint,
     user_role_id                      bigint,
-    work_project_series_enrollment_id bigint,
-    work_task_series_unit_id          bigint,
-    work_task_series_enrollment_id    bigint,
+    work_project_enrollment_id bigint,
+    work_task_unit_id          bigint,
+    work_task_enrollment_id    bigint,
     primary key (rev, id)
 );
 
-alter table work_task_series_unit_enrollment_aud
+alter table work_task_unit_enrollment_aud
     owner to postgres;
 
 create table work_type_aud
@@ -2044,23 +2044,23 @@ create table provider_role_availability_aud
 alter table provider_role_availability_aud
     owner to postgres;
 
-create table work_task_series_resource_requirement_item_aud
+create table work_task_resource_requirement_item_aud
 (
     rev                          integer not null
-        constraint fk_work_task_series_resource_requirement_item_aud_on_rev
+        constraint fk_work_task_resource_requirement_item_aud_on_rev
             references revinfo,
     revtype                      smallint,
     id                           bigint  not null,
-    work_task_series_id          bigint,
+    work_task_id          bigint,
     asset_role_type_id           bigint,
     provider_role_type_id        bigint,
     asset_role_fulfillment_id    bigint,
     provider_role_fulfillment_id bigint,
-    constraint pk_work_task_series_resource_requirement_item_aud
+    constraint pk_work_task_resource_requirement_item_aud
         primary key (rev, id)
 );
 
-alter table work_task_series_resource_requirement_item_aud
+alter table work_task_resource_requirement_item_aud
     owner to postgres;
 
 create table cost_parameter
@@ -2112,21 +2112,21 @@ create table email_address
 alter table email_address
     owner to postgres;
 
-create table work_task_series_enrollment_aud
+create table work_task_enrollment_aud
 (
     rev                               integer not null
-        constraint fk_work_task_series_enrollment_aud_on_rev
+        constraint fk_work_task_enrollment_aud_on_rev
             references revinfo,
     revtype                           smallint,
     id                                bigint  not null,
     user_role_id                      bigint,
-    work_task_series_id               bigint,
-    work_project_series_enrollment_id bigint,
-    constraint pk_work_task_series_enrollment_aud
+    work_task_id               bigint,
+    work_project_enrollment_id bigint,
+    constraint pk_work_task_enrollment_aud
         primary key (rev, id)
 );
 
-alter table work_task_series_enrollment_aud
+alter table work_task_enrollment_aud
     owner to postgres;
 
 create table color
@@ -2910,7 +2910,7 @@ create table carousel_order_item
 alter table carousel_order_item
     owner to postgres;
 
-create table work_project_series
+create table work_project
 (
     id                         bigserial    not null
         primary key,
@@ -2919,7 +2919,7 @@ create table work_project_series
             references schedule,
     completed_status           boolean not null,
     work_schema bigint  not null
-        constraint fk_work_project_series_on_work_schema
+        constraint fk_work_project_on_work_schema
             references work_schema,
     organization_id        bigint
         constraint work_project_has_one_optional_organization
@@ -2928,14 +2928,14 @@ create table work_project_series
         constraint work_project_has_one_optional_source_node
             references work_schema_node,
     work_type_id          bigint not null
-        constraint fk_work_project_series_on_work_type
+        constraint fk_work_project_on_work_type
             references work_type
 );
 
-alter table work_project_series
+alter table work_project
     owner to postgres;
 
-create table work_project_series_enrollment
+create table work_project_enrollment
 (
     id                     bigint not null
         primary key,
@@ -2944,12 +2944,12 @@ create table work_project_series_enrollment
     user_party_role_id     bigint not null
         constraint fkcllmt2eqlnxgh9mwoaprj8oe5
             references user_role,
-    work_project_series_id bigint   not null
+    work_project_id bigint   not null
         constraint fk6clvlq7wngh7om3y2f2hikeed
-            references work_project_series
+            references work_project
 );
 
-alter table work_project_series_enrollment
+alter table work_project_enrollment
     owner to postgres;
 
 CREATE TABLE task_source_entity
@@ -3078,27 +3078,27 @@ create table work_task
 alter table work_task
     owner to postgres;
 
-create table work_task_series
+create table work_task
 (
     id                     bigint not null
         primary key,
-    work_project_series_id bigint
+    work_project_id bigint
         constraint fk1bev9snpt3subw7vghcvu49y3
-            references work_project_series,
+            references work_project,
     work_type_id      bigint
         constraint fk26xvrxrop6qf7phsbog8rej5b
             references work_type,
     cycle_subspan_group_id bigint
-        constraint fk_work_task_series_on_cycle_subspan_group
+        constraint fk_work_task_on_cycle_subspan_group
             references cycle_subspan_group,
     constraint uc_8b42c2289373857dbee449ee9
-        unique (cycle_subspan_group_id, work_project_series_id)
+        unique (cycle_subspan_group_id, work_project_id)
 );
 
-alter table work_task_series
+alter table work_task
     owner to postgres;
 
-create table work_task_series_unit
+create table work_task_unit
 (
     id                  bigint not null
         primary key,
@@ -3108,16 +3108,16 @@ create table work_task_series_unit
     schedule_id         bigint
         constraint fkm65jd5o9ffb9ek7gcphan7s56
             references schedule,
-    work_task_series_id bigint not null
+    work_task_id bigint not null
         constraint fkslkdkk3ng8jds7aq9kr2pchve
-            references work_task_series,
-    constraint uc_worktaskseriesunit
-        unique (work_task_series_id, cycle_subspan_id),
-    constraint uc_work_task_series_unit
-        unique (work_task_series_id, cycle_subspan_id)
+            references work_task,
+    constraint uc_workTaskunit
+        unique (work_task_id, cycle_subspan_id),
+    constraint uc_work_task_unit
+        unique (work_task_id, cycle_subspan_id)
 );
 
-alter table work_task_series_unit
+alter table work_task_unit
     owner to postgres;
 
 create table work_type_cycle_layer_exclusion
@@ -3217,55 +3217,55 @@ create table provider_role_availability
 alter table provider_role_availability
     owner to postgres;
 
-create table work_task_series_resource_requirement_item
+create table work_task_resource_requirement_item
 (
     id                           bigint not null
-        constraint pk_work_task_series_resource_requirement_item
+        constraint pk_work_task_resource_requirement_item
             primary key,
-    work_task_series_id          bigint not null
-        constraint fk_worktaskseriesresourcerequirementitem_on_worktaskseries
-            references work_task_series,
+    work_task_id          bigint not null
+        constraint fk_workTaskresourcerequirementitem_on_workTask
+            references work_task,
     asset_role_type_id           bigint
-        constraint fk_worktaskseriesresourcerequirementitem_on_assetroletype
+        constraint fk_workTaskresourcerequirementitem_on_assetroletype
             references asset_role_type,
     provider_role_type_id        bigint
-        constraint fk_worktaskseriesresourcerequirementitem_on_providerroletype
+        constraint fk_workTaskresourcerequirementitem_on_providerroletype
             references provider_role_type,
     asset_role_fulfillment_id    bigint
-        constraint fk_work_task_series_resource_requirement_item_on_asset_role
+        constraint fk_work_task_resource_requirement_item_on_asset_role
             references asset_role,
     provider_role_fulfillment_id bigint
-        constraint fk_worktaskseriesresourcerequirement_on_providerrolefulfillment
+        constraint fk_workTaskresourcerequirement_on_providerrolefulfillment
             references provider_role,
-    constraint uc_work_task_series_resource_requirement_item_asset
-        unique (work_task_series_id, asset_role_fulfillment_id),
-    constraint uc_work_task_series_resource_requirement_item_provider
-        unique (work_task_series_id, provider_role_fulfillment_id)
+    constraint uc_work_task_resource_requirement_item_asset
+        unique (work_task_id, asset_role_fulfillment_id),
+    constraint uc_work_task_resource_requirement_item_provider
+        unique (work_task_id, provider_role_fulfillment_id)
 );
 
-alter table work_task_series_resource_requirement_item
+alter table work_task_resource_requirement_item
     owner to postgres;
 
-create table work_task_series_enrollment
+create table work_task_enrollment
 (
     id                                bigint not null
-        constraint pk_work_task_series_enrollment
+        constraint pk_work_task_enrollment
             primary key,
     user_role_id                      bigint not null
-        constraint fk_work_task_series_enrollment_on_userrole
+        constraint fk_work_task_enrollment_on_userrole
             references user_role,
-    work_task_series_id               bigint not null
-        constraint fk_work_task_series_enrollment_on_work_task_series
-            references work_task_series,
-    work_project_series_enrollment_id bigint
-        constraint fk_worktaskseriesenrollment_on_workprojectseriesenrollment
-            references work_project_series_enrollment
+    work_task_id               bigint not null
+        constraint fk_work_task_enrollment_on_work_task
+            references work_task,
+    work_project_enrollment_id bigint
+        constraint fk_workTaskenrollment_on_workprojectseriesenrollment
+            references work_project_enrollment
 );
 
-alter table work_task_series_enrollment
+alter table work_task_enrollment
     owner to postgres;
 
-create table work_task_series_unit_enrollment
+create table work_task_unit_enrollment
 (
     id                             bigint not null
         primary key,
@@ -3281,17 +3281,17 @@ create table work_task_series_unit_enrollment
     user_role_id                   bigint not null
         constraint fk1xchvbews2pgirb1m9w6b1gws
             references user_role,
-    work_task_series_unit_id       bigint not null
-        constraint fk_work_task_series_unit_enrollment_on_work_task_series_unit
-            references work_task_series_unit,
-    work_task_series_enrollment_id bigint not null
-        constraint fk_worktaskseriesunitenrollment_on_worktaskseriesenrollment
-            references work_task_series_enrollment,
-    constraint uc_work_task_series_unit_enrollment
+    work_task_unit_id       bigint not null
+        constraint fk_work_task_unit_enrollment_on_work_task_unit
+            references work_task_unit,
+    work_task_enrollment_id bigint not null
+        constraint fk_workTaskunitenrollment_on_workTaskenrollment
+            references work_task_enrollment,
+    constraint uc_work_task_unit_enrollment
         unique (schedule_id, cycle_subspan_id, party_id)
 );
 
-alter table work_task_series_unit_enrollment
+alter table work_task_unit_enrollment
     owner to postgres;
 
 create table color_aud
@@ -4271,7 +4271,7 @@ alter function check_fulfillment_type() owner to postgres;
 
 create trigger trigger_check_fulfillment_type
     before insert or update
-    on work_task_series_resource_requirement_item
+    on work_task_resource_requirement_item
     for each row
 execute procedure check_fulfillment_type();
 

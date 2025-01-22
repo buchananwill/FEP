@@ -14,7 +14,7 @@ import com.futuredyme.Entities.Schedule.Schedule;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProject;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProjectSeriesEnrollment;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselOrder;
-import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskSeriesEnrollment;
+import com.futuredyme.Entities.Scheduling.Series.Task.WorkTaskEnrollment;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeLevelSeries;
 import com.futuredyme.Entities.Time.CycleSubspan;
 import com.futuredyme.Entities.ui.Color;
@@ -93,7 +93,7 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
     private List<CarouselOrder> carouselOrders = new ArrayList<>();
 
     @OneToMany(mappedBy = "userRole", cascade = CascadeType.REMOVE, orphanRemoval = true)
-    private Set<WorkTaskSeriesEnrollment> workTaskSeriesEnrollments = new LinkedHashSet<>();
+    private Set<WorkTaskEnrollment> workTaskEnrollments = new LinkedHashSet<>();
 
     @OneToMany(mappedBy = "userRole")
     private Collection<WorkProjectSeriesEnrollment> workProjectSeriesEnrollment;
@@ -139,12 +139,12 @@ public class UserRole extends Role implements PartyRole<UserRole>, EntityWithTyp
         return nonOverlappingList.stream().map(workProjectSeries -> workProjectSeries.addEnrollment(this)).toList();
     }
 
-    public Set<WorkTaskSeriesEnrollment> getWorkTaskSeriesEnrollments() {
-        return workTaskSeriesEnrollments;
+    public Set<WorkTaskEnrollment> getWorkTaskEnrollments() {
+        return workTaskEnrollments;
     }
 
-    public void setWorkTaskSeriesEnrollments(Set<WorkTaskSeriesEnrollment> workTaskSeriesEnrollments) {
-        this.workTaskSeriesEnrollments = workTaskSeriesEnrollments;
+    public void setWorkTaskEnrollments(Set<WorkTaskEnrollment> workTaskEnrollments) {
+        this.workTaskEnrollments = workTaskEnrollments;
     }
 
     public UserRoleType getUserRoleType() {

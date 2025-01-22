@@ -19,18 +19,18 @@ import org.hibernate.envers.Audited;
                         name = "workProjectSeries.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode("schedule"),
-                                @NamedAttributeNode(value = "workTaskSeries", subgraph = "workTaskSeries.subgraph"),
+                                @NamedAttributeNode(value = "workTask", subgraph = "workTask.subgraph"),
                                 @NamedAttributeNode("workSchema"),
                                 @NamedAttributeNode("completedStatus")
 
                         }
                 ),
                 @NamedSubgraph(
-                        name = "workTaskSeries.subgraph",
+                        name = "workTask.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode("workType"),
                                 @NamedAttributeNode(value = "cycleSubspanGroup", subgraph = "cycleSubspanGroup.subgraph"),
-                                @NamedAttributeNode(value = "workTaskSeriesUnits", subgraph = "workTaskSeriesUnits.subgraph")
+                                @NamedAttributeNode(value = "workTaskUnits", subgraph = "workTaskUnits.subgraph")
                         }
                 ),
                 @NamedSubgraph(
@@ -39,7 +39,7 @@ import org.hibernate.envers.Audited;
                         }
                 ),
                 @NamedSubgraph(
-                        name = "workTaskSeriesUnits.subgraph",
+                        name = "workTaskUnits.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode("schedule"),
                                 @NamedAttributeNode("cycleSubspan")
@@ -61,7 +61,7 @@ import org.hibernate.envers.Audited;
         }
 )
 @Entity
-@Table(name = "work_project_series_assignment")
+@Table(name = "work_project_assignment")
 @Audited
 public class WorkProjectAssignment implements SelfSerializing<WorkProjectAssignment, WorkProjectAssignmentDto, Long> {
     public static final String PASCAL_CASE = "WorkProjectSeriesAssignment";
@@ -76,7 +76,7 @@ public class WorkProjectAssignment implements SelfSerializing<WorkProjectAssignm
     private WorkSchemaNode sourceNode;
 
     @OneToOne(optional = false, orphanRemoval = true, fetch = FetchType.EAGER)
-    @JoinColumn(nullable = false, name = "work_project_series_id")
+    @JoinColumn(nullable = false, name = "work_project_id")
     private WorkProject workProject;
 
     @ManyToOne(optional = false)

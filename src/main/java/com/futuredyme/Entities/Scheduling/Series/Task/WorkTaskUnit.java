@@ -18,11 +18,11 @@ import java.util.Set;
                 @NamedAttributeNode(value = "id"),
                 @NamedAttributeNode(value = "schedule"),
                 @NamedAttributeNode(value = "cycleSubspan"),
-                @NamedAttributeNode(value = "workTask", subgraph = "workTaskSeries.subgraph")
+                @NamedAttributeNode(value = "workTask", subgraph = "workTask.subgraph")
         },
         subgraphs = {
                 @NamedSubgraph(
-                        name = "workTaskSeries.subgraph",
+                        name = "workTask.subgraph",
                         attributeNodes = {
                                 @NamedAttributeNode("id"),
                                 @NamedAttributeNode(value = "workProjectSeries")
@@ -32,12 +32,12 @@ import java.util.Set;
         }
 )
 @Entity
-@Table(name = "work_task_series_unit", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_work_task_series_unit", columnNames = {"work_task_series_id", "cycle_subspan_id"})
+@Table(name = "work_task_unit", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_work_task_unit", columnNames = {"work_task_id", "cycle_subspan_id"})
 })
 @Audited
 public class WorkTaskUnit {
-    public static final String WORK_TASK_SERIES_UNIT_GRAPH = "WorkTaskSeriesUnit.graph";
+    public static final String WORK_TASK_SERIES_UNIT_GRAPH = "WorkTaskUnit.graph";
     @Id
     @GeneratedValue
     private Long id;
@@ -45,7 +45,7 @@ public class WorkTaskUnit {
     @JoinColumn(name = "schedule_id")
     private Schedule schedule;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "work_task_series_id")
+    @JoinColumn(name = "work_task_id")
     private WorkTask workTask;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
@@ -53,7 +53,7 @@ public class WorkTaskUnit {
     private CycleSubspan cycleSubspan;
 
     @OneToMany(mappedBy = "workTaskUnit", cascade = CascadeType.REMOVE, orphanRemoval = true)
-    private Set<WorkTaskSeriesUnitEnrollment> workTaskSeriesUnitEnrollments = new LinkedHashSet<>();
+    private Set<WorkTaskUnitEnrollment> workTaskUnitEnrollments = new LinkedHashSet<>();
 
     /**
      * For Hibernate.
@@ -67,8 +67,8 @@ public class WorkTaskUnit {
         this.schedule = workTask.getSchedule();
     }
 
-    public Set<WorkTaskSeriesUnitEnrollment> getWorkTaskSeriesUnitEnrollments() {
-        return workTaskSeriesUnitEnrollments;
+    public Set<WorkTaskUnitEnrollment> getWorkTaskUnitEnrollments() {
+        return workTaskUnitEnrollments;
     }
 
     @Override
@@ -81,14 +81,14 @@ public class WorkTaskUnit {
         if (this == o) return true;
         if (!(o instanceof WorkTaskUnit that)) return false;
         if (id != null && that.getId() != null) return (id.equals(that.getId()));
-        return Objects.equals(workTask, that.getWorkTaskSeries()) && Objects.equals(cycleSubspan, that.getCycleSubspan());
+        return Objects.equals(workTask, that.getWorkTask()) && Objects.equals(cycleSubspan, that.getCycleSubspan());
     }
 
     public Long getId() {
         return id;
     }
 
-    public WorkTask getWorkTaskSeries() {
+    public WorkTask getWorkTask() {
         return workTask;
     }
 
@@ -121,9 +121,9 @@ public class WorkTaskUnit {
         this.schedule = schedule;
     }
 
-    protected WorkTaskSeriesUnitEnrollment addEnrollment(UserRole userRole) {
-        WorkTaskSeriesUnitEnrollment workTaskSeriesUnitEnrollment = new WorkTaskSeriesUnitEnrollment(userRole, this);
-        this.workTaskSeriesUnitEnrollments.add(workTaskSeriesUnitEnrollment);
-        return workTaskSeriesUnitEnrollment;
+    protected WorkTaskUnitEnrollment addEnrollment(UserRole userRole) {
+        WorkTaskUnitEnrollment workTaskUnitEnrollment = new WorkTaskUnitEnrollment(userRole, this);
+        this.workTaskUnitEnrollments.add(workTaskUnitEnrollment);
+        return workTaskUnitEnrollment;
     }
 }

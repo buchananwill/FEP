@@ -11,9 +11,9 @@ import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
 @Entity
-@Table(name = "work_task_series_resource_requirement_item", uniqueConstraints = {
-        @UniqueConstraint(name = "uc_work_task_series_resource_requirement_item_provider", columnNames = {"work_task_series_id", "provider_role_fulfillment_id"}),
-        @UniqueConstraint(name = "uc_work_task_series_resource_requirement_item_asset", columnNames = {"work_task_series_id", "asset_role_fulfillment_id"})
+@Table(name = "work_task_resource_requirement_item", uniqueConstraints = {
+        @UniqueConstraint(name = "uc_work_task_resource_requirement_item_provider", columnNames = {"work_task_id", "provider_role_fulfillment_id"}),
+        @UniqueConstraint(name = "uc_work_task_resource_requirement_item_asset", columnNames = {"work_task_id", "asset_role_fulfillment_id"})
 })
 @Audited
 public class WorkTaskResourceRequirementItem {
@@ -23,7 +23,7 @@ public class WorkTaskResourceRequirementItem {
     private Long id;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "work_task_series_id", nullable = false)
+    @JoinColumn(name = "work_task_id", nullable = false)
     private WorkTask workTask;
 
     @ManyToOne
@@ -68,7 +68,7 @@ public class WorkTaskResourceRequirementItem {
     public WorkTaskResourceRequirementItem(WorkTask workTask, ResourceRequirementItem resourceRequirementItem) {
         setAssetRoleType(resourceRequirementItem.getAssetRoleType());
         setProviderRoleType(resourceRequirementItem.getProviderRoleType());
-        setWorkTaskSeries(workTask);
+        setWorkTask(workTask);
     }
 
     @Nullable
@@ -89,11 +89,11 @@ public class WorkTaskResourceRequirementItem {
         this.providerRoleType = providerRoleType;
     }
 
-    public WorkTask getWorkTaskSeries() {
+    public WorkTask getWorkTask() {
         return workTask;
     }
 
-    public void setWorkTaskSeries(WorkTask workTask) {
+    public void setWorkTask(WorkTask workTask) {
         this.workTask = workTask;
     }
 
@@ -106,6 +106,6 @@ public class WorkTaskResourceRequirementItem {
     }
 
     public Schedule getSchedule() {
-        return getWorkTaskSeries().getSchedule();
+        return getWorkTask().getSchedule();
     }
 }

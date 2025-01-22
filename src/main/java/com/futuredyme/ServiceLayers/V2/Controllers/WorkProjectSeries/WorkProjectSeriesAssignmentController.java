@@ -45,16 +45,16 @@ public class WorkProjectSeriesAssignmentController {
 
     @GetMapping("/schedule/{scheduleId}/asEvents")
     public ResponseEntity<List<WorkTaskEventDto>> getAssignmentsAsEvents(@PathVariable Long scheduleId) {
-        return ResponseEntity.ok(workProjectAssignmentService.getWorkTaskSeriesAsEvents(scheduleId));
+        return ResponseEntity.ok(workProjectAssignmentService.getWorkTaskAsEvents(scheduleId));
     }
 
     @GetMapping("/schedule/{scheduleId}/asKnowledgeDomainEventSources")
     public ResponseEntity<List<EventSource<KnowledgeDomainDto>>> getKnowledgeDomainEventSource(@PathVariable Long scheduleId) {
-        return ResponseEntity.ok(workProjectAssignmentService.getWorkTaskSeriesAsEventsByKnowledgeDomain(scheduleId));
+        return ResponseEntity.ok(workProjectAssignmentService.getWorkTaskAsEventsByKnowledgeDomain(scheduleId));
     }
     @GetMapping("/schedule/{scheduleId}/asKnowledgeDomainEventSourcesOutlook")
     public ResponseEntity<List<EventSourceOutlook<KnowledgeDomainDto>>> getKnowledgeDomainEventSourceOutlook(@PathVariable Long scheduleId) {
-        return ResponseEntity.ok(workProjectAssignmentService.getWorkTaskSeriesAsOutlookEventsByKnowledgeDomain(scheduleId));
+        return ResponseEntity.ok(workProjectAssignmentService.getWorkTaskAsOutlookEventsByKnowledgeDomain(scheduleId));
     }
 
 

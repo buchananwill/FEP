@@ -7,7 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Set;
 
-public interface WorkTaskSeriesResourceAssigner {
+public interface WorkTaskResourceAssigner {
 
     @Transactional
     List<WorkTaskResourceRequirementItemDto> assignFulfillments(Set<WorkTask> workTaskCollection);
