@@ -11,6 +11,8 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -21,19 +23,8 @@ import java.util.stream.IntStream;
         name = BuildMetric.GRAPH,
         attributeNodes = {
                 @NamedAttributeNode(value = "schedule"),
-                @NamedAttributeNode(value = "queueTreeNodes", subgraph = "queueTreeNodes.subgraph"),
                 @NamedAttributeNode(value = "finalState"),
                 @NamedAttributeNode(value = "totalNodeSteps")
-        },
-        subgraphs = {
-                @NamedSubgraph(
-                        name = "queueTreeNodes.subgraph",
-                        attributeNodes = {
-                                @NamedAttributeNode(value = "nodeNumber"),
-                                @NamedAttributeNode(value = "successCount"),
-                                @NamedAttributeNode(value = "failureCount"),
-                        }
-                )
         }
 )
 @Entity
@@ -53,6 +44,7 @@ public class BuildMetric implements GenericBuildMetric<WorkProjectFactory, Cycle
     private Schedule schedule;
 
     @OneToMany(mappedBy = "buildMetric", orphanRemoval = true, fetch = FetchType.LAZY)
+    @Fetch(FetchMode.SUBSELECT)
     private List<QueueTreeNode> queueTreeNodes = new ArrayList<>();
 
     @Setter
