@@ -9,7 +9,7 @@ import java.io.Serializable;
 /**
  * DTO for {@link WorkProject}
  */
-public record WorkProjectSeriesWithSchemaLabelsDto(
+public record WorkProjectWithSchemaLabelsDto(
         Long id,
         Long scheduleId,
         boolean completedStatus,

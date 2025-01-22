@@ -9,11 +9,11 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import java.util.List;
 import java.util.UUID;
 
-public interface WorkProjectSeriesRepository extends JpaRepository<WorkProject, UUID>, JpaSpecificationExecutor<WorkProject> {
+public interface WorkProjectSeriesRepository extends JpaRepository<WorkProject, Long>, JpaSpecificationExecutor<WorkProject> {
     @Override
     @EntityGraph(WorkProject.GRAPH)
     @NotNull
-    List<WorkProject> findAllById(@NotNull Iterable<UUID> uuids);
+    List<WorkProject> findAllById(@NotNull Iterable<Long> uuids);
 
     @EntityGraph(WorkProject.GRAPH)
     List<WorkProject> findBySchedule_Id(Long id);

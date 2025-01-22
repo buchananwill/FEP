@@ -2,7 +2,7 @@ package com.futuredyme.ServiceLayers.V2.Controllers.WorkProjectSeries;
 
 import com.futuredyme.Dto.Generic.WorkProjectDto;
 import com.futuredyme.Entities.Scheduling.Series.Project.WorkProject;
-import com.futuredyme.Dto.WorkProjectSeriesWithSchemaLabelsDto;
+import com.futuredyme.Dto.WorkProjectWithSchemaLabelsDto;
 import com.futuredyme.ServiceLayers.V2.ApiV2;
 import com.futuredyme.ServiceLayers.V2.Controllers.AbstractCrudBatchController;
 import com.futuredyme.ServiceLayers.V2.Interfaces.BaseBatchService;
@@ -19,7 +19,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping(ApiV2.API_V_2 + "/workProjectSeries")
-public class WorkProjectSeriesController extends AbstractCrudBatchController<WorkProject, WorkProjectDto, UUID> {
+public class WorkProjectSeriesController extends AbstractCrudBatchController<WorkProject, WorkProjectDto, Long> {
 
     private static final Logger logger = LoggerFactory.getLogger(WorkProjectSeriesController.class);
 
@@ -38,21 +38,21 @@ public class WorkProjectSeriesController extends AbstractCrudBatchController<Wor
     }
 
     @Override
-    protected BaseBatchService<WorkProject, WorkProjectDto, UUID> getBatchingService() {
+    protected BaseBatchService<WorkProject, WorkProjectDto, Long> getBatchingService() {
         return workProjectSeriesBatchService;
     }
 
     @Override
-    protected BaseService<WorkProject, WorkProjectDto, UUID> getBaseService() {
+    protected BaseService<WorkProject, WorkProjectDto, Long> getBaseService() {
         return workProjectSeriesService;
     }
 
     @GetMapping("/byBuildMetricId/{id}")
-    public ResponseEntity<List<WorkProjectSeriesWithSchemaLabelsDto>> getWorkProjectSeriesListByBuildMetricId(@PathVariable Long id) {
+    public ResponseEntity<List<WorkProjectWithSchemaLabelsDto>> getWorkProjectSeriesListByBuildMetricId(@PathVariable Long id) {
         return ResponseEntity.ok(workProjectSeriesService.getDtosByBuildMetricId(id));
     }
     @PostMapping("/byIdWithSchemaLabels")
-    public ResponseEntity<List<WorkProjectSeriesWithSchemaLabelsDto>> getWorkProjectSeriesListByIdListWithSchemaLabels(@RequestBody List<UUID> uuidList) {
+    public ResponseEntity<List<WorkProjectWithSchemaLabelsDto>> getWorkProjectSeriesListByIdListWithSchemaLabels(@RequestBody List<Long> uuidList) {
         return ResponseEntity.ok(workProjectSeriesService.getDtosWithSchemaLabels(uuidList));
     }
 }

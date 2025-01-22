@@ -4,7 +4,7 @@ package com.futuredyme.Entities.Scheduling.Series.Project;
 import com.futuredyme.Dto.Generic.Tertiary.WorkTaskDto;
 import com.futuredyme.Dto.Generic.Types.WorkTypeDto;
 import com.futuredyme.Dto.Generic.WorkProjectDto;
-import com.futuredyme.Dto.WorkProjectSeriesWithSchemaLabelsDto;
+import com.futuredyme.Dto.WorkProjectWithSchemaLabelsDto;
 import com.futuredyme.Dto.WorkSchemaWithLabelsDto;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.Entities.Roles.Party.PartyRoleRelationship;
@@ -194,7 +194,7 @@ public class WorkProject implements SelfSerializing<WorkProject, WorkProjectDto,
         return workTask;
     }
 
-    public WorkProjectSeriesWithSchemaLabelsDto convertToWorkProjectSeriesWithLabelsDto() {
+    public WorkProjectWithSchemaLabelsDto convertToWorkProjectSeriesWithLabelsDto() {
         WorkSchema workSchemaVariable = getWorkSchema();
         WorkTypeDto workTypeDto = getWorkType().convertToDto();
         WorkTypeDto workTypeDtoOfSchema = workSchemaVariable.getWorkType().convertToDto();
@@ -204,7 +204,7 @@ public class WorkProject implements SelfSerializing<WorkProject, WorkProjectDto,
                 workTypeDtoOfSchema,
                 workSchemaVariable.getUserToProviderRatio()
         );
-        return new WorkProjectSeriesWithSchemaLabelsDto(
+        return new WorkProjectWithSchemaLabelsDto(
                 getId(),
                 getSchedule().getId(),
                 getCompletedStatus(),
