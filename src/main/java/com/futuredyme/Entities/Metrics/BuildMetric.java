@@ -15,6 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.*;
+import java.util.stream.IntStream;
 
 @NamedEntityGraph(
         name = BuildMetric.GRAPH,
@@ -42,6 +43,7 @@ public class BuildMetric implements GenericBuildMetric<WorkProjectFactory, Cycle
 
     public static final String GRAPH = "BuildMetric.withQueueTreeNodes";
     private static final Logger logger = LoggerFactory.getLogger(BuildMetric.class);
+    public static final int MAX_COMPRESSED_PROGRESS_LIST = 10_000;
     @Id
     private Long id;
 
@@ -91,7 +93,7 @@ public class BuildMetric implements GenericBuildMetric<WorkProjectFactory, Cycle
                 getTotalNodeSteps(),
                 getSchedule().getId(),
                 getQueueTreeNodes().stream().sorted(Comparator.comparing(QueueTreeNode::getNodeNumber)).map(QueueTreeNode::convertToDto).toList(),
-                getQueueProgressList()
+                getCompressedQueueProgressList()
         );
     }
 
@@ -105,6 +107,19 @@ public class BuildMetric implements GenericBuildMetric<WorkProjectFactory, Cycle
         return Optional.ofNullable(queueProgress)
                 .map(IntegerListSerializer::deserializeList)
                 .orElse(Collections.emptyList());
+    }
+
+    private List<Integer> getCompressedQueueProgressList() {
+        List<Integer> queueProgressList = getQueueProgressList();
+        int modulus = getCompressionModulus(queueProgressList);
+        return IntStream.range(0, queueProgressList.size())
+                .filter(i -> i % modulus == 0)
+                .mapToObj(queueProgressList::get)
+                .toList();
+    }
+
+    private static int getCompressionModulus(List<Integer> queueProgressList) {
+        return Math.max(1, Math.round((float) queueProgressList.size() / MAX_COMPRESSED_PROGRESS_LIST));
     }
 
 }
