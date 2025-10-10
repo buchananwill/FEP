@@ -16,11 +16,9 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.envers.Audited;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * To allow flexibility in structuring and categorizing WorkTypes, the ID field alone is used for identity.<br>
@@ -136,14 +134,6 @@ public class WorkType implements
         this.knowledgeLevel = knowledgeLevel;
         if (knowledgeDomain != null) knowledgeDomain.getWorkTypes().add(this);
         if (knowledgeLevel != null) knowledgeLevel.getWorkTypes().add(this);
-    }
-
-    public static @NotNull Set<ResourceRequirementItem> getResourceRequirementItems(Set<WorkType> workTypes) {
-        return Optional.ofNullable(workTypes).orElse(new HashSet<>())
-                .stream()
-                .map(WorkType::getResourceRequirementItems)
-                .flatMap(Collection::stream)
-                .collect(Collectors.toSet());
     }
 
     public String getShortCode() {
