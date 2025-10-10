@@ -1,6 +1,8 @@
 package com.futuredyme.Entities.Closures;
 
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
+import com.futuredyme.Utils.MonoPair;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.function.BiConsumer;
@@ -59,16 +61,16 @@ public class SubGraphCloner<N extends ClosureNode<N, C>, C extends Closure<N, C>
         oldIdToNewId.entrySet()
                 .stream()
                 .map(this::fetchOldAndNewNode)
-                .forEach(list -> copyFromFirstToSecond.accept(list.get(0), list.get(1)));
+                .forEach(pair -> copyFromFirstToSecond.accept(pair.first(), pair.second()));
     }
 
     private void attachClosuresBetweenNewNodes() {
         oldIdToNewId.entrySet()
                 .stream()
                 .map(this::fetchOldAndNewNode)
-                .forEach(list -> {
-            N oldNode = list.get(0);
-            N newNode = list.get(1);
+                .forEach(pair -> {
+            N oldNode = pair.first();
+            N newNode = pair.second();
             final ClosureManager<N, C> closureManager = newNode.getClosureManager();
             oldNode.getClosuresAsChild()
                     .stream()
@@ -82,12 +84,12 @@ public class SubGraphCloner<N extends ClosureNode<N, C>, C extends Closure<N, C>
         });
     }
 
-    private List<N> fetchOldAndNewNode(Map.Entry<Long, Long> longLongEntry) {
+    private MonoPair<N> fetchOldAndNewNode(Map.@NotNull Entry<Long, Long> longLongEntry) {
         N oldNode = oldNodes.get(longLongEntry.getKey());
         N newNode = newNodes.get(longLongEntry.getValue());
         if (oldNode == null || newNode == null) {
             throw new IllegalStateException("Missing node for mapping oldId=" + longLongEntry.getKey() + " newId=" + longLongEntry.getValue());
         }
-        return List.of(oldNode, newNode);
+        return new MonoPair<>(oldNode, newNode);
     }
 }
