@@ -20,6 +20,7 @@ import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 import com.futuredyme.ServiceLayers.V2.Interfaces.TypeService;
 import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseWithTypeService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaNode.WorkSchemaNodeAssignmentService;
+import com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaNode.WorkSchemaNodeGraphService;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -41,17 +42,20 @@ public class OrganizationService extends AbstractBaseWithTypeService<
 
     private final WorkSchemaNodeAssignmentService workSchemaNodeAssignmentService;
 
+    private final WorkSchemaNodeGraphService workSchemaNodeGraphService;
+
     private final OrganizationTypeService organizationTypeService;
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
     private final WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository workSchemaNodeRootTotalDeliveryAllocationRollupRepository;
     private final WorkSchemaNodeAssignmentRepository workSchemaNodeAssignmentRepository;
 
-    public OrganizationService(OrganizationRepository organizationRepository, WorkSchemaNodeAssignmentService workSchemaNodeAssignmentService, OrganizationTypeService organizationTypeService,
+    public OrganizationService(OrganizationRepository organizationRepository, WorkSchemaNodeAssignmentService workSchemaNodeAssignmentService, WorkSchemaNodeGraphService workSchemaNodeGraphService, OrganizationTypeService organizationTypeService,
                                WorkSchemaNodeRepository workSchemaNodeRepository, WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository workSchemaNodeRootTotalDeliveryAllocationRollupRepository,
                                WorkSchemaNodeAssignmentRepository workSchemaNodeAssignmentRepository) {
         this.organizationRepository = organizationRepository;
 
         this.workSchemaNodeAssignmentService = workSchemaNodeAssignmentService;
+        this.workSchemaNodeGraphService = workSchemaNodeGraphService;
         this.organizationTypeService = organizationTypeService;
         this.workSchemaNodeRepository = workSchemaNodeRepository;
         this.workSchemaNodeRootTotalDeliveryAllocationRollupRepository = workSchemaNodeRootTotalDeliveryAllocationRollupRepository;
@@ -174,5 +178,17 @@ public class OrganizationService extends AbstractBaseWithTypeService<
         Function<OrganizationWorkHierarchyDto, Organization> organizationFunction = dto -> new Organization(dto.name(), nameToEntityMap.get(dto.typeName()));
         UpwardsRecursingHierarchyCreator<OrganizationWorkHierarchyDto, Organization> hierarchyCreator = new UpwardsRecursingHierarchyCreator<>(organizationFunction, organizationRepository::saveAllAndFlush);
         return hierarchyCreator.createHierarchy(new RecordInputSource<>(new HashSet<>(organizationWorkHierarchyDtos), childToParentSetsMap));
+    }
+
+    public void makeAssignedWorkSchemaNodeUnique(Long organizationId) {
+        Optional.ofNullable(getEntityById(organizationId))
+                .map(Organization::getWorkSchemaNodeAssignment)
+                .ifPresent(assignment -> {
+                    Optional.ofNullable(assignment.getWorkSchemaNodeId())
+                            .map(workSchemaNodeGraphService::cloneSubTree)
+                            .ifPresent(assignment::setWorkSchemaNodeId);
+
+
+                });
     }
 }

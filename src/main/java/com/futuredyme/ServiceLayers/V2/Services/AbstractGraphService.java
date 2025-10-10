@@ -184,15 +184,24 @@ public abstract class AbstractGraphService<
 
     @Override
     @Transactional
-    public GraphDto<Dto> cloneSubTree(Long rootId) {
+    public Long cloneSubTree(Long rootId) {
         SubGraphCloner<Entity, EntityClosure> subGraphCloner = new SubGraphCloner<>(
                 this::createAndSaveBlankNodes,
                 getBaseService()::copyFromFirstToSecond
         );
         List<Long> descendantsIncludingSelf = getGenericClosureService().findDescendantsOf(getEntityClass(), getEntityClosureClass(), rootId);
         List<Entity> sourceNodes = getBaseService().getEntitiesByIdList(descendantsIncludingSelf);
+        Integer indexOfRoot = null;
+        for (int i = 0; i < sourceNodes.size(); i++) {
+            if (sourceNodes.get(i).getId().equals(rootId)){
+                indexOfRoot = i;
+            }
+        }
+        if (indexOfRoot == null){
+            throw new IllegalStateException("Index of root not matched to source node list.");
+        }
         List<Entity> clonedNodes = subGraphCloner.cloneNodes(sourceNodes);
-        return getGraphDtoFromEntityList(clonedNodes);
+        return clonedNodes.get(indexOfRoot).getId();
     }
 
     abstract protected AbstractBatchService<Entity, Dto> getBatchingService();

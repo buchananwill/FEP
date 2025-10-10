@@ -42,7 +42,10 @@ public interface GraphService<
     @Transactional(readOnly = true)
     GraphDto<Dto> getGraph(List<Long> idList);
 
+    /**
+     * return id of root of new subtree
+     * */
     @Transactional(readOnly = false)
-    GraphDto<Dto> cloneSubTree(Long rootId);
+    Long cloneSubTree(Long rootId);
 
 }

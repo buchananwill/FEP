@@ -21,6 +21,9 @@ public class SubGraphCloner<N extends ClosureNode<N, C>, C extends Closure<N, C>
         this.copyFromFirstToSecond = copyFromFirstToSecond;
     }
 
+    /**
+     * return nodes matching order of parameter list
+     * */
     public List<N> cloneNodes(List<N> nodes) {
         resetMaps(nodes);
         createNewNodes();
