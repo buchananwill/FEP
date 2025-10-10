@@ -146,7 +146,7 @@ public class CostMatrix<T extends TaskSource<T, W>, W extends WorkerGrouping<T, 
     @Override
     public double getAssignmentCost(Assignment<T,W> assignment) {
         int workerIndex = workerIndexMap.get(assignment.workerGrouping()); // workers.indexOf(assignment.workerGrouping());
-        int taskIndex = taskIndexMap.get(assignment.task());tasks.indexOf(assignment.task());
+        int taskIndex = taskIndexMap.get(assignment.task()); // tasks.indexOf(assignment.task());
         if (workerIndex < 0 || taskIndex < 0) return -1D;
         return costsWorkerTask[workerIndex][taskIndex];
     }
