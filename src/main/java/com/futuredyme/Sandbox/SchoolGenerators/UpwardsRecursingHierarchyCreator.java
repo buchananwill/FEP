@@ -8,6 +8,12 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/**
+ * From a DTO source where
+ * - all the nodes of the graph are provided
+ * - children list their parents
+ * a complete hierarchy will be instantiated and edges connected.
+ * */
 public class UpwardsRecursingHierarchyCreator<Dto, Entity extends ClosureNode<Entity,?>> {
 
     private final Function<Dto, Entity> entityFunction;
