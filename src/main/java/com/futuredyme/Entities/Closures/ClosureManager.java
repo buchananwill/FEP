@@ -6,6 +6,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>> implements ClosureManagerInterface<N, C>{
+
     private final N child;
     private final BiFunction<N, N, C> closureConstructor;
     private boolean shortestPath = true;

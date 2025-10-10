@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.Utils;
 
 import com.futuredyme.Dto.HasParentNameStringList;
 import com.futuredyme.Dto.Interfaces.DtoWrapper;
+import com.futuredyme.Entities.Closures.Closure;
 import com.futuredyme.Entities.Interfaces.HasName;
 import com.futuredyme.Entities.Interfaces.Identifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
@@ -174,5 +175,9 @@ public class MappingFunctions {
 
     public static <T> T getLastInList(List<T> list) {
         return list.get(list.size() - 1);
+    }
+
+    public static <C extends Closure<?, C>> boolean isNotRecursive(C closure){
+        return !closure.getChild().getId().equals(closure.getParent().getId());
     }
 }
