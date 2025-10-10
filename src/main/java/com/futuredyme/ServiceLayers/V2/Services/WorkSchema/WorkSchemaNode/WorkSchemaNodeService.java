@@ -253,6 +253,18 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
         return true;
     }
 
+    /**
+     * Ignores Carousel relationships - only copies directly-owned properties of the WorkSchemaNode.
+     * */
+    @Override
+    protected void copyFromFirstToSecond(WorkSchemaNode first, WorkSchemaNode second) {
+        second.setDominanceFactor(first.getDominanceFactor());
+        second.setPriority(first.getPriority());
+        second.setChildrenAs(first.getChildrenAs());
+        second.setName("Copy of " + first.getName());
+        second.setWorkSchema(first.getWorkSchema());
+    }
+
     private record WorkSchemaNodeFactory<T, U>(Function<WorkSchemaNodeDto, T> dtoTFunction,
                                                Function<T, U> dtoParameterToConstructorParameter,
                                                Function<U, WorkSchemaNode> uWorkSchemaNodeFunction) implements Function<WorkSchemaNodeDto, WorkSchemaNode> {
@@ -265,4 +277,6 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
                         .apply(workSchemaNodeDto);
             }
         }
+
+
 }
