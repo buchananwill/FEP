@@ -8,7 +8,6 @@ import com.futuredyme.ServiceLayers.V2.Interfaces.BaseService;
 import com.futuredyme.ServiceLayers.V3.BaseDtoService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
-import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Path;
@@ -19,7 +18,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
-import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
@@ -44,6 +42,10 @@ public abstract class AbstractBaseService<Entity extends SelfSerializing<Entity,
 
     protected Function<Entity, Entity> getCurriedPatchingFunction(Dto dto) {
         return entity -> getPatchingFunction().apply(entity, dto);
+    }
+
+    protected void copyFromFirstToSecond(Entity first, Entity second){
+        getPatchingFunction().apply(second, first.convertToDto());
     }
 
     protected abstract JpaRepository<Entity, Long> getRepository();

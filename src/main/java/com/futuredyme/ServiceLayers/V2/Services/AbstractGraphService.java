@@ -7,6 +7,7 @@ import com.futuredyme.Dto.Interfaces.DtoWrapper;
 import com.futuredyme.Dto.Interfaces.NestedDto;
 import com.futuredyme.Entities.Closures.Closure;
 import com.futuredyme.Entities.Closures.ClosureNode;
+import com.futuredyme.Entities.Closures.SubGraphCloner;
 import com.futuredyme.Entities.Interfaces.LongIdentifiable;
 import com.futuredyme.Entities.Interfaces.SelfSerializing;
 import com.futuredyme.ServiceLayers.Utils.Graph.GenericClosureService;
@@ -181,7 +182,22 @@ public abstract class AbstractGraphService<
         return new GraphDtoUpdater<>(getClosureRepository(), repository, dtoToNewEntityMapFunction, dtoToUpdatedEntityMapFunction);
     }
 
+    @Override
+    @Transactional
+    public GraphDto<Dto> cloneSubTree(Long rootId) {
+        SubGraphCloner<Entity, EntityClosure> subGraphCloner = new SubGraphCloner<>(
+                this::createAndSaveBlankNodes,
+                getBaseService()::copyFromFirstToSecond
+        );
+        List<Long> descendantsIncludingSelf = getGenericClosureService().findDescendantsOf(getEntityClass(), getEntityClosureClass(), rootId);
+        List<Entity> sourceNodes = getBaseService().getEntitiesByIdList(descendantsIncludingSelf);
+        List<Entity> clonedNodes = subGraphCloner.cloneNodes(sourceNodes);
+        return getGraphDtoFromEntityList(clonedNodes);
+    }
+
     abstract protected AbstractBatchService<Entity, Dto> getBatchingService();
+
+    abstract protected List<Entity> createAndSaveBlankNodes(Integer nodeCount);
 
     abstract protected JpaRepository<EntityClosure, Long> getClosureRepository();
 

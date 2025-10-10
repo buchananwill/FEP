@@ -21,12 +21,18 @@ public class SubGraphCloner<N extends ClosureNode<N, C>, C extends Closure<N, C>
         this.copyFromFirstToSecond = copyFromFirstToSecond;
     }
 
-    void cloneNodes(List<N> nodes) {
+    public List<N> cloneNodes(List<N> nodes) {
         resetMaps(nodes);
         createNewNodes();
         copyOldNodeData();
         attachClosuresBetweenNewNodes();
+        List<N> newNodeList = nodes.stream()
+                .map(N::getId)
+                .map(oldIdToNewId::get)
+                .map(newNodes::get)
+                .toList();
         resetMaps(List.of());
+        return newNodeList;
     }
 
 
