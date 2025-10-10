@@ -212,8 +212,7 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
 
     @Override
     public boolean isNonSelfAncestorOf(N n) {
-        boolean isNonSelfAncestorOf = !n.equals(this.child) && this.child.getClosuresAsParent().stream().anyMatch(c -> c.getChild().equals(n));
-        return isNonSelfAncestorOf;
+        return !n.equals(this.child) && this.child.getClosuresAsParent().stream().anyMatch(c -> c.getChild().equals(n));
     }
 
     public boolean hasNoChildren() {
