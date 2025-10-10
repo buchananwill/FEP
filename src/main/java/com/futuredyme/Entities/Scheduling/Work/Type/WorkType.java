@@ -11,7 +11,6 @@ import com.futuredyme.Entities.Roles.Party.Provider.ProviderRoleTypeWorkTypeSuit
 import com.futuredyme.Entities.Scheduling.Series.Schema.WorkSchema;
 import com.futuredyme.Entities.Scheduling.Series.Task.WorkTask;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.*;
-import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.Validation.WorkValidationType;
 import com.futuredyme.ServiceLayers.Config.MapperProvider;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -87,10 +86,12 @@ public class WorkType implements
     @ManyToOne(cascade = CascadeType.PERSIST, optional = false)
     private WorkTypeCategory workTypeCategory;
 
+    @Getter
     @Id
     @GeneratedValue
     private Long id;
 
+    @Getter
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "knowledge_domain_id", nullable = false)
     private KnowledgeDomain knowledgeDomain;
@@ -153,10 +154,6 @@ public class WorkType implements
         this.getKnowledgeDomain().setShortCode(shortCode);
     }
 
-    public KnowledgeDomain getKnowledgeDomain() {
-        return knowledgeDomain;
-    }
-
     @Override
     public int hashCode() {
         if (cachedHashcode == null)
@@ -185,10 +182,6 @@ public class WorkType implements
     }
 
 
-    public Long getId() {
-        return id;
-    }
-
     protected void setId(Long id) {
         this.id = id;
     }
@@ -197,11 +190,6 @@ public class WorkType implements
     public KnowledgeLevelSeries getKnowledgeLevelSeries() {
         return Optional.ofNullable(getKnowledgeLevel()).map(KnowledgeLevel::getKnowledgeLevelSeries).orElse(null);
     }
-
-    public WorkValidationType getWorkValidationType() {
-        return getWorkTypeCategory().getWorkValidationType();
-    }
-
 
     @Override
     public WorkTypeDto convertToDto() {
