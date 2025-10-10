@@ -2,6 +2,7 @@ package com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaNode;
 
 import com.futuredyme.Dto.DataSummaries.NestedWorkSchemaNodes.*;
 import com.futuredyme.Dto.Generic.Tertiary.WorkSchemaNodeDto;
+import com.futuredyme.Entities.Asset.Asset;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaClosure;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.Entities.Scheduling.Work.Type.WorkTypeAttributes.KnowledgeLevelSeries;
@@ -17,9 +18,7 @@ import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelSe
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -119,4 +118,14 @@ public class WorkSchemaNodeGraphService extends AbstractGraphService<WorkSchemaN
 
     }
 
+    @Override
+    protected List<WorkSchemaNode> createAndSaveBlankNodes(Integer nodeCount) {
+        JpaRepository<WorkSchemaNode, Long> repository = workSchemaNodeService.getRepository();
+        List<WorkSchemaNode> newAssets = new ArrayList<>();
+        for (int creationCount = 0; creationCount < nodeCount; creationCount++) {
+            newAssets.add(new WorkSchemaNode(UUID.randomUUID().toString()));
+        }
+        repository.saveAllAndFlush(newAssets);
+        return newAssets;
+    }
 }

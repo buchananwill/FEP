@@ -11,6 +11,10 @@ import com.futuredyme.ServiceLayers.V2.Services.AbstractGraphService;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
 @Service
 public class AssetGraphService extends AbstractGraphService<Asset, AssetDto, AssetClosure> {
 
@@ -57,5 +61,16 @@ public class AssetGraphService extends AbstractGraphService<Asset, AssetDto, Ass
     @Override
     protected JpaRepository<AssetClosure, Long> getClosureRepository() {
         return assetClosureRepository;
+    }
+
+    @Override
+    protected List<Asset> createAndSaveBlankNodes(Integer nodeCount) {
+        JpaRepository<Asset, Long> repository = assetService.getRepository();
+        List<Asset> newAssets = new ArrayList<>();
+        for (int creationCount = 0; creationCount < nodeCount; creationCount++) {
+            newAssets.add(new Asset(UUID.randomUUID().toString()));
+        }
+        repository.saveAllAndFlush(newAssets);
+        return newAssets;
     }
 }
