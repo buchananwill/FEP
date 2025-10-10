@@ -15,10 +15,6 @@ public class ClosureManager<N extends ClosureNode<N, C>, C extends Closure<N, C>
         this.closureConstructor = parentChildClosureConstructor;
     }
 
-    public boolean isShortestPath() {
-        return shortestPath;
-    }
-
     public ClosureManager<N, C> setShortestPath(boolean shortestPath) {
         this.shortestPath = shortestPath;
         return this;
