@@ -58,7 +58,6 @@ public record WorkSchemaDto(
         private Long id;
         private String name;
         private Map<Integer, DeliveryAllocationDto> deliveryAllocations;
-        private int workProjectBandwidth;
         private float userToProviderRatio;
         private WorkTypeDto workType;
 
@@ -75,11 +74,6 @@ public record WorkSchemaDto(
 
         public Builder withDeliveryAllocations(Map<Integer, DeliveryAllocationDto> deliveryAllocations) {
             this.deliveryAllocations = deliveryAllocations;
-            return this;
-        }
-
-        public Builder withWorkProjectBandwidth(int workProjectBandwidth) {
-            this.workProjectBandwidth = workProjectBandwidth;
             return this;
         }
 
