@@ -2,10 +2,7 @@ package com.futuredyme.Entities.Closures;
 
 import com.futuredyme.ServiceLayers.Utils.MappingFunctions;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
@@ -39,25 +36,39 @@ public class SubGraphCloner<N extends ClosureNode<N, C>, C extends Closure<N, C>
     }
 
     private void createNewNodes() {
+        final int nodeCount = oldNodes.size();
         List<N> createdNodes = batchCreateNodes.apply(oldNodes.size());
+
         List<Long> oldIdList = new ArrayList<>(oldNodes.keySet());
+        oldIdList.sort(Comparator.naturalOrder());
+        if (createdNodes == null || createdNodes.size() != nodeCount) {
+            throw new IllegalStateException("batchCreateNodes returned " +
+                    (createdNodes == null ? "null" : createdNodes.size()) +
+                    " for " + nodeCount + " requested");
+        }
+
         for (int listIndex = 0; listIndex < createdNodes.size(); listIndex++) {
-            oldIdToNewId.put(oldIdList.get(listIndex), createdNodes.get(listIndex).getId());
+            N newNode = createdNodes.get(listIndex);
+            Long newNodeId = newNode.getId();
+            newNodes.put(newNodeId, newNode);
+            oldIdToNewId.put(oldIdList.get(listIndex), newNodeId);
         }
     }
 
     private void copyOldNodeData() {
-        oldIdToNewId.forEach((oldId, newId) -> {
-            N oldNode = oldNodes.get(oldId);
-            N newNode = newNodes.get(newId);
-            copyFromFirstToSecond.accept(oldNode, newNode);
-        });
+        oldIdToNewId.entrySet()
+                .stream()
+                .map(this::fetchOldAndNewNode)
+                .forEach(list -> copyFromFirstToSecond.accept(list.get(0), list.get(1)));
     }
 
     private void attachClosuresBetweenNewNodes() {
-        oldIdToNewId.forEach((oldId, newId) -> {
-            N oldNode = oldNodes.get(oldId);
-            N newNode = newNodes.get(newId);
+        oldIdToNewId.entrySet()
+                .stream()
+                .map(this::fetchOldAndNewNode)
+                .forEach(list -> {
+            N oldNode = list.get(0);
+            N newNode = list.get(1);
             final ClosureManager<N, C> closureManager = newNode.getClosureManager();
             oldNode.getClosuresAsChild()
                     .stream()
@@ -69,5 +80,14 @@ public class SubGraphCloner<N extends ClosureNode<N, C>, C extends Closure<N, C>
                     .map(newNodes::get)
                     .forEach(closureManager::attachToParent);
         });
+    }
+
+    private List<N> fetchOldAndNewNode(Map.Entry<Long, Long> longLongEntry) {
+        N oldNode = oldNodes.get(longLongEntry.getKey());
+        N newNode = newNodes.get(longLongEntry.getValue());
+        if (oldNode == null || newNode == null) {
+            throw new IllegalStateException("Missing node for mapping oldId=" + longLongEntry.getKey() + " newId=" + longLongEntry.getValue());
+        }
+        return List.of(oldNode, newNode);
     }
 }
