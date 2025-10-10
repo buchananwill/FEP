@@ -14,8 +14,8 @@ import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.Carousel;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.Carousel.CarouselGroup;
 import com.futuredyme.Entities.Scheduling.Series.SchemaGraph.WorkSchemaNode;
 import com.futuredyme.EntityViews.WorkSchemaNode.AutoNodeType;
-import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaSummaryId;
 import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository;
+import com.futuredyme.EntityViews.WorkSchemaNode.WorkSchemaSummaryId;
 import com.futuredyme.Sandbox.RecordInputSource;
 import com.futuredyme.Sandbox.SchoolGenerators.UpwardsRecursingHierarchyCreator;
 import com.futuredyme.ServiceLayers.Repositories.*;
@@ -24,8 +24,6 @@ import com.futuredyme.ServiceLayers.V2.Services.AbstractBaseService;
 import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselGroupService;
 import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselOptionService;
 import com.futuredyme.ServiceLayers.V2.Services.Carousel.CarouselService;
-import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeDomainService;
-import com.futuredyme.ServiceLayers.V2.Services.KnowledgeLabels.KnowledgeLevelService;
 import com.futuredyme.ServiceLayers.V2.Services.WorkSchema.WorkSchemaService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.jpa.domain.Specification;
@@ -47,10 +45,6 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
 
     private final CarouselOptionService carouselOptionService;
 
-    private final KnowledgeDomainService knowledgeDomainService;
-
-    private final KnowledgeLevelService knowledgeLevelService;
-
     private final CarouselService carouselService;
 
     private final WorkSchemaNodeRepository workSchemaNodeRepository;
@@ -64,7 +58,7 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
     private final CarouselRepository carouselRepository;
     private final AutoCarouselGroupOptionDtoMapper autoCarouselGroupOptionDtoMapper;
 
-    public WorkSchemaNodeService(WorkSchemaService workSchemaService, CarouselGroupService carouselGroupService, CarouselOptionService carouselOptionService, KnowledgeDomainService knowledgeDomainService, KnowledgeLevelService knowledgeLevelService, CarouselService carouselService, WorkSchemaNodeRepository workSchemaNodeRepository,
+    public WorkSchemaNodeService(WorkSchemaService workSchemaService, CarouselGroupService carouselGroupService, CarouselOptionService carouselOptionService, CarouselService carouselService, WorkSchemaNodeRepository workSchemaNodeRepository,
                                  WorkSchemaNodeRootTotalDeliveryAllocationRollupRepository workSchemaNodeRootTotalDeliveryAllocationRollupRepository,
                                  WorkSchemaNodeRootTotalDeliveryAllocationRollupMapper workSchemaNodeRootTotalDeliveryAllocationRollupMapper,
                                  WorkSchemaNodeManualDefinitionRepository workSchemaNodeManualDefinitionRepository,
@@ -77,8 +71,6 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
         this.workSchemaService = workSchemaService;
         this.carouselGroupService = carouselGroupService;
         this.carouselOptionService = carouselOptionService;
-        this.knowledgeDomainService = knowledgeDomainService;
-        this.knowledgeLevelService = knowledgeLevelService;
         this.carouselService = carouselService;
         this.workSchemaNodeRepository = workSchemaNodeRepository;
         this.workSchemaNodeRootTotalDeliveryAllocationRollupRepository = workSchemaNodeRootTotalDeliveryAllocationRollupRepository;
@@ -93,11 +85,6 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
     }
 
     @Transactional(readOnly = true)
-    public List<WorkSchemaNode> getEntitiesWithSelfParentAndNoAssignment() {
-        return workSchemaNodeRepository.findNodesWithOneParentAndExactAssignmentCount(0);
-    }
-
-    @Transactional(readOnly = true)
     public List<WorkSchemaNodeDto> getDtoListWithSelfParentAndNoAssignment() {
         return getEntitiesWithSelfParentAndNoAssignment()
                 .stream()
@@ -105,6 +92,10 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<WorkSchemaNode> getEntitiesWithSelfParentAndNoAssignment() {
+        return workSchemaNodeRepository.findNodesWithOneParentAndExactAssignmentCount(0);
+    }
 
     @Override
     protected Function<WorkSchemaNodeDto, WorkSchemaNode> getEntityCreationFunction() {
@@ -121,8 +112,7 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
     }
 
     private @NotNull Function<WorkSchemaNodeDto, WorkSchemaNode> getWorkSchemaNodeDtoWorkSchemaNodeFunction(WorkSchemaNodeDto dto) {
-        Function<WorkSchemaNodeDto, WorkSchemaNode> factory =
-                dto.getWorkSchemaId() != null ? new WorkSchemaNodeFactory<>(WorkSchemaNodeDto::getWorkSchemaId, workSchemaService::getEntityById, WorkSchemaNode::new)
+        return dto.getWorkSchemaId() != null ? new WorkSchemaNodeFactory<>(WorkSchemaNodeDto::getWorkSchemaId, workSchemaService::getEntityById, WorkSchemaNode::new)
                         : dto.getCarouselGroupId() != null ? new WorkSchemaNodeFactory<>(WorkSchemaNodeDto::getCarouselGroupId, carouselGroupService::getEntityById, WorkSchemaNode::new)
                         : dto.getCarouselId() != null ? new WorkSchemaNodeFactory<>(WorkSchemaNodeDto::getCarouselId, carouselService::getEntityById, WorkSchemaNode::new)
                         : dto.getCarouselOptionId() != null ? new WorkSchemaNodeFactory<>(WorkSchemaNodeDto::getCarouselOptionId, carouselOptionService::getEntityById, WorkSchemaNode::new)
@@ -130,7 +120,39 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
                         : new WorkSchemaNodeFactory<>(lambdaDto -> true, Function.identity(), WorkSchemaNode::new); // Fallback using the default of allowBundle = true
 //        if (factory == null)
 //            throw new IllegalArgumentException("Dto did not supply a suitable constructor argument for a WorkSchemaNode");
-        return factory;
+    }
+
+    @Override
+    protected PatchFromDto<WorkSchemaNode, WorkSchemaNodeDto> getPatchingFunction() {
+        return ((workSchemaNode, dto) -> {
+            if (dto.getName() != null) workSchemaNode.setName(dto.getName());
+            if (dto.getPriority() != null) workSchemaNode.setPriority(dto.getPriority());
+            if (dto.getChildrenAs() != null) workSchemaNode.setChildrenAs(dto.getChildrenAs());
+            if (dto.getDominanceFactor() != null) workSchemaNode.setDominanceFactor(dto.getDominanceFactor());
+            if (dto.getWorkSchemaId() == null) {
+                workSchemaNode.setWorkSchema(null);
+            } else if (Optional.ofNullable(workSchemaNode.getWorkSchema()).map(WorkSchema::getId).map(entityId -> !entityId.equals(dto.getWorkSchemaId())).orElse(true)) {
+                WorkSchema entityById = workSchemaService.getEntityById(dto.getWorkSchemaId());
+                workSchemaNode.setWorkSchema(entityById);
+            }
+            return workSchemaNode;
+        });
+    }
+
+    @Override
+    protected JpaRepository<WorkSchemaNode, Long> getRepository() {
+        return this.workSchemaNodeRepository;
+    }
+
+    @Override
+    protected JpaSpecificationExecutor<WorkSchemaNode> getSpecificationExecutor() {
+        return this.workSchemaNodeRepository;
+    }
+
+    @Override
+    protected Specification<WorkSchemaNode> createSpecFromDto(WorkSchemaNodeDto workSchemaNodeDto) {
+        Optional<String> name = Optional.ofNullable(workSchemaNodeDto.getName());
+        return SpecificationUtils.createSpecificationWithOptional(workSchemaNodeRoot -> workSchemaNodeRoot.get("name"), name);
     }
 
     public List<WorkSchemaNodeRootTotalDeliveryAllocationRollupDto> getRootNodesWithRollUps() {
@@ -231,7 +253,6 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
         return true;
     }
 
-
     private record WorkSchemaNodeFactory<T, U>(Function<WorkSchemaNodeDto, T> dtoTFunction,
                                                Function<T, U> dtoParameterToConstructorParameter,
                                                Function<U, WorkSchemaNode> uWorkSchemaNodeFunction) implements Function<WorkSchemaNodeDto, WorkSchemaNode> {
@@ -244,37 +265,4 @@ public class WorkSchemaNodeService extends AbstractBaseService<WorkSchemaNode, W
                         .apply(workSchemaNodeDto);
             }
         }
-
-    @Override
-    protected PatchFromDto<WorkSchemaNode, WorkSchemaNodeDto> getPatchingFunction() {
-        return ((workSchemaNode, dto) -> {
-            if (dto.getName() != null) workSchemaNode.setName(dto.getName());
-            if (dto.getPriority() != null) workSchemaNode.setPriority(dto.getPriority());
-            if (dto.getChildrenAs() != null) workSchemaNode.setChildrenAs(dto.getChildrenAs());
-            if (dto.getDominanceFactor() != null) workSchemaNode.setDominanceFactor(dto.getDominanceFactor());
-            if (dto.getWorkSchemaId() == null) {
-                workSchemaNode.setWorkSchema(null);
-            } else if (Optional.ofNullable(workSchemaNode.getWorkSchema()).map(WorkSchema::getId).map(entityId -> !entityId.equals(dto.getWorkSchemaId())).orElse(true)) {
-                WorkSchema entityById = workSchemaService.getEntityById(dto.getWorkSchemaId());
-                workSchemaNode.setWorkSchema(entityById);
-            }
-            return workSchemaNode;
-        });
-    }
-
-    @Override
-    protected JpaRepository<WorkSchemaNode, Long> getRepository() {
-        return this.workSchemaNodeRepository;
-    }
-
-    @Override
-    protected JpaSpecificationExecutor<WorkSchemaNode> getSpecificationExecutor() {
-        return this.workSchemaNodeRepository;
-    }
-
-    @Override
-    protected Specification<WorkSchemaNode> createSpecFromDto(WorkSchemaNodeDto workSchemaNodeDto) {
-        Optional<String> name = Optional.ofNullable(workSchemaNodeDto.getName());
-        return SpecificationUtils.createSpecificationWithOptional(workSchemaNodeRoot -> workSchemaNodeRoot.get("name"), name);
-    }
 }
